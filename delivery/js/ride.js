@@ -976,7 +976,7 @@
 
   // Etel Pay's own live API -- the rider's PIN goes straight from this
   // browser to Etel Pay, never through delivery's backend.
-  var ETEL_PAY_API = 'https://ethelmarket.com/Etel.Pay/wallet/api/v2_verify.php';
+  var ETEL_PAY_API = '/Etel.Pay/wallet/api/v2_verify.php';
 
   /* Pay a ride fare with ኢE Pay -- prompts for the rider's Etel Pay PIN,
      logs into Etel Pay directly (their phone never leaves this device

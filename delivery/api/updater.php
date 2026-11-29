@@ -51,7 +51,7 @@ define('BACKUP_DIR', __DIR__ . '/backups/');
 header('Content-Type: application/json');
 // Was "*" - any website could call this deploy tool from a visitor's browser.
 $_upd_origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
-if (in_array($_upd_origin, array('https://ethelmarket.com', 'https://www.ethelmarket.com'), true)) {
+if (in_array($_upd_origin, array('https://ethelmarket.com', 'https://www.ethelmarket.com','https://etel.et','https://www.etel.et'), true)) {
     header('Access-Control-Allow-Origin: ' . $_upd_origin);
     header('Vary: Origin');
 }

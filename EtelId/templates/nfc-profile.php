@@ -729,7 +729,7 @@ $logo_madeya   = $site_root . '/Etel-Madeya/assets/images/etel-madeya-logo-sm.we
   </div>
   <div class="nfc-toast" id="nfc-toast"></div>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="https://ethelmarket.com/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
+<script src="/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
 <?php if ($has_member) : ?>
 <script>
 (function () {

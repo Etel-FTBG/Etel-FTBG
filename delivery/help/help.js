@@ -6,7 +6,7 @@
 'use strict';
 var API = new URL('../api/boot.php', location.href).pathname;
 var K = { tok: 'etel_token', user: 'etel_user', lang: 'etel_help_lang', alang: 'etel_agent_lang', theme: 'theme' };
-var EID = 'https://ethelmarket.com/EtelId/';
+var EID = location.origin + '/EtelId/';
 var SUPPORT = { telegram: 'https://t.me/etelsupport', email: 'support@ethelmarket.com' };
 var APPS = ['ride', 'delivery', 'driver', 'courier', 'service', 'agent', 'pay', 'gebeya', 'taxi', 'madeya', 'group', 'id', 'ai', 'other'];
 var CATS = [['payment', 'wallet'], ['account', 'user'], ['trip', 'car'], ['order', 'box'], ['safety', 'shield'], ['app', 'phone'], ['other', 'chat']];

@@ -225,13 +225,13 @@ class EtelID_Security {
     public static function csp_policy( $report_uri = '' ) {
         $p = array(
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://ethelmarket.com https://cdn.jsdelivr.net",
+            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://ethelmarket.com https://etel.et https://www.etel.et https://cdn.jsdelivr.net",
             "worker-src 'self' blob: https://cdn.jsdelivr.net",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob: https:",
             "media-src 'self' blob:",
             "font-src 'self' data:",
-            "connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://ethelmarket.com",
+            "connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://ethelmarket.com https://etel.et https://www.etel.et",
             "frame-src 'self'",
             "frame-ancestors 'self'",
             "form-action 'self'",

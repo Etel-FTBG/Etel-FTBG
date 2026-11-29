@@ -81,7 +81,7 @@ DirectoryIndex login index
   # unsafe-inline required for Three.js coin animation and inline wallet styles.
   # connect-src locked to same origin only — all API calls are self-hosted.
   # No Google Maps, no FCM — Pay is a pure wallet, not a map/delivery app.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://ethelmarket.com; connect-src 'self' https://ethelmarket.com https://www.ethelmarket.com; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none';"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://ethelmarket.com https://etel.et https://www.etel.et; connect-src 'self' https://ethelmarket.com https://etel.et https://www.etel.et https://www.ethelmarket.com; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none';"
 
   # Allow Service Worker scope for PWA
   Header always set Service-Worker-Allowed "/"
@@ -95,7 +95,7 @@ DirectoryIndex login index
 # ── Force HTTPS ───────────────────────────────────────────────
 <IfModule mod_rewrite.c>
   RewriteCond %{HTTPS} off
-  RewriteCond %{HTTP_HOST} ^(www\.)?ethelmarket\.com$ [NC]
+  RewriteCond %{HTTP_HOST} ^(www\.)?(ethelmarket\.com|etel\.et)$ [NC]
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 </IfModule>
 

@@ -157,7 +157,7 @@ class EtelID_Auto_Inject {
     ══════════════════════════════════════════════════════ */
     public static function inject_etel_ai_widget() {
         if ( is_admin() ) return;
-        echo '<script src="https://ethelmarket.com/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>';
+        echo '<script src="/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>';
     }
 
     /* ══════════════════════════════════════════════════════
