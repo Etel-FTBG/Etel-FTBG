@@ -401,3 +401,10 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 - WordPress needs `WP_HOME` / `WP_SITEURL` from the request host in `wp-config.php` (snippet in the doc), otherwise it redirects etel.et/EtelId back to ethelmarket.com. wp-config.php is never committed.
 - Sign-in cookies, saved language and passkeys are per domain: people sign in again on etel.et.
 - sw: delivery etel-v319, agent v26, Pay v22, Ai v8.
+
+## 38. etel.et has its own hosting: the master page is built there first (29 Nov 2026)
+- Dagi bought etel.et with a separate small hosting (cPanel `warners.hostns.io`, provider B). ethelmarket.com is on provider A. Do NOT point etel.et's DNS to A. The master page runs on B as a static site.
+- `tools/etet/build_master_site.py <folder> [--zip]` builds it from this repo: index.html (from EtelGroup/index.html), privacy / terms / cookie pages, EtelGroup css/js/icons, favicon, robots, sitemap, `.htaccess`, `delivery/js/etel-langs.js` + `delivery/i18n`. Links to other systems become `https://ethelmarket.com/...`; `ETEL_GROUP_API`, the contact form and the AI widget use the main site; canonical / hreflang / JSON-LD / manifest say etel.et; the help button is left out. CI `check_etet_master_build.py` guards it.
+- `EtelGroup/api/boot.php` (main site) answers CORS for `https://etel.et` / `https://www.etel.et` for the public actions only (list_companies, get_site_content, member_count, notify_launch); other actions from that origin get 403.
+- The root legal pages loaded a file that does not exist (`EtelGroup/js/companies.js`); now `companies-r4.js?v=6`.
+- Next: EtelId on `id.etel.et` (A record `id` -> IP of provider A, alias on A, AutoSSL, WordPress address). Still English-only items: the page headline says "Eight Futures" (hard-coded).
