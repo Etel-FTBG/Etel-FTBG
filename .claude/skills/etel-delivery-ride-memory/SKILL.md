@@ -394,3 +394,10 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 - Every `<link rel="icon">` in the pages (75 files: Delivery, Pay, Ai, ERP, Taxi, Madeya, Gebeya, Group, EtelId templates) is now `/EtelGroup/icons/tab-icon-96.png?v=1` (one shared file, same site). `delivery/login.html` no longer changes the tab icon by role. Apple-touch icons, manifests and app icons stay per system (home screen and app are NOT changed).
 - Tests changed to match: `check_system_icons.py`, `check_family_icons.py`, `ui_system_icons.js`; `check_favicons.py` now fails if any `rel="icon"` link in a page is not the shared tab icon. sw: delivery etel-v318, agent v25, Pay v21, Ai v7, ERP shell v3.
 - EtelId zips: remember the plugin folder layout (section 35 and the working-method skill).
+
+## 37. etel.et phase 1: the same site on a second domain (29 Nov 2026)
+- Dagi will buy etel.et and make it the master page with EtelId on it. Plan in `docs/ETET_PHASE1.md` (server steps for Dagi, and the table id.etel.et vs etel.et/EtelId). Advice given: phase 1 = alias of ethelmarket.com in cPanel, EtelId stays at `/EtelId` (a folder), no redirects; id.etel.et later.
+- Code: absolute `https://ethelmarket.com/...` in href/src/action and in the JS addresses (`ETEL_PAY_API`, `EID`, the AI widget) are now root-relative or built from `location.origin`; CORS lists, CSP lists (delivery, Pay, Gebeya `.htaccess`, `EtelId/includes/class-etelid-security.php`) and the Pay force-HTTPS rule also name `etel.et` and `www.etel.et`. `delivery/tests/ci/check_domain_agnostic.py` guards it. Still ethelmarket.com on purpose: SEO lines, server-to-server hosts (ETELID_HOST ...), Telegram/e-mail links, `ride-bundle.js` and the `js/releases` copies (CORS allows etel.et).
+- WordPress needs `WP_HOME` / `WP_SITEURL` from the request host in `wp-config.php` (snippet in the doc), otherwise it redirects etel.et/EtelId back to ethelmarket.com. wp-config.php is never committed.
+- Sign-in cookies, saved language and passkeys are per domain: people sign in again on etel.et.
+- sw: delivery etel-v319, agent v26, Pay v22, Ai v8.

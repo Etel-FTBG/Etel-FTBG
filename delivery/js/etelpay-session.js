@@ -13,7 +13,7 @@
     window.__etelPaySession = true;
 
     var DEV = 'etel_pay_device_v2', MODE = 'etel_pay_mode_v2', SENTINEL = '__etel_pay_device__';
-    var API = (typeof ETEL_PAY_API === 'string' && ETEL_PAY_API) ? ETEL_PAY_API : 'https://ethelmarket.com/Etel.Pay/wallet/api/v2_verify.php';
+    var API = (typeof ETEL_PAY_API === 'string' && ETEL_PAY_API) ? ETEL_PAY_API : '/Etel.Pay/wallet/api/v2_verify.php';
     function last9(p) { var d = String(p || '').replace(/\D/g, ''); return d.length > 9 ? d.slice(-9) : d; }
     function myPhone() { try { return String(JSON.parse(localStorage.getItem('etel_user') || '{}').phone || ''); } catch (e) { return ''; } }
     function me() { return last9(myPhone()); }

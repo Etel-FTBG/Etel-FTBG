@@ -2717,7 +2717,7 @@ function closeOrderDeliveredScreen() { document.getElementById('view-order-deliv
 
 // Etel Pay's own live API -- the customer's PIN goes straight from this
 // browser to Etel Pay, never through delivery's backend.
-const ETEL_PAY_API = 'https://ethelmarket.com/Etel.Pay/wallet/api/v2_verify.php';
+const ETEL_PAY_API = '/Etel.Pay/wallet/api/v2_verify.php';
 
 async function customerPayWalletOrder(orderId, fareTotal) {
     const statusEl = document.getElementById('wallet-pay-status-' + orderId);
@@ -2966,7 +2966,7 @@ async function loadPayments() {
         '<div style="background:linear-gradient(135deg,#D4AF37,#C8960C);border-radius:16px;padding:24px;margin:16px;color:#fff;text-align:center">' +
         '<div style="font-size:13px;opacity:.85;margin-bottom:8px">💰 ኢE Pay — Ethiopian Wallet</div>' +
         '<div style="font-size:12.5px;opacity:.9;margin-bottom:16px;line-height:1.55">Pay for orders instantly and cashlessly. Choose ኢE Pay at checkout, or right when your order arrives at the door.</div>' +
-        '<a href="https://ethelmarket.com/Etel.Pay/wallet/wallet.html" target="_blank" rel="noopener" style="display:inline-block;padding:11px 22px;background:#fff;color:#C8960C;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">Open ኢE Pay Wallet ↗</a>' +
+        '<a href="/Etel.Pay/wallet/wallet.html" target="_blank" rel="noopener" style="display:inline-block;padding:11px 22px;background:#fff;color:#C8960C;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">Open ኢE Pay Wallet ↗</a>' +
         '</div>' +
         '<div style="padding:0 16px 16px">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +

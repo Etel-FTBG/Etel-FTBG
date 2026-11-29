@@ -123,7 +123,7 @@ function emptyBox(icon, text) { return '<div class="empty">' + ic(icon) + '<p>' 
 function skel(n) { var h = '<div class="list" aria-busy="true">'; for (var i = 0; i < n; i++) h += '<div class="li"><div class="av" style="background:rgba(212,175,55,.15)"></div><div class="m"><div class="skel" style="width:55%"></div><div class="skel" style="width:35%;margin-top:8px"></div></div></div>'; return h + '</div>'; }
 
 function vLogin() {
-  var EID = 'https://ethelmarket.com/EtelId/';
+  var EID = location.origin + '/EtelId/';
   return '<div class="lg"><div class="lg-bg" aria-hidden="true"></div><main class="lg-in">' +
     '<div class="lg-tools"><button class="ib" data-act="lang" aria-label="' + esc(t('c.langname') + ' - ' + t('c.lang')) + '">' + esc(t('c.langname')) + '</button>' + themeBtn() + '</div>' +
     '<div class="lg-hero"><div class="lg-halo" aria-hidden="true"></div><img class="lg-logo" src="logo-320.webp" width="160" height="160" alt="Etel" fetchpriority="high"></div>' +

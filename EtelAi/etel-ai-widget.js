@@ -2,7 +2,7 @@
 // ETEL AI — Embeddable Cross-Company Widget  v1.0
 // Drop this ONE script tag into any Etel company page:
 //
-//   <script src="https://ethelmarket.com/EtelAi/etel-ai-widget.js"
+//   <script src="/EtelAi/etel-ai-widget.js"
 //           data-project="gebeya"></script>
 //
 // It renders a floating "Etel AI" bubble. Clicking it opens a chat
@@ -17,7 +17,7 @@
 (() => {
   const _script  = document.currentScript || document.querySelector('script[src*="etel-ai-widget"]');
   const _project = _script?.dataset?.project || document.title || 'unknown';
-  const _api     = _script?.dataset?.api || 'https://ethelmarket.com/EtelAi/api/chat.php';
+  const _api     = _script?.dataset?.api || ((_script && _script.src ? new URL(_script.src).origin : '') + '/EtelAi/api/chat.php');
   // Real cross-app SSO key - set by Delivery/Ride's Auth.save() after an
   // EtelID login (Etelid_sessions table token, same mechanism the EtelID
   // portal's own login uses). The old 'etelid_auth' key was never

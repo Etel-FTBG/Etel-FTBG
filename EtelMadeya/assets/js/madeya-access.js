@@ -8,7 +8,7 @@
     return '<div class="container"><div class="mad-lock"><div class="mad-lock-ic">🔒</div><h2>Sign in with EtelID</h2>' +
       '<p>To use this feature please sign in with your EtelID. You only need to do it once.</p>' +
       '<button type="button" class="btn btn-primary" onclick="madLogin()">EtelID login</button>' +
-      '<p class="mad-lock-sub">No EtelID yet? <a href="https://ethelmarket.com/EtelId/" target="_blank" rel="noopener">Create one</a></p></div></div>';
+      '<p class="mad-lock-sub">No EtelID yet? <a href="/EtelId/" target="_blank" rel="noopener">Create one</a></p></div></div>';
   };
   window.madHandleAuth = function (data) {
     if (data && data.code === 'LOGIN_REQUIRED') { MAD.requireLogin = true; MAD.member = null; window.madLogin(data.message); return true; }
@@ -22,7 +22,7 @@
       '<form onsubmit="madLoginSubmit(event)"><label>EtelID, phone or FIN</label><input id="madLid" type="text" autocomplete="username" required>' +
       '<label>Password</label><input id="madLpw" type="password" autocomplete="current-password" required>' +
       '<div id="madLerr" class="mad-err"></div><button type="submit" class="btn btn-primary" id="madLbtn">Sign in</button></form>' +
-      '<p class="mad-sub">No EtelID yet? <a href="https://ethelmarket.com/EtelId/" target="_blank" rel="noopener">Create one</a></p></div>';
+      '<p class="mad-sub">No EtelID yet? <a href="/EtelId/" target="_blank" rel="noopener">Create one</a></p></div>';
     d.addEventListener('click', function (e) { if (e.target === d) window.madLoginClose(); });
     document.body.appendChild(d);
     setTimeout(function () { var i = document.getElementById('madLid'); if (i) i.focus(); }, 50);

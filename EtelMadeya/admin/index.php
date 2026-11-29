@@ -55,7 +55,7 @@
                 <div id="loginError" class="error-message" style="display:none"></div>
 
                 <p class="login-footer-note">
-                    Don't have an EtelID? <a href="https://ethelmarket.com/EtelId/" target="_blank" rel="noopener">Register at the EtelID portal</a>
+                    Don't have an EtelID? <a href="/EtelId/" target="_blank" rel="noopener">Register at the EtelID portal</a>
                 </p>
             </div>
         </div>
