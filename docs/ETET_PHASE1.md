@@ -45,3 +45,13 @@ Advice: **phase 1 uses the folder** (`etel.et/EtelId`). Later, when everything r
 - Make etel.et the main address: canonical, hreflang, og:, JSON-LD, sitemap, robots, emails, Telegram and SMS links, the ETEL app base address (over the air).
 - 301 redirects from ethelmarket.com to etel.et, but keep the old links for printed NFC cards and QR codes for years.
 - Optional subdomains: id, delivery, pay, market, ai (cookies for `.etel.et`, CORS, CSP, certificates).
+
+## UPDATE 29 Nov 2026 - etel.et has its OWN hosting (provider B), so the master page is built there first
+Dagi bought etel.et with a small hosting account (cPanel at `warners.hostns.io`). ethelmarket.com stays on provider A. So:
+- **Do NOT point etel.et to provider A.** Leave the A / www records in the Zone Editor of provider B as they are (they already point to B).
+- The master page runs on B as a small static site built from this repo: `python3 tools/etet/build_master_site.py <folder> --zip` (or use the zip Claude sends). It contains the master page, the privacy / terms / cookie pages, the favicon, robots, sitemap, `.htaccess` and the language files.
+- Links to the other systems (Delivery, EtelId, Pay, Ai, Gebeya, Taxi, Madeya) point to https://ethelmarket.com/... (they stay on provider A for now). The company list, page texts, member count, launch sign-up and the contact form are read from / sent to https://ethelmarket.com. Its `EtelGroup/api/boot.php` now answers the origin etel.et for the public actions only.
+- Steps on B: cPanel -> File Manager -> `public_html` of etel.et -> remove the default page, upload the zip, Extract. Then SSL/TLS Status -> Run AutoSSL. Then open https://etel.et.
+- Steps on A: upload the changed files (`EtelGroup/api/boot.php` and the legal pages). Clear SpeedyCache.
+- EtelId "on etel.et": because etel.et is on another hosting, `etel.et/EtelId` cannot be a folder of the same site. The way is `id.etel.et`: in the Zone Editor of B add an A record `id` -> the IP of provider A, add `id.etel.et` in provider A's cPanel (share the EtelId folder), AutoSSL, then the WordPress address. That is the next step, after the master page works.
+- The steps for an alias on provider A (above) are only needed if etel.et is later moved to provider A.

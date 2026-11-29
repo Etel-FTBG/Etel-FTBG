@@ -11,6 +11,17 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
+// The master page on etel.et is another site: it may read the PUBLIC lists from here (company list, page texts, member count, launch sign-up) and nothing else.
+$_etel_o = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
+$_etel_x = in_array($_etel_o, array('https://etel.et', 'https://www.etel.et'), true);
+if ($_etel_x) {
+    header('Access-Control-Allow-Origin: ' . $_etel_o);
+    header('Vary: Origin');
+    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type');
+    if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
+}
+
 require_once __DIR__ . '/../php/config.php';
 require_once __DIR__ . '/auth.php';
 
@@ -35,6 +46,7 @@ if ($raw) {
     }
 }
 if (!$action) fail('Missing action', 400);
+if ($_etel_x && !in_array($action, array('list_companies', 'get_site_content', 'member_count', 'notify_launch'), true)) fail('Not available from this site', 403);
 
 try {
     require __DIR__ . '/controllers/AdminController.php';
