@@ -200,9 +200,7 @@ class EtelID_Admin_Panels {
         $key = defined( 'ETELID_SERVICE_KEY' ) ? ETELID_SERVICE_KEY : get_option( 'etelid_service_key', '' );
         if ( ! $key ) wp_send_json_error( array( 'message' => 'etelid_service_key is not set in Settings.' ) );
 
-        $home_parts = wp_parse_url( home_url() );
-        $site_root  = ( isset( $home_parts['scheme'] ) ? $home_parts['scheme'] : 'https' ) . '://'
-                    . ( isset( $home_parts['host'] ) ? $home_parts['host'] : $_SERVER['HTTP_HOST'] );
+        $site_root  = etelid_sites_root();
 
         if ( $source === 'pay' ) {
             $base = get_option( 'etelid_pay_api_base', $site_root . '/Etel.Pay/wallet' );
@@ -243,9 +241,7 @@ class EtelID_Admin_Panels {
         }
         $key = defined( 'ETELID_SERVICE_KEY' ) ? ETELID_SERVICE_KEY : get_option( 'etelid_service_key', '' );
         if ( ! $key ) wp_send_json_error( array( 'message' => 'etelid_service_key not set.' ) );
-        $home_parts = wp_parse_url( home_url() );
-        $site_root  = ( isset( $home_parts['scheme'] ) ? $home_parts['scheme'] : 'https' ) . '://'
-                    . ( isset( $home_parts['host'] ) ? $home_parts['host'] : $_SERVER['HTTP_HOST'] );
+        $site_root  = etelid_sites_root();
         $base = get_option( 'etelid_delivery_api_base', $site_root . '/delivery' );
         $resp = wp_remote_post( trailingslashit( $base ) . 'api/api.php', array(
             'timeout' => 10,
@@ -419,9 +415,7 @@ class EtelID_Admin_Panels {
          * resolve to ethelmarket.com/EtelId/Etel.Pay/wallet (404). Pay and
          * Delivery live as siblings at the actual domain root, so build
          * the default from scheme+host only, not the WP install path. */
-        $home_parts = wp_parse_url( home_url() );
-        $site_root  = ( isset( $home_parts['scheme'] ) ? $home_parts['scheme'] : 'https' ) . '://'
-                    . ( isset( $home_parts['host'] ) ? $home_parts['host'] : $_SERVER['HTTP_HOST'] );
+        $site_root  = etelid_sites_root();
 
         if ( $source === 'pay' ) {
             $base = get_option( 'etelid_pay_api_base', $site_root . '/Etel.Pay/wallet' );

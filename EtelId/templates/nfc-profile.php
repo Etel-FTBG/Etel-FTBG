@@ -26,9 +26,7 @@ $nfc_nonce = wp_create_nonce('etelid_public');
    '/Etel-Madeya' (hyphenated) on the live site even though this repo
    folder is 'EtelMadeya' - same base URL class-etelid-nfc.php's own
    madeya_service_call() already calls out to. */
-$home_parts = wp_parse_url(home_url());
-$site_root  = (isset($home_parts['scheme']) ? $home_parts['scheme'] : 'https') . '://'
-            . (isset($home_parts['host']) ? $home_parts['host'] : $_SERVER['HTTP_HOST']);
+$site_root  = etelid_sites_root();
 $logo_group    = $site_root . '/EtelGroup/icons/etelgroup-logo.png';
 $logo_delivery = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-delivery-coin.webp?v=3' : '';
 $logo_ride     = defined('ETELID_URL') ? ETELID_URL . 'public/images/logo-ride.webp?v=3' : '';
@@ -39,7 +37,7 @@ $logo_madeya   = $site_root . '/Etel-Madeya/assets/images/etel-madeya-logo-sm.we
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="icon" type="image/png" href="<?php echo esc_url( etelid_sites_root() ); ?>/EtelGroup/icons/tab-icon-96.png?v=1">
 <link rel="apple-touch-icon" href="<?php echo esc_url( ETELID_URL . 'public/images/etelid-apple-touch-icon.png?v=3' ); ?>">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -729,7 +727,7 @@ $logo_madeya   = $site_root . '/Etel-Madeya/assets/images/etel-madeya-logo-sm.we
   </div>
   <div class="nfc-toast" id="nfc-toast"></div>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
 <?php if ($has_member) : ?>
 <script>
 (function () {

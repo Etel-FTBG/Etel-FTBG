@@ -16,7 +16,7 @@ $ajax     = admin_url('admin-ajax.php');
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="icon" type="image/png" href="<?php echo esc_url( etelid_sites_root() ); ?>/EtelGroup/icons/tab-icon-96.png?v=1">
 <link rel="apple-touch-icon" href="<?php echo esc_url( ETELID_URL . 'public/images/etelid-apple-touch-icon.png?v=3' ); ?>">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
@@ -637,7 +637,7 @@ document.getElementById('rp-identifier').addEventListener('keydown', function(e)
 document.getElementById('rp-code').addEventListener('input', function(e) { e.target.value = e.target.value.replace(/[^0-9]/g, ''); });
 document.getElementById('rp-confirm-password').addEventListener('keydown', function(e) { if (e.key === 'Enter') rpSetNewPassword(); });
 </script>
-<script src="/delivery/js/etel-help-fab.js" data-app="id" defer></script>
-<script src="/delivery/js/etel-langs.js?v=11" data-walk-am="1" defer></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-langs.js?v=11" data-walk-am="1" defer></script>
 </body>
 </html>

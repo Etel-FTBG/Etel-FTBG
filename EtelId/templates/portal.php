@@ -63,7 +63,7 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="icon" type="image/png" href="<?php echo esc_url( etelid_sites_root() ); ?>/EtelGroup/icons/tab-icon-96.png?v=1">
 <link rel="apple-touch-icon" href="<?php echo esc_url( ETELID_URL . 'public/images/etelid-apple-touch-icon.png?v=3' ); ?>">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
@@ -944,11 +944,11 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
           <div class="p-action-icon">🏢</div>
           <span class="p-action-lbl">Group Admin</span>
         </a>
-        <a href="<?php echo esc_url('/delivery/admin.html'); ?>" class="p-action admin console">
+        <a href="<?php echo esc_url( etelid_sites_root() . '/delivery/admin.html' ); ?>" class="p-action admin console">
           <div class="p-action-icon">🚚</div>
           <span class="p-action-lbl">Delivery Admin</span>
         </a>
-        <a href="<?php echo esc_url('/EtelGroup/investors/admin.html'); ?>" class="p-action admin console">
+        <a href="<?php echo esc_url( etelid_sites_root() . '/EtelGroup/investors/admin.html' ); ?>" class="p-action admin console">
           <div class="p-action-icon">🤝</div>
           <span class="p-action-lbl">Investor Admin</span>
         </a>
@@ -3170,12 +3170,12 @@ async function eidDiagAll(){
 window.addEventListener('error',function(e){ _eidLog('er','JS: '+e.message+' ('+((e.filename||'').split('/').pop()||'?')+':'+e.lineno+')'); });
 </script>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
-<script src="/delivery/js/etel-help-fab.js" data-app="id" defer></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
 <?php if (class_exists('Etelid_Code')) { /* this page has no wp_footer(), so load the Etel Code button here */ ?>
 <script>window.ETEL_CODE_API=<?php echo wp_json_encode(esc_url_raw(rest_url('etelid/v1/code/'))); ?>;</script>
 <script src="<?php echo esc_url(ETELID_URL . 'assets/etel-code-widget.js'); ?>?v=4" defer></script>
 <?php } ?>
-<script src="/delivery/js/etel-langs.js?v=11" data-walk-am="1" defer></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-langs.js?v=11" data-walk-am="1" defer></script>
 </body>
 </html>

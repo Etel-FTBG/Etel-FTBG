@@ -19,6 +19,17 @@ define( 'ETELID_PATH',      plugin_dir_path( __FILE__ ) );
 define( 'ETELID_URL',       plugin_dir_url( __FILE__ ) );
 define( 'ETELID_SLUG',      'etel-id' );
 
+/* The address of the MAIN site, where the sibling systems live (Delivery, Pay, Ai, Gebeya, Madeya, the Group icons ...).
+ * EtelID answers on ethelmarket.com/EtelId and on id.etel.et; the siblings are always on ethelmarket.com.
+ * Set ETELID_SITES_ROOT in wp-config.php to force an address. */
+function etelid_sites_root() {
+    if ( defined( 'ETELID_SITES_ROOT' ) && ETELID_SITES_ROOT ) return rtrim( ETELID_SITES_ROOT, '/' );
+    $p    = wp_parse_url( home_url() );
+    $host = isset( $p['host'] ) ? $p['host'] : ( isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : 'ethelmarket.com' );
+    if ( preg_match( '/(^|\.)etel\.et$/i', $host ) ) return 'https://ethelmarket.com';
+    return ( isset( $p['scheme'] ) ? $p['scheme'] : 'https' ) . '://' . $host;
+}
+
 /* ── Autoload includes ──────────────────────────────────────── */
 $includes = array(
     'includes/etel-logo-b64.php',

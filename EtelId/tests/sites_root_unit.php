@@ -1,0 +1,22 @@
+<?php
+// etelid_sites_root(): the main-site address for the sibling systems, whatever name EtelID is opened on.   php EtelId/tests/sites_root_unit.php
+$src = file_get_contents( dirname( __DIR__ ) . '/etel-id.php' );
+if ( ! preg_match( '/function etelid_sites_root\(\) \{.*?\n\}\n/s', $src, $m ) ) { echo "FAILED: function not found\n"; exit( 1 ); }
+$GLOBALS['__home'] = 'https://ethelmarket.com/EtelId';
+function home_url() { return $GLOBALS['__home']; }
+function wp_parse_url( $u, $c = -1 ) { return $c === -1 ? parse_url( $u ) : parse_url( $u, $c ); }
+eval( $m[0] );
+$fail = 0;
+$t = function ( $name, $got, $want ) use ( &$fail ) { if ( $got === $want ) { echo "  PASS  $name\n"; } else { echo "  FAIL  $name: got $got, wanted $want\n"; $fail++; } };
+$t( 'on ethelmarket.com/EtelId the main site is ethelmarket.com', etelid_sites_root(), 'https://ethelmarket.com' );
+$GLOBALS['__home'] = 'https://www.ethelmarket.com/EtelId';
+$t( 'www stays www', etelid_sites_root(), 'https://www.ethelmarket.com' );
+$GLOBALS['__home'] = 'https://id.etel.et';
+$t( 'on id.etel.et the main site is still ethelmarket.com', etelid_sites_root(), 'https://ethelmarket.com' );
+$GLOBALS['__home'] = 'https://ID.ETEL.ET';
+$t( 'upper case host names work', etelid_sites_root(), 'https://ethelmarket.com' );
+$GLOBALS['__home'] = 'https://notetel.et.example.com';
+$t( 'a look-alike name is not treated as etel.et', etelid_sites_root(), 'https://notetel.et.example.com' );
+define( 'ETELID_SITES_ROOT', 'https://main.example/' );
+$t( 'the wp-config.php constant wins', etelid_sites_root(), 'https://main.example' );
+echo $fail ? "FAILED: $fail\n" : "ALL PASS\n"; exit( $fail ? 1 : 0 );

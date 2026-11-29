@@ -179,7 +179,7 @@ function loadAudit() {
 /* ---------- other consoles ---------- */
 VIEWS.tools = function () {
   var T = function (ic, l, s, href) { return '<a class="ec-tile" href="' + esc(href) + '"><i>' + ic + '</i>' + l + '<small>' + s + '</small></a>'; };
-  VIEW.innerHTML = '<div class="ec-card"><h2>🔗 Other consoles</h2><div class="ec-tiles" style="margin-top:12px">' + T('👤', 'My portal', 'Member view', C.portal) + T('🏢', 'Group admin', 'Companies & messages', '/admin') + T('🚚', 'Delivery admin', 'Rides & deliveries', '/delivery/admin.html') + T('🤝', 'Investor admin', 'Profit-share desk', '/EtelGroup/investors/admin.html') + T('🧱', 'WordPress admin', 'Classic Etel-ID pages', C.wp.members) + '</div></div>';
+  VIEW.innerHTML = '<div class="ec-card"><h2>🔗 Other consoles</h2><div class="ec-tiles" style="margin-top:12px">' + T('👤', 'My portal', 'Member view', C.portal) + T('🏢', 'Group admin', 'Companies & messages', '/admin') + T('🚚', 'Delivery admin', 'Rides & deliveries', (C.sites || '') + '/delivery/admin.html') + T('🤝', 'Investor admin', 'Profit-share desk', (C.sites || '') + '/EtelGroup/investors/admin.html') + T('🧱', 'WordPress admin', 'Classic Etel-ID pages', C.wp.members) + '</div></div>';
 };
 
 /* ---------- shared form helpers ---------- */

@@ -94,7 +94,7 @@ if ( $is_valid ) {
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="icon" type="image/png" href="<?php echo esc_url( etelid_sites_root() ); ?>/EtelGroup/icons/tab-icon-96.png?v=1">
 <link rel="apple-touch-icon" href="<?php echo esc_url( ETELID_URL . 'public/images/etelid-apple-touch-icon.png?v=3' ); ?>">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -709,7 +709,7 @@ if (_scene && _card && window.matchMedia('(hover:hover)').matches) {
 }
 </script>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
-<script src="/delivery/js/etel-langs.js?v=11" data-walk-am="1" defer></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-langs.js?v=11" data-walk-am="1" defer></script>
 </body>
 </html>

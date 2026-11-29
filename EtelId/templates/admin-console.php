@@ -32,12 +32,13 @@ $cfg = array(
     'name'   => $member->full_name,
     'id'     => $member->etel_id,
     'org'    => $org_name,
+    'sites'  => etelid_sites_root(),   /* the main site: Delivery admin, Investor admin ... live there */
 );
 $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @filemtime( ETELID_PATH . $rel ) ); };
 ?><!DOCTYPE html>
 <html lang="en" data-eid-theme="light">
 <head>
-<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="icon" type="image/png" href="<?php echo esc_url( etelid_sites_root() ); ?>/EtelGroup/icons/tab-icon-96.png?v=1">
 <link rel="apple-touch-icon" href="<?php echo esc_url( ETELID_URL . 'public/images/etelid-apple-touch-icon.png?v=3' ); ?>">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -94,6 +95,6 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
 <div class="ec-drawer-bg" id="ec-drawer-bg"><aside class="ec-drawer" id="ec-drawer"></aside></div>
 <div class="ec-toast" id="ec-toast"></div>
 <script src="<?php echo $asset( 'public/js/etelid-console.js' ); ?>"></script>
-<script src="/delivery/js/etel-langs.js?v=11" data-walk-am="1" defer></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-langs.js?v=11" data-walk-am="1" defer></script>
 </body>
 </html>
