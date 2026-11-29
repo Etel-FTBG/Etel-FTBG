@@ -19,7 +19,7 @@ $already_done = $kyc_level >= 2;
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="icon" type="image/png" href="<?php echo esc_url( etelid_sites_root() ); ?>/EtelGroup/icons/tab-icon-96.png?v=1">
 <link rel="apple-touch-icon" href="<?php echo esc_url( ETELID_URL . 'public/images/etelid-apple-touch-icon.png?v=3' ); ?>">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
@@ -265,7 +265,7 @@ a.back{color:var(--g4);font-size:12px;text-decoration:none;}
 </script>
 <?php endif; ?>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
-<script src="/delivery/js/etel-help-fab.js" data-app="id" defer></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
+<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
 </body>
 </html>

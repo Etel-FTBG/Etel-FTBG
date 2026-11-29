@@ -468,9 +468,7 @@ class Etelid_Nfc {
         $key = defined('ETELID_SERVICE_KEY') ? ETELID_SERVICE_KEY : get_option('etelid_service_key', '');
         if (!$key) return new WP_Error('no_key', 'etelid_service_key is not configured.');
 
-        $home_parts = wp_parse_url(home_url());
-        $site_root  = (isset($home_parts['scheme']) ? $home_parts['scheme'] : 'https') . '://'
-                    . (isset($home_parts['host']) ? $home_parts['host'] : $_SERVER['HTTP_HOST']);
+        $site_root  = etelid_sites_root();
         $base = get_option('etelid_delivery_api_base', $site_root . '/delivery');
         $url  = trailingslashit($base) . 'api/api.php';
 
@@ -501,9 +499,7 @@ class Etelid_Nfc {
         $key = defined('ETELID_SERVICE_KEY') ? ETELID_SERVICE_KEY : get_option('etelid_service_key', '');
         if (!$key) return new WP_Error('no_key', 'etelid_service_key is not configured.');
 
-        $home_parts = wp_parse_url(home_url());
-        $site_root  = (isset($home_parts['scheme']) ? $home_parts['scheme'] : 'https') . '://'
-                    . (isset($home_parts['host']) ? $home_parts['host'] : $_SERVER['HTTP_HOST']);
+        $site_root  = etelid_sites_root();
         $base = get_option('etelid_etelpay_api_base', $site_root . '/Etel.Pay/wallet');
         $url  = trailingslashit($base) . 'api/' . $path;
 
@@ -533,9 +529,7 @@ class Etelid_Nfc {
         $key = defined('ETELID_SERVICE_KEY') ? ETELID_SERVICE_KEY : get_option('etelid_service_key', '');
         if (!$key) return new WP_Error('no_key', 'etelid_service_key is not configured.');
 
-        $home_parts = wp_parse_url(home_url());
-        $site_root  = (isset($home_parts['scheme']) ? $home_parts['scheme'] : 'https') . '://'
-                    . (isset($home_parts['host']) ? $home_parts['host'] : $_SERVER['HTTP_HOST']);
+        $site_root  = etelid_sites_root();
         $base = get_option('etelid_madeya_api_base', $site_root . '/Etel-Madeya');
         $url  = trailingslashit($base) . 'api/' . $path;
 
@@ -565,9 +559,7 @@ class Etelid_Nfc {
         $key = defined('ETELID_SERVICE_KEY') ? ETELID_SERVICE_KEY : get_option('etelid_service_key', '');
         if (!$key) return new WP_Error('no_key', 'etelid_service_key is not configured.');
 
-        $home_parts = wp_parse_url(home_url());
-        $site_root  = (isset($home_parts['scheme']) ? $home_parts['scheme'] : 'https') . '://'
-                    . (isset($home_parts['host']) ? $home_parts['host'] : $_SERVER['HTTP_HOST']);
+        $site_root  = etelid_sites_root();
         $base = get_option('etelid_gebeya_api_base', $site_root . '/EtelGebeya');
         $url  = trailingslashit($base) . 'api/' . $path;
 

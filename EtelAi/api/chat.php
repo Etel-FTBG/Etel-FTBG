@@ -15,7 +15,7 @@
 // ============================================================
 
 header('Content-Type: application/json');
-$_etel_o = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : ''; header('Access-Control-Allow-Origin: ' . (in_array($_etel_o, array('https://ethelmarket.com', 'https://etel.et', 'https://www.etel.et'), true) ? $_etel_o : 'https://ethelmarket.com')); header('Vary: Origin');
+$_etel_o = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : ''; header('Access-Control-Allow-Origin: ' . (in_array($_etel_o, array('https://ethelmarket.com', 'https://etel.et', 'https://www.etel.et', 'https://id.etel.et'), true) ? $_etel_o : 'https://ethelmarket.com')); header('Vary: Origin');
 header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, X-Etel-Token');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }

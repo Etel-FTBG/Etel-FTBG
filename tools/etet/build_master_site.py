@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds the Etel Group MASTER PAGE as its own small site for https://etel.et (a separate hosting from ethelmarket.com).  29 Nov 2026
-Run from the repo root:   python3 tools/etet/build_master_site.py <output folder> [--zip]
+Run from the repo root:   python3 tools/etet/build_master_site.py <output folder> [--zip] [--id-host id.etel.et]
+(--id-host: send the EtelId links (Apply, Member portal ...) to https://id.etel.et/... instead of https://ethelmarket.com/EtelId/... - use it once id.etel.et works)
 Result = the files to upload into the public_html of the etel.et hosting:
   index.html, privacy.html, terms.html, cookie-policy.html, favicon.ico, favicon-32.png, robots.txt, sitemap.xml, .htaccess,
   EtelGroup/{css,js,icons,site.webmanifest}, design-system/etel-tokens.css, delivery/js/etel-langs.js, delivery/i18n/*.js
@@ -15,6 +16,7 @@ MAIN = 'https://ethelmarket.com'
 SELF = 'https://etel.et'
 SYS = r'(?:delivery|EtelId|Etel\.Pay|EtelAi|EtelGebeya|EtelTaxi|etel\.madeya|EtelMadeya|EtelERP)'
 KEEP_LOCAL = ('/delivery/js/etel-langs.js', '/delivery/i18n/')
+ID_HOST = ''   # set by --id-host
 
 def read(p): return open(os.path.join(R, p), encoding='utf-8').read()
 def write(out, p, t):
@@ -23,6 +25,11 @@ def write(out, p, t):
 
 def to_main(t):
     """root-relative links to the other systems -> absolute links on the main site (except the shared language files)"""
+    if ID_HOST:
+        t = t.replace('https://ethelmarket.com/EtelId', 'https://' + ID_HOST)                       # JSON-LD and other full addresses
+        t = re.sub(r'(?<![/\w.])ethelmarket\.com/EtelId(?![/\w])', ID_HOST, t)                     # the address written in the text
+    if ID_HOST:   # EtelId has its own address: /EtelId/etel-id/apply/ -> https://id.etel.et/etel-id/apply/
+        t = re.sub(r'''((?:href|src|action)=["']|['"(])/EtelId(?=/|["'?#])([^"'\s)<>]*)''', lambda m: m.group(1) + 'https://' + ID_HOST + (m.group(2) or '/'), t)
     def r(m):
         path = m.group(2)
         if any(path.startswith(k) for k in KEEP_LOCAL): return m.group(0)
@@ -109,6 +116,7 @@ def zip_dir(out, zp):
 
 if __name__ == '__main__':
     if len(sys.argv) < 2: print(__doc__); sys.exit(1)
+    if '--id-host' in sys.argv: ID_HOST = sys.argv[sys.argv.index('--id-host') + 1].strip().lower()
     out = os.path.abspath(sys.argv[1]); build(out)
     if '--zip' in sys.argv: zip_dir(out, out.rstrip('/\\') + '.zip'); print('zip written:', out.rstrip('/\\') + '.zip')
     n = sum(len(f) for _d, _s, f in os.walk(out)); print('built', n, 'files in', out)

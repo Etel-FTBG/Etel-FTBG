@@ -25,7 +25,7 @@ header('Content-Type: application/json; charset=utf-8');
    a wildcard CORS origin let any third-party page that obtained a stolen
    token (e.g. via XSS elsewhere) read source code / responses cross-site.
    Restrict to the site's own origin. */
-$_allowed_origins = ['https://ethelmarket.com', 'https://www.ethelmarket.com','https://etel.et','https://www.etel.et'];
+$_allowed_origins = ['https://ethelmarket.com', 'https://www.ethelmarket.com','https://etel.et','https://www.etel.et', 'https://id.etel.et'];
 $_req_origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
 if (in_array($_req_origin, $_allowed_origins, true)) {
     header('Access-Control-Allow-Origin: ' . $_req_origin);

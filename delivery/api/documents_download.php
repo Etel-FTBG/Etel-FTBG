@@ -25,7 +25,7 @@ ini_set('display_errors', '0');
 ob_end_clean();
 
 $_cors_origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
-$_cors_allowed = array('https://ethelmarket.com', 'https://www.ethelmarket.com','https://etel.et','https://www.etel.et', 'http://localhost', 'http://127.0.0.1');
+$_cors_allowed = array('https://ethelmarket.com', 'https://www.ethelmarket.com','https://etel.et','https://www.etel.et', 'https://id.etel.et', 'http://localhost', 'http://127.0.0.1');
 if (in_array($_cors_origin, $_cors_allowed, true)) { header('Access-Control-Allow-Origin: ' . $_cors_origin); header('Vary: Origin'); }
 header('Access-Control-Allow-Methods: GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');

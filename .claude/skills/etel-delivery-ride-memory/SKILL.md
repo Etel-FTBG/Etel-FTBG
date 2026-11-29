@@ -408,3 +408,11 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 - `EtelGroup/api/boot.php` (main site) answers CORS for `https://etel.et` / `https://www.etel.et` for the public actions only (list_companies, get_site_content, member_count, notify_launch); other actions from that origin get 403.
 - The root legal pages loaded a file that does not exist (`EtelGroup/js/companies.js`); now `companies-r4.js?v=6`.
 - Next: EtelId on `id.etel.et` (A record `id` -> IP of provider A, alias on A, AutoSSL, WordPress address). Still English-only items: the page headline says "Eight Futures" (hard-coded).
+
+## 39. EtelId on id.etel.et - preparation (29 Nov 2026)
+- Plan and Dagi's steps: `docs/ETET_ID.md`. EtelId stays on provider A; `id.etel.et` gets an A record (in provider B's Zone Editor) to provider A's IP, a cPanel domain with document root `public_html/EtelId` (Share document root OFF), AutoSSL, a host-aware block at the top of `public_html/EtelId/.htaccess` (`RewriteRule . /index.php` for host id.etel.et) and `WP_HOME` / `WP_SITEURL` chosen by host in `wp-config.php`. Old address `ethelmarket.com/EtelId` keeps working (NFC cards, app).
+- Code: `etelid_sites_root()` in `EtelId/etel-id.php` = main site address (ethelmarket.com) when EtelId runs on `*.etel.et`; used for sibling links (Group icons, AI widget, Delivery language file / help button), for the calls to Pay / Delivery / Madeya / Gebeya (NFC, admin panels) and for the admin console (`C.sites`). EtelId templates no longer use root-relative paths to siblings, because the web root of id.etel.et is only the EtelId folder. CORS lists of the main site also name `https://id.etel.et`.
+- `build_master_site.py --id-host id.etel.et` points the master page's EtelId links to id.etel.et (use after it works).
+- Passkeys (WebAuthn rp id = host) and sign-in cookies are per name: people sign in again and register face / fingerprint again on id.etel.et.
+- Tests: `EtelId/tests/sites_root_unit.php` (added to ci.yml), `check_id_host.py`, `check_languages.py` accepts the new script tag form.
+- Zips: the EtelId zip goes in the plugin folder layout (section 35).

@@ -85,7 +85,7 @@ OTHERS = ['Etel.Pay/wallet/login.html', 'Etel.Pay/wallet/wallet.html', 'Etel.Pay
           'EtelId/templates/portal.php', 'EtelId/templates/auth-page.php', 'EtelId/templates/admin-console.php', 'EtelId/templates/apply-form.php', 'EtelId/templates/profile-update.php',
           'EtelId/templates/reset-password.php', 'EtelId/templates/verify.php']
 for f in OTHERS:
-    if not re.search(r'<script src="/delivery/js/etel-langs\.js\?v=[0-9.]+"', rd(f)):
+    if not re.search(r'<script src="(?:<\?php echo esc_url\( etelid_sites_root\(\) \); \?>)?/delivery/js/etel-langs\.js\?v=[0-9.]+"', rd(f)):
         bad.append(f + ' does not load /delivery/js/etel-langs.js')
 for f in OTHERS:
     if f.startswith('Etel.Pay') and 'data-lang-key="ep_lang"' not in rd(f):

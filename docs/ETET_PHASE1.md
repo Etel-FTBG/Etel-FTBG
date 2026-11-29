@@ -55,3 +55,5 @@ Dagi bought etel.et with a small hosting account (cPanel at `warners.hostns.io`)
 - Steps on A: upload the changed files (`EtelGroup/api/boot.php` and the legal pages). Clear SpeedyCache.
 - EtelId "on etel.et": because etel.et is on another hosting, `etel.et/EtelId` cannot be a folder of the same site. The way is `id.etel.et`: in the Zone Editor of B add an A record `id` -> the IP of provider A, add `id.etel.et` in provider A's cPanel (share the EtelId folder), AutoSSL, then the WordPress address. That is the next step, after the master page works.
 - The steps for an alias on provider A (above) are only needed if etel.et is later moved to provider A.
+
+> EtelId on its own name: see `docs/ETET_ID.md` (the wp-config.php block of step 4 above is replaced by the one there).
