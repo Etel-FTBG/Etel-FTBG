@@ -35,11 +35,11 @@ $etel_host = isset($_SERVER['HTTP_HOST']) ? strtolower($_SERVER['HTTP_HOST']) : 
 if ($etel_host === 'id.etel.et') {
     define('WP_HOME',    'https://id.etel.et');
     define('WP_SITEURL', 'https://id.etel.et');
-} elseif ($etel_host === 'ethelmarket.com' || $etel_host === 'www.ethelmarket.com') {
+} elseif (in_array($etel_host, array('ethelmarket.com','www.ethelmarket.com','etel.et','www.etel.et'), true)) {
     define('WP_HOME',    'https://' . $etel_host . '/EtelId');
     define('WP_SITEURL', 'https://' . $etel_host . '/EtelId');
 }
-define('ETELID_SITES_ROOT', 'https://ethelmarket.com');
+define('ETELID_SITES_ROOT', 'https://ethelmarket.com');   // change to https://etel.et when etel.et is served from provider A
 ```
 8. **Clear the cache** (SpeedyCache) and test (below).
 9. **Master page**: when id.etel.et works, Claude builds the master page again with `--id-host id.etel.et`; Dagi uploads it to provider B.
@@ -54,3 +54,16 @@ Remove the block from `.htaccess` and the block from `wp-config.php` (or put the
 
 ## Later (phase 2)
 Make id.etel.et the official address: 301 from ethelmarket.com/EtelId, change the saved WordPress Address, the ETEL app and Telegram webhook addresses, and the master page links (already possible with `--id-host`).
+
+## id.etel.et front page (30 Nov 2026)
+Opening `https://id.etel.et/` now stays on id.etel.et: it goes to `/portal/`, and a signed-out visitor goes on to `/login/`. (Code: `EtelID_Rewrite::redirect_id_root`; only host id.etel.et, only the front page.) It needs the wp-config block above.
+
+## Simple route for etel.et (decided 30 Nov 2026)
+etel.et becomes an alias of the main hosting on provider A (no data copy, nothing moves):
+1. Provider A cPanel -> Domains -> add `etel.et` and `www.etel.et` with Share document root ticked (same folder as ethelmarket.com).
+2. Provider B Zone Editor: change the `etel.et` and `www` A records to provider A's IP. Keep `id`, MX and mail records.
+3. Ask hostns support to run AutoSSL for etel.et, www.etel.et and id.etel.et.
+4. wp-config block above already lists etel.et. EtelId sibling links keep using ethelmarket.com until phase 2.
+5. Test every system on both names. Old links, NFC cards and QR codes on ethelmarket.com keep working.
+Note: the master page now on provider B is replaced by the main site once the A records change.
+Phase 2: canonical / hreflang / og tags, sitemap, 301 from ethelmarket.com, ETEL app base URL.

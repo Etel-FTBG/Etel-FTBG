@@ -25,6 +25,7 @@ class EtelID_Rewrite {
         add_action( 'init',                   array( __CLASS__, 'add_rules'       ) );
         add_filter( 'query_vars',             array( __CLASS__, 'add_vars'        ) );
         add_action( 'template_include',       array( __CLASS__, 'route'           ), 999 );
+        add_action( 'template_redirect',      array( __CLASS__, 'redirect_id_root'  ), 0 );
         add_action( 'template_redirect',      array( __CLASS__, 'redirect_wp_pages' ) );
         add_action( 'template_redirect',      array( __CLASS__, 'redirect_long_to_short' ), 1 );
         add_action( 'wp_loaded',              array( __CLASS__, 'maybe_flush'     ) );
@@ -210,6 +211,18 @@ class EtelID_Rewrite {
             wp_redirect( home_url( '/' . $m[2] . '/' . $m[3] . '/' ) . ( isset( $m[4] ) ? $m[4] : '' ), 301 );
             exit;
         }
+    }
+
+    /* -- On id.etel.et the front page opens the Etel-ID sign-in (the portal if the member is already signed in),
+       on id.etel.et itself. Elsewhere the front page keeps its old job (it leads to the apply form). -- */
+    public static function redirect_id_root() {
+        $host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( $_SERVER['HTTP_HOST'] ) : '';
+        if ( $host !== 'id.etel.et' ) return;
+        $uri  = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/';
+        $path = parse_url( $uri, PHP_URL_PATH );
+        if ( $path !== '/' && $path !== '' && $path !== '/index.php' ) return;
+        wp_safe_redirect( home_url( '/portal/' ), 302 );   /* /portal/ sends a signed-out visitor on to /login/ */
+        exit;
     }
 
     /* -- Redirect WP pages with matching slugs -- */

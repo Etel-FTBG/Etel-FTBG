@@ -416,3 +416,8 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 - Passkeys (WebAuthn rp id = host) and sign-in cookies are per name: people sign in again and register face / fingerprint again on id.etel.et.
 - Tests: `EtelId/tests/sites_root_unit.php` (added to ci.yml), `check_id_host.py`, `check_languages.py` accepts the new script tag form.
 - Zips: the EtelId zip goes in the plugin folder layout (section 35).
+
+## 40. id.etel.et opens on itself; etel.et as alias (30 Nov 2026)
+- `EtelID_Rewrite::redirect_id_root`: host id.etel.et, path `/` -> `/portal/` (302) -> `/login/` when signed out. Test `EtelId/tests/id_root_unit.php` (in ci.yml).
+- `etelid_sites_root()`: only `*.etel.et` subdomains (not etel.et / www) map to https://ethelmarket.com; etel.et served from A keeps its own host.
+- Decision: simple route = etel.et and www.etel.et added on provider A as alias (Share document root), A records in B's Zone Editor changed to A's IP. EtelId stays on A (not moved to B: personal data, other systems call it). Steps in `docs/ETET_ID.md`.
