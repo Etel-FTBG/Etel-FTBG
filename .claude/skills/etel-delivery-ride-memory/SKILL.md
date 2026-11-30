@@ -421,3 +421,6 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 - `EtelID_Rewrite::redirect_id_root`: host id.etel.et, path `/` -> `/portal/` (302) -> `/login/` when signed out. Test `EtelId/tests/id_root_unit.php` (in ci.yml).
 - `etelid_sites_root()`: only `*.etel.et` subdomains (not etel.et / www) map to https://ethelmarket.com; etel.et served from A keeps its own host.
 - Decision: simple route = etel.et and www.etel.et added on provider A as alias (Share document root), A records in B's Zone Editor changed to A's IP. EtelId stays on A (not moved to B: personal data, other systems call it). Steps in `docs/ETET_ID.md`.
+
+## 41. Portal app buttons on id.etel.et (1 Dec 2026)
+- Driver / Rider / Customer buttons sent people back to id.etel.et/portal/ (the saved Settings address was a path or an id.etel.et address). `etelid_sibling_url()` in `EtelId/etel-id.php` turns a path or an id.etel.et address into the main-site address; used in `templates/portal.php`. Test in `sites_root_unit.php`.
