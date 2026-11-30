@@ -424,3 +424,6 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 
 ## 41. Portal app buttons on id.etel.et (1 Dec 2026)
 - Driver / Rider / Customer buttons sent people back to id.etel.et/portal/ (the saved Settings address was a path or an id.etel.et address). `etelid_sibling_url()` in `EtelId/etel-id.php` turns a path or an id.etel.et address into the main-site address; used in `templates/portal.php`. Test in `sites_root_unit.php`.
+
+## 42. Empty app address in Settings (1 Dec 2026)
+- If an app address (Driver / Rider / Customer) was saved EMPTY in EtelId Settings, the portal button had `href=""` and just reopened the portal in a new tab. `portal.php` now falls back to the default ethelmarket.com address when the saved value is empty. Driver worked, Rider and Customer did not (screenshot 1 Dec 2026).
