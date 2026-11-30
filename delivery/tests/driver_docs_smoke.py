@@ -61,7 +61,9 @@ had_row = etel_test_db.query_text("SELECT COUNT(*) FROM ride_drivers WHERE user_
 check("the demo courier can be made a ride driver", etel_test_db.onboard_driver(UID))
 # make sure the date columns exist (the driver app creates them when Documents is opened)
 call("driver_get_compliance_status", {}, drv)
-etel_test_db.run_sql("UPDATE ride_drivers SET insurance_expiry_date = DATE_SUB(CURDATE(), INTERVAL 3 DAY) WHERE user_id = %d" % UID)
+# The app counts days in Addis time (UTC+3); the test database session runs in UTC. CURDATE() is one day behind between 21:00 and 24:00 UTC, so use the Addis date here.
+ADDIS_TODAY = "DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR)"
+etel_test_db.run_sql("UPDATE ride_drivers SET insurance_expiry_date = DATE_SUB(%s, INTERVAL 3 DAY) WHERE user_id = %d" % (ADDIS_TODAY, UID))
 
 st, r = call("admin_driver_trust", {})
 check("nobody signed in is refused", st == 401, (st, r))
@@ -81,7 +83,7 @@ st, r = call("admin_hub_settings_save", {"settings": {"trust_block_expired_docs"
 check("the owner switches it on", st == 200 and r.get("success") is True, (st, r))
 st, r = call("driver_go_online", {"lat": 7.06, "lng": 38.47}, drv)
 check("with the switch ON the driver cannot go online and is told which document", st == 403 and "insurance" in (r.get("message") or "") and r.get("code") == "docs_expired" and r.get("documents") == ["insurance"], (st, r))
-etel_test_db.run_sql("UPDATE ride_drivers SET insurance_expiry_date = DATE_ADD(CURDATE(), INTERVAL 100 DAY) WHERE user_id = %d" % UID)
+etel_test_db.run_sql("UPDATE ride_drivers SET insurance_expiry_date = DATE_ADD(%s, INTERVAL 100 DAY) WHERE user_id = %d" % (ADDIS_TODAY, UID))
 st, r = call("driver_go_online", {"lat": 7.06, "lng": 38.47}, drv)
 check("after the renewal (a date in the future) the driver can go online again", st == 200 and r.get("success") is True, (st, r))
 call("driver_go_offline", {}, drv)
@@ -92,7 +94,7 @@ st, r = call("admin_hub_settings_save", {"settings": {"trust_block_expired_docs"
 check("the owner switches it off again", st == 200, (st, r))
 
 # the cron reports its reminder count
-etel_test_db.run_sql("UPDATE ride_drivers SET insurance_expiry_date = DATE_ADD(CURDATE(), INTERVAL 2 DAY) WHERE user_id = %d" % UID)
+etel_test_db.run_sql("UPDATE ride_drivers SET insurance_expiry_date = DATE_ADD(%s, INTERVAL 2 DAY) WHERE user_id = %d" % (ADDIS_TODAY, UID))
 etel_test_db.run_sql("DELETE FROM driver_doc_reminders WHERE driver_user_id = %d" % UID)
 root = os.path.join(HERE, "..", "api")
 out = subprocess.run(["php", os.path.join(root, "cron_ride_monitor.php")], capture_output=True, text=True, timeout=120, cwd=root)
