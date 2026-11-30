@@ -2,7 +2,7 @@
 // Minimal SW: does NOT intercept any fetches.
 // This prevents interference with WebLLM model downloads.
 
-const CACHE      = 'etel-v8';
+const CACHE      = 'etel-v9';
 const SKILL_CACHE = 'etel-skills-v1';
 
 // ── INSTALL ──

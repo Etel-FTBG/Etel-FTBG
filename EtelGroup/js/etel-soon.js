@@ -1,0 +1,62 @@
+/* ETEL - Coming Soon page for the public (step 2 of the Coming Soon gate; shared, loaded by etel-langs.js).
+ * Asks /EtelGroup/api/soon_status.php whether the gate is ON and whether this visitor may pass (admin, chosen member, chosen IP, chosen device).
+ * Not allowed -> a full-screen Coming Soon page covers the page. Never runs on EtelId (people must sign in) or on the legal pages.
+ * Any error or no answer -> nothing happens (fails open). The real protection for data is the API gate; this is the public-facing page. */
+(function () {
+  'use strict';
+  if (window.__etelSoon) return;
+  window.__etelSoon = 1;
+  var h = location.hostname, p = location.pathname;
+  if (/^id\./i.test(h) && /\.etel\.et$/i.test(h)) return;
+  if (/^\/EtelId(\/|$)/i.test(p)) return;
+  if (/(^|\/)(privacy|terms|cookie-policy|delete-account)(\.html)?\/?$/i.test(p)) return;
+  var KEY = 'etel_soon_v1', TTL = 60000;
+
+  function lang() { try { return localStorage.getItem('etel_lang') || 'en'; } catch (e) { return 'en'; } }
+  function show(d) {
+    if (document.getElementById('etel-soon')) return;
+    var msg = (lang() === 'am' && d.message_am) ? d.message_am : (d.message_en || 'Coming soon');
+    var css = document.createElement('style');
+    css.textContent = '#etel-soon{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;' +
+      'background:radial-gradient(circle at 50% 30%,#12254a 0%,#070d1c 70%);color:#f3e6bf;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
+      '#etel-soon img{width:92px;height:92px;border-radius:50%;box-shadow:0 0 0 3px #c9a24a}' +
+      '#etel-soon h1{margin:0;font-size:clamp(26px,6vw,40px);letter-spacing:.04em;color:#e6c26a}' +
+      '#etel-soon p{margin:0;max-width:32em;font-size:clamp(16px,3.6vw,20px);line-height:1.5}' +
+      '#etel-soon a{display:inline-block;margin-top:6px;padding:12px 26px;border-radius:999px;border:1px solid #c9a24a;color:#e6c26a;text-decoration:none;font-weight:600}' +
+      'html.etel-soon-on,html.etel-soon-on body{overflow:hidden!important}';
+    document.head.appendChild(css);
+    var box = document.createElement('div');
+    box.id = 'etel-soon';
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('data-no-i18n', '1');
+    var img = document.createElement('img'); img.src = '/EtelGroup/icons/tab-icon-96.png'; img.alt = 'Etel Group';
+    var t = document.createElement('h1'); t.textContent = 'ETEL';
+    var m = document.createElement('p'); m.textContent = msg;
+    var a = document.createElement('a'); a.href = '/EtelId/login/'; a.textContent = 'Member sign in';
+    box.appendChild(img); box.appendChild(t); box.appendChild(m); box.appendChild(a);
+    document.documentElement.classList.add('etel-soon-on');
+    (document.body || document.documentElement).appendChild(box);
+  }
+  function decide(d) {
+    if (d && d.on && d.allowed === false) show(d);
+  }
+  var cached = null;
+  try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { cached = null; }
+  if (cached && cached.t && Date.now() - cached.t < TTL) {
+    if (cached.d && cached.d.on && cached.d.allowed === false) {
+      if (document.body) decide(cached.d); else document.addEventListener('DOMContentLoaded', function () { decide(cached.d); });
+    }
+    return;
+  }
+  var go = function () {
+    if (!window.fetch) return;
+    fetch('/EtelGroup/api/soon_status.php', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || typeof d !== 'object') return;
+        try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+        if (document.body) decide(d); else document.addEventListener('DOMContentLoaded', function () { decide(d); });
+      })['catch'](function () {});
+  };
+  go();
+})();
