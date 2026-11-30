@@ -11,6 +11,10 @@ $t = function ( $name, $got, $want ) use ( &$fail ) { if ( $got === $want ) { ec
 $t( 'on ethelmarket.com/EtelId the main site is ethelmarket.com', etelid_sites_root(), 'https://ethelmarket.com' );
 $GLOBALS['__home'] = 'https://www.ethelmarket.com/EtelId';
 $t( 'www stays www', etelid_sites_root(), 'https://www.ethelmarket.com' );
+$GLOBALS['__home'] = 'https://etel.et/EtelId';
+$t( 'on etel.et/EtelId (the same site under a second name) the main site is etel.et', etelid_sites_root(), 'https://etel.et' );
+$GLOBALS['__home'] = 'https://www.etel.et/EtelId';
+$t( 'www.etel.et stays itself', etelid_sites_root(), 'https://www.etel.et' );
 $GLOBALS['__home'] = 'https://id.etel.et';
 $t( 'on id.etel.et the main site is still ethelmarket.com', etelid_sites_root(), 'https://ethelmarket.com' );
 $GLOBALS['__home'] = 'https://ID.ETEL.ET';
