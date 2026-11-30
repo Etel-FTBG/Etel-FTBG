@@ -30,6 +30,17 @@ function etelid_sites_root() {
     return ( isset( $p['scheme'] ) ? $p['scheme'] : 'https' ) . '://' . $host;
 }
 
+/* A saved sibling-system address (Driver / Rider / Customer app ...) made safe for every name EtelID is opened on:
+ * a path that starts with "/" and an address on id.etel.et itself both point to the main site, where the siblings live. */
+function etelid_sibling_url( $url ) {
+    $url = trim( (string) $url );
+    if ( $url === '' ) return $url;
+    $root = etelid_sites_root();
+    if ( $url[0] === '/' && substr( $url, 0, 2 ) !== '//' ) return $root . $url;
+    if ( preg_match( '#^https?://id\.etel\.et(/|$)#i', $url ) ) return $root . preg_replace( '#^https?://id\.etel\.et#i', '', $url );
+    return $url;
+}
+
 /* ── Autoload includes ──────────────────────────────────────── */
 $includes = array(
     'includes/etel-logo-b64.php',
