@@ -77,6 +77,7 @@ $includes = array(
     'includes/class-etelid-password-reset.php',   /* self-service Forgot Password (email + Telegram) */
     'includes/class-etelid-phone-verify.php',     /* prove a new member owns their phone number (code by SMS / WhatsApp) */
     'includes/class-etelid-rewrite.php',
+    'includes/class-etelid-soon.php',             /* Coming Soon gate: pass cookie for the admin, chosen members and chosen devices */
     'includes/class-etelid-rest-hardening.php',   /* audit Oct 2026: no public REST index / user list */
     'includes/class-etelid-code.php',             /* Etel Code: member-chosen short login code (E1616) */
 );

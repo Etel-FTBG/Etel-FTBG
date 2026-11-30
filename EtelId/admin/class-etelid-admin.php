@@ -160,6 +160,7 @@ class EtelID_Admin {
     }
 
     public static function page_settings() {
+        $soon_res = null;
         if ( isset( $_POST['_etelid_settings_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_etelid_settings_nonce'] ) ), 'etelid_settings' ) && current_user_can( 'manage_options' ) ) {
             update_option( 'etelid_org_name',          sanitize_text_field( wp_unslash( (isset($_POST['org_name'])           ? $_POST['org_name']           : '') ) ) );
             update_option( 'etelid_org_website',       sanitize_text_field( wp_unslash( (isset($_POST['org_website'])        ? $_POST['org_website']        : '') ) ) );
@@ -185,6 +186,8 @@ class EtelID_Admin {
             update_option( 'etelid_driver_app_url',   esc_url_raw( wp_unslash( (isset($_POST['driver_app_url'])   ? $_POST['driver_app_url']   : '') ) ) );
             update_option( 'etelid_ride_app_url',     esc_url_raw( wp_unslash( (isset($_POST['ride_app_url'])     ? $_POST['ride_app_url']     : '') ) ) );
             update_option( 'etelid_customer_app_url', esc_url_raw( wp_unslash( (isset($_POST['customer_app_url']) ? $_POST['customer_app_url'] : '') ) ) );
+            /* Coming Soon gate (all companies) */
+            if ( isset( $_POST['soon_present'] ) ) { $soon_res = EtelID_Soon::save_from_post( $_POST ); }
         }
         include ETELID_PATH . 'admin/views/settings.php';
     }
