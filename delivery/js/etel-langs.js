@@ -1,14 +1,16 @@
 /* ETEL - language switch for all Ethiopian languages (v1.0, 28 Nov 2026; shared, additive: no bundle release)
  *
  * One picker replaces the old two-language (EN / Amharic) buttons on the Delivery apps: English, Amharic, Afaan Oromoo, Tigrinya, Somali, Afar.
- * - The choice is stored under the same key as before (etel_lang) as a two-letter code: en, am, om, ti, so, aa. One choice carries across ETEL apps.
- * - Picking a language saves it (and, when signed in, on the account: api set_user_language) and reloads the page, so every app engine starts clean in that language.
+ * - The choice is stored under the same key as before (etel_lang): en, am, om, ti, so, aa. It carries across ETEL apps.
+ * - Picking a language saves it (and on the account when signed in: set_user_language) and reloads the page.
  * - English and Amharic stay with the apps' own engines (nothing changes for them). The new languages (om, ti, so, aa) are done HERE: every piece of visible English text is
  *   looked up in that language's dictionary (i18n/<code>.js, English text -> translated text) and swapped; text drawn later is translated too. Text with no entry stays English.
- *   The new languages are BETA: first drafts that a native reader should check; the picker says so.
- * - Never touches typed values, scripts, styles, maps, anything marked data-no-i18n.
- * - The picker sits where the old EN / Amharic button was (that button is hidden); a page with none gets a small floating button.
+ *   The new languages are BETA drafts (the picker says so).
+ * - Never touches typed values, scripts, styles, maps.
+ * - The picker sits where the old EN / Amharic button was, or floats.
  */
+/* Coming Soon gate script (acts only when the gate is ON) */
+(function(){try{var s=document.createElement('script');s.src='/EtelGroup/js/etel-soon.js?v=1';document.head.appendChild(s)}catch(e){}})();
 (function () {
   'use strict';
   if (window.EtelLangs) return;

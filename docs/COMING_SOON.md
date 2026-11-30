@@ -8,8 +8,8 @@ One master switch. When it is ON, the public sees a Coming Soon page. These peop
 EtelId itself is never closed: people must be able to sign in.
 
 ## Steps (we build it in three safe steps)
-1. **Step 1 (this change): the engine and the settings panel. Nothing is closed yet.** Files: `EtelGroup/php/coming_soon.php`, `EtelGroup/php/data/.htaccess`, `EtelId/includes/class-etelid-soon.php`, the panel in Etel-ID > Settings. The switch is OFF by default.
-2. Step 2: the gate on Delivery / Ride / Driver (API answers "coming soon" to the public) and the Coming Soon page for web pages (one small script, loaded by `etel-langs.js`).
+1. **Step 1 (done, PR 1020): the engine and the settings panel. Nothing is closed yet.** Files: `EtelGroup/php/coming_soon.php`, `EtelGroup/php/data/.htaccess`, `EtelId/includes/class-etelid-soon.php`, the panel in Etel-ID > Settings. The switch is OFF by default.
+2. **Step 2 (this change): the gate is now enforced on Delivery / Ride / Driver / Courier (the API `delivery/api/boot.php` answers 503 `coming_soon` to the public) and the Coming Soon page covers every web page that loads `etel-langs.js` (all systems).** New files: `EtelGroup/api/soon_status.php`, `EtelGroup/js/etel-soon.js`. `etel-langs.js` loads the script; its `?v=` went 11 -> 12 on every page.
 3. Step 3: the same gate on Pay, Taxi, Gebeya, Madeya, ERP and the Group pages.
 
 ## Install step 1 (provider A, File Manager)
@@ -24,3 +24,10 @@ EtelId itself is never closed: people must be able to sign in.
 - Phone networks in Ethiopia share IP addresses between many people: use IPs only for the office. Devices and members are the better way.
 - A pass cookie belongs to one name (ethelmarket.com, etel.et, id.etel.et are separate). Open the device link on the name you use.
 - "Sign everyone out of the pass" makes a new secret: every pass stops working.
+
+## Step 2 details
+- Open always: EtelId (sign-in), `privacy`, `terms`, `cookie-policy`, `delete-account` pages (Play Store needs them), the health actions `ping`, `db_ping`, `version_check`, `session_ping`, cron scripts, payment callbacks and the Telegram webhook (they are separate files, not the API router).
+- Not yet closed: the APIs of Pay, Taxi, Gebeya, Madeya, ERP (step 3). Their web pages already show the Coming Soon page.
+- The page script is the public-facing screen; the API gate is the real protection of the data.
+- Admins: sign in to EtelId first (on the same web address), then open the admin page. That sets the pass. Or keep your office IP / your device link.
+- Test it: switch ON in Etel-ID > Settings, open the site in a private window (you see Coming Soon), then open your device link in the normal window (you pass).

@@ -214,6 +214,23 @@ $action = isset($body['action'])   ? trim($body['action'])
    Costs one tiny file write per request, no database. Never allowed to break a request. */
 try { require_once __DIR__ . '/lib/shield.php'; etel_shield_guard($action, $body, $raw); } catch (Exception $e) {} catch (Throwable $e) {}
 
+/* Coming Soon gate (EtelGroup/php/coming_soon.php, switched in Etel-ID > Settings): while it is ON, only the admin, chosen members, chosen IPs and chosen devices may use the API.
+   Everyone else gets a 503 "coming_soon". Health checks stay open. Fails OPEN on any problem. Emergency OFF: empty file EtelGroup/php/data/SOON_OFF. */
+try {
+    $___soon = __DIR__ . '/../../EtelGroup/php/coming_soon.php';
+    if (PHP_SAPI !== 'cli' && is_file($___soon) && !in_array($action, array('ping', 'db_ping', 'version_check', 'session_ping'), true)) {
+        require_once $___soon;
+        $___cfg = etel_soon_load();
+        if (etel_soon_active($___cfg) && !etel_soon_request_allowed()) {
+            http_response_code(503);
+            header('Content-Type: application/json; charset=utf-8');
+            header('Retry-After: 3600');
+            echo json_encode(array('success' => false, 'coming_soon' => true, 'code' => 'coming_soon', 'message' => etel_soon_message($___cfg, 'en'), 'message_am' => etel_soon_message($___cfg, 'am')));
+            exit;
+        }
+    }
+} catch (Exception $e) {} catch (Throwable $e) {}
+
 /* API health counters (one cheap row update per request, see lib/api_perf.php).
    Never allowed to break a request. */
 try { require_once __DIR__ . '/lib/api_perf.php'; etel_perf_install($action); } catch (Exception $e) {} catch (Throwable $e) {}
