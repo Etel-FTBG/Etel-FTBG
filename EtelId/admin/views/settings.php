@@ -237,6 +237,57 @@ if ( isset( $_POST['_etelid_settings_nonce'] ) &&
         </div>
       </div>
 
+      <!-- Coming Soon gate -->
+      <?php
+      $soon_ok  = EtelID_Soon::engine();
+      $soon_cfg = $soon_ok ? etel_soon_load() : null;
+      ?>
+      <div class="eid-panel" style="margin-bottom:20px;">
+        <div class="eid-panel-header"><h3>&#128679; Coming Soon (all companies)</h3></div>
+        <div class="eid-panel-body" style="display:flex;flex-direction:column;gap:14px;">
+          <input type="hidden" name="soon_present" value="1">
+          <?php if ( ! $soon_ok ) : ?>
+            <span style="font-size:12px;color:#b45309;">The shared engine (EtelGroup/php/coming_soon.php) is not on this server yet, so this panel is off.</span>
+          <?php else : ?>
+            <?php if ( is_array( $soon_res ) ) : ?>
+              <div style="padding:10px 14px;border-radius:8px;border:1px solid <?php echo $soon_res['saved'] ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.4)'; ?>;font-size:13px;">
+                <?php echo $soon_res['saved'] ? 'Saved.' : esc_html( $soon_res['note'] ? $soon_res['note'] : 'Not saved.' ); ?>
+                <?php if ( ! empty( $soon_res['new_link'] ) ) : ?>
+                  <br><strong>New device link (shown once - open it on that device):</strong><br>
+                  <code style="word-break:break-all;"><?php echo esc_html( $soon_res['new_link'] ); ?></code>
+                <?php endif; ?>
+              </div>
+              <?php $soon_cfg = etel_soon_load(); ?>
+            <?php endif; ?>
+            <span style="font-size:11px;color:var(--ink3);">When ON, everyone sees the Coming Soon page except the admin, the chosen members, the chosen IP addresses and the chosen devices. EtelId stays open so people can sign in. Emergency OFF without signing in: create an empty file EtelGroup/php/data/SOON_OFF.</span>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600;">
+              <input type="checkbox" name="soon_on" value="1" <?php checked( ! empty( $soon_cfg['on'] ) ); ?>> Coming Soon is ON for the public
+            </label>
+            <div class="eid-field"><label>Message (English)</label>
+              <input type="text" name="soon_msg_en" value="<?php echo esc_attr( $soon_cfg['message_en'] ); ?>"></div>
+            <div class="eid-field"><label>Message (Amharic, optional)</label>
+              <input type="text" name="soon_msg_am" value="<?php echo esc_attr( $soon_cfg['message_am'] ); ?>"></div>
+            <div class="eid-field"><label>Chosen members (EtelId codes, one per line, for example EG-2026-00002). The admin is always let in.</label>
+              <textarea name="soon_users" rows="3"><?php echo esc_textarea( implode( "\n", $soon_cfg['users'] ) ); ?></textarea></div>
+            <div class="eid-field"><label>Chosen IP addresses (one per line; exact or like 196.188.0.0/16). Phone networks share addresses between many people, so use this for your office.</label>
+              <textarea name="soon_ips" rows="3"><?php echo esc_textarea( implode( "\n", $soon_cfg['ips'] ) ); ?></textarea></div>
+            <div class="eid-field"><label>Chosen devices</label>
+              <?php if ( empty( $soon_cfg['devices'] ) ) : ?><span style="font-size:12px;color:var(--ink3);">None yet.</span><?php endif; ?>
+              <?php foreach ( $soon_cfg['devices'] as $did => $dev ) : ?>
+                <label style="display:flex;gap:8px;align-items:center;font-size:13px;">
+                  <input type="checkbox" name="soon_remove[]" value="<?php echo esc_attr( $did ); ?>">
+                  Remove: <?php echo esc_html( isset( $dev['label'] ) ? $dev['label'] : $did ); ?> (<?php echo esc_html( gmdate( 'Y-m-d', isset( $dev['created'] ) ? (int) $dev['created'] : 0 ) ); ?>)
+                </label>
+              <?php endforeach; ?>
+              <input type="text" name="soon_new_device" placeholder="New device name, for example Dagi phone (a link is made when you save)">
+            </div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:13px;">
+              <input type="checkbox" name="soon_signout" value="1"> Sign everyone out of the pass (all pass cookies stop working, devices need their link again)
+            </label>
+          <?php endif; ?>
+        </div>
+      </div>
+
       <!-- Save -->
       <div style="margin-bottom:28px;">
         <button type="submit" class="eid-btn eid-btn-gold" style="padding:13px 32px;font-size:15px;">

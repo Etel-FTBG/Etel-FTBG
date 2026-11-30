@@ -427,3 +427,7 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 
 ## 42. Empty app address in Settings (1 Dec 2026)
 - If an app address (Driver / Rider / Customer) was saved EMPTY in EtelId Settings, the portal button had `href=""` and just reopened the portal in a new tab. `portal.php` now falls back to the default ethelmarket.com address when the saved value is empty. Driver worked, Rider and Customer did not (screenshot 1 Dec 2026).
+
+## 43. Coming Soon gate for all companies (1 Dec 2026)
+- Dagi's choices: all company sites and apps; admin + chosen EtelId members + chosen IPs + chosen devices skip it; installed apps keep working for allowed people; one master switch in an admin page. Plan in `docs/COMING_SOON.md`: step 1 engine + Etel-ID > Settings panel (switch OFF, nothing enforced), step 2 Delivery/Ride/Driver API gate + web overlay via `etel-langs.js`, step 3 other systems.
+- Engine `EtelGroup/php/coming_soon.php` (pure PHP, fails open), settings in `EtelGroup/php/data/coming_soon.data.php` (404 guard line, JSON after it), emergency file `EtelGroup/php/data/SOON_OFF`. Pass cookie `etel_pass` = v1.kind.id.exp.hmac (a admin, u member, d device). EtelId side `EtelId/includes/class-etelid-soon.php` (pass on sign-in, device link `?etelid_soon=CODE`). Tests `EtelId/tests/soon_unit.php`, `soon_admin_unit.php` (both in ci.yml).

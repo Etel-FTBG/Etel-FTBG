@@ -24,6 +24,10 @@ jobs:
         run: php EtelId/tests/sites_root_unit.php
       - name: id.etel.et front page opens the sign-in on itself
         run: php EtelId/tests/id_root_unit.php
+      - name: Coming Soon gate engine
+        run: php EtelId/tests/soon_unit.php
+      - name: Coming Soon settings panel
+        run: php EtelId/tests/soon_admin_unit.php
       - name: Fayda ID photo storage tests
         run: php EtelId/tests/fayda_files_unit.php
       - name: Profile photo shrinker tests
