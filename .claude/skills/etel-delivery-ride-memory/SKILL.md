@@ -458,3 +458,6 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 ## 51. Short app addresses are live; portal buttons use them (1 Dec 2026)
 - ride / delivery / pay / gas .etel.et are live with valid certificates (AutoSSL by provider A, until 1 Mar 2027); the pass cookie `.etel.et` works across them; robots.txt fixed by provider A (home-level .htaccess denied .txt/.md). Madeya Coming Soon in Etel-Madeya confirmed working; www.etel.et has a valid padlock. Live Pay folder is Etel.Pay/wallet.
 - `etelid_short_app_url()` (EtelId/etel-id.php): on the etel.et names the portal's Driver / Rider / Customer buttons show ride.etel.et / delivery.etel.et addresses (saved Settings untouched); on ethelmarket.com they stay (pass is per name). Test in `sites_root_unit.php`; check in `check_etet_subdomains.py`.
+
+## 52. Short app addresses in the Group page text (1 Dec 2026)
+- Dagi asked three things: (1) short addresses in sitemap + Group page text, (2) page-only 301 ethelmarket.com -> etel.et, (3) id.etel.et as the official EtelId address after an NFC card test. (1): Apps row in the Group page contact area + JSON-LD sameAs; NOT in sitemap.xml (they redirect and are gated; `check_etet_seo.py` enforces). (2) and (3) are separate PRs.
