@@ -461,3 +461,6 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 
 ## 54. id.etel.et as the official EtelId address (1 Dec 2026)
 - `EtelId/includes/class-etelid-official.php` + switch `etelid_official_id_host` in Etel-ID > Settings (OFF by default). ON: GET page visits (apply/login/signup/portal/profile) on the other names -> id.etel.et (302); NEW NFC card links (`class-etelid-nfc.php`) and QR verify links (`class-etelid-qr.php`) use https://id.etel.et. NEVER: /m/ (NFC), verify, print, wp-json, wp-admin, ajax, console, POST. SUN verification has no host logic (checked), so cards on both names work. Dagi must run the NFC test in `docs/ETET_ID_OFFICIAL.md` before ticking. Test `EtelId/tests/official_unit.php` (in ci.yml). Later: 301s, app address, Telegram webhook, ETELID_SERVICE_URL.
+
+## 52. Short app addresses in the Group page text (1 Dec 2026)
+- Dagi asked three things: (1) short addresses in sitemap + Group page text, (2) page-only 301 ethelmarket.com -> etel.et, (3) id.etel.et as the official EtelId address after an NFC card test. (1): Apps row in the Group page contact area + JSON-LD sameAs; NOT in sitemap.xml (they redirect and are gated; `check_etet_seo.py` enforces). (2) and (3) are separate PRs.
