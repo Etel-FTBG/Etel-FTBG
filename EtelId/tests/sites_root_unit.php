@@ -8,6 +8,8 @@ function wp_parse_url( $u, $c = -1 ) { return $c === -1 ? parse_url( $u ) : pars
 eval( $m[0] );
 if ( ! preg_match( '/function etelid_sibling_url\(.*?\n\}\n/s', $src, $m2 ) ) { echo "FAILED: sibling function not found\n"; exit( 1 ); }
 eval( $m2[0] );
+if ( ! preg_match( '/function etelid_short_app_url\(.*?\n\}\n/s', $src, $m3 ) ) { echo "FAILED: short app function not found\n"; exit( 1 ); }
+eval( $m3[0] );
 $fail = 0;
 $t = function ( $name, $got, $want ) use ( &$fail ) { if ( $got === $want ) { echo "  PASS  $name\n"; } else { echo "  FAIL  $name: got $got, wanted $want\n"; $fail++; } };
 $t( 'on ethelmarket.com/EtelId the main site is ethelmarket.com', etelid_sites_root(), 'https://ethelmarket.com' );
@@ -29,6 +31,18 @@ $t( 'a path from Settings goes to the main site', etelid_sibling_url( '/delivery
 $t( 'an address on id.etel.et goes to the main site', etelid_sibling_url( 'https://id.etel.et/delivery/ride/' ), 'https://ethelmarket.com/delivery/ride/' );
 $t( 'a full ethelmarket.com address is left alone', etelid_sibling_url( 'https://ethelmarket.com/delivery/customer.html' ), 'https://ethelmarket.com/delivery/customer.html' );
 $t( 'an empty value stays empty', etelid_sibling_url( '' ), '' );
+$GLOBALS['__home'] = 'https://etel.et/EtelId';
+$t( 'etel.et: Rider app -> ride.etel.et', etelid_short_app_url( 'https://ethelmarket.com/delivery/ride/' ), 'https://ride.etel.et/' );
+$t( 'etel.et: Rider app without the last slash', etelid_short_app_url( 'https://ethelmarket.com/delivery/ride' ), 'https://ride.etel.et/' );
+$t( 'etel.et: Driver app -> delivery.etel.et', etelid_short_app_url( 'https://ethelmarket.com/delivery/driver/' ), 'https://delivery.etel.et/delivery/driver/' );
+$t( 'etel.et: Customer app -> delivery.etel.et', etelid_short_app_url( 'https://www.ethelmarket.com/delivery/customer.html' ), 'https://delivery.etel.et/delivery/customer.html' );
+$t( 'etel.et: another address is left alone', etelid_short_app_url( 'https://ethelmarket.com/delivery/driver/?x=1' ), 'https://ethelmarket.com/delivery/driver/?x=1' );
+$t( 'etel.et: an address on another site is left alone', etelid_short_app_url( 'https://example.com/delivery/ride/' ), 'https://example.com/delivery/ride/' );
+$GLOBALS['__home'] = 'https://id.etel.et';
+$t( 'id.etel.et: Rider app -> ride.etel.et', etelid_short_app_url( 'https://ethelmarket.com/delivery/ride/' ), 'https://ride.etel.et/' );
+$GLOBALS['__home'] = 'https://ethelmarket.com/EtelId';
+$t( 'ethelmarket.com keeps the old address (its Coming Soon pass is for that name)', etelid_short_app_url( 'https://ethelmarket.com/delivery/ride/' ), 'https://ethelmarket.com/delivery/ride/' );
+$GLOBALS['__home'] = 'https://id.etel.et';
 define( 'ETELID_SITES_ROOT', 'https://main.example/' );
 $t( 'the wp-config.php constant wins', etelid_sites_root(), 'https://main.example' );
 echo $fail ? "FAILED: $fail\n" : "ALL PASS\n"; exit( $fail ? 1 : 0 );

@@ -41,6 +41,17 @@ function etelid_sibling_url( $url ) {
     return $url;
 }
 
+/* The portal buttons (Driver / Rider / Customer app): on the etel.et names the known ethelmarket.com app addresses are shown as the short addresses
+ * (ride.etel.et, delivery.etel.et). On ethelmarket.com they stay as they are (a Coming Soon pass belongs to one name). The saved Settings are not changed. */
+function etelid_short_app_url( $url ) {
+    $p    = wp_parse_url( home_url() );
+    $host = isset( $p['host'] ) ? $p['host'] : '';
+    if ( ! preg_match( '/(^|\.)etel\.et$/i', $host ) ) return $url;
+    if ( preg_match( '#^https?://(?:www\.)?ethelmarket\.com/delivery/ride/?$#i', $url ) ) return 'https://ride.etel.et/';
+    if ( preg_match( '#^https?://(?:www\.)?ethelmarket\.com/delivery/(driver/|customer\.html)$#i', $url, $m ) ) return 'https://delivery.etel.et/delivery/' . $m[1];
+    return $url;
+}
+
 /* ── Autoload includes ──────────────────────────────────────── */
 $includes = array(
     'includes/etel-logo-b64.php',

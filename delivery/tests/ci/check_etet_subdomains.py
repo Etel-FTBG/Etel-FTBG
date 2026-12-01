@@ -22,6 +22,10 @@ for n in names:
 s = rd('EtelId/etel-id.php')
 if "preg_match( '/^id\\.etel\\.et$/i', $host )" not in s: bad.append('etelid_sites_root() must treat only id.etel.et as a name with its own web root')
 if "'.etel.et'" not in rd('EtelId/includes/class-etelid-soon.php'): bad.append('the Coming Soon pass cookie must be set for .etel.et')
+if 'function etelid_short_app_url(' not in s: bad.append('etelid_short_app_url() is missing (the portal buttons use the short addresses)')
+pt = rd('EtelId/templates/portal.php')
+for v in ('driver_app_url', 'rider_app_url', 'customer_app_url'):
+    if not re.search(r'\$%s\s*= etelid_short_app_url\(' % v, pt): bad.append('portal.php: $%s must go through etelid_short_app_url()' % v)
 if bad:
     print('FAIL check_etet_subdomains:\n - ' + '\n - '.join(bad)); sys.exit(1)
 print('ok check_etet_subdomains')

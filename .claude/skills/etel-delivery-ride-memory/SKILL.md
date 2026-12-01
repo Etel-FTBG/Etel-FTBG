@@ -454,3 +454,7 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 
 ## 50. Madeya live folder is Etel-Madeya (1 Dec 2026)
 - Dagi: the Madeya in use is `public_html/Etel-Madeya` (repo folder `EtelMadeya`; the server also keeps an older `EtelMadeya` copy). Deploy Madeya files to `Etel-Madeya/`. gas.etel.et -> /Etel-Madeya/; delivery/index.html + servicegiver.html now link /Etel-Madeya/; robots disallows /Etel-Madeya/api/. The Coming Soon gate lines (step 3) went to the old EtelMadeya folder first: they must also be uploaded to Etel-Madeya (compare with the live files before overwriting). Same question for the other systems: ask which folder name is live before assuming the repo name.
+
+## 51. Short app addresses are live; portal buttons use them (1 Dec 2026)
+- ride / delivery / pay / gas .etel.et are live with valid certificates (AutoSSL by provider A, until 1 Mar 2027); the pass cookie `.etel.et` works across them; robots.txt fixed by provider A (home-level .htaccess denied .txt/.md). Madeya Coming Soon in Etel-Madeya confirmed working; www.etel.et has a valid padlock. Live Pay folder is Etel.Pay/wallet.
+- `etelid_short_app_url()` (EtelId/etel-id.php): on the etel.et names the portal's Driver / Rider / Customer buttons show ride.etel.et / delivery.etel.et addresses (saved Settings untouched); on ethelmarket.com they stay (pass is per name). Test in `sites_root_unit.php`; check in `check_etet_subdomains.py`.

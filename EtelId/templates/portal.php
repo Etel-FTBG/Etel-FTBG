@@ -31,9 +31,9 @@ $org_name     = get_option('etelid_org_name','Etel Group');
  * "Driver" -> the Ride system's driver console, "Rider" -> the Ride
  * system's passenger-facing app, "Customer" -> the Delivery ordering
  * app. Confirm/adjust these under Etel-ID > Settings if any are wrong. */
-$driver_app_url   = etelid_sibling_url( get_option('etelid_driver_app_url', '') ?: 'https://ethelmarket.com/delivery/driver/' );
-$rider_app_url    = etelid_sibling_url( get_option('etelid_ride_app_url', '') ?: 'https://ethelmarket.com/delivery/ride/' );
-$customer_app_url = etelid_sibling_url( get_option('etelid_customer_app_url', '') ?: 'https://ethelmarket.com/delivery/customer.html' );
+$driver_app_url   = etelid_short_app_url( etelid_sibling_url( get_option('etelid_driver_app_url', '') ?: 'https://ethelmarket.com/delivery/driver/' ) );
+$rider_app_url    = etelid_short_app_url( etelid_sibling_url( get_option('etelid_ride_app_url', '') ?: 'https://ethelmarket.com/delivery/ride/' ) );
+$customer_app_url = etelid_short_app_url( etelid_sibling_url( get_option('etelid_customer_app_url', '') ?: 'https://ethelmarket.com/delivery/customer.html' ) );
 $logo_src     = defined('ETELID_LOGO_B64') ? ETELID_LOGO_B64 : ETELID_URL.'public/images/etel-logo.png';
 $nonce        = wp_create_nonce('etelid_auth');
 $ajax         = admin_url('admin-ajax.php');
