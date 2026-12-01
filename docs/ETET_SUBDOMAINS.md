@@ -36,3 +36,6 @@ Roll-back: remove the block from `.htaccess`, remove the four domains in provide
 - Coming Soon: the pass cookie is now set for `.etel.et`, so ONE admin sign-in (or device link) on any etel.et name covers etel.et, www, id, ride, delivery, pay and gas. ethelmarket.com keeps its own pass.
 - `etelid_sites_root()` now treats only `id.etel.et` as a name with its own web root; on the four app names (and etel.et) the sibling systems are next to EtelId.
 - The service workers / PWA install keep their paths: install the app from the name you want people to use.
+
+## Portal buttons use the short addresses (1 Dec 2026)
+On the etel.et names (etel.et, id.etel.et, ride / delivery / pay / gas .etel.et) the portal buttons show the short addresses: Rider App -> `https://ride.etel.et/`, Customer App -> `https://delivery.etel.et/delivery/customer.html`, Driver App -> `https://delivery.etel.et/delivery/driver/`. The addresses saved in Etel-ID > Settings are NOT changed: the portal only shows the short form of the known ethelmarket.com app addresses (`etelid_short_app_url()`). On ethelmarket.com the buttons keep the old addresses, because a Coming Soon pass belongs to one name (a member who signs in at ethelmarket.com has a pass for ethelmarket.com only). Use the portal at https://etel.et/EtelId/portal/ from now on.
