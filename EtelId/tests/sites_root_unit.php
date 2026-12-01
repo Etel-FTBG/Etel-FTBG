@@ -17,6 +17,7 @@ $GLOBALS['__home'] = 'https://etel.et/EtelId';
 $t( 'on etel.et/EtelId (the same site under a second name) the main site is etel.et', etelid_sites_root(), 'https://etel.et' );
 $GLOBALS['__home'] = 'https://www.etel.et/EtelId';
 $t( 'www.etel.et stays itself', etelid_sites_root(), 'https://www.etel.et' );
+foreach ( array( 'ride', 'delivery', 'pay', 'gas' ) as $h ) { $GLOBALS['__home'] = 'https://' . $h . '.etel.et/EtelId'; $t( "on $h.etel.et the siblings are next to EtelId (same site)", etelid_sites_root(), 'https://' . $h . '.etel.et' ); }
 $GLOBALS['__home'] = 'https://id.etel.et';
 $t( 'on id.etel.et the main site is still ethelmarket.com', etelid_sites_root(), 'https://ethelmarket.com' );
 $GLOBALS['__home'] = 'https://ID.ETEL.ET';

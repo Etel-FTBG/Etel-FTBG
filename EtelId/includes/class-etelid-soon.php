@@ -30,15 +30,23 @@ class EtelID_Soon {
         return $ok;
     }
 
+    /* One pass for every name under etel.et (etel.et, www, id, ride, delivery, pay, gas ...): the cookie is set for .etel.et. ethelmarket.com keeps a host-only cookie. */
+    public static function cookie_domain( $host ) {
+        $host = strtolower( preg_replace( '/:\d+$/', '', (string) $host ) );
+        return ( $host === 'etel.et' || preg_match( '/^[a-z0-9-]+(\.[a-z0-9-]+)*\.etel\.et$/', $host ) ) ? '.etel.et' : '';
+    }
+
     private static function set_cookie( $kind, $id, $days ) {
         $cfg = etel_soon_load();
         if ( $cfg['secret'] === '' ) return false;
         $exp = time() + $days * 86400;
         $val = etel_soon_sign( $cfg, $kind, $id, $exp );
         if ( headers_sent() ) return false;
+        $dom = self::cookie_domain( isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : '' );
         $opt = array( 'expires' => $exp, 'path' => '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax' );
+        if ( $dom !== '' ) { $opt['domain'] = $dom; }
         if ( version_compare( PHP_VERSION, '7.3.0', '>=' ) ) { setcookie( ETEL_SOON_COOKIE, $val, $opt ); }
-        else { setcookie( ETEL_SOON_COOKIE, $val, $exp, '/; samesite=Lax', '', is_ssl(), true ); }
+        else { setcookie( ETEL_SOON_COOKIE, $val, $exp, '/; samesite=Lax', $dom, is_ssl(), true ); }
         $_COOKIE[ ETEL_SOON_COOKIE ] = $val;
         return true;
     }

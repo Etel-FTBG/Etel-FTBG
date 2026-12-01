@@ -20,13 +20,13 @@ define( 'ETELID_URL',       plugin_dir_url( __FILE__ ) );
 define( 'ETELID_SLUG',      'etel-id' );
 
 /* The address of the MAIN site, where the sibling systems live (Delivery, Pay, Ai, Gebeya, Madeya, the Group icons ...).
- * EtelID answers on ethelmarket.com/EtelId, on etel.et/EtelId (the same site under a second name) and on id.etel.et (a name of its own); the siblings are on the main site.
+ * EtelID answers on ethelmarket.com/EtelId, on etel.et/EtelId and the app names ride / delivery / pay / gas .etel.et (all the same site under other names: siblings are next to it) and on id.etel.et (a name of its own, web root = the EtelId folder: the siblings are on the main site).
  * Set ETELID_SITES_ROOT in wp-config.php to force an address. */
 function etelid_sites_root() {
     if ( defined( 'ETELID_SITES_ROOT' ) && ETELID_SITES_ROOT ) return rtrim( ETELID_SITES_ROOT, '/' );
     $p    = wp_parse_url( home_url() );
     $host = isset( $p['host'] ) ? $p['host'] : ( isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : 'ethelmarket.com' );
-    if ( preg_match( '/^(?!www\.)[a-z0-9-]+\.etel\.et$/i', $host ) ) return 'https://ethelmarket.com';   /* id.etel.et: a name of its own, the siblings are on the main site */
+    if ( preg_match( '/^id\.etel\.et$/i', $host ) ) return 'https://ethelmarket.com';   /* id.etel.et: a name of its own, the siblings are on the main site */
     return ( isset( $p['scheme'] ) ? $p['scheme'] : 'https' ) . '://' . $host;
 }
 
