@@ -29,11 +29,12 @@ $t( 'a stranger on another address is still stopped (SERVER_ADDR differs)', subs
 $t( 'an empty service-key header is not a key', substr( $j( 'x', array_merge( $web, array( 'HTTP_X_ETEL_SERVICE_KEY' => '' ) ) ), 0, 1 ), '{' );
 
 $h = $pg( $web );
-$t( 'page: stranger gets the Coming Soon page', array( strpos( $h, '<title>Coming soon</title>' ) !== false, strpos( $h, 'Soon' ) !== false, strpos( $h, 'am-msg' ) !== false, strpos( $h, '/EtelId/login/' ) !== false ), array( true, true, true, true ) );
+$t( 'page: stranger gets the Coming Soon page', array( strpos( $h, '<title>Coming soon - Etel Group</title>' ) !== false, strpos( $h, 'Soon' ) !== false, strpos( $h, 'am-msg' ) !== false, strpos( $h, '/EtelId/login/' ) !== false, strpos( $h, 'window.__ETEL_SOON_FORCE=' ) !== false, strpos( $h, '/EtelGroup/js/etel-soon.js?v=2' ) !== false ), array( true, true, true, true, true, true ) );
 $t( 'page: chosen IP passes', $pg( array_merge( $web, array( 'REMOTE_ADDR' => '41.0.0.5' ) ) ), 'PASSED' );
 $t( 'page: payment callback path stays open', $pg( array_merge( $web, array( 'REQUEST_URI' => '/EtelGebeya/payments/chapa/notify' ) ), array( '/payments/', '/install' ) ), 'PASSED' );
 $t( 'page: other path is closed', strpos( $pg( $web, array( '/payments/', '/install' ) ), 'Coming soon' ) !== false, true );
-$t( 'page: the message is escaped (no HTML injection)', strpos( run( $pre . $srv( $web ) . '$c=etel_soon_load();$c["message_en"]="<b>x</b>";etel_soon_save($c);etel_soon_guard_page();' ), '<b>x</b>' ), false );
+$o = run( $pre . $srv( $web ) . '$c=etel_soon_load();$c["message_en"]="<b>x</b></script><script>alert(1)</script>";etel_soon_save($c);etel_soon_guard_page();' );
+$t( 'page: the message is escaped (no HTML or script injection, also inside the force script)', array( strpos( $o, '<b>x</b>' ), strpos( $o, '<script>alert(1)' ), substr_count( $o, '</script>' ) ), array( false, false, 2 ) );
 setcfg( false );
 $t( 'switch off: JSON passes', $j( 'x', $web ), 'PASSED' );
 $t( 'switch off: page passes', $pg( $web ), 'PASSED' );

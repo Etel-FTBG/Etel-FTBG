@@ -3,7 +3,7 @@
  * Caches static assets for offline/fast load
  */
 
-const CACHE = 'etel-madeya-v2';
+const CACHE = 'etel-madeya-v3';
 
 const STATIC = [
   '/',

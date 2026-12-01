@@ -10,7 +10,7 @@
  * - The picker sits where the old EN / Amharic button was, or floats.
  */
 /* Coming Soon gate script (acts only when the gate is ON) */
-(function(){try{var s=document.createElement('script');s.src='/EtelGroup/js/etel-soon.js?v=1';document.head.appendChild(s)}catch(e){}})();
+(function(){try{var s=document.createElement('script');s.src='/EtelGroup/js/etel-soon.js?v=2';document.head.appendChild(s)}catch(e){}})();
 (function () {
   'use strict';
   if (window.EtelLangs) return;
