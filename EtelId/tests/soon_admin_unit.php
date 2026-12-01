@@ -40,5 +40,6 @@ $t( 'device can be removed', count( etel_soon_load()['devices'] ), 0 );
 EtelID_Soon::save_from_post( array( 'soon_signout' => '1' ) );
 $t( 'sign-everyone-out makes a new secret', etel_soon_load()['secret'] !== $secret, true );
 
+foreach ( array( 'etel.et' => '.etel.et', 'www.etel.et' => '.etel.et', 'id.etel.et' => '.etel.et', 'RIDE.ETEL.ET' => '.etel.et', 'gas.etel.et:443' => '.etel.et', 'ethelmarket.com' => '', 'www.ethelmarket.com' => '', 'notetel.et' => '', 'etel.et.example.com' => '', '' => '' ) as $h => $want ) { $t( "pass cookie domain for '$h'", EtelID_Soon::cookie_domain( $h ), $want ); }
 @unlink( ETEL_SOON_FILE ); @rmdir( $tmp );
 echo $fail ? "FAILED: $fail\n" : "ALL PASS\n"; exit( $fail ? 1 : 0 );

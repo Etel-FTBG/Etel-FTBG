@@ -447,3 +447,7 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 
 ## 48. robots.txt 403 on the main site (1 Dec 2026)
 - After phase 2 step 1: sitemap.xml opens on etel.et, but robots.txt answers 403 (LiteSpeed) on both names; permissions 0644, no .htaccess in public_html (checked in cPanel). The host blocks .txt (or the name). Plan: test robots-test.txt, ask provider A (Million), fallback `robots.php` + a two-line public_html/.htaccess rewrite (docs/ETET_PHASE2.md). `EtelId/tests/robots_php_unit.php` in ci.yml. Stray junk seen in public_html: TEST.txt, TEST-EtelId.txt, folder main-site (zip leftovers; ask to delete).
+
+## 49. App addresses ride / delivery / pay / gas .etel.et (1 Dec 2026)
+- State: robots.txt now opens on both names (robots.php + two-line public_html/.htaccess; the host blocks .txt files); etel.et has a valid padlock; the cinematic Coming Soon shows on etel.et. Dagi asked for ride/delivery/pay/gas.etel.et.
+- Design (docs/ETET_SUBDOMAINS.md): all four names use docroot `public_html` (shared with ethelmarket.com), only "/" is 302-redirected to the app (ride -> /delivery/ride/, delivery -> /delivery/, pay -> /Etel.Pay/wallet/login.html, gas -> /EtelMadeya/). A hidden rewrite would break the Ride app's `../js` links. Needs: 4 DNS A records (provider B zone), 4 cPanel domains (docroot public_html), AutoSSL by provider A, wp-config host list + 4 names, the .htaccess block. `etelid_sites_root()`: only id.etel.et has its own web root. Coming Soon pass cookie now `.etel.et`. Check `check_etet_subdomains.py` (in ci.yml).
