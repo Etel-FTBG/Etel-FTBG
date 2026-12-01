@@ -15,7 +15,8 @@ if sorted(r[0] for r in rules) != sorted(names): bad.append('the doc must hold e
 for host, pat, target, flags in rules:
     if pat != '^$': bad.append('%s: the rule must match only the front door (^$)' % host)
     if 'R=302' not in flags: bad.append('%s: the rule must be a 302 redirect (a hidden rewrite breaks ../ links)' % host)
-    if not os.path.exists(os.path.join(R, target.lstrip('/'))): bad.append('%s: the target %s does not exist in the repo' % (host, target))
+    # the live Madeya folder is Etel-Madeya; in the repo it is EtelMadeya
+    if not os.path.exists(os.path.join(R, target.lstrip('/').replace('Etel-Madeya', 'EtelMadeya'))): bad.append('%s: the target %s does not exist in the repo' % (host, target))
 for n in names:
     if "'%s.etel.et'" % n not in d: bad.append('the wp-config host list must name %s.etel.et' % n)
 s = rd('EtelId/etel-id.php')

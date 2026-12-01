@@ -7,7 +7,7 @@ Each name is a short address that lands on its app. All four use the SAME web fo
 | ride.etel.et | /delivery/ride/ (Rider app) |
 | delivery.etel.et | /delivery/ (Delivery landing page) |
 | pay.etel.et | /Etel.Pay/wallet/login.html (Etel Pay wallet) |
-| gas.etel.et | /EtelMadeya/ (Madeya gas queue) |
+| gas.etel.et | /Etel-Madeya/ (Madeya gas queue; the live folder is `Etel-Madeya`, in the repo it is `EtelMadeya`) |
 
 Why a redirect and not a hidden path rewrite: the Ride app loads `../js/...`; a hidden rewrite would break those. A redirect keeps every relative link right.
 
@@ -26,7 +26,7 @@ RewriteRule ^$ /delivery/ [R=302,L]
 RewriteCond %{HTTP_HOST} ^pay\.etel\.et$ [NC]
 RewriteRule ^$ /Etel.Pay/wallet/login.html [R=302,L]
 RewriteCond %{HTTP_HOST} ^gas\.etel\.et$ [NC]
-RewriteRule ^$ /EtelMadeya/ [R=302,L]
+RewriteRule ^$ /Etel-Madeya/ [R=302,L]
 ```
 6. **Test** (private window, with your pass): `https://ride.etel.et/` opens the Rider app and the address bar stays `ride.etel.et`; same for the other three. Then `https://ride.etel.et/EtelId/login/` opens EtelId. `https://ethelmarket.com/` and `https://etel.et/` are unchanged.
 Roll-back: remove the block from `.htaccess`, remove the four domains in provider A, delete the four DNS records.

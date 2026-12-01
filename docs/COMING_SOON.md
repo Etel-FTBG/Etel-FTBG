@@ -42,3 +42,6 @@ EtelId itself is never closed: people must be able to sign in.
 - `EtelGroup/js/etel-soon-ui.js` draws it: black letterbox curtain that opens, blue aurora light, rotating golden rays, gold dust, a slow gold floor grid, the Etel emblem with turning rings and orbiting beads, a metallic "COMING SOON" title that tracks in and shines, the Amharic line, the message from Settings, company chips, a gold "Member sign in" button, film grain and vignette. Mouse moves the layers a little. "Reduce motion" gives a still version.
 - `EtelGroup/js/etel-soon.js` (`?v=2`) decides and loads the screen only when needed; if the screen file cannot load, a plain gold-and-blue screen is shown. Server pages (Gebeya, Madeya) use the same screen through `window.__ETEL_SOON_FORCE`.
 - No external fonts or images except the emblem (`EtelGroup/icons/icon-512.png`), so it works under every page's CSP.
+
+## Madeya: the live folder is `Etel-Madeya` (1 Dec 2026)
+The live Madeya is `public_html/Etel-Madeya/` (the repo folder is `EtelMadeya`; the server also has an older `EtelMadeya` copy). The Coming Soon gate lines are in `index.php` and `api/index.php`: upload them to `Etel-Madeya/` too (compare dates and sizes with the live files first, and back up). Then gas.etel.et and /Etel-Madeya/ are closed to strangers.
