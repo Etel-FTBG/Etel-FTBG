@@ -288,6 +288,9 @@ $action = in_str('ep_action');
 if (!$action) $action = in_str('action');
 if (!$action) $action = isset($_GET['action']) ? trim($_GET['action']) : '';
 
+/* Coming Soon gate (EtelGroup/php/coming_soon.php, switched in Etel-ID > Settings): strangers get a 503 while it is ON. Fails open. Emergency OFF: empty file EtelGroup/php/data/SOON_OFF. */
+try { $___s = __DIR__ . '/../../../EtelGroup/php/coming_soon.php'; if (is_file($___s)) { require_once $___s; etel_soon_guard_json($action, array('ep_ping')); } } catch (Exception $e) {} catch (Throwable $e) {}
+
 /* ── Token auth ──────────────────────────────────────────────── */
 function ep_get_bearer() {
     $h = isset($_SERVER['HTTP_AUTHORIZATION']) ? $_SERVER['HTTP_AUTHORIZATION'] : '';

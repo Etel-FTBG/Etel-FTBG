@@ -30,6 +30,8 @@ jobs:
         run: php EtelId/tests/soon_admin_unit.php
       - name: Coming Soon status endpoint and Delivery API gate
         run: php EtelId/tests/soon_status_unit.php
+      - name: Coming Soon step 3 (guards, internal calls, gate lines in Pay / Taxi / Gebeya / Madeya / Etel AI)
+        run: php EtelId/tests/soon_step3_unit.php
       - name: Fayda ID photo storage tests
         run: php EtelId/tests/fayda_files_unit.php
       - name: Profile photo shrinker tests

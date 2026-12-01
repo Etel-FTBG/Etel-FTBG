@@ -1,4 +1,5 @@
 <?php if (isset($_GET['route']) && $_GET['route'] === 'api') { include __DIR__ . '/api/index.php'; exit; } ?>
+<?php /* Coming Soon gate (EtelGroup/php/coming_soon.php): strangers get a Coming Soon page while it is ON. Fails open. */ try { $___s = __DIR__ . '/../EtelGroup/php/coming_soon.php'; if (is_file($___s)) { require_once $___s; etel_soon_guard_page(); } } catch (Exception $e) {} catch (Throwable $e) {} ?>
 <?php require_once __DIR__ . '/includes/config.php'; require_once __DIR__ . '/includes/site_content.php';
 $SC = madeyaSite(); $MEM = madeyaDriverMember(); $IS_ADMIN = isset($_SESSION['admin_id']);
 $E = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };

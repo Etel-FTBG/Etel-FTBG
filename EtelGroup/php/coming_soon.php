@@ -162,14 +162,67 @@ function etel_soon_decide( $cfg, $ip, $cookie, $now = null ) {
     return array( 'allow' => false, 'why' => 'closed' );
 }
 
+/* An internal call between our own systems (EtelId <-> Delivery <-> Pay ...): it carries the service-key header (the target system checks the key itself),
+ * or it comes from this very server (REMOTE_ADDR cannot be faked over TCP). These must keep working for the people who are allowed in. */
+function etel_soon_internal_call() {
+    if ( ! empty( $_SERVER['HTTP_X_ETEL_SERVICE_KEY'] ) ) { return true; }
+    $ra = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+    $sa = isset( $_SERVER['SERVER_ADDR'] ) ? (string) $_SERVER['SERVER_ADDR'] : '';
+    if ( $ra === '' ) { return false; }
+    if ( $ra === '127.0.0.1' || $ra === '::1' ) { return true; }
+    return $sa !== '' && $ra === $sa;
+}
+
 /* The same decision for the current request. Fails open on any error. */
 function etel_soon_request_allowed() {
     try {
         $cfg = etel_soon_load();
         $ck  = isset( $_COOKIE[ ETEL_SOON_COOKIE ] ) ? (string) $_COOKIE[ ETEL_SOON_COOKIE ] : '';
         $d   = etel_soon_decide( $cfg, etel_soon_client_ip(), $ck );
+        if ( ! $d['allow'] && etel_soon_internal_call() ) { return true; }
         return $d['allow'];
     } catch ( Exception $e ) { return true; } catch ( Throwable $e ) { return true; }
+}
+
+/* Gate a JSON API entry point. Call it right after the action name is known.
+ * $open = action names that stay open for everyone (health checks). Strangers get 503 {success:false, coming_soon:true}. Never gates CLI or OPTIONS. Fails open. */
+function etel_soon_guard_json( $action = '', $open = array() ) {
+    try {
+        if ( PHP_SAPI === 'cli' && ! defined( 'ETEL_SOON_TEST_WEB' ) ) { return; }
+        if ( isset( $_SERVER['REQUEST_METHOD'] ) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS' ) { return; }
+        if ( in_array( (string) $action, $open, true ) ) { return; }
+        $cfg = etel_soon_load();
+        if ( ! etel_soon_active( $cfg ) || etel_soon_request_allowed() ) { return; }
+        http_response_code( 503 );
+        header( 'Content-Type: application/json; charset=utf-8' );
+        header( 'Retry-After: 3600' );
+        header( 'Cache-Control: no-store' );
+        echo json_encode( array( 'success' => false, 'ok' => false, 'coming_soon' => true, 'code' => 'coming_soon', 'error' => etel_soon_message( $cfg, 'en' ), 'message' => etel_soon_message( $cfg, 'en' ), 'message_am' => etel_soon_message( $cfg, 'am' ) ) );
+        exit;
+    } catch ( Exception $e ) { /* fail open */ } catch ( Throwable $e ) { /* fail open */ }
+}
+
+/* Gate a web-page entry point: strangers get a small Coming Soon page (HTTP 503). $open_prefixes = URL path starts that stay open (payment callbacks ...). Fails open. */
+function etel_soon_guard_page( $open_prefixes = array() ) {
+    try {
+        if ( PHP_SAPI === 'cli' && ! defined( 'ETEL_SOON_TEST_WEB' ) ) { return; }
+        $path = (string) parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH );
+        foreach ( $open_prefixes as $pre ) { if ( $pre !== '' && strpos( $path, $pre ) !== false ) { return; } }
+        $cfg = etel_soon_load();
+        if ( ! etel_soon_active( $cfg ) || etel_soon_request_allowed() ) { return; }
+        http_response_code( 503 );
+        header( 'Content-Type: text/html; charset=utf-8' );
+        header( 'Retry-After: 3600' );
+        header( 'Cache-Control: no-store' );
+        $e = function ( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' ); };
+        $m = $e( etel_soon_message( $cfg, 'en' ) );
+        $a = trim( (string) $cfg['message_am'] ) !== '' ? '<p>' . $e( $cfg['message_am'] ) . '</p>' : '';
+        echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Coming soon</title>'
+           . '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#12254a,#070d1c 70%);color:#f3e6bf;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}'
+           . 'h1{color:#e6c26a;letter-spacing:.04em;margin:0 0 12px}p{margin:8px auto;max-width:32em;font-size:18px;line-height:1.5}a{display:inline-block;margin-top:14px;padding:12px 26px;border:1px solid #c9a24a;border-radius:999px;color:#e6c26a;text-decoration:none;font-weight:600}</style></head>'
+           . '<body><div><h1>ETEL</h1><p>' . $m . '</p>' . $a . '<a href="/EtelId/login/">Member sign in</a></div></body></html>';
+        exit;
+    } catch ( Exception $e ) { /* fail open */ } catch ( Throwable $e ) { /* fail open */ }
 }
 
 /* A new device code (shown once) and its stored form. */
