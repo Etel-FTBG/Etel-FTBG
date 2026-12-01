@@ -36,3 +36,6 @@ RewriteEngine On
 RewriteRule ^robots\.txt$ robots.php [L]
 ```
 `robots.php` prints the rules of `robots.txt` (one source), so edit only `robots.txt`. Open `https://etel.et/robots.php` first: it must show the rules. Then `https://etel.et/robots.txt`. Roll-back: delete the `.htaccess`.
+
+## Short app addresses in the Group page (1 Dec 2026)
+The contact area of the Group page has an "Apps" row with ride.etel.et, delivery.etel.et, pay.etel.et and gas.etel.et, and the JSON-LD sameAs names them. They are NOT in `sitemap.xml` on purpose: each one 302-redirects to its app and is behind Coming Soon, and a sitemap should list final public pages on its own host. If a app page should be indexed one day, list its final address (for example `https://ride.etel.et/delivery/ride/`) and verify a Domain property for etel.et in Search Console.
