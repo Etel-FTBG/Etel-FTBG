@@ -441,3 +441,6 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 
 ## 46. Cinematic Coming Soon screen (1 Dec 2026)
 - Dagi asked for a premium gold-and-blue 4K cinematic look. `EtelGroup/js/etel-soon-ui.js` (screen) + `etel-soon.js ?v=2` (decision, loads the screen on demand, plain fallback, `window.__ETEL_SOON_FORCE` for server pages: `etel_soon_guard_page()` in the engine now prints the force script). Keep the file ASCII (Amharic as \u escapes). etel-langs.js now ?v=13 on 52 pages. `delivery/tests/ui_coming_soon.js` has 16 cases (local, playwright). Provider A confirmed (Million, 1 Dec) id.etel.et has a valid Let's Encrypt cert until 28 Feb 2027; no AutoSSL ticket needed.
+
+## 47. etel.et phase 2, step 1 (1 Dec 2026)
+- etel.et is live as an alias on provider A (Dagi did the alias steps; etel.et/EtelId opens EtelId). Step 1 of phase 2: canonical / hreflang / og / JSON-LD urls, sitemap.xml and robots.txt name etel.et (sameAs keeps etel.et, id.etel.et and ethelmarket.com); visible brand text on the Group page says etel.et / id.etel.et; e-mail stays info@ethelmarket.com; legal body text unchanged. Plan and the optional page-only 301 snippet in `docs/ETET_PHASE2.md`. Check `delivery/tests/ci/check_etet_seo.py` (in ci.yml). Never 301 apps, NFC, QR, API or POST.
