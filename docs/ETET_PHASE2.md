@@ -1,0 +1,27 @@
+# etel.et phase 2 (1 Dec 2026): etel.et is the main address
+
+State before: etel.et is an alias of the main hosting on provider A (same folder as ethelmarket.com). id.etel.et is EtelId. Both have valid certificates.
+
+## Step 1 (this change): search engines and share cards read etel.et
+- `EtelGroup/index.html`, `terms.html`, `privacy.html`, `cookie-policy.html`, `portfolio.html`: canonical, hreflang, og:url, og:image, twitter:image and JSON-LD urls now name `https://etel.et`. JSON-LD sameAs lists etel.et, id.etel.et AND ethelmarket.com (the old name stays linked to the same company).
+- `sitemap.xml` lists etel.et addresses; `robots.txt` points at `https://etel.et/sitemap.xml`.
+- Visible brand text on the Group page (eyebrow, footers, contact "website", EtelId host) says etel.et / id.etel.et. The contact e-mail stays `info@ethelmarket.com` (mail has not moved). The text boxes that the admin edits (`data-sc`) keep what is saved in the database; edit them in the Group admin if they still say ethelmarket.com.
+- Not changed on purpose: the legal text in the body of terms / privacy / cookie pages (it names ethelmarket.com as the service). Please have it reviewed before changing a legal text.
+- Search Console: add `https://etel.et/` as a property, send `https://etel.et/sitemap.xml`. Keep the ethelmarket.com property.
+- Check `check_etet_seo.py`.
+
+## Step 2 (later, only when you say so): 301 from ethelmarket.com to etel.et for PAGES only
+Never redirect these (the apps, NFC cards and QR codes use ethelmarket.com): `/EtelId/`, `/delivery/`, `/Etel.Pay/`, `/EtelTaxi/`, `/EtelGebeya/`, `/EtelMadeya/`, `/EtelAi/`, `/EtelGroup/api/`, any POST, any `.php`, `.apk`, `.json`. A 301 on a POST turns it into a GET and breaks the app.
+Safe rule for the root `.htaccess` (top of the file, before WordPress rules), only the public pages:
+```apache
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(www\.)?ethelmarket\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^(index\.html|privacy\.html|terms\.html|cookie-policy\.html|portfolio\.html)?$ https://etel.et/$1 [R=301,L]
+```
+Test in a private window: `https://ethelmarket.com/privacy.html` goes to `https://etel.et/privacy.html`; `https://ethelmarket.com/EtelId/login/` stays; the apps still open. Roll-back: remove the block.
+
+## Step 3 (later): the apps and EtelId
+- ETEL app and Telegram webhook addresses keep ethelmarket.com until a new app build is out. The server accepts both names, so nothing breaks.
+- `ETELID_SITES_ROOT` in wp-config can move to `https://etel.et` when you want the sibling links to use etel.et.
+- Make id.etel.et the official EtelId address: 301 from ethelmarket.com/EtelId (NFC cards need a test first).

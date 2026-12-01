@@ -15,4 +15,4 @@ Disallow: /EtelGebeya/api/
 Disallow: /EtelMadeya/api/
 Disallow: /delivery/api/
 
-Sitemap: https://ethelmarket.com/sitemap.xml
+Sitemap: https://etel.et/sitemap.xml
