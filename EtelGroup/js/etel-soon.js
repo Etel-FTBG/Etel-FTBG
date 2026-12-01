@@ -6,6 +6,11 @@
   'use strict';
   if (window.__etelSoon) return;
   window.__etelSoon = 1;
+  if (window.__ETEL_SOON_FORCE) {   /* a server page (Gebeya, Madeya ...) already knows the visitor is closed out */
+    var F = window.__ETEL_SOON_FORCE, go0 = function () { show(F); };
+    if (document.body) go0(); else document.addEventListener('DOMContentLoaded', go0);
+    return;
+  }
   var h = location.hostname, p = location.pathname;
   if (/^id\./i.test(h) && /\.etel\.et$/i.test(h)) return;
   if (/^\/EtelId(\/|$)/i.test(p)) return;
@@ -13,7 +18,7 @@
   var KEY = 'etel_soon_v1', TTL = 60000;
 
   function lang() { try { return localStorage.getItem('etel_lang') || 'en'; } catch (e) { return 'en'; } }
-  function show(d) {
+  function simple(d) {
     if (document.getElementById('etel-soon')) return;
     var msg = (lang() === 'am' && d.message_am) ? d.message_am : (d.message_en || 'Coming soon');
     var css = document.createElement('style');
@@ -36,6 +41,17 @@
     box.appendChild(img); box.appendChild(t); box.appendChild(m); box.appendChild(a);
     document.documentElement.classList.add('etel-soon-on');
     (document.body || document.documentElement).appendChild(box);
+  }
+  /* The cinematic screen (etel-soon-ui.js) is loaded only when it is needed; the plain screen above is the fallback. */
+  function show(d) {
+    if (document.getElementById('etel-soon')) return;
+    d.lang = lang();
+    if (window.EtelSoonUI) { window.EtelSoonUI.show(d); return; }
+    var u = document.createElement('script');
+    u.src = '/EtelGroup/js/etel-soon-ui.js?v=1'; u.async = true;
+    u.onload = function () { if (window.EtelSoonUI) window.EtelSoonUI.show(d); else simple(d); };
+    u.onerror = function () { simple(d); };
+    (document.head || document.documentElement).appendChild(u);
   }
   function decide(d) {
     if (d && d.on && d.allowed === false) show(d);

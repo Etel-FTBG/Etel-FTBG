@@ -217,10 +217,13 @@ function etel_soon_guard_page( $open_prefixes = array() ) {
         $e = function ( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' ); };
         $m = $e( etel_soon_message( $cfg, 'en' ) );
         $a = trim( (string) $cfg['message_am'] ) !== '' ? '<p>' . $e( $cfg['message_am'] ) . '</p>' : '';
-        echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Coming soon</title>'
+        /* The cinematic screen is drawn by EtelGroup/js/etel-soon.js (force mode); the plain text below is what a browser without JavaScript sees. */
+        $force = json_encode( array( 'message_en' => etel_soon_message( $cfg, 'en' ), 'message_am' => (string) $cfg['message_am'] ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+        echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Coming soon - Etel Group</title>'
            . '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#12254a,#070d1c 70%);color:#f3e6bf;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}'
            . 'h1{color:#e6c26a;letter-spacing:.04em;margin:0 0 12px}p{margin:8px auto;max-width:32em;font-size:18px;line-height:1.5}a{display:inline-block;margin-top:14px;padding:12px 26px;border:1px solid #c9a24a;border-radius:999px;color:#e6c26a;text-decoration:none;font-weight:600}</style></head>'
-           . '<body><div><h1>ETEL</h1><p>' . $m . '</p>' . $a . '<a href="/EtelId/login/">Member sign in</a></div></body></html>';
+           . '<body><div><h1>ETEL</h1><p>' . $m . '</p>' . $a . '<a href="/EtelId/login/">Member sign in</a></div>'
+           . '<script>window.__ETEL_SOON_FORCE=' . $force . ';</script><script src="/EtelGroup/js/etel-soon.js?v=2"></script></body></html>';
         exit;
     } catch ( Exception $e ) { /* fail open */ } catch ( Throwable $e ) { /* fail open */ }
 }

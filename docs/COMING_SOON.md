@@ -37,3 +37,8 @@ EtelId itself is never closed: people must be able to sign in.
 - NOT gated on purpose: the separate server-to-server files (NFC charge / check wallet / member lists, Chapa and Telebirr callbacks, cron scripts, updater files), the Group API (public marketing data), EtelERP (Frappe, its own login).
 - Internal calls keep working: a request with the `X-Etel-Service-Key` header, or from this same server / localhost, is let through (the target system still checks its own key). This also covers Etel AI calling the Delivery API.
 - Config files (`Etel.Pay/wallet/api/config.php`, `EtelTaxi/api/config.php`) are NOT touched: they hold the real secrets on the server.
+
+## The Coming Soon screen (cinematic, 1 Dec 2026)
+- `EtelGroup/js/etel-soon-ui.js` draws it: black letterbox curtain that opens, blue aurora light, rotating golden rays, gold dust, a slow gold floor grid, the Etel emblem with turning rings and orbiting beads, a metallic "COMING SOON" title that tracks in and shines, the Amharic line, the message from Settings, company chips, a gold "Member sign in" button, film grain and vignette. Mouse moves the layers a little. "Reduce motion" gives a still version.
+- `EtelGroup/js/etel-soon.js` (`?v=2`) decides and loads the screen only when needed; if the screen file cannot load, a plain gold-and-blue screen is shown. Server pages (Gebeya, Madeya) use the same screen through `window.__ETEL_SOON_FORCE`.
+- No external fonts or images except the emblem (`EtelGroup/icons/icon-512.png`), so it works under every page's CSP.
