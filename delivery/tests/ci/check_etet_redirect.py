@@ -19,7 +19,8 @@ else:
     if set(names) != allowed: bad.append('the rule must list exactly the five public pages, found %s' % names)
     for n in names:
         f = n.replace('\\', '')
-        if not os.path.exists(os.path.join(R, f)): bad.append('the page %s does not exist in the repo' % f)
+        # index.html is the live home page copy on the server (not kept in the repo); the other four are repo files
+        if f != 'index.html' and not os.path.exists(os.path.join(R, f)): bad.append('the page %s does not exist in the repo' % f)
     if r.group(2) != 'https://etel.et/$1': bad.append('the target must be https://etel.et/$1')
     if 'R=302' not in r.group(3): bad.append('the first version must be a 302 (R=302)')
 for never in ('EtelId', 'delivery', 'Etel.Pay', 'EtelTaxi', 'EtelGebeya', 'Madeya', 'EtelAi', 'robots', 'sitemap', '.php', '.apk'):
