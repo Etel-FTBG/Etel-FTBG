@@ -360,7 +360,7 @@ class Etelid_Nfc {
 
         wp_send_json_success(array(
             'token' => $token,
-            'url'   => home_url('/m/' . $token),
+            'url'   => ( class_exists( 'EtelID_Official' ) ? EtelID_Official::base() : untrailingslashit( home_url() ) ) . '/m/' . $token,
         ));
     }
 

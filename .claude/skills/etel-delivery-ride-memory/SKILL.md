@@ -459,6 +459,9 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 - ride / delivery / pay / gas .etel.et are live with valid certificates (AutoSSL by provider A, until 1 Mar 2027); the pass cookie `.etel.et` works across them; robots.txt fixed by provider A (home-level .htaccess denied .txt/.md). Madeya Coming Soon in Etel-Madeya confirmed working; www.etel.et has a valid padlock. Live Pay folder is Etel.Pay/wallet.
 - `etelid_short_app_url()` (EtelId/etel-id.php): on the etel.et names the portal's Driver / Rider / Customer buttons show ride.etel.et / delivery.etel.et addresses (saved Settings untouched); on ethelmarket.com they stay (pass is per name). Test in `sites_root_unit.php`; check in `check_etet_subdomains.py`.
 
+## 54. id.etel.et as the official EtelId address (1 Dec 2026)
+- `EtelId/includes/class-etelid-official.php` + switch `etelid_official_id_host` in Etel-ID > Settings (OFF by default). ON: GET page visits (apply/login/signup/portal/profile) on the other names -> id.etel.et (302); NEW NFC card links (`class-etelid-nfc.php`) and QR verify links (`class-etelid-qr.php`) use https://id.etel.et. NEVER: /m/ (NFC), verify, print, wp-json, wp-admin, ajax, console, POST. SUN verification has no host logic (checked), so cards on both names work. Dagi must run the NFC test in `docs/ETET_ID_OFFICIAL.md` before ticking. Test `EtelId/tests/official_unit.php` (in ci.yml). Later: 301s, app address, Telegram webhook, ETELID_SERVICE_URL.
+
 ## 53. Page-only redirect ethelmarket.com -> etel.et (1 Dec 2026)
 - `docs/ETET_REDIRECT.md`: root .htaccess block for GET/HEAD of / + 5 public pages only, 302 first (301 after a week), never apps / EtelId / API / NFC / POST / .php / .apk. `check_etet_redirect.py` (in ci.yml) guards the block. Then Search Console "Change of address".
 

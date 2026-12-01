@@ -188,6 +188,7 @@ class EtelID_Admin {
             update_option( 'etelid_customer_app_url', esc_url_raw( wp_unslash( (isset($_POST['customer_app_url']) ? $_POST['customer_app_url'] : '') ) ) );
             /* Coming Soon gate (all companies) */
             if ( isset( $_POST['soon_present'] ) ) { $soon_res = EtelID_Soon::save_from_post( $_POST ); }
+            if ( isset( $_POST['official_present'] ) ) { update_option( 'etelid_official_id_host', ! empty( $_POST['official_id_host'] ) ? 1 : 0 ); }
         }
         include ETELID_PATH . 'admin/views/settings.php';
     }

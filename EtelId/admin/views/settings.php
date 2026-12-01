@@ -237,6 +237,18 @@ if ( isset( $_POST['_etelid_settings_nonce'] ) &&
         </div>
       </div>
 
+      <!-- Official address -->
+      <div class="eid-panel" style="margin-bottom:20px;">
+        <div class="eid-panel-header"><h3>&#127760; Official address: id.etel.et</h3></div>
+        <div class="eid-panel-body" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="hidden" name="official_present" value="1">
+          <span style="font-size:11px;color:var(--ink3);">When ON: page visits to Etel-ID on other names (ethelmarket.com, etel.et ...) go to id.etel.et (apply, login, sign up, portal, profile), and NEW NFC card links and QR codes are made with id.etel.et. NFC taps, verify pages, the API and every POST are never moved. Cards and QR codes already in the field keep working. Test an NFC card on id.etel.et before you switch this on (docs/ETET_ID_OFFICIAL.md).</span>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:600;">
+            <input type="checkbox" name="official_id_host" value="1" <?php checked( (bool) get_option( 'etelid_official_id_host', 0 ) ); ?>> id.etel.et is the official address
+          </label>
+        </div>
+      </div>
+
       <!-- Coming Soon gate -->
       <?php
       $soon_ok  = EtelID_Soon::engine();
