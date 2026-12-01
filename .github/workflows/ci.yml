@@ -34,6 +34,8 @@ jobs:
         run: php EtelId/tests/soon_step3_unit.php
       - name: robots.php prints the rules of robots.txt
         run: php EtelId/tests/robots_php_unit.php
+      - name: id.etel.et as the official address
+        run: php EtelId/tests/official_unit.php
       - name: Fayda ID photo storage tests
         run: php EtelId/tests/fayda_files_unit.php
       - name: Profile photo shrinker tests

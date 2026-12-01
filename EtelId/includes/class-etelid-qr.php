@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class EtelID_QR {
 
     public static function verify_url( $etel_id ) {
-        return home_url( '/verify/' . urlencode( $etel_id ) );
+        return ( class_exists( 'EtelID_Official' ) ? EtelID_Official::base() : untrailingslashit( home_url() ) ) . '/verify/' . urlencode( $etel_id );
     }
 
     /* Local cache directory/URL, created on first use. Kept out of the
