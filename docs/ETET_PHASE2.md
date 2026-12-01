@@ -25,3 +25,14 @@ Test in a private window: `https://ethelmarket.com/privacy.html` goes to `https:
 - ETEL app and Telegram webhook addresses keep ethelmarket.com until a new app build is out. The server accepts both names, so nothing breaks.
 - `ETELID_SITES_ROOT` in wp-config can move to `https://etel.et` when you want the sibling links to use etel.et.
 - Make id.etel.et the official EtelId address: 301 from ethelmarket.com/EtelId (NFC cards need a test first).
+
+## robots.txt answers 403 (1 Dec 2026)
+`https://etel.et/robots.txt` and `https://ethelmarket.com/robots.txt` answered "403 Forbidden" from LiteSpeed although the file is in `public_html` with 0644 and there is no `.htaccess` there. `sitemap.xml` works. So the host refuses `.txt` files (or this name) in its own settings.
+1. Test: copy `robots.txt` to `robots-test.txt` and open it. 403 too = all `.txt` files are blocked (the PHP fallback should work). Opens = only the name is blocked (ask the host).
+2. Ask provider A to allow `robots.txt`.
+3. Fallback if they cannot: upload `robots.php` to `public_html/` and create `public_html/.htaccess` with exactly:
+```apache
+RewriteEngine On
+RewriteRule ^robots\.txt$ robots.php [L]
+```
+`robots.php` prints the rules of `robots.txt` (one source), so edit only `robots.txt`. Open `https://etel.et/robots.php` first: it must show the rules. Then `https://etel.et/robots.txt`. Roll-back: delete the `.htaccess`.

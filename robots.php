@@ -1,0 +1,13 @@
+<?php
+/* robots.txt served by PHP (fallback for a host that refuses .txt files). The single source of the rules stays robots.txt next to this file.
+ * Turn it on with two lines in public_html/.htaccess:   RewriteEngine On   /   RewriteRule ^robots\.txt$ robots.php [L]   (see docs/ETET_PHASE2.md). ASCII only. */
+header( 'Content-Type: text/plain; charset=utf-8' );
+header( 'Cache-Control: public, max-age=3600' );
+header( 'X-Content-Type-Options: nosniff' );
+$f = __DIR__ . '/robots.txt';
+$t = is_file( $f ) ? @file_get_contents( $f ) : false;
+if ( ! is_string( $t ) || trim( $t ) === '' ) {
+    /* the file is missing: a safe default that keeps private places out */
+    $t = "User-agent: *\nAllow: /\n\nDisallow: /EtelGroup/admin.html\nDisallow: /EtelGroup/api/\nDisallow: /EtelId/wp-admin/\nDisallow: /EtelId/wp-json/\nDisallow: /Etel.Pay/wallet/api/\nDisallow: /EtelAi/api/\nDisallow: /EtelGebeya/api/\nDisallow: /EtelMadeya/api/\nDisallow: /delivery/api/\n\nSitemap: https://etel.et/sitemap.xml\n";
+}
+echo $t;
