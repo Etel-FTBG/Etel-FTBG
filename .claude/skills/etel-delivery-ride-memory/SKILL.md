@@ -444,3 +444,6 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 
 ## 47. etel.et phase 2, step 1 (1 Dec 2026)
 - etel.et is live as an alias on provider A (Dagi did the alias steps; etel.et/EtelId opens EtelId). Step 1 of phase 2: canonical / hreflang / og / JSON-LD urls, sitemap.xml and robots.txt name etel.et (sameAs keeps etel.et, id.etel.et and ethelmarket.com); visible brand text on the Group page says etel.et / id.etel.et; e-mail stays info@ethelmarket.com; legal body text unchanged. Plan and the optional page-only 301 snippet in `docs/ETET_PHASE2.md`. Check `delivery/tests/ci/check_etet_seo.py` (in ci.yml). Never 301 apps, NFC, QR, API or POST.
+
+## 48. robots.txt 403 on the main site (1 Dec 2026)
+- After phase 2 step 1: sitemap.xml opens on etel.et, but robots.txt answers 403 (LiteSpeed) on both names; permissions 0644, no .htaccess in public_html (checked in cPanel). The host blocks .txt (or the name). Plan: test robots-test.txt, ask provider A (Million), fallback `robots.php` + a two-line public_html/.htaccess rewrite (docs/ETET_PHASE2.md). `EtelId/tests/robots_php_unit.php` in ci.yml. Stray junk seen in public_html: TEST.txt, TEST-EtelId.txt, folder main-site (zip leftovers; ask to delete).
