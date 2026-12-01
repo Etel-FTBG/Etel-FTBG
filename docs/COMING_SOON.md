@@ -10,7 +10,7 @@ EtelId itself is never closed: people must be able to sign in.
 ## Steps (we build it in three safe steps)
 1. **Step 1 (done, PR 1020): the engine and the settings panel. Nothing is closed yet.** Files: `EtelGroup/php/coming_soon.php`, `EtelGroup/php/data/.htaccess`, `EtelId/includes/class-etelid-soon.php`, the panel in Etel-ID > Settings. The switch is OFF by default.
 2. **Step 2 (this change): the gate is now enforced on Delivery / Ride / Driver / Courier (the API `delivery/api/boot.php` answers 503 `coming_soon` to the public) and the Coming Soon page covers every web page that loads `etel-langs.js` (all systems).** New files: `EtelGroup/api/soon_status.php`, `EtelGroup/js/etel-soon.js`. `etel-langs.js` loads the script; its `?v=` went 11 -> 12 on every page.
-3. Step 3: the same gate on Pay, Taxi, Gebeya, Madeya, ERP and the Group pages.
+3. **Step 3 (this change): the same gate on the APIs / pages of Pay, Taxi, Gebeya, Madeya and Etel AI.**
 
 ## Install step 1 (provider A, File Manager)
 1. Upload `EtelGroup/php/coming_soon.php` and `EtelGroup/php/data/.htaccess` (make the folder `EtelGroup/php/data` if it is not there; it must be writable, 755).
@@ -31,3 +31,9 @@ EtelId itself is never closed: people must be able to sign in.
 - The page script is the public-facing screen; the API gate is the real protection of the data.
 - Admins: sign in to EtelId first (on the same web address), then open the admin page. That sets the pass. Or keep your office IP / your device link.
 - Test it: switch ON in Etel-ID > Settings, open the site in a private window (you see Coming Soon), then open your device link in the normal window (you pass).
+
+## Step 3 details
+- Gated now: Etel Pay API (`Etel.Pay/wallet/api/v2_verify.php`, open: `ep_ping`), Etel Taxi API (`EtelTaxi/api/boot.php`), Madeya API and page (`EtelMadeya/api/index.php`, `EtelMadeya/index.php`), Etel AI chat (`EtelAi/api/chat.php`), Gebeya shop (`EtelGebeya/public/index.php`; payment callbacks `/payments/` and `/install` stay open).
+- NOT gated on purpose: the separate server-to-server files (NFC charge / check wallet / member lists, Chapa and Telebirr callbacks, cron scripts, updater files), the Group API (public marketing data), EtelERP (Frappe, its own login).
+- Internal calls keep working: a request with the `X-Etel-Service-Key` header, or from this same server / localhost, is let through (the target system still checks its own key). This also covers Etel AI calling the Delivery API.
+- Config files (`Etel.Pay/wallet/api/config.php`, `EtelTaxi/api/config.php`) are NOT touched: they hold the real secrets on the server.

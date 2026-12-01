@@ -262,6 +262,9 @@ function taxi_check_license_identity($phone, $licenseName, $licenseDob) {
 }
 
 $action = isset($_GET['action']) ? $_GET['action'] : (isset($_POST['action']) ? $_POST['action'] : '');
+
+/* Coming Soon gate (EtelGroup/php/coming_soon.php, switched in Etel-ID > Settings): strangers get a 503 while it is ON. Fails open. Emergency OFF: empty file EtelGroup/php/data/SOON_OFF. */
+try { $___s = __DIR__ . '/../../EtelGroup/php/coming_soon.php'; if (is_file($___s)) { require_once $___s; etel_soon_guard_json($action, array('ping', 'health')); } } catch (Exception $e) {} catch (Throwable $e) {}
 $rawBody = file_get_contents('php://input');
 $body = json_decode($rawBody, true);
 if (!is_array($body)) $body = $_POST;

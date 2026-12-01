@@ -53,6 +53,9 @@ if ($_egBase !== '' && str_starts_with($_egUri, $_egBase)) {
     $_egUri = substr($_egUri, strlen($_egBase)) ?: '/';
 }
 
+// Coming Soon gate (EtelGroup/php/coming_soon.php, switched in Etel-ID > Settings): strangers get a Coming Soon page while it is ON; payment callbacks and the installer stay open. Fails open.
+try { $___s = EG_ROOT . '/../EtelGroup/php/coming_soon.php'; if (is_file($___s)) { require_once $___s; etel_soon_guard_page(array('/payments/', '/install')); } } catch (\Exception $e) {} catch (\Throwable $e) {}
+
 // --- Routing ---
 $router = new Router();
 
