@@ -467,3 +467,6 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 
 ## 52. Short app addresses in the Group page text (1 Dec 2026)
 - Dagi asked three things: (1) short addresses in sitemap + Group page text, (2) page-only 301 ethelmarket.com -> etel.et, (3) id.etel.et as the official EtelId address after an NFC card test. (1): Apps row in the Group page contact area + JSON-LD sameAs; NOT in sitemap.xml (they redirect and are gated; `check_etet_seo.py` enforces). (2) and (3) are separate PRs.
+
+## 55. NFC page logos (Dec 2026)
+- Dagi saw old logos on the NFC page (`id.etel.et/m/CODE`). `EtelId/templates/nfc-profile.php` now uses the new badges copied into `EtelId/public/images/`: `etel-group-badge.webp` (top), `etel-pay-badge.webp` (both Pay rows), `etel-madeya-badge.webp`, `etel-gebeya-badge.webp` (was an inline SVG). Delivery, Ride and Driver rows already used the new transport logo. The card picture itself (`card-front.php`, `card-back.php`) still uses the master coin; not changed. Guard: `delivery/tests/ci/check_nfc_logos.py`. Query strings `?v=4`.

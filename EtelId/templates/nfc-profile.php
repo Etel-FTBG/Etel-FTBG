@@ -27,12 +27,13 @@ $nfc_nonce = wp_create_nonce('etelid_public');
    folder is 'EtelMadeya' - same base URL class-etelid-nfc.php's own
    madeya_service_call() already calls out to. */
 $site_root  = etelid_sites_root();
-$logo_group    = $site_root . '/EtelGroup/icons/etelgroup-logo.png';
+$logo_group    = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-group-badge.webp?v=4' : '';
 $logo_delivery = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-delivery-coin.webp?v=3' : '';
 $logo_ride     = defined('ETELID_URL') ? ETELID_URL . 'public/images/logo-ride.webp?v=3' : '';
 $logo_driver   = defined('ETELID_URL') ? ETELID_URL . 'public/images/logo-driver.webp?v=3' : '';
-$logo_etelpay  = $site_root . '/Etel.Pay/wallet/logo.png';
-$logo_madeya   = $site_root . '/Etel-Madeya/assets/images/etel-madeya-logo-sm.webp';
+$logo_etelpay  = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-pay-badge.webp?v=4' : '';
+$logo_madeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-madeya-badge.webp?v=4' : '';
+$logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya-badge.webp?v=4' : '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -655,9 +656,7 @@ $logo_madeya   = $site_root . '/Etel-Madeya/assets/images/etel-madeya-logo-sm.we
               <svg class="nfc-svc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
             </button>
             <button type="button" class="nfc-btn primary nfc-svc-row" data-stage="gebeya_delivery">
-              <span class="nfc-svc-icon">
-                <svg viewBox="0 0 32 32" role="img" aria-label="Etel Gebeya"><rect width="32" height="32" fill="#130d05"/><defs><linearGradient id="egg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE066"/><stop offset="100%" stop-color="#B8902E"/></linearGradient></defs><rect width="32" height="32" fill="url(#egg)"/><text x="16" y="21" font-family="Syne,system-ui,sans-serif" font-size="13" font-weight="800" fill="#130d05" text-anchor="middle">EG</text></svg>
-              </span>
+              <span class="nfc-svc-icon"><img src="<?php echo esc_url($logo_gebeya); ?>" alt="" loading="lazy"></span>
               <span class="nfc-svc-text"><span class="nfc-svc-role">Etel Gebeya Courier</span><span class="nfc-svc-title">Confirm Gebeya Order</span></span>
               <svg class="nfc-svc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
             </button>
