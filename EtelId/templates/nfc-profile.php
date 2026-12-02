@@ -561,6 +561,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
 </style>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-theme.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-theme.css' ) ); ?>">
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/etelid-theme.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/etelid-theme.js' ) ); ?>" data-default="light"></script>
+<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/nfc-premium.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/nfc-premium.css' ) ); ?>">
 </head>
 <body class="eid-nfc">
   <div class="brand-hero">
@@ -1320,5 +1321,6 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
 })();
 </script>
 <?php endif; ?>
+<script src="<?php echo esc_url( ETELID_URL . 'public/js/nfc-premium.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/nfc-premium.js' ) ); ?>"></script>
 </body>
 </html>
