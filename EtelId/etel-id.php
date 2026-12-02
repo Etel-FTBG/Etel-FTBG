@@ -66,6 +66,7 @@ $includes = array(
     'includes/class-etelid-qr.php',
     'includes/class-etelid-sun.php',        /* NTAG 424 DNA signed-tap verifier */
     'includes/class-etelid-nfc-owner.php',  /* owner's own NFC tools: freeze card, recent activity */
+    'includes/class-etelid-nfc-emergency.php', /* opt-in emergency info shown on a card tap */
     'includes/class-etelid-nfc.php',        /* NEW - NFC card: /m/{token} service-selector, courier pickup/delivery confirmation */
     'includes/class-etelid-barcode.php',    /* v3.9.2 — pure PHP Code128, no TEC-IT */
     'includes/class-etelid-security.php',
@@ -122,6 +123,7 @@ function etelid_boot() {
     EtelID_Console_API::init();
     Etelid_Nfc::init();
     EtelID_NFC_Owner::init();
+    EtelID_NFC_Emergency::init();
     EtelID_Rewrite::init();
     EtelID_Updater::init();
     EtelID_Nav::init();

@@ -719,7 +719,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
         </div>
       </div>
     <?php else : ?>
-      <p class="invalid">This card is not active.</p>
+      <p class="invalid"><?php echo (!empty($card) && isset($card->status) && 'frozen' === $card->status) ? 'This card is frozen by its owner.' : 'This card is not active.'; ?></p>
     <?php endif; ?>
 
     <div class="footer">ethelmarket.com &middot; EtelId</div>
@@ -1321,6 +1321,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
 })();
 </script>
 <?php endif; ?>
+<script>window.ETELID_NFC_EM = { ajax: <?php echo wp_json_encode($nfc_ajax_url); ?>, token: <?php echo wp_json_encode($nfc_token); ?> };</script>
+<script src="<?php echo esc_url( ETELID_URL . 'public/js/nfc-emergency.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/nfc-emergency.js' ) ); ?>"></script>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/nfc-premium.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/nfc-premium.js' ) ); ?>"></script>
 </body>
 </html>

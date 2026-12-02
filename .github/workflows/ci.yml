@@ -38,6 +38,8 @@ jobs:
         run: php EtelId/tests/official_unit.php
       - name: EtelId NFC owner tools unit test
         run: php EtelId/tests/nfc_owner_unit.php
+      - name: EtelId NFC emergency info unit tests
+        run: php EtelId/tests/nfc_emergency_unit.php
       - name: Fayda ID photo storage tests
         run: php EtelId/tests/fayda_files_unit.php
       - name: Profile photo shrinker tests
@@ -241,6 +243,7 @@ jobs:
           python3 delivery/tests/ci/check_nfc_logos.py
           python3 delivery/tests/ci/check_nfc_premium.py
           python3 delivery/tests/ci/check_nfc_owner.py
+          python3 delivery/tests/ci/check_nfc_emergency.py
           node delivery/tests/photo_match_test.js
       # check_reserved_columns.py needs the built database, so it runs in the
       # integration job (via run_integration.sh).

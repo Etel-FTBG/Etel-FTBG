@@ -5,7 +5,7 @@
   var body = document.getElementById('p-nfc-body');
   if (!body || typeof _eidPanel !== 'function') return;
 
-  var ICON = { tap: '\uD83D\uDCF2', service: '\u2705', received: '\uD83D\uDCB0', paid: '\uD83D\uDCB8', blocked: '\u26D4', freeze: '\u2744\uFE0F', limit: '\uD83D\uDCB3' };
+  var ICON = { tap: '\uD83D\uDCF2', service: '\u2705', received: '\uD83D\uDCB0', paid: '\uD83D\uDCB8', blocked: '\u26D4', freeze: '\u2744\uFE0F', limit: '\uD83D\uDCB3', emergency: '\uD83C\uDFE5' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -89,15 +89,29 @@
       });
     });
     var btn = document.getElementById('p-nfc-freeze');
+    var armed = false, timer = null;
+    /* Two taps instead of the browser confirm box, which is silent inside some app web views. */
     btn.addEventListener('click', function () {
-      var msg = frozen ? 'Unfreeze your card?' : 'Freeze your card? It will stop working until you unfreeze it.';
-      if (!window.confirm(msg)) return;
+      if (!armed) {
+        armed = true;
+        btn.textContent = frozen ? 'Tap again to UNFREEZE' : 'Tap again to FREEZE';
+        _eidPanelMsg('p-nfc-msg', frozen ? 'Tap the button once more to unfreeze your card.' : 'Tap the button once more. Your card will stop working until you unfreeze it.', true);
+        timer = setTimeout(function () {
+          armed = false;
+          btn.textContent = frozen ? 'Unfreeze my card' : 'Freeze my card';
+        }, 6000);
+        return;
+      }
+      clearTimeout(timer);
       btn.disabled = true;
+      btn.textContent = 'Please wait...';
       _eidPanel('etelid_nfc_owner_freeze', { freeze: frozen ? '0' : '1' }).then(function (res) {
         if (res && res.success) { render(res.data); }
         else {
+          armed = false;
           btn.disabled = false;
-          _eidPanelMsg('p-nfc-msg', (res && res.data && res.data.message) || 'Could not change the card.', false);
+          btn.textContent = frozen ? 'Unfreeze my card' : 'Freeze my card';
+          _eidPanelMsg('p-nfc-msg', (res && res.data && res.data.message) || 'Could not change the card. Please reload and try again.', false);
         }
       });
     });
