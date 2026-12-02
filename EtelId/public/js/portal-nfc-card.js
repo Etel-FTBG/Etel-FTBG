@@ -1,0 +1,75 @@
+/* Portal "My NFC card": status, Freeze / Unfreeze, recent activity.
+   Uses the portal's own _P (ajax url + nonce) and _eidPanel() helper. */
+(function () {
+  'use strict';
+  var body = document.getElementById('p-nfc-body');
+  if (!body || typeof _eidPanel !== 'function') return;
+
+  var ICON = { tap: '\uD83D\uDCF2', service: '\u2705', received: '\uD83D\uDCB0', paid: '\uD83D\uDCB8', blocked: '\u26D4', freeze: '\u2744\uFE0F' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function when(mysql) {
+    if (!mysql) return '';
+    var d = new Date(String(mysql).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return esc(mysql);
+    return d.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function render(st) {
+    if (!st.has_card) {
+      body.innerHTML = '<p style="font-size:12.5px;color:var(--g5);margin:0;">You have no active NFC card yet. Ask an Etel office to write one for you.</p>';
+      return;
+    }
+    var frozen = !!st.frozen;
+    var h = '';
+    h += '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">';
+    h += '<span style="padding:5px 14px;border-radius:20px;font-weight:800;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;'
+      + (frozen ? 'background:rgba(31,123,255,.18);color:#8fb8ff;border:1px solid rgba(31,123,255,.5);">Frozen'
+                : 'background:rgba(34,197,94,.14);color:#6ee7a0;border:1px solid rgba(34,197,94,.4);">Active') + '</span>';
+    h += '<span style="font-size:12px;color:var(--g5);">' + (st.tap_count | 0) + ' taps' + (st.last_tapped ? ' &middot; last ' + when(st.last_tapped) : '') + '</span>';
+    h += '</div>';
+    h += '<p style="font-size:12px;color:var(--g5);margin:0 0 12px;">'
+      + (frozen ? 'Your card is switched off. Nobody can use it until you unfreeze it.'
+                : 'Lost your card? Freeze it here. It stops working at once, and you can unfreeze it any time.') + '</p>';
+    h += '<button type="button" class="p-pw-btn" id="p-nfc-freeze" style="width:100%;">'
+      + (frozen ? 'Unfreeze my card' : 'Freeze my card') + '</button>';
+    h += '<div id="p-nfc-msg" class="p-pw-msg" style="display:none;"></div>';
+    h += '<div style="margin-top:18px;font-family:\'Syne\',sans-serif;font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--g2);">Recent activity</div>';
+    var ev = st.events || [];
+    if (!ev.length) {
+      h += '<p style="font-size:12px;color:var(--g5);margin:8px 0 0;">Nothing yet. Taps and payments on your card will show here.</p>';
+    } else {
+      h += '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">';
+      for (var i = 0; i < ev.length; i++) {
+        h += '<div style="display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,.18);">'
+          + '<span style="font-size:16px;">' + (ICON[ev[i].kind] || '\uD83D\uDCCC') + '</span>'
+          + '<span style="flex:1;font-size:12.5px;">' + esc(ev[i].summary) + '</span>'
+          + '<span style="font-size:10.5px;color:var(--g5);white-space:nowrap;">' + when(ev[i].created_at) + '</span></div>';
+      }
+      h += '</div>';
+    }
+    body.innerHTML = h;
+    var btn = document.getElementById('p-nfc-freeze');
+    btn.addEventListener('click', function () {
+      var msg = frozen ? 'Unfreeze your card?' : 'Freeze your card? It will stop working until you unfreeze it.';
+      if (!window.confirm(msg)) return;
+      btn.disabled = true;
+      _eidPanel('etelid_nfc_owner_freeze', { freeze: frozen ? '0' : '1' }).then(function (res) {
+        if (res && res.success) { render(res.data); }
+        else {
+          btn.disabled = false;
+          _eidPanelMsg('p-nfc-msg', (res && res.data && res.data.message) || 'Could not change the card.', false);
+        }
+      });
+    });
+  }
+
+  _eidPanel('etelid_nfc_owner_state', {}).then(function (res) {
+    if (res && res.success) { render(res.data); }
+    else { body.innerHTML = '<p style="font-size:12.5px;color:var(--g5);margin:0;">Could not load your card. Please reload.</p>'; }
+  });
+})();
