@@ -14,7 +14,7 @@
   var wrap = document.createElement('div');
   wrap.style.cssText = 'margin:0 0 16px;text-align:center;';
   wrap.innerHTML = '<button type="button" id="nfc-em-btn" style="width:100%;padding:12px 14px;border-radius:14px;'
-    + 'border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.12);color:#ffb4b4;font-weight:800;'
+    + 'border:1px solid #b42318;background:#c62828;color:#fff;font-weight:800;'
     + 'font-size:13px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">\uD83C\uDFE5 Emergency info</button>'
     + '<div id="nfc-em-out" style="display:none;margin-top:10px;text-align:left;padding:12px 14px;border-radius:14px;'
     + 'border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.08);font-size:14px;line-height:1.55;"></div>';
