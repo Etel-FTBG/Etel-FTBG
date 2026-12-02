@@ -1214,6 +1214,17 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
         </div>
       </div>
 
+      <!-- Emergency info (opt-in): shown when someone taps the card -->
+      <div class="p-card">
+        <div class="p-card-head">
+          <div class="p-card-head-icon">&#127973;</div>
+          <h3>Emergency Info</h3>
+        </div>
+        <div class="p-card-body" id="p-emerg-body">
+          <div class="p-links-empty">Loading...</div>
+        </div>
+      </div>
+
       <!-- Social & Bank Accounts (Connect & Pay on the NFC card) -->
       <div class="p-card">
         <div class="p-card-head">
@@ -3185,6 +3196,7 @@ window.addEventListener('error',function(e){ _eidLog('er','JS: '+e.message+' ('+
 <script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
 <?php if (class_exists('Etelid_Code')) { /* this page has no wp_footer(), so load the Etel Code button here */ ?>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-nfc-card.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-nfc-card.js' ) ); ?>"></script>
+<script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-emergency.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-emergency.js' ) ); ?>"></script>
 <script>window.ETEL_CODE_API=<?php echo wp_json_encode(esc_url_raw(rest_url('etelid/v1/code/'))); ?>;</script>
 <script src="<?php echo esc_url(ETELID_URL . 'assets/etel-code-widget.js'); ?>?v=4" defer></script>
 <?php } ?>
