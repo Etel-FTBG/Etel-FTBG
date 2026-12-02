@@ -2,7 +2,9 @@
 // Owner's NFC tools: freeze / unfreeze rules, activity trim, state summary.   php EtelId/tests/nfc_owner_unit.php
 define( 'ABSPATH', '/tmp/x/' );
 class Etelid_Nfc { const TABLE = 'etelid_nfc_cards'; }
-function add_action() {} function get_option() { return ''; } function update_option() {} function current_time() { return '2026-12-02 10:00:00'; }
+$GLOBALS['__o'] = array(); $GLOBALS['__day'] = '2026-12-02';
+function add_action() {} function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['__o'] ) ? $GLOBALS['__o'][ $k ] : $d; } function update_option( $k, $v ) { $GLOBALS['__o'][ $k ] = $v; }
+function current_time( $f ) { return 'mysql' === $f ? $GLOBALS['__day'] . ' 10:00:00' : $GLOBALS['__day']; }
 function sanitize_key( $s ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', $s ) ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
 class FakeDB {
@@ -52,6 +54,37 @@ $t( 'a newer active card means not frozen', array( $s['frozen'], $s['tap_count']
 $GLOBALS['wpdb']->rows = array();
 $s = EtelID_NFC_Owner::state_for( 5 );
 $t( 'no card at all', array( $s['has_card'], $s['frozen'] ), array( false, false ) );
+
+// ---- daily pay limit ----
+$t( 'no limit set means any amount is allowed', EtelID_NFC_Owner::limit_error( 5, 999999 ), '' );
+$t( 'limit is saved and read back', array( EtelID_NFC_Owner::limit_set( 5, '500' ), EtelID_NFC_Owner::limit_get( 5 ) ), array( 500.0, 500.0 ) );
+$t( 'inside the limit is allowed', EtelID_NFC_Owner::limit_error( 5, 500 ), '' );
+$t( 'over the limit is refused with a message', ( false !== strpos( EtelID_NFC_Owner::limit_error( 5, 500.01 ), 'Daily tap-to-pay limit reached' ) ), true );
+EtelID_NFC_Owner::spent_add( 5, 300 );
+$t( 'spent today adds up', EtelID_NFC_Owner::spent_today( 5 ), 300.0 );
+$t( 'limit counts what was already spent today', array( EtelID_NFC_Owner::limit_error( 5, 200 ), ( '' !== EtelID_NFC_Owner::limit_error( 5, 200.5 ) ) ), array( '', true ) );
+$t( 'another member is not affected', array( EtelID_NFC_Owner::spent_today( 6 ), EtelID_NFC_Owner::limit_error( 6, 99999 ) ), array( 0.0, '' ) );
+$GLOBALS['__day'] = '2026-12-03';
+$t( 'a new day starts again at zero', array( EtelID_NFC_Owner::spent_today( 5 ), EtelID_NFC_Owner::limit_error( 5, 500 ) ), array( 0.0, '' ) );
+$GLOBALS['__day'] = '2026-12-02';
+$t( 'limit 0 removes the limit', array( EtelID_NFC_Owner::limit_set( 5, '0' ), EtelID_NFC_Owner::limit_error( 5, 99999 ) ), array( 0.0, '' ) );
+$t( 'a text value becomes no limit', EtelID_NFC_Owner::limit_set( 5, 'abc' ), 0.0 );
+$t( 'a negative value becomes no limit', EtelID_NFC_Owner::limit_set( 5, '-20' ), 0.0 );
+$t( 'a tiny value is raised to 0.01', EtelID_NFC_Owner::limit_set( 5, '0.001' ), 0.01 );
+$t( 'a huge value is capped', EtelID_NFC_Owner::limit_set( 5, '99999999999' ), 1000000.0 );
+
+// ---- amount in events and today summary ----
+$GLOBALS['wpdb']->log = array(); $GLOBALS['wpdb']->var_ret = null;
+EtelID_NFC_Owner::record( 7, 'received', 'Received 25 ETB', 25.5 );
+$t( 'money events keep the amount', ( false !== strpos( $GLOBALS['wpdb']->log[0], '"amount":25.5' ) ), true );
+$GLOBALS['wpdb']->log = array();
+EtelID_NFC_Owner::record( 7, 'tap', 'x', 'abc' );
+$t( 'a non-number amount is ignored', ( false === strpos( $GLOBALS['wpdb']->log[0], 'amount' ) ), true );
+$mk2 = function ( $k, $c, $sum ) { return (object) array( 'kind' => $k, 'c' => $c, 's' => $sum ); };
+$GLOBALS['wpdb']->rows = array( $mk2( 'tap', '5', '0' ), $mk2( 'service', '3', '0' ), $mk2( 'received', '2', '75.50' ), $mk2( 'paid', '1', '20' ), $mk2( 'freeze', '1', '0' ) );
+$s = EtelID_NFC_Owner::today_summary( 7 );
+$t( 'today summary groups the events', array( $s['taps'], $s['services'], $s['received'], $s['received_etb'], $s['paid'], $s['paid_etb'] ), array( 5, 3, 2, 75.5, 1, 20.0 ) );
+$t( 'today summary asks only for today', ( false !== strpos( end( $GLOBALS['wpdb']->log ), "created_at >= '2026-12-02 00:00:00'" ) ), true );
 
 echo $fail ? "\n$fail FAILED\n" : "\nall passed\n";
 exit( $fail ? 1 : 0 );

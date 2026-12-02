@@ -81,9 +81,9 @@ class Etelid_Nfc {
        option check keeps this from running dbDelta() on every request. */
     /* Owner-facing activity (shown in the member's own portal "My NFC card").
        Never throws: a logging problem must not block a tap. */
-    protected static function owner_event($member_id, $kind, $summary) {
+    protected static function owner_event($member_id, $kind, $summary, $amount = null) {
         if (class_exists('EtelID_NFC_Owner')) {
-            try { EtelID_NFC_Owner::record((int) $member_id, $kind, $summary); } catch (Exception $e) { /* ignore */ }
+            try { EtelID_NFC_Owner::record((int) $member_id, $kind, $summary, $amount); } catch (Exception $e) { /* ignore */ }
         }
     }
 
@@ -784,6 +784,12 @@ class Etelid_Nfc {
             $amount = isset($_POST['amount']) ? (float) $_POST['amount'] : 0;
             $note   = isset($_POST['note']) ? sanitize_text_field(wp_unslash($_POST['note'])) : '';
             if ($amount <= 0) wp_send_json_error(array('message' => 'Enter an amount greater than zero.'));
+            /* The cardholder's own daily tap-to-pay limit (set in their portal). Checked here so the
+               answer comes before any password or PIN, and again before the money moves. */
+            if (class_exists('EtelID_NFC_Owner')) {
+                $limit_msg = EtelID_NFC_Owner::limit_error($courier->id, $amount);
+                if ('' !== $limit_msg) wp_send_json_error(array('message' => $limit_msg));
+            }
 
             $action_token = wp_generate_password(24, false, false);
             set_transient('etelid_nfc_action_' . $action_token, array(
@@ -834,7 +840,7 @@ class Etelid_Nfc {
             }
 
             EtelID_DB::log($confirmer->id, $confirmer->etel_id, 'nfc_etelpay_payout', 'NFC tap-to-pay: paid out ' . $amount . ' ETB to ' . $courier->full_name . ', tx ' . (isset($result['tx_ref']) ? $result['tx_ref'] : '?'));
-            self::owner_event($courier->id, 'received', 'Received ' . $amount . ' ETB by NFC tap-to-pay');
+            self::owner_event($courier->id, 'received', 'Received ' . $amount . ' ETB by NFC tap-to-pay', $amount);
 
             wp_send_json_success(array(
                 'payout_done' => true,
@@ -978,6 +984,11 @@ class Etelid_Nfc {
             wp_send_json_error(array('message' => 'This EtelID account is not active.'));
         }
 
+        if (class_exists('EtelID_NFC_Owner')) {
+            $limit_msg = EtelID_NFC_Owner::limit_error($payer->id, $data['amount']);
+            if ('' !== $limit_msg) wp_send_json_error(array('message' => $limit_msg));
+        }
+
         $result = self::etelpay_service_call('service_nfc_charge.php', array(
             'receiver_phone' => $data['confirmer_phone'],
             'payer_phone'    => $data['courier_phone'],
@@ -991,7 +1002,8 @@ class Etelid_Nfc {
         }
 
         EtelID_DB::log($payer->id, $payer->etel_id, 'nfc_etelpay_cardholder_pay', 'NFC tap-to-pay: paid ' . $data['confirmer_phone'] . ' ' . $data['amount'] . ' ETB, tx ' . (isset($result['tx_ref']) ? $result['tx_ref'] : '?'));
-        self::owner_event($payer->id, 'paid', 'Paid ' . $data['amount'] . ' ETB by NFC tap-to-pay');
+        self::owner_event($payer->id, 'paid', 'Paid ' . $data['amount'] . ' ETB by NFC tap-to-pay', $data['amount']);
+        if (class_exists('EtelID_NFC_Owner')) { EtelID_NFC_Owner::spent_add($payer->id, $data['amount']); }
 
         wp_send_json_success(array(
             'message' => 'Payment of ' . $data['amount'] . ' ETB sent.',
