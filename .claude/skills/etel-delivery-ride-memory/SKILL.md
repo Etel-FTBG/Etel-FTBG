@@ -481,3 +481,8 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 - `EtelId/includes/class-etelid-nfc-owner.php` (`EtelID_NFC_Owner`): AJAX `etelid_nfc_owner_state` and `etelid_nfc_owner_freeze` (nonce `etelid_auth`, signed-in member only) and table `etelid_nfc_events` (member_id, kind, summary, created_at; newest 60 kept per member). `Etelid_Nfc::owner_event()` records: tap, blocked tap (frozen), service confirmed, ride/driver/Madeya, money received by payout, money paid by cardholder tap-to-pay.
 - Portal panel "My NFC Card" (`portal.php` + `public/js/portal-nfc-card.js`): status pill, tap count, Freeze/Unfreeze with confirm, last 15 events. Tests: `EtelId/tests/nfc_owner_unit.php`, `delivery/tests/ci/check_nfc_owner.py`.
 - Next PRs: daily pay limit + today summary; emergency info (opt-in) + add to home screen.
+
+## 57. NFC page: light theme fix + premium sign-in (2 Dec 2026)
+- In the LIGHT theme the service rows turned gold again because `etelid-theme.css` has `html[data-eid-theme="light"] body.eid-nfc .nfc-btn.primary` (more specific). `nfc-premium.css` now uses `html body.eid-nfc .nfc-btn.primary.nfc-svc-row` so the rows stay navy in both themes. Keep that selector shape when adding row rules.
+- The first screen of an NFC page is the sign-in of the PERSON WHO TAPS (the scanner, called "confirmer" in `ajax_reveal`), not of the card owner; it then shows the card owner's card and the scanner's services. Sign-in is now navy/gold, with a show-password eye and "Remember my Etel-ID on this phone" (localStorage `etelid_nfc_ident`, Etel-ID only, never the password).
+- Planned next PRs (Dagi said build all): owner panel with Freeze card + Recent activity; daily pay limit + today summary; emergency info (opt-in) + add to home screen.
