@@ -25,6 +25,8 @@ class EtelID_NFC_Owner {
         add_action( 'wp_ajax_etelid_nfc_owner_state',  array( __CLASS__, 'ajax_state' ) );
         add_action( 'wp_ajax_etelid_nfc_owner_freeze', array( __CLASS__, 'ajax_freeze' ) );
         add_action( 'wp_ajax_etelid_nfc_owner_limit',  array( __CLASS__, 'ajax_limit' ) );
+        add_action( 'wp_ajax_etelid_nfc_tap_freeze', array( __CLASS__, 'ajax_tap_freeze' ) );
+        add_action( 'wp_ajax_nopriv_etelid_nfc_tap_freeze', array( __CLASS__, 'ajax_tap_freeze' ) );
     }
 
     public static function maybe_install() {
@@ -224,5 +226,41 @@ class EtelID_NFC_Owner {
             EtelID_DB::log( $member->id, $member->etel_id, $freeze ? 'nfc_card_frozen' : 'nfc_card_unfrozen', 'Owner ' . ( $freeze ? 'froze' : 'unfroze' ) . ' their NFC card from the portal' );
         }
         wp_send_json_success( self::state_for( $member->id ) );
+    }
+
+    /* Freeze from the tap page: the OWNER taps their own card, signs in with
+       their own EtelID (password checked again here), and may freeze it.
+       Freeze only: to unfreeze, the card is off, so the owner uses the portal. */
+    public static function ajax_tap_freeze() {
+        if ( ! check_ajax_referer( 'etelid_public', 'nonce', false ) ) {
+            wp_send_json_error( array( 'message' => 'Session expired, please reload the page.' ) );
+        }
+        $token = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+        $ident = isset( $_POST['identifier'] ) ? sanitize_text_field( wp_unslash( $_POST['identifier'] ) ) : '';
+        $pass  = isset( $_POST['password'] ) ? (string) $_POST['password'] : '';
+        if ( '' === $token || '' === $ident || '' === $pass ) {
+            wp_send_json_error( array( 'message' => 'Missing required fields.' ) );
+        }
+        $r = Etelid_Nfc::resolve_token( $token );
+        if ( ! $r ) wp_send_json_error( array( 'message' => 'This card is not active.' ) );
+        $ip = class_exists( 'EtelID_Security' ) ? EtelID_Security::get_ip() : '';
+        if ( class_exists( 'EtelID_Security' ) && ! EtelID_Security::rate_limit( 'nfc_tapfreeze_' . md5( $ip . $token ), 10, 900 ) ) {
+            wp_send_json_error( array( 'message' => 'Too many attempts. Please wait a few minutes.' ) );
+        }
+        $who = EtelID_DB::get_by_etel_id( strtoupper( $ident ) );
+        if ( ! $who ) $who = EtelID_DB::find_by_phone( $ident );
+        if ( ! $who || ! Etelid_Nfc::verify_member_password( $who, $pass ) ) {
+            wp_send_json_error( array( 'message' => 'Incorrect Etel-ID or password.' ) );
+        }
+        if ( (int) $who->id !== (int) $r['member']->id ) {
+            wp_send_json_error( array( 'message' => 'Only the owner of this card can freeze it.' ) );
+        }
+        $n = self::set_frozen( $who->id, true );
+        if ( $n < 1 ) wp_send_json_error( array( 'message' => 'No active card to freeze.' ) );
+        self::record( $who->id, 'freeze', 'You froze your card from a tap' );
+        if ( class_exists( 'EtelID_DB' ) ) {
+            EtelID_DB::log( $who->id, $who->etel_id, 'nfc_card_frozen', 'Owner froze their NFC card from the tap page' );
+        }
+        wp_send_json_success( array( 'frozen' => true ) );
     }
 }

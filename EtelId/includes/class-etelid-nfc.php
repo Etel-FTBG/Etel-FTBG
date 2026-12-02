@@ -448,7 +448,7 @@ class Etelid_Nfc {
        authorize real payments and payouts. After 8 wrong passwords the
        account is locked for 15 minutes on this endpoint (whatever IP or
        card is used); a correct password clears the count. */
-    protected static function verify_member_password($member, $plain) {
+    public static function verify_member_password($member, $plain) {
         $lock_key = 'nfc_acct_' . strtolower((string) $member->etel_id);
         if (class_exists('EtelID_Security') && EtelID_Security::fail_blocked($lock_key, 8, 900)) {
             if (class_exists('EtelID_DB')) {
@@ -1116,6 +1116,7 @@ class Etelid_Nfc {
             'tier'            => $courier->tier,
             'photo_url'       => !empty($courier->photo_url) ? $courier->photo_url : '',
             'capabilities'    => self::scanner_capabilities($confirmer),
+            'is_owner'        => ((int) $confirmer->id === (int) $courier->id),
             'card_front_html' => $card_front_html,
             'card_back_html'  => $card_back_html,
             'links'           => class_exists('EtelID_Links') ? EtelID_Links::public_payload_for_member($courier->id) : array(),

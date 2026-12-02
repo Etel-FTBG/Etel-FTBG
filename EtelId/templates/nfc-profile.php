@@ -905,6 +905,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
 
         renderLinks(d.links || []);
         applyCapabilities(d.capabilities || {});
+        if (d.is_owner && window.ETELID_NFC_OWNER) window.ETELID_NFC_OWNER.show(ident, pass);
 
         document.getElementById('nfc-step-gate').classList.remove('active');
         document.getElementById('nfc-revealed').style.display = 'block';
@@ -1321,7 +1322,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
 })();
 </script>
 <?php endif; ?>
-<script>window.ETELID_NFC_EM = { ajax: <?php echo wp_json_encode($nfc_ajax_url); ?>, token: <?php echo wp_json_encode($nfc_token); ?> };</script>
+<script>window.ETELID_NFC_EM = { ajax: <?php echo wp_json_encode($nfc_ajax_url); ?>, token: <?php echo wp_json_encode($nfc_token); ?>, nonce: <?php echo wp_json_encode($nfc_nonce); ?> };</script>
+<script src="<?php echo esc_url( ETELID_URL . 'public/js/nfc-owner-tap.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/nfc-owner-tap.js' ) ); ?>"></script>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/nfc-emergency.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/nfc-emergency.js' ) ); ?>"></script>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/nfc-premium.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/nfc-premium.js' ) ); ?>"></script>
 </body>
