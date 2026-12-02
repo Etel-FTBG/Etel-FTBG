@@ -1,0 +1,149 @@
+/* NFC page premium look (Dec 2026): navy + gold + blue like the master page.
+   Loaded AFTER the inline <style> of templates/nfc-profile.php, so it only
+   restyles the existing classes. Nothing here changes behaviour. */
+.eid-nfc {
+  --np-navy-1: #061230;
+  --np-navy-2: #0a1d4d;
+  --np-navy-3: #12337a;
+  --np-blue: #1f7bff;
+  --np-gold-1: #f6c22b;
+  --np-gold-2: #d99a06;
+  --np-gold-3: #ffe39a;
+  --np-ice: #c9d8ff;
+  --np-ice-dim: #9fb3e6;
+}
+
+/* ---------- section headings with gold lines ---------- */
+.eid-nfc .nfc-services h2,
+.eid-nfc .nfc-links h3 {
+  display: flex; align-items: center; gap: 12px; justify-content: center;
+  font-family: 'Syne', 'Manrope', sans-serif; font-weight: 800;
+  letter-spacing: 3px; text-transform: uppercase; font-size: 11.5px;
+  color: var(--np-gold-2);
+}
+.eid-nfc .nfc-services h2::before, .eid-nfc .nfc-services h2::after,
+.eid-nfc .nfc-links h3::before, .eid-nfc .nfc-links h3::after {
+  content: ''; flex: 1 1 auto; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(246,194,43,.65), transparent);
+}
+
+/* ---------- service rows: navy plate, gold ring badge ---------- */
+.eid-nfc .nfc-svc-row {
+  position: relative; overflow: hidden; isolation: isolate;
+  gap: 15px; padding: 13px 14px 13px 14px; margin-bottom: 11px;
+  border: 1px solid rgba(246,194,43,.55); border-radius: 18px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(31,123,255,.28), transparent 55%),
+    linear-gradient(135deg, var(--np-navy-1) 0%, var(--np-navy-2) 55%, var(--np-navy-3) 100%);
+  box-shadow: 0 14px 28px -14px rgba(6,18,48,.75), inset 0 1px 0 rgba(255,227,154,.25);
+  color: #fff; font-weight: 700;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  animation: np-rise .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.eid-nfc .nfc-svc-row:nth-child(2) { animation-delay: .04s; }
+.eid-nfc .nfc-svc-row:nth-child(3) { animation-delay: .08s; }
+.eid-nfc .nfc-svc-row:nth-child(4) { animation-delay: .12s; }
+.eid-nfc .nfc-svc-row:nth-child(5) { animation-delay: .16s; }
+.eid-nfc .nfc-svc-row:nth-child(6) { animation-delay: .20s; }
+.eid-nfc .nfc-svc-row:nth-child(7) { animation-delay: .24s; }
+.eid-nfc .nfc-svc-row:nth-child(8) { animation-delay: .28s; }
+.eid-nfc .nfc-svc-row:nth-child(9) { animation-delay: .32s; }
+.eid-nfc .nfc-svc-row::after {            /* gold light sweep */
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(255,227,154,.22), transparent);
+  transform: skewX(-18deg); transition: left .7s ease;
+}
+.eid-nfc .nfc-svc-row:hover, .eid-nfc .nfc-svc-row:focus-visible {
+  transform: translateY(-2px); border-color: var(--np-gold-1);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(31,123,255,.36), transparent 55%),
+    linear-gradient(135deg, var(--np-navy-1) 0%, var(--np-navy-2) 55%, var(--np-navy-3) 100%);
+  box-shadow: 0 18px 32px -14px rgba(6,18,48,.85), 0 0 0 1px rgba(246,194,43,.35), inset 0 1px 0 rgba(255,227,154,.35);
+}
+.eid-nfc .nfc-svc-row:hover::after, .eid-nfc .nfc-svc-row:focus-visible::after { left: 120%; }
+.eid-nfc .nfc-svc-row:active { transform: translateY(0) scale(.99); }
+.eid-nfc .nfc-svc-row:focus-visible { outline: 2px solid var(--np-gold-3); outline-offset: 2px; }
+
+.eid-nfc .nfc-svc-icon {
+  position: relative; overflow: visible; width: 52px; height: 52px; margin: 3px;
+  border: 0; background: none; box-shadow: none;
+}
+.eid-nfc .nfc-svc-icon img, .eid-nfc .nfc-svc-icon svg {
+  border-radius: 50%; position: relative; z-index: 1;
+  box-shadow: 0 0 0 2px rgba(246,194,43,.9), 0 6px 14px -4px rgba(0,0,0,.7);
+}
+.eid-nfc .nfc-svc-icon::before, .eid-nfc .nfc-svc-icon::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
+}
+.eid-nfc .nfc-svc-icon::before { border: 1px dashed rgba(246,194,43,.55); animation: np-spin 22s linear infinite; }
+.eid-nfc .nfc-svc-icon::after {
+  background: radial-gradient(circle at 50% 0, var(--np-gold-1) 0 2.4px, transparent 3px);
+  animation: np-spin 9s linear infinite;
+}
+
+.eid-nfc .nfc-svc-role {
+  font-family: 'JetBrains Mono', 'Manrope', monospace; font-size: 9.5px; letter-spacing: 1.6px;
+  color: var(--np-ice-dim); margin-bottom: 3px;
+}
+.eid-nfc .nfc-svc-title {
+  font-family: 'Syne', 'Manrope', sans-serif; font-size: 15px; font-weight: 800;
+  color: #fff; letter-spacing: .2px;
+}
+.eid-nfc .nfc-svc-chevron {
+  width: 30px; height: 30px; padding: 7px; border-radius: 50%; color: var(--np-navy-1);
+  background: linear-gradient(135deg, var(--np-gold-3), var(--np-gold-1) 55%, var(--np-gold-2));
+  box-shadow: 0 4px 10px -3px rgba(246,194,43,.6);
+}
+
+/* "Last used" pill (set by nfc-premium.js) */
+.eid-nfc .nfc-svc-row.np-last { border-color: var(--np-gold-1); }
+.eid-nfc .nfc-svc-row.np-last::before {
+  content: 'LAST USED'; position: absolute; top: 9px; right: 12px; z-index: 2;
+  padding: 2px 8px; border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700; letter-spacing: 1.2px;
+  color: var(--np-navy-1); background: linear-gradient(135deg, var(--np-gold-3), var(--np-gold-1));
+}
+.eid-nfc .nfc-svc-row.np-last .nfc-svc-text { padding-top: 6px; }
+
+/* ---------- Connect & Pay tiles ---------- */
+.eid-nfc .nfc-links-grid { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 12px; }
+.eid-nfc .nfc-link-item {
+  position: relative; overflow: hidden; gap: 8px; padding: 14px 6px 11px;
+  border: 1px solid rgba(246,194,43,.5); border-radius: 18px;
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(31,123,255,.3), transparent 60%),
+    linear-gradient(160deg, var(--np-navy-1), var(--np-navy-2) 60%, var(--np-navy-3));
+  box-shadow: 0 12px 24px -14px rgba(6,18,48,.8), inset 0 1px 0 rgba(255,227,154,.22);
+  animation: np-rise .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.eid-nfc .nfc-link-item:hover {
+  transform: translateY(-3px); border-color: var(--np-gold-1);
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(31,123,255,.42), transparent 60%),
+    linear-gradient(160deg, var(--np-navy-1), var(--np-navy-2) 60%, var(--np-navy-3));
+}
+.eid-nfc .nfc-link-item:active { transform: scale(.97); }
+.eid-nfc .nfc-link-badge {
+  position: relative; width: 46px; height: 46px; font-size: 13px; overflow: visible;
+  box-shadow: 0 0 0 2px rgba(246,194,43,.9), 0 6px 14px -4px rgba(0,0,0,.7);
+}
+.eid-nfc .nfc-link-badge::before {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 1px dashed rgba(246,194,43,.5); animation: np-spin 24s linear infinite; pointer-events: none;
+}
+.eid-nfc .nfc-link-label {
+  font-family: 'Syne', 'Manrope', sans-serif; font-size: 11px; font-weight: 800; color: #fff; max-width: 90px; margin-top: 4px;
+}
+.eid-nfc .nfc-link-sub {
+  font-size: 8.5px; letter-spacing: 1.1px; text-transform: uppercase; max-width: 90px;
+  color: var(--np-gold-1); padding: 2px 8px; border-radius: 20px; background: rgba(246,194,43,.12);
+}
+
+/* ---------- motion ---------- */
+@keyframes np-spin { to { transform: rotate(360deg); } }
+@keyframes np-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .eid-nfc .nfc-svc-row, .eid-nfc .nfc-link-item { animation: none; }
+  .eid-nfc .nfc-svc-icon::before, .eid-nfc .nfc-svc-icon::after, .eid-nfc .nfc-link-badge::before { animation: none; }
+  .eid-nfc .nfc-svc-row::after { display: none; }
+}

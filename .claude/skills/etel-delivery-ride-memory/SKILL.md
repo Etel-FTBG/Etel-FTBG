@@ -470,3 +470,7 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 
 ## 55. NFC page logos (Dec 2026)
 - Dagi saw old logos on the NFC page (`id.etel.et/m/CODE`). `EtelId/templates/nfc-profile.php` now uses the new badges copied into `EtelId/public/images/`: `etel-group-badge.webp` (top), `etel-pay-badge.webp` (both Pay rows), `etel-madeya-badge.webp`, `etel-gebeya-badge.webp` (was an inline SVG). Delivery, Ride and Driver rows already used the new transport logo. The card picture itself (`card-front.php`, `card-back.php`) still uses the master coin; not changed. Guard: `delivery/tests/ci/check_nfc_logos.py`. Query strings `?v=4`.
+
+## 56. NFC page premium look (2 Dec 2026)
+- Dagi asked for the NFC page buttons and Connect & Pay to look like the master page, plus NFC ideas people use daily. Done front-end only: `EtelId/public/css/nfc-premium.css` (navy/gold/blue plates, gold ring badge with turning dashed ring, gold chevron disc, light sweep, staggered fade-in, reduced-motion safe; loaded AFTER the theme css) and `EtelId/public/js/nfc-premium.js` (puts the LAST USED service first with a pill, remembered in localStorage `etelid_nfc_last_stage`; short vibration on tap; no server calls). Guard: `delivery/tests/ci/check_nfc_premium.py`.
+- Recommended next (need backend, not built): recent-activity list on the card, "freeze my card" button for a lost card, tap counter, emergency-info block, daily pay limit, per-driver "today" summary, add-to-home-screen. Ask Dagi which first.

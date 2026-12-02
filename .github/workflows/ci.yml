@@ -237,6 +237,7 @@ jobs:
           python3 delivery/tests/ci/check_etet_subdomains.py
           python3 delivery/tests/ci/check_etet_redirect.py
           python3 delivery/tests/ci/check_nfc_logos.py
+          python3 delivery/tests/ci/check_nfc_premium.py
           node delivery/tests/photo_match_test.js
       # check_reserved_columns.py needs the built database, so it runs in the
       # integration job (via run_integration.sh).
