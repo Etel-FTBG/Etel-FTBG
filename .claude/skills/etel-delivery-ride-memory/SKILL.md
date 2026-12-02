@@ -474,3 +474,10 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 ## 56. NFC page premium look (2 Dec 2026)
 - Dagi asked for the NFC page buttons and Connect & Pay to look like the master page, plus NFC ideas people use daily. Done front-end only: `EtelId/public/css/nfc-premium.css` (navy/gold/blue plates, gold ring badge with turning dashed ring, gold chevron disc, light sweep, staggered fade-in, reduced-motion safe; loaded AFTER the theme css) and `EtelId/public/js/nfc-premium.js` (puts the LAST USED service first with a pill, remembered in localStorage `etelid_nfc_last_stage`; short vibration on tap; no server calls). Guard: `delivery/tests/ci/check_nfc_premium.py`.
 - Recommended next (need backend, not built): recent-activity list on the card, "freeze my card" button for a lost card, tap counter, emergency-info block, daily pay limit, per-driver "today" summary, add-to-home-screen. Ask Dagi which first.
+
+
+## 58. My NFC card: Freeze + Recent activity (2 Dec 2026)
+- Freeze = card row `status` 'frozen' (table `etelid_nfc_cards`). Every NFC check already needs `'active'`, so a frozen card stops working everywhere. Issuing a new card or revoking all now covers 'active' AND 'frozen'. Owner unfreezes only from the portal (a frozen tap shows the usual "not active" page).
+- `EtelId/includes/class-etelid-nfc-owner.php` (`EtelID_NFC_Owner`): AJAX `etelid_nfc_owner_state` and `etelid_nfc_owner_freeze` (nonce `etelid_auth`, signed-in member only) and table `etelid_nfc_events` (member_id, kind, summary, created_at; newest 60 kept per member). `Etelid_Nfc::owner_event()` records: tap, blocked tap (frozen), service confirmed, ride/driver/Madeya, money received by payout, money paid by cardholder tap-to-pay.
+- Portal panel "My NFC Card" (`portal.php` + `public/js/portal-nfc-card.js`): status pill, tap count, Freeze/Unfreeze with confirm, last 15 events. Tests: `EtelId/tests/nfc_owner_unit.php`, `delivery/tests/ci/check_nfc_owner.py`.
+- Next PRs: daily pay limit + today summary; emergency info (opt-in) + add to home screen.
