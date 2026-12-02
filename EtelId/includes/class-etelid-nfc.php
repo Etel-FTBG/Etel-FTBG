@@ -79,6 +79,14 @@ class Etelid_Nfc {
        fires on activation, which this already-active plugin will not go
        through again just because this file is now wired in. Cheap
        option check keeps this from running dbDelta() on every request. */
+    /* Owner-facing activity (shown in the member's own portal "My NFC card").
+       Never throws: a logging problem must not block a tap. */
+    protected static function owner_event($member_id, $kind, $summary) {
+        if (class_exists('EtelID_NFC_Owner')) {
+            try { EtelID_NFC_Owner::record((int) $member_id, $kind, $summary); } catch (Exception $e) { /* ignore */ }
+        }
+    }
+
     public static function maybe_install() {
         if ('1.1' !== get_option('etelid_nfc_db_version')) {
             self::install();
@@ -159,7 +167,7 @@ class Etelid_Nfc {
            an additional physical card on purpose. */
         if ($revoke_previous) {
             $wpdb->query($wpdb->prepare(
-                "UPDATE {$table} SET status = 'revoked' WHERE member_id = %d AND status = 'active' AND token <> %s",
+                "UPDATE {$table} SET status = 'revoked' WHERE member_id = %d AND status IN ('active','frozen') AND token <> %s",
                 $member_id,
                 $token
             ));
@@ -304,6 +312,10 @@ class Etelid_Nfc {
             }
         }
 
+        if ($card && 'frozen' === $card->status) {
+            self::owner_event($card->member_id, 'blocked', 'A tap was blocked: your card is frozen');
+        }
+
         if (!$card || 'active' !== $card->status) {
             status_header(404);
             $member = null;
@@ -312,6 +324,7 @@ class Etelid_Nfc {
             $member = null;
         } else {
             $member = self::get_member($card->member_id);
+            self::owner_event($card->member_id, 'tap', 'Your card was tapped');
 
             global $wpdb;
             $table = $wpdb->prefix . self::TABLE;
@@ -382,7 +395,7 @@ class Etelid_Nfc {
         global $wpdb;
         $table = $wpdb->prefix . self::TABLE;
         return $wpdb->query($wpdb->prepare(
-            "UPDATE {$table} SET status = 'revoked' WHERE member_id = %d AND status = 'active'",
+            "UPDATE {$table} SET status = 'revoked' WHERE member_id = %d AND status IN ('active','frozen')",
             (int) $member_id
         ));
     }
@@ -664,6 +677,7 @@ class Etelid_Nfc {
                 wp_send_json_error(array('message' => $result->get_error_message()));
             }
             EtelID_DB::log($confirmer->id, $confirmer->etel_id, 'nfc_ride_start', 'NFC card scan - trip started with ' . $courier->full_name);
+            self::owner_event($courier->id, 'service', 'Trip started with you as the driver');
             wp_send_json_success(array(
                 'ride_started' => true,
                 'message'      => isset($result['message']) ? $result['message'] : 'Trip started.',
@@ -694,6 +708,7 @@ class Etelid_Nfc {
                 wp_send_json_error(array('message' => $result->get_error_message()));
             }
             EtelID_DB::log($confirmer->id, $confirmer->etel_id, 'nfc_driver_status', 'NFC card scan - driver info checked for ' . $courier->full_name);
+            self::owner_event($courier->id, 'service', 'Your driver info was checked');
             wp_send_json_success(array('driver_status' => $result));
         }
 
@@ -747,6 +762,7 @@ class Etelid_Nfc {
             }
 
             EtelID_DB::log($confirmer->id, $confirmer->etel_id, 'nfc_etelmadeya_register', 'NFC card scan - registered ' . $courier->full_name . ' into Etel Madeya queue');
+            self::owner_event($courier->id, 'service', 'You were registered in the Etel Madeya queue');
             wp_send_json_success(array(
                 'madeya_register_done' => true,
                 'message' => isset($result['message']) ? $result['message'] : 'Registered in queue.',
@@ -818,6 +834,7 @@ class Etelid_Nfc {
             }
 
             EtelID_DB::log($confirmer->id, $confirmer->etel_id, 'nfc_etelpay_payout', 'NFC tap-to-pay: paid out ' . $amount . ' ETB to ' . $courier->full_name . ', tx ' . (isset($result['tx_ref']) ? $result['tx_ref'] : '?'));
+            self::owner_event($courier->id, 'received', 'Received ' . $amount . ' ETB by NFC tap-to-pay');
 
             wp_send_json_success(array(
                 'payout_done' => true,
@@ -864,6 +881,7 @@ class Etelid_Nfc {
         ), 5 * MINUTE_IN_SECONDS);
 
         EtelID_DB::log($confirmer->id, $confirmer->etel_id, 'nfc_' . $stage . '_start', 'NFC card scan - ' . $courier->full_name);
+        self::owner_event($courier->id, 'service', 'Service confirmed on your card: ' . $stage);
 
         wp_send_json_success(array(
             'action_token'  => $action_token,
@@ -973,6 +991,7 @@ class Etelid_Nfc {
         }
 
         EtelID_DB::log($payer->id, $payer->etel_id, 'nfc_etelpay_cardholder_pay', 'NFC tap-to-pay: paid ' . $data['confirmer_phone'] . ' ' . $data['amount'] . ' ETB, tx ' . (isset($result['tx_ref']) ? $result['tx_ref'] : '?'));
+        self::owner_event($payer->id, 'paid', 'Paid ' . $data['amount'] . ' ETB by NFC tap-to-pay');
 
         wp_send_json_success(array(
             'message' => 'Payment of ' . $data['amount'] . ' ETB sent.',

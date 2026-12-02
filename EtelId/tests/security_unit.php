@@ -159,12 +159,12 @@ echo "NFC: a new card revokes the old ones\n";
 $GLOBALS['wpdb'] = new FakeWpdb2();
 $tok = Etelid_Nfc::issue_card( 4 );
 $all = implode( "\n", $GLOBALS['wpdb']->queries );
-check( 'issue_card revokes earlier active cards of that member', strpos( $all, "SET status = 'revoked' WHERE member_id = 4 AND status = 'active' AND token <> '" . $tok . "'" ) !== false, $all );
+check( 'issue_card revokes earlier active or frozen cards of that member', strpos( $all, "SET status = 'revoked' WHERE member_id = 4 AND status IN ('active','frozen') AND token <> '" . $tok . "'" ) !== false, $all );
 $GLOBALS['wpdb'] = new FakeWpdb2();
 Etelid_Nfc::issue_card( 4, false );
 check( 'keep_old issues an extra card without revoking', strpos( implode( "\n", $GLOBALS['wpdb']->queries ), 'revoked' ) === false );
 Etelid_Nfc::revoke_all_for_member( 4 );
-check( 'lost-card button revokes every active card', strpos( end( $GLOBALS['wpdb']->queries ), "member_id = 4 AND status = 'active'" ) !== false );
+check( 'lost-card button revokes every active card', strpos( end( $GLOBALS['wpdb']->queries ), "member_id = 4 AND status IN ('active','frozen')" ) !== false );
 
 echo "NTAG 424 DNA signed taps (SUN)\n";
 $rfc = hex2bin( '2b7e151628aed2a6abf7158809cf4f3c' );
