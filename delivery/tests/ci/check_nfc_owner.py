@@ -21,4 +21,8 @@ chk("'revoked'" not in own.replace("never touched", ""), 'owner tools never writ
 chk('p-nfc-body' in portal and 'portal-nfc-card.js' in portal, 'portal has the My NFC Card panel')
 chk(all(ord(c) < 128 for c in js + own), 'new files are ASCII')
 chk(len((js).encode()) < 30000 and len(own.encode()) < 30000, 'new files under 30KB')
+chk(nfc.count('limit_error(') == 2, 'daily limit is checked when tap-to-pay starts and again before the money moves')
+chk(nfc.index("EtelID_NFC_Owner::limit_error($payer->id") < nfc.index("service_nfc_charge.php', array(\n            'receiver_phone' => $data['confirmer_phone']"), 'limit is checked before the wallet call')
+chk('spent_add(' in nfc, 'a paid amount is added to today\'s total')
+chk("check_ajax_referer( 'etelid_auth'" in own and 'etelid_nfc_owner_limit' in own, 'limit save needs the signed-in member')
 sys.exit(1 if bad else 0)

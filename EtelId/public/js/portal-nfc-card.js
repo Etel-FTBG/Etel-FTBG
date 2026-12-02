@@ -5,12 +5,17 @@
   var body = document.getElementById('p-nfc-body');
   if (!body || typeof _eidPanel !== 'function') return;
 
-  var ICON = { tap: '\uD83D\uDCF2', service: '\u2705', received: '\uD83D\uDCB0', paid: '\uD83D\uDCB8', blocked: '\u26D4', freeze: '\u2744\uFE0F' };
+  var ICON = { tap: '\uD83D\uDCF2', service: '\u2705', received: '\uD83D\uDCB0', paid: '\uD83D\uDCB8', blocked: '\u26D4', freeze: '\u2744\uFE0F', limit: '\uD83D\uDCB3' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  function money(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    return v.toLocaleString([], { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
   function when(mysql) {
     if (!mysql) return '';
@@ -35,6 +40,24 @@
     h += '<p style="font-size:12px;color:var(--g5);margin:0 0 12px;">'
       + (frozen ? 'Your card is switched off. Nobody can use it until you unfreeze it.'
                 : 'Lost your card? Freeze it here. It stops working at once, and you can unfreeze it any time.') + '</p>';
+    var td = st.today || {};
+    function tile(n, l) {
+      return '<div style="flex:1 1 44%;padding:10px 12px;border-radius:12px;border:1px solid rgba(212,175,55,.25);text-align:center;">'
+        + '<div style="font-family:\'Syne\',sans-serif;font-size:18px;font-weight:800;color:var(--g2);">' + n + '</div>'
+        + '<div style="font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--g5);">' + l + '</div></div>';
+    }
+    h += '<div style="font-family:\'Syne\',sans-serif;font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--g2);margin:0 0 8px;">Today</div>';
+    h += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">'
+      + tile(td.taps | 0, 'Taps') + tile(td.services | 0, 'Services')
+      + tile(money(td.received_etb) + ' ETB', 'Received') + tile(money(td.paid_etb) + ' ETB', 'Paid') + '</div>';
+    var lim = Number(st.limit) || 0;
+    h += '<div style="font-family:\'Syne\',sans-serif;font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--g2);margin:0 0 6px;">Daily tap-to-pay limit</div>';
+    h += '<p style="font-size:12px;color:var(--g5);margin:0 0 8px;">Most money your card can pay in one day by tap-to-pay. '
+      + (lim > 0 ? 'Used today: ' + money(st.spent_today) + ' of ' + money(lim) + ' ETB.' : 'Now: no limit.') + '</p>';
+    h += '<div style="display:flex;gap:8px;margin-bottom:6px;">'
+      + '<input type="number" id="p-nfc-limit" class="p-pw-input" min="0" step="1" inputmode="decimal" placeholder="ETB per day (0 = no limit)" value="' + (lim > 0 ? lim : '') + '" style="flex:1;">'
+      + '<button type="button" class="p-pw-btn" id="p-nfc-limit-save" style="width:auto;padding-left:18px;padding-right:18px;">Save</button></div>';
+    h += '<div id="p-nfc-limit-msg" class="p-pw-msg" style="display:none;margin-bottom:14px;"></div>';
     h += '<button type="button" class="p-pw-btn" id="p-nfc-freeze" style="width:100%;">'
       + (frozen ? 'Unfreeze my card' : 'Freeze my card') + '</button>';
     h += '<div id="p-nfc-msg" class="p-pw-msg" style="display:none;"></div>';
@@ -53,6 +76,18 @@
       h += '</div>';
     }
     body.innerHTML = h;
+    var lsave = document.getElementById('p-nfc-limit-save');
+    lsave.addEventListener('click', function () {
+      var v = document.getElementById('p-nfc-limit').value;
+      lsave.disabled = true;
+      _eidPanel('etelid_nfc_owner_limit', { limit: v }).then(function (res) {
+        if (res && res.success) { render(res.data); _eidPanelMsg('p-nfc-limit-msg', 'Saved.', true); }
+        else {
+          lsave.disabled = false;
+          _eidPanelMsg('p-nfc-limit-msg', (res && res.data && res.data.message) || 'Could not save.', false);
+        }
+      });
+    });
     var btn = document.getElementById('p-nfc-freeze');
     btn.addEventListener('click', function () {
       var msg = frozen ? 'Unfreeze your card?' : 'Freeze your card? It will stop working until you unfreeze it.';

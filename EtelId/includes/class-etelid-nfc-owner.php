@@ -16,13 +16,15 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class EtelID_NFC_Owner {
 
     const TABLE   = 'etelid_nfc_events';
-    const DB_VER  = '1.0';
-    const KEEP    = 60;   // events kept per member
+    const DB_VER  = '1.1';
+    const KEEP    = 300;  // events kept per member
+    const LIMIT_MAX = 1000000;   // ETB, upper bound of the daily limit a member can set
 
     public static function init() {
         add_action( 'plugins_loaded', array( __CLASS__, 'maybe_install' ), 20 );
         add_action( 'wp_ajax_etelid_nfc_owner_state',  array( __CLASS__, 'ajax_state' ) );
         add_action( 'wp_ajax_etelid_nfc_owner_freeze', array( __CLASS__, 'ajax_freeze' ) );
+        add_action( 'wp_ajax_etelid_nfc_owner_limit',  array( __CLASS__, 'ajax_limit' ) );
     }
 
     public static function maybe_install() {
@@ -35,6 +37,7 @@ class EtelID_NFC_Owner {
             member_id BIGINT UNSIGNED NOT NULL,
             kind VARCHAR(20) NOT NULL DEFAULT 'tap',
             summary VARCHAR(200) NOT NULL DEFAULT '',
+            amount DECIMAL(12,2) NULL DEFAULT NULL,
             created_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
             KEY member_id (member_id)
@@ -45,17 +48,23 @@ class EtelID_NFC_Owner {
     }
 
     /* Store one event; trims the member's list to the newest KEEP rows. */
-    public static function record( $member_id, $kind, $summary ) {
+    public static function record( $member_id, $kind, $summary, $amount = null ) {
         global $wpdb;
         $member_id = (int) $member_id;
         if ( $member_id <= 0 ) return;
         $table = $wpdb->prefix . self::TABLE;
-        $wpdb->insert( $table, array(
+        $row = array(
             'member_id'  => $member_id,
             'kind'       => substr( sanitize_key( $kind ), 0, 20 ),
             'summary'    => substr( sanitize_text_field( $summary ), 0, 200 ),
             'created_at' => current_time( 'mysql' ),
-        ), array( '%d', '%s', '%s', '%s' ) );
+        );
+        $fmt = array( '%d', '%s', '%s', '%s' );
+        if ( null !== $amount && is_numeric( $amount ) && $amount >= 0 ) {
+            $row['amount'] = round( (float) $amount, 2 );
+            $fmt[] = '%f';
+        }
+        $wpdb->insert( $table, $row, $fmt );
         $old = $wpdb->get_var( $wpdb->prepare(
             "SELECT id FROM {$table} WHERE member_id = %d ORDER BY id DESC LIMIT 1 OFFSET %d",
             $member_id, self::KEEP
@@ -92,6 +101,67 @@ class EtelID_NFC_Owner {
         return is_array( $rows ) ? $rows : array();
     }
 
+    /* ---------- daily pay limit (money that leaves the OWNER's wallet by tap-to-pay) ---------- */
+
+    public static function limit_get( $member_id ) {
+        return max( 0.0, (float) get_option( 'etelid_nfc_limit_' . (int) $member_id, 0 ) );
+    }
+
+    /* 0 = no limit. Anything else is clamped to 0.01 .. LIMIT_MAX. */
+    public static function limit_set( $member_id, $value ) {
+        $v = is_numeric( $value ) ? (float) $value : 0.0;
+        if ( $v <= 0 ) { $v = 0.0; }
+        elseif ( $v < 0.01 ) { $v = 0.01; }
+        elseif ( $v > self::LIMIT_MAX ) { $v = (float) self::LIMIT_MAX; }
+        update_option( 'etelid_nfc_limit_' . (int) $member_id, round( $v, 2 ), 'no' );
+        return round( $v, 2 );
+    }
+
+    public static function spent_today( $member_id ) {
+        $raw = (string) get_option( 'etelid_nfc_spent_' . (int) $member_id, '' );
+        $p = explode( '|', $raw );
+        if ( 2 === count( $p ) && $p[0] === current_time( 'Y-m-d' ) ) { return max( 0.0, (float) $p[1] ); }
+        return 0.0;
+    }
+
+    public static function spent_add( $member_id, $amount ) {
+        $total = self::spent_today( $member_id ) + max( 0.0, (float) $amount );
+        update_option( 'etelid_nfc_spent_' . (int) $member_id, current_time( 'Y-m-d' ) . '|' . round( $total, 2 ), 'no' );
+        return $total;
+    }
+
+    /* '' when the payment is allowed, else the message to show. */
+    public static function limit_error( $member_id, $amount ) {
+        $lim = self::limit_get( $member_id );
+        if ( $lim <= 0 ) return '';
+        $used = self::spent_today( $member_id );
+        if ( $used + (float) $amount > $lim + 0.00001 ) {
+            return 'Daily tap-to-pay limit reached. Limit ' . number_format( $lim, 2 ) . ' ETB, already used today ' . number_format( $used, 2 ) . ' ETB.';
+        }
+        return '';
+    }
+
+    /* Today's numbers for the card: taps, services, money received, money paid. */
+    public static function today_summary( $member_id ) {
+        global $wpdb;
+        $t = $wpdb->prefix . self::TABLE;
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            "SELECT kind, COUNT(*) AS c, COALESCE(SUM(amount),0) AS s FROM {$t} WHERE member_id = %d AND created_at >= %s GROUP BY kind",
+            (int) $member_id, current_time( 'Y-m-d' ) . ' 00:00:00'
+        ) );
+        $o = array( 'taps' => 0, 'services' => 0, 'received' => 0, 'received_etb' => 0.0, 'paid' => 0, 'paid_etb' => 0.0 );
+        if ( is_array( $rows ) ) {
+            foreach ( $rows as $r ) {
+                if ( ! isset( $r->kind ) ) continue;
+                if ( 'tap' === $r->kind ) { $o['taps'] = (int) $r->c; }
+                elseif ( 'service' === $r->kind ) { $o['services'] = (int) $r->c; }
+                elseif ( 'received' === $r->kind ) { $o['received'] = (int) $r->c; $o['received_etb'] = round( (float) $r->s, 2 ); }
+                elseif ( 'paid' === $r->kind ) { $o['paid'] = (int) $r->c; $o['paid_etb'] = round( (float) $r->s, 2 ); }
+            }
+        }
+        return $o;
+    }
+
     public static function state_for( $member_id ) {
         $cards  = self::cards_for( $member_id );
         $frozen = false; $active = false; $taps = 0; $last = '';
@@ -107,11 +177,25 @@ class EtelID_NFC_Owner {
             'tap_count'   => $taps,
             'last_tapped' => $last,
             'events'      => self::events_for( $member_id ),
+            'limit'       => self::limit_get( $member_id ),
+            'spent_today' => self::spent_today( $member_id ),
+            'today'       => self::today_summary( $member_id ),
         );
     }
 
     public static function ajax_state() {
         $member = self::member_or_die();
+        wp_send_json_success( self::state_for( $member->id ) );
+    }
+
+    public static function ajax_limit() {
+        $member = self::member_or_die();
+        $raw = isset( $_POST['limit'] ) ? trim( (string) wp_unslash( $_POST['limit'] ) ) : '';
+        if ( '' !== $raw && ! is_numeric( $raw ) ) {
+            wp_send_json_error( array( 'message' => 'Enter a number, or 0 for no limit.' ) );
+        }
+        $v = self::limit_set( $member->id, $raw );
+        self::record( $member->id, 'limit', $v > 0 ? 'Daily tap-to-pay limit set to ' . number_format( $v, 2 ) . ' ETB' : 'Daily tap-to-pay limit removed' );
         wp_send_json_success( self::state_for( $member->id ) );
     }
 
