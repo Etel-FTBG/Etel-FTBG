@@ -1,5 +1,7 @@
 # App addresses: ride.etel.et, delivery.etel.et, pay.etel.et, gas.etel.et (1 Dec 2026)
 
+> 2 Dec 2026: Dagi wants the short address to STAY in the address bar (no redirect to the long path). The 302 front-door block below is replaced by `docs/ETET_SHORT.md` (remove these lines first).
+
 Each name is a short address that lands on its app. All four use the SAME web folder as ethelmarket.com and etel.et (`public_html`), so every app, API, EtelId and every root-relative link keeps working on every name. Only the front door ("/") of each name is sent to its app.
 
 | Name | Front door goes to |
