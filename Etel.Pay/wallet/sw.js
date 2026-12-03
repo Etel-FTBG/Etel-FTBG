@@ -6,7 +6,7 @@
  *   Navigation          → Network-first → offline.html fallback
  */
 
-const CACHE     = 'etelpay-v25';   // bumped: pay-desktop.js reads data-page (pay.etel.et front door)
+const CACHE     = 'etelpay-v26';   // bumped: wallet shows pay.etel.et in the address bar
 //   // bumped: PIN prompt + escaping in core.js/api.js, on top of the theme files
 const PRECACHE  = [
   './login',
