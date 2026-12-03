@@ -571,5 +571,15 @@ async function adminTopup(){
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>
+<script>
+/* pay.etel.et front door: the wallet home shows the short address (reload goes through the sign-in page, which sends a signed-in user back here) */
+window.addEventListener('load', function () {
+  try {
+    if (location.hostname === 'pay.etel.et' && /^\/wallet\/?$/.test(location.pathname) && window.history && history.replaceState) {
+      history.replaceState(null, '', '/' + location.search + location.hash);
+    }
+  } catch (e) {}
+});
+</script>
 </body>
 </html>
