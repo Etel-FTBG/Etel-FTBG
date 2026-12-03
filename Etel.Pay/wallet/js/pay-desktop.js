@@ -9,7 +9,7 @@
   'use strict';
   var BREAK = 1024;
   var root = document.documentElement;
-  var page = (location.pathname.split('/').pop() || 'wallet').replace('.html', '') || 'wallet';
+  var page = root.getAttribute('data-page') || (location.pathname.split('/').pop() || 'wallet').replace('.html', '') || 'wallet';
   root.setAttribute('data-page', page);
   if (window.innerWidth < BREAK) return;
   root.classList.add('ep-desk');
