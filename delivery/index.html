@@ -367,9 +367,9 @@ footer{padding:60px 8% 40px;border-top:1px solid rgba(255,255,255,.1);background
     </div>
   </div>
   <div class="hero-stats">
-    <div><div class="hstat-num" data-val="12" data-suffix="+">0</div><div class="hstat-lbl">Hawassa Zones</div></div>
-    <div><div class="hstat-num" data-val="45" data-suffix="min">0</div><div class="hstat-lbl">Avg Delivery</div></div>
-    <div><div class="hstat-num" data-val="98" data-suffix="%">0</div><div class="hstat-lbl">On-Time Rate</div></div>
+    <div><div class="hstat-num" data-val="12" data-suffix="+">12+</div><div class="hstat-lbl">Hawassa Zones</div></div>
+    <div><div class="hstat-num" data-val="45" data-suffix="min">45<span style="font-size:1.5rem">min</span></div><div class="hstat-lbl">Avg Delivery</div></div>
+    <div><div class="hstat-num" data-val="98" data-suffix="%">98<span style="font-size:1.5rem">%</span></div><div class="hstat-lbl">On-Time Rate</div></div>
   </div>
   <div class="scroll-cue">
     <span style="font-family:var(--f-m);font-size:9px;letter-spacing:.18em;color:rgba(255,248,220,.6)">EXPLORE</span>
@@ -608,10 +608,13 @@ async function etelCardClick(e, targetIfLoggedIn, targetIfNotLoggedIn) {
       if (start >= val) clearInterval(timer);
     }, step);
   };
-  if ('IntersectionObserver' in window) {
+  // The real numbers are already in the HTML (crawlers, slow phones and screen readers see them).
+  // Only when this script runs and the person has not asked for less motion do we count up from 0.
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !calm) {
     var obs = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { run(e.target); obs.unobserve(e.target); } }); }, { threshold: .5 });
     stats.forEach(function (s) { obs.observe(s); });
-  } else { stats.forEach(run); }
+  }
 })();
 </script>
 
