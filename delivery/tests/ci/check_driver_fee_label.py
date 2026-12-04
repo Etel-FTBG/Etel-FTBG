@@ -15,7 +15,8 @@ if 'etel-langs.js?v=14' not in h: bad.append('driver/index.html must load etel-l
 s = rd('delivery/js/driver-fee-label.js')
 if 'driver_get_commission' not in s or 'kpi-fee-pct' not in s: bad.append('driver-fee-label.js must read driver_get_commission and fill kpi-fee-pct')
 if re.search(r'[^\x00-\x7f]', s): bad.append('driver-fee-label.js must be ASCII only')
-if '.js?v=11' not in rd('delivery/js/etel-langs.js'): bad.append('etel-langs.js must ask for the dictionaries with ?v=11')
+m = re.search(r"i18n/' \+ cur \+ '\.js\?v=(\d+)'", rd('delivery/js/etel-langs.js'))
+if not m or int(m.group(1)) < 11: bad.append('etel-langs.js must ask for the dictionaries with ?v=11 or later')
 for lang in ('am', 'om', 'so', 'ti'):
     d = rd('delivery/i18n/%s.js' % lang)
     if not re.search(r'^"Platform fee":"[^"]+",$', d, re.M): bad.append('i18n/%s.js has no "Platform fee" key' % lang)
