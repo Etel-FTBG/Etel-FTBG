@@ -226,8 +226,16 @@ document.querySelectorAll('input[name=price], input[name=rating]').forEach(inp =
 </script>
 <?php
 $__content = ob_get_clean();
+require_once __DIR__ . '/../_layouts/_seo_head.php';
+$seoCatName = html_entity_decode($category->name($locale ?? 'en'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 echo \App\Core\View::capture('_layouts/public', [
     '__content' => $__content,
-    'pageTitle'  => $category->name($locale ?? 'en') . ' -- ' . t('site.name'),
+    'pageTitle'  => $seoCatName,
     'locale'     => $locale ?? 'en',
+    'seo'        => [
+        'description' => t('seo.category_desc', ['cat' => $seoCatName]),
+        // An empty category, or a filtered or sorted list, is not a search result page.
+        'robots'      => ($total < 1 || isset($_GET['price']) || isset($_GET['rating']) || isset($_GET['sort'])) ? 'noindex,follow' : 'index,follow',
+        'jsonld'      => [eg_seo_breadcrumb([[t('nav.home'), '/'], [$seoCatName, '/category/' . $category->slug]])],
+    ],
 ]);

@@ -73,6 +73,8 @@ $router->get('/privacy',                [\App\Controllers\PolicyController::clas
 $router->get('/delivery',               [\App\Controllers\PolicyController::class, 'delivery']);
 $router->get('/returns',                [\App\Controllers\PolicyController::class, 'returns']);
 $router->get('/seller-rules',           [\App\Controllers\PolicyController::class, 'sellerRules']);
+// Market sitemap (Market phase 3)
+$router->get('/sitemap.xml',            [\App\Controllers\SeoController::class, 'sitemap']);
 $router->get('/geocode/search',         [\App\Controllers\GeocodeController::class, 'search']);
 $router->get('/geocode/reverse',        [\App\Controllers\GeocodeController::class, 'reverse']);
 

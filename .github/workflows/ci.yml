@@ -79,6 +79,8 @@ jobs:
         run: php EtelGebeya/tests/storefront_honest_unit.php
       - name: Market phase 2 - rules and help pages, links, honest payment list
         run: php EtelGebeya/tests/market_policies_unit.php
+      - name: Market phase 3 - sitemap, canonical, share cards, product data, noindex
+        run: php EtelGebeya/tests/market_seo_unit.php
 
   etelerp:
     runs-on: ubuntu-latest
