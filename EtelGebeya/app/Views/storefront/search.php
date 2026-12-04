@@ -191,7 +191,7 @@ ob_start();
       <?php if (empty($products)): ?>
         <div class="no-results">
           <div style="font-size:4rem;margin-bottom:1rem;color:var(--g2);opacity:.5"><i class="bi bi-search"></i></div>
-          <h3 style="color:var(--text)"><?= htmlspecialchars(t('search.no_results'), ENT_QUOTES) ?></h3>
+          <h3 style="color:var(--text)"><?= htmlspecialchars($q !== '' ? t('search.no_results', ['q' => $q]) : t('common.no_results'), ENT_QUOTES) ?></h3>
           <p style="margin-top:.5rem;margin-bottom:1.5rem"><?= e(t('storefront.search.try_different_keywords')) ?></p>
           <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
             <?php foreach (array_slice($allCats,0,4) as $cat): ?>
