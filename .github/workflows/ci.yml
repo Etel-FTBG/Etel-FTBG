@@ -87,6 +87,8 @@ jobs:
         run: php EtelGebeya/tests/market_seller_profile_unit.php
       - name: Market - admin can mark a shop as verified
         run: php EtelGebeya/tests/market_admin_verify_unit.php
+      - name: Market - Etel Gebeya badge, Amharic name line, group tab icon kept
+        run: php EtelGebeya/tests/market_brand_unit.php
       - name: Market - payment methods offered only when they can work
         run: php EtelGebeya/tests/market_payment_switches_unit.php
 
