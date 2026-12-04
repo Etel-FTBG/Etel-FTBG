@@ -19,7 +19,7 @@
   "nav.cart": "ጋሪ",
 
   "hero.title": "የኢትዮጵያን ልታሸም ይምረጡ",
-  "hero.subtitle": "ከአካባቢ ሻጮች ምርቶችን ያግኙ። በብር ይግዙ፣ በቴሌብር፣ በCBE ብር ወይም በካርድ ይክፈሉ።",
+  "hero.subtitle": "ከአካባቢ ሻጮች ምርቶችን ያግኙ እና በብር ይግዙ።",
   "hero.cta": "አሁን ግቡ",
 
   "home.categories": "በምድብ ይፈልጉ",
@@ -924,7 +924,7 @@
   "storefront.home.fb_tools_garden": "መሳሪያዎች እና የአትክልት ስፍራ",
   "storefront.home.hero_title_1": "የኢትዮጵያ ገበያ፣",
   "storefront.home.hero_title_2": "እስከ በርዎ ይደርሳል",
-  "storefront.home.hero_sub": "በብር ይግዙ፣ በቴሌብር፣ በCBE ብር ወይም በካርድ ይክፈሉ። ከኢትዮጵያ ሻጮች የሚመጡ ምርቶች ወደ እርስዎ ይደርሳሉ።",
+  "storefront.home.hero_sub": "በብር ይግዙ። ከኢትዮጵያ ሻጮች የሚመጡ ምርቶች ወደ እርስዎ ይደርሳሉ።",
   "storefront.home.shop_now": "አሁን ይግዙ",
   "storefront.home.shop_now_lower": "አሁን ይግዙ",
   "storefront.home.customers": "ደንበኞች",
@@ -965,5 +965,24 @@
   "storefront.home.new_arrivals": "አዲስ የመጡ",
   "storefront.home.new_arrivals_sub": "በዚህ ሳምንት የተጨመሩ አዲስ ምርቶች",
   "storefront.home.no_products_yet": "እስካሁን ምርት የለም።",
-  "storefront.home.be_first_vendor": "የመጀመሪያው ሻጭ ይሁኑ!"
+  "storefront.home.be_first_vendor": "የመጀመሪያው ሻጭ ይሁኑ!",
+  "policy.nav.label": "እገዛ እና ደንቦች",
+  "policy.nav.help": "እገዛ እና አድራሻ",
+  "policy.nav.terms": "የገበያ ደንቦች",
+  "policy.nav.protection": "የገዢ ጥበቃ",
+  "policy.nav.delivery": "ማድረስ",
+  "policy.nav.returns": "መመለስ እና ተመላሽ ገንዘብ",
+  "policy.nav.seller_rules": "የሻጭ ደንቦች",
+  "policy.nav.privacy": "ግላዊነት",
+  "policy.footer.head": "እገዛ እና ደንቦች",
+  "policy.common.updated": "መጨረሻ የተሻሻለው፦ ኅዳር 25 ቀን 2019 ዓ.ም.",
+  "policy.common.english_only": "ይህ ገጽ ለጊዜው በእንግሊዝኛ ነው። የአማርኛው ቅጂ በቅርቡ ይመጣል።",
+  "policy.common.phone_soon": "በቅርቡ ይጨመራል",
+  "policy.links.checkout_lead": "ትዕዛዝዎን በማስገባት በገበያ ደንቦች ተስማምተዋል።",
+  "policy.links.product_lead": "ማድረስ እና መመለስ፦",
+  "policy.links.register_lead": "መለያ በመክፈት በሚከተሉት ተስማምተዋል፦",
+  "policy.links.sell_lead": "ሱቅ ከመክፈትዎ በፊት እባክዎ ያንብቡ፦",
+  "policy.pay.etel_pay": "ኢቴል ፔይ ዋሌት",
+  "policy.pay.cards": "ካርድ (ቻፓ)",
+  "policy.topbar.pay_with": "በብር ይግዙ። የመክፈያ መንገዶች፦"
 }

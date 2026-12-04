@@ -331,6 +331,8 @@ ob_start();
         </table>
       </div>
 
+      <?php require_once __DIR__ . '/_policy_links.php'; echo eg_policy_links('policy.links.product_lead', ['delivery', 'returns', 'protection-policy']); ?>
+
       <!-- Vendor card -->
       <?php if ($vendor): ?>
       <div class="vendor-card">

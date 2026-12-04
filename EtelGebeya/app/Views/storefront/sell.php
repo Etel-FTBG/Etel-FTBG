@@ -51,6 +51,8 @@ ob_start();
         <i class="bi bi-shop"></i> <?= e(t('storefront.sell.create_my_store')) ?>
       </button>
 
+      <?php require_once __DIR__ . '/_policy_links.php'; echo eg_policy_links('policy.links.sell_lead', ['seller-rules', 'terms', 'privacy']); ?>
+
       <p style="text-align:center;margin-top:1.2rem;font-size:.85rem;color:var(--text2)">
         <?= e(t('auth.have_account')) ?> <a href="<?= View::url('/login') ?>" style="color:var(--g1)"><?= e(t('storefront.product.log_in')) ?></a>
       </p>

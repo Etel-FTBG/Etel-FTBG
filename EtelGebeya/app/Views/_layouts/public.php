@@ -4,6 +4,7 @@
  * Fixes: UTF-8 charset header + Bootstrap Icons + new CSS
  */
 use App\Core\View;
+require_once __DIR__ . '/../storefront/_policy_links.php';
 header('Content-Type: text/html; charset=UTF-8');
 $locale = $GLOBALS['__i18n']->locale();
 $cfg    = $GLOBALS['__config'];
@@ -58,7 +59,7 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
 <!-- TOP BAR -->
 <div class="eg-topbar">
   <div class="eg-topbar-left">
-    <span><?= e(t('storefront.topbar.pay_line')) ?></span>
+    <span><?= e(t('policy.topbar.pay_with')) ?> <?= e(implode(', ', array_map(function ($m) { return $m[0]; }, eg_payment_methods()))) ?></span>
     <span class="eg-topbar-divider"></span>
     <a href="<?= View::url('/sell') ?>"><i class="bi bi-shop"></i> <?= e(t('storefront.topbar.sell_link')) ?></a>
   </div>
@@ -230,12 +231,20 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
       </div>
     </div>
     <div>
+      <div class="eg-footer-col-title"><?= e(t('policy.footer.head')) ?></div>
+      <div class="eg-footer-links">
+        <?php foreach (\App\Controllers\PolicyController::pages() as $pSlug => $pInfo): ?>
+        <a href="<?= View::url('/' . $pSlug) ?>"><?= e(t($pInfo[0])) ?></a>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <div>
       <div class="eg-footer-col-title"><?= e(t('storefront.footer.pay_with_head')) ?></div>
       <div class="eg-footer-links">
-        <a href="#"><i class="bi bi-phone"></i> Telebirr</a>
-        <a href="#"><i class="bi bi-bank"></i> CBE Birr</a>
-        <a href="#"><i class="bi bi-credit-card"></i> <?= e(t('storefront.footer.bank_transfer')) ?></a>
-        <a href="#"><i class="bi bi-cash-coin"></i> <?= e(t('storefront.footer.cash_on_delivery')) ?></a>
+        <?php /* Only methods checkout really offers (Market phase 2); each explains itself on Help. */ ?>
+        <?php foreach (eg_payment_methods() as $pm): ?>
+        <a href="<?= View::url('/help#payment') ?>"><i class="bi <?= e($pm[1]) ?>" aria-hidden="true"></i> <?= e($pm[0]) ?></a>
+        <?php endforeach; ?>
       </div>
     </div>
   </div>

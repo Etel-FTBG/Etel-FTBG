@@ -66,6 +66,13 @@ $router->get('/category/{slug}',        [\App\Controllers\StorefrontController::
 $router->get('/vendor/{slug}',          [\App\Controllers\StorefrontController::class, 'vendor']);
 $router->get('/product/{slug}',         [\App\Controllers\StorefrontController::class, 'product']);
 $router->get('/protection-policy',      [\App\Controllers\StorefrontController::class, 'protectionPolicy']);
+// Market rules and help pages (Market phase 2)
+$router->get('/help',                   [\App\Controllers\PolicyController::class, 'help']);
+$router->get('/terms',                  [\App\Controllers\PolicyController::class, 'terms']);
+$router->get('/privacy',                [\App\Controllers\PolicyController::class, 'privacy']);
+$router->get('/delivery',               [\App\Controllers\PolicyController::class, 'delivery']);
+$router->get('/returns',                [\App\Controllers\PolicyController::class, 'returns']);
+$router->get('/seller-rules',           [\App\Controllers\PolicyController::class, 'sellerRules']);
 $router->get('/geocode/search',         [\App\Controllers\GeocodeController::class, 'search']);
 $router->get('/geocode/reverse',        [\App\Controllers\GeocodeController::class, 'reverse']);
 

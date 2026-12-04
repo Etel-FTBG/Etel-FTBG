@@ -34,6 +34,13 @@ final class I18n
 
     public function locale(): string { return $this->locale; }
 
+    /** True when $key exists in $locale's own file (no English fallback). */
+    public function has(string $key, ?string $locale = null): bool
+    {
+        $locale = $locale ?? $this->locale;
+        return isset($this->catalogs[$locale][$key]);
+    }
+
     public function setLocale(string $locale): void
     {
         $supported = $GLOBALS['__config']['app']['locales'] ?? ['en', 'am'];
