@@ -165,6 +165,13 @@ final class CheckoutController
             $this->auth->flash('error', 'Invalid form token.');
             redirect('/checkout');
         }
+        // Only methods that can really work (same rules as the page shows).
+        $chosen = (string)($_POST['payment'] ?? 'cod');
+        if (in_array($chosen, ['chapa', 'telebirr', 'cbe', 'cod'], true) && !\App\Core\PaymentMethods::enabled($chosen)) {
+            $names = ['chapa' => t('policy.pay.cards'), 'telebirr' => 'Telebirr', 'cbe' => 'CBE Birr', 'cod' => t('storefront.footer.cash_on_delivery')];
+            $this->auth->flash('error', t('checkout.method_unavailable', ['method' => $names[$chosen]]));
+            redirect('/checkout');
+        }
 
         $cart = CartController::getCart();
         if (empty($cart)) {

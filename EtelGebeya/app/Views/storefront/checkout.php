@@ -13,10 +13,11 @@ $flash     = $flash ?? null;
 $token     = $csrfToken ?? Auth::getInstance()->csrfToken();
 $addresses = $addresses ?? [];
 $payments  = $GLOBALS['__config']['payments'] ?? [];
-// Chapa is only offered once a real secret key is set; otherwise the
-// customer would pick it and get an order with no payment page.
-if (!empty($payments['chapa']['enabled']) && !(new \App\Core\ChapaClient())->isConfigured()) {
-    $payments['chapa']['enabled'] = false;
+// A method is offered only when it can really work: server switch on,
+// old admin row not '0', real details (no sandbox placeholders). See
+// App\Core\PaymentMethods -- the server checks the same on submit.
+foreach (\App\Core\PaymentMethods::status() as $pm => $pmStatus) {
+    $payments[$pm]['enabled'] = $pmStatus['on'];
 }
 ob_start();
 ?>
@@ -339,9 +340,10 @@ const EG_BASE_URL = window.EG_BASE_URL;
             </label>
 
             <!-- Cash on Delivery -->
-            <label class="payment-opt">
+            <label class="payment-opt <?= !($payments['cod']['enabled'] ?? false) ? 'payment-disabled' : '' ?>">
               <input type="radio" name="payment" value="cod"
-                     <?= (!($payments['chapa']['enabled'] ?? false) && empty($etelPayMerchantPhone)) ? 'checked' : '' ?>>
+                     <?= (($payments['cod']['enabled'] ?? false) && !($payments['chapa']['enabled'] ?? false) && empty($etelPayMerchantPhone)) ? 'checked' : '' ?>
+                     <?= !($payments['cod']['enabled'] ?? false) ? 'disabled' : '' ?>>
               <span class="payment-label">
                 <span class="payment-icon">💵</span>
                 <span>
