@@ -1,9 +1,9 @@
 {
-  "versionCode": 0,
-  "versionName": "1.0.0",
+  "versionCode": 18,
+  "versionName": "1.7.0",
   "url": "etel.apk",
-  "sha256": "",
-  "sizeBytes": 0,
+  "sha256": "bde46c1af76ea8a8452b19ebbfc1be5dd130e90f719354e2a792fa2b52ca56ef",
+  "sizeBytes": 48228154,
   "required": false,
   "notes": []
 }
