@@ -31,7 +31,7 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= View::asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
-  <link rel="stylesheet" href="<?= View::asset('css/etel-v2.css') ?>?v=5">
+  <link rel="stylesheet" href="<?= View::asset('css/etel-v2.css') ?>?v=6">
   <!-- etel.css supplies classes several storefront pages (category, product,
        search, sell, vendor) still use, plus a --eg-* variable compat layer
        aliased onto etel-v2.css's tokens -- see its own backwards-compat
@@ -39,7 +39,7 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
        <link> was never added, leaving those pages unstyled. -->
   <link rel="stylesheet" href="<?= View::asset('css/etel.css') ?>">
   <!-- Light theme (only active under html[data-theme="light"]) + the switch; loaded sync so the saved theme applies before first paint -->
-  <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.3">
+  <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.4">
   <script src="<?= View::asset('js/etel-theme.js') ?>?v=1.2"></script>
   <!-- Display size controller (floating Aa button): text / icon / button / logo size + boldness -->
   <script>window.ETEL_DISPLAY_USER = <?= json_encode((string)($user['id'] ?? '')) ?>;</script>

@@ -64,6 +64,6 @@ echo "Page\n";
 list($proc, $port) = eg_start(eg_seed_live_like());
 list($st, $html) = eg_get($port, '/');
 eg_ok($st === 200 && strpos($html, 'class="eg-sec-head"') !== false, 'home page opens and has section heads');
-eg_ok(strpos($html, 'css/etel-v2.css?v=5') !== false && strpos($html, 'css/etel-theme-light.css?v=1.3') !== false, 'CSS links bumped (?v=5, ?v=1.3)');
+eg_ok(preg_match('#css/etel-v2\.css\?v=(\d+)#', $html, $a5) === 1 && (int)$a5[1] >= 5 && preg_match('#css/etel-theme-light\.css\?v=1\.(\d+)#', $html, $b5) === 1 && (int)$b5[1] >= 3, 'CSS links bumped (?v=5, ?v=1.3 or later)');
 
 eg_done();

@@ -75,7 +75,7 @@ View::render('_layouts/public', [
             <?= e(html_entity_decode($cat->name($locale), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?>
           </a>
         <?php endforeach; ?>
-        <a href="<?= View::url('/search') ?>" class="eg-sidebar-item" style="color:var(--g2);font-weight:700">
+        <a href="<?= View::url('/search') ?>" class="eg-sidebar-item eg-sidebar-more">
           <i class="bi bi-grid-3x3-gap"></i> <?= e(t('storefront.home.view_all')) ?>
         </a>
       <?php else: ?>

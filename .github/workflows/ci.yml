@@ -93,6 +93,8 @@ jobs:
         run: php EtelGebeya/tests/market_navy_look_unit.php
       - name: Market - section titles readable on the gold page
         run: php EtelGebeya/tests/market_section_heads_unit.php
+      - name: Market - gold links readable in the light theme
+        run: php EtelGebeya/tests/market_light_links_unit.php
       - name: Market - payment methods offered only when they can work
         run: php EtelGebeya/tests/market_payment_switches_unit.php
 

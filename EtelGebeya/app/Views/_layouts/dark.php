@@ -33,7 +33,7 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <style>.sidebar-logo.sidebar-logo-badge{background:none;box-shadow:none;padding:0;overflow:visible}.sidebar-logo-badge img{width:44px;height:44px;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}</style>
   <link rel="stylesheet" href="<?= View::asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
   <!-- Light theme (only active under html[data-theme="light"]) + the switch; loaded sync so the saved theme applies before first paint -->
-  <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.3">
+  <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.4">
   <script src="<?= View::asset('js/etel-theme.js') ?>?v=1.2"></script>
   <!-- Display size controller: the panels have a "Display size" row in the sidebar, so no floating button -->
   <script>window.ETEL_DISPLAY_USER = <?= json_encode((string)($user['id'] ?? '')) ?>;</script>
