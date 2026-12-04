@@ -94,7 +94,12 @@ ob_start();
               <span style="font-size:10.5px;color:var(--gold);margin-left:4px"><?= e(t('admin.sellers.pend_short', ['n' => (int)$s['pending_count']])) ?></span>
             <?php endif; ?>
           </td>
-          <td><span class="badge badge-<?= e($s['status'] ?? 'pending') ?>"><?= ucfirst($s['status'] ?? 'pending') ?></span></td>
+          <td>
+            <span class="badge badge-<?= e($s['status'] ?? 'pending') ?>"><?= ucfirst($s['status'] ?? 'pending') ?></span>
+            <?php if (!empty($s['verified_at'])): ?>
+              <div style="font-size:10.5px;color:var(--green,#2ecc71);margin-top:4px"><?= e(t('admin.sellers.verified_since', ['date' => date('M Y', strtotime($s['verified_at']))])) ?></div>
+            <?php endif; ?>
+          </td>
           <td style="white-space:nowrap">
             <?php $st = $s['status'] ?? 'pending'; ?>
             <?php if ($st === 'pending'): ?>
@@ -110,6 +115,16 @@ ob_start();
               <form method="POST" action="<?= View::url('/admin/vendors/' . (int)$s['id'] . '/suspend') ?>" style="display:inline">
                 <?= csrf() ?>
                 <button type="submit" class="btn-xs btn-danger-xs" onclick="return confirm('<?= e(addslashes(t('admin.sellers.suspend_confirm'))) ?>')"><?= e(t('admin.sellers.suspend')) ?></button>
+              </form>
+              <form method="POST" action="<?= View::url('/admin/vendors/' . (int)$s['id'] . '/verify') ?>" style="display:inline;margin-left:4px">
+                <?= csrf() ?>
+                <?php if (empty($s['verified_at'])): ?>
+                  <input type="hidden" name="action" value="verify">
+                  <button type="submit" class="btn-xs btn-gold-xs" onclick="return confirm('<?= e(addslashes(t('admin.sellers.verify_confirm'))) ?>')"><?= e(t('admin.sellers.verify')) ?></button>
+                <?php else: ?>
+                  <input type="hidden" name="action" value="unverify">
+                  <button type="submit" class="btn-xs btn-ghost-xs" onclick="return confirm('<?= e(addslashes(t('admin.sellers.unverify_confirm'))) ?>')"><?= e(t('admin.sellers.unverify')) ?></button>
+                <?php endif; ?>
               </form>
             <?php else: ?>
               <form method="POST" action="<?= View::url('/admin/vendors/' . (int)$s['id'] . '/approve') ?>" style="display:inline">

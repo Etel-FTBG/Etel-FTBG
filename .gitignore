@@ -74,3 +74,4 @@ api/.goal_tiers_ok
 
 # Etel Gebeya tests make a throw-away SQLite database here
 EtelGebeya/storage/database.sqlite
+EtelGebeya/storage/test-sessions/
