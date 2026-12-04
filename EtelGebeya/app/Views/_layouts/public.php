@@ -91,8 +91,8 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <div class="eg-search">
     <form action="<?= View::url('/search') ?>" method="GET" style="display:flex;flex:1">
       <input type="search" name="q" placeholder="<?= e(t('site.search.placeholder')) ?>"
-             value="<?= e($_GET['q'] ?? '') ?>" autocomplete="off">
-      <button type="submit" class="eg-search-btn"><i class="bi bi-search"></i></button>
+             value="<?= e($_GET['q'] ?? '') ?>" autocomplete="off" aria-label="<?= e(t('a11y.search')) ?>">
+      <button type="submit" class="eg-search-btn" aria-label="<?= e(t('a11y.search')) ?>"><i class="bi bi-search" aria-hidden="true"></i></button>
     </form>
   </div>
 
