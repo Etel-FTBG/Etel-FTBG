@@ -10,6 +10,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ኢE Pay">
 <title>ኢE Pay — Sign In</title>
+<meta name="description" content="Etel Pay is the Etel Group wallet. Sign in with your phone number or Etel code to send money, pay and see your history.">
+<link rel="canonical" href="https://pay.etel.et/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Etel Pay">
+<meta property="og:title" content="Etel Pay - sign in">
+<meta property="og:description" content="The Etel Group wallet: send money, pay and see your history.">
+<meta property="og:url" content="https://pay.etel.et/">
 <link rel="manifest" href="manifest.php">
 <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -370,8 +377,9 @@ html, body { overflow-x:hidden; max-width:100%; }
 <body>
 
 <div class="ep-auth-page">
+  <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Etel Pay - sign in to your wallet</h1>
   <div class="ep-glow"></div>
-  <button class="ep-lang-btn" id="ep-lang-btn">አማ</button>
+  <button class="ep-lang-btn" id="ep-lang-btn" type="button" aria-label="Change language">አማ</button>
 
   <div class="ep-medal-wrap">
 
@@ -501,7 +509,7 @@ html, body { overflow-x:hidden; max-width:100%; }
               <input class="ep-af-input" id="l-pin" type="password"
                 placeholder="••••" maxlength="64"
                 autocomplete="current-password">
-              <button class="ep-pw-toggle" id="l-eye" tabindex="-1" type="button">
+              <button class="ep-pw-toggle" id="l-eye" tabindex="-1" type="button" aria-label="Show or hide password">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
