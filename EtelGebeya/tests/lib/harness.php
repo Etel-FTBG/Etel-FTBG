@@ -40,7 +40,7 @@ INSERT INTO products (id,seller_id,category_id,name_en,slug,price,stock_qty,stat
 }
 
 /** Start the app. Returns [process, port]. $extraSql runs after the schema. */
-function eg_start($extraSql) {
+function eg_start($extraSql, $extraEnv = array()) {
     $root = eg_root();
     $db = $root . '/storage/database.sqlite';
     if (file_exists($db)) {
@@ -60,7 +60,7 @@ function eg_start($extraSql) {
         'APP_URL' => 'http://127.0.0.1:' . $port,
         'APP_DEBUG' => 'false',
         'APP_ENV' => 'testing',
-    ));
+    ), $extraEnv);
     $cmd = array(PHP_BINARY, '-S', '127.0.0.1:' . $port, '-t', $root, __DIR__ . '/router.php');
     $proc = proc_open($cmd, array(0 => array('pipe', 'r'), 1 => array('file', '/dev/null', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes, $root, $env);
     for ($i = 0; $i < 50; $i++) {

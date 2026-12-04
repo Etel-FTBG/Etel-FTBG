@@ -210,6 +210,7 @@ ob_start();
         <a href="<?= View::url('/checkout') ?>" class="checkout-btn">
           <i class="bi bi-lock"></i> <?= e(t('storefront.cart.proceed_to_checkout')) ?>
         </a>
+        <?php require_once __DIR__ . '/_policy_links.php'; echo eg_policy_links('policy.links.product_lead', ['delivery', 'returns', 'protection-policy']); ?>
         <?php if ((new \App\Core\ChapaClient())->isConfigured()): ?>
         <div style="margin-top:12px;font-size:12px;text-align:center;color:var(--eg-text-dim,#9a9588)">
           <i class="bi bi-credit-card"></i> <?= e(t('storefront.cart.pay_online_chapa')) ?>

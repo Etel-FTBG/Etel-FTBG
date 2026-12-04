@@ -6,6 +6,7 @@
 use App\Core\View;
 
 require_once __DIR__ . '/_product_card.php';
+require_once __DIR__ . '/_policy_links.php';
 
 View::render('_layouts/public', [
     'pageTitle' => t('storefront.home.page_title'),
@@ -132,10 +133,10 @@ View::render('_layouts/public', [
 
     <!-- TRUST BAR -->
     <div class="eg-trust-bar">
-      <div class="eg-trust-item"><i class="bi bi-shield-check"></i> <?= e(t('storefront.home.trust_buyer_protection')) ?></div>
-      <div class="eg-trust-item"><i class="bi bi-patch-check"></i> <?= e(t('storefront.home.trust_verified_vendors')) ?></div>
-      <div class="eg-trust-item"><i class="bi bi-lock"></i> <?= e(t('storefront.home.trust_secure_payments')) ?></div>
-      <div class="eg-trust-item"><i class="bi bi-truck"></i> <?= e(t('storefront.home.trust_nationwide_delivery')) ?></div>
+      <a class="eg-trust-item" href="<?= View::url('/protection-policy') ?>" style="color:inherit;text-decoration:none"><i class="bi bi-shield-check" aria-hidden="true"></i> <?= e(t('storefront.home.trust_buyer_protection')) ?></a>
+      <a class="eg-trust-item" href="<?= View::url('/seller-rules#verified') ?>" style="color:inherit;text-decoration:none"><i class="bi bi-patch-check" aria-hidden="true"></i> <?= e(t('storefront.home.trust_verified_vendors')) ?></a>
+      <a class="eg-trust-item" href="<?= View::url('/help#payment') ?>" style="color:inherit;text-decoration:none"><i class="bi bi-lock" aria-hidden="true"></i> <?= e(t('storefront.home.trust_secure_payments')) ?></a>
+      <a class="eg-trust-item" href="<?= View::url('/delivery') ?>" style="color:inherit;text-decoration:none"><i class="bi bi-truck" aria-hidden="true"></i> <?= e(t('storefront.home.trust_nationwide_delivery')) ?></a>
       <div class="eg-trust-item"><i class="bi bi-geo-alt"></i> <?= e(t('storefront.home.trust_based_in_hawassa')) ?></div>
     </div>
 
@@ -151,9 +152,9 @@ View::render('_layouts/public', [
       <div class="eg-promo-card">
         <i class="bi bi-phone eg-promo-icon"></i>
         <div class="eg-promo-card-tag"><?= e(t('storefront.home.promo_pay_your_way_tag')) ?></div>
-        <div class="eg-promo-card-title"><?= e(t('storefront.home.promo_pay_your_way_title')) ?></div>
+        <div class="eg-promo-card-title"><?= e(implode(', ', array_map(function ($m) { return $m[0]; }, eg_payment_methods()))) ?></div>
         <div class="eg-promo-card-sub"><?= e(t('storefront.home.promo_pay_your_way_sub')) ?></div>
-        <a href="<?= View::url('/checkout') ?>" class="eg-promo-card-link"><?= e(t('storefront.home.learn_more')) ?> <i class="bi bi-arrow-right"></i></a>
+        <a href="<?= View::url('/help#payment') ?>" class="eg-promo-card-link"><?= e(t('storefront.home.learn_more')) ?> <i class="bi bi-arrow-right"></i></a>
       </div>
       <div class="eg-promo-card">
         <i class="bi bi-shop eg-promo-icon"></i>

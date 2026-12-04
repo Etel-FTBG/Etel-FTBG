@@ -399,6 +399,7 @@ const EG_BASE_URL = window.EG_BASE_URL;
           <i class="bi bi-lock-fill"></i> <?= e(t('storefront.checkout.place_order_prefix')) ?> -- Br <?= number_format($grand, 2) ?>
         </button>
         <div class="secure-note"><i class="bi bi-shield-check"></i> <?= e(t('storefront.checkout.secure_note')) ?></div>
+        <?php require_once __DIR__ . '/_policy_links.php'; echo eg_policy_links('policy.links.checkout_lead', ['terms', 'delivery', 'returns', 'protection-policy']); ?>
       </div>
 
     </div><!-- .checkout-grid -->
