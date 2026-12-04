@@ -76,14 +76,14 @@ echo "Pages\n";
 list($proc, $port) = eg_start(eg_seed_live_like());
 list($st, $html) = eg_get($port, '/');
 eg_ok($st === 200, 'home page opens (200)');
-eg_ok(strpos($html, 'css/etel-v2.css?v=4') !== false, 'etel-v2.css link bumped to ?v=4');
-eg_ok(strpos($html, 'css/etel-theme-light.css?v=1.2') !== false, 'etel-theme-light.css link bumped to ?v=1.2');
+eg_ok(preg_match('#css/etel-v2\.css\?v=(\d+)#', $html, $v4) === 1 && (int)$v4[1] >= 4, 'etel-v2.css link bumped to ?v=4 or later');
+eg_ok(preg_match('#css/etel-theme-light\.css\?v=1\.(\d+)#', $html, $l2) === 1 && (int)$l2[1] >= 2, 'etel-theme-light.css link bumped to ?v=1.2 or later');
 eg_ok(strpos($html, '<meta name="theme-color" content="#061230" data-dark="#061230" data-light="#061230">') !== false, 'the phone address bar matches the navy strip in both themes');
 eg_ok(strpos($html, "js/etel-theme.js?v=1.2") !== false, 'etel-theme.js link bumped to ?v=1.2');
 $js = file_get_contents(eg_root() . '/public/assets/js/etel-theme.js');
 eg_ok(strpos($js, "getAttribute('data-light')") !== false && stripos($js, '#FBF6EA') === false, 'the theme script uses the colour each layout names, no cream');
 $dark = file_get_contents(eg_root() . '/app/Views/_layouts/dark.php');
-eg_ok(strpos($dark, "etel-theme-light.css') ?>?v=1.2") !== false && strpos($dark, "etel-theme.js') ?>?v=1.2") !== false, 'the admin layout asks for the same new versions');
+eg_ok(preg_match("#etel-theme-light\.css'\) \?>\?v=1\.([2-9]|\d\d)#", $dark) === 1 && strpos($dark, "etel-theme.js') ?>?v=1.2") !== false, 'the admin layout asks for the same new versions');
 eg_ok(strpos($dark, 'data-dark="#0A0A1A" data-light="#FFFFFF"') !== false, 'the admin address bar is white in the light theme, dark in the dark theme');
 
 eg_done();
