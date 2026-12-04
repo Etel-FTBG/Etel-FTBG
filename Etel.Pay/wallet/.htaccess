@@ -5,6 +5,13 @@ DirectoryIndex login index
 # ── Clean URLs (no .html extension) ──────────────────────────
 <IfModule mod_rewrite.c>
   RewriteEngine On
+# --- ethelmarket.com app root -> pay.etel.et (page visit only; see docs/ETET_OLD_ADDRESSES.md) ---
+RewriteCond %{HTTP_HOST} ^(www\.)?ethelmarket\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$
+RewriteCond %{QUERY_STRING} !(^|&)source=pwa(&|$)
+RewriteRule ^$ https://pay.etel.et/ [R=302,L]
+
 
   # If the exact file exists, serve it
   RewriteCond %{REQUEST_FILENAME} -f [OR]

@@ -105,6 +105,19 @@ ServerSignature Off
 Options -Indexes -MultiViews
 
 RewriteEngine On
+# --- ethelmarket.com app root -> ride.etel.et (page visit only; see docs/ETET_OLD_ADDRESSES.md) ---
+RewriteCond %{HTTP_HOST} ^(www\.)?ethelmarket\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$
+RewriteCond %{QUERY_STRING} !(^|&)source=pwa(&|$)
+RewriteRule ^ride/?$ https://ride.etel.et/ [R=302,L]
+# --- ethelmarket.com app root -> delivery.etel.et (page visit only; see docs/ETET_OLD_ADDRESSES.md) ---
+RewriteCond %{HTTP_HOST} ^(www\.)?ethelmarket\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$
+RewriteCond %{QUERY_STRING} !(^|&)source=pwa(&|$)
+RewriteRule ^$ https://delivery.etel.et/ [R=302,L]
+
 # Hidden folders (.git, .svn, .idea ...) are never served; .well-known stays open.
 RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
 RewriteCond %{HTTPS} off
