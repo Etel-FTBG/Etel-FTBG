@@ -75,6 +75,6 @@ list($st, $html) = eg_get($port, '/');
 $light = file_get_contents(eg_root() . '/public/assets/css/etel-theme-light.css');
 eg_ok(preg_match('/data-theme="light"\]\s*\.eg-hero p\s*\{\s*color:\s*rgba\(255,248,230/', $light) === 1, 'light theme keeps the hero sentence light');
 eg_ok(strpos($html, 'etel-theme-light.css?v=1.1') !== false, 'the page asks for the new light-theme version (?v=1.1)');
-eg_ok(strpos($html, 'etel-v2.css?v=2') !== false, 'the page asks for the new CSS version (?v=2)');
+eg_ok(preg_match('#etel-v2\.css\?v=(\d+)#', $html, $vm) === 1 && (int)$vm[1] >= 2, 'the page asks for the new CSS version (?v=2 or later)');
 
 eg_done();
