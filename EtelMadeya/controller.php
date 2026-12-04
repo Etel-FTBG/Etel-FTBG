@@ -37,7 +37,7 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
             <div class="login-orb login-orb-2"></div>
             <div class="login-box login-box-etelid">
                 <div class="login-logo-ring">
-                    <img src="assets/img/etel-logo.png" alt="Etel Madeya" class="login-logo">
+                    <img src="assets/img/etel-madeya-badge.webp" alt="Etel Madeya" class="login-logo">
                 </div>
                 <h1>Controller Panel</h1>
                 <p class="login-subtitle">የኢትል ማደያ የቁጥጥር ፓነል</p>
@@ -72,7 +72,7 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
             <!-- Header -->
             <header class="mc-hdr">
                 <div class="mc-hdr-l">
-                    <img src="assets/img/etel-logo.png" alt="Logo" class="mc-hdr-logo">
+                    <img src="assets/img/etel-madeya-badge.webp" alt="Logo" class="mc-hdr-logo">
                     <div>
                         <div class="mc-hdr-name">Etel Madeya</div>
                         <div class="mc-hdr-station" id="stationName">Gas Station</div>

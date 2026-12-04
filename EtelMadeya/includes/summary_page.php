@@ -46,7 +46,7 @@ td.n,th.n{text-align:right}tfoot td{font-weight:800;border-top:2px solid var(--g
   $isToday = ($date === date('Y-m-d'));
 ?>
 <div class="page<?= $i < count($stations) ? ' brk' : '' ?>">
-  <div class="hd"><img src="<?= $e($assets) ?>assets/img/etel-logo.png" alt=""><div><h1>Etel Madeya - Daily summary</h1><small><?= $e(date('l, d F Y', strtotime($date))) ?></small></div></div>
+  <div class="hd"><img src="<?= $e($assets) ?>assets/img/etel-madeya-badge.webp" alt=""><div><h1>Etel Madeya - Daily summary</h1><small><?= $e(date('l, d F Y', strtotime($date))) ?></small></div></div>
   <h2><?= $e($st['station_name']) ?></h2>
   <div class="sub"><?= $e(trim(($st['region'] ? $st['region'] . ' - ' : '') . $st['station_address'], ' -')) ?></div>
   <div class="kpis">
@@ -83,7 +83,7 @@ td.n,th.n{text-align:right}tfoot td{font-weight:800;border-top:2px solid var(--g
 </div>
 <?php endforeach; ?>
 <?php if (count($stations) > 1): ?>
-<div class="page"><div class="hd"><img src="<?= $e($assets) ?>assets/img/etel-logo.png" alt=""><div><h1>All stations - <?= $e(date('d F Y', strtotime($date))) ?></h1></div></div>
+<div class="page"><div class="hd"><img src="<?= $e($assets) ?>assets/img/etel-madeya-badge.webp" alt=""><div><h1>All stations - <?= $e(date('d F Y', strtotime($date))) ?></h1></div></div>
 <div class="kpis"><div class="kpi"><b><?= count($stations) ?></b><span>Stations</span></div><div class="kpi"><b><?= (int)$grand['served'] ?></b><span>Vehicles served</span></div><div class="kpi"><b><?= nf($grand['liters']) ?> L</b><span>Fuel given (est.)</span></div></div></div>
 <?php endif; ?>
 </body></html>
