@@ -195,7 +195,7 @@ ob_start();
   padding: 22px;
 }
 .detail-tabs { border-bottom: 2px solid var(--border); display: flex; gap: 0; margin-bottom: 20px; }
-.detail-tab { padding: 11px 20px; font-weight: 700; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; color: var(--text2); transition: all .15s; display: inline-flex; align-items: center; gap: 6px; }
+.detail-tab { background: none; border: 0; font: inherit; padding: 11px 20px; font-weight: 700; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; color: var(--text2); transition: all .15s; display: inline-flex; align-items: center; gap: 6px; }
 .detail-tab.active { border-bottom-color: var(--g2); color: var(--g1); }
 
 /* Reviews */
@@ -310,15 +310,15 @@ ob_start();
       <!-- Add to cart -->
       <div class="cart-row">
         <div class="qty-ctrl">
-          <button class="qty-btn" onclick="changeQty(-1)"><i class="bi bi-dash-lg"></i></button>
-          <input type="number" class="qty-input" id="qty" value="1" min="1" max="<?= $product->stockQty ?: 99 ?>">
-          <button class="qty-btn" onclick="changeQty(1)"><i class="bi bi-plus-lg"></i></button>
+          <button type="button" class="qty-btn" onclick="changeQty(-1)" aria-label="<?= e(t('a11y.decrease_qty')) ?>"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+          <input type="number" class="qty-input" id="qty" value="1" min="1" max="<?= $product->stockQty ?: 99 ?>" aria-label="<?= e(t('a11y.quantity')) ?>" inputmode="numeric">
+          <button type="button" class="qty-btn" onclick="changeQty(1)" aria-label="<?= e(t('a11y.increase_qty')) ?>"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
         </div>
         <button class="add-cart-btn" id="add-cart-btn" onclick="addToCart(<?= $product->id ?>)"
           <?= !$product->inStock() ? 'disabled' : '' ?>>
           <i class="bi bi-cart-plus"></i> <?= t('product.add_to_cart') ?>
         </button>
-        <button class="wishlist-btn" onclick="addWishlist(<?= $product->id ?>)" title="<?= e(t('storefront.product.add_to_wishlist')) ?>"><i class="bi bi-heart"></i></button>
+        <button type="button" class="wishlist-btn" onclick="addWishlist(<?= $product->id ?>)" title="<?= e(t('storefront.product.add_to_wishlist')) ?>" aria-label="<?= e(t('storefront.product.add_to_wishlist')) ?>"><i class="bi bi-heart" aria-hidden="true"></i></button>
       </div>
 
       <!-- Meta -->
@@ -361,13 +361,13 @@ ob_start();
 
   <!-- Detail Tabs -->
   <div class="detail-panel" style="margin-top:3rem;">
-    <div class="detail-tabs">
-      <div class="detail-tab active" onclick="showTab('desc',this)"><i class="bi bi-file-text"></i> <?= e(t('product.description')) ?></div>
-      <div class="detail-tab" onclick="showTab('reviews',this)"><i class="bi bi-chat-square-text"></i> <?= e(t('storefront.product.reviews_count', ['n' => count($reviews)])) ?></div>
+    <div class="detail-tabs" role="tablist" aria-label="<?= e(t('a11y.product_tabs')) ?>">
+      <button type="button" class="detail-tab active" role="tab" id="tabbtn-desc" aria-selected="true" aria-controls="tab-desc" tabindex="0" onclick="showTab('desc',this)" onkeydown="tabKey(event)"><i class="bi bi-file-text" aria-hidden="true"></i> <?= e(t('product.description')) ?></button>
+      <button type="button" class="detail-tab" role="tab" id="tabbtn-reviews" aria-selected="false" aria-controls="tab-reviews" tabindex="-1" onclick="showTab('reviews',this)" onkeydown="tabKey(event)"><i class="bi bi-chat-square-text" aria-hidden="true"></i> <?= e(t('storefront.product.reviews_count', ['n' => count($reviews)])) ?></button>
     </div>
 
     <!-- Description -->
-    <div id="tab-desc">
+    <div id="tab-desc" role="tabpanel" aria-labelledby="tabbtn-desc" tabindex="0">
       <?php if ($desc): ?>
         <div style="line-height:1.8;color:var(--text2)"><?= nl2br(htmlspecialchars(strip_tags($desc), ENT_QUOTES)) ?></div>
       <?php else: ?>
@@ -376,7 +376,7 @@ ob_start();
     </div>
 
     <!-- Reviews -->
-    <div id="tab-reviews" style="display:none;">
+    <div id="tab-reviews" role="tabpanel" aria-labelledby="tabbtn-reviews" tabindex="0" style="display:none;">
       <?php if (empty($reviews)): ?>
         <p style="color:var(--text3);padding:1rem 0"><?= e(t('storefront.product.no_reviews_yet')) ?></p>
       <?php else: ?>
@@ -454,10 +454,22 @@ function changeQty(d) {
   inp.value = Math.max(1, Math.min(parseInt(inp.max)||99, parseInt(inp.value||1)+d));
 }
 function showTab(name, el) {
-  document.querySelectorAll('.detail-tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
+  document.querySelectorAll('.detail-tab').forEach(function (t) {
+    t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); t.setAttribute('tabindex', '-1');
+  });
+  el.classList.add('active'); el.setAttribute('aria-selected', 'true'); el.setAttribute('tabindex', '0');
   document.getElementById('tab-desc').style.display = name==='desc'?'block':'none';
   document.getElementById('tab-reviews').style.display = name==='reviews'?'block':'none';
+}
+// Left/Right arrow keys move between the tabs (WAI-ARIA tabs pattern).
+function tabKey(ev) {
+  if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.detail-tab'));
+  var i = tabs.indexOf(ev.currentTarget);
+  if (ev.key === 'ArrowRight') i = (i + 1) % tabs.length;
+  else if (ev.key === 'ArrowLeft') i = (i - 1 + tabs.length) % tabs.length;
+  else if (ev.key === 'Home') i = 0; else i = tabs.length - 1;
+  ev.preventDefault(); tabs[i].click(); tabs[i].focus();
 }
 const PRODUCT_I18N = <?= json_encode([
     'adding'        => t('storefront.product.adding'),

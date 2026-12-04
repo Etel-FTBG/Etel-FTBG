@@ -79,7 +79,7 @@ if (!function_exists('eg_product_card')) {
              . '<div class="eg-card-img">'
              .   $imgHtml
              .   ($badges ? '<div class="eg-card-badges">' . $badges . '</div>' : '')
-             .   '<button class="eg-card-wish" type="button"'
+             .   '<button class="eg-card-wish" type="button" aria-label="' . e(t('storefront.product.add_to_wishlist')) . '"'
              .     ' onclick="event.preventDefault();egToggleWishlist(' . $pid . ',this)">'
              .     '<i class="bi bi-heart"></i></button>'
              . '</div>'

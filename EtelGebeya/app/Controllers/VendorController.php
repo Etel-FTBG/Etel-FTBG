@@ -836,15 +836,35 @@ final class VendorController
             $password = $_POST['password'] ?? '';
             $store    = trim($_POST['store_name'] ?? '');
             $phone    = trim($_POST['phone'] ?? '');
+            // Typed values come back after an error (never the password).
+            $_SESSION['_sell_old'] = ['name' => $name, 'email' => $email, 'phone' => $phone, 'store_name' => $store];
 
+            // Market phase 4: the form carries a security token and the
+            // seller must accept the Seller rules, Market terms and Privacy.
+            if (!$this->auth->csrfCheck($_POST['_token'] ?? null)) {
+                $this->auth->flash('error', t('sell.err.expired'));
+                redirect('/sell');
+            }
             if (!$name || !$email || !$password || !$store) {
-                $this->auth->flash('error', 'All fields are required.');
+                $this->auth->flash('error', t('sell.err.required'));
+                redirect('/sell');
+            }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $this->auth->flash('error', t('sell.err.email'));
+                redirect('/sell');
+            }
+            if (strlen($password) < 8) {
+                $this->auth->flash('error', t('sell.err.password'));
+                redirect('/sell');
+            }
+            if (($_POST['accept_terms'] ?? '') !== '1') {
+                $this->auth->flash('error', t('sell.err.terms'));
                 redirect('/sell');
             }
 
             $existing = $this->db->fetch("SELECT id FROM users WHERE email = ?", [$email]);
             if ($existing) {
-                $this->auth->flash('error', 'This email is already registered. Please log in.');
+                $this->auth->flash('error', t('sell.err.exists'));
                 redirect('/sell');
             }
 
@@ -878,14 +898,18 @@ final class VendorController
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
 
+            unset($_SESSION['_sell_old']);
             $this->auth->loginUser($userId);
             redirect('/vendor-panel');
         }
 
+        $old = $_SESSION['_sell_old'] ?? [];
+        unset($_SESSION['_sell_old']);
         View::render('storefront/sell', [
             'pageTitle' => 'Become a Vendor',
             'flash'     => $flash,
             'auth'      => $this->auth,
+            'old'       => is_array($old) ? $old : [],
         ]);
     }
 }

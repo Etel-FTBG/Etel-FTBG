@@ -91,6 +91,40 @@ function eg_get($port, $path, $cookie = '') {
     return array($status, (string)$body, $headers);
 }
 
+/** POST a form. Returns [status, body, headers]. */
+function eg_post($port, $path, $fields, $cookie = '') {
+    $ctx = stream_context_create(array('http' => array(
+        'method' => 'POST', 'ignore_errors' => true, 'follow_location' => 0,
+        'header' => "Content-Type: application/x-www-form-urlencoded\r\n" . ($cookie !== '' ? "Cookie: $cookie\r\n" : ''),
+        'content' => http_build_query($fields),
+    )));
+    $body = @file_get_contents('http://127.0.0.1:' . $port . $path, false, $ctx);
+    $headers = isset($http_response_header) ? $http_response_header : array();
+    $status = 0;
+    if ($headers && preg_match('/\s(\d{3})\s/', $headers[0], $m)) $status = (int)$m[1];
+    return array($status, (string)$body, $headers);
+}
+
+/** The session cookie a response sets ("NAME=value"), or ''. */
+function eg_cookie($headers) {
+    $c = '';
+    foreach ($headers as $h) { if (stripos($h, 'Set-Cookie:') === 0) { $c = trim(explode(';', substr($h, 11))[0]); } }
+    return $c;
+}
+
+/** The Location header of a response, or ''. */
+function eg_location($headers) {
+    foreach ($headers as $h) { if (stripos($h, 'Location:') === 0) return trim(substr($h, 9)); }
+    return '';
+}
+
+/** Test database handle (for checking what the app wrote). */
+function eg_db() {
+    $pdo = new PDO('sqlite:' . eg_root() . '/storage/database.sqlite');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    return $pdo;
+}
+
 /** Visible text of a page (tags removed, spaces squeezed). */
 function eg_text($html) {
     $html = preg_replace('#<(script|style)\b.*?</\1>#is', ' ', $html);
