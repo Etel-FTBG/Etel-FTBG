@@ -1,0 +1,22 @@
+<?php
+/* One list for the four short app addresses (Phase 3 of the 4 Dec 2026 audit): what each name lists in its sitemap
+ * and what it keeps out of search. Read by robots.php and sitemap.php. ASCII only. See docs/ETET_SITEMAPS.md. */
+return array(
+    'ride.etel.et' => array(
+        'pages'    => array( '/' ),
+        'disallow' => array( '/api/', '/delivery/api/', '/admin', '/driver/', '/courier/', '/uploads/', '/share' ),
+    ),
+    'delivery.etel.et' => array(
+        /* the front address is a 302 to /customer, so the final page is listed, not / */
+        'pages'    => array( '/customer', '/index', '/install', '/terms', '/privacy' ),
+        'disallow' => array( '/api/', '/delivery/api/', '/admin', '/driver/', '/courier/', '/agent/', '/uploads/', '/tools/', '/tests/', '/docs/', '/investor/', '/claim', '/status', '/track', '/login' ),
+    ),
+    'pay.etel.et' => array(
+        'pages'    => array( '/' ),
+        'disallow' => array( '/api/', '/wallet/api/', '/Etel.Pay/wallet/api/', '/admin', '/diag', '/updater', '/backups/', '/Etel.Pay/wallet/backups/' ),
+    ),
+    'gas.etel.et' => array(
+        'pages'    => array( '/' ),
+        'disallow' => array( '/api/', '/Etel-Madeya/api/', '/admin', '/controller.php' ),
+    ),
+);

@@ -4,6 +4,15 @@
 header( 'Content-Type: text/plain; charset=utf-8' );
 header( 'Cache-Control: public, max-age=3600' );
 header( 'X-Content-Type-Options: nosniff' );
+/* Phase 3 (4 Dec 2026): the four short app names get their own rules and their own sitemap (list in short-hosts.php). Any other name is as before. */
+$h = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : '';
+$sh = is_file( __DIR__ . '/short-hosts.php' ) ? include __DIR__ . '/short-hosts.php' : array();
+if ( $h !== '' && is_array( $sh ) && isset( $sh[ $h ] ) ) {
+    $o = "User-agent: *\nAllow: /\n\n";
+    foreach ( $sh[ $h ]['disallow'] as $d ) { $o .= 'Disallow: ' . $d . "\n"; }
+    echo $o . "\nSitemap: https://" . $h . "/sitemap.xml\n";
+    exit;
+}
 $f = __DIR__ . '/robots.txt';
 $t = is_file( $f ) ? @file_get_contents( $f ) : false;
 if ( ! is_string( $t ) || trim( $t ) === '' ) {
