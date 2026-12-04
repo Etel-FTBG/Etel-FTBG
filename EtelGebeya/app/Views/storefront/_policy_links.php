@@ -20,17 +20,17 @@ if (!function_exists('eg_policy_links')) {
 
 if (!function_exists('eg_payment_methods')) {
     /**
-     * Payment methods shoppers can really choose, from the SAME switches
-     * checkout uses (config 'payments'); the wallet and Cash on Delivery
-     * are always offered. Returns [[label, icon], ...].
+     * Payment methods shoppers can really choose, from the SAME rules
+     * checkout uses (App\Core\PaymentMethods); the wallet is always
+     * listed. Returns [[label, icon], ...].
      */
     function eg_payment_methods(): array {
-        $cfg = $GLOBALS['__config']['payments'] ?? [];
+        $pm  = '\\App\\Core\\PaymentMethods';
         $out = [[t('policy.pay.etel_pay'), 'bi-wallet2']];
-        if (!empty($cfg['chapa']['enabled']))    $out[] = [t('policy.pay.cards'), 'bi-credit-card'];
-        if (!empty($cfg['telebirr']['enabled'])) $out[] = ['Telebirr', 'bi-phone'];
-        if (!empty($cfg['cbe']['enabled']))      $out[] = ['CBE Birr', 'bi-bank'];
-        $out[] = [t('storefront.footer.cash_on_delivery'), 'bi-cash-coin'];
+        if ($pm::enabled('chapa'))    $out[] = [t('policy.pay.cards'), 'bi-credit-card'];
+        if ($pm::enabled('telebirr')) $out[] = ['Telebirr', 'bi-phone'];
+        if ($pm::enabled('cbe'))      $out[] = ['CBE Birr', 'bi-bank'];
+        if ($pm::enabled('cod'))      $out[] = [t('storefront.footer.cash_on_delivery'), 'bi-cash-coin'];
         return $out;
     }
 }

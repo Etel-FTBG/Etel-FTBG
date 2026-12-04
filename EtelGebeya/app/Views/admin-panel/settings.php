@@ -72,6 +72,22 @@ ob_start();
   </form>
 </div>
 
+<?php /* Payment methods buyers can choose right now (read-only): same rules as checkout. */ ?>
+<div class="ag-card" style="padding:24px;max-width:820px;margin-top:20px" id="payment-methods">
+  <div style="font-size:14px;font-weight:700;color:var(--dark-text);margin-bottom:6px"><?= e(t('admin.pay.title')) ?></div>
+  <p style="font-size:11.5px;color:var(--dark-muted);margin:0 0 12px"><?= e(t('admin.pay.desc')) ?></p>
+  <?php $pmNames = ['chapa' => 'Chapa (cards)', 'telebirr' => 'Telebirr', 'cbe' => 'CBE Birr', 'cod' => t('storefront.footer.cash_on_delivery')]; ?>
+  <?php foreach (\App\Core\PaymentMethods::status() as $pm => $pmSt): ?>
+    <div class="pm-row" style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--dark-border);font-size:12.5px">
+      <span style="font-weight:700;color:var(--dark-text)"><?= e($pmNames[$pm] ?? $pm) ?></span>
+      <span>
+        <span class="badge <?= $pmSt['on'] ? 'badge-active' : 'badge-suspended' ?>"><?= e(t($pmSt['on'] ? 'admin.pay.on' : 'admin.pay.off')) ?></span>
+        <?php if (!$pmSt['on']): ?><span style="color:var(--dark-muted);margin-left:6px"><?= e(t('admin.pay.why_' . $pmSt['why'])) ?></span><?php endif; ?>
+      </span>
+    </div>
+  <?php endforeach; ?>
+</div>
+
 <div class="ag-card" style="padding:24px;max-width:820px;margin-top:20px">
   <div style="font-size:14px;font-weight:700;color:var(--dark-text);margin-bottom:8px">🔍 <?= e(t('admin.settings.code_audit')) ?></div>
   <p style="font-size:11.5px;color:var(--dark-muted);margin-bottom:14px;max-width:600px">

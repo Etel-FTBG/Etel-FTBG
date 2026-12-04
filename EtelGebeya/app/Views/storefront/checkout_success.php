@@ -143,25 +143,25 @@ ob_start();
           <i class="bi bi-check-circle" style="flex-shrink:0;margin-top:.1rem"></i>
           <?= e(t('storefront.success.paid_via_etelpay')) ?>
         </div>
-      <?php elseif ($payMethod === 'telebirr' && ($order['payment_status'] ?? '') !== 'paid'): ?>
+      <?php elseif ($payMethod === 'telebirr' && ($order['payment_status'] ?? '') !== 'paid' && \App\Core\PaymentMethods::telebirrCode() !== ''): ?>
         <div class="payment-notice">
           <i class="bi bi-phone" style="flex-shrink:0;margin-top:.1rem"></i>
           <div>
             <?= e(t('storefront.success.complete_via_telebirr')) ?>
             <ol style="margin:.5rem 0 0 1.1rem;padding:0">
-              <li><?= e(t('storefront.success.dial_prefix')) ?> <strong><?= e($payments['telebirr']['short_code'] ?? '*127*6*2#') ?></strong> <?= e(t('storefront.success.or_open_app')) ?></li>
+              <li><?= e(t('storefront.success.dial_prefix')) ?> <strong><?= e(\App\Core\PaymentMethods::telebirrCode()) ?></strong> <?= e(t('storefront.success.or_open_app')) ?></li>
               <li><?= e(t('storefront.success.send_prefix')) ?> <strong>Br <?= $orderTotal ?></strong> <?= e(t('storefront.success.using_reference')) ?> <strong><?= e($order['code']) ?></strong></li>
               <li><?= e(t('storefront.success.admin_will_confirm')) ?></li>
             </ol>
           </div>
         </div>
-      <?php elseif ($payMethod === 'cbe_birr' && ($order['payment_status'] ?? '') !== 'paid'): ?>
+      <?php elseif ($payMethod === 'cbe_birr' && ($order['payment_status'] ?? '') !== 'paid' && \App\Core\PaymentMethods::cbeAccount() !== ''): ?>
         <div class="payment-notice">
           <i class="bi bi-bank" style="flex-shrink:0;margin-top:.1rem"></i>
           <div>
             <?= e(t('storefront.success.complete_via_cbe')) ?>
             <ol style="margin:.5rem 0 0 1.1rem;padding:0">
-              <li><?= e(t('storefront.success.transfer_prefix')) ?> <strong>Br <?= $orderTotal ?></strong> <?= e(t('storefront.success.to_account')) ?> <strong><?= e($payments['cbe']['account'] ?? '1000123456789') ?></strong> (<?= e($payments['cbe']['account_name'] ?? 'ETEL GROUP PLC') ?>)</li>
+              <li><?= e(t('storefront.success.transfer_prefix')) ?> <strong>Br <?= $orderTotal ?></strong> <?= e(t('storefront.success.to_account')) ?> <strong><?= e(\App\Core\PaymentMethods::cbeAccount()) ?></strong><?php if (!empty($payments['cbe']['account_name'])): ?> (<?= e($payments['cbe']['account_name']) ?>)<?php endif; ?></li>
               <li><?= e(t('storefront.success.use_as_reference_prefix')) ?> <strong><?= e($order['code']) ?></strong> <?= e(t('storefront.success.as_reference_suffix')) ?></li>
               <li><?= e(t('storefront.success.admin_will_confirm')) ?></li>
             </ol>
