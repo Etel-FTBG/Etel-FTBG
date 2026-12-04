@@ -26,8 +26,7 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <title><?= e($egTitle) ?></title>
   <?= eg_seo_head(isset($seo) && is_array($seo) ? $seo : [], $egTitle) ?>
   <meta name="theme-color" content="#D4AF37">
-  <link rel="icon" type="image/png" sizes="96x96" href="<?= View::url('/public/icon-96.png') ?>?v=3">
-  <link rel="icon" type="image/png" sizes="192x192" href="<?= View::url('/public/icon-192.png') ?>?v=3">
+  <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
   <link rel="apple-touch-icon" href="<?= View::url('/public/apple-touch-icon.png') ?>?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">

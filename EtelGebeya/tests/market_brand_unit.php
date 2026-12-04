@@ -4,12 +4,13 @@
  *
  * Before: the shop header showed a plain letter in a gold box instead of
  * the Gebeya badge, the small Amharic line under the name was broken
- * (a stray combining accent, U+0308), every Market page used the ETEL
- * Group tab icon instead of its own, and the admin sidebar showed "E".
+ * (a stray combining accent, U+0308), and the admin sidebar showed "E".
+ * The browser tab icon stays the shared ETEL Group one (group rule of
+ * 28 Nov 2026, guarded by delivery/tests/ci/check_family_icons.py).
  *
  * Checks: the real badge (transparent, small) in the header, footer and
- * admin sidebar; the Amharic line reads "Etel Gebeya" in Ethiopic as on the badge; the
- * Market's own tab icon everywhere; the CSS link is bumped.
+ * admin sidebar; the Amharic line reads "Etel Gebeya" in Ethiopic as on the badge;
+ * the shared group tab icon is kept; the CSS link is bumped.
  *
  * Run: php EtelGebeya/tests/market_brand_unit.php
  */
@@ -40,8 +41,7 @@ eg_ok(strpos($html, "\xCC\x88") === false && strpos($html, '&#x308;') === false,
 eg_ok(preg_match('#class="eg-logo-tag"[^>]*>\s*(.*?)\s*</div>#s', $head, $tm) === 1 && html_entity_decode($tm[1], ENT_QUOTES | ENT_HTML5, 'UTF-8') === "\u{12A2}\u{1275}\u{12A4}\u{120D} \u{1308}\u{1260}\u{12EB}", 'the Amharic line reads Etel Gebeya in Ethiopic (as on the badge)');
 $foot = substr($html, (int)strpos($html, '<footer'), 1500);
 eg_ok(strpos($foot, 'etel-gebeya-badge.webp') !== false, 'footer shows the badge too');
-eg_ok(preg_match('#<link rel="icon" type="image/png" sizes="96x96" href="[^"]*/public/icon-96\.png\?v=3">#', $html) === 1, 'the tab icon is the Market\'s own (public/icon-96.png)');
-eg_ok(strpos($html, '/EtelGroup/icons/tab-icon-96.png') === false, 'not the ETEL Group tab icon');
+eg_ok(strpos($html, '/EtelGroup/icons/tab-icon-96.png') !== false, 'the tab icon stays the shared ETEL Group one (group rule)');
 eg_ok(strpos($html, 'css/etel-v2.css') !== false && strpos($html, 'css/etel-v2.css?v=3') !== false, 'etel-v2.css link bumped to ?v=3');
 
 echo "Admin panel\n";
@@ -49,10 +49,10 @@ $admin = eg_login_as($port, 9);
 list($st, $html) = eg_get($port, '/admin/vendors', $admin);
 eg_ok($st === 200, '/admin/vendors opens (200)');
 eg_ok(preg_match('#class="sidebar-logo sidebar-logo-badge"[^>]*>\s*<img src="[^"]*etel-gebeya-badge\.webp\?v=1"#', $html) === 1, 'admin sidebar shows the badge, not "E"');
-eg_ok(strpos($html, '/EtelGroup/icons/tab-icon-96.png') === false && strpos($html, '/public/icon-96.png?v=3') !== false, 'admin pages use the Market tab icon');
+eg_ok(strpos($html, '/EtelGroup/icons/tab-icon-96.png') !== false, 'admin pages keep the shared group tab icon');
 
 echo "Coming-soon page\n";
 $cs = file_get_contents(eg_root() . '/app/Views/storefront/coming-soon.php');
-eg_ok(strpos($cs, '/EtelGroup/icons/tab-icon-96.png') === false && strpos($cs, "/public/icon-96.png') ?>?v=3") !== false, 'coming-soon page uses the Market tab icon');
+eg_ok(strpos($cs, '/EtelGroup/icons/tab-icon-96.png') !== false, 'coming-soon page keeps the shared group tab icon');
 
 eg_done();
