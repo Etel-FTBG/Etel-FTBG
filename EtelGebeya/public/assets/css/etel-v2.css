@@ -25,6 +25,7 @@
   --green: #2ecc71;
   --blue: #3b82f6;
   --grad: linear-gradient(135deg,#FFE066,#D4AF37,#B8902E);
+  --gold-text: var(--g2); /* gold used as TEXT; the light theme makes it darker (Dec 2026) */
   --shadow: 0 4px 24px rgba(0,0,0,.4);
   --shadow-gold: 0 4px 24px rgba(212,175,55,.15);
   --r: 10px;
@@ -205,6 +206,7 @@ ul{list-style:none}
   border-bottom:1px solid var(--border2)
 }
 .eg-sidebar-item:last-child{border-bottom:none}
+.eg-sidebar-more{color:var(--gold-text);font-weight:700}
 .eg-sidebar-item:hover,.eg-sidebar-item.active{
   background:rgba(212,175,55,.07);color:var(--g1);
   border-left-color:var(--g2)
@@ -347,7 +349,7 @@ ul{list-style:none}
 .eg-cat-card:hover .eg-cat-card-cta{opacity:1;transform:translateY(0)}
 .eg-cat-card:hover .eg-cat-card-cta i{transform:translateX(2px)}
 .eg-cat-card-more{--cat-a:#FFE066;--cat-b:#D4AF37;border-style:dashed}
-.eg-cat-card-more .eg-cat-card-name{color:var(--g2)}
+.eg-cat-card-more .eg-cat-card-name{color:var(--gold-text)}
 
 /* ---- TRUST BAR ---- */
 .eg-trust-bar{
@@ -382,7 +384,7 @@ ul{list-style:none}
 .eg-promo-card-sub{font-size:11.5px;color:var(--text2)}
 .eg-promo-card-link{
   display:inline-flex;align-items:center;gap:5px;
-  margin-top:12px;font-size:12px;font-weight:700;color:var(--g2);
+  margin-top:12px;font-size:12px;font-weight:700;color:var(--gold-text);
   transition:color .15s
 }
 .eg-promo-card-link:hover{color:var(--g1)}
@@ -434,14 +436,14 @@ ul{list-style:none}
 .eg-card-wish.active{opacity:1;color:#e74c3c}
 .eg-card-body{padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:4px}
 .eg-card-cat{font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:700}
-.eg-card-vendor-rating{color:var(--g2);text-transform:none;letter-spacing:0;margin-left:2px}
+.eg-card-vendor-rating{color:var(--gold-text);text-transform:none;letter-spacing:0;margin-left:2px}
 .eg-card-vendor-rating i{font-size:8px}
 .eg-card-name{
   font-size:12.5px;font-weight:600;color:var(--text);
   line-height:1.35;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
 }
-.eg-card-stars{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--g2)}
+.eg-card-stars{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--gold-text)}
 .eg-card-stars span{color:var(--text3)}
 .eg-card-price-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:auto}
 .eg-card-price{font-size:15px;font-weight:800;color:var(--g1)}
@@ -465,7 +467,7 @@ ul{list-style:none}
 .eg-empty{text-align:center;padding:60px 20px;color:var(--text3)}
 .eg-empty i{font-size:52px;margin-bottom:14px;display:block;opacity:.4;color:var(--g2)}
 .eg-empty p{font-size:14px}
-.eg-empty a{color:var(--g2)}
+.eg-empty a{color:var(--gold-text)}
 
 /* ---- VENDOR BANNER ---- */
 .eg-vendor-banner{
@@ -510,13 +512,13 @@ ul{list-style:none}
   display:flex;align-items:center;justify-content:space-between;
   font-size:11.5px;color:var(--text3);flex-wrap:wrap;gap:8px
 }
-.eg-footer-bottom strong{color:var(--g2)}
+.eg-footer-bottom strong{color:var(--gold-text)}
 
 /* ---- FLASH MESSAGES ---- */
 .eg-flash{padding:13px 18px;border-radius:var(--r);margin:14px 0;font-size:13px;font-weight:500}
 .eg-flash-success{background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.25);color:#2ecc71}
 .eg-flash-error{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.25);color:#e74c3c}
-.eg-flash-info{background:rgba(212,175,55,.1);border:1px solid var(--border);color:var(--g2)}
+.eg-flash-info{background:rgba(212,175,55,.1);border:1px solid var(--border);color:var(--gold-text)}
 
 /* ---- LANG TOGGLE ---- */
 .eg-lang{display:flex;align-items:center;gap:2px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;overflow:hidden;flex-shrink:0}
