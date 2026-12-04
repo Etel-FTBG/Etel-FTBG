@@ -114,8 +114,8 @@
   "storefront.product.added_to_cart": "Added to Cart!",
   "storefront.product.error": "Error",
 
-  "storefront.vendor.verified_seller": "Verified Seller",
-  "storefront.vendor.items_sold": "Items Sold",
+  "storefront.vendor.verified_seller": "Verified seller",
+  "storefront.vendor.items_sold": "Items sold",
   "storefront.vendor.reviews": "Reviews",
   "storefront.vendor.rating": "Rating",
   "storefront.vendor.products_by": "Products by :shop",
@@ -127,6 +127,11 @@
   "storefront.vendor.member_since": "Member since",
   "storefront.vendor.recent_reviews": "Recent Reviews",
   "storefront.vendor.on_product": "on",
+  "storefront.vendor.n_reviews": ":n reviews",
+  "storefront.vendor.shop_details": "Shop details",
+  "storefront.vendor.checked_yes": "Checked by the Etel Gebeya team",
+  "storefront.vendor.checked_no": "Not yet checked by our team",
+  "storefront.vendor.contact_help": "Questions about an order or a product? Our team can help:",
 
   "storefront.sell.subtitle": "Sell to shoppers across Ethiopia on Etel Gebeya",
   "storefront.sell.your_full_name": "Your full name",
