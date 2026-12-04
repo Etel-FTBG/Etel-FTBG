@@ -28,13 +28,13 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($pageTitle) ?> -- Etel Gebeya</title>
-  <meta name="theme-color" content="#0A0A1A">
+  <meta name="theme-color" content="#0A0A1A" data-dark="#0A0A1A" data-light="#FFFFFF">
   <link rel="stylesheet" href="<?= View::asset('css/admin.css') ?>">
   <style>.sidebar-logo.sidebar-logo-badge{background:none;box-shadow:none;padding:0;overflow:visible}.sidebar-logo-badge img{width:44px;height:44px;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}</style>
   <link rel="stylesheet" href="<?= View::asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
   <!-- Light theme (only active under html[data-theme="light"]) + the switch; loaded sync so the saved theme applies before first paint -->
-  <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.0">
-  <script src="<?= View::asset('js/etel-theme.js') ?>?v=1.1"></script>
+  <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.2">
+  <script src="<?= View::asset('js/etel-theme.js') ?>?v=1.2"></script>
   <!-- Display size controller: the panels have a "Display size" row in the sidebar, so no floating button -->
   <script>window.ETEL_DISPLAY_USER = <?= json_encode((string)($user['id'] ?? '')) ?>;</script>
   <?php if (!empty($user['id'])): ?>

@@ -89,6 +89,8 @@ jobs:
         run: php EtelGebeya/tests/market_admin_verify_unit.php
       - name: Market - Etel Gebeya badge, Amharic name line, group tab icon kept
         run: php EtelGebeya/tests/market_brand_unit.php
+      - name: Market - Etel family navy and gold look, white light theme
+        run: php EtelGebeya/tests/market_navy_look_unit.php
       - name: Market - payment methods offered only when they can work
         run: php EtelGebeya/tests/market_payment_switches_unit.php
 
