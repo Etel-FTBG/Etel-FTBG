@@ -30,7 +30,7 @@
             <div class="login-orb login-orb-2"></div>
             <div class="login-box login-box-etelid">
                 <div class="login-logo-ring">
-                    <img src="../assets/img/etel-logo.png" alt="Etel Madeya" class="login-logo">
+                    <img src="../assets/img/etel-madeya-badge.webp" alt="Etel Madeya" class="login-logo">
                 </div>
                 <h1>Admin Panel</h1>
                 <p class="login-subtitle">የኢትል ማደያ አስተዳደር ፓነል</p>
@@ -65,7 +65,7 @@
             <!-- Header -->
             <header class="am-hdr">
                 <div class="am-hdr-l">
-                    <img src="../assets/img/etel-logo.png" alt="Logo" class="am-hdr-logo">
+                    <img src="../assets/img/etel-madeya-badge.webp" alt="Logo" class="am-hdr-logo">
                     <div>
                         <div class="am-hdr-name">Etel Madeya</div>
                         <div class="am-hdr-sub">Admin Panel</div>

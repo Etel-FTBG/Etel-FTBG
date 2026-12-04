@@ -248,6 +248,7 @@ jobs:
           python3 delivery/tests/ci/check_short_sitemaps.py
           python3 delivery/tests/ci/check_audit_phase4.py
           python3 delivery/tests/ci/check_madeya_hero_ring.py
+          python3 delivery/tests/ci/check_madeya_logo_pages.py
           python3 delivery/tests/ci/check_nfc_logos.py
           python3 delivery/tests/ci/check_nfc_premium.py
           python3 delivery/tests/ci/check_nfc_owner.py
