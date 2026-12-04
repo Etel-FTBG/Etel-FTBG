@@ -58,6 +58,9 @@
 </noscript>
 
 <link rel="stylesheet" href="EtelGroup/css/style.css">
+<link rel="stylesheet" href="EtelGroup/css/eg-light-r2.css">
+<link rel="stylesheet" href="EtelGroup/css/eg-legal.css?v=1">
+<script src="EtelGroup/js/eg-master-theme.js"></script>
 </head>
 <body>
 
@@ -87,6 +90,9 @@
     <button class="lang-btn"        id="btn-am">አማ</button>
   </div>
 
+  <!-- Light / dark theme -->
+  <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode">☀️</button>
+
   <a href="/EtelId/etel-id/apply/" class="nav-cta">
     <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
       <path d="M8 1.5C4.41 1.5 1.5 4.41 1.5 8S4.41 14.5 8 14.5 14.5 11.59 14.5 8 11.59 1.5 8 1.5zm0 3a2 2 0 110 4 2 2 0 010-4zm0 7.5c-2.33 0-4.31-1.46-4.83-3.5h9.66c-.52 2.04-2.5 3.5-4.83 3.5z" fill="currentColor"/>
@@ -104,6 +110,7 @@
 
 <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Mobile navigation">
   <p class="mob-section-label">Navigation</p>
+  <button type="button" class="theme-toggle theme-toggle-mob" data-theme-toggle aria-label="Switch to light mode">☀️</button>
   <a class="mob-nav-link" href="/">Home <span class="mob-arrow">→</span></a>
   <a class="mob-nav-link" href="/#about">About <span class="mob-arrow">→</span></a>
   <a class="mob-nav-link" href="/#etel-id">Etel‑ID <span class="mob-arrow">→</span></a>
