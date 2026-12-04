@@ -97,6 +97,8 @@ jobs:
         run: php EtelGebeya/tests/market_light_links_unit.php
       - name: Market - Oromo, Tigrinya and Somali cover the shopper pages
         run: php EtelGebeya/tests/market_languages_unit.php
+      - name: Market - sentences that came in pieces translate whole
+        run: php EtelGebeya/tests/market_sentence_pieces_unit.php
       - name: Market - payment methods offered only when they can work
         run: php EtelGebeya/tests/market_payment_switches_unit.php
 

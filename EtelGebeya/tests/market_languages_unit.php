@@ -62,10 +62,10 @@ eg_ok(strpos($table['Only {n} left!']['om'] ?? '', '{n}') !== false && strpos($t
 echo "Dictionaries\n";
 $om = file_get_contents($repo . '/delivery/i18n/om.js');
 eg_ok(strpos($om, '"Shop by Category":') !== false && strpos($om, '"Your cart is empty":') !== false, 'delivery/i18n/om.js was rebuilt from the table');
-eg_ok(strpos(file_get_contents($repo . '/delivery/js/etel-langs.js'), "i18n/' + cur + '.js?v=12'") !== false, 'the picker asks for the new dictionaries (?v=12)');
+eg_ok(preg_match("#i18n/' \+ cur \+ '\.js\?v=(\d+)'#", file_get_contents($repo . '/delivery/js/etel-langs.js'), $dv) === 1 && (int)$dv[1] >= 12, 'the picker asks for the new dictionaries (?v=12 or later)');
 $pub = file_get_contents(eg_root() . '/app/Views/_layouts/public.php');
 $dark = file_get_contents(eg_root() . '/app/Views/_layouts/dark.php');
-eg_ok(strpos($pub, '/delivery/js/etel-langs.js?v=15"') !== false && strpos($dark, '/delivery/js/etel-langs.js?v=15"') !== false, 'shop and admin layouts load the picker with ?v=15');
+eg_ok(preg_match('#/delivery/js/etel-langs\.js\?v=(\d+)"#', $pub, $pv) === 1 && (int)$pv[1] >= 15 && preg_match('#/delivery/js/etel-langs\.js\?v=(\d+)"#', $dark, $kv) === 1 && (int)$kv[1] >= 15, 'shop and admin layouts load the picker with ?v=15 or later');
 eg_ok(strpos(file_get_contents($repo . '/delivery/i18n/aa.js'), '":"') === false, 'Afar stays empty until a native translator fills it');
 
 echo "Search page\n";
