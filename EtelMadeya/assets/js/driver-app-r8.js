@@ -4,6 +4,10 @@
 
 let currentLang = 'en';
 
+// Contact details: the SAME values as the header and footer (admin Settings, handed over by index.php as window.MADEYA_SITE).
+// The fallbacks equal the defaults in includes/config.php, never a placeholder number.
+const SITE = Object.assign({ phone: '+251-467-34-64-41', email: 'ethelmarket@gmail.com', address: 'Addis Ababa, Ethiopia' }, window.MADEYA_SITE || {});
+
 // ─── INITIALIZATION ─────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     navigate('home');
@@ -159,9 +163,9 @@ function getAboutPage() {
                 
                 <div class="card">
                     <h2 class="card-title">Contact Us</h2>
-                    <p>${ICONS.location} Addis Ababa, Ethiopia</p>
-                    <p>${ICONS.phone} +251-911-000-000</p>
-                    <p>${ICONS.mail} info@etelmadeya.com</p>
+                    <p>${ICONS.location} ${escHtml(SITE.address)}</p>
+                    <p>${ICONS.phone} ${escHtml(SITE.phone)}</p>
+                    <p>${ICONS.mail} ${escHtml(SITE.email)}</p>
                 </div>
             </div>
         </div>
