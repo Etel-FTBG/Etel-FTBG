@@ -16,7 +16,7 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/driver-style.css">
     <link rel="stylesheet" href="assets/css/etel-premium.css">
-    <link rel="stylesheet" href="assets/css/madeya-hero-ring.css?v=2">
+    <link rel="stylesheet" href="assets/css/madeya-hero-ring.css?v=3">
     <link rel="stylesheet" href="assets/css/madeya-pro-r2.css">
     <link rel="stylesheet" href="assets/css/madeya-vehicles.css">
     <link rel="stylesheet" href="assets/css/madeya-plates-r3.css">
@@ -52,7 +52,7 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
         <header class="header" id="header">
             <div class="container header-inner">
                 <a href="#" onclick="navigate('home')" class="logo">
-                    <img src="assets/img/etel-logo.png" alt="Etel Madeya" class="logo-img">
+                    <img src="assets/img/etel-madeya-badge.webp" width="640" height="640" alt="Etel Madeya" class="logo-img">
                     <div>
                         <div class="logo-name">Etel Madeya</div>
                         <div class="logo-sub" data-t="Gas Queue System|የነዳጅ ወረፋ ስርዓት">Gas Queue System</div>
@@ -79,7 +79,7 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
             <div class="container footer-grid">
                 <div class="footer-brand">
                     <div class="logo" style="margin-bottom:16px">
-                        <img src="assets/img/etel-logo.png" alt="Etel Madeya" class="logo-img">
+                        <img src="assets/img/etel-madeya-badge.webp" width="640" height="640" alt="Etel Madeya" class="logo-img">
                         <div>
                             <div class="logo-name">Etel Madeya</div>
                             <div class="logo-sub">GAS QUEUE SYSTEM</div>
