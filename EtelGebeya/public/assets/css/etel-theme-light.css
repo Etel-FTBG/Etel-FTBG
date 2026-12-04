@@ -72,3 +72,6 @@ html[data-theme="light"] .data-section tbody tr:hover { background: rgba(212,175
 html[data-theme="light"] .dash-content::before { opacity: .035; }
 html[data-theme="light"] .eg-logo-name { background: none !important; -webkit-text-fill-color: #7A5500 !important; color: #7A5500 !important; }
 html[data-theme="light"] .eg-card-price, html[data-theme="light"] .eg-price { color: #7A5500 !important; }
+
+/* The homepage hero stays dark in the light theme: keep its sentence light (Market phase 1). */
+html[data-theme="light"] .eg-hero p { color: rgba(255,248,230,.82); }

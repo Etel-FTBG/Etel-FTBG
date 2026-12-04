@@ -71,3 +71,6 @@ delivery/api/.users_token_version_ok
 delivery/api/.goal_tiers_ok
 api/.users_token_version_ok
 api/.goal_tiers_ok
+
+# Etel Gebeya tests make a throw-away SQLite database here
+EtelGebeya/storage/database.sqlite
