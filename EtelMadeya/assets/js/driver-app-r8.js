@@ -56,6 +56,12 @@ function navigate(page) {
 function getHomePage() {
     return `
         <div class="container">
+            <div class="mad-hero">
+                <div class="mad-hero-stage">
+                    <span class="mad-hero-ring" aria-hidden="true"><i style="--a:0deg"></i><i style="--a:60deg"></i><i style="--a:120deg"></i><i style="--a:180deg"></i><i style="--a:240deg"></i><i style="--a:300deg"></i></span>
+                    <img class="mad-hero-img" src="assets/img/etel-madeya-badge.webp" width="640" height="640" alt="Etel Madeya logo: the blue E mark with a location pin and fuel pump, ETEL and Madeya inside a gold ring" decoding="async">
+                </div>
+            </div>
             <h1 class="page-title" data-t="Welcome to Etel Madeya|እንኳን ወደ ኢትል ማደያ በደህና መጡ">Welcome to Etel Madeya</h1>
             <p class="page-subtitle" data-t="Modern Gas Station Queue Management|ዘመናዊ የነዳጅ ወረፋ አስተዳደር">Modern Gas Station Queue Management</p>
             
