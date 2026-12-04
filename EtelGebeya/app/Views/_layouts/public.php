@@ -318,6 +318,6 @@ function egToggleWishlist(id, btn) {
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="gebeya"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="gebeya" defer></script>
-<script src="/delivery/js/etel-langs.js?v=13" data-lang-url="<?= View::url('/lang/') ?>" data-old=".eg-lang"></script>
+<script src="/delivery/js/etel-langs.js?v=15" data-lang-url="<?= View::url('/lang/') ?>" data-old=".eg-lang"></script>
 </body>
 </html>

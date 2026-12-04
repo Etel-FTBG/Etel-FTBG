@@ -95,6 +95,8 @@ jobs:
         run: php EtelGebeya/tests/market_section_heads_unit.php
       - name: Market - gold links readable in the light theme
         run: php EtelGebeya/tests/market_light_links_unit.php
+      - name: Market - Oromo, Tigrinya and Somali cover the shopper pages
+        run: php EtelGebeya/tests/market_languages_unit.php
       - name: Market - payment methods offered only when they can work
         run: php EtelGebeya/tests/market_payment_switches_unit.php
 
