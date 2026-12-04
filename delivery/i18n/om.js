@@ -1441,6 +1441,7 @@ EtelLangs.add("om", {
 "Platform":"Marsariitii",
 "Platform Capabilities":"Dandeettii marsariitii",
 "Platform Logos":"Mallattoo marsariitii",
+"Platform fee":"Kaffaltii marsariitii",
 "Platform fee (5%)":"Kaffaltii marsariitii (5%)",
 "Platform pulse":"Sochii marsariitii",
 "Platinum":"Plaatinam",
