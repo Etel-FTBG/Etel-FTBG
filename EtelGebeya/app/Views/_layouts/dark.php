@@ -23,13 +23,15 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
 <!DOCTYPE html>
 <html lang="<?= $locale ?>">
 <head>
-  <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+  <link rel="icon" type="image/png" sizes="96x96" href="<?= View::url('/public/icon-96.png') ?>?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="<?= View::url('/public/icon-192.png') ?>?v=3">
   <link rel="apple-touch-icon" href="<?= View::url('/public/apple-touch-icon.png') ?>?v=3">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($pageTitle) ?> -- Etel Gebeya</title>
   <meta name="theme-color" content="#0A0A1A">
   <link rel="stylesheet" href="<?= View::asset('css/admin.css') ?>">
+  <style>.sidebar-logo.sidebar-logo-badge{background:none;box-shadow:none;padding:0;overflow:visible}.sidebar-logo-badge img{width:44px;height:44px;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}</style>
   <link rel="stylesheet" href="<?= View::asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
   <!-- Light theme (only active under html[data-theme="light"]) + the switch; loaded sync so the saved theme applies before first paint -->
   <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.0">
@@ -49,7 +51,7 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <aside class="dash-sidebar">
 
     <div class="sidebar-brand">
-      <div class="sidebar-logo">E</div>
+      <div class="sidebar-logo sidebar-logo-badge"><img src="<?= View::url('/public/assets/img/etel-gebeya-badge.webp') ?>?v=1" width="44" height="44" alt=""></div>
       <div class="sidebar-brand-text">
         <div class="sidebar-brand-name">Etel Gebeya</div>
         <div class="sidebar-brand-role"><?= e(ucfirst($roleLabel)) ?> Panel</div>

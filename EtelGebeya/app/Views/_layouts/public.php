@@ -26,12 +26,13 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <title><?= e($egTitle) ?></title>
   <?= eg_seo_head(isset($seo) && is_array($seo) ? $seo : [], $egTitle) ?>
   <meta name="theme-color" content="#D4AF37">
-  <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+  <link rel="icon" type="image/png" sizes="96x96" href="<?= View::url('/public/icon-96.png') ?>?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="<?= View::url('/public/icon-192.png') ?>?v=3">
   <link rel="apple-touch-icon" href="<?= View::url('/public/apple-touch-icon.png') ?>?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= View::asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
-  <link rel="stylesheet" href="<?= View::asset('css/etel-v2.css') ?>?v=2">
+  <link rel="stylesheet" href="<?= View::asset('css/etel-v2.css') ?>?v=3">
   <!-- etel.css supplies classes several storefront pages (category, product,
        search, sell, vendor) still use, plus a --eg-* variable compat layer
        aliased onto etel-v2.css's tokens -- see its own backwards-compat
@@ -81,10 +82,10 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
 <!-- MAIN HEADER -->
 <header class="eg-header">
   <a href="<?= View::url('/') ?>" class="eg-logo">
-    <div class="eg-logo-mark">&#x12A4;</div>
+    <div class="eg-logo-mark eg-logo-badge"><img src="<?= View::url('/public/assets/img/etel-gebeya-badge.webp') ?>?v=1" width="44" height="44" alt=""></div>
     <div>
       <div class="eg-logo-name">Etel Gebeya</div>
-      <div class="eg-logo-tag">&#x12A4;&#x1275;&#x12A4;&#x120D; &#x308;&#x120D;</div>
+      <div class="eg-logo-tag" lang="am">&#x12A2;&#x1275;&#x12A4;&#x120D; &#x1308;&#x1260;&#x12EB;</div>
     </div>
   </a>
 
@@ -202,7 +203,7 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
 <footer class="eg-footer">
   <div class="eg-footer-grid">
     <div>
-      <div class="eg-footer-logo-mark">Etel Gebeya</div>
+      <div class="eg-footer-brand"><img src="<?= View::url('/public/assets/img/etel-gebeya-badge.webp') ?>?v=1" width="56" height="56" alt="" loading="lazy"><div class="eg-footer-logo-mark">Etel Gebeya</div></div>
       <div class="eg-footer-tagline"><?= e(t('storefront.footer.tagline')) ?></div>
       <div style="font-size:11.5px;color:var(--text3)">
         <i class="bi bi-geo-alt"></i> <?= e(t('storefront.footer.location')) ?>
