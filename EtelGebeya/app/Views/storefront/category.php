@@ -154,7 +154,7 @@ ob_start();
       <div class="sort-bar">
         <div class="results-info">
           <?php if (!empty($products)): ?>
-          <?= t('category.showing_results', ['shown' => count($products), 'total' => number_format($total), 'cat' => $catName]) ?>
+          <?= e(t('category.showing_results', ['shown' => count($products), 'total' => number_format($total), 'cat' => $category->name($locale)])) ?>
           <?php endif; ?>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">

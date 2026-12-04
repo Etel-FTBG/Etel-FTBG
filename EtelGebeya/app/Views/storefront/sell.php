@@ -86,10 +86,9 @@ ob_start();
       <label class="sell-agree" for="sell-agree">
         <input type="checkbox" id="sell-agree" name="accept_terms" value="1" required>
         <span><?= e(t('sell.agree.prefix')) ?>
-          <a href="<?= View::url('/seller-rules') ?>" target="_blank" rel="noopener"><?= e(t('policy.nav.seller_rules')) ?></a>,
-          <a href="<?= View::url('/terms') ?>" target="_blank" rel="noopener"><?= e(t('policy.nav.terms')) ?></a>
-          <?= e(t('auth.and')) ?>
-          <a href="<?= View::url('/privacy') ?>" target="_blank" rel="noopener"><?= e(t('policy.nav.privacy')) ?></a>.</span>
+          <a href="<?= View::url('/seller-rules') ?>" target="_blank" rel="noopener"><?= e(t('policy.nav.seller_rules')) ?></a>
+          &middot; <a href="<?= View::url('/terms') ?>" target="_blank" rel="noopener"><?= e(t('policy.nav.terms')) ?></a>
+          &middot; <a href="<?= View::url('/privacy') ?>" target="_blank" rel="noopener"><?= e(t('policy.nav.privacy')) ?></a></span>
       </label>
 
       <button type="submit" class="sell-submit">

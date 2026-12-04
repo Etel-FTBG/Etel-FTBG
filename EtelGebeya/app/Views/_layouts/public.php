@@ -255,7 +255,7 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   </div>
   <div class="eg-footer-bottom">
     <span>&copy; <?= date('Y') ?> <strong>Etel Gebeya</strong> &mdash; <?= e(t('storefront.footer.copyright_line')) ?></span>
-    <span style="color:var(--text3)"><?= e(t('storefront.footer.built_with')) ?> <span style="color:var(--g2)">&#9733;</span> <?= e(t('storefront.footer.in_ethiopia')) ?></span>
+    <span style="color:var(--text3)"><?= e(t('storefront.footer.built_line')) ?> <span style="color:var(--gold-text)" aria-hidden="true">&#9733;</span></span>
   </div>
 </footer>
 
@@ -318,6 +318,6 @@ function egToggleWishlist(id, btn) {
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="gebeya"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="gebeya" defer></script>
-<script src="/delivery/js/etel-langs.js?v=15" data-lang-url="<?= View::url('/lang/') ?>" data-old=".eg-lang"></script>
+<script src="/delivery/js/etel-langs.js?v=16" data-lang-url="<?= View::url('/lang/') ?>" data-old=".eg-lang"></script>
 </body>
 </html>
