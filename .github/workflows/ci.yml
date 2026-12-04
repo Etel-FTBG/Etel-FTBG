@@ -85,6 +85,8 @@ jobs:
         run: php EtelGebeya/tests/market_vendor_a11y_unit.php
       - name: Market phase 5a - honest seller profile pages
         run: php EtelGebeya/tests/market_seller_profile_unit.php
+      - name: Market - admin can mark a shop as verified
+        run: php EtelGebeya/tests/market_admin_verify_unit.php
 
   etelerp:
     runs-on: ubuntu-latest

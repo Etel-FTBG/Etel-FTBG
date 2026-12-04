@@ -132,7 +132,7 @@ final class AdminController
             $params) ?? 0);
 
         $sellers = $this->db->fetchAll(
-            "SELECT s.id, s.store_name, s.store_name_am, s.store_slug, s.status, s.phone,
+            "SELECT s.id, s.store_name, s.store_name_am, s.store_slug, s.status, s.phone, s.verified_at,
                     u.full_name, u.email,
                     (SELECT COUNT(*) FROM products WHERE seller_id=s.id) AS product_count,
                     (SELECT COUNT(*) FROM products WHERE seller_id=s.id AND status='pending') AS pending_count
@@ -153,6 +153,32 @@ final class AdminController
         if ($id > 0) {
             $this->db->update('sellers', ['status' => 'active'], 'id=?', [$id]);
             $this->auth->flash('success', 'Seller approved and activated.');
+        }
+        redirect('/admin/vendors');
+    }
+
+    /**
+     * Mark an active shop as verified (or take it back). The public shop
+     * page shows "Verified seller" only when verified_at is set; the
+     * Seller rules say what the team checked (contact details and, where
+     * given, business papers).
+     */
+    public function verifyVendor($id): void
+    {
+        $this->requireCsrf('/admin/vendors');
+        $id = (int)$id;
+        $action = (string)($_POST['action'] ?? '');
+        $seller = $id > 0 ? $this->db->fetch('SELECT id, status FROM sellers WHERE id=? LIMIT 1', [$id]) : null;
+        if (!$seller) {
+            $this->auth->flash('error', t('admin.sellers.verify_not_found'));
+        } elseif ($action === 'unverify') {
+            $this->db->update('sellers', ['verified_at' => null], 'id=?', [$id]);
+            $this->auth->flash('success', t('admin.sellers.unverified_done'));
+        } elseif ($action === 'verify' && $seller['status'] === 'active') {
+            $this->db->update('sellers', ['verified_at' => date('Y-m-d H:i:s')], 'id=?', [$id]);
+            $this->auth->flash('success', t('admin.sellers.verified_done'));
+        } else {
+            $this->auth->flash('error', t('admin.sellers.verify_only_active'));
         }
         redirect('/admin/vendors');
     }

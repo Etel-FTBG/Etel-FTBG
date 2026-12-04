@@ -61,7 +61,9 @@ function eg_start($extraSql, $extraEnv = array()) {
         'APP_DEBUG' => 'false',
         'APP_ENV' => 'testing',
     ), $extraEnv);
-    $cmd = array(PHP_BINARY, '-S', '127.0.0.1:' . $port, '-t', $root, __DIR__ . '/router.php');
+    $sess = eg_session_dir();
+    if (!is_dir($sess)) mkdir($sess, 0700, true);
+    $cmd = array(PHP_BINARY, '-d', 'session.save_path=' . $sess, '-S', '127.0.0.1:' . $port, '-t', $root, __DIR__ . '/router.php');
     $proc = proc_open($cmd, array(0 => array('pipe', 'r'), 1 => array('file', '/dev/null', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes, $root, $env);
     for ($i = 0; $i < 50; $i++) {
         $s = @fsockopen('127.0.0.1', $port, $en, $es, 0.2);
@@ -76,6 +78,25 @@ function eg_stop($proc) {
     if (is_resource($proc)) { proc_terminate($proc); proc_close($proc); }
     $db = eg_root() . '/storage/database.sqlite';
     if (file_exists($db)) @unlink($db);
+    foreach ((array)glob(eg_session_dir() . '/sess_*') as $f) @unlink($f);
+    @rmdir(eg_session_dir());
+}
+
+/** Session files of the test server (kept apart from the system ones). */
+function eg_session_dir() { return eg_root() . '/storage/test-sessions'; }
+
+/**
+ * Sign in as a user without the login form (its lockout check uses MySQL
+ * date maths that SQLite lacks): open a page to get a session, then put
+ * the user id into that session file. Returns the cookie to send.
+ */
+function eg_login_as($port, $userId) {
+    list($st, $b, $h) = eg_get($port, '/');
+    $cookie = eg_cookie($h);
+    $id = substr($cookie, strpos($cookie, '=') + 1);
+    $file = eg_session_dir() . '/sess_' . $id;
+    file_put_contents($file, (string)@file_get_contents($file) . 'user_id|i:' . (int)$userId . ';');
+    return $cookie;
 }
 
 /** GET a page. Returns [status, body, headers]. */

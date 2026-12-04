@@ -147,6 +147,7 @@ $router->get('/admin',                          [\App\Controllers\AdminControlle
 $router->get('/admin/vendors',                  [\App\Controllers\AdminController::class, 'vendors']);
 $router->post('/admin/vendors/{id}/approve',    [\App\Controllers\AdminController::class, 'approveVendor']);
 $router->post('/admin/vendors/{id}/suspend',    [\App\Controllers\AdminController::class, 'suspendVendor']);
+$router->post('/admin/vendors/{id}/verify',     [\App\Controllers\AdminController::class, 'verifyVendor']);
 $router->get('/admin/products',                 [\App\Controllers\AdminController::class, 'products']);
 $router->post('/admin/products/{id}/approve',   [\App\Controllers\AdminController::class, 'approveProduct']);
 $router->post('/admin/products/{id}/reject',    [\App\Controllers\AdminController::class, 'rejectProduct']);
