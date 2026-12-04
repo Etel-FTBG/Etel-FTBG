@@ -16,6 +16,7 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/driver-style.css">
     <link rel="stylesheet" href="assets/css/etel-premium.css">
+    <link rel="stylesheet" href="assets/css/madeya-hero-ring.css?v=2">
     <link rel="stylesheet" href="assets/css/madeya-pro-r2.css">
     <link rel="stylesheet" href="assets/css/madeya-vehicles.css">
     <link rel="stylesheet" href="assets/css/madeya-plates-r3.css">
@@ -125,7 +126,7 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
     <script src="assets/js/driver-stations-r8.js"></script>
     <script src="assets/js/driver-mine-r1.js"></script>
     <script>window.MADEYA_SITE=<?= json_encode(array('phone' => (string)$SC['phone'], 'email' => (string)$SC['email'], 'address' => (string)$SC['address']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-    <script src="assets/js/driver-app-r8.js?v=2"></script>
+    <script src="assets/js/driver-app-r8.js?v=3"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="madeya" defer></script>
 <script src="/delivery/js/etel-langs.js?v=13" data-old="#langBtn"></script><script>document.addEventListener("DOMContentLoaded",function(){try{if(localStorage.getItem("etel_lang")==="am"&&typeof currentLang!=="undefined"&&currentLang==="en"&&document.getElementById("langBtn"))toggleLang();}catch(e){}});</script>
 </body>
