@@ -246,6 +246,7 @@ jobs:
           python3 delivery/tests/ci/check_driver_fee_label.py
           python3 delivery/tests/ci/check_legal_theme.py
           python3 delivery/tests/ci/check_short_sitemaps.py
+          python3 delivery/tests/ci/check_audit_phase4.py
           python3 delivery/tests/ci/check_nfc_logos.py
           python3 delivery/tests/ci/check_nfc_premium.py
           python3 delivery/tests/ci/check_nfc_owner.py
