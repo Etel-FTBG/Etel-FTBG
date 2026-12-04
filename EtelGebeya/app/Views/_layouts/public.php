@@ -25,13 +25,13 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title><?= e($egTitle) ?></title>
   <?= eg_seo_head(isset($seo) && is_array($seo) ? $seo : [], $egTitle) ?>
-  <meta name="theme-color" content="#D4AF37">
+  <meta name="theme-color" content="#061230" data-dark="#061230" data-light="#061230">
   <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
   <link rel="apple-touch-icon" href="<?= View::url('/public/apple-touch-icon.png') ?>?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= View::asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
-  <link rel="stylesheet" href="<?= View::asset('css/etel-v2.css') ?>?v=3">
+  <link rel="stylesheet" href="<?= View::asset('css/etel-v2.css') ?>?v=4">
   <!-- etel.css supplies classes several storefront pages (category, product,
        search, sell, vendor) still use, plus a --eg-* variable compat layer
        aliased onto etel-v2.css's tokens -- see its own backwards-compat
@@ -39,8 +39,8 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
        <link> was never added, leaving those pages unstyled. -->
   <link rel="stylesheet" href="<?= View::asset('css/etel.css') ?>">
   <!-- Light theme (only active under html[data-theme="light"]) + the switch; loaded sync so the saved theme applies before first paint -->
-  <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.1">
-  <script src="<?= View::asset('js/etel-theme.js') ?>?v=1.1"></script>
+  <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.2">
+  <script src="<?= View::asset('js/etel-theme.js') ?>?v=1.2"></script>
   <!-- Display size controller (floating Aa button): text / icon / button / logo size + boldness -->
   <script>window.ETEL_DISPLAY_USER = <?= json_encode((string)($user['id'] ?? '')) ?>;</script>
   <?php if (!empty($user['id'])): ?>

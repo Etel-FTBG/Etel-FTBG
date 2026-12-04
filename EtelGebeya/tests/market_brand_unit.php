@@ -42,7 +42,7 @@ eg_ok(preg_match('#class="eg-logo-tag"[^>]*>\s*(.*?)\s*</div>#s', $head, $tm) ==
 $foot = substr($html, (int)strpos($html, '<footer'), 1500);
 eg_ok(strpos($foot, 'etel-gebeya-badge.webp') !== false, 'footer shows the badge too');
 eg_ok(strpos($html, '/EtelGroup/icons/tab-icon-96.png') !== false, 'the tab icon stays the shared ETEL Group one (group rule)');
-eg_ok(strpos($html, 'css/etel-v2.css') !== false && strpos($html, 'css/etel-v2.css?v=3') !== false, 'etel-v2.css link bumped to ?v=3');
+eg_ok(strpos($html, 'css/etel-v2.css') !== false && preg_match('#css/etel-v2\.css\?v=(\d+)#', $html, $vm) === 1 && (int)$vm[1] >= 3, 'etel-v2.css link bumped to ?v=3 or later');
 
 echo "Admin panel\n";
 $admin = eg_login_as($port, 9);
