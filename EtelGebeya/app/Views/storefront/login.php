@@ -297,7 +297,7 @@ $token  = Auth::getInstance()->csrfToken();
         <div class="auth-logo-mark">EG</div>
         <span>Etel Gebeya</span>
       </a>
-      <h1 class="auth-brand-word"><?= e(t('auth.brand_title_1')) ?><br><?= e(t('auth.brand_title_2_prefix')) ?> <em><?= e(t('auth.brand_title_2_em')) ?></em>.</h1>
+      <h1 class="auth-brand-word"><?= e(t('auth.brand_title_1')) ?><br><em><?= e(t('auth.brand_title_2')) ?></em></h1>
       <p class="auth-brand-sub"><?= e(t('auth.brand_sub')) ?></p>
     </div>
     <div class="auth-trust">

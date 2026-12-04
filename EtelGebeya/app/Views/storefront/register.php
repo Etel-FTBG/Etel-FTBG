@@ -280,8 +280,8 @@ $token  = Auth::getInstance()->csrfToken();
       <!-- Terms -->
       <label class="terms-row">
         <input type="checkbox" required>
-        <?= t('auth.terms_agree') ?> <a href="<?= View::url('/terms') ?>"><?= t('auth.terms_link') ?></a>
-        <?= t('auth.and') ?> <a href="<?= View::url('/privacy') ?>"><?= t('auth.privacy_link') ?></a>
+        <?= e(t('auth.terms_agree')) ?> <a href="<?= View::url('/terms') ?>"><?= e(t('auth.terms_link')) ?></a>
+        &middot; <a href="<?= View::url('/privacy') ?>"><?= e(t('auth.privacy_link')) ?></a>
       </label>
 
       <button type="submit" class="submit-btn">
