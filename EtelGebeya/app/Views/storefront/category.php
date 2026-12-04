@@ -14,14 +14,19 @@ $db       = $GLOBALS['__db'] ?? null;
 // Sub-categories
 $subCats = \App\Models\Category::childrenOf($category->id);
 
-// Total count for pagination
-$total = 0;
-if ($db && $db->isConnected()) {
-    $total = (int)$db->fetchColumn(
-        "SELECT COUNT(*) FROM products WHERE status='published' AND category_id=?",
-        [$category->id]
-    );
+// Total count for pagination. The controller counts with the same status
+// rule and filters as the list (Product::countByCategory); an older
+// controller that does not pass it falls back to the same rule here.
+if (!isset($total)) {
+    $total = 0;
+    if ($db && $db->isConnected()) {
+        $total = (int)$db->fetchColumn(
+            "SELECT COUNT(*) FROM products WHERE status IN ('published','publish','active') AND category_id=?",
+            [$category->id]
+        );
+    }
 }
+$total = (int)$total;
 $totalPages = max(1, (int)ceil($total / ($per ?? 20)));
 
 ob_start();
@@ -148,7 +153,9 @@ ob_start();
       <!-- Sort bar -->
       <div class="sort-bar">
         <div class="results-info">
+          <?php if (!empty($products)): ?>
           <?= t('category.showing_results', ['shown' => count($products), 'total' => number_format($total), 'cat' => $catName]) ?>
+          <?php endif; ?>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:12px;color:var(--text3)"><?= e(t('category.sort_label')) ?></span>

@@ -261,13 +261,20 @@ ob_start();
 
       <!-- Rating row -->
       <div class="product-rating-row" style="display:flex;align-items:center;gap:.5rem;">
+        <?php /* Only real history is shown: no "0.0 (0 reviews) * 0 sold". */ ?>
+        <?php if ((int)$product->ratingCount > 0): ?>
         <span class="stars-gold" style="font-size:1.1rem;">
           <?= str_repeat('&#9733;', (int)round($product->ratingAvg)) . str_repeat('&#9734;', 5 - (int)round($product->ratingAvg)) ?>
         </span>
         <span class="rating-val"><?= number_format($product->ratingAvg, 1) ?></span>
         <span class="rating-cnt">(<?= number_format($product->ratingCount) ?> <?= t('product.reviews', ['count'=>'']) ?>)</span>
+        <?php else: ?>
+        <span class="rating-cnt"><?= e(t('storefront.product.no_reviews_short')) ?></span>
+        <?php endif; ?>
+        <?php if ((int)$product->soldCount > 0): ?>
         <span style="color:var(--text3)">*</span>
         <span class="rating-cnt"><?= number_format($product->soldCount) ?> <?= t('product.sold',['count'=>'']) ?></span>
+        <?php endif; ?>
       </div>
 
       <!-- Price block -->
@@ -319,8 +326,8 @@ ob_start();
         <table>
           <?php if ($product->sku): ?><tr><td><?= t('product.sku') ?></td><td style="font-family:monospace"><?= htmlspecialchars($product->sku, ENT_QUOTES) ?></td></tr><?php endif; ?>
           <?php if ($product->weightKg): ?><tr><td><?= t('product.weight') ?></td><td><?= $product->weightKg ?> <?= t('product.kg') ?></td></tr><?php endif; ?>
-          <tr><td><?= e(t('storefront.product.views')) ?></td><td><?= number_format($product->viewCount) ?></td></tr>
-          <tr><td><?= e(t('storefront.product.sold_label')) ?></td><td><?= number_format($product->soldCount) ?></td></tr>
+          <?php /* The view counter is not shown to shoppers (it counted every page load). */ ?>
+          <?php if ((int)$product->soldCount > 0): ?><tr><td><?= e(t('storefront.product.sold_label')) ?></td><td><?= number_format($product->soldCount) ?></td></tr><?php endif; ?>
         </table>
       </div>
 
@@ -331,7 +338,16 @@ ob_start();
         <div style="flex:1">
           <div class="vendor-name"><?= htmlspecialchars($vendor['shop_name']??'', ENT_QUOTES) ?></div>
           <div class="vendor-rating">
-            <i class="bi bi-star-fill"></i> <?= number_format((float)($vendor['rating_avg']??0),1) ?> &middot; <?= e(t('storefront.product.n_reviews', ['n' => $vendor['rating_count']??0])) ?>
+            <?php
+              // Live sellers table uses avg_rating / review_count (older code read rating_avg / rating_count, always 0).
+              $vRating = (float)($vendor['avg_rating'] ?? $vendor['rating_avg'] ?? 0);
+              $vCount  = (int)($vendor['review_count'] ?? $vendor['rating_count'] ?? 0);
+            ?>
+            <?php if ($vCount > 0): ?>
+            <i class="bi bi-star-fill"></i> <?= number_format($vRating,1) ?> &middot; <?= e(t('storefront.product.n_reviews', ['n' => $vCount])) ?>
+            <?php else: ?>
+            <?= e(t('storefront.product.new_seller')) ?>
+            <?php endif; ?>
             <?php if (($vendor['total_sold'] ?? 0) > 0): ?>&middot; <?= e(t('storefront.product.n_sold', ['n' => number_format($vendor['total_sold'])])) ?><?php endif; ?>
           </div>
         </div>

@@ -240,6 +240,22 @@ final class Product
         }, $rows)));
     }
 
+    /**
+     * How many products byCategory() can list for this category and filters.
+     * Uses the SAME status rule and filters as byCategory(), so the page
+     * never says "0 products" while it shows one (live products are 'active').
+     */
+    public static function countByCategory(int $categoryId, ?float $minPrice = null, ?float $maxPrice = null, ?float $minRating = null): int
+    {
+        [$filterSql, $filterParams] = self::filterClause($minPrice, $maxPrice, $minRating);
+        try {
+            return (int)$GLOBALS['__db']->fetchColumn(
+                "SELECT COUNT(*) FROM products WHERE " . self::statusClause() . " AND category_id = ?" . $filterSql,
+                array_merge([$categoryId], $filterParams)
+            );
+        } catch (\Throwable $_) { return 0; }
+    }
+
     public static function bySeller(int $sellerId, int $limit = 24): array
     {
         $limit = max(1, $limit);

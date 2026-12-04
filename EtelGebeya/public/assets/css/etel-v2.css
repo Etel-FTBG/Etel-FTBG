@@ -228,7 +228,7 @@ ul{list-style:none}
   background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
   margin-bottom:8px
 }
-.eg-hero p{font-size:14px;color:var(--text2);margin-bottom:22px;max-width:420px}
+.eg-hero p{font-size:14px;color:rgba(255,248,230,.82);margin-bottom:22px;max-width:420px} /* hero is always dark: light text in both themes */
 .eg-hero-actions{display:flex;gap:12px;flex-wrap:wrap}
 .eg-btn{
   display:inline-flex;align-items:center;gap:7px;
@@ -257,8 +257,8 @@ ul{list-style:none}
 }
 .eg-hero-card:hover{background:rgba(212,175,55,.07)}
 .eg-hero-card-ico{font-size:26px;margin-bottom:6px;line-height:1}
-.eg-hero-card-name{font-size:11.5px;font-weight:700;color:var(--text);margin-bottom:2px}
-.eg-hero-card-sub{font-size:10px;color:var(--text3)}
+.eg-hero-card-name{font-size:11.5px;font-weight:700;color:#f5ecd4;margin-bottom:2px}
+.eg-hero-card-sub{font-size:10px;color:rgba(245,236,212,.65)}
 
 /* ---- SECTION HEADER ---- */
 .eg-sec-head{

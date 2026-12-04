@@ -26,6 +26,21 @@ View::render('_layouts/public', [
     usort($deals, fn($a, $b) => $b->discountPct() <=> $a->discountPct());
     $deals = array_slice($deals, 0, 6);
 
+    // Each product shows only ONCE on the homepage: a small catalog used to
+    // repeat the same item in Hot Deals, Featured and New Arrivals, which
+    // looked like placeholder content. Deals first, then Featured, then New.
+    $seenIds = [];
+    foreach ($deals as $p) { $seenIds[$p->id] = true; }
+    $featured = array_values(array_filter($featured, function ($p) use (&$seenIds) {
+        if (isset($seenIds[$p->id])) return false;
+        $seenIds[$p->id] = true; return true;
+    }));
+    $hasAnyProduct = !empty($recent) || !empty($featured) || !empty($deals);
+    $recent = array_values(array_filter($recent, function ($p) use (&$seenIds) {
+        if (isset($seenIds[$p->id])) return false;
+        $seenIds[$p->id] = true; return true;
+    }));
+
     // eg_cat_icon() is a shared global helper (bootstrap.php) so the
     // homepage grid, search sidebar, and category pages all agree on
     // which icon a category gets.
@@ -86,11 +101,10 @@ View::render('_layouts/public', [
             <i class="bi bi-shop"></i> <?= e(t('storefront.footer.become_vendor')) ?>
           </a>
         </div>
-        <div class="eg-hero-stats">
-          <div><div class="eg-hero-stat-val">10K+</div><div class="eg-hero-stat-label"><?= e(t('admin.nav.products')) ?></div></div>
-          <div><div class="eg-hero-stat-val">500+</div><div class="eg-hero-stat-label"><?= e(t('admin.nav.sellers')) ?></div></div>
-          <div><div class="eg-hero-stat-val">50K+</div><div class="eg-hero-stat-label"><?= e(t('storefront.home.customers')) ?></div></div>
-        </div>
+        <?php /* No hero totals: the old fixed "10K+ products, 500+ sellers,
+                  50K+ customers" did not match the real catalog (Market
+                  phase 1, 4 Dec 2026). Add real numbers back only from the
+                  database, when they are worth showing. */ ?>
       </div>
       <div class="eg-hero-right">
         <a href="<?= View::url('/search?q=electronics') ?>" class="eg-hero-card">
@@ -242,7 +256,7 @@ View::render('_layouts/public', [
         <?php foreach ($recent as $p): echo eg_product_card($p, $locale); endforeach; ?>
       </div>
     </div>
-    <?php else: ?>
+    <?php elseif (!$hasAnyProduct): ?>
     <div class="eg-empty mt-20">
       <i class="bi bi-bag"></i>
       <p><?= e(t('storefront.home.no_products_yet')) ?> <a href="<?= View::url('/sell') ?>"><?= e(t('storefront.home.be_first_vendor')) ?></a></p>

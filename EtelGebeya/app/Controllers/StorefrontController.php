@@ -132,6 +132,8 @@ final class StorefrontController
         $orderBy = $orderMap[$sort] ?? 'created_at DESC';
 
         $products = Product::byCategory($cat->id, $per, $offset, $orderBy, $minPrice, $maxPrice, $minRating);
+        $total    = Product::countByCategory($cat->id, $minPrice, $maxPrice, $minRating);
+        if ($total < count($products) + $offset) { $total = count($products) + $offset; }
 
         View::render('storefront/category', [
             'locale'   => $locale,
@@ -139,6 +141,7 @@ final class StorefrontController
             'products' => $products,
             'page'     => $page,
             'per'      => $per,
+            'total'    => $total,
         ]);
     }
 
