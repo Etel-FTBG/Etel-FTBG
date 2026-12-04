@@ -12,6 +12,7 @@ html[data-theme="light"] {
   --text:#1A1200; --text2:#4A3A10; --text3:#6B5A2E;
   --text-dim:#4A3A10; --text-muted:#6B5A2E;
   --g1:#8A6500;
+  --gold-text:#7A5500; /* gold links on white: 4.5:1 or more (bright gold was about 2:1) */
   --shadow:0 4px 18px rgba(120,90,10,.12); --shadow-gold:0 4px 18px rgba(212,175,55,.18);
   /* panels (admin.css) */
   --dark-bg:#FFFFFF; --dark-surface:#FFFFFF; --dark-card:rgba(255,255,255,.96);
