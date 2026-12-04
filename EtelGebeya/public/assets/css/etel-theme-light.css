@@ -76,3 +76,8 @@ html[data-theme="light"] .eg-card-price, html[data-theme="light"] .eg-price { co
 
 /* The homepage hero stays dark in the light theme: keep its sentence light (Market phase 1). */
 html[data-theme="light"] .eg-hero p { color: rgba(255,248,230,.82); }
+
+/* Section heads: a dark plate on the gold dark page; plain on the white light page. */
+html[data-theme="light"] .eg-sec-head { background: none; border-color: transparent; padding: 0; }
+html[data-theme="light"] .eg-sec-sub { color: #6B5A2E; }
+html[data-theme="light"] .eg-sec-more { color: #7A5500; }
