@@ -27,11 +27,15 @@ while i < len(lines):
     pat, tgt, flags = re.match(r'RewriteRule (\S+) (\S+) (\[[^\]]*\])$', lines[i]).groups(); i += 1
     if 'R=301' in flags or 'R=permanent' in flags: bad.append('%s: no 301 in the first version' % host)
     if pat == '^$':
-        if 'R=' in flags: bad.append('%s: the front door must be an internal rewrite, not a redirect' % host)
+        if host == 'delivery':
+            # 4 Dec 2026: the delivery name opens the customer page with a temporary redirect (the clean URL /customer is mapped by the rules below)
+            if tgt != '/customer' or 'R=302' not in flags: bad.append('delivery: the front door must be a 302 to /customer, found %s %s' % (tgt, flags))
+            if not os.path.exists(os.path.join(R, 'delivery', 'customer.html')): bad.append('delivery/customer.html does not exist')
+        elif 'R=' in flags: bad.append('%s: the front door must be an internal rewrite, not a redirect' % host)
         front[host] = tgt
     # every target folder / file exists in the repo (live folder Etel-Madeya is EtelMadeya in the repo)
     p = re.sub(r'/\$1.*$', '', tgt).replace('$1', '')
-    if tgt.startswith('/') and tgt != '/$1':
+    if tgt.startswith('/') and tgt not in ('/$1', '/customer'):
         top = p.lstrip('/').replace('Etel-Madeya', 'EtelMadeya')
         if top and not os.path.exists(os.path.join(R, top)) and not os.path.exists(os.path.join(R, top.rstrip('/'))):
             bad.append('%s: the target %s does not exist in the repo' % (host, tgt))

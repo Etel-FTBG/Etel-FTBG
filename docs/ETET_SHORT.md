@@ -7,7 +7,7 @@ How: the name serves its app IN PLACE (an internal rewrite, no redirect). A file
 | Name | Front door (internal) | Files are looked up in |
 |---|---|---|
 | ride.etel.et | /delivery/ride/ | delivery/ride, then delivery |
-| delivery.etel.et | /delivery/ | delivery |
+| delivery.etel.et | /customer (302 to the customer page; was the Delivery landing page) | delivery |
 | pay.etel.et | /Etel.Pay/wallet/login.html | Etel.Pay/wallet, then Etel.Pay |
 | gas.etel.et | /Etel-Madeya/ | Etel-Madeya |
 
@@ -49,9 +49,9 @@ RewriteRule ^(.+/)$ /delivery/ride/$1 [L]
 RewriteCond %{HTTP_HOST} ^ride\.etel\.et$ [NC]
 RewriteCond %{DOCUMENT_ROOT}/delivery/$1 -d
 RewriteRule ^(.+/)$ /delivery/$1 [L]
-# delivery.etel.et
+# delivery.etel.et (front door: the customer page; 4 Dec 2026)
 RewriteCond %{HTTP_HOST} ^delivery\.etel\.et$ [NC]
-RewriteRule ^$ /delivery/ [L]
+RewriteRule ^$ /customer [R=302,QSA,L]
 RewriteCond %{HTTP_HOST} ^delivery\.etel\.et$ [NC]
 RewriteCond %{DOCUMENT_ROOT}/delivery/$1.html -f
 RewriteRule ^([^.]+)\.html$ /$1 [R=302,L]
@@ -116,3 +116,11 @@ Remove that name's part of the block (each part starts with `# NAME.etel.et`) an
 - It does not redirect the old ethelmarket.com app addresses (separate step; each app folder has its own `.htaccess`, so a rule in the top file may not run there).
 - Sign-ins are kept per name: people sign in again on each new name (face / fingerprint too).
 - Tested on Apache with the repo's own `.htaccess` files (all four front doors, every file the front page loads, clean URLs, folders, API files, the other names untouched). It was NOT run on LiteSpeed or on the live site: that is what the per-name tests are for.
+
+
+## Change 4 Dec 2026: delivery.etel.et opens the customer page
+- Dagi wants `https://delivery.etel.et/` to land on the customer page, not the Delivery landing page. The front-door rule of the delivery name is now a 302 (temporary) to `/customer` (QSA keeps the query), which the lines below it map to `/delivery/customer`. Only the front address `/` changes. Every other address on the name is as before.
+- The old landing page is still there: `https://delivery.etel.et/index` (and `/delivery/index.html`). The Group page and old `ethelmarket.com/delivery/` links go to the name first, then on to the customer page (two 302 hops).
+- Dagi: in `public_html/.htaccess` (make a `.htaccess.bakN` copy first) find the two lines under `# delivery.etel.et`: `RewriteCond %{HTTP_HOST} ^delivery\.etel\.et$ [NC]` and `RewriteRule ^$ /delivery/ [L]`. Change ONLY the second line to `RewriteRule ^$ /customer [R=302,QSA,L]`. Save, clear SpeedyCache, test in a private window: `https://delivery.etel.et/` shows the customer page and the address bar says `delivery.etel.et/customer`.
+- Roll-back: put the old second line back (`RewriteRule ^$ /delivery/ [L]`) or the `.bakN` copy.
+- Honest note: NOT run on Apache or LiteSpeed (no web server in the test machine). Checked by `check_etet_short.py` (rule shape, targets exist) and by reading the rules in order. The rest of the delivery block was tested on a local Apache earlier (2 Dec).
