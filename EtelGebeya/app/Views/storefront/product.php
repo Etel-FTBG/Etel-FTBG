@@ -487,8 +487,60 @@ function addWishlist(id) {
 </script>
 <?php
 $__content = ob_get_clean();
+
+// Search and share data (Market phase 3). Product data only from real fields:
+// no picture when the product has only the placeholder, no rating without reviews.
+require_once __DIR__ . '/../_layouts/_seo_head.php';
+$seoName  = $product->name($locale ?? 'en');
+$seoImg   = $product->primaryImage();
+$seoReal  = stripos($seoImg, 'no-image') === false;
+$seoDesc  = trim((string)$desc) !== ''
+    ? (string)$desc
+    : t('seo.product_desc', ['name' => $seoName, 'price' => number_format($product->price, 2)]);
+$seoCrumbs = [[t('nav.home'), '/']];
+if ($db && $db->isConnected() && $product->categoryId) {
+    try {
+        $seoCat = $db->fetch('SELECT name_en, name_am, slug FROM categories WHERE id = ?', [$product->categoryId]);
+        if ($seoCat && !empty($seoCat['slug'])) {
+            $seoCatName = (($locale ?? 'en') === 'am' && !empty($seoCat['name_am'])) ? $seoCat['name_am'] : $seoCat['name_en'];
+            $seoCrumbs[] = [html_entity_decode((string)$seoCatName, ENT_QUOTES | ENT_HTML5, 'UTF-8'), '/category/' . $seoCat['slug']];
+        }
+    } catch (\Throwable $_) {}
+}
+$seoCrumbs[] = [$seoName, '/product/' . $product->slug];
+$seoOffer = [
+    '@type'         => 'Offer',
+    'url'           => eg_abs_url('/product/' . $product->slug),
+    'price'         => number_format($product->price, 2, '.', ''),
+    'priceCurrency' => 'ETB',
+    'availability'  => $product->inStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+];
+if ($vendor && !empty($vendor['shop_name'])) {
+    $seoOffer['seller'] = ['@type' => 'Organization', 'name' => (string)$vendor['shop_name']];
+}
+$seoProduct = [
+    '@context'    => 'https://schema.org',
+    '@type'       => 'Product',
+    'name'        => $seoName,
+    'url'         => eg_abs_url('/product/' . $product->slug),
+    'description' => mb_substr(strip_tags($seoDesc), 0, 500),
+    'offers'      => $seoOffer,
+];
+if ($seoReal)       { $seoProduct['image'] = [eg_abs_url($seoImg)]; }
+if ($product->sku)  { $seoProduct['sku'] = (string)$product->sku; }
+if ((int)$product->ratingCount > 0) {
+    $seoProduct['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => round($product->ratingAvg, 1), 'reviewCount' => (int)$product->ratingCount];
+}
+
 echo \App\Core\View::capture('_layouts/public', [
     '__content' => $__content,
-    'pageTitle'  => $product->name($locale ?? 'en'),
+    'pageTitle'  => $seoName,
     'locale'     => $locale ?? 'en',
+    'seo'        => [
+        'description' => $seoDesc,
+        'canonical'   => '/product/' . $product->slug,
+        'type'        => 'product',
+        'image'       => $seoReal ? $seoImg : '',
+        'jsonld'      => [$seoProduct, eg_seo_breadcrumb($seoCrumbs)],
+    ],
 ]);

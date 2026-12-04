@@ -1080,5 +1080,8 @@
   "policy.privacy.s4.p1": "You can see and change your details in your account. To delete your account, write to <a href=\"mailto::email\">:email</a>. Orders already placed stay in our records as the law requires.",
   "policy.pay.etel_pay": "ETEL Pay wallet",
   "policy.pay.cards": "Cards (Chapa)",
-  "policy.topbar.pay_with": "Buy in Birr. Pay with:"
+  "policy.topbar.pay_with": "Buy in Birr. Pay with:",
+  "seo.product_desc": "Buy :name for ETB :price on Etel Gebeya, the online market from Hawassa, Ethiopia.",
+  "seo.category_desc": "Shop :cat on Etel Gebeya, the online market from Hawassa, Ethiopia. Pay in Birr.",
+  "seo.vendor_desc": ":shop sells on Etel Gebeya, the online market from Hawassa, Ethiopia."
 }

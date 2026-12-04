@@ -79,6 +79,7 @@ ob_start();
 $__content = ob_get_clean();
 echo View::capture('_layouts/public', [
     '__content' => $__content,
-    'pageTitle' => $pageTitle ?? 'Etel Gebeya',
+    'pageTitle' => t($pages[$slug][0]),
     'locale'    => $locale,
+    'seo'       => ['description' => strip_tags($fill(t($i18n->has($base . '.intro', 'en') ? $base . '.intro' : $base . '.s1.p1')))],
 ]);

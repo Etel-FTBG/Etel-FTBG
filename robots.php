@@ -17,6 +17,6 @@ $f = __DIR__ . '/robots.txt';
 $t = is_file( $f ) ? @file_get_contents( $f ) : false;
 if ( ! is_string( $t ) || trim( $t ) === '' ) {
     /* the file is missing: a safe default that keeps private places out */
-    $t = "User-agent: *\nAllow: /\n\nDisallow: /EtelGroup/admin.html\nDisallow: /EtelGroup/api/\nDisallow: /EtelId/wp-admin/\nDisallow: /EtelId/wp-json/\nDisallow: /Etel.Pay/wallet/api/\nDisallow: /EtelAi/api/\nDisallow: /EtelGebeya/api/\nDisallow: /EtelMadeya/api/\nDisallow: /Etel-Madeya/api/\nDisallow: /delivery/api/\n\nSitemap: https://etel.et/sitemap.xml\n";
+    $t = "User-agent: *\nAllow: /\n\nDisallow: /EtelGroup/admin.html\nDisallow: /EtelGroup/api/\nDisallow: /EtelId/wp-admin/\nDisallow: /EtelId/wp-json/\nDisallow: /Etel.Pay/wallet/api/\nDisallow: /EtelAi/api/\nDisallow: /EtelGebeya/api/\nDisallow: /EtelMadeya/api/\nDisallow: /Etel-Madeya/api/\nDisallow: /delivery/api/\n\nSitemap: https://etel.et/sitemap.xml\nSitemap: https://ethelmarket.com/EtelGebeya/sitemap.xml\n";
 }
 echo $t;

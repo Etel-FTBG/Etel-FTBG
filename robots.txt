@@ -17,3 +17,5 @@ Disallow: /Etel-Madeya/api/
 Disallow: /delivery/api/
 
 Sitemap: https://etel.et/sitemap.xml
+# Etel Gebeya (Market) has its own sitemap
+Sitemap: https://ethelmarket.com/EtelGebeya/sitemap.xml

@@ -5,11 +5,16 @@
  */
 use App\Core\View;
 require_once __DIR__ . '/../storefront/_policy_links.php';
+require_once __DIR__ . '/_seo_head.php';
 header('Content-Type: text/html; charset=UTF-8');
 $locale = $GLOBALS['__i18n']->locale();
 $cfg    = $GLOBALS['__config'];
 $user   = $GLOBALS['__auth']->user();
 $flash  = isset($flash) && is_callable($flash) ? $flash() : ($flash ?? null);
+// Page title: "<page> -- Etel Gebeya", without doubling the site name when a page already ends with it.
+$egTitle = isset($pageTitle) && trim((string)$pageTitle) !== ''
+    ? preg_replace('/\s*--\s*(Etel Gebeya|' . preg_quote(t('site.name'), '/') . ')\s*$/u', '', (string)$pageTitle) . ' -- Etel Gebeya'
+    : 'Etel Gebeya';
 $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['cart'] ?? [], 'qty')));
 ?>
 <!DOCTYPE html>
@@ -18,8 +23,8 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <meta charset="UTF-8">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title><?= isset($pageTitle) ? e($pageTitle) . ' -- ' : '' ?>Etel Gebeya</title>
-  <meta name="description" content="<?= e(t('storefront.meta_description')) ?>">
+  <title><?= e($egTitle) ?></title>
+  <?= eg_seo_head(isset($seo) && is_array($seo) ? $seo : [], $egTitle) ?>
   <meta name="theme-color" content="#D4AF37">
   <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
   <link rel="apple-touch-icon" href="<?= View::url('/public/apple-touch-icon.png') ?>?v=2">

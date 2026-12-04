@@ -984,5 +984,8 @@
   "policy.links.sell_lead": "ሱቅ ከመክፈትዎ በፊት እባክዎ ያንብቡ፦",
   "policy.pay.etel_pay": "ኢቴል ፔይ ዋሌት",
   "policy.pay.cards": "ካርድ (ቻፓ)",
-  "policy.topbar.pay_with": "በብር ይግዙ። የመክፈያ መንገዶች፦"
+  "policy.topbar.pay_with": "በብር ይግዙ። የመክፈያ መንገዶች፦",
+  "seo.product_desc": ":name በ:price ብር በኢቴል ገበያ ይግዙ፤ ከሐዋሳ፣ ኢትዮጵያ የመስመር ላይ ገበያ።",
+  "seo.category_desc": ":cat በኢቴል ገበያ ይግዙ፤ ከሐዋሳ፣ ኢትዮጵያ የመስመር ላይ ገበያ። በብር ይክፈሉ።",
+  "seo.vendor_desc": ":shop በኢቴል ገበያ ላይ ይሸጣል፤ ከሐዋሳ፣ ኢትዮጵያ የመስመር ላይ ገበያ።"
 }

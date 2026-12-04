@@ -196,6 +196,7 @@ ob_start();
 $__content = ob_get_clean();
 echo \App\Core\View::capture('_layouts/public', [
     '__content' => $__content,
-    'pageTitle'  => $shopName . ' -- ' . t('site.name'),
+    'pageTitle'  => $shopName,
     'locale'     => $locale,
+    'seo'        => ['description' => t('seo.vendor_desc', ['shop' => html_entity_decode((string)$shopName, ENT_QUOTES | ENT_HTML5, 'UTF-8')])],
 ]);

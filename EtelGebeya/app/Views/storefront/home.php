@@ -8,8 +8,23 @@ use App\Core\View;
 require_once __DIR__ . '/_product_card.php';
 require_once __DIR__ . '/_policy_links.php';
 
+require_once __DIR__ . '/../_layouts/_seo_head.php';
 View::render('_layouts/public', [
     'pageTitle' => t('storefront.home.page_title'),
+    'seo'       => [
+        'canonical' => '/',
+        'jsonld'    => [[
+            '@context' => 'https://schema.org',
+            '@type'    => 'WebSite',
+            'name'     => 'Etel Gebeya',
+            'url'      => eg_abs_url('/'),
+            'potentialAction' => [
+                '@type'       => 'SearchAction',
+                'target'      => eg_abs_url('/search') . '?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ]],
+    ],
 ], function() use ($featured, $recent, $categories) {
     $locale     = $GLOBALS['__i18n']->locale();
     $featured   = $featured   ?? [];
