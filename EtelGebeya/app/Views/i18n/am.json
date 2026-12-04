@@ -127,6 +127,11 @@
   "storefront.vendor.member_since": "አባል ከ",
   "storefront.vendor.recent_reviews": "የቅርብ ጊዜ ግምገማዎች",
   "storefront.vendor.on_product": "በ",
+  "storefront.vendor.n_reviews": ":n ግምገማዎች",
+  "storefront.vendor.shop_details": "የሱቅ ዝርዝር",
+  "storefront.vendor.checked_yes": "በኢቴል ገበያ ቡድን ተረጋግጧል",
+  "storefront.vendor.checked_no": "ገና በቡድናችን አልተረጋገጠም",
+  "storefront.vendor.contact_help": "ስለ ትዕዛዝ ወይም ስለ ዕቃ ጥያቄ አለዎት? ቡድናችን ሊረዳዎ ይችላል፦",
 
   "storefront.sell.subtitle": "በኢቴል ገበያ ላይ በመላ ኢትዮጵያ ላሉ ገዢዎች ይሽጡ",
   "storefront.sell.your_full_name": "ሙሉ ስምዎ",

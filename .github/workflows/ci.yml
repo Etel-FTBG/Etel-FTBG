@@ -83,6 +83,8 @@ jobs:
         run: php EtelGebeya/tests/market_seo_unit.php
       - name: Market phase 4 - seller sign-up form, button names, real tabs
         run: php EtelGebeya/tests/market_vendor_a11y_unit.php
+      - name: Market phase 5a - honest seller profile pages
+        run: php EtelGebeya/tests/market_seller_profile_unit.php
 
   etelerp:
     runs-on: ubuntu-latest
