@@ -243,6 +243,7 @@ jobs:
           python3 delivery/tests/ci/check_etet_short.py
           python3 delivery/tests/ci/check_etet_old_addresses.py
           python3 delivery/tests/ci/check_audit_phase1.py
+          python3 delivery/tests/ci/check_driver_fee_label.py
           python3 delivery/tests/ci/check_nfc_logos.py
           python3 delivery/tests/ci/check_nfc_premium.py
           python3 delivery/tests/ci/check_nfc_owner.py

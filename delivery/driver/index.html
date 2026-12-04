@@ -933,7 +933,7 @@ body.light-mode [style*="color:#D4AF37"],body.light-mode [style*="color:#FFD700"
 </style>
 <script src="../js/etel-dialog.js?v=1"></script>
 <script src="../js/etel-idle-logout.js?v=3" defer></script>
-<script src="../js/etel-langs.js?v=13" data-walk-am="1" defer></script>
+<script src="../js/etel-langs.js?v=14" data-walk-am="1" defer></script>
 </head>
 <body class="dark-page" style="background:#08080f;margin:0;padding:0">
 <!-- Custom splash overlay - shows this app's OWN logo briefly on
@@ -1192,7 +1192,7 @@ body.light-mode [style*="color:#D4AF37"],body.light-mode [style*="color:#FFD700"
         <div id="kpi-net-per-hour-note" style="text-align:center;font-size:11.5px;color:#9a9a9a;margin-top:10px"></div>
         <div class="money-card-row"><div class="money-card-lbl">✅ Completed rides</div><div class="money-card-val" id="kpi-rides">—</div></div>
         <div class="money-card-row"><div class="money-card-lbl">💰 Gross fares</div><div class="money-card-val" id="kpi-gross">—</div></div>
-        <div class="money-card-row"><div class="money-card-lbl">🧾 Platform fee (5%)</div><div class="money-card-val" id="kpi-fee">—</div></div>
+        <div class="money-card-row"><div class="money-card-lbl">🧾 Platform fee<span id="kpi-fee-pct"></span></div><div class="money-card-val" id="kpi-fee">—</div></div>
         <div class="money-card-row"><div class="money-card-lbl">💵 Net earnings (95%)</div><div class="money-card-val good" id="kpi-net">—</div></div>
         <div class="money-card-row"><div class="money-card-lbl">🛣️ Distance driven</div><div class="money-card-val" id="kpi-km">—</div></div>
         <div class="money-card-row"><div class="money-card-lbl">⏱️ Online time</div><div class="money-card-val" id="kpi-hours">—</div></div>
@@ -1847,6 +1847,7 @@ body.light-mode [style*="color:#D4AF37"],body.light-mode [style*="color:#FFD700"
 <script src="../js/driver-trip-breakdown.js?v=1" defer></script><!-- driver sees the itemized fare during the trip -->
 <script src="../js/driver-promo-note.js?v=1" defer></script>
 <script src="../js/driver-commission-note.js?v=1" defer></script>
+<script src="../js/driver-fee-label.js?v=1" defer></script>
 <script src="../js/etel-code-keyboard.js?v=1" defer></script>
 <script src="../js/etel-code-name.js?v=2" defer></script>
 <script src="../js/etel-vehicle-art.js?v=4" defer></script>

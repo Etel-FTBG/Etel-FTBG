@@ -1441,6 +1441,7 @@ EtelLangs.add("ti", {
 "Platform":"\u1218\u12f5\u1228\u12bd",
 "Platform Capabilities":"\u12d3\u1255\u121a \u1218\u12f5\u1228\u12bd",
 "Platform Logos":"\u12c8\u130d\u12d5\u1273\u1275 \u1218\u12f5\u1228\u12bd",
+"Platform fee":"\u12ad\u134d\u120a\u1275 \u1218\u12f5\u1228\u12bd",
 "Platform fee (5%)":"\u12ad\u134d\u120a\u1275 \u1218\u12f5\u1228\u12bd (5%)",
 "Platform pulse":"\u121d\u1275\u12a5\u1235\u1233\u122d \u1218\u12f5\u1228\u12bd",
 "Platinum":"\u1355\u120b\u1272\u1290\u121d",

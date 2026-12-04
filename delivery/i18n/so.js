@@ -1441,6 +1441,7 @@ EtelLangs.add("so", {
 "Platform":"Madal",
 "Platform Capabilities":"Awoodda madalka",
 "Platform Logos":"Summadaha Madalka",
+"Platform fee":"Khidmadda madalka",
 "Platform fee (5%)":"Khidmadda madalka (5%)",
 "Platform pulse":"Garaaca madalka",
 "Platinum":"Bilaatinam",

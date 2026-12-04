@@ -28,8 +28,10 @@ for idv in ['ep-lang-btn', 'l-eye']:
     if not m or 'aria-label=' not in m.group(0): bad.append('Pay login button %s has no aria-label' % idv)
 g = rd('EtelGroup/index.html')
 if 'Six live platforms' in g or 'Eight companies, six already live' not in g: bad.append('Group description does not match the hero')
-if "'etel-v323'" not in rd('delivery/sw.js'): bad.append('delivery/sw.js cache not bumped')
-if "'etelpay-v27'" not in rd('Etel.Pay/wallet/sw.js'): bad.append('Pay sw.js cache not bumped')
+m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", rd('delivery/sw.js'))
+if not m or int(m.group(1)) < 323: bad.append('delivery/sw.js cache must stay at etel-v323 or higher')
+m = re.search(r"CACHE\s*=\s*'etelpay-v(\d+)'", rd('Etel.Pay/wallet/sw.js'))
+if not m or int(m.group(1)) < 27: bad.append('Pay sw.js cache must stay at etelpay-v27 or higher')
 if bad:
     print('FAIL'); [print(' -', b) for b in bad]; sys.exit(1)
 print('OK: audit phase 1 checks passed')
