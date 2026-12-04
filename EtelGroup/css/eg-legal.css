@@ -1,0 +1,44 @@
+/* Legal pages (privacy / terms / cookie policy) and the shared footer: readable text in BOTH themes (4 Dec 2026).
+   Before: gold text sat straight on the bright gold watermark picture, so headings and chips faded out, and the pages had no light/dark switch.
+   Now: the legal text sits on a solid panel; the footer links are brighter. Loaded after style.css and eg-light-r2.css. Switch: eg-master-theme.js (key 'theme'). */
+
+/* The dark veil (body::before, fixed, z-index 0) was painted OVER the unpositioned legal text and footer, which dimmed them. Lift them above it. */
+.legal-page,footer{position:relative;z-index:1}
+
+/* ---- dark (the original look, now with a solid panel) ---- */
+.legal-wrap{background:rgba(22,12,0,.92);border:1px solid rgba(212,175,55,.28);border-radius:18px;padding:28px 22px 30px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+@media(min-width:700px){.legal-wrap{padding:44px 46px 46px}}
+.legal-eyebrow{color:#f2cc6b}
+.legal-wrap h1{color:#fff3c9}
+.legal-updated{color:#e4d29a}
+.legal-body h2{color:#f2cc6b}
+.legal-body p,.legal-body li{color:#f6edd0;opacity:1}
+.legal-body a{color:#ffe08a}
+.legal-body strong{color:#fff7dc}
+.legal-toc a{color:#f2dfa4;border-color:rgba(242,204,107,.5);background:rgba(212,175,55,.08)}
+.legal-toc a:hover{color:#1a0e00;background:#f2cc6b;border-color:#f2cc6b}
+/* footer links on every page that loads this file */
+.footer-link{color:rgba(250,238,190,.86)}
+.footer-link:hover{color:#ffe08a}
+.footer-col-title{color:#e4c25f}
+.footer-tagline{color:rgba(250,238,190,.82)}
+.footer-copy,.footer-legal a{color:rgba(250,238,190,.72)}
+.footer-copy a{color:#f2cc6b}
+
+/* ---- light ---- */
+html[data-theme="light"] .legal-wrap{background:#fffdf5;border-color:rgba(176,135,15,.38);box-shadow:0 8px 28px rgba(120,90,10,.14)}
+html[data-theme="light"] .legal-eyebrow{color:#7a5a10}
+html[data-theme="light"] .legal-wrap h1{color:#2a1a04}
+html[data-theme="light"] .legal-updated{color:#5c4410}
+html[data-theme="light"] .legal-body h2{color:#6b4c08}
+html[data-theme="light"] .legal-body p,html[data-theme="light"] .legal-body li{color:#2f2007}
+html[data-theme="light"] .legal-body a{color:#7a4f00}
+html[data-theme="light"] .legal-body strong{color:#1a0e00}
+html[data-theme="light"] .legal-toc a{color:#5c4410;border-color:rgba(122,90,16,.55);background:rgba(212,175,55,.14)}
+html[data-theme="light"] .legal-toc a:hover{color:#fffdf5;background:#7a5a10;border-color:#7a5a10}
+html[data-theme="light"] .footer-link{color:#3a2608}
+html[data-theme="light"] .footer-link:hover{color:#7a4f00}
+html[data-theme="light"] .footer-col-title{color:#6b4c08}
+html[data-theme="light"] .footer-tagline{color:#3a2608}
+html[data-theme="light"] .footer-copy,html[data-theme="light"] .footer-legal a{color:#5c4410}
+html[data-theme="light"] .footer-copy a{color:#7a4f00}
