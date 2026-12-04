@@ -241,6 +241,7 @@ jobs:
           python3 delivery/tests/ci/check_etet_subdomains.py
           python3 delivery/tests/ci/check_etet_redirect.py
           python3 delivery/tests/ci/check_etet_short.py
+          python3 delivery/tests/ci/check_etet_old_addresses.py
           python3 delivery/tests/ci/check_nfc_logos.py
           python3 delivery/tests/ci/check_nfc_premium.py
           python3 delivery/tests/ci/check_nfc_owner.py

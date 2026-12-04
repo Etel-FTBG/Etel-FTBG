@@ -4,6 +4,13 @@ DirectoryIndex wallet/login.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+# --- ethelmarket.com app root -> pay.etel.et (page visit only; see docs/ETET_OLD_ADDRESSES.md) ---
+RewriteCond %{HTTP_HOST} ^(www\.)?ethelmarket\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$
+RewriteCond %{QUERY_STRING} !(^|&)source=pwa(&|$)
+RewriteRule ^$ https://pay.etel.et/ [R=302,L]
+
   # Redirect bare /Etel.Pay and /Etel.Pay/ to the wallet dashboard
   RewriteRule ^$ wallet/wallet.html [L,R=302]
   RewriteRule ^wallet/?$ wallet/wallet.html [L,R=302]

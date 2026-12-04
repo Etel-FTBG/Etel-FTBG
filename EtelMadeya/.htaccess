@@ -4,6 +4,13 @@
 
 # Enable rewrite engine
 RewriteEngine On
+# --- ethelmarket.com app root -> gas.etel.et (page visit only; see docs/ETET_OLD_ADDRESSES.md) ---
+RewriteCond %{HTTP_HOST} ^(www\.)?ethelmarket\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$
+RewriteCond %{QUERY_STRING} !(^|&)source=pwa(&|$)
+RewriteRule ^$ https://gas.etel.et/ [R=302,L]
+
 
 # Redirect to HTTPS (uncomment for production with SSL)
 # RewriteCond %{HTTPS} off
