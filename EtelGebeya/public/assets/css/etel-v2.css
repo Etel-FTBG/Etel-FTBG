@@ -70,12 +70,18 @@ ul{list-style:none}
 
 /* ---- TOPBAR (Alibaba-style) ---- */
 .eg-topbar{
-  background:var(--bg3);border-bottom:1px solid var(--border2);
+  background:#061230;border-bottom:1px solid rgba(246,194,43,.22);
   height:var(--topbar-h);display:flex;align-items:center;
-  padding:0 24px;gap:20px;font-size:12px;color:var(--text3)
+  padding:0 24px;gap:20px;font-size:12px;color:#c9d8ff
 }
-.eg-topbar a{color:var(--text3);transition:color .15s}
-.eg-topbar a:hover{color:var(--g1)}
+/* Etel family look: the top strip is group navy in both themes (Dec 2026) */
+.eg-topbar a{color:#f6c22b;transition:color .15s}
+.eg-topbar a:hover{color:#ffffff}
+.eg-topbar .eg-topbar-divider{background:rgba(201,216,255,.28)}
+.eg-topbar .eg-lang{background:rgba(255,255,255,.06);border-color:rgba(246,194,43,.35)}
+.eg-topbar .eg-lang a{color:#c9d8ff}
+.eg-topbar .eg-lang a.active{background:#f6c22b;color:#061230}
+.eg-topbar .eg-lang a:hover:not(.active){color:#ffffff}
 .eg-topbar-left{display:flex;align-items:center;gap:14px;flex:1}
 .eg-topbar-right{display:flex;align-items:center;gap:14px}
 .eg-topbar-divider{width:1px;height:12px;background:var(--border)}
@@ -128,8 +134,8 @@ ul{list-style:none}
 }
 .eg-search input::placeholder{color:var(--text3)}
 .eg-search-btn{
-  padding:0 18px;height:100%;
-  background:var(--grad);color:#080604;
+  padding:0 18px;
+  background:var(--grad);color:#080604;align-self:stretch; /* fills the box; a percent height left it half filled */
   font-size:15px;font-weight:700;transition:opacity .15s;
   display:flex;align-items:center;justify-content:center;flex-shrink:0
 }
@@ -212,8 +218,8 @@ ul{list-style:none}
 /* ---- HERO BANNER ---- */
 .eg-hero{
   border-radius:var(--r2);overflow:hidden;
-  background:linear-gradient(135deg,#0d0900 0%,#1c1208 40%,#2a1c0a 70%,#100c06 100%);
-  border:1px solid var(--border);
+  background:linear-gradient(135deg,#061230 0%,#0a1d4d 55%,#12337a 100%); /* group navy, as on the badge */
+  border:1px solid rgba(246,194,43,.28);
   padding:32px 36px;margin-bottom:20px;
   display:flex;align-items:center;justify-content:space-between;gap:20px;
   position:relative
@@ -246,6 +252,8 @@ ul{list-style:none}
 .eg-btn-gold{background:var(--grad);color:#080604}
 .eg-btn-outline{background:transparent;color:var(--g1);border:1.5px solid var(--border)}
 .eg-btn-outline:hover{background:rgba(212,175,55,.1)}
+.eg-hero .eg-btn-outline{color:#f6c22b;border-color:rgba(246,194,43,.6)} /* readable on the navy hero in both themes */
+.eg-hero .eg-btn-outline:hover{background:rgba(246,194,43,.12)}
 
 /* Hero stats */
 .eg-hero-stats{display:flex;gap:24px;margin-top:20px;flex-wrap:wrap}
@@ -258,11 +266,11 @@ ul{list-style:none}
   width:min(260px,40%)
 }
 .eg-hero-card{
-  background:rgba(255,255,255,.04);border:1px solid rgba(212,175,55,.15);
+  background:rgba(255,255,255,.05);border:1px solid rgba(246,194,43,.22);
   border-radius:var(--r);padding:14px 12px;text-align:center;
   transition:background .15s
 }
-.eg-hero-card:hover{background:rgba(212,175,55,.07)}
+.eg-hero-card:hover{background:rgba(246,194,43,.10)}
 .eg-hero-card-ico{font-size:26px;margin-bottom:6px;line-height:1}
 .eg-hero-card-name{font-size:11.5px;font-weight:700;color:#f5ecd4;margin-bottom:2px}
 .eg-hero-card-sub{font-size:10px;color:rgba(245,236,212,.65)}

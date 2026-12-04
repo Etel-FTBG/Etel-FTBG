@@ -30,7 +30,9 @@
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#FBF6EA' : (meta.getAttribute('data-dark') || '#0A0A1A'));
+    // Each layout names its own colours (data-light / data-dark) so the first
+    // paint in the light theme cannot be saved as the dark colour (Dec 2026).
+    if (meta) meta.setAttribute('content', theme === 'light' ? (meta.getAttribute('data-light') || '#FFFFFF') : (meta.getAttribute('data-dark') || '#0A0A1A'));
     paintButtons(theme);
   }
 
