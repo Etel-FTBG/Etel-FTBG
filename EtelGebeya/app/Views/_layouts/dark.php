@@ -30,6 +30,7 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <title><?= e($pageTitle) ?> -- Etel Gebeya</title>
   <meta name="theme-color" content="#0A0A1A">
   <link rel="stylesheet" href="<?= View::asset('css/admin.css') ?>">
+  <style>.sidebar-logo.sidebar-logo-badge{background:none;box-shadow:none;padding:0;overflow:visible}.sidebar-logo-badge img{width:44px;height:44px;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}</style>
   <link rel="stylesheet" href="<?= View::asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
   <!-- Light theme (only active under html[data-theme="light"]) + the switch; loaded sync so the saved theme applies before first paint -->
   <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.0">
@@ -49,7 +50,7 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <aside class="dash-sidebar">
 
     <div class="sidebar-brand">
-      <div class="sidebar-logo">E</div>
+      <div class="sidebar-logo sidebar-logo-badge"><img src="<?= View::url('/public/assets/img/etel-gebeya-badge.webp') ?>?v=1" width="44" height="44" alt=""></div>
       <div class="sidebar-brand-text">
         <div class="sidebar-brand-name">Etel Gebeya</div>
         <div class="sidebar-brand-role"><?= e(ucfirst($roleLabel)) ?> Panel</div>

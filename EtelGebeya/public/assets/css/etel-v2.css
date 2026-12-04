@@ -106,6 +106,13 @@ ul{list-style:none}
   line-height:1.1
 }
 .eg-logo-tag{font-size:9px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase}
+.eg-logo-tag[lang="am"]{font-family:'Noto Sans Ethiopic',sans-serif;font-size:10.5px;letter-spacing:.5px;text-transform:none}
+/* Gebeya family badge (transparent) instead of the old letter box */
+.eg-logo-mark.eg-logo-badge{width:44px;height:44px;background:none;box-shadow:none;border-radius:50%}
+.eg-logo-badge img{width:44px;height:44px;display:block;filter:drop-shadow(0 3px 8px rgba(10,29,77,.35))}
+.eg-footer-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.eg-footer-brand img{width:56px;height:56px;flex:none}
+.eg-footer-brand .eg-footer-logo-mark{margin-bottom:0}
 
 /* Search */
 .eg-search{
