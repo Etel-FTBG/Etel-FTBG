@@ -442,6 +442,9 @@
 
   "vendor.dashboard.pending_title": "የእርስዎ ሱቅ በማጽደቅ ላይ ነው።",
   "vendor.dashboard.pending_body": "አሁን ምርቶችን እና ቅንብሮችን ማዘጋጀት ይችላሉ፣ ነገር ግን አስተዳዳሪ እስኪያጸድቅ ድረስ ሱቅዎ በገበያው ላይ አይታይም።",
+  "vendor.dashboard.pickup_title": "መነሻ ቦታዎን ያስቀምጡ።",
+  "vendor.dashboard.pickup_body": "ተላላኪዎች ትዕዛዞችዎን የሚወስዱበትን ቦታ በካርታው ላይ ምልክት ያድርጉ። ያለዚህ ገዢዎች ቋሚ የማድረስ ክፍያ ይከፍላሉ፣ ተላላኪዎችም ሱቅዎን ላያገኙ ይችላሉ።",
+  "vendor.dashboard.pickup_cta": "መነሻ ቦታ ያስቀምጡ",
   "vendor.dashboard.welcome": "እንኳን ደህና መጡ፣ :name",
   "vendor.dashboard.subtitle": "ዛሬ በሱቅዎ ውስጥ የሚከናወነው ይህ ነው",
   "vendor.dashboard.add_product": "ምርት ጨምር",

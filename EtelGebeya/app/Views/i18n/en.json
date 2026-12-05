@@ -442,6 +442,9 @@
 
   "vendor.dashboard.pending_title": "Your store is pending approval.",
   "vendor.dashboard.pending_body": "You can set up products and settings now, but your store won't appear on the storefront until an admin reviews and approves it.",
+  "vendor.dashboard.pickup_title": "Set your pickup point.",
+  "vendor.dashboard.pickup_body": "Put a pin on the map where couriers collect your orders. Without it, buyers are charged a flat delivery fee and couriers may not find your shop.",
+  "vendor.dashboard.pickup_cta": "Set pickup point",
   "vendor.dashboard.welcome": "Welcome back, :name",
   "vendor.dashboard.subtitle": "Here's what's happening with your store today",
   "vendor.dashboard.add_product": "Add Product",
