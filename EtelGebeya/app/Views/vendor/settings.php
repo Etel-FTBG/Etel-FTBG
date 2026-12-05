@@ -8,7 +8,7 @@ $checks = [
   ['field' => 'store_name_am',  'label' => t('vendor.settings.check_store_name_am'), 'done' => trim($seller['store_name_am'] ?? '') !== ''],
   ['field' => 'description',    'label' => t('vendor.settings.check_description'),   'done' => trim($seller['description'] ?? '') !== ''],
   ['field' => 'phone',          'label' => t('vendor.settings.check_phone'),         'done' => trim($seller['phone'] ?? '') !== ''],
-  ['field' => 'pickup_address', 'label' => t('vendor.settings.check_pickup'),        'done' => trim($seller['pickup_address'] ?? '') !== ''],
+  ['field' => 'pickup_address', 'label' => t('vendor.settings.check_pickup'),        'done' => !empty($seller['pickup_lat']) && !empty($seller['pickup_lng'])],
 ];
 $doneCount = 0;
 foreach ($checks as $c) { if ($c['done']) { $doneCount++; } }
@@ -106,7 +106,7 @@ $initial = mb_substr($seller['store_name'] ?? 'S', 0, 1, 'UTF-8');
           </div>
         </section>
 
-        <section class="eg-card">
+        <section class="eg-card" id="pickup">
           <div class="eg-card-head">
             <div class="eg-card-icon"><i class="bi bi-geo-alt"></i></div>
             <div>
@@ -171,7 +171,7 @@ $initial = mb_substr($seller['store_name'] ?? 'S', 0, 1, 'UTF-8');
 window.EG_BASE_URL = <?= json_encode(rtrim($GLOBALS['__config']['app']['url'] ?? '', '/')) ?>;
 window.EG_GOOGLE_MAPS_KEY = <?= json_encode($GLOBALS['__config']['maps']['google_api_key'] ?? '') ?>;
 </script>
-<script src="<?= View::asset('js/address-picker.js') ?>"></script>
+<script src="<?= View::asset('js/address-picker.js') ?>?v=2"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   EGAddressPicker({
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', function () {
     store_name_am: document.getElementById('f-store-name-am'),
     description: document.getElementById('f-description'),
     phone: document.getElementById('f-phone'),
-    pickup_address: document.getElementById('pickup_address'),
+    pickup_address: document.getElementById('pickup_lat'),
   };
   var ring = document.getElementById('eg-ring');
   var ringPct = document.getElementById('eg-ring-pct');

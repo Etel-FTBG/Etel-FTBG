@@ -88,6 +88,14 @@ ob_start();
 </div>
 <?php endif; ?>
 
+<?php if (empty($seller['pickup_lat']) || empty($seller['pickup_lng'])): ?>
+<div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;background:rgba(96,180,255,.08);border:1.5px solid rgba(96,180,255,.3);border-radius:14px;padding:.85rem 1.1rem;margin-bottom:1.25rem;font-size:.83rem;color:#fff">
+  <i class="bi bi-geo-alt" style="color:#60b4ff;font-size:1.1rem" aria-hidden="true"></i>
+  <div style="flex:1;min-width:200px"><strong><?= e(t('vendor.dashboard.pickup_title')) ?></strong> <?= e(t('vendor.dashboard.pickup_body')) ?></div>
+  <a href="<?= View::url('/vendor-panel/settings#pickup') ?>" class="vd-card-link"><?= e(t('vendor.dashboard.pickup_cta')) ?> &rarr;</a>
+</div>
+<?php endif; ?>
+
 <!-- Hero -->
 <div class="vd-hero">
   <div class="vd-hero-left">

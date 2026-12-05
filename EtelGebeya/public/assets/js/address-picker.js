@@ -126,6 +126,8 @@ function EGAddressPicker(opts) {
     if (latEl) latEl.value = lat.toFixed(7);
     if (lngEl) lngEl.value = lng.toFixed(7);
     if (label && addrEl) addrEl.value = label;
+    // Tell the page a value was set (the live checklist on Settings listens for this).
+    [latEl, lngEl, label && addrEl].forEach(function (el) { if (el) el.dispatchEvent(new Event('input', { bubbles: true })); });
     if (opts.onChange) opts.onChange(lat, lng, label);
   }
 
