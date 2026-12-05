@@ -1911,6 +1911,9 @@ switch ($action) {
         $GLOBALS['ETEL_LIMITED_BLOCK'] = true; // limited (Ride-only) EtelIDs are refused here - see get_auth_user()
         require __DIR__ . '/controllers/ServiceGiverController.php';
         break;
+    case 'market_delivery_quote':
+        require __DIR__ . '/controllers/MarketLinkController.php';
+        break;
     case 'agent_ride_quote': case 'agent_book_ride': case 'agent_search_items': case 'agent_order_quote': case 'agent_place_order': case 'agent_ride_status': case 'agent_cancel_ride': case 'agent_order_status': case 'agent_find_and_quote':
         require __DIR__ . '/controllers/AgentController.php';
         break;

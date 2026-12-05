@@ -167,6 +167,8 @@ jobs:
         run: php delivery/tests/ride_quote_cap_unit.php
       - name: Delivery fees by distance (fee maths, split, rounding)
         run: php delivery/tests/delivery_fees_test.php
+      - name: Market link - read-only parcel quote for the Market
+        run: php delivery/tests/market_link_unit.php
       - name: Migration numbering and XSS ratchet
         run: |
           python3 delivery/tests/ci/check_migrations.py
