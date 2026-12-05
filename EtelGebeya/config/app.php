@@ -35,7 +35,11 @@ return [
         // by default." Set APP_DEBUG=true in .env only while actively
         // troubleshooting, never leave it on in production.
         'debug'   => filter_var(getenv('APP_DEBUG') ?: 'false', FILTER_VALIDATE_BOOL),
-        'url'     => getenv('APP_URL') ?: 'https://ethelmarket.com/EtelGebeya',
+        /* On its own name (shop.etel.et) the Market lives at the root of that name, whatever the .env says (so links, scripts and
+         * sign-in stay on shop.etel.et). On every other host nothing changes. See docs/ETET_SHOP.md. */
+        'url'     => (strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? ''))) === 'shop.etel.et')
+                        ? 'https://shop.etel.et'
+                        : (getenv('APP_URL') ?: 'https://ethelmarket.com/EtelGebeya'),
         'timezone'=> 'Africa/Addis_Ababa',
         'locale'  => 'en',
         'locales' => ['en', 'am'],

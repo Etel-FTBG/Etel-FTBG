@@ -19,4 +19,10 @@ return array(
         'pages'    => array( '/' ),
         'disallow' => array( '/api/', '/Etel-Madeya/api/', '/admin', '/controller.php' ),
     ),
+    /* shop.etel.et (the Market): robots.txt only. Its sitemap is the Market's own /sitemap.xml (EtelGebeya SeoController), so the .htaccess
+     * sitemap rule does NOT include this name. docs/ETET_SHOP.md. */
+    'shop.etel.et' => array(
+        'pages'    => array( '/' ),
+        'disallow' => array( '/api/', '/EtelGebeya/api/', '/admin', '/vendor-panel', '/account', '/cart', '/checkout', '/courier', '/payments/', '/login', '/register', '/install', '/geocode/', '/display-prefs' ),
+    ),
 );

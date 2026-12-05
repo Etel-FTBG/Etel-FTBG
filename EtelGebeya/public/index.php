@@ -52,6 +52,10 @@ $_egUri  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
 if ($_egBase !== '' && str_starts_with($_egUri, $_egBase)) {
     $_egUri = substr($_egUri, strlen($_egBase)) ?: '/';
 }
+// On shop.etel.et the Market sits at the root (no base folder), but old links such as /EtelGebeya/account still work: the folder name is cut off.
+elseif ($_egBase === '' && ($_egUri === '/EtelGebeya' || str_starts_with($_egUri, '/EtelGebeya/'))) {
+    $_egUri = substr($_egUri, strlen('/EtelGebeya')) ?: '/';
+}
 
 // Coming Soon gate (EtelGroup/php/coming_soon.php, switched in Etel-ID > Settings): strangers get a Coming Soon page while it is ON; payment callbacks and the installer stay open. Fails open.
 try { $___s = EG_ROOT . '/../EtelGroup/php/coming_soon.php'; if (is_file($___s)) { require_once $___s; etel_soon_guard_page(array('/payments/', '/install')); } } catch (\Exception $e) {} catch (\Throwable $e) {}

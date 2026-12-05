@@ -434,7 +434,8 @@ const CHECKOUT_I18N = <?= json_encode([
     'payment_held'        => t('storefront.checkout.payment_held'),
     'payment_failed'      => t('storefront.checkout.payment_failed'),
 ]) ?>;
-const ETEL_PAY_API = 'https://ethelmarket.com/Etel.Pay/wallet/api/v2_verify.php';
+// Same-origin path (works on ethelmarket.com and on shop.etel.et: all names share one web folder; Market's CSP only allows 'self').
+const ETEL_PAY_API = '/Etel.Pay/wallet/api/v2_verify.php';
 const ETELPAY_MERCHANT_PHONE = <?= json_encode($etelPayMerchantPhone ?? '') ?>;
 const ETELGEBEYA_USER_PHONE  = <?= json_encode($user['phone'] ?? '') ?>;
 const CHECKOUT_SUBTOTAL = <?= json_encode($total) ?>;
