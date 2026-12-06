@@ -43,7 +43,7 @@ function etel_staff_role_note($name) {
         'Dispatcher' => 'Sends orders and rides to couriers and drivers.',
         'Finance Officer' => 'Sees and confirms payments.',
         'Safety / Traffic Officer' => 'Handles SOS alerts and safety.',
-        'Call Center Agent' => 'Answers calls and tickets. Sees orders and rides and books a ride for a caller. Cannot cancel or change rides.',
+        'Call Center Agent' => 'Answers calls and tickets. Sees orders and rides and books a ride for a caller and can cancel it before a driver accepts. Cannot cancel an accepted ride or change rides.',
         'Customer Support' => 'Answers tickets. Sees orders and rides.',
         'Field Agent Manager' => 'Manages field agents (no payouts).',
         'Shop (Service giver) Manager' => 'Manages shops and their items.',
@@ -79,7 +79,7 @@ function etel_staff_seed_roles($pdo, $force = 0) {
 }
 
 /* One-time ADDITIVE changes to roles that were seeded earlier (flag pricing_rules.staff_roles_v2). Version 2: the Call Center Agent
-   gets rides.book (book a ride for a caller; cannot cancel). It is only added when the role has neither rides.book nor rides.manage nor
+   gets rides.book (book a ride for a caller; cancel only before a driver accepts). It is only added when the role has neither rides.book nor rides.manage nor
    everything, and nothing is ever taken away from a role somebody edited. Runs once; never throws. */
 function etel_staff_upgrade_roles($pdo) {
     try {
