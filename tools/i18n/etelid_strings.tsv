@@ -279,3 +279,88 @@ Newly issued or registered members.	አዲስ የተሰጡ ወይም የተመ�
 {n} ID expires in 30 days	{n} መታወቂያ በ30 ቀናት ውስጥ ያልቃል
 {n} IDs expire in 30 days	{n} መታወቂያዎች በ30 ቀናት ውስጥ ያልቃሉ
 Members who need a renewed card soon.	በቅርቡ የታደሰ ካርድ የሚያስፈልጋቸው አባላት።
+Etel-ID · One identity for every service	ኢትኤል መታወቂያ · ለሁሉም አገልግሎት አንድ መታወቂያ
++251 9XX XXX XXX  or  E1616	+251 9XX XXX XXX  ወይም  E1616
+OR	ወይም
+Latin name	የላቲን ስም
+— Optional —	— አማራጭ —
+— Select —	— ይምረጡ —
+— Select Region —	— ክልል ይምረጡ —
+— Select a region first —	— መጀመሪያ ክልል ይምረጡ —
+-- Select a region first --	-- መጀመሪያ ክልል ይምረጡ --
+[ ] At least 8 characters	[ ] ቢያንስ 8 ፊደላት
+[ ] One lowercase letter (a-z)	[ ] አንድ ትንሽ ፊደል (a-z)
+[ ] One uppercase letter (A-Z)	[ ] አንድ ትልቅ ፊደል (A-Z)
+[ ] One number (0-9)	[ ] አንድ ቁጥር (0-9)
+[ ] One special character (!@#$%...)	[ ] አንድ ልዩ ምልክት (!@#$%...)
+Confirm & Register	አረጋግጥ እና ተመዝገብ
+Photo & ID	ፎቶ እና መታወቂያ
+Photo & ID Verification	የፎቶ እና የመታወቂያ ማረጋገጫ
+Review & Confirm	ገምግም እና አረጋግጥ
+Review & Submit	ገምግም እና አስገባ
+Fayda National ID (optional now)	የፋይዳ ብሔራዊ መታወቂያ (አሁን አማራጭ)
+Optional now - can also be added later from your portal	አሁን አማራጭ ነው - ከፖርታልዎ በኋላም ማከል ይችላሉ
+Full Name (Amharic)	ሙሉ ስም (አማርኛ)
+Full Name (Latin)	ሙሉ ስም (ላቲን)
+Full Name (Latin) *	ሙሉ ስም (ላቲን) *
+Date of Birth *	የትውልድ ቀን *
+We'll send your Etel-ID confirmation here	የኢትኤል መታወቂያ ማረጋገጫዎን እዚህ እንልካለን
+Use the camera directly, or choose one from your gallery	ካሜራውን በቀጥታ ይጠቀሙ፣ ወይም ከጋለሪዎ ይምረጡ
+JPG, PNG or WebP · The camera buttons will ask for permission the first time - allow it to take the photo.	JPG፣ PNG ወይም WebP · የካሜራ ቁልፎች ለመጀመሪያ ጊዜ ፈቃድ ይጠይቃሉ - ፎቶ ለማንሳት ይፍቀዱ።
+Add both sides now to speed up verification, or skip and add them later from your portal.	ማረጋገጫውን ለማፋጠን ሁለቱንም ጎኖች አሁን ያክሉ፣ ወይም ዘልለው በኋላ ከፖርታልዎ ያክሉ።
+Just your name and phone number - about 30 seconds. Ride works right away; add your photo and Fayda ID later to unlock every other Etel service.	ስምዎ እና ስልክ ቁጥርዎ ብቻ - ወደ 30 ሰከንድ። ራይድ ወዲያው ይሰራል፤ ሌሎች የኢትኤል አገልግሎቶችን ለመክፈት ፎቶዎን እና የፋይዳ መታወቂያዎን በኋላ ያክሉ።
+Your name and phone are saved and you can	ስምዎ እና ስልክዎ ተቀምጧል እና
+book a Ride right now	አሁኑኑ ራይድ ማስያዝ ይችላሉ
+. To unlock Delivery, Market, Pay and every other Etel service, add your profile photo and both sides of your Fayda ID from Edit Profile in your portal - the portal will remind you until it is done.	። ዴሊቨሪን፣ ገበያን፣ ክፍያን እና ሌሎች የኢትኤል አገልግሎቶችን ለመክፈት ከፖርታልዎ በመገለጫ ማስተካከያ ውስጥ የመገለጫ ፎቶዎን እና ሁለቱንም የፋይዳ መታወቂያዎን ጎኖች ያክሉ - እስኪጨርሱ ድረስ ፖርታሉ ያስታውስዎታል።
+To use every other Etel service (Delivery, Market, Pay and more) you will need to add your profile photo and both sides of your Fayda ID from your portal - until then your account is limited to Ride.	ሌሎች የኢትኤል አገልግሎቶችን (ዴሊቨሪ፣ ገበያ፣ ክፍያ እና ሌሎች) ለመጠቀም ከፖርታልዎ የመገለጫ ፎቶዎን እና ሁለቱንም የፋይዳ መታወቂያዎን ጎኖች ማከል ያስፈልግዎታል - እስከዚያ ድረስ መለያዎ በራይድ ብቻ የተወሰነ ነው።
+By confirming, you confirm all information is accurate. Your Etel-ID will be issued immediately with a temporary password - you'll be asked to set your own right after.	በማረጋገጥዎ ሁሉም መረጃ ትክክል መሆኑን ያረጋግጣሉ። የኢትኤል መታወቂያዎ ወዲያው በጊዜያዊ የይለፍ ቃል ይሰጣል - ወዲያው በኋላ የራስዎን እንዲያስገቡ ይጠየቃሉ።
+By submitting, you confirm all information is accurate. Your Etel-ID will be issued immediately with a temporary password - you'll be asked to set your own right after.	በማስገባትዎ ሁሉም መረጃ ትክክል መሆኑን ያረጋግጣሉ። የኢትኤል መታወቂያዎ ወዲያው በጊዜያዊ የይለፍ ቃል ይሰጣል - ወዲያው በኋላ የራስዎን እንዲያስገቡ ይጠየቃሉ።
+e.g. Bole	ለምሳሌ ቦሌ
+e.g. Dagmawi Bekele	ለምሳሌ ዳግማዊ በቀለ
+you@example.com (optional)	you@example.com (አማራጭ)
+📷 Take Photo	📷 ፎቶ አንሳ
+📷 Take Photo (Back Camera)	📷 ፎቶ አንሳ (የኋላ ካሜራ)
+🖼️ Choose from Gallery	🖼️ ከጋለሪ ምረጥ
+🤳 Take Selfie (Front Camera)	🤳 ሰልፊ አንሳ (የፊት ካሜራ)
+🔍 Check an Etel-ID	🔍 የኢትኤል መታወቂያ ፈትሽ
+🔍 Verify Another ID	🔍 ሌላ መታወቂያ አረጋግጥ
+e.g. EG-2026-00001	ለምሳሌ EG-2026-00001
+EG-2026-00001 or +2519...	EG-2026-00001 ወይም +2519...
+ኢትኤል ቡድን · Member Portal	ኢትኤል ቡድን · የአባላት ፖርታል
+ኢትኤል ቡድን · Official Corporate Identity	ኢትኤል ቡድን · ይፋዊ የድርጅት መታወቂያ
+My NFC Card	የእኔ NFC ካርድ
+Add to Home Screen	ወደ መነሻ ገጽ አክል
+Etel Pay is locked. Finish the second verification step (face photo + a few details) to unlock it.	ኢትኤል ክፍያ ተቆልፏል። ለመክፈት ሁለተኛውን የማረጋገጫ ደረጃ (የፊት ፎቶ + ጥቂት ዝርዝሮች) ይጨርሱ።
+Your Etel-ID expires on	የኢትኤል መታወቂያዎ የሚያበቃው በ
+Your profile is missing a few details (date of birth, address, and a password of your own). Add them any time.	በመገለጫዎ ጥቂት ዝርዝሮች ይጎድላሉ (የትውልድ ቀን፣ አድራሻ እና የራስዎ የይለፍ ቃል)። በማንኛውም ጊዜ ያክሉ።
+🔐 Change Password	🔐 የይለፍ ቃል ቀይር
+🔐 Two-step sign-in	🔐 ባለ ሁለት ደረጃ መግቢያ
+🔑 Reset Password	🔑 የይለፍ ቃል አድስ
+🆔 Face / Fingerprint	🆔 ፊት / የጣት አሻራ
+🔏 Biometric Center	🔏 የባዮሜትሪክ ማዕከል
+Turn this on and signing in needs your password AND a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy). Even if someone learns your password, they cannot get in.	ይህን ካበሩ መግባት የይለፍ ቃልዎን እና ከአረጋጋጭ መተግበሪያ (Google Authenticator፣ Microsoft Authenticator፣ Authy) ባለ 6 አሃዝ ኮድ ይፈልጋል። ሰው የይለፍ ቃልዎን ቢያውቅ እንኳ መግባት አይችልም።
+1. Open your authenticator app and scan this code (or type the key). 2. Type the 6-digit code it shows.	1. የአረጋጋጭ መተግበሪያዎን ከፍተው ይህን ኮድ ይቃኙ (ወይም ቁልፉን ይጻፉ)። 2. የሚያሳየውን ባለ 6 አሃዝ ኮድ ይጻፉ።
+Or type this key in the app:	ወይም ይህን ቁልፍ በመተግበሪያው ውስጥ ይጻፉ፦
+This uses your device's own built-in biometric sensor. Your face or fingerprint never leaves your device and is never sent to or stored on our servers — only a secure cryptographic key is saved.	ይህ የመሣሪያዎን አብሮ የተሰራ የባዮሜትሪክ ዳሳሽ ይጠቀማል። ፊትዎ ወይም የጣት አሻራዎ ከመሣሪያዎ አይወጣም፣ ወደ አገልጋዮቻችንም አይላክም አይቀመጥምም - የሚቀመጠው ደህንነቱ የተጠበቀ ቁልፍ ብቻ ነው።
+Shown on your NFC card so a signed-in scanner can follow you or pay you instantly - no manual typing.	በNFC ካርድዎ ላይ ይታያል፤ የገባ ስካነር እርስዎን ሊከተል ወይም ወዲያው ሊከፍልዎ ይችላል - በእጅ መጻፍ አያስፈልግም።
+Contact & Company	አድራሻ እና ድርጅት
+Social & Bank Accounts	ማህበራዊ እና የባንክ ሂሳቦች
+Emergency Info	የአደጋ ጊዜ መረጃ
+Company & Role	ድርጅት እና ሚና
+Member	አባል
+Service Giver	አገልግሎት ሰጪ
+Pending Review	ግምገማ በመጠበቅ ላይ
+Draft	ረቂቅ
+Published	ታትሟል
+Title	ርዕስ
+Content	ይዘት
+All roles	ሁሉም ሚናዎች
+All statuses	ሁሉም ሁኔታዎች
+Find member	አባል ፈልግ
+Selected:	የተመረጠ፦
+← Back to List	← ወደ ዝርዝር ተመለስ
+← Select a member from the list to view full details	← ሙሉ ዝርዝር ለማየት ከዝርዝሩ አባል ይምረጡ
+Search name, phone, Etel-ID, email…	ስም፣ ስልክ፣ የኢትኤል መታወቂያ፣ ኢሜይል ፈልግ…
+Search member by name, phone, Etel-ID…	አባልን በስም፣ ስልክ፣ የኢትኤል መታወቂያ ፈልግ…
+Choose…	ምረጥ…
+✕ Clear	✕ አጽዳ
