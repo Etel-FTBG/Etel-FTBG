@@ -110,6 +110,7 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
 <script src="<?php echo $asset( 'public/js/etelid-console-staff.js' ); ?>"></script>
 <script src="<?php echo $asset( 'public/js/etelid-console-inbox.js' ); ?>"></script>
 <script src="<?php echo $asset( 'public/js/etelid-console-card.js' ); ?>"></script>
+<script src="<?php echo $asset( 'public/js/etelid-console-push.js' ); ?>"></script>
 <script src="<?php echo $asset( 'public/js/etelid-console.js' ); ?>"></script>
 <?php etelid_langs_script(); ?>
 </body>
