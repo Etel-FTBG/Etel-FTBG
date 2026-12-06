@@ -591,3 +591,27 @@ PRs #1093 (Amharic console words) and #1094 (switcher on every page), zips `etel
 - **Amharic:** all my drafts, need a native reader. Oromo, Tigrinya and Somali only get the shared words (EtelID words stay English there). Texts with a number or a name use `{n}` / `{t}` patterns (works for the notification texts). The portal, sign-in, apply and verify pages have almost no EtelID-specific words yet: next step is to extract their texts and add rows to `etelid_strings.tsv`, then run the build.
 - **CI note:** the `integration` check once failed on `delivery/tests/shield_smoke.py` ("a signed-in person over the limit gets 429"), unrelated; one re-run passed (timing flake).
 - **Still open:** push alerts for the bell (needs Dagi's decisions: server secret keys never in the repo; iPhone needs the portal added to the home screen), word lists for the other pages, native review of Amharic, EtelID-words in the other 3 languages, Test period OFF + END TEST before launch.
+
+## 73. EtelID console: phone alerts for the bell (6 Dec 2026)
+PR #1096 merged, zip `etelid-push1-phone-alerts.zip` sent. NOT yet confirmed live by Dagi on a real phone.
+- **How it works (web push "tickle"):** every 5 minutes WP-cron (`etelid_push_tick`, interval `etelid_5min`, runs only on site traffic) collects each subscribed person's inbox (`EtelID_Inbox::collect(caps)`); if there are new unread CRITICAL or IMPORTANT items it sends ONE EMPTY push signed with VAPID (ES256) to their phones. The service worker then asks the server for the text (`etelid_push_latest`, session cookie), so no alert text goes through Google, Mozilla or Apple.
+- **Files:** `includes/class-etelid-push.php` (pure helpers, storage, sending, cron), `class-etelid-push-api.php` (AJAX: `etelid_push_key`, `_subscribe`, `_unsubscribe`, `_test`, `_latest`, and `etelid_sw` which serves the worker with `Service-Worker-Allowed: /`), `public/js/etelid-sw.js`, `public/js/etelid-console-push.js` (Phone alerts card on the Notifications page; plugs into `EtelConsoleExt`). Tables `etelid_push_subs` and `etelid_push_sent` made by `ensure_tables()`.
+- **Secrets:** the VAPID key pair is made on the server (`openssl_pkey_new`, prime256v1) and kept in the non-autoloaded option `etelid_push_vapid`. Never in the repo or logs; only the public point goes to the browser.
+- **Safety:** `endpoint_ok` allows only https push services (fcm.googleapis.com, android.googleapis.com, *.push.services.mozilla.com, *.notify.windows.com, *.push.apple.com, web.push.apple.com); redirects off; max 5 phones per person; dead phones (404/410 or 10 failures) removed; people who are no longer staff lose their phones; an item is marked sent only after a phone was reached. iPhone needs the portal added to the home screen.
+- **Tests:** `tests/push_unit.php` (68), `tests/ui_console_push.js` (33), CI step "Console phone alerts (web push)".
+- **Not tested:** real WordPress, hosting (outbound HTTPS to push services is assumed), real FCM / Mozilla / Apple, iPhone.
+- **Lesson:** the designated branch was deleted by GitHub after #1095 merged, which closed #1096; pushing the branch again let it reopen.
+
+## 74. EtelID Amharic words for sign-in, apply, verify, portal (6 Dec 2026)
+PR #1097 merged, zip `etelid-am2-pages.zip` sent (only `public/i18n/am.js`). NOT yet confirmed live.
+- 85 rows added to `tools/i18n/etelid_strings.tsv` (labels, buttons, placeholders, long help texts); the phone-alert card words too. Staff-only developer tools in the portal (ZIP deploy, API, DB, Ping, Theme) are left English on purpose.
+- Test: `EtelId/tests/lang_pages.js` (20 checks, fails without the words) and a CI step.
+- Still draft Amharic (needs a native reader). Oromo, Tigrinya and Somali EtelID words not done; `verify-pass2` and `nfc-profile` have no picker.
+
+## 75. Delivery staff and demo sign-in fix (6 Dec 2026)
+PR #1098 merged, zip `delivery-fix1-staff-login.zip` (`admin-login.html`, `sw.js` cache v331). NOT yet confirmed live.
+- **Bug:** Delivery staff and demo team accounts (`users.role=admin`, `staff_members`) are made inside Delivery and have NO EtelID. `admin-login.html` only called `admin_etelid_login`, so they got "No EtelID account found". Nothing called the plain `login` action for them. Dagi saw it with demo Driver Manager 0900100005 and General Manager 0900100001. (My section 68 work missed this.)
+- **Fix:** when `admin_etelid_login` answers "No EtelID account found", the page tries the plain `login` (phone + password, with the two-step code loop). Server rules unchanged: suspended staff, demo while Test period OFF, non-admin refused. A real EtelID admin never falls back; other EtelID errors do not fall back.
+- Test: `delivery/tests/ui_admin_login_staff.js` (9 checks, 5 fail on old page).
+- **Note:** `delivery/tests/ui_language_everywhere.js` shows 16 failures on main too (picker missing on claim.html, status.html, ...); not from this work and not fixed.
+- The Customer sign-in page has no link to the staff page on purpose. Staff use `delivery.etel.et/admin-login.html`.
