@@ -30,7 +30,7 @@ $key = isset($_SERVER["HTTP_X_ETEL_SERVICE_KEY"]) ? $_SERVER["HTTP_X_ETEL_SERVIC
 file_put_contents($tmp . "/log", json_encode(array("key" => $key, "body" => json_decode($raw, true))) . "\n", FILE_APPEND);
 $mode = trim(file_get_contents($tmp . "/mode"));
 header("Content-Type: application/json");
-if ($mode === "ok") { echo json_encode(array("success" => true, "data" => array("order_id" => 77, "order_code" => "ETP-AB12CD", "status" => "pending", "delivery_fee" => 120, "repeat" => false))); }
+if ($mode === "ok") { echo json_encode(array("success" => true, "data" => array("order_id" => 77, "order_code" => "ETP-AB12CD", "status" => "pending", "delivery_fee" => 120, "repeat" => false, "pickup_pin" => "1111", "delivery_pin" => "2222"))); }
 elseif ($mode === "price") { http_response_code(409); echo json_encode(array("success" => false, "message" => "The Delivery price changed (now 140 ETB, buyer was charged 120 ETB). No job was made.")); }
 else { echo "<html>not json</html>"; }
 ');
@@ -40,10 +40,11 @@ for ($i = 0; $i < 50; $i++) { $s = @fsockopen('127.0.0.1', $fport, $en, $es, 0.2
 register_shutdown_function(function () use ($fproc, $tmp) { if (is_resource($fproc)) { proc_terminate($fproc); proc_close($fproc); } foreach (glob($tmp . '/*') as $f) @unlink($f); @rmdir($tmp); });
 function eg_fake_mode($m) { global $tmp; file_put_contents($tmp . '/mode', $m); }
 function eg_fake_reset() { global $tmp; file_put_contents($tmp . '/log', ''); }
-function eg_fake_calls() { global $tmp; $o = array(); foreach (explode("\n", trim(file_get_contents($tmp . '/log'))) as $l) { if ($l !== '') $o[] = json_decode($l, true); } return $o; }
+// only the job-creating calls (the status checks that follow a page view are tested in market_delivery_sync_unit.php)
+function eg_fake_calls() { global $tmp; $o = array(); foreach (explode("\n", trim(file_get_contents($tmp . '/log'))) as $l) { if ($l === '') continue; $c = json_decode($l, true); if (($c['body']['action'] ?? '') === 'market_delivery_create') $o[] = $c; } return $o; }
 
 $SECRET = 'test-service-key-123';
-$cols = 'id INTEGER PRIMARY KEY, order_ref TEXT, user_id INTEGER, total_amount REAL, delivery_fee REAL, payment_method TEXT, payment_status TEXT, status TEXT, created_at TEXT, delivery_name TEXT, delivery_phone TEXT, delivery_address TEXT, delivery_city TEXT, delivery_lat REAL, delivery_lng REAL, delivery_job_code TEXT';
+$cols = 'id INTEGER PRIMARY KEY, order_ref TEXT, user_id INTEGER, total_amount REAL, delivery_fee REAL, payment_method TEXT, payment_status TEXT, status TEXT, created_at TEXT, delivery_name TEXT, delivery_phone TEXT, delivery_address TEXT, delivery_city TEXT, delivery_lat REAL, delivery_lng REAL, delivery_job_code TEXT, delivery_pickup_pin TEXT, delivery_drop_pin TEXT, delivery_status TEXT, delivery_synced_at TEXT';
 function eg_order($id, $ref, $pay, $paid, $lat = '7.0500', $lng = '38.5200') {
     return "INSERT INTO orders (id,order_ref,user_id,total_amount,delivery_fee,payment_method,payment_status,status,created_at,delivery_name,delivery_phone,delivery_address,delivery_city,delivery_lat,delivery_lng) VALUES ($id,'$ref',5,20120,120,'$pay','$paid','confirmed','2026-12-01 10:00:00','Abebe','0911223344','Tabor, near the church','Hawassa',$lat,$lng);";
 }
@@ -107,7 +108,7 @@ eg_ok(eg_job_code(1) === 'ETP-AB12CD', 'the Delivery job code is saved on the or
 eg_ok(strpos($text, 'ETP-AB12CD') !== false, 'the seller sees the job code');
 eg_ok($calls && strpos(json_encode($calls[0]), 'CHANGE_ME') === false, 'no placeholder key was sent');
 $st = eg_db()->query('SELECT status FROM order_items WHERE id = 1')->fetch(PDO::FETCH_NUM);
-eg_ok($st && $st[0] === 'confirmed', 'the item stays confirmed (Delivery reports pickup later, step 5)');
+eg_ok($st && $st[0] === 'confirmed', 'asking for a courier does not by itself change the item status');
 eg_fake_reset();
 $text = eg_ask($port, $c, 1);
 eg_ok(count(eg_fake_calls()) === 0 && strpos($text, 'already') !== false, 'a second click makes no second job');
@@ -164,6 +165,6 @@ $dq = file_get_contents(eg_root() . '/app/Core/DeliveryQuote.php');
 eg_ok(strpos($dj, "'EG_DELIVERY_JOBS_ENABLED'") !== false && strpos($dj, "'0'") !== false, 'the switch is EG_DELIVERY_JOBS_ENABLED and defaults to off');
 eg_ok(strpos(file_get_contents(eg_root() . '/public/index.php'), '/vendor-panel/orders/request-courier') !== false, 'the route exists');
 eg_ok($dj !== '' && !preg_match('/[^\x00-\x7F]/', $dj . $dq), 'the new classes are ASCII only');
-eg_ok(substr_count($dj, 'status') >= 1 && strpos($dj, "'status' => 'shipped'") === false && strpos($dj, "status = 'shipped'") === false, 'the class never moves an item to shipped (step 5 does that)');
+eg_ok(stripos($dj, 'EscrowService') === false && stripos($dj, 'escrowRelease') === false && !preg_match('/UPDATE\s+orders\s+SET[^;]*payment_status/i', $dj), 'the class never touches escrow or changes payment status (no money moves here)');
 
 eg_done();

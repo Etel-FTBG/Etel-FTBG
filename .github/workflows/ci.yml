@@ -107,6 +107,8 @@ jobs:
         run: php EtelGebeya/tests/market_delivery_quote_unit.php
       - name: Market - seller asks Etel Delivery for a courier on a paid order
         run: php EtelGebeya/tests/market_delivery_job_unit.php
+      - name: Market - PINs and courier progress from Etel Delivery
+        run: php EtelGebeya/tests/market_delivery_sync_unit.php
 
   etelerp:
     runs-on: ubuntu-latest

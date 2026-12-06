@@ -348,7 +348,7 @@ final class VendorController
 
         \App\Models\Supplier::ensureSchema($this->db);
         $jobsOn = \App\Core\DeliveryJob::enabled();
-        if ($jobsOn) \App\Core\SchemaGuard::ensureColumns($this->db, 'orders', ['delivery_job_code' => 'delivery_job_code VARCHAR(40) DEFAULT NULL']);
+        if ($jobsOn) \App\Core\DeliveryJob::syncSeller($this->db, $sid);   // also adds the columns the query below uses
 
         try {
             // One row per order_item (not aggregated) -- each item is this
@@ -365,7 +365,7 @@ final class VendorController
                         s.contact_phone AS supplier_phone, s.website AS supplier_website,
                         p.supplier_sku, p.supplier_product_url,
                         o.id AS order_id, o.order_ref AS code, o.created_at, o.delivery_city AS city,
-                        " . ($jobsOn ? 'o.delivery_job_code,' : "'' AS delivery_job_code,") . "
+                        " . ($jobsOn ? 'o.delivery_job_code, o.delivery_pickup_pin, o.delivery_status,' : "'' AS delivery_job_code, '' AS delivery_pickup_pin, '' AS delivery_status,") . "
 
                         u.full_name as customer_name, u.phone as customer_phone
                    FROM order_items oi

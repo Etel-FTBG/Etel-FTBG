@@ -84,6 +84,20 @@ ob_start();
   <?php endif; ?>
 </div>
 
+<!-- Etel Delivery courier (only when the seller asked Etel Delivery for one) -->
+<?php if (!empty($o['delivery_job_code'])): $__ds = (string)($o['delivery_status'] ?? 'pending'); ?>
+<div class="od-section">
+  <div class="od-section-head"><i class="bi bi-truck" style="color:#3b82f6"></i> <?= e(t('delivery.courier_title')) ?></div>
+  <div class="od-body" style="font-size:.85rem;color:var(--text-dim,#C9B88A);line-height:1.7">
+    <div><strong><?= e(t('delivery.status.' . $__ds)) ?></strong> &middot; <?= e(t('delivery.job')) ?>: <span style="font-family:monospace"><?= e($o['delivery_job_code']) ?></span></div>
+    <?php if ($__ds !== 'delivered' && $__ds !== 'cancelled' && !empty($o['delivery_drop_pin'])): ?>
+      <div style="margin-top:.5rem"><?= e(t('delivery.drop_pin')) ?>: <span style="font-family:monospace;font-size:1.3rem;font-weight:800;letter-spacing:.2em"><?= e($o['delivery_drop_pin']) ?></span></div>
+      <div style="font-size:.78rem;color:var(--text-muted,#7A6840)"><?= e(t('delivery.drop_pin_hint')) ?></div>
+    <?php endif; ?>
+  </div>
+</div>
+<?php endif; ?>
+
 <!-- Escrow / payment protection -->
 <?php if (($o['payment_method'] ?? '') === 'etel_pay'): ?>
 <div class="od-section">

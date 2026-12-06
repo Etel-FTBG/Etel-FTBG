@@ -141,7 +141,13 @@ foreach ($items as $__it) {
               </div>
             <?php endif; ?>
             <?php if (!empty($it['delivery_job_code'])): ?>
-              <div class="orders-tracking"><span><i class="bi bi-truck"></i> <?= e(t('vendor.orders.courier_job')) ?></span><span class="orders-tracking-num"><?= e($it['delivery_job_code']) ?></span></div>
+              <div class="orders-tracking"><span><i class="bi bi-truck"></i> <?= e(t('vendor.orders.courier_job')) ?></span><span class="orders-tracking-num"><?= e($it['delivery_job_code']) ?></span>
+                <span><?= e(t('delivery.status.' . ((string)($it['delivery_status'] ?? '') !== '' ? $it['delivery_status'] : 'pending'))) ?></span>
+                <?php if (!empty($it['delivery_pickup_pin']) && !in_array($it['delivery_status'] ?? '', ['picked_up', 'delivered', 'cancelled'], true)): ?>
+                  <span><?= e(t('delivery.pickup_pin')) ?>: <strong class="orders-tracking-num"><?= e($it['delivery_pickup_pin']) ?></strong></span>
+                  <span><?= e(t('delivery.pickup_pin_hint')) ?></span>
+                <?php endif; ?>
+              </div>
             <?php elseif (!empty($jobsOn) && $it['item_status'] === 'confirmed' && empty($it['is_dropship'])): ?>
               <form method="POST" action="<?= View::url('/vendor-panel/orders/request-courier') ?>" class="orders-status-form">
                 <?= csrf() ?>
