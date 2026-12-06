@@ -118,6 +118,7 @@ final class CustomerController
         $locale = $GLOBALS['__i18n']->locale();
         $order  = null;
         $items  = [];
+        \App\Core\DeliveryJob::syncBuyer($this->db, $code, (int)$uid);   // no-op unless the Delivery link is on
 
         try {
             $order = $this->db->fetch(

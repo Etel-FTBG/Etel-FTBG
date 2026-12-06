@@ -45,7 +45,9 @@ final class DeliveryQuote
         $r = self::post(['action' => 'market_delivery_create'] + $job);
         $j = json_decode($r['body'], true);
         if ($r['code'] === 200 && is_array($j) && !empty($j['success']) && is_array($j['data'] ?? null) && !empty($j['data']['order_code'])) {
-            return ['ok' => true, 'order_code' => substr((string)$j['data']['order_code'], 0, 40), 'repeat' => !empty($j['data']['repeat'])];
+            $pin = static fn($v) => (is_string($v) && preg_match('/^[0-9]{4,6}$/', $v)) ? $v : '';
+            return ['ok' => true, 'order_code' => substr((string)$j['data']['order_code'], 0, 40), 'repeat' => !empty($j['data']['repeat']),
+                    'pickup_pin' => $pin($j['data']['pickup_pin'] ?? null), 'delivery_pin' => $pin($j['data']['delivery_pin'] ?? null)];
         }
         $msg = (is_array($j) && !empty($j['message']) && is_string($j['message'])) ? substr($j['message'], 0, 200) : 'Delivery did not make the job.';
         return ['ok' => false, 'status' => $r['code'], 'message' => $msg];
@@ -66,6 +68,22 @@ final class DeliveryQuote
             'weight_kg' => 1,
             'size'      => 'small',
         ]));
+    }
+
+    /**
+     * Step 5: how is the job for this Market order going (action market_delivery_status)?
+     * Returns ['ok' => true, 'status' => pending|assigned|picked_up|delivered|cancelled] or ['ok' => false]. Never throws.
+     */
+    public static function jobStatus(string $ref): array
+    {
+        if (!self::configured()) return ['ok' => false];
+        $r = self::post(['action' => 'market_delivery_status', 'market_ref' => $ref]);
+        $j = json_decode($r['body'], true);
+        $st = (is_array($j) && is_array($j['data'] ?? null)) ? ($j['data']['status'] ?? '') : '';
+        if ($r['code'] === 200 && !empty($j['success']) && in_array($st, ['pending', 'assigned', 'picked_up', 'delivered', 'cancelled'], true)) {
+            return ['ok' => true, 'status' => $st];
+        }
+        return ['ok' => false];
     }
 
     /** Pure: Delivery's JSON answer to a fee in whole ETB, or null when it is not a good price. */
