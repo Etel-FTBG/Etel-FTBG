@@ -187,6 +187,7 @@ function etel_purge_cache($tags = 'etel-html,etel-static') {
 /* Write actions that should trigger a cache purge */
 define('ETEL_WRITE_ACTIONS', array(
     'admin_ride_offers_save','admin_ride_area_save','admin_ride_area_delete','driver_courier_apply','customer_create_order','customer_package_create','admin_package_rates_save','admin_package_type_add','admin_package_setting_save','courier_update_order_status','courier_package_pickup','courier_package_deliver','admin_update_order',
+    'admin_notifications_mark',
     'admin_staff_demo_create','admin_staff_demo_reset_password','admin_staff_test_period_set','admin_staff_demo_end','admin_staff_add','admin_staff_set_role','admin_staff_set_status','admin_staff_remove',
     'admin_create_user','admin_register_person','admin_register_driver','admin_register_courier','admin_add_item','admin_update_item','admin_delete_item',
     'admin_toggle_item','admin_create_service_giver','admin_sg_update_owner','admin_sg_claim_invite','admin_sg_set_hours','admin_sg_doc_review','sg_doc_submit','sg_claim_complete','admin_verify_service_giver',
@@ -1887,6 +1888,9 @@ switch ($action) {
 
     case 'admin_attention':
         require __DIR__ . '/controllers/AdminAttentionController.php';
+        break;
+    case 'admin_notifications': case 'admin_notifications_mark':
+        require __DIR__ . '/controllers/NotificationController.php';
         break;
     case 'admin_global_search':
         require __DIR__ . '/controllers/GlobalSearchController.php';
