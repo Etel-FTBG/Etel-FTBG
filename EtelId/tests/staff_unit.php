@@ -77,6 +77,20 @@ $t( 'demo is not blocked from sign-in while ON', $S::demo_blocked( $d ), false )
 update_option( 'etelid_demo_test_period', 0 );
 $t( 'caps_for a demo account is empty while OFF', $S::caps_for( $d ), array() );
 $t( 'a member with no staff row has no capabilities', $S::caps_for( (object) array( 'id' => 99 ) ), array() );
+// ---- who may open /console/ (the redirect bug: staff were sent back to the portal) ----
+$t( 'console: nobody signed in = no', $S::console_access( null ), false );
+$t( 'console: a plain member = no', $S::console_access( (object) array( 'id' => 99 ) ), false );
+EtelID_2FA::$on = true; $S::forget_cache();
+$t( 'console: staff with a role = yes', $S::console_access( $m ), true );
+EtelID_2FA::$on = false; $S::forget_cache();
+$t( 'console: real staff without two-step = no', $S::console_access( $m ), false );
+$t( 'console: demo while Test period OFF = no', $S::console_access( $d ), false );
+update_option( 'etelid_demo_test_period', 1 );
+$t( 'console: demo while Test period ON = yes', $S::console_access( $d ), true );
+update_option( 'etelid_demo_test_period', 0 );
+EtelID_Auth::$admin = true;
+$t( 'console: Super Admin = yes', $S::console_access( (object) array( 'id' => 1 ) ), true );
+EtelID_Auth::$admin = false;
 
 // ---- wiring (source checks) ----
 $root = dirname( __DIR__ );
@@ -95,7 +109,10 @@ preg_match_all( "/'(etelid_staff_[a-z_]+)'\s*=>/", $api, $mm ); $fns = array(); 
 $t( 'nine Staff page actions', count( $mm[1] ), 9 );
 foreach ( $fm[1] as $f ) if ( $f !== 'init' ) $t( "Staff API $f calls guard()", (bool) preg_match( '/function ' . $f . '\(\) \{\s*\$admin = self::guard\(\);/', $api ), true );
 $t( 'passwords are never logged', preg_match( '/(audit|log)\([^;]*\$pw/', $api ), 0 );
-$t( 'the console page opens for Super Admin or staff with a capability', strpos( $src( 'templates/admin-console.php' ), '! $is_super && ! $my_caps' ) !== false, true );
+$t( 'the console page opens for Super Admin or staff with a capability', strpos( $src( 'templates/admin-console.php' ), 'EtelID_Staff::console_access( $member )' ) !== false, true );
+$rw = $src( 'includes/class-etelid-rewrite.php' ); $cs = strpos( $rw, "case 'console':" ); $ce = strpos( $rw, "case 'profile':" ); $route = substr( $rw, $cs, $ce - $cs );
+$t( 'the /console/ route lets staff in (not Super Admin only)', strpos( $route, 'EtelID_Staff::console_access( $viewer )' ) !== false && strpos( $route, 'is_site_admin' ) === false, true );
+$t( 'the portal shows a Console button to staff', strpos( $src( 'templates/portal.php' ), 'EtelID_Staff::console_access( $member )' ) !== false, true );
 $t( 'the print page opens for staff who may print', strpos( $src( 'includes/class-etelid-rewrite.php' ), "can_cap( \$viewer, 'cards.print' )" ) !== false, true );
 foreach ( array( 'includes/class-etelid-staff.php', 'includes/class-etelid-staff-api.php', 'public/js/etelid-console-staff.js' ) as $f ) {
     $t( "$f is under 30KB", filesize( $root . '/' . $f ) < 30720, true );

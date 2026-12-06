@@ -11,7 +11,7 @@ $member = EtelID_Auth::get_current_member();
 /* Super Admin, or a staff member whose role holds at least one console capability. */
 $is_super  = $member && EtelID_Auth::is_site_admin( $member );
 $my_caps   = $member ? EtelID_Staff::caps_for( $member ) : array();
-if ( ! $member || ( ! $is_super && ! $my_caps ) ) { wp_redirect( home_url( '/portal/' ) ); exit; }
+if ( ! EtelID_Staff::console_access( $member ) ) { wp_redirect( home_url( '/portal/' ) ); exit; }
 $my_row    = $member ? EtelID_Staff::staff_row( $member->id ) : null;
 $org_name = get_option( 'etelid_org_name', 'Etel Group' );
 $cfg = array(
