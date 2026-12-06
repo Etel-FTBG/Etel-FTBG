@@ -19,6 +19,7 @@ $cfg = array(
     'nonce'  => wp_create_nonce( 'etelid_auth' ),
     'url'    => ETELID_URL,
     'portal' => home_url( '/portal/' ),
+    'logout' => home_url( '/logout/' ),
     'print'  => home_url( '/print/' ),
     'wp'     => array(
         'issue'     => admin_url( 'admin.php?page=etel-id-issue' ),
@@ -107,6 +108,7 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
 <div class="ec-toast" id="ec-toast"></div>
 <script src="<?php echo $asset( 'public/js/etelid-console-staff.js' ); ?>"></script>
 <script src="<?php echo $asset( 'public/js/etelid-console-inbox.js' ); ?>"></script>
+<script src="<?php echo $asset( 'public/js/etelid-console-card.js' ); ?>"></script>
 <script src="<?php echo $asset( 'public/js/etelid-console.js' ); ?>"></script>
 <script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </body>
