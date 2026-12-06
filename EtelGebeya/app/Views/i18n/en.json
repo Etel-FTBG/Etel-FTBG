@@ -1103,6 +1103,7 @@
   "policy.pay.etel_pay": "ETEL Pay wallet",
   "policy.pay.cards": "Cards (Chapa)",
   "checkout.method_unavailable": ":method is not available right now. Please choose another payment method.",
+  "checkout.delivery_price_note": "Delivery price for this trip, set by Etel Delivery",
   "policy.topbar.pay_with": "Buy in Birr. Pay with:",
   "seo.product_desc": "Buy :name for ETB :price on Etel Gebeya, the online market from Hawassa, Ethiopia.",
   "seo.category_desc": "Shop :cat on Etel Gebeya, the online market from Hawassa, Ethiopia. Pay in Birr.",

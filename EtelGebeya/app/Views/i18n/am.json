@@ -1007,6 +1007,7 @@
   "policy.pay.etel_pay": "ኢቴል ፔይ ዋሌት",
   "policy.pay.cards": "ካርድ (ቻፓ)",
   "checkout.method_unavailable": ":method አሁን አይገኝም። እባክዎ ሌላ የክፍያ መንገድ ይምረጡ።",
+  "checkout.delivery_price_note": "ይህ ጉዞ በኤቴል ዴሊቨሪ የተወሰነ የመላኪያ ዋጋ",
   "policy.topbar.pay_with": "በብር ይግዙ። የመክፈያ መንገዶች፦",
   "seo.product_desc": ":name በ:price ብር በኢቴል ገበያ ይግዙ፤ ከሐዋሳ፣ ኢትዮጵያ የመስመር ላይ ገበያ።",
   "seo.category_desc": ":cat በኢቴል ገበያ ይግዙ፤ ከሐዋሳ፣ ኢትዮጵያ የመስመር ላይ ገበያ። በብር ይክፈሉ።",

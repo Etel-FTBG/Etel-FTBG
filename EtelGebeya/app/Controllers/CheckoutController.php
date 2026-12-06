@@ -13,6 +13,8 @@ final class CheckoutController
 {
     private Auth $auth;
     private Database $db;
+    /** True when the last shippingFee() used a Delivery price for at least one seller. */
+    private bool $deliveryPriced = false;
 
     public function __construct()
     {
@@ -584,6 +586,13 @@ final class CheckoutController
                 $total += $flat; // this seller hasn't pinned a pickup point yet
                 continue;
             }
+            // Delivery's own price for the trip (link switched on), else the Market fee.
+            $viaDelivery = \App\Core\DeliveryQuote::fee((float)$p['pickup_lat'], (float)$p['pickup_lng'], $lat, $lng);
+            if ($viaDelivery !== null) {
+                $this->deliveryPriced = true;
+                $total += $viaDelivery;
+                continue;
+            }
             $km = self::haversineKm((float)$p['pickup_lat'], (float)$p['pickup_lng'], $lat, $lng);
             $total += self::feeForDistance($km);
         }
@@ -617,11 +626,12 @@ final class CheckoutController
         $lng = isset($_POST['lng']) && is_numeric($_POST['lng']) ? (float)$_POST['lng'] : null;
         if ($lat === null || $lng === null) { echo json_encode(['ok' => false, 'message' => 'Invalid location']); return; }
 
+        $this->deliveryPriced = false;
         $shipping = $this->shippingFee($cart, $lat, $lng);
         echo json_encode([
             'ok'       => true,
             'shipping' => $shipping,
-            'note'     => 'Br 50 within 2km of each seller, +Br 15/km beyond',
+            'note'     => $this->deliveryPriced ? t('checkout.delivery_price_note') : 'Br 50 within 2km of each seller, +Br 15/km beyond',
         ]);
     }
 

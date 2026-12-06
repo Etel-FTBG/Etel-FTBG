@@ -145,6 +145,13 @@ return [
         'fee_flat_etb'   => 30,            // base fee
     ],
 
+    // Market -> Delivery link (step 3): charge the buyer Delivery's parcel
+    // price for the trip. OFF unless EG_DELIVERY_LINK_ENABLED=1 on the server.
+    // The service key is the same ETELID_SERVICE_KEY used for EtelID above.
+    'delivery' => [
+        'url' => getenv('EG_DELIVERY_API') ?: 'https://ethelmarket.com/delivery/api/api.php',
+    ],
+
     // .env actually sets ETELID_SERVICE_URL / ETELID_SERVICE_KEY (matching
     // api/etelid_service_bridge.php's own names) -- ETELID_URL / ETELID_KEY
     // are kept as an override for anyone who set those instead.
