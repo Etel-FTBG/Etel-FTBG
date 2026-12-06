@@ -10,7 +10,7 @@
 'use strict';
 
 var GROUPS = [
-  { id: 'overview', label: 'Overview', icon: '📊', pages: ['dashboard'] },
+  { id: 'overview', label: 'Overview', icon: '📊', pages: ['dashboard', 'notifications'] },
   { id: 'ops', label: 'Operations', icon: '🧾', pages: ['orders', 'packages', 'rides', 'liveops', 'ridedrivers', 'rideoffers', 'trust', 'ridepay', 'agents', 'orderchats'] },
   { id: 'people', label: 'People', icon: '👥', pages: ['users', 'customers', 'couriers', 'servicegivers'] },
   { id: 'catalog', label: 'Catalog & pricing', icon: '🏷️', pages: ['items', 'menucat', 'pricing', 'dfees', 'promos'] },
