@@ -132,6 +132,7 @@ $router->post('/vendor-panel/products/save',           [\App\Controllers\VendorC
 $router->post('/vendor-panel/products/{id}/delete',    [\App\Controllers\VendorController::class, 'productDelete']);
 $router->get('/vendor-panel/orders',                   [\App\Controllers\VendorController::class, 'orders']);
 $router->post('/vendor-panel/orders/item-status',      [\App\Controllers\VendorController::class, 'updateOrderItemStatus']);
+$router->post('/vendor-panel/orders/request-courier',  [\App\Controllers\VendorController::class, 'requestCourier']);
 $router->post('/vendor-panel/orders/mark-forwarded',   [\App\Controllers\VendorController::class, 'markOrderItemForwarded']);
 $router->post('/vendor-panel/orders/email-supplier',   [\App\Controllers\VendorController::class, 'emailSupplier']);
 $router->get('/vendor-panel/payouts',                  [\App\Controllers\VendorController::class, 'payouts']);

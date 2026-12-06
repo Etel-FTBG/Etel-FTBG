@@ -24,8 +24,31 @@ final class DeliveryQuote
     {
         $on = strtolower(trim((string)(getenv('EG_DELIVERY_LINK_ENABLED') ?: '0')));
         if (!in_array($on, ['1', 'true', 'on', 'yes'], true)) return false;
+        return self::configured();
+    }
+
+    /** True when the shared service key is a real one and the Delivery address is set (does not look at any switch). */
+    public static function configured(): bool
+    {
         $key = self::key();
         return $key !== '' && $key !== 'CHANGE_ME' && self::url() !== '';
+    }
+
+    /**
+     * Step 4: asks Delivery to make the job for a paid order (action market_delivery_create).
+     * Returns ['ok' => true, 'order_code' => ..., 'repeat' => bool] or ['ok' => false, 'status' => HTTP code, 'message' => text].
+     * Never throws. The caller checks its own switch first; this only needs a real key.
+     */
+    public static function createJob(array $job): array
+    {
+        if (!self::configured()) return ['ok' => false, 'status' => 0, 'message' => 'The link to Delivery is not set up.'];
+        $r = self::post(['action' => 'market_delivery_create'] + $job);
+        $j = json_decode($r['body'], true);
+        if ($r['code'] === 200 && is_array($j) && !empty($j['success']) && is_array($j['data'] ?? null) && !empty($j['data']['order_code'])) {
+            return ['ok' => true, 'order_code' => substr((string)$j['data']['order_code'], 0, 40), 'repeat' => !empty($j['data']['repeat'])];
+        }
+        $msg = (is_array($j) && !empty($j['message']) && is_string($j['message'])) ? substr($j['message'], 0, 200) : 'Delivery did not make the job.';
+        return ['ok' => false, 'status' => $r['code'], 'message' => $msg];
     }
 
     /**
@@ -62,6 +85,13 @@ final class DeliveryQuote
     /** POSTs to Delivery with the service key. Returns the body, or null on any failure (never throws). */
     private static function call(array $payload): ?string
     {
+        $r = self::post($payload);
+        return $r['code'] === 200 ? $r['body'] : null;
+    }
+
+    /** @return array{code:int, body:string} code 0 when Delivery could not be reached. */
+    private static function post(array $payload): array
+    {
         try {
             $ch = curl_init(self::url());
             curl_setopt_array($ch, [
@@ -80,14 +110,15 @@ final class DeliveryQuote
             $resp = curl_exec($ch);
             $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
-            if ($resp === false || $code !== 200) {
-                error_log('[EtelGebeya] Delivery quote not used (HTTP ' . $code . ')');
-                return null;
+            if ($resp === false) {
+                error_log('[EtelGebeya] Delivery not reachable');
+                return ['code' => 0, 'body' => ''];
             }
-            return (string)$resp;
+            if ($code !== 200) error_log('[EtelGebeya] Delivery answered HTTP ' . $code);
+            return ['code' => $code, 'body' => (string)$resp];
         } catch (\Throwable $e) {
-            error_log('[EtelGebeya] Delivery quote failed: ' . $e->getMessage());
-            return null;
+            error_log('[EtelGebeya] Delivery call failed: ' . $e->getMessage());
+            return ['code' => 0, 'body' => ''];
         }
     }
 
