@@ -7,7 +7,7 @@
 
 const ROLE_CAP_LABELS = {
   'orders.view': 'View orders', 'orders.manage': 'Manage orders',
-  'rides.view': 'View rides', 'rides.manage': 'Manage rides', 'rides.book': 'Book a ride for a caller (cannot cancel)',
+  'rides.view': 'View rides', 'rides.manage': 'Manage rides', 'rides.book': 'Book a ride for a caller (cancel only before a driver accepts)',
   'agents.view': 'View agents and referrals', 'agents.manage': 'Approve agents, review and settings', 'agents.pay': 'Pay agents (payout batches)', 'support.view': 'See the support desk', 'support.manage': 'Reply to and manage support requests',
   'users.view': 'View users/drivers', 'users.manage': 'Create/manage users',
   'service_givers.view': 'View service givers', 'service_givers.manage': 'Manage service givers',

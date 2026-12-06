@@ -98,10 +98,12 @@ function table() {
 
 /* ---------- drawer ---------- */
 function find(id) { var f = null; V.rows.forEach(function (r) { if (String(r.id) === String(id)) f = r; }); return f; }
+function canRideManage() { var c = window.ETEL_CAPS; return !c || c.indexOf('*') >= 0 || c.indexOf('rides.manage') >= 0; }
+function canRideBook() { var c = window.ETEL_CAPS; return !c || c.indexOf('rides.book') >= 0 || canRideManage(); }
 function openRide(id) {
   var r = find(id); if (!r) return;
   V.openId = r.id;
-  var s = st(r.status), canCancel = r.status === 'searching' || r.status === 'accepted', canComplete = r.status === 'in_progress' || r.status === 'arrived';
+  var s = st(r.status), mg = canRideManage(), canCancel = (canRideBook() && r.status === 'searching') || (mg && r.status === 'accepted'), canComplete = mg && (r.status === 'in_progress' || r.status === 'arrived');
   var head = '<div class="ak-av lg" style="--a:#E8C14A;--b:#9a7a1c">' + esc(s.icon) + '</div><div class="ak-nm"><b>Ride #' + esc(r.id) + '</b><small>' + esc(when(r)) + '</small></div>' + K.pill(s.label, s.tone);
   var tel = function (p) { return p ? ' · <a href="tel:' + esc(p) + '">' + esc(p) + '</a>' : ''; };
   var money = [['Estimate', r.fare_estimate], ['Final', r.fare_final], ['Paid', r.fare_paid]].filter(function (x) { return parseFloat(x[1]) > 0; }).map(function (x) { return [x[0], K.money(x[1])]; });
@@ -114,7 +116,7 @@ function openRide(id) {
     '<div class="ak-sec"><h4>Money</h4>' + K.kv(money.concat([['Payment', String(r.payment_method || 'cash').replace(/_/g, ' ')]])) + '</div>' +
     '<div class="ak-sec"><h4>Timeline</h4><ul class="ak-tl"><li><b>Booked</b><small>' + esc(K.fullDate(r.created_at)) + '</small></li>' + (r.started_at ? '<li><b>Started</b><small>' + esc(K.fullDate(r.started_at)) + '</small></li>' : '') + (r.completed_at ? '<li><b>' + (r.status === 'cancelled' ? 'Ended' : 'Completed') + '</b><small>' + esc(K.fullDate(r.completed_at)) + '</small></li>' : '') + '</ul></div>' +
     '<div class="ak-sec"><h4>Controls</h4><div class="ak-acts">' + (canComplete ? '<button type="button" class="ak-btn gold" data-complete>Manually complete…</button>' : '') + (canCancel ? '<button type="button" class="ak-btn danger" data-cancel>Cancel ride…</button>' : '') +
-    '<button type="button" class="ak-btn" data-copy>Copy ride number</button></div>' + (!canComplete && !canCancel ? '<div class="ak-fh" style="margin-top:8px">This ride is ' + esc(s.short.toLowerCase()) + ', so there is nothing to change.</div>' : '') + '</div>';
+    '<button type="button" class="ak-btn" data-copy>Copy ride number</button></div>' + (!mg ? '<div class="ak-fh" style="margin-top:8px">Your role can cancel a ride only before a driver accepts. Ask a Ride Manager to change it.</div>' : !canComplete && !canCancel ? '<div class="ak-fh" style="margin-top:8px">This ride is ' + esc(s.short.toLowerCase()) + ', so there is nothing to change.</div>' : '') + '</div>';
   var dr = K.openDrawer(head, h);
   dr._r = r;
 }

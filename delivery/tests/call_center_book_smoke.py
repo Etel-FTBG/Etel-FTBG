@@ -1,7 +1,7 @@
 """
-Call Center Agent can BOOK a ride for a caller but cannot cancel or change rides (capability rides.book), through the real server.
+Call Center Agent can BOOK a ride for a caller and cancel it only BEFORE a driver accepts (capability rides.book), through the real server.
 
-  - a staff member holding only rides.book (+ rides.view) books a ride by phone, and is REFUSED on cancel, manual complete and the other ride changes
+  - a staff member holding only rides.book (+ rides.view) books a ride by phone, and can cancel a searching ride, is REFUSED on cancel once accepted, on manual complete and on the other ride changes
   - rides.manage still books (nothing was taken from the Ride Manager); a Finance Officer is refused on phone booking
   - the ready-made Call Center Agent role holds rides.book and NOT rides.manage
   - the one-time upgrade adds rides.book to an OLDER Call Center Agent row once, leaves an edited role alone, and never adds it again after it was removed
@@ -93,16 +93,26 @@ mgr = login("0911000793", "Smoke-pass-793")
 st, r = call("admin_phone_book_ride", {"phone": "09144%s" % TAIL, "name": "Caller One", "vehicle_type": "bajaj", "km": 3, "open": 0}, cct)
 rid = ((r.get("data") or {}).get("ride_id"))
 check("the Call Center Agent books a ride by phone", st == 200 and r.get("success") and rid, (st, r))
-# ---- ... but cannot cancel or change ----
-for action, body in (("admin_cancel_ride", {"ride_id": rid}), ("admin_manual_complete_ride", {"ride_id": rid}), ("admin_ride_offers_save", {}), ("admin_ride_area_delete", {"id": 1})):
+# ---- cancel only BEFORE a driver accepts; other changes refused ----
+for action, body in (("admin_manual_complete_ride", {"ride_id": rid}), ("admin_ride_offers_save", {}), ("admin_ride_area_delete", {"id": 1})):
     st, r = call(action, body, cct)
     check("the Call Center Agent is refused on " + action, st == 403 and not r.get("success"), (st, r))
-check("the ride is still searching (nothing was cancelled)", q("SELECT status FROM rides WHERE id=%d" % int(rid or 0)) == [["searching"]], q("SELECT status FROM rides WHERE id=%d" % int(rid or 0)))
+st, r = call("admin_cancel_ride", {"ride_id": rid}, cct)
+check("the Call Center Agent CAN cancel a ride still searching", st == 200 and r.get("success"), (st, r))
+check("... and the ride is now cancelled", q("SELECT status FROM rides WHERE id=%d" % int(rid or 0)) == [["cancelled"]], q("SELECT status FROM rides WHERE id=%d" % int(rid or 0)))
+st, r = call("admin_phone_book_ride", {"phone": "09177%s" % TAIL, "name": "Caller Two", "vehicle_type": "bajaj", "km": 3, "open": 0}, cct)
+rid2 = ((r.get("data") or {}).get("ride_id"))
+check("a second ride is booked", st == 200 and rid2, (st, r))
+etel_test_db.run_sql("UPDATE rides SET status='accepted' WHERE id=%d" % int(rid2 or 0))
+st, r = call("admin_cancel_ride", {"ride_id": rid2}, cct)
+check("the Call Center Agent is REFUSED once a driver accepted", st == 403 and not r.get("success"), (st, r))
+check("... and the accepted ride is untouched", q("SELECT status FROM rides WHERE id=%d" % int(rid2 or 0)) == [["accepted"]], q("SELECT status FROM rides WHERE id=%d" % int(rid2 or 0)))
+rid = rid2
 # ---- others ----
 st, r = call("admin_phone_book_ride", {"phone": "09155%s" % TAIL, "vehicle_type": "bajaj", "km": 2, "open": 0}, fin)
 check("a Finance Officer is refused on phone booking", st == 403, (st, r))
 st, r = call("admin_cancel_ride", {"ride_id": rid}, mgr)
-check("the Ride Manager (rides.manage) can still cancel", st == 200 and r.get("success"), (st, r))
+check("the Ride Manager (rides.manage) can still cancel an accepted ride", st == 200 and r.get("success"), (st, r))
 st, r = call("admin_phone_book_ride", {"phone": "09166%s" % TAIL, "vehicle_type": "bajaj", "km": 2, "open": 0}, mgr)
 check("the Ride Manager can still book", st == 200 and r.get("success"), (st, r))
 

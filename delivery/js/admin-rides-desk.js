@@ -74,6 +74,8 @@ function loadHealth() {
       }).join('');
   });
 }
+function canRideManage() { var c = window.ETEL_CAPS; return !c || c.indexOf('*') >= 0 || c.indexOf('rides.manage') >= 0; }
+function canRideBook() { var c = window.ETEL_CAPS; return !c || c.indexOf('rides.book') >= 0 || canRideManage(); }
 function loadWatch() {
   shell();
   return K.api('admin_ride_watch', {}).then(function (res) {
@@ -84,7 +86,7 @@ function loadWatch() {
     var head = '<h3>🛰️ Live trip watch<span class="sp"></span>' + K.pill(f.length ? f.length + ' need attention' : 'All clear', crit ? 'red' : f.length ? 'amber' : 'green') + '<button type="button" class="ak-btn" data-pulse="watch" aria-label="Refresh trip watch" style="padding:5px 9px">🔄</button></h3><div class="ak-fh" style="margin:2px 0 6px">' + esc(note) + '</div>';
     b.innerHTML = head + (f.length ? f.map(function (x) {
       var who = [x.passenger ? 'Rider ' + x.passenger + (x.passenger_phone ? ' ' + x.passenger_phone : '') : '', x.driver ? 'Driver ' + x.driver + (x.driver_phone ? ' ' + x.driver_phone : '') : ''].filter(Boolean).join(' · ');
-      var canCancel = x.ride_id > 0 && x.rule !== 'issue' && x.rule !== 'safety' && x.status !== 'arrived';
+      var canCancel = x.ride_id > 0 && x.rule !== 'issue' && x.rule !== 'safety' && x.status !== 'arrived' && (canRideManage() || (canRideBook() && x.status === 'searching'));
       return '<div class="rdk-line"><span class="rdk-sev" style="background:' + (x.severity === 'critical' ? DOT.bad : '#F0B84A') + '">' + esc(x.severity) + '</span><div class="rdk-tx" style="color:var(--ink)"><b>' + (x.ride_id > 0 ? '#' + esc(x.ride_id) + ' · ' : '') + esc(x.title) + '</b> <span style="color:var(--mute)">· ' + esc(K.minutes(x.minutes)) + '</span><div style="color:var(--mute);font-size:12px">' + esc(x.detail) + '</div>' + (who ? '<div style="color:var(--mute);font-size:12px">' + esc(who) + '</div>' : '') + '</div>' +
         (canCancel ? '<button type="button" class="ak-btn danger" data-cancel-ride="' + esc(x.ride_id) + '" style="padding:5px 9px">Cancel ride</button>' : '') + '</div>';
     }).join('') : '<div class="rdk-line" style="color:var(--green);font-weight:700">✓ No stuck trips right now.</div>');

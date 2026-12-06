@@ -16,7 +16,7 @@ var esc = K.esc;
 var AREAS = [
   ['Orders', '🧾', 'Delivery orders, dispatch, cancellations', 'orders.view', 'orders.manage'],
   ['Rides', '🚕', 'Trips, the review desk, driver checks', 'rides.view', 'rides.manage'],
-  ['Phone booking', '📞', 'Book a ride for a caller. Cannot cancel or change rides (that needs Manage under Rides).', 'rides.book', '', 'Allow'],
+  ['Phone booking', '📞', 'Book a ride for a caller and cancel it before a driver accepts. Cannot cancel an accepted ride or change rides (that needs Manage under Rides).', 'rides.book', '', 'Allow'],
   ['Agents', '🤝', 'Referral agents: see them, approve them, review bonuses and settings', 'agents.view', 'agents.manage'],
   ['Support desk', '🎧', 'Customer help requests from every Etel app: read, reply, assign', 'support.view', 'support.manage'],
   ['Agent payouts', '💸', 'Create and mark paid the Telebirr payout batches', 'agents.view', 'agents.pay'],

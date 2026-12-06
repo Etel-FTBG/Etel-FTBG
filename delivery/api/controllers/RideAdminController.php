@@ -432,11 +432,19 @@ case 'admin_get_ride_stats': {
 
 
 case 'admin_cancel_ride': {
-    if ($u['role'] !== 'admin' || !user_has_capability($pdo, $u, 'rides.manage')) fail('Admin only', 403);
+    // rides.manage may cancel a searching or accepted ride. A role that can only
+    // BOOK (rides.book, e.g. Call Center Agent) may cancel only while no driver
+    // has accepted yet (status 'searching'); after that it is refused.
+    $isAdminU = ($u['role'] === 'admin');
+    $canMg = $isAdminU && user_has_capability($pdo, $u, 'rides.manage');
+    $canBk = $isAdminU && !$canMg && user_has_capability($pdo, $u, 'rides.book');
+    if (!$canMg && !$canBk) fail('Admin only', 403);
     $rid = intval($body['ride_id'] ?? 0);
     if (!$rid) fail('ride_id required');
-    $n = $pdo->prepare("UPDATE rides SET status='cancelled', cancelled_at=NOW() WHERE id=? AND status IN ('searching','accepted')");
+    $okStatus = $canMg ? "'searching','accepted'" : "'searching'";
+    $n = $pdo->prepare("UPDATE rides SET status='cancelled', cancelled_at=NOW() WHERE id=? AND status IN (" . $okStatus . ")");
     $n->execute(array($rid));
+    if (!$n->rowCount() && $canBk) fail('Your role can cancel only before a driver accepts. Ask a Ride Manager.', 403);
     if (!$n->rowCount()) fail('Ride not cancellable (already in progress or done)');
     ok(array('cancelled' => $rid));
     break;
