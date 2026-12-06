@@ -21,7 +21,7 @@ function etel_staff_standard_roles() {
         'Dispatcher'             => array('orders.view', 'orders.manage', 'rides.view', 'rides.manage', 'users.view', 'service_givers.view'),
         'Finance Officer'        => array('finance.view', 'finance.manage', 'orders.view', 'rides.view', 'analytics.view'),
         'Safety / Traffic Officer' => array('sos.view', 'sos.manage', 'rides.view', 'users.view'),
-        'Call Center Agent'      => array('support.view', 'support.manage', 'orders.view', 'rides.view', 'users.view'),
+        'Call Center Agent'      => array('support.view', 'support.manage', 'orders.view', 'rides.view', 'rides.book', 'users.view'),
         'Customer Support'       => array('support.view', 'support.manage', 'orders.view', 'rides.view'),
         'Field Agent Manager'    => array('agents.view', 'agents.manage', 'users.view'),
         'Shop (Service giver) Manager' => array('service_givers.view', 'service_givers.manage', 'items.view', 'items.manage', 'orders.view'),
@@ -43,7 +43,7 @@ function etel_staff_role_note($name) {
         'Dispatcher' => 'Sends orders and rides to couriers and drivers.',
         'Finance Officer' => 'Sees and confirms payments.',
         'Safety / Traffic Officer' => 'Handles SOS alerts and safety.',
-        'Call Center Agent' => 'Answers calls and tickets. Sees orders and rides.',
+        'Call Center Agent' => 'Answers calls and tickets. Sees orders and rides and books a ride for a caller. Cannot cancel or change rides.',
         'Customer Support' => 'Answers tickets. Sees orders and rides.',
         'Field Agent Manager' => 'Manages field agents (no payouts).',
         'Shop (Service giver) Manager' => 'Manages shops and their items.',
@@ -65,7 +65,7 @@ function etel_staff_seed_roles($pdo, $force = 0) {
     try {
         if (!$force) {
             $f = $pdo->query("SELECT rule_value FROM pricing_rules WHERE rule_key = 'staff_roles_seeded' LIMIT 1")->fetchColumn();
-            if ($f !== false && floatval($f) >= 1) return 0;
+            if ($f !== false && floatval($f) >= 1) { etel_staff_upgrade_roles($pdo); return 0; }
         }
         $ins = $pdo->prepare('INSERT IGNORE INTO role_permissions (role_name, capabilities) VALUES (?, ?)');
         foreach (etel_staff_standard_roles() as $name => $caps) {
@@ -73,8 +73,30 @@ function etel_staff_seed_roles($pdo, $force = 0) {
             $added += $ins->rowCount();
         }
         $pdo->prepare("INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('staff_roles_seeded', 1, 'Standard staff roles were created once') ON DUPLICATE KEY UPDATE rule_value = 1")->execute();
+        etel_staff_upgrade_roles($pdo);
     } catch (Exception $e) { error_log('[ETEL][staff] seed roles: ' . $e->getMessage()); }
     return $added;
+}
+
+/* One-time ADDITIVE changes to roles that were seeded earlier (flag pricing_rules.staff_roles_v2). Version 2: the Call Center Agent
+   gets rides.book (book a ride for a caller; cannot cancel). It is only added when the role has neither rides.book nor rides.manage nor
+   everything, and nothing is ever taken away from a role somebody edited. Runs once; never throws. */
+function etel_staff_upgrade_roles($pdo) {
+    try {
+        $f = $pdo->query("SELECT rule_value FROM pricing_rules WHERE rule_key = 'staff_roles_v2' LIMIT 1")->fetchColumn();
+        if ($f !== false && floatval($f) >= 1) return;
+        $s = $pdo->prepare("SELECT capabilities FROM role_permissions WHERE role_name = 'Call Center Agent' LIMIT 1");
+        $s->execute();
+        $raw = $s->fetchColumn();
+        if ($raw !== false) {
+            $c = json_decode($raw, true);
+            if (is_array($c) && !in_array('*', $c, true) && !in_array('rides.manage', $c, true) && !in_array('rides.book', $c, true)) {
+                $c[] = 'rides.book';
+                $pdo->prepare("UPDATE role_permissions SET capabilities = ? WHERE role_name = 'Call Center Agent'")->execute(array(json_encode(array_values($c))));
+            }
+        }
+        $pdo->prepare("INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('staff_roles_v2', 1, 'Staff roles upgrade 2: Call Center Agent can book rides') ON DUPLICATE KEY UPDATE rule_value = 1")->execute();
+    } catch (Exception $e) { error_log('[ETEL][staff] upgrade roles: ' . $e->getMessage()); }
 }
 
 /* Capabilities of a role by name (array), or null when the role does not exist. */

@@ -21,7 +21,7 @@ function etel_demo_denied_caps() {
 
 /* Every capability name the admin pages use (a demo account whose role was edited to '*' gets this list MINUS the denied ones). */
 function etel_staff_all_caps() {
-    return array('orders.view', 'orders.manage', 'rides.view', 'rides.manage', 'users.view', 'users.manage', 'service_givers.view', 'service_givers.manage',
+    return array('orders.view', 'orders.manage', 'rides.view', 'rides.manage', 'rides.book', 'users.view', 'users.manage', 'service_givers.view', 'service_givers.manage',
         'items.view', 'items.manage', 'settings.view', 'settings.manage', 'pricing.manage', 'finance.view', 'sos.view', 'sos.manage', 'analytics.view',
         'agents.view', 'agents.manage', 'support.view', 'support.manage', 'equity.view', 'platform_economics.view', 'planning.view', 'planning.manage',
         'equb.view', 'equb.manage', 'documents.view', 'documents.manage');

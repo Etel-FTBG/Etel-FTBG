@@ -1604,7 +1604,7 @@ case 'admin_list_role_permissions': {
         $rows = $s->fetchAll(PDO::FETCH_ASSOC);
         foreach ($rows as &$r) $r['capabilities'] = json_decode($r['capabilities'], true) ?: array();
         ok(array('roles' => $rows, 'all_capabilities' => array(
-            'orders.view', 'orders.manage', 'rides.view', 'rides.manage',
+            'orders.view', 'orders.manage', 'rides.view', 'rides.manage', 'rides.book',
             'users.view', 'users.manage', 'service_givers.view', 'service_givers.manage',
             'items.view', 'items.manage', 'settings.view', 'settings.manage',
             'finance.view', 'finance.manage', 'sos.view', 'sos.manage',

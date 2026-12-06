@@ -161,5 +161,6 @@ run python3 tests/ride_demand_heat_smoke.py
 run python3 tests/language_choice_smoke.py
 run python3 tests/staff_demo_smoke.py
 run python3 tests/notifications_smoke.py
+run python3 tests/call_center_book_smoke.py
 echo; [ $rc = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
 exit $rc

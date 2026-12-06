@@ -152,8 +152,9 @@ case 'admin_ride_promo_save': {
 case 'admin_phone_book_ride': {
     /* An admin books a ride for someone who phoned in. The caller's account is found by phone (or created without a
        password, so they can sign in later through the normal reset flow); the ride is then created exactly as
-       book_ride would, in 'searching', so nearby drivers see it. km > 0 = fixed distance; open = metered trip. */
-    if ($u['role'] !== 'admin' || !user_has_capability($pdo, $u, 'rides.manage')) fail('Admin only', 403);
+       book_ride would, in 'searching', so nearby drivers see it. km > 0 = fixed distance; open = metered trip.
+       rides.book (a call center agent) is enough for THIS action only: cancelling, completing and every other ride change still need rides.manage. */
+    if ($u['role'] !== 'admin' || !(user_has_capability($pdo, $u, 'rides.manage') || user_has_capability($pdo, $u, 'rides.book'))) fail('Admin only', 403);
     $phoneRaw = isset($body['phone']) ? trim($body['phone']) : '';
     $phone = etel_validate_phone($phoneRaw);
     if (!$phone) fail('Enter a valid Ethiopian mobile number, e.g. 0911234567', 400);

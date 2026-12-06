@@ -16,6 +16,7 @@ var esc = K.esc;
 var AREAS = [
   ['Orders', '🧾', 'Delivery orders, dispatch, cancellations', 'orders.view', 'orders.manage'],
   ['Rides', '🚕', 'Trips, the review desk, driver checks', 'rides.view', 'rides.manage'],
+  ['Phone booking', '📞', 'Book a ride for a caller. Cannot cancel or change rides (that needs Manage under Rides).', 'rides.book', '', 'Allow'],
   ['Agents', '🤝', 'Referral agents: see them, approve them, review bonuses and settings', 'agents.view', 'agents.manage'],
   ['Support desk', '🎧', 'Customer help requests from every Etel app: read, reply, assign', 'support.view', 'support.manage'],
   ['Agent payouts', '💸', 'Create and mark paid the Telebirr payout batches', 'agents.view', 'agents.pay'],
@@ -107,7 +108,7 @@ function openEditor(r) {
     '<div class="ak-sec">' + K.sw('rl-wild', 'Unrestricted access — same as Owner and Admin (every permission, now and in future)', wild) + '</div>' +
     '<div class="ak-sec" id="rl-matrix"><h4>What this role can do</h4>' + AREAS.map(function (a) {
       return '<div class="ak-row" style="border-top:1px solid var(--line);padding:9px 0;margin:0"><span style="min-width:0"><b style="color:var(--ink)">' + esc(a[1]) + ' ' + esc(a[0]) + '</b><br><small>' + esc(a[2]) + '</small></span><span style="display:flex;gap:12px;flex:none">' +
-        '<label class="ak-fl" style="display:flex;gap:5px;align-items:center;font-weight:600"><input type="checkbox" data-cap="' + esc(a[3]) + '" data-kind="view" style="width:auto;margin:0"> View</label>' +
+        '<label class="ak-fl" style="display:flex;gap:5px;align-items:center;font-weight:600"><input type="checkbox" data-cap="' + esc(a[3]) + '" data-kind="view" style="width:auto;margin:0"> ' + esc(a[5] || 'View') + '</label>' +
         (a[4] ? '<label class="ak-fl" style="display:flex;gap:5px;align-items:center;font-weight:600"><input type="checkbox" data-cap="' + esc(a[4]) + '" data-kind="manage" data-pair="' + esc(a[3]) + '" style="width:auto;margin:0"> Manage</label>' : '') + '</span></div>';
     }).join('') + '<h4 style="margin-top:16px">Owner-level and danger</h4>' + SPECIAL.map(function (s) {
       return '<div class="ak-row" style="border-top:1px solid var(--line);padding:9px 0;margin:0"><span style="min-width:0"><b style="color:var(--red)">' + esc(s[1]) + ' ' + esc(s[2]) + '</b><br><small>' + esc(s[3]) + '</small></span><label class="ak-fl" style="display:flex;gap:5px;align-items:center;font-weight:600;flex:none"><input type="checkbox" data-cap="' + esc(s[0]) + '" style="width:auto;margin:0"> Allow</label></div>';
