@@ -98,6 +98,7 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
       <button class="ec-burger" id="ec-burger" type="button" aria-label="Menu">☰</button>
       <div><h1 id="ec-title">Dashboard</h1><div class="sub" id="ec-sub">Your Etel-ID system at a glance</div></div>
       <div class="ec-spacer"></div>
+      <span data-etel-lang-host class="ec-langhost"></span>
       <button class="ec-theme" id="ec-theme" type="button" aria-label="Toggle theme">🌙</button>
       <a class="btn btn-danger btn-sm" href="<?php echo esc_url( home_url( '/logout/' ) ); ?>">Sign out</a>
     </header>
@@ -110,7 +111,6 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
 <script src="<?php echo $asset( 'public/js/etelid-console-inbox.js' ); ?>"></script>
 <script src="<?php echo $asset( 'public/js/etelid-console-card.js' ); ?>"></script>
 <script src="<?php echo $asset( 'public/js/etelid-console.js' ); ?>"></script>
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-langs.js?v=13" data-walk-am="1" defer></script>
-<script src="<?php echo $asset( 'public/js/etelid-console-am.js' ); ?>" defer></script>
+<?php etelid_langs_script(); ?>
 </body>
 </html>

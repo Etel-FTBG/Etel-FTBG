@@ -82,8 +82,13 @@ if "'beta', 'soon', 'off'" not in lc or 'lang_state_' not in lc:
 OTHERS = ['Etel.Pay/wallet/login.html', 'Etel.Pay/wallet/wallet.html', 'Etel.Pay/wallet/send.html', 'Etel.Pay/wallet/profile.html', 'EtelAi/login.html', 'EtelAi/admin.html', 'EtelAi/customer.html', 'EtelAi/index.html',
           'EtelERP/index.html', 'EtelTaxi/index.html', 'EtelTaxi/driver.html', 'EtelTaxi/admin.html', 'EtelTaxi/verify.html', 'EtelGroup/index.html', 'EtelGroup/admin.html', 'EtelGroup/investors/portal.html',
           'EtelGroup/investors/admin.html', 'EtelGebeya/admin.html', 'EtelGebeya/app/Views/_layouts/dark.php', 'EtelGebeya/app/Views/_layouts/public.php', 'EtelMadeya/index.php', 'EtelMadeya/admin/index.php',
-          'EtelId/templates/portal.php', 'EtelId/templates/auth-page.php', 'EtelId/templates/admin-console.php', 'EtelId/templates/apply-form.php', 'EtelId/templates/profile-update.php',
-          'EtelId/templates/reset-password.php', 'EtelId/templates/verify.php']
+          ]
+# Etel-ID loads its OWN copy of the picker from the plugin folder (id.etel.et is under the main site's script rule, so the main-site address was blocked): see tools/i18n/build_etelid_langs.py
+ETELID = ['portal', 'auth-page', 'admin-console', 'apply-form', 'profile-update', 'reset-password', 'verify']
+for f in ETELID:
+    t = rd('EtelId/templates/' + f + '.php')
+    if '<?php etelid_langs_script(); ?>' not in t or '/delivery/js/etel-langs.js' in t:
+        bad.append('EtelId/templates/' + f + '.php must load the picker with etelid_langs_script() (the plugin copy), not from /delivery')
 for f in OTHERS:
     if not re.search(r'<script src="(?:<\?php echo esc_url\( etelid_sites_root\(\) \); \?>)?/delivery/js/etel-langs\.js\?v=[0-9.]+"', rd(f)):
         bad.append(f + ' does not load /delivery/js/etel-langs.js')

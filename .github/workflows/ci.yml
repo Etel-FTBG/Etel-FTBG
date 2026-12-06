@@ -32,6 +32,8 @@ jobs:
         run: php EtelId/tests/inbox_unit.php
       - name: Console person card
         run: php EtelId/tests/card_unit.php
+      - name: Etel-ID language switcher files are up to date
+        run: python3 tools/i18n/build_etelid_langs.py --check
       - name: Coming Soon settings panel
         run: php EtelId/tests/soon_admin_unit.php
       - name: Coming Soon status endpoint and Delivery API gate
