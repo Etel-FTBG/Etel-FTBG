@@ -67,7 +67,9 @@ check('boot.php routes market_delivery_quote to MarketLinkController', preg_matc
 $k = strpos($ctl, 'etel_market_link_require_key()'); $s = strpos($ctl, 'etel_market_link_is_on('); $q = strpos($ctl, 'etel_package_quote(');
 check('the controller checks the service key first, then the switch, then quotes', $k !== false && $s !== false && $q !== false && $k < $s && $s < $q);
 check('the switch is off by default (MARKET_LINK_ENABLED, default 0)', strpos($ctl, "etel_env('MARKET_LINK_ENABLED', 'CFG_MARKET_LINK_ENABLED', '0')") !== false);
-check('it creates nothing: no INSERT, UPDATE or DELETE in the new files', !preg_match('/\b(INSERT|UPDATE|DELETE)\b/i', $ctl . file_get_contents($lib)));
+$quoteCtl = substr($ctl, 0, strpos($ctl, "case 'market_delivery_create'") ?: strlen($ctl));
+$quoteLib = substr(file_get_contents($lib), 0, strpos(file_get_contents($lib), '// ---- Step 4') ?: strlen(file_get_contents($lib)));
+check('the quote creates nothing: no INSERT, UPDATE or DELETE in the quote code', !preg_match('/\b(INSERT|UPDATE|DELETE)\b/i', $quoteCtl . $quoteLib));
 check('the new files are ASCII only', !preg_match('/[^\x00-\x7F]/', $ctl . file_get_contents($lib)));
 
 echo $fails ? "\nFAILED: $fails\n" : "\nAll passed\n";

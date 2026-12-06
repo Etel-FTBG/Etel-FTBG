@@ -73,3 +73,75 @@ function etel_market_link_answer($quote, $pick) {
     return array('currency' => 'ETB', 'fee' => $pick['fee'], 'vehicle_class' => $pick['vehicle_class'], 'label' => $pick['label'],
         'distance_km' => $quote['distance_km'], 'eta_min' => $quote['eta_min'], 'options' => $opts);
 }
+
+// ---- Step 4: make the job for a Market order that is already paid ----
+
+// What the Market sends to create a job -> array(ref, expected_fee, base (for etel_market_link_input), recipient_name, recipient_phone, sender_name, sender_phone, description, notes) or an error string.
+// market_ref is the Market's own order code (letters, digits, - and _ only); the same ref never makes a second job.
+function etel_market_link_job_input($in) {
+    if (!is_array($in)) return 'Send the order details.';
+    $ref = isset($in['market_ref']) ? trim((string) $in['market_ref']) : '';
+    if (!preg_match('/^[A-Za-z0-9_-]{3,40}$/', $ref)) return 'market_ref must be 3 to 40 letters, digits, - or _.';
+    $fee = (isset($in['expected_fee']) && is_numeric($in['expected_fee'])) ? intval(round(floatval($in['expected_fee']))) : 0;
+    if ($fee <= 0 || $fee > 5000) return 'expected_fee must be the Delivery price the buyer was charged.';
+    $base = etel_market_link_input($in);
+    if (is_string($base)) return $base;
+    $rname = isset($in['recipient_name']) ? trim(preg_replace('/[\x00-\x1F\x7F]/', ' ', (string) $in['recipient_name'])) : '';
+    if ($rname === '' || strlen($rname) > 120) return 'recipient_name is needed.';
+    $desc = isset($in['description']) ? trim(preg_replace('/[\x00-\x1F\x7F]/', ' ', (string) $in['description'])) : '';
+    if ($desc === '') $desc = 'Market order ' . $ref;
+    return array('ref' => $ref, 'expected_fee' => $fee, 'base' => $base, 'recipient_name' => $rname,
+        'recipient_phone' => isset($in['recipient_phone']) ? (string) $in['recipient_phone'] : '',
+        'sender_name' => isset($in['sender_name']) ? trim((string) $in['sender_name']) : '',
+        'sender_phone' => isset($in['sender_phone']) ? (string) $in['sender_phone'] : '',
+        'description' => substr($desc, 0, 255),
+        'notes' => isset($in['notes']) ? substr(trim(preg_replace('/[\x00-\x1F\x7F]/', ' ', (string) $in['notes'])), 0, 400) : '');
+}
+
+// Adds orders.market_ref (the Market order code, one job per code). Safe to call many times.
+function etel_market_link_ensure_schema($pdo) {
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try {
+        $have = false;
+        foreach ($pdo->query('SHOW COLUMNS FROM orders')->fetchAll() as $c) { if ($c['Field'] === 'market_ref') $have = true; }
+        if (!$have) $pdo->exec('ALTER TABLE orders ADD COLUMN market_ref VARCHAR(40) NULL DEFAULT NULL, ADD UNIQUE KEY uq_orders_market_ref (market_ref)');
+    } catch (Exception $e) { error_log('[ETEL] market link schema: ' . $e->getMessage()); }
+}
+
+// The job already made for this Market order, or null.
+function etel_market_link_find($pdo, $ref) {
+    etel_market_link_ensure_schema($pdo);
+    $q = $pdo->prepare("SELECT id, order_code, status, delivery_fee FROM orders WHERE market_ref = ? LIMIT 1");
+    $q->execute(array($ref));
+    $r = $q->fetch();
+    return $r ? $r : null;
+}
+
+// Makes the job. The buyer already paid the Market, so the job is marked paid (the courier collects no cash) and tagged with market_ref
+// so a list can show what the Market owes Delivery. Refuses when Delivery's price today differs from what the buyer was charged.
+// Returns array('ok' => true, order_id, order_code, status, delivery_fee, repeat) or array('ok' => false, 'message', 'code').
+function etel_market_link_create($pdo, $bridge_user, $job) {
+    $have = etel_market_link_find($pdo, $job['ref']);
+    if ($have) return array('ok' => true, 'repeat' => true, 'order_id' => intval($have['id']), 'order_code' => $have['order_code'], 'status' => $have['status'], 'delivery_fee' => intval($have['delivery_fee']));
+    $q = etel_package_quote($pdo, $job['base']['pickup'], $job['base']['drop'], $job['base']['details']);
+    if (empty($q['ok'])) return array('ok' => false, 'code' => 422, 'message' => isset($q['message']) ? $q['message'] : 'No price for this trip.');
+    $pick = etel_market_link_pick($q);
+    if (!$pick) return array('ok' => false, 'code' => 422, 'message' => 'No vehicle can carry this parcel.');
+    if (intval($pick['fee']) !== intval($job['expected_fee'])) {
+        return array('ok' => false, 'code' => 409, 'message' => 'The Delivery price changed (now ' . intval($pick['fee']) . ' ETB, buyer was charged ' . intval($job['expected_fee']) . ' ETB). No job was made.');
+    }
+    $r = etel_package_create($pdo, $bridge_user, array(
+        'pickup' => $job['base']['pickup'], 'drop' => $job['base']['drop'], 'size' => $job['base']['details']['size'], 'weight_kg' => $job['base']['details']['weight_kg'],
+        'vehicle_class' => $pick['vehicle_class'], 'description' => $job['description'], 'recipient_name' => $job['recipient_name'], 'recipient_phone' => $job['recipient_phone'],
+        'sender_name' => $job['sender_name'], 'sender_phone' => $job['sender_phone'], 'notes' => trim('Etel Market ' . $job['ref'] . '. ' . $job['notes']),
+        'payment_method' => 'telebirr', 'ack_prohibited' => true));
+    if (empty($r['ok'])) return array('ok' => false, 'code' => 422, 'message' => isset($r['message']) ? $r['message'] : 'Could not make the job.');
+    try {
+        $pdo->prepare("UPDATE orders SET payment_status = 'paid', market_ref = ? WHERE id = ? AND market_ref IS NULL")->execute(array($job['ref'], intval($r['order_id'])));
+    } catch (Exception $e) {
+        error_log('[ETEL] market link tag: ' . $e->getMessage());   // a duplicate ref lost the race: the other job stands
+    }
+    return array('ok' => true, 'repeat' => false, 'order_id' => intval($r['order_id']), 'order_code' => $r['order_code'], 'status' => 'pending', 'delivery_fee' => intval($pick['fee']));
+}
