@@ -1,0 +1,26 @@
+/* Etel-ID: the user-facing words of the sign-in, apply, verify and portal pages are in the Amharic dictionary.
+   Reads each template, takes the text that a person sees, and checks the main ones are translated. */
+var fs = require('fs'), path = require('path');
+var dict = {};
+global.EtelLangs = { add: function (c, d) { if (c === 'am') dict = d; } };
+eval(fs.readFileSync(path.join(__dirname, '../public/i18n/am.js'), 'utf8'));
+var T = path.join(__dirname, '../templates/');
+var need = {
+  'auth-page.php': ['Etel-ID · One identity for every service', 'OR', 'Latin name', '[ ] At least 8 characters', '— Select a region first —'],
+  'apply-form.php': ['Confirm & Register', 'Photo & ID', 'Review & Submit', '📷 Take Photo', '🤳 Take Selfie (Front Camera)', 'e.g. Bole'],
+  'verify.php': ['🔍 Check an Etel-ID', '🔍 Verify Another ID', 'e.g. EG-2026-00001'],
+  'portal.php': ['🔐 Change Password', '🔐 Two-step sign-in', 'My NFC Card', 'Add to Home Screen', 'Emergency Info', 'Pending Review']
+};
+var fail = 0, n = 0;
+Object.keys(need).forEach(function (f) {
+  var src = fs.readFileSync(T + f, 'utf8').replace(/&middot;/g, '\u00b7');
+  need[f].forEach(function (t) {
+    n++;
+    var inPage = src.indexOf(t.replace(/&/g, '&amp;')) >= 0 || src.indexOf(t) >= 0;
+    var ok = !!dict[t] && dict[t] !== t;
+    if (!inPage) { console.log('FAIL not on page ' + f + ': ' + t); fail++; }
+    else if (!ok) { console.log('FAIL no Amharic for ' + f + ': ' + t); fail++; }
+  });
+});
+console.log(fail ? fail + ' FAILED' : 'ALL PASS\n' + n + ' checks passed');
+process.exit(fail ? 1 : 0);
