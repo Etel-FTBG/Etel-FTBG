@@ -30,6 +30,17 @@ function etelid_sites_root() {
     return ( isset( $p['scheme'] ) ? $p['scheme'] : 'https' ) . '://' . $host;
 }
 
+/* The language switcher (picker + dictionaries) is served from the plugin itself, NOT from the main site: id.etel.et sits under the main site's
+ * security rule (CSP) that only lets scripts load from 'self' and a short list, so the picker from ethelmarket.com was blocked on every EtelID page.
+ * The files are made by tools/i18n/build_etelid_langs.py. The ?v= is the newest file time, so a changed word shows at once. */
+function etelid_langs_script() {
+    $v = 0;
+    foreach ( array_merge( array( ETELID_PATH . 'public/js/etel-langs.js' ), (array) glob( ETELID_PATH . 'public/i18n/*.js' ) ) as $f ) {
+        $t = (int) @filemtime( $f ); if ( $t > $v ) $v = $t;
+    }
+    echo '<script src="' . esc_url( ETELID_URL . 'public/js/etel-langs.js?v=' . $v ) . '" data-walk-am="1" defer></script>' . "\n";
+}
+
 /* A saved sibling-system address (Driver / Rider / Customer app ...) made safe for every name EtelID is opened on:
  * a path that starts with "/" and an address on id.etel.et itself both point to the main site, where the siblings live. */
 function etelid_sibling_url( $url ) {

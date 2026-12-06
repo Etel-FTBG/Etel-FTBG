@@ -18,3 +18,7 @@ Add a row with the English text exactly as the app shows it, then the translatio
 
 ## Add another language
 Add it to `LANGS` in `delivery/js/etel-langs.js`, add a column to the table and the code to `CODES` in `build_langs.py`, and allow the two-letter code in `set_user_language` in `delivery/api/boot.php`.
+
+## Etel-ID (id.etel.et) has its own copy
+id.etel.et sits under the main site's script rule, which blocked the picker when it came from ethelmarket.com. So Etel-ID serves the picker and the dictionaries from its own plugin folder (`EtelId/public/js/etel-langs.js`, `EtelId/public/i18n/*.js`). Do not edit those files: run
+`python3 tools/i18n/build_etelid_langs.py`. It builds them from `delivery/js/etel-langs.js`, `strings.tsv` (shared words) and `etelid_strings.tsv` (Etel-ID words: English and Amharic; they win over the shared ones). CI runs it with `--check`.

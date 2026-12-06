@@ -1,0 +1,281 @@
+English	am
++ Issue ID	+ መታወቂያ ስጥ
++ Issue new ID	+ አዲስ መታወቂያ ስጥ
+Add a person who already has an Etel-ID. Real staff must switch on two-step sign-in before they can enter the console.	የኢትኤል መታወቂያ ያለውን ሰው ጨምር። እውነተኛ ሠራተኞች ወደ ኮንሶሉ ከመግባታቸው በፊት ባለሁለት ደረጃ መግቢያን ማብራት አለባቸው።
+Add staff	ሠራተኛ ጨምር
+Admin phone	የአስተዳዳሪ ስልክ
+All severities	ሁሉም ደረጃዎች
+Amharic name	የአማርኛ ስም
+Approved automatically	በራስ-ሰር ጸድቋል
+Assign role	ሚና ስጥ
+Automatic	ራስ-ሰር
+Back of ID	የመታወቂያ ጀርባ
+Biometric	ባዮሜትሪክ
+Blood type	የደም ዓይነት
+Check-in log	የመግቢያ መዝገብ
+Classic Etel-ID pages	ክላሲክ የኢትኤል መታወቂያ ገጾች
+Companies & messages	ኩባንያዎች እና መልዕክቶች
+Company & access	ኩባንያ እና ፈቃድ
+Company roles	የኩባንያ ሚናዎች
+Company staff roles, the demo team and the Test period (Super Admin only)	የኩባንያ ሠራተኛ ሚናዎች፣ የሙከራ ቡድን እና የሙከራ ጊዜ (ለዋና አስተዳዳሪ ብቻ)
+Confidence	የመተማመን ደረጃ
+Confirm password	የይለፍ ቃል አረጋግጥ
+Contact email	የመገናኛ ኢሜይል
+Could not copy	መቅዳት አልተቻለም
+Could not read that image	ምስሉን ማንበብ አልተቻለም
+Create a corporate Etel-ID card	የኩባንያ ኢትኤል መታወቂያ ካርድ ፍጠር
+Create demo team (one tap)	የሙከራ ቡድን ፍጠር (በአንድ ንክኪ)
+Critical	አስቸኳይ
+Customer app URL	የደንበኛ መተግበሪያ አድራሻ
+DEMO	ሙከራ
+Danger zone	የአደጋ ክፍል
+Date of birth	የትውልድ ቀን
+Date of birth *	የትውልድ ቀን *
+Delivery admin	የዴሊቨሪ አስተዳዳሪ
+Demo accounts can sign in only while this is ON. Keep it OFF except while you test. It must be OFF on launch day.	የሙከራ አካውንቶች መግባት የሚችሉት ይህ ሲበራ ብቻ ነው። በምትሞክሩበት ጊዜ ብቻ አብሩት። በጅማሬ ቀን መጥፋት አለበት።
+Demo passwords - copy now	የሙከራ የይለፍ ቃሎች - አሁን ቅዱ
+Demo team	የሙከራ ቡድን
+Deploy	አስገባ
+Deploy a plugin patch (.zip)	የፕለጊን ማስተካከያ አስገባ (.zip)
+Deploy failed.	ማስገባት አልተሳካም።
+Deploy patch	ማስተካከያ አስገባ
+Deployed.	ገብቷል።
+Deploying…	በማስገባት ላይ…
+Device	መሣሪያ
+Device biometric	የመሣሪያ ባዮሜትሪክ
+Device biometrics, NFC cards and two-step sign-in	የመሣሪያ ባዮሜትሪክ፣ የNFC ካርዶች እና ባለሁለት ደረጃ መግቢያ
+Dispatcher	አሰማራች
+Do not send	አትላክ
+Driver app URL	የሾፌር መተግበሪያ አድራሻ
+End test	ሙከራውን ጨርስ
+Enforce	አስገድድ
+Etel-ID Admin	የኢትኤል መታወቂያ አስተዳዳሪ
+Etel-ID issued	የተሰጠ የኢትኤል መታወቂያ
+Etel-ID prefix	የኢትኤል መታወቂያ መነሻ ፊደል
+Etel-ID, phone or Etel Code	የኢትኤል መታወቂያ፣ ስልክ ወይም የኢትኤል ኮድ
+Event	ክስተት
+Every identity event, newest first	ሁሉም የመታወቂያ ክስተቶች፣ አዲሱ መጀመሪያ
+Expired	ጊዜው አልፏል
+Face	ፊት
+Failed	አልተሳካም
+Fayda FIN	የፋይዳ FIN
+Fayda quick register	ፈጣን የፋይዳ ምዝገባ
+Fayda register	የፋይዳ ምዝገባ
+Fields marked * are required. The number is marked verified because staff issue it face to face.	* ያለባቸው መስኮች ግዴታ ናቸው። ቁጥሩ የተረጋገጠ ተብሎ የሚመዘገበው ሠራተኛው ፊት ለፊት ስለሚሰጥ ነው።
+Filter by Etel-ID…	በኢትኤል መታወቂያ አጣራ…
+Finance	ፋይናንስ
+Find a member and open the print-ready card	አባል ፈልግ እና ለህትመት የተዘጋጀውን ካርድ ክፈት
+Fingerprint	አሻራ
+Fingerprint, face, NFC and device scans	የአሻራ፣ የፊት፣ የNFC እና የመሣሪያ ቅኝቶች
+Front of ID	የመታወቂያ ፊት
+Full name (Amharic)	ሙሉ ስም (አማርኛ)
+Full name (Latin) *	ሙሉ ስም (ላቲን) *
+Full name *	ሙሉ ስም *
+Generates and stores the QR image for every member, so cards and the portal never wait on an outside service. Safe to run again at any time.	ካርዶችና ፖርታሉ የውጭ አገልግሎት እንዳይጠብቁ ለእያንዳንዱ አባል የQR ምስል ይፈጥራል እና ያስቀምጣል። በማንኛውም ጊዜ እንደገና ማስኬድ ደህንነቱ የተጠበቀ ነው።
+Group admin	የቡድን አስተዳዳሪ
+Important	አስፈላጊ
+Investor admin	የባለሀብት አስተዳዳሪ
+Issue Etel-ID	የኢትኤል መታወቂያ ስጥ
+Issued	ተሰጥቷል
+Issuing…	በመስጠት ላይ…
+Jump to the rest of the Etel system	ወደ ሌሎች የኢትኤል ሥርዓቶች ዝለል
+KYC	KYC
+KYC level	የKYC ደረጃ
+Link NFC card	የNFC ካርድ አገናኝ
+Link a member to a company as admin, manager, staff… This is who receives payments and payouts for that company.	አባልን ከኩባንያ ጋር እንደ አስተዳዳሪ፣ ሥራ አስኪያጅ፣ ሠራተኛ… አገናኝ። ለዚያ ኩባንያ ክፍያዎችን የሚቀበለው ይህ ሰው ነው።
+Log only	መዝግብ ብቻ
+Manager	ሥራ አስኪያጅ
+Mark all read	ሁሉንም እንደተነበበ አድርግ
+Marked read	እንደተነበበ ተደርጓል
+Member Etel-ID or phone	የአባል ኢትኤል መታወቂያ ወይም ስልክ
+Member registered	አባል ተመዝግቧል
+Member view	የአባል እይታ
+Method	ዘዴ
+My profile	የእኔ መገለጫ
+NFC	NFC
+NFC card	የNFC ካርድ
+Name, date of birth and phone are required	ስም፣ የትውልድ ቀን እና ስልክ ያስፈልጋሉ
+Need admin approval	የአስተዳዳሪ ፈቃድ ያስፈልጋል
+Need renewal	ማደስ ያስፈልጋል
+Network error	የኔትወርክ ስህተት
+Network error - check your connection.	የኔትወርክ ስህተት - ግንኙነትዎን ይፈትሹ።
+New applications	አዲስ ማመልከቻዎች
+New password	አዲስ የይለፍ ቃል
+New password (8+ characters)	አዲስ የይለፍ ቃል (8+ ቁምፊዎች)
+Next of kin	የቅርብ ዘመድ
+No activity recorded yet.	እስካሁን ምንም እንቅስቃሴ አልተመዘገበም።
+No check-in events yet. Events appear here when members use NFC cards, fingerprint readers or the device terminal.	እስካሁን ምንም የመግቢያ ክስተት የለም። አባላት የNFC ካርድ፣ የአሻራ አንባቢ ወይም የመሣሪያ ተርሚናል ሲጠቀሙ ክስተቶች እዚህ ይታያሉ።
+No company roles assigned yet.	እስካሁን የተሰጠ የኩባንያ ሚና የለም።
+No demo accounts yet.	እስካሁን የሙከራ አካውንት የለም።
+No log entries found.	ምንም የመዝገብ ግቤት አልተገኘም።
+No members found.	ምንም አባል አልተገኘም።
+No scans yet.	እስካሁን ምንም ቅኝት የለም።
+No staff roles.	ምንም የሠራተኛ ሚና የለም።
+No staff yet.	እስካሁን ሠራተኛ የለም።
+Not enrolled	አልተመዘገበም
+Not linked	አልተገናኘም
+Not set up	አልተዘጋጀም
+Notes	ማስታወሻዎች
+Nothing here. You are all caught up.	እዚህ ምንም የለም። ሁሉንም ጨርሰዋል።
+Nothing yet.	እስካሁን ምንም የለም።
+OFF	ጠፍቷል
+ON - demo accounts can sign in	በርቷል - የሙከራ አካውንቶች መግባት ይችላሉ
+Occupation	ሥራ
+One demo account for each ready-made role. Demo accounts never reach other Etel apps, and can never reset a password, review Fayda photos or edit a member.	ለእያንዳንዱ ዝግጁ ሚና አንድ የሙከራ አካውንት። የሙከራ አካውንቶች ሌሎች የኢትኤል መተግበሪያዎች ጋር አይደርሱም፣ የይለፍ ቃል ማስተካከል፣ የፋይዳ ፎቶ መገምገም ወይም አባል ማስተካከል አይችሉም።
+Only what your role may see. Tap an item to mark it read and open the page.	ሚናዎ እንዲያይ የተፈቀደው ብቻ። እንደተነበበ ለማድረግ እና ገጹን ለመክፈት ንጥሉን ይንኩ።
+Open members	አባላትን ክፈት
+Open my portal	የእኔን ፖርታል ክፈት
+Open the card →	ካርዱን ክፈት →
+Organisation name	የድርጅት ስም
+Organisation, ID rules, messaging and app links	ድርጅት፣ የመታወቂያ ሕጎች፣ መልዕክት እና የመተግበሪያ አገናኞች
+Owner	ባለቤት
+Pass 2	ሁለተኛ ማለፊያ
+Patch deployed	ማስተካከያ ገብቷል
+Permanently delete	እስከመጨረሻው ሰርዝ
+Person	ሰው
+Photograph both sides of the person’s Fayda ID. The front photo becomes their profile picture. Then confirm the details below.	የሰውየውን የፋይዳ መታወቂያ ሁለቱንም ጎኖች ፎቶ ያንሱ። የፊት ፎቶው የመገለጫ ሥዕላቸው ይሆናል። ከዚያ ከታች ያሉትን ዝርዝሮች ያረጋግጡ።
+Pre-generate QR images so cards load instantly	ካርዶች በቅጽበት እንዲከፈቱ የQR ምስሎችን አስቀድመህ ፍጠር
+Primary company	ዋና ኩባንያ
+Profit-share desk	የትርፍ ድርሻ ክፍል
+QR cache	የQR ማከማቻ
+QR cache complete	የQR ማከማቻ ተጠናቋል
+Quick actions	ፈጣን ተግባራት
+Recent scans	የቅርብ ጊዜ ቅኝቶች
+Register a person from their Fayda ID photos	ሰውን ከፋይዳ መታወቂያ ፎቶዎቻቸው ይመዝግቡ
+Register member	አባል መዝግብ
+Registering…	በመመዝገብ ላይ…
+Remove this person from staff? Their Etel-ID account stays.	ይህን ሰው ከሠራተኞች ያስወግዱ? የኢትኤል መታወቂያ አካውንታቸው ይቀራል።
+Remove this role?	ይህን ሚና ያስወግዱ?
+Removed	ተወግዷል
+Reset password	የይለፍ ቃል ዳግም አስጀምር
+Reset two-step sign-in	ባለሁለት ደረጃ መግቢያን ዳግም አስጀምር
+Reset two-step sign-in for this member?	የዚህን አባል ባለሁለት ደረጃ መግቢያ ዳግም ያስጀምሩ?
+Result	ውጤት
+Revoke device biometric	የመሣሪያ ባዮሜትሪክ ሰርዝ
+Revoke this member’s device biometric? They will need to register again.	የዚህን አባል የመሣሪያ ባዮሜትሪክ ይሰርዙ? እንደገና መመዝገብ ይኖርባቸዋል።
+Revoked	ተሰርዟል
+Rider app URL	የተሳፋሪ መተግበሪያ አድራሻ
+Rides & deliveries	ጉዞዎች እና ዴሊቨሪዎች
+Running…	በመሥራት ላይ…
+Save card	ካርዱን አስቀምጥ
+Save settings	ቅንብሮችን አስቀምጥ
+Save staff mode	የሠራተኛ ሁኔታን አስቀምጥ
+Saving...	በማስቀመጥ ላይ...
+Scans	ቅኝቶች
+Search name, Etel-ID or phone…	ስም፣ የኢትኤል መታወቂያ ወይም ስልክ ፈልግ…
+Search name, Etel-ID, phone, FIN…	ስም፣ የኢትኤል መታወቂያ፣ ስልክ፣ FIN ፈልግ…
+Search, review and manage every Etel-ID	እያንዳንዱን የኢትኤል መታወቂያ ፈልግ፣ ገምግም እና አስተዳድር
+Search...	ፈልግ...
+Send login details by	የመግቢያ ዝርዝሮችን በዚህ ላክ
+Send via Telegram →	በቴሌግራም ላክ →
+Send via WhatsApp →	በዋትስአፕ ላክ →
+Set a new password for a member	ለአባል አዲስ የይለፍ ቃል ያዘጋጁ
+Shown only once. They are not saved anywhere and are not in any log.	አንድ ጊዜ ብቻ ይታያል። የትም አይቀመጡም፣ በምንም መዝገብ ውስጥ የሉም።
+Sign in with phone	በስልክ ግባ
+Something went wrong.	የሆነ ችግር ተፈጥሯል።
+Staff & demo team	ሠራተኞች እና የሙከራ ቡድን
+Staff audit	የሠራተኛ ኦዲት
+Staff mode	የሠራተኛ ሁኔታ
+Start backfill	መሙላት ጀምር
+Success	ተሳክቷል
+Super Admin	ዋና አስተዳዳሪ
+Switch OFF (signs demo accounts out)	አጥፋ (የሙከራ አካውንቶችን ያስወጣል)
+Switch ON	አብራ
+TEST PERIOD IS ON - demo accounts can sign in. Switch it OFF before launch day (Staff & demo team).	የሙከራ ጊዜ በርቷል - የሙከራ አካውንቶች መግባት ይችላሉ። ከጅማሬ ቀን በፊት ያጥፉት (ሠራተኞች እና የሙከራ ቡድን)።
+Tap a row to open the full profile and actions.	ሙሉ መገለጫውን እና ተግባራቱን ለመክፈት ረድፉን ይንኩ።
+Target	ዒላማ
+Telegram bot token	የቴሌግራም ቦት ቶከን
+Telegram bot username	የቴሌግራም ቦት የተጠቃሚ ስም
+Temporary password:	ጊዜያዊ የይለፍ ቃል፦
+Test period	የሙከራ ጊዜ
+This week	በዚህ ሳምንት
+Time	ሰዓት
+Total issued	ጠቅላላ የተሰጠ
+Two-step	ባለሁለት ደረጃ
+Two-step ON	ባለሁለት ደረጃ በርቷል
+Type a name, Etel-ID or phone to find a member.	አባል ለመፈለግ ስም፣ የኢትኤል መታወቂያ ወይም ስልክ ይጻፉ።
+Type at least 2 characters.	ቢያንስ 2 ቁምፊዎችን ይጻፉ።
+Under review	በግምገማ ላይ
+Upload a patch	ማስተካከያ ስቀል
+Used to send new members their login details. Leave a secret blank to keep the current one.	ለአዲስ አባላት የመግቢያ ዝርዝራቸውን ለመላክ ያገለግላል። አሁን ያለውን ለማቆየት ሚስጥሩን ባዶ ይተዉት።
+Valid IDs	ትክክለኛ መታወቂያዎች
+Valid for (years)	የሚያገለግልበት ጊዜ (ዓመት)
+View profile	መገለጫ እይ
+Welcome. Open a page from the menu.	እንኳን ደህና መጡ። ከምናሌው ገጽ ይክፈቱ።
+What	ምን
+What each role may do. Everything not listed (Settings, Updater, deleting members, company roles, website pages) stays Super Admin only.	እያንዳንዱ ሚና ምን ማድረግ ይችላል። ያልተዘረዘረው ሁሉ (ቅንብሮች፣ አዘምን፣ አባላትን መሰረዝ፣ የኩባንያ ሚናዎች፣ የድረ-ገጽ ገጾች) ለዋና አስተዳዳሪ ብቻ ነው።
+What needs your attention, for your role	ለሚናዎ ትኩረት የሚያስፈልገው
+WhatsApp phone ID	የዋትስአፕ ስልክ መታወቂያ
+WhatsApp token	የዋትስአፕ ቶከን
+Who	ማን
+Who changed staff, roles and the Test period.	ሠራተኞችን፣ ሚናዎችን እና የሙከራ ጊዜን ማን እንደለወጠ።
+Who is admin or staff at each Etel company	በእያንዳንዱ የኢትኤል ኩባንያ ማን አስተዳዳሪ ወይም ሠራተኛ እንደሆነ
+WordPress admin	የዎርድፕረስ አስተዳዳሪ
+Woreda	ወረዳ
+Working…	በመሥራት ላይ…
+Your Etel-ID system at a glance	የእርስዎ የኢትኤል መታወቂያ ሥርዓት በጨረፍታ
+Language list is not ready yet. Try again in a moment.	የቋንቋ ዝርዝር ገና ዝግጁ አይደለም። ከጥቂት ቆይታ በኋላ እንደገና ይሞክሩ።
+Registrar	መዝጋቢ
+KYC / Fayda Reviewer	የKYC / ፋይዳ ገምጋሚ
+Card Printing Officer	የካርድ ህትመት ኃላፊ
+Support Agent	የድጋፍ ወኪል
+NFC / Biometric Officer	የNFC / ባዮሜትሪክ ኃላፊ
+Security Auditor	የደህንነት ኦዲተር
+Reporting User	ሪፖርት ተጠቃሚ
+Latest members	የቅርብ ጊዜ አባላት
+Status mix	የሁኔታ ድብልቅ
+Latest scans	የቅርብ ጊዜ ቅኝቶች
+Current roles	አሁን ያሉ ሚናዎች
+Assign a role	ሚና ስጥ
+Fayda ID photos	የፋይዳ መታወቂያ ፎቶዎች
+Mark phone verified	ስልኩን እንደተረጋገጠ አድርግ
+Choose patch .zip	የማስተካከያ .zip ምረጥ
+Credential delivery	የመግቢያ ዝርዝር አቀራረብ
+Tap to add photo	ፎቶ ለመጨመር ይንኩ
+Deploy a plugin patch	የፕለጊን ማስተካከያ አስገባ
+Find a member	አባል ፈልግ
+QR cache backfill	የQR ማከማቻ መሙላት
+Open card	ካርድ ክፈት
+Delete member	አባል ሰርዝ
+Portal app links	የፖርታል መተግበሪያ አገናኞች
+ID rules	የመታወቂያ ሕጎች
+Organisation	ድርጅት
+Next ›	ቀጣይ ›
+‹ Prev	‹ ቀዳሚ
+See members and their profile	አባላትን እና መገለጫቸውን ማየት
+Issue a new Etel-ID	አዲስ የኢትኤል መታወቂያ መስጠት
+Edit a member, change status, verify phone	አባል ማስተካከል፣ ሁኔታ መቀየር፣ ስልክ ማረጋገጥ
+Review Fayda ID photos (approve or reject)	የፋይዳ መታወቂያ ፎቶዎችን መገምገም (ማጽደቅ ወይም አለመቀበል)
+Print cards and make QR images	ካርዶችን ማተም እና የQR ምስሎችን መፍጠር
+See biometric and NFC status	የባዮሜትሪክ እና የNFC ሁኔታን ማየት
+Link an NFC card, revoke a device biometric	የNFC ካርድ ማገናኘት፣ የመሣሪያ ባዮሜትሪክ መሰረዝ
+See the check-in log	የመግቢያ መዝገብን ማየት
+See the audit log	የኦዲት መዝገብን ማየት
+See company roles	የኩባንያ ሚናዎችን ማየት
+Issues new Etel-IDs and keeps member details right.	አዲስ የኢትኤል መታወቂያ ይሰጣል እና የአባላትን ዝርዝር ትክክል ያደርጋል።
+Checks Fayda ID photos and approves or rejects them.	የፋይዳ መታወቂያ ፎቶዎችን ይፈትሻል፣ ያጸድቃል ወይም አይቀበልም።
+Prints cards and makes QR images.	ካርዶችን ያትማል እና የQR ምስሎችን ይፈጥራል።
+Helps members who forgot their password. Cannot edit or issue.	የይለፍ ቃላቸውን የረሱ አባላትን ይረዳል። ማስተካከል ወይም መስጠት አይችልም።
+Links NFC cards and handles device biometrics and check-ins.	የNFC ካርዶችን ያገናኛል፣ የመሣሪያ ባዮሜትሪክ እና መግቢያዎችን ያስተናግዳል።
+Looks at the audit log, check-ins and company roles. Cannot change anything.	የኦዲት መዝገብን፣ መግቢያዎችን እና የኩባንያ ሚናዎችን ይመለከታል። ምንም መለወጥ አይችልም።
+Sees members and the audit log. Cannot change anything.	አባላትን እና የኦዲት መዝገብን ያያል። ምንም መለወጥ አይችልም።
+Test period is ON	የሙከራ ጊዜ በርቷል
+Demo accounts can sign in. Switch it OFF before launch day.	የሙከራ አካውንቶች መግባት ይችላሉ። ከጅማሬ ቀን በፊት ያጥፉት።
+Staff without two-step sign-in	ባለሁለት ደረጃ መግቢያ የሌላቸው ሠራተኞች
+{t} cannot enter the console until two-step is on.	ባለሁለት ደረጃ እስኪበራ ድረስ {t} ወደ ኮንሶሉ መግባት አይችልም።
+Sign-in attempts blocked	የተከለከሉ የመግቢያ ሙከራዎች
+Too many sign-in attempts were blocked.	ብዙ የመግቢያ ሙከራዎች ተከልክለዋል።
+Many wrong passwords	ብዙ የተሳሳቱ የይለፍ ቃሎች
+{n} wrong passwords on {t} in the last day.	ባለፈው ቀን በ{t} ላይ {n} የተሳሳቱ የይለፍ ቃሎች።
+Session used from a new place	ከአዲስ ቦታ የተጠቀመ ክፍለ ጊዜ
+Staff signed in without two-step	ሠራተኛ ያለ ባለሁለት ደረጃ ገብቷል
+Fayda ID photos waiting	የሚጠብቁ የፋይዳ መታወቂያ ፎቶዎች
+{t} is waiting for a review.	{t} ግምገማ እየጠበቀ ነው።
+{n} failed check-ins today	ዛሬ {n} ያልተሳኩ የመግቢያ ሙከራዎች
+Fingerprint, face, NFC or device scans failed today. Look for a broken reader or misuse.	የአሻራ፣ የፊት፣ የNFC ወይም የመሣሪያ ቅኝቶች ዛሬ አልተሳኩም። የተበላሸ አንባቢ ወይም አላግባብ መጠቀም ካለ ይመልከቱ።
+{n} new Etel-ID today	ዛሬ {n} አዲስ የኢትኤል መታወቂያ
+{n} new Etel-IDs today	ዛሬ {n} አዲስ የኢትኤል መታወቂያዎች
+Newly issued or registered members.	አዲስ የተሰጡ ወይም የተመዘገቡ አባላት።
+{n} ID expires in 30 days	{n} መታወቂያ በ30 ቀናት ውስጥ ያልቃል
+{n} IDs expire in 30 days	{n} መታወቂያዎች በ30 ቀናት ውስጥ ያልቃሉ
+Members who need a renewed card soon.	በቅርቡ የታደሰ ካርድ የሚያስፈልጋቸው አባላት።
