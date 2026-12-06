@@ -113,7 +113,7 @@ function etel_market_link_ensure_schema($pdo) {
 // The job already made for this Market order, or null.
 function etel_market_link_find($pdo, $ref) {
     etel_market_link_ensure_schema($pdo);
-    $q = $pdo->prepare("SELECT id, order_code, status, delivery_fee FROM orders WHERE market_ref = ? LIMIT 1");
+    $q = $pdo->prepare("SELECT id, order_code, status, delivery_fee, pickup_pin, delivery_pin FROM orders WHERE market_ref = ? LIMIT 1");
     $q->execute(array($ref));
     $r = $q->fetch();
     return $r ? $r : null;
@@ -124,7 +124,8 @@ function etel_market_link_find($pdo, $ref) {
 // Returns array('ok' => true, order_id, order_code, status, delivery_fee, repeat) or array('ok' => false, 'message', 'code').
 function etel_market_link_create($pdo, $bridge_user, $job) {
     $have = etel_market_link_find($pdo, $job['ref']);
-    if ($have) return array('ok' => true, 'repeat' => true, 'order_id' => intval($have['id']), 'order_code' => $have['order_code'], 'status' => $have['status'], 'delivery_fee' => intval($have['delivery_fee']));
+    if ($have) return array('ok' => true, 'repeat' => true, 'order_id' => intval($have['id']), 'order_code' => $have['order_code'], 'status' => $have['status'], 'delivery_fee' => intval($have['delivery_fee']),
+        'pickup_pin' => (string) $have['pickup_pin'], 'delivery_pin' => (string) $have['delivery_pin']);
     $q = etel_package_quote($pdo, $job['base']['pickup'], $job['base']['drop'], $job['base']['details']);
     if (empty($q['ok'])) return array('ok' => false, 'code' => 422, 'message' => isset($q['message']) ? $q['message'] : 'No price for this trip.');
     $pick = etel_market_link_pick($q);
@@ -143,5 +144,36 @@ function etel_market_link_create($pdo, $bridge_user, $job) {
     } catch (Exception $e) {
         error_log('[ETEL] market link tag: ' . $e->getMessage());   // a duplicate ref lost the race: the other job stands
     }
-    return array('ok' => true, 'repeat' => false, 'order_id' => intval($r['order_id']), 'order_code' => $r['order_code'], 'status' => 'pending', 'delivery_fee' => intval($pick['fee']));
+    $pins = $pdo->prepare('SELECT pickup_pin, delivery_pin FROM orders WHERE id = ?');
+    $pins->execute(array(intval($r['order_id'])));
+    $pp = $pins->fetch();
+    return array('ok' => true, 'repeat' => false, 'order_id' => intval($r['order_id']), 'order_code' => $r['order_code'], 'status' => 'pending', 'delivery_fee' => intval($pick['fee']),
+        'pickup_pin' => $pp ? (string) $pp['pickup_pin'] : '', 'delivery_pin' => $pp ? (string) $pp['delivery_pin'] : '');
+}
+
+// ---- Step 5a: the Market asks how a job is going (read only, no PINs) ----
+
+// Delivery's own order status -> what the Market is told. A job in transit counts as picked up.
+function etel_market_link_status_name($s) {
+    $map = array('pending' => 'pending', 'assigned' => 'assigned', 'picked_up' => 'picked_up', 'in_transit' => 'picked_up', 'delivered' => 'delivered', 'cancelled' => 'cancelled');
+    return isset($map[$s]) ? $map[$s] : 'pending';
+}
+
+// What the Market sends -> array('ref' => market_ref) (same rules as when the job was made), or an error string.
+function etel_market_link_status_input($in) {
+    if (!is_array($in)) return 'Send the market_ref.';
+    $ref = isset($in['market_ref']) ? trim((string) $in['market_ref']) : '';
+    if (!preg_match('/^[A-Za-z0-9_-]{3,40}$/', $ref)) return 'market_ref must be 3 to 40 letters, digits, - or _.';
+    return array('ref' => $ref);
+}
+
+// The answer for one job, or null when there is none. Only status, job code and delivery time: never a PIN, phone or token.
+function etel_market_link_status($pdo, $ref) {
+    etel_market_link_ensure_schema($pdo);
+    $q = $pdo->prepare("SELECT order_code, status, delivered_at FROM orders WHERE market_ref = ? LIMIT 1");
+    $q->execute(array($ref));
+    $r = $q->fetch();
+    if (!$r) return null;
+    return array('market_ref' => $ref, 'order_code' => $r['order_code'], 'status' => etel_market_link_status_name($r['status']),
+        'delivered_at' => ($r['status'] === 'delivered' && !empty($r['delivered_at'])) ? $r['delivered_at'] : null);
 }

@@ -45,4 +45,15 @@ switch ($action) {
         ok($r);
         break;
     }
+    case 'market_delivery_status': {
+        // Step 5a: how is the job for this Market order going? Read only. Same checks as making the job: service key, then the switch.
+        etel_market_link_require_key();
+        if (!etel_market_link_is_on(etel_env('MARKET_JOBS_ENABLED', 'CFG_MARKET_JOBS_ENABLED', '0'))) fail('Market delivery jobs are not switched on.', 503);
+        $in = etel_market_link_status_input($body);
+        if (is_string($in)) fail($in, 400);
+        $st = etel_market_link_status(db(), $in['ref']);
+        if (!$st) fail('No Delivery job for this order.', 404);
+        ok($st);
+        break;
+    }
 }
