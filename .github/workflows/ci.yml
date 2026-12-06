@@ -32,6 +32,8 @@ jobs:
         run: php EtelId/tests/inbox_unit.php
       - name: Console person card
         run: php EtelId/tests/card_unit.php
+      - name: Console phone alerts (web push)
+        run: php EtelId/tests/push_unit.php
       - name: Etel-ID language switcher files are up to date
         run: python3 tools/i18n/build_etelid_langs.py --check
       - name: Etel-ID page words are in the Amharic dictionary

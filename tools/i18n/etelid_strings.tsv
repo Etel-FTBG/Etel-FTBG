@@ -364,3 +364,17 @@ Search name, phone, Etel-ID, email…	ስም፣ ስልክ፣ የኢትኤል መ
 Search member by name, phone, Etel-ID…	አባልን በስም፣ ስልክ፣ የኢትኤል መታወቂያ ፈልግ…
 Choose…	ምረጥ…
 ✕ Clear	✕ አጽዳ
+Phone alerts	የስልክ ማንቂያዎች
+Get a buzz on this phone for critical and important items, even when the console is closed.	ኮንሶሉ ተዘግቶ እንኳ ለአስቸኳይ እና ለአስፈላጊ ጉዳዮች በዚህ ስልክ ማንቂያ ያግኙ።
+Turn on phone alerts	የስልክ ማንቂያዎችን አብራ
+Phone alerts are ON for this phone. You get a buzz for critical and important items your role may see.	የስልክ ማንቂያዎች በዚህ ስልክ በርተዋል። ሚናዎ ማየት ለሚችላቸው አስቸኳይ እና አስፈላጊ ጉዳዮች ማንቂያ ያገኛሉ።
+Send a test alert	የሙከራ ማንቂያ ላክ
+Turn off	አጥፋ
+Alerts are blocked for this site. Allow notifications in the browser settings, then come back here.	ማንቂያዎች ለዚህ ድረ-ገጽ ታግደዋል። በአሳሹ ቅንብሮች ውስጥ ማሳወቂያዎችን ፍቀዱ፣ ከዚያ ወደዚህ ይመለሱ።
+This browser cannot get phone alerts. On an iPhone, add the portal to the home screen first (Share, then Add to Home Screen) and open it from there.	ይህ አሳሽ የስልክ ማንቂያዎችን ማግኘት አይችልም። በአይፎን ላይ መጀመሪያ ፖርታሉን ወደ መነሻ ገጽ ያክሉ (አጋራ፣ ከዚያ ወደ መነሻ ገጽ አክል) እና ከዚያ ይክፈቱት።
+Not allowed. Tap again and choose Allow.	አልተፈቀደም። እንደገና ይንኩ እና ፍቀድን ይምረጡ።
+Test alert sent	የሙከራ ማንቂያ ተልኳል
+No phone could be reached	ምንም ስልክ ማግኘት አልተቻለም
+Phone alerts are on	የስልክ ማንቂያዎች በርተዋል
+Phone alerts are off	የስልክ ማንቂያዎች ጠፍተዋል
+Etel-ID: test alert	የኢትኤል መታወቂያ፦ የሙከራ ማንቂያ
