@@ -8,7 +8,11 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 $member = EtelID_Auth::get_current_member();
-if ( ! $member || ! EtelID_Auth::is_site_admin( $member ) ) { wp_redirect( home_url( '/portal/' ) ); exit; }
+/* Super Admin, or a staff member whose role holds at least one console capability. */
+$is_super  = $member && EtelID_Auth::is_site_admin( $member );
+$my_caps   = $member ? EtelID_Staff::caps_for( $member ) : array();
+if ( ! $member || ( ! $is_super && ! $my_caps ) ) { wp_redirect( home_url( '/portal/' ) ); exit; }
+$my_row    = $member ? EtelID_Staff::staff_row( $member->id ) : null;
 $org_name = get_option( 'etelid_org_name', 'Etel Group' );
 $cfg = array(
     'ajax'   => admin_url( 'admin-ajax.php' ),
@@ -29,6 +33,11 @@ $cfg = array(
         'members'   => admin_url( 'admin.php?page=etel-id' ),
     ),
     'patch_nonce' => wp_create_nonce( 'etelid_patch_upload' ),
+    'caps'   => $my_caps,
+    'super'  => (bool) $is_super,
+    'test_on' => EtelID_Staff::test_on(),
+    'staff_role' => $my_row ? $my_row->staff_role : '',
+    'demo'   => $my_row && (int) $my_row->is_demo === 1,
     'name'   => $member->full_name,
     'id'     => $member->etel_id,
     'org'    => $org_name,
@@ -61,21 +70,22 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
       <div class="ec-nav-h">Overview</div>
       <a data-view="overview" class="on"><i>🏠</i>Dashboard</a>
       <div class="ec-nav-h">Identity</div>
-      <a data-view="members"><i>🪪</i>Members</a>
-      <a data-view="issue"><i>➕</i>Issue new ID</a>
-      <a data-view="fayda"><i>🆔</i>Fayda register</a>
-      <a data-view="roles"><i>🏢</i>Company roles</a>
-      <a data-view="print"><i>🖨</i>Print cards</a>
+      <a data-view="members" data-cap="members.view"><i>🪪</i>Members</a>
+      <a data-view="issue" data-cap="members.issue"><i>➕</i>Issue new ID</a>
+      <a data-view="fayda" data-cap="kyc.review"><i>🆔</i>Fayda register</a>
+      <a data-view="roles" data-cap="company_roles.view"><i>🏢</i>Company roles</a>
+      <a data-view="print" data-cap="cards.print"><i>🖨</i>Print cards</a>
       <div class="ec-nav-h">Security</div>
-      <a data-view="biometric"><i>🔏</i>Biometric</a>
-      <a data-view="checkin"><i>📋</i>Check-in log</a>
-      <a data-view="audit"><i>🧾</i>Audit log</a>
-      <a data-view="password"><i>🔐</i>Password reset</a>
+      <a data-view="biometric" data-cap="biometric.view"><i>🔏</i>Biometric</a>
+      <a data-view="checkin" data-cap="checkin.view"><i>📋</i>Check-in log</a>
+      <a data-view="audit" data-cap="audit.view"><i>🧾</i>Audit log</a>
+      <a data-view="password" data-cap="password.reset"><i>🔐</i>Password reset</a>
       <div class="ec-nav-h">System</div>
-      <a data-view="settings"><i>⚙️</i>Settings</a>
-      <a data-view="updater"><i>🔄</i>Updater</a>
-      <a data-view="qr"><i>🔳</i>QR cache</a>
-      <a data-view="tools"><i>🔗</i>Other consoles</a>
+      <a data-view="staff" data-cap="owner.only"><i>&#128101;</i>Staff &amp; demo team</a>
+      <a data-view="settings" data-cap="owner.only"><i>⚙️</i>Settings</a>
+      <a data-view="updater" data-cap="owner.only"><i>🔄</i>Updater</a>
+      <a data-view="qr" data-cap="cards.print"><i>🔳</i>QR cache</a>
+      <a data-view="tools" data-cap="owner.only"><i>🔗</i>Other consoles</a>
       <a href="<?php echo esc_url( home_url( '/portal/' ) ); ?>"><i>👤</i>My portal</a>
     </nav>
     <div class="ec-side-foot"><b><?php echo esc_html( $member->full_name ); ?></b><?php echo esc_html( $member->etel_id ); ?></div>
@@ -94,6 +104,7 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
 </div>
 <div class="ec-drawer-bg" id="ec-drawer-bg"><aside class="ec-drawer" id="ec-drawer"></aside></div>
 <div class="ec-toast" id="ec-toast"></div>
+<script src="<?php echo $asset( 'public/js/etelid-console-staff.js' ); ?>"></script>
 <script src="<?php echo $asset( 'public/js/etelid-console.js' ); ?>"></script>
 <script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </body>

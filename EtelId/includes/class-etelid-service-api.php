@@ -168,7 +168,14 @@ class EtelID_Service_API {
 
 
     /* ---- Identifier -> member ----------------------------------- */
+    /* A demo account never leaves EtelID: no other Etel app can look it up or sign it in. */
     private static function find_member( $identifier ) {
+        $m = self::find_member_raw( $identifier );
+        if ( $m && class_exists( 'EtelID_Staff' ) && EtelID_Staff::is_demo_member( $m ) ) return null;
+        return $m;
+    }
+
+    private static function find_member_raw( $identifier ) {
         global $wpdb;
         $t   = EtelID_DB::t_members();
         $raw = trim( (string) $identifier );

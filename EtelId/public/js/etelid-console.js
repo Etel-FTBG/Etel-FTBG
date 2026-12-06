@@ -396,6 +396,9 @@ VIEWS.updater = function () {
   });
 };
 
+/* staff roles + demo team (etelid-console-staff.js) plug in here: menu by role, the Staff page, the Test period banner */
+if (window.EtelConsoleExt) window.EtelConsoleExt({ VIEWS: VIEWS, TITLES: TITLES, api: api, esc: esc, toast: toast, err: err, show: show, C: C, view: function () { return VIEW; } });
+
 /* boot */
 var h = (location.hash || '').replace('#', ''); show(VIEWS[h] ? h : 'overview');
 })();

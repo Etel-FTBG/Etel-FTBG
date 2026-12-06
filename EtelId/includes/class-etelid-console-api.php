@@ -34,7 +34,9 @@ class EtelID_Console_API {
             wp_send_json_error( array( 'message' => 'Your session has expired. Please refresh the page and try again.' ) );
         }
         $member = EtelID_Auth::get_current_member();
-        if ( ! $member || ! EtelID_Auth::is_site_admin( $member ) ) {
+        /* Super Admin passes; a staff member passes only for the one capability this action needs (EtelID_Staff). */
+        $action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+        if ( ! $member || ! EtelID_Staff::can( $member, $action ) ) {
             wp_send_json_error( array( 'message' => 'Not authorized.' ) );
         }
         return $member;
