@@ -69,6 +69,7 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
     <nav class="ec-nav" id="ec-nav">
       <div class="ec-nav-h">Overview</div>
       <a data-view="overview" class="on"><i>🏠</i>Dashboard</a>
+      <a data-view="notifications"><i>&#128276;</i>Notifications</a>
       <div class="ec-nav-h">Identity</div>
       <a data-view="members" data-cap="members.view"><i>🪪</i>Members</a>
       <a data-view="issue" data-cap="members.issue"><i>➕</i>Issue new ID</a>
@@ -105,6 +106,7 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
 <div class="ec-drawer-bg" id="ec-drawer-bg"><aside class="ec-drawer" id="ec-drawer"></aside></div>
 <div class="ec-toast" id="ec-toast"></div>
 <script src="<?php echo $asset( 'public/js/etelid-console-staff.js' ); ?>"></script>
+<script src="<?php echo $asset( 'public/js/etelid-console-inbox.js' ); ?>"></script>
 <script src="<?php echo $asset( 'public/js/etelid-console.js' ); ?>"></script>
 <script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </body>
