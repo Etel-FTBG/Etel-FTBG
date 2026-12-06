@@ -367,6 +367,19 @@ async function doEtelIdLogin() {
       loginBody.totp_code = code;
       res = await api('admin_etelid_login', loginBody);
     }
+    // Staff and demo team accounts are made inside Delivery and have NO EtelID. When the EtelID check finds no
+    // such member, try the plain phone + password sign-in. The server still refuses a non-admin account here,
+    // a suspended account, a demo account while the Test period is OFF, and asks for the two-step code when it is on.
+    if (res && !res.success && !res.requires_2fa && /No EtelID account found/i.test(res.message || '')) {
+      var plainBody = { phone: ident.replace(/\s/g, ''), password: pw };
+      res = await api('login', plainBody);
+      while (res && res.requires_2fa && window.Etel2FA) {
+        var code2 = await Etel2FA.ask(res.message);
+        if (!code2) break;
+        plainBody.totp_code = code2;
+        res = await api('login', plainBody);
+      }
+    }
     if (btn) { btn.disabled = false; btn.innerHTML = '<span class="del-etelid-mark">ኢE</span><span>Sign in with EtelID</span>'; }
     if (!res.success) { showAlert(res.message || 'EtelID authentication failed.'); return; }
     Auth.save(res.data);
