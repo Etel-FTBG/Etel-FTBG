@@ -205,6 +205,10 @@ class EtelID_Auth {
         if ( $member->status === 'revoked' ) {
             return new WP_Error( 'revoked', 'This account has been revoked.' );
         }
+        if ( class_exists( 'EtelID_Staff' ) ) {
+            $why = EtelID_Staff::login_refusal( $member );
+            if ( $why !== '' ) return new WP_Error( 'demo_off', $why );
+        }
         if ( empty( $member->pin_hash ) ) {
             return new WP_Error( 'no_password', 'No password set. Please reset your password or contact support.' );
         }
@@ -363,7 +367,10 @@ class EtelID_Auth {
                 'Session token used from a different IP than it was created with (was ' .
                 substr( $row->ip, 0, 45 ) . ', now ' . substr( $current_ip, 0, 45 ) . ')' );
         }
-        return EtelID_DB::get_member( $row->member_id );
+        $found = EtelID_DB::get_member( $row->member_id );
+        /* A demo account is not signed in while the Test period is OFF (takes effect at once). */
+        if ( $found && class_exists( 'EtelID_Staff' ) && EtelID_Staff::demo_blocked( $found ) ) return null;
+        return $found;
     }
 
     public static function logout() {

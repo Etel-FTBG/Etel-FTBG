@@ -75,6 +75,8 @@ $includes = array(
     'includes/class-etelid-2fa.php',           /* two-step sign-in (authenticator app) */
     'includes/class-etelid-auth.php',
     'includes/class-etelid-auth-ajax.php',
+    'includes/class-etelid-staff.php',         /* staff roles + demo team for the console (Super Admin controls it) */
+    'includes/class-etelid-staff-api.php',
     'includes/class-etelid-console-api.php',   /* standalone admin console: issue / check-in / QR / settings */
     'includes/class-etelid-admin-panels.php',  /* NEW v3.11.0 — in-portal Members/Pages/Media/Menus/Branding controller */
     'includes/class-etelid-service-api.php',   /* NEW v3.9.1 - SSO service endpoints */
@@ -121,6 +123,7 @@ function etelid_boot() {
     EtelID_Auth_Ajax::init();
     EtelID_Admin_Panels::init();
     EtelID_Console_API::init();
+    EtelID_Staff_API::init();
     Etelid_Nfc::init();
     EtelID_NFC_Owner::init();
     EtelID_NFC_Emergency::init();

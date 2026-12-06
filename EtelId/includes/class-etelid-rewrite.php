@@ -114,6 +114,7 @@ class EtelID_Rewrite {
                 $viewer   = EtelID_Auth::get_current_member();
                 $is_owner = $viewer && (int) $viewer->id === (int) $member->id;
                 $is_admin = ( $viewer && EtelID_Auth::is_site_admin( $viewer ) )
+                         || ( $viewer && EtelID_Staff::can_cap( $viewer, 'cards.print' ) )
                          || ( function_exists( 'current_user_can' ) && current_user_can( 'manage_options' ) );
                 if ( ! $is_owner && ! $is_admin ) {
                     status_header( 403 );

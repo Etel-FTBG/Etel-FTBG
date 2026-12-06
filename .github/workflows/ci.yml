@@ -26,6 +26,8 @@ jobs:
         run: php EtelId/tests/id_root_unit.php
       - name: Coming Soon gate engine
         run: php EtelId/tests/soon_unit.php
+      - name: Staff roles and demo team
+        run: php EtelId/tests/staff_unit.php
       - name: Coming Soon settings panel
         run: php EtelId/tests/soon_admin_unit.php
       - name: Coming Soon status endpoint and Delivery API gate
