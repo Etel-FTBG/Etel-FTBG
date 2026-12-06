@@ -1622,6 +1622,9 @@ case 'admin_update_role_permissions': {
     $role_name = isset($body['role_name']) ? trim($body['role_name']) : '';
     $caps = isset($body['capabilities']) && is_array($body['capabilities']) ? $body['capabilities'] : array();
     if ($role_name === '') fail('role_name is required', 400);
+    // The Super Admin role always means everything: it cannot be lowered, renamed over or emptied (lib/staff_roles.php).
+    require_once __DIR__ . '/../lib/staff_roles.php';
+    if (etel_staff_role_locked($role_name)) fail('The Super Admin role cannot be changed.', 403);
     $caps = array_values(array_unique(array_map('strval', $caps)));
     try {
         $pdo->prepare(
@@ -1640,6 +1643,10 @@ case 'admin_delete_role_permissions': {
     require_admin($pdo, 'owner.only');
     $id = isset($body['id']) ? intval($body['id']) : 0;
     if (!$id) fail('id is required', 400);
+    require_once __DIR__ . '/../lib/staff_roles.php';
+    $rn = $pdo->prepare('SELECT role_name FROM role_permissions WHERE id = ?');
+    $rn->execute(array($id));
+    if (etel_staff_role_locked((string) $rn->fetchColumn())) fail('The Super Admin role cannot be deleted.', 403);
     $pdo->prepare('DELETE FROM role_permissions WHERE id = ?')->execute(array($id));
     ok(array('message' => 'Role deleted'));
     break;
@@ -1648,7 +1655,8 @@ case 'admin_delete_role_permissions': {
 case 'admin_get_my_capabilities': {
     $pdo = db();
     $u = require_admin($pdo);
-    ok(array('capabilities' => user_capabilities($pdo, $u), 'staff_role' => $u['staff_role'] ?? null));
+    require_once __DIR__ . '/../lib/staff_demo.php';
+    ok(array('capabilities' => user_capabilities($pdo, $u), 'staff_role' => $u['staff_role'] ?? null, 'demo' => etel_is_demo($pdo, intval($u['id'])), 'name' => isset($u['name']) ? $u['name'] : ''));
     break;
 }
 }

@@ -22,7 +22,7 @@ var WS = [
   { id: 'company', label: 'Company', icon: '🏢', accent: '#8B5CF6', blurb: 'People, money, support and settings that both systems share.',
     sections: [['Overview', ['dashboard']], ['People', ['users', 'customers']], ['Money', ['finance', 'equb', 'integrations']],
                ['Support and records', ['supportdesk', 'support', 'documents', 'launch']],
-               ['System', ['settings', 'serviceareas', 'branding', 'roles', 'releases', 'etelapp', 'updater', 'danger', '#2fa', '#shield', '#display']]] }
+               ['System', ['settings', 'serviceareas', 'branding', 'roles', 'staff', 'releases', 'etelapp', 'updater', 'danger', '#2fa', '#shield', '#display']]] }
 ];
 var DESC = {
   dispatch: 'Orders that need a courier right now. Assign by hand.', orders: 'Every delivery order: search, status, details.', packages: 'Package prices by vehicle, distance and weight.',
@@ -35,7 +35,7 @@ var DESC = {
   dashboard: 'The numbers of the whole company.', users: 'Everyone with an account, by role.', customers: 'Customers: orders, rides, accounts.',
   finance: 'Money, plans and investors.', equb: 'Equb groups.', integrations: 'Payment companies and banks (keys).', supportdesk: 'Support desk: cases and answers.',
   support: 'Messages from users.', documents: 'Company documents.', launch: 'Is the system ready to open? Checklist.', settings: 'Admin settings.', serviceareas: 'The cities Etel serves.',
-  branding: 'Logos, colours, names.', roles: 'Who may do what (staff roles).', releases: 'App releases.', etelapp: 'What the ETEL phone app shows (owner).', updater: 'Upload files.',
+  branding: 'Logos, colours, names.', roles: 'Who may do what (staff roles).', staff: 'Add staff, make the demo team, Test period (Super Admin only).', releases: 'App releases.', etelapp: 'What the ETEL phone app shows (owner).', updater: 'Upload files.',
   danger: 'Careful: reset and delete tools.', '#2fa': 'Admin two-step sign-in (the code at the EtelID login page is separate: change it in the EtelID portal).', '#shield': 'Block attacks and people outside Ethiopia, sign out when not used, security log.', '#display': 'Make text and buttons bigger or smaller.'
 };
 var LBL = { ride: { pricing: 'Ride prices' }, delivery: { pricing: 'Delivery prices' } };   // the Pricing page shows the tabs of the workspace it is opened from

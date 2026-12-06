@@ -41,6 +41,11 @@ function etel_sa_has_col($pdo, $table, $col) {
 /* Same rule as boot.php user_capabilities(): accounts not managed by EtelGroup are unrestricted. */
 function etel_sa_has_capability($pdo, $uid, $capability) {
     if ($capability === null || $capability === '') return true;
+    // A demo account never holds the owner/money capabilities, whatever its role says (lib/staff_demo.php).
+    try {
+        require_once dirname(__FILE__) . '/staff_demo.php';
+        if (in_array($capability, etel_demo_denied_caps(), true) && etel_is_demo($pdo, intval($uid))) return false;
+    } catch (Exception $e) { /* not a demo account as far as we can tell */ }
     if (!etel_sa_has_col($pdo, 'users', 'is_etelgroup_managed')) return true;
     try {
         $s = $pdo->prepare('SELECT is_etelgroup_managed, staff_role FROM users WHERE id = ? LIMIT 1');
@@ -94,13 +99,19 @@ function etel_sa_check($pdo, $user, $token, $capability = null) {
         if (etel_idle_expired($pdo, $uid, $role, $token)) return array(401, 'You were signed out because the app was not used for a while. Please sign in again.');
     } catch (Exception $e) { /* fail open */ }
 
+    $isDemo = false;
     if ($role === 'admin') {
+        try {
+            require_once dirname(__FILE__) . '/staff_demo.php';
+            if (etel_staff_session_blocked($pdo, $uid)) return array(401, 'This staff or demo account is switched off. Please sign in again.');
+            $isDemo = etel_is_demo($pdo, $uid);
+        } catch (Exception $e) { /* fail open */ }
         $need2fa = false;
         try {
             require_once __DIR__ . '/admin_2fa_policy.php';
             $need2fa = etel_admin_2fa_required($pdo);
         } catch (Exception $e) { $need2fa = false; }
-        if ($need2fa && !etel_sa_2fa_enabled($pdo, $uid) && !etel_sess_mfa_ok($pdo, $uid, $token)) {
+        if ($need2fa && !$isDemo && !etel_sa_2fa_enabled($pdo, $uid) && !etel_sess_mfa_ok($pdo, $uid, $token)) {
             return array(403, 'Two-step sign-in is required for admins and staff. Turn on "Admin two-step" in the menu, or sign in with EtelID and its two-step code.');
         }
         if (!etel_sa_has_capability($pdo, $uid, $capability)) {

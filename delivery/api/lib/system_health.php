@@ -177,6 +177,17 @@ function etel_system_health($pdo, $adminId = 0) {
         $checks[] = etel_health_item('Database', 'bad', 'Not answering.');
     }
 
+    // Test period (Admin > System > Staff & demo team): RED while demo accounts can sign in. It must be OFF before launch day.
+    try {
+        require_once dirname(__FILE__) . '/staff_demo.php';
+        $demoN = intval($pdo->query("SELECT COUNT(*) FROM staff_members WHERE kind = 'demo'")->fetchColumn());
+        if (etel_test_period_on($pdo)) {
+            $checks[] = etel_health_item('Test period (demo accounts)', 'bad', 'ON: demo accounts can sign in (' . $demoN . ' exist). Switch it OFF before launch day: Admin > System > Staff & demo team.');
+        } elseif ($demoN > 0) {
+            $checks[] = etel_health_item('Test period (demo accounts)', 'info', 'OFF. ' . $demoN . ' demo account(s) exist but cannot sign in. Remove them with "End test" after the testing is finished.');
+        }
+    } catch (Exception $e) { /* staff tables not made yet: nothing to report */ }
+
     // Cron job heartbeat
     try {
         $r = $pdo->query("SELECT TIMESTAMPDIFF(MINUTE, last_run, NOW()) AS mins FROM etel_heartbeat WHERE name='ride_monitor'")->fetch();

@@ -48,7 +48,8 @@
             ["s1-sec-1", "Trip-share link stops working once the ride ends"],
             ["s1-sec-2", "Rate limiting exists on booking/scheduling actions"],
             ["s1-sec-3", "A rider can't view or cancel another rider's ride by guessing an ID"],
-            ["s1-sec-4", "A driver can't see a rider's phone number before accepting"]
+            ["s1-sec-4", "A driver can't see a rider's phone number before accepting"],
+            ["s1-sec-5", "Test period is OFF and the demo accounts are removed (Admin > System > Staff & demo team > End test). System health shows no red Test period row"]
           ]
         }
       ]
