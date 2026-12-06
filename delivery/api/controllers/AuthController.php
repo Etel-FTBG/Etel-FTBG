@@ -311,6 +311,10 @@ case 'login': {
     }
 
     etel_assert_account_enabled($pdo, $u['id']);
+    // Staff and demo team: a suspended staff member, or a demo account while the Test period is OFF, cannot sign in (checked after the password).
+    require_once __DIR__ . '/../lib/staff_demo.php';
+    $staffWhy = etel_staff_login_refusal($pdo, $u['id']);
+    if ($staffWhy !== '') fail($staffWhy, 403, array('code' => 'staff_off'));
     etel_2fa_gate($pdo, $u, $body); // any account with two-step sign-in on must also pass the code
     $token = gen_token($u['id'], $hasVer ? intval($u['token_version']) : 0);
     ok(array(
@@ -612,11 +616,15 @@ case 'admin_etelid_login': {
         // auto-created by an older version of this bridge, before
         // is_etelgroup_managed existed).
         $wasManaged = $hasManaged && !empty($u['is_etelgroup_managed']);
-        if ($wasManaged && !$egRole) {
+        // A role given on Admin > Staff & demo team (staff_members, kind real) is the Super Admin's own choice here: EtelGroup is not asked and cannot change it.
+        require_once __DIR__ . '/../lib/staff_demo.php';
+        $localStaff = etel_staff_row($pdo, intval($u['id']), 1);
+        $localStaff = ($localStaff && $localStaff['kind'] === 'real');
+        if ($wasManaged && !$egRole && !$localStaff) {
             if ($egUnreachable) fail($egUnreachableMsg, 503);
             fail('Your Etel Group role at Etel Delivery has been removed. Ask a super admin to reassign it.', 403);
         }
-        if ($egRole) {
+        if ($egRole && !$localStaff) {
             $sets = array();
             $params = array();
             if ($hasStaffRole && $egRole['role_at'] !== $u['staff_role']) { $sets[] = "staff_role=?"; $params[] = $egRole['role_at']; }
@@ -637,6 +645,9 @@ case 'admin_etelid_login': {
     }
 
     etel_assert_account_enabled($pdo, $u['id']);
+    require_once __DIR__ . '/../lib/staff_demo.php';
+    $staffWhy = etel_staff_login_refusal($pdo, $u['id']);
+    if ($staffWhy !== '') fail($staffWhy, 403, array('code' => 'staff_off'));
     if (empty($auth['twofa_verified'])) etel_2fa_gate($pdo, $u, $body); // EtelID already checked the member's code
     $token = gen_token($u['id'], $hasVer ? intval($u['token_version']) : 0);
     if (!empty($auth['twofa_verified'])) { require_once __DIR__ . '/../lib/auth_sessions.php'; etel_sess_mark_mfa($pdo, $u['id'], $token); }   // EtelID checked the code: counts as the admin's second step

@@ -157,6 +157,8 @@ function etelHasCap(caps, required) {
     if (!res.success) { _etelCapsResolve([]); return; }
     const caps = res.data.capabilities || [];
     window.ETEL_CAPS = caps;
+    window.ETEL_DEMO = !!res.data.demo;   // a demo account (Staff & demo team): admin-staff.js shows the DEMO tag
+    window.ETEL_ME = { name: res.data.name || '', staff_role: res.data.staff_role || '', demo: !!res.data.demo };
     _etelCapsResolve(caps);
     if (caps.includes('*')) return; // full access - nothing to hide
 

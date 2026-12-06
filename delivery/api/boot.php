@@ -187,6 +187,7 @@ function etel_purge_cache($tags = 'etel-html,etel-static') {
 /* Write actions that should trigger a cache purge */
 define('ETEL_WRITE_ACTIONS', array(
     'admin_ride_offers_save','admin_ride_area_save','admin_ride_area_delete','driver_courier_apply','customer_create_order','customer_package_create','admin_package_rates_save','admin_package_type_add','admin_package_setting_save','courier_update_order_status','courier_package_pickup','courier_package_deliver','admin_update_order',
+    'admin_staff_demo_create','admin_staff_demo_reset_password','admin_staff_test_period_set','admin_staff_demo_end','admin_staff_add','admin_staff_set_role','admin_staff_set_status','admin_staff_remove',
     'admin_create_user','admin_register_person','admin_register_driver','admin_register_courier','admin_add_item','admin_update_item','admin_delete_item',
     'admin_toggle_item','admin_create_service_giver','admin_sg_update_owner','admin_sg_claim_invite','admin_sg_set_hours','admin_sg_doc_review','sg_doc_submit','sg_claim_complete','admin_verify_service_giver',
     'admin_suspend_service_giver','admin_sg_set_business_tools','sg_pos_sync','sg_update_order_status','sg_complete_order',
@@ -396,6 +397,10 @@ function get_auth_user($pdo) {
     if (!$u) return null;
     // A disabled account (users.active = 0) is signed out everywhere, even if it still holds an unexpired token.
     if (array_key_exists('active', $u) && $u['active'] !== null && intval($u['active']) === 0) return null;
+    // Staff and demo team (lib/staff_demo.php): a suspended staff member, or a demo account while the Test period is OFF, is signed out at once.
+    if ($u['role'] === 'admin') {
+        try { require_once __DIR__ . '/lib/staff_demo.php'; if (etel_staff_session_blocked($pdo, intval($u['id']))) return null; } catch (Exception $e) { /* never lock anyone out because of this check */ }
+    }
     // If the migration hasn't run yet, there's nothing to check the version
     // against - fail open on that specific gap rather than locking everyone
     // out, since a missing column is an ops issue, not a compromised token.
@@ -459,7 +464,25 @@ function require_auth($pdo) {
     if (!$u && !empty($GLOBALS['ETEL_IDLE_EXPIRED'])) fail('You were signed out because the app was not used for a while. Please sign in again.', 401, array('code' => 'idle_expired'));
     if (!$u) fail('Unauthorized  please login again', 401);
     etel_admin_2fa_enforce($pdo, $u);
+    etel_demo_gate($pdo, $u);
     return $u;
+}
+
+/* Demo accounts (lib/staff_demo.php): refused on Roles, Staff, Danger zone, Updater, the 2FA rule and payouts whatever their role says,
+   and every write they make goes to the staff audit log with the DEMO flag. Fails open on any error. */
+function etel_demo_gate($pdo, $u) {
+    global $action;
+    if (empty($u['role']) || $u['role'] !== 'admin') return;
+    try {
+        require_once __DIR__ . '/lib/staff_demo.php';
+        if (!etel_is_demo($pdo, intval($u['id']))) return;
+        $a = isset($action) ? (string) $action : '';
+        if (etel_demo_denied_action($a)) {
+            etel_staff_log($pdo, $u, 'demo_refused', 0, $a);
+            fail('Demo accounts cannot use this.', 403, array('code' => 'demo_refused'));
+        }
+        if (strpos($a, 'admin_') === 0 && !preg_match('/^admin_(get|list|view|check|search|stats|live|ping|2fa_status)/', $a)) etel_staff_log($pdo, $u, 'demo_action', 0, $a);
+    } catch (Exception $e) { /* never lock anyone out because of the log */ }
 }
 
 /* Two-step sign-in is REQUIRED for every admin and staff account (lib/admin_2fa_policy.php: default on, owner can switch it off,
@@ -469,6 +492,7 @@ function require_auth($pdo) {
 function etel_admin_2fa_enforce($pdo, $u) {
     global $action;
     if (empty($u['role']) || $u['role'] !== 'admin') return;
+    try { require_once __DIR__ . '/lib/staff_demo.php'; if (etel_is_demo($pdo, intval($u['id']))) return; } catch (Exception $e) { /* not a demo account as far as we can tell */ }   // demo accounts: strong own password, only while the Test period is ON, no money or owner powers
     $a = isset($action) ? (string) $action : '';
     if (strpos($a, 'admin_') !== 0 || strpos($a, 'admin_2fa_') === 0 || $a === 'admin_system_health' || $a === 'admin_set_2fa_required' || $a === 'admin_get_2fa_rule' || $a === 'admin_get_my_capabilities') return;   // capabilities: the admin page asks it first; refusing it sent a not-yet-enrolled admin back to the login page
     try {
@@ -495,6 +519,18 @@ function etel_admin_2fa_enforce($pdo, $u) {
 //   was removed) -> zero capabilities. Access is revoked, not silently
 //   left at whatever it was.
 function user_capabilities($pdo, $u) {
+    $caps = user_capabilities_raw($pdo, $u);
+    // A demo account never holds the owner/money capabilities, even if its role is edited later (lib/staff_demo.php).
+    try {
+        require_once __DIR__ . '/lib/staff_demo.php';
+        if (is_array($u) && !empty($u['id']) && etel_is_demo($pdo, intval($u['id']))) {
+            if (in_array('*', $caps, true)) $caps = etel_staff_all_caps();
+            $caps = array_values(array_diff($caps, etel_demo_denied_caps()));
+        }
+    } catch (Exception $e) { /* keep the list as it is */ }
+    return $caps;
+}
+function user_capabilities_raw($pdo, $u) {
     $managed = !empty($u['is_etelgroup_managed']);
     if (!$managed) return array('*');
     if (empty($u['staff_role'])) return array();
@@ -1936,6 +1972,9 @@ switch ($action) {
         break;
     case 'admin_fa_controls_list': case 'admin_fa_controls_save':
         require __DIR__ . '/controllers/FieldAgentControlController.php';
+        break;
+    case 'admin_staff_overview': case 'admin_staff_demo_create': case 'admin_staff_demo_reset_password': case 'admin_staff_test_period_set': case 'admin_staff_demo_end': case 'admin_staff_lookup': case 'admin_staff_add': case 'admin_staff_set_role': case 'admin_staff_set_status': case 'admin_staff_remove':
+        require __DIR__ . '/controllers/StaffController.php';
         break;
     case 'get_hub_apps': case 'app_status': case 'admin_hub_apps_get': case 'admin_hub_apps_save': case 'admin_hub_content_get': case 'admin_hub_content_save': case 'admin_hub_settings_save':
         require __DIR__ . '/controllers/HubAppsController.php';
