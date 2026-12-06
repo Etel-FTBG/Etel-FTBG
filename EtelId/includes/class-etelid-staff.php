@@ -258,6 +258,15 @@ class EtelID_Staff {
         return $out;
     }
 
+    /* ONE rule: may this member open the console at all? Super Admin, or a
+     * staff member whose role holds at least one console capability.
+     * Used by the /console/ route, the console page and the portal button. */
+    public static function console_access( $member ) {
+        if ( ! $member ) return false;
+        $caps = self::caps_for( $member );
+        return count( $caps ) > 0;
+    }
+
     public static function audit( $actor, $action, $target, $detail ) {
         self::ensure_tables();
         global $wpdb;

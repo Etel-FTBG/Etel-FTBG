@@ -928,6 +928,18 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
       <span class="p-action-lbl">Customer App</span>
     </a>
 
+    <?php if ( ! $is_admin && EtelID_Staff::console_access( $member ) ): ?>
+    <div class="p-admin-divider">
+      <span class="p-admin-label">Staff</span>
+      <div class="p-admin-grid" style="margin-bottom:14px">
+        <a href="<?php echo esc_url(home_url('/console/')); ?>" class="p-action admin console">
+          <div class="p-action-icon">&#128737;</div>
+          <span class="p-action-lbl">Etel-ID Console</span>
+        </a>
+      </div>
+    </div>
+    <?php endif; ?>
+
     <?php if ($is_admin): ?>
     <div class="p-admin-divider">
       <span class="p-admin-label">Admin consoles</span>

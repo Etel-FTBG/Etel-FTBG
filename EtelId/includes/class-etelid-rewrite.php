@@ -158,13 +158,13 @@ class EtelID_Rewrite {
                 return file_exists( $tpl ) ? $tpl : $template;
 
             case 'console':
-                /* Standalone Etel-ID admin console - site admin only. */
+                /* Standalone Etel-ID admin console - Super Admin, or staff with a role. */
                 if ( ! EtelID_Auth::is_logged_in() ) {
                     wp_redirect( home_url( '/login/' ) );
                     exit;
                 }
                 $viewer = EtelID_Auth::get_current_member();
-                if ( ! $viewer || ! EtelID_Auth::is_site_admin( $viewer ) ) {
+                if ( ! EtelID_Staff::console_access( $viewer ) ) {
                     wp_redirect( home_url( '/portal/' ) );
                     exit;
                 }
