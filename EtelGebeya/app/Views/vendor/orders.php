@@ -140,6 +140,15 @@ foreach ($items as $__it) {
                 <?php if (!empty($it['tracking_number'])): ?><span class="orders-tracking-num"><?= e($it['tracking_number']) ?></span><?php endif; ?>
               </div>
             <?php endif; ?>
+            <?php if (!empty($it['delivery_job_code'])): ?>
+              <div class="orders-tracking"><span><i class="bi bi-truck"></i> <?= e(t('vendor.orders.courier_job')) ?></span><span class="orders-tracking-num"><?= e($it['delivery_job_code']) ?></span></div>
+            <?php elseif (!empty($jobsOn) && $it['item_status'] === 'confirmed' && empty($it['is_dropship'])): ?>
+              <form method="POST" action="<?= View::url('/vendor-panel/orders/request-courier') ?>" class="orders-status-form">
+                <?= csrf() ?>
+                <input type="hidden" name="order_id" value="<?= (int)$it['order_id'] ?>">
+                <button type="submit" class="orders-btn-ghost"><i class="bi bi-truck"></i> <?= e(t('vendor.orders.ask_courier')) ?></button>
+              </form>
+            <?php endif; ?>
             <?php if (isset($nextStatus[$it['item_status']])): $ns = $nextStatus[$it['item_status']]; ?>
               <form method="POST" action="<?= View::url('/vendor-panel/orders/item-status') ?>" class="orders-status-form">
                 <?= csrf() ?>

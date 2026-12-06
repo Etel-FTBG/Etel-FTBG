@@ -347,6 +347,8 @@ final class VendorController
         $items  = [];
 
         \App\Models\Supplier::ensureSchema($this->db);
+        $jobsOn = \App\Core\DeliveryJob::enabled();
+        if ($jobsOn) \App\Core\SchemaGuard::ensureColumns($this->db, 'orders', ['delivery_job_code' => 'delivery_job_code VARCHAR(40) DEFAULT NULL']);
 
         try {
             // One row per order_item (not aggregated) -- each item is this
@@ -362,7 +364,9 @@ final class VendorController
                         s.id AS supplier_id, s.name AS supplier_name, s.contact_email AS supplier_email,
                         s.contact_phone AS supplier_phone, s.website AS supplier_website,
                         p.supplier_sku, p.supplier_product_url,
-                        o.order_ref AS code, o.created_at, o.delivery_city AS city,
+                        o.id AS order_id, o.order_ref AS code, o.created_at, o.delivery_city AS city,
+                        " . ($jobsOn ? 'o.delivery_job_code,' : "'' AS delivery_job_code,") . "
+
                         u.full_name as customer_name, u.phone as customer_phone
                    FROM order_items oi
                    JOIN orders o ON o.id = oi.order_id
@@ -385,9 +389,26 @@ final class VendorController
             'pageTitle' => 'My Orders',
             'seller'    => $seller,
             'items'     => $items,
+            'jobsOn'    => $jobsOn,
             'couriers'  => $couriers,
             'flash'     => $this->auth->takeFlash(),
         ]);
+    }
+
+    /* -- POST /vendor-panel/orders/request-courier: ask Etel Delivery to send a courier for a paid order -- */
+    public function requestCourier(): void
+    {
+        $seller = $this->requireVendor();
+        $this->requireCsrf('/vendor-panel/orders');
+        $r = \App\Core\DeliveryJob::request($this->db, (int)($_POST['order_id'] ?? 0), $seller);
+        if (!empty($r['ok'])) {
+            $this->auth->flash('success', t('vendor.orders.courier_requested', ['code' => $r['code']]));
+        } else {
+            $msg = t('vendor.orders.courier_no.' . $r['reason']);
+            if (!empty($r['message']) && ($r['reason'] ?? '') === 'refused') $msg .= ' ' . $r['message'];
+            $this->auth->flash('error', $msg);
+        }
+        redirect('/vendor-panel/orders');
     }
 
     /* -- POST /vendor-panel/orders/mark-forwarded -- */
