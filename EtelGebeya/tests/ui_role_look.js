@@ -37,7 +37,7 @@ async function open(b, role, vp) {
   });
   await pg.addInitScript(() => localStorage.setItem('eg_admin_token', 'tok'));
   await pg.goto('https://shop.etel.et/admin.html');
-  await pg.waitForSelector('#eg-card', { timeout: 8000 });
+  await pg.waitForSelector('#eg-card', { state: 'attached', timeout: 8000 });
   await pg.waitForTimeout(600);
   pg.calls = calls;
   return pg;
@@ -106,6 +106,7 @@ const vis = (pg, panel) => pg.$eval(`.nav-item[data-panel="${panel}"]`, e => get
   t(m.appb <= m.vh + 1, 'app does not run below the screen (bar no longer pushes it): ' + Math.round(m.appb) + ' vs ' + m.vh);
   t(m.barh === 32, 'bar is 32px');
   // card menu opens fully on screen
+  await pg.click('#eg-tab-more'); await pg.waitForSelector('#eg-card', { state: 'visible' });
   await pg.click('#eg-card-btn');
   const mb = await pg.$eval('#eg-card-menu', e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; });
   t(mb.l >= 0 && mb.r <= 390 && mb.t >= 0 && mb.b <= 780 && mb.w >= 150, 'person menu is fully on screen (not clipped by the side menu): ' + JSON.stringify(mb));
@@ -129,7 +130,21 @@ const vis = (pg, panel) => pg.$eval(`.nav-item[data-panel="${panel}"]`, e => get
   pg = await open(b, 'owner', { width: 390, height: 780 });
   const m2 = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, cg: Array.from(document.querySelectorAll('.chart-card')).every(c => c.getBoundingClientRect().right <= 392) }));
   t(m2.sw <= m2.cw && m2.cg, 'owner on phone: charts inside the screen');
+  // phone bottom tabs
+  const tb = await pg.evaluate(() => { const bar = document.getElementById('eg-tabs'); if (!bar) return null; const r = bar.getBoundingClientRect(); const sb = document.querySelector('.sidebar'); return { disp: getComputedStyle(bar).display, bottom: Math.round(r.bottom), top: Math.round(r.top), n: bar.querySelectorAll('button').length, sidebar: getComputedStyle(sb).display }; });
+  t(tb && tb.disp === 'flex' && tb.bottom === 780 && tb.n >= 2, 'phone: bottom tab bar shows at the bottom: ' + JSON.stringify(tb));
+  t(tb && tb.sidebar === 'none', 'phone: old icon-only side strip is hidden');
+  const hit2 = await pg.$$eval('#eg-tabs button', bs => bs.map(x => { const r = x.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el && (el === x || x.contains(el)); }));
+  t(hit2.every(Boolean), 'phone: every tab can be tapped');
+  await pg.click('#eg-tab-more');
+  const dr = await pg.evaluate(() => { const sb = document.querySelector('.sidebar'); const r = sb.getBoundingClientRect(); return { disp: getComputedStyle(sb).display, w: Math.round(r.width), b: Math.round(r.bottom) }; });
+  t(dr.disp === 'flex' && dr.w >= 200 && dr.b <= 722, 'phone: More opens the full menu above the tabs: ' + JSON.stringify(dr));
+  await pg.click('#eg-tab-more');
+  t(await pg.evaluate(() => getComputedStyle(document.querySelector('.sidebar')).display) === 'none', 'phone: More closes the menu');
   if (shots) await pg.screenshot({ path: shots + '/owner-phone.png' });
+  // desktop: no tab bar
+  pg = await open(b, 'owner', { width: 1280, height: 800 });
+  t(await pg.evaluate(() => getComputedStyle(document.getElementById('eg-tabs')).display) === 'none', 'desktop: no bottom tab bar');
   await b.close();
   console.log('passed ' + P + ', failed ' + F); process.exit(F ? 1 : 0);
 })();

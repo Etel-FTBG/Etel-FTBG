@@ -18,6 +18,8 @@ t(strpos($c, 'password') === false && strpos($c, 'token') === false, 'card never
 t(preg_match('/admin-panel\.js\?v=(\d+)/', $h, $m) && (int) $m[1] >= 9, 'admin-panel.js cache number bumped');
 $nv = file_get_contents("$d/admin-nav.js");
 t(strpos($h, 'admin-nav.js?v=') !== false, 'admin.html loads the Home/search/theme script');
+t(strpos($nv, 'egBuildTabs') !== false && strpos($nv, '#eg-tabs') !== false && strpos(file_get_contents("$d/admin-panel.js"), 'egBuildTabs') !== false, 'phone bottom tab bar is built and refreshed after the role menu is applied');
+t(strpos(file_get_contents("$d/admin-panel.js"), 'z-index:9998;width:min(340px') !== false, 'Health Monitor panel is sized to fit a phone');
 t(!preg_match('/[^\x00-\x7F]/', $nv) && strlen($nv) < 30000, 'admin-nav.js is ASCII only and under 30KB');
 t(strpos($pj, "home: () => { if (typeof egRenderHome") !== false && strpos($pj, "nav-item-home") !== false, 'admin-panel.js opens the Home page');
 t(strpos($nv, 'eg_theme') !== false && strpos($nv, 'password') === false && strpos($nv, 'token') === false, 'theme is remembered; script never touches password or token');
