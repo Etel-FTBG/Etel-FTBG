@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
 const ROOT = path.join(__dirname, '..', '..');
-const PAGE = (app, extra) => '<!doctype html><html><body style="margin:0"><nav style="position:fixed;left:0;right:0;bottom:0;height:60px;background:#222">menu</nav><p>page</p>' + (extra || '') + '<script src="/delivery/js/etel-apps.js" data-app="' + app + '" defer></script></body></html>';
+const PAGE = (app, extra) => '<!doctype html><html data-theme="light"><head><style>html[data-theme="light"] h2{color:#3A2A00!important} html[data-theme="light"] span{color:#3A2A00!important} html[data-theme="light"] button{color:#3A2A00!important}</style></head><body style="margin:0"><nav style="position:fixed;left:0;right:0;bottom:0;height:60px;background:#222">menu</nav><p>page</p>' + (extra || '') + '<script src="/delivery/js/etel-apps.js" data-app="' + app + '" defer></script></body></html>';
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u.indexOf('/page/') === 0) { r.setHeader('Content-Type', 'text/html'); return r.end(PAGE(u.split('/')[2], u.split('/')[3] === 'off' ? '<script>window.ETEL_NO_APPS=true</script>' : '')); }
@@ -31,6 +31,9 @@ const srv = http.createServer((q, r) => {
   const loaded = await o.pg.$$eval('#etel-apps-grid img', els => els.map(e => e.complete && e.naturalWidth > 0));
   t('every logo loads', loaded.length === 5 && loaded.every(Boolean), JSON.stringify(loaded));
   t('the sheet sends nothing but page and image requests (no POST)', o.reqs.filter(r => r.indexOf('POST') === 0).length === 0);
+  const lum = c => { const m = c.match(/\d+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]); };
+  const cols = await o.pg.evaluate(() => ({ h: getComputedStyle(document.querySelector('#etel-apps-sheet h2')).color, x: getComputedStyle(document.querySelector('#etel-apps-x')).color, s: getComputedStyle(document.querySelector('#etel-apps-grid a span')).color }));
+  t('title, close and names stay light even when the page forces dark heading colours', lum(cols.h) > 150 && lum(cols.x) > 150 && lum(cols.s) > 150, JSON.stringify(cols));
   await o.pg.keyboard.press('Escape');
   t('Escape closes the sheet', !(await o.pg.isVisible('#etel-apps-sheet')));
   await o.pg.click('#etel-apps-btn'); await o.pg.mouse.click(10, 10);
