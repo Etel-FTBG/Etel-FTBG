@@ -356,45 +356,15 @@ case 'ep_login_etelid': {
         ep_err($msg, 401);
     }
     $mm = isset($auth['data']['member']) ? $auth['data']['member'] : array();
-    /* Limited (Ride-only) EtelID: EtelID already refuses it when `app` is sent, this
-       is the safety net if that ever changes. */
-    if (!empty($mm['profile_limited'])) ep_err('Your Etel-ID is limited to Ride. Add your profile photo and both sides of your Fayda ID in the EtelID portal to unlock Etel Pay.', 403);
-    /* Callers (ride.js, customer.js, the wallet's own login form) don't all
-       send the same phone format for the same person -- +251936533606 vs
-       0936533606 vs spaced/dashed variants. Match by the last 9 digits
-       (same convention as etelid_bridge.php in every other project) so a
-       formatting difference can never silently spin up a second, empty
-       wallet account for someone who already has one. */
-    // Use EtelID's phone for the wallet match: the typed text may be an Etel Code (E1616), FIN or card number, not a phone.
-    $digits = preg_replace('/[^0-9]/', '', !empty($mm['phone']) ? $mm['phone'] : $phone);
-    $last9  = strlen($digits) >= 9 ? substr($digits, -9) : $digits;
-    $canonical_phone = !empty($mm['phone']) ? $mm['phone'] : $phone;
+    ep_ok(ep_etelid_finish_login($mm, $phone));
+}
 
-    $pdo   = ep_db();
-    $stmt  = $pdo->prepare(
-        'SELECT * FROM ' . EP_TBL_USERS . '
-         WHERE RIGHT(REPLACE(REPLACE(REPLACE(phone,\'+\',\'\'),\' \',\'\'),\'-\',\'\'), 9) = ?
-         LIMIT 1');
-    $stmt->execute(array($last9));
-    $user  = $stmt->fetch();
-    if (!$user) {
-        // Auto-create wallet for verified EtelID member -- store the
-        // canonical phone EtelID has on file, not whatever format this
-        // particular caller happened to send.
-        $pdo->prepare('INSERT INTO ' . EP_TBL_USERS .
-            ' (phone,full_name,pin_hash,kyc_status,status,created_at) VALUES (?,?,?,?,?,NOW())')
-            ->execute(array($canonical_phone, isset($mm['full_name'])?$mm['full_name']:'', 'ETELID_SSO', 'verified', 'active'));
-        $stmt->execute(array($last9));
-        $user = $stmt->fetch();
-    }
-    if ($user['status'] !== 'active') ep_err('Account suspended', 403);
-    $token   = bin2hex(random_bytes(32));
-    $expires = date('Y-m-d H:i:s', time() + EP_SESSION_TTL);
-    $pdo->prepare('INSERT INTO ' . EP_TBL_SESSIONS . ' (ep_user_id,token,expires_at,created_at) VALUES (?,?,?,NOW())')
-        ->execute(array((int)$user['id'], $token, $expires));
-    $login_out = array('token'=>$token,'expires_at'=>$expires,'phone'=>$user['phone'],'via'=>'etelid_sso');
-    if (function_exists('ep_pd_after_login')) { try { $login_out = ep_pd_after_login($pdo, $user, $login_out); } catch (Exception $e) {} }   // the member's pay choice + this phone remembered
-    ep_ok($login_out);
+/* -- EtelID hand-off: the member signed in on EtelID and came back with a one-time code (no password here) -- */
+case 'ep_login_etelid_sso': {
+    if (!function_exists('etelid_sso_redeem')) ep_err('EtelID bridge not installed', 503);
+    $mm = etelid_sso_redeem(in_str('code'), in_str('state'));
+    if (!is_array($mm)) ep_err('Sign-in expired or not allowed. Please try again.', 401);
+    ep_ok(ep_etelid_finish_login($mm, ''));
 }
 
 /* -- The member's choice: Etel Pay asks for the PIN, not the 6-digit code --

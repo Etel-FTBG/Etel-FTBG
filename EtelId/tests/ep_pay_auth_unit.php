@@ -83,6 +83,6 @@ $src = file_get_contents( __DIR__ . '/../../Etel.Pay/wallet/api/ep_r5.php' ); $v
 check( 'route: ep_login_device and ep_pay_auth_mode exist', strpos( $src, "case 'ep_login_device'" ) !== false && strpos( $src, "case 'ep_pay_auth_mode'" ) !== false );
 check( 'route: changing the choice goes through EtelID (password, and the code when there is one)', strpos( $src, "etelid_pay_code_mode(\$phone, \$pw, (\$mode === 'code') ? 'ask' : 'skip'" ) !== false );
 check( 'route: PIN only is refused while the wallet has no PIN', strpos( $src, "'code' => 'no_pin'" ) !== false );
-check( 'wired in: dispatcher, the sign-in guard in ep_auth, and the sign-in hook in ep_login_etelid', strpos( $v2, 'ep_route_part5' ) !== false && strpos( $v2, 'ep_pd_scope_guard' ) !== false && strpos( $r3, 'ep_pd_after_login' ) !== false );
+check( 'wired in: dispatcher, the sign-in guard in ep_auth, and the sign-in hook in ep_login_etelid', strpos( $v2, 'ep_route_part5' ) !== false && strpos( $v2, 'ep_pd_scope_guard' ) !== false && strpos( file_get_contents( __DIR__ . '/../../Etel.Pay/wallet/api/etelid_sso.php' ), 'ep_pd_after_login' ) !== false && strpos( $r3, 'ep_etelid_finish_login' ) !== false );
 check( 'ASCII only', ! preg_match( '/[^\x00-\x7F]/', $src ) );
 echo $fails ? "FAILED: $fails\n" : "ALL PASS\n"; exit( $fails ? 1 : 0 );

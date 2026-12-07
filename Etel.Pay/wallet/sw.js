@@ -6,7 +6,7 @@
  *   Navigation          → Network-first → offline.html fallback
  */
 
-const CACHE     = 'etelpay-v27';   // bumped: wallet shows pay.etel.et in the address bar
+const CACHE     = 'etelpay-v28';   // bumped: Continue with EtelID hand-off button on the sign-in page
 //   // bumped: PIN prompt + escaping in core.js/api.js, on top of the theme files
 const PRECACHE  = [
   './login',
