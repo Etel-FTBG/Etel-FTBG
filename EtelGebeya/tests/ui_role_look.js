@@ -49,13 +49,29 @@ const vis = (pg, panel) => pg.$eval(`.nav-item[data-panel="${panel}"]`, e => get
   // 1) Super Admin sees everything
   let pg = await open(b, 'owner', { width: 1100, height: 700 });
   t(await vis(pg, 'dashboard') && await vis(pg, 'staff') && await vis(pg, 'settings') && await vis(pg, 'roles'), 'owner sees dashboard, staff, settings, roles');
-  t(await pg.evaluate(() => document.querySelector('.panel.active').id) === 'panel-dashboard', 'owner lands on the dashboard');
+  t(await pg.evaluate(() => document.querySelector('.panel.active').id) === 'panel-home', 'owner lands on the Home page');
   t(/TEST PERIOD IS ON/.test(await pg.textContent('#eg-staff-bar')), 'owner sees the red Test bar');
   t(await pg.textContent('#eg-bell-n') === '1', 'bell shows 1');
   // the language flag (added by a shared script) must not cover any header button
   await pg.evaluate(() => { const b = document.createElement('button'); b.id = 'etel-lang-btn'; b.className = 'fl'; b.textContent = 'EN v'; b.style.cssText = 'position:fixed;top:8px;right:8px;width:88px;height:34px;z-index:9999'; document.body.appendChild(b); });
   const ov = await pg.evaluate(() => { const f = document.getElementById('etel-lang-btn').getBoundingClientRect(); return Array.from(document.querySelectorAll('.header-right > *')).filter(e => e.offsetParent && getComputedStyle(e).display !== 'none').filter(e => { const r = e.getBoundingClientRect(); return r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom; }).map(e => e.id || e.className); });
   t(ov.length === 0, 'flag does not cover header buttons on desktop: ' + ov);
+  // search, collapse, theme
+  await pg.fill('#eg-find', 'coupon');
+  const vis1 = await pg.$$eval('.sidebar .nav-item[data-panel]', e => e.filter(x => getComputedStyle(x).display !== 'none').map(x => x.dataset.panel));
+  t(vis1.length === 1 && vis1[0] === 'coupons', 'page search shows only matching pages: ' + vis1);
+  const secs1 = await pg.$$eval('.sidebar .sb-section', e => e.filter(x => getComputedStyle(x).display !== 'none').map(x => x.textContent.trim()));
+  t(secs1.length === 1 && secs1[0] === 'Finance', 'search hides empty group titles: ' + secs1);
+  await pg.fill('#eg-find', '');
+  await pg.click('.sb-section:has-text("Finance")');
+  t(!(await vis(pg, 'payouts')) && await vis(pg, 'products'), 'clicking a group title folds that group');
+  await pg.click('.sb-section:has-text("Finance")');
+  t(await vis(pg, 'payouts'), 'clicking again opens it');
+  await pg.click('#eg-theme-btn');
+  t(await pg.evaluate(() => document.documentElement.getAttribute('data-theme') === 'light' && localStorage.getItem('eg_theme') === 'light'), 'theme button switches to light and remembers it');
+  if (shots) { await pg.click('#nav-item-home'); await pg.screenshot({ path: shots + '/owner-light-home.png' }); await pg.click('.nav-item[data-panel="dashboard"]'); await pg.waitForTimeout(400); await pg.screenshot({ path: shots + '/owner-light-dash.png' }); }
+  await pg.click('#eg-theme-btn');
+  await pg.click('.nav-item[data-panel="dashboard"]'); await pg.waitForTimeout(400);
   const fit = await pg.$$eval('.sc-value', e => e.map(x => x.scrollWidth <= x.clientWidth + 1));
   t(fit.length > 0 && fit.every(Boolean), 'dashboard numbers are fully shown (not cut with ...)');
   if (shots) await pg.screenshot({ path: shots + '/owner-desktop.png' });
@@ -66,7 +82,11 @@ const vis = (pg, panel) => pg.$eval(`.nav-item[data-panel="${panel}"]`, e => get
   t(await vis(pg, 'vendors') && await vis(pg, 'products') && await vis(pg, 'notifications'), 'vendor manager sees vendors, products, notifications');
   t(!(await vis(pg, 'dashboard')) && !(await vis(pg, 'categories')) && !(await vis(pg, 'orders')) && !(await vis(pg, 'settings')) && !(await vis(pg, 'staff')) && !(await vis(pg, 'transactions')), 'vendor manager does not see dashboard, categories, orders, settings, staff, transactions');
   const active = await pg.evaluate(() => document.querySelector('.panel.active').id);
-  t(active === 'panel-products', 'lands on his first page (products), not the dashboard: ' + active);
+  t(active === 'panel-home', 'lands on Home: ' + active);
+  const cards = await pg.$$eval('#panel-home .eg-hc b', e => e.map(x => x.textContent));
+  t(['Vendors', 'Products', 'Notifications'].every(x => cards.includes(x)) && !cards.includes('Dashboard') && !cards.includes('Orders') && !cards.includes('Settings'), 'Home shows cards only for his role: ' + cards);
+  await pg.click('#panel-home .eg-hc:has-text("Products")');
+  t(await pg.evaluate(() => document.querySelector('.panel.active').id) === 'panel-products', 'tapping a Home card opens that page');
   t(!pg.calls.includes('stats'), 'did not ask for the dashboard numbers');
   t(await pg.$$eval('.toast-err', e => e.length) === 0, 'no red toast');
   t(/DEMO account/.test(await pg.textContent('#eg-staff-bar')), 'gold DEMO bar');
@@ -98,7 +118,7 @@ const vis = (pg, panel) => pg.$eval(`.nav-item[data-panel="${panel}"]`, e => get
 
   // 3) A role with no pages at all: lands on Notifications, nothing red
   pg = await open(b, 'none', { width: 390, height: 780 });
-  t(await pg.evaluate(() => document.querySelector('.panel.active').id) === 'panel-notifications', 'no pages: lands on Notifications');
+  t(await pg.evaluate(() => document.querySelector('.panel.active').id) === 'panel-home', 'no pages: lands on Home');
   t(await pg.$$eval('.toast-err', e => e.length) === 0, 'no red toast for a role with no pages');
   await pg.context().close();
 

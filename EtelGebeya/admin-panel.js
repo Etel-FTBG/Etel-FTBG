@@ -176,6 +176,7 @@ function switchPanel(name, el) {
     settings: loadSettings, updater: loadUpdaterSystem, diagnostics: () => {},
     notifications: () => { if (typeof loadNotifPanel === 'function') loadNotifPanel(); },
     staff: () => { if (typeof loadStaffPanel === 'function') loadStaffPanel(); },
+    home: () => { if (typeof egRenderHome === 'function') egRenderHome(); },
   };
   if (loaders[name]) loaders[name]();
 }
@@ -1447,6 +1448,8 @@ function egWatchStats() {
 async function egStart() {
   egWatchStats();
   await egApplyRoleNav();
+  const homeNav = document.getElementById('nav-item-home');
+  if (homeNav) { switchPanel('home', homeNav); return; }
   if (egCan('analytics.view')) { loadDashboard(); return; }
   const first = Array.from(document.querySelectorAll('.sidebar .nav-item[data-panel]')).find(n => n.style.display !== 'none');
   if (first) switchPanel(first.getAttribute('data-panel'), first);
