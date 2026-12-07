@@ -1095,6 +1095,8 @@ case 'admin_get_my_capabilities':
     $isDemo = $admin ? eg_staff_is_demo($db, $admin) : false;
     $caps = $admin ? gebeya_admin_capabilities($db, $admin) : ['*'];
     ok(['capabilities' => $caps, 'role' => $admin['role'] ?? null, 'name' => $admin['full_name'] ?? null, 'demo' => $isDemo,
+        'phone_hint' => ($admin && !empty($admin['phone'])) ? ('...' . substr(preg_replace('/[^0-9]/', '', (string) $admin['phone']), -4)) : null,
+        'etel_id' => ($admin && !$isDemo && !empty($admin['etel_id'])) ? (string) $admin['etel_id'] : null,
         'test_period' => (in_array('*', $caps, true) || $isDemo) ? eg_staff_test_on($db) : null]);
 
 default:

@@ -103,6 +103,8 @@ function init() {
     loadDashboard();
     loadBadges();
     setInterval(loadBadges, 60000);
+    // Bell, Test/Demo bar and person card: ask again now, because sign-in does not reload the page.
+    ['loadNotifPanel', 'egRefreshStaffBar', 'egInitCard'].forEach(function (f) { if (typeof window[f] === 'function') window[f](); });
     setInterval(updateClock, 1000);
     updateClock();
   }
