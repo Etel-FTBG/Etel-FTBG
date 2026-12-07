@@ -93,6 +93,12 @@ function eg_staff_test_on(PDO $pdo): bool {
     } catch (\Throwable $e) { return false; }   // no settings table = OFF (the safe answer)
 }
 
+/** One row for System Diagnostics: RED (fail) while the Test period is ON, because it must be OFF before launch day. */
+function eg_staff_health_row(PDO $pdo): array {
+    if (eg_staff_test_on($pdo)) return array('name' => 'Test period (demo accounts)', 'status' => 'fail', 'msg' => 'ON: demo accounts can sign in. Switch it OFF (Staff & demo team) before launch day.');
+    return array('name' => 'Test period (demo accounts)', 'status' => 'pass', 'msg' => 'OFF: demo accounts cannot sign in.');
+}
+
 function eg_staff_set_test(PDO $pdo, bool $on): void {
     $t = eg_staff_tbl('settings'); $v = $on ? '1' : '0';
     $s = $pdo->prepare("SELECT 1 FROM $t WHERE key_name = ?"); $s->execute(array(EG_TEST_PERIOD_KEY));
