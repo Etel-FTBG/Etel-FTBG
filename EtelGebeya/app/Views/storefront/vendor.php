@@ -65,6 +65,8 @@ ob_start();
   display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 700;
 }
+.vendor-verify-note { font-size: 12px; color: var(--text3); margin: 8px 0 0; line-height: 1.5; max-width: 46ch; }
+.vendor-verify-note a { color: var(--g2); }
 .badge-verified { text-decoration: none; background: rgba(46,204,113,.12); color: var(--green); border: 1px solid rgba(46,204,113,.3); }
 .badge-rating   { background: rgba(212,175,55,.1); color: var(--g1); border: 1px solid var(--border); }
 .vendor-seal {
@@ -108,6 +110,12 @@ ob_start();
             <span class="vendor-badge badge-rating"><i class="bi bi-stars" aria-hidden="true"></i> <?= e(t('storefront.product.new_seller')) ?></span>
           <?php endif; ?>
         </div>
+        <?php /* What the badge means: what was checked and when, and that it is not a product guarantee (same words as /seller-rules#verified). */ ?>
+        <?php if ($isVerified && strtotime($vendor['verified_at'])): ?>
+          <p class="vendor-verify-note"><?= e(t('storefront.vendor.verified_note', ['date' => date('M Y', strtotime($vendor['verified_at']))])) ?> <a href="<?= View::url('/seller-rules') ?>#verified"><?= e(t('storefront.vendor.verified_more')) ?></a></p>
+        <?php elseif (!$isVerified): ?>
+          <p class="vendor-verify-note"><?= e(t('storefront.vendor.not_verified_note')) ?></p>
+        <?php endif; ?>
       </div>
       <img class="vendor-seal" src="<?= View::asset('img/etel-master-seal.webp') ?>" alt="Etel Family Technology and Business Group seal">
     </div>
