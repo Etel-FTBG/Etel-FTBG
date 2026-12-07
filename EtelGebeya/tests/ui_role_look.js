@@ -82,6 +82,11 @@ const vis = (pg, panel) => pg.$eval(`.nav-item[data-panel="${panel}"]`, e => get
   t(mb.l >= 0 && mb.r <= 390 && mb.t >= 0 && mb.b <= 780 && mb.w >= 150, 'person menu is fully on screen (not clipped by the side menu): ' + JSON.stringify(mb));
   const labels = await pg.$$eval('#eg-card-menu button', e => e.map(x => x.textContent));
   t(labels.includes('My profile') && labels.includes('Sign out'), 'menu words readable: ' + labels);
+  // really visible: the point inside each button must hit the menu itself, not something that clips it
+  const hit = await pg.$$eval('#eg-card-menu button', bs => bs.map(x => { const r = x.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!el && (el === x || x.contains(el)) ? 'ok' : 'COVERED by ' + (el ? (el.id || el.className || el.tagName) : 'nothing') + ' at ' + Math.round(r.left + r.width / 2) + ',' + Math.round(r.top + r.height / 2); }));
+  t(hit.length > 0 && hit.every(x => x === 'ok'), 'every menu button can be tapped (nothing covers or clips it): ' + hit);
+  const fl = await pg.evaluate(() => { const f = document.getElementById('etel-lang-btn'); if (!f) return null; const r = f.getBoundingClientRect(); const h = document.querySelector('.header').getBoundingClientRect(); return { top: r.top, hb: h.bottom, ht: h.top }; });
+  t(!fl || fl.top >= fl.hb - 1 || fl.top + 0 < fl.ht, 'language flag does not overlap the header: ' + JSON.stringify(fl));
   if (shots) await pg.screenshot({ path: shots + '/vendor-phone.png' });
   await pg.context().close();
 

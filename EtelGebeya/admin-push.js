@@ -26,13 +26,13 @@
     else if (state === 'blocked') h += '<div style="margin:.3rem 0">Alerts are blocked for this site. Allow notifications in the browser settings, then come back here.</div>';
     else if (state === 'on') h += '<div style="margin:.3rem 0">Phone alerts are ON for this phone: you get a buzz for critical items and for new payout or seller requests.</div><button class="btn btn-secondary" id="ph-test">Send a test alert</button> <button class="btn btn-secondary" id="ph-off">Turn off</button>';
     else h += '<div style="margin:.3rem 0">Get a buzz on this phone, even when the admin is closed.</div><button class="btn btn-primary" id="ph-on">Turn on phone alerts</button>';
-    if (msg) h += '<div style="margin:.4rem 0;color:#c0392b" id="ph-msg">' + e(msg) + '</div>';
+    if (msg) h += '<div style="margin:.4rem 0;opacity:.85" id="ph-msg">' + e(msg) + '</div>';
     box.innerHTML = h + '</div>';
     var on = box.querySelector('#ph-on'), off = box.querySelector('#ph-off'), test = box.querySelector('#ph-test');
     if (on) on.onclick = function () { turnOn(box); };
     if (off) off.onclick = function () { turnOff(box); };
     if (test) test.onclick = function () {
-      post('push_test').then(function (r) { draw(box, 'on', r.ok ? (r.data.reached > 0 ? 'Test alert sent.' : 'No phone could be reached.') : (r.error || 'Failed')); });
+      post('push_test').then(function (r) { draw(box, 'on', r.ok ? (r.data.reached > 0 ? 'Test alert sent.' : 'No phone could be reached' + (r.data.why ? ' (' + r.data.why + ').' : '.')) : (r.error || 'Failed')); });
     };
   }
   function refresh(box) {

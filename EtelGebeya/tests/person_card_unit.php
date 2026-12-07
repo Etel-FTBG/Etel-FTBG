@@ -12,7 +12,7 @@ t(strpos($adm, "substr(preg_replace('/[^0-9]/', '', (string) \$admin['phone']), 
 t(strpos($adm, "!\$isDemo && !empty(\$admin['etel_id'])") !== false, 'demo accounts show no EtelID');
 t(strpos($h, 'admin-card.js') !== false, 'admin.html loads the card');
 t(strpos($pj, "'egInitCard'") !== false && strpos($pj, "'egRefreshStaffBar'") !== false && strpos($pj, "'loadNotifPanel'") !== false, 'sign-in refreshes card, bar and bell (no reload)');
-t(strpos($c, 'position:sticky;bottom:0') !== false, 'card is sticky at the bottom');
+t(strpos($c, 'position:sticky;z-index:60;bottom:0') !== false, 'card is sticky at the bottom');
 t(strpos($c, 'doLogout') !== false && strpos($c, 'EtelLangs') !== false && strpos($c, 'data-etel-display-open') !== false, 'menu uses sign out, language, display size');
 t(strpos($c, 'password') === false && strpos($c, 'token') === false, 'card never touches password or token');
 t(preg_match('/admin-panel\.js\?v=(\d+)/', $h, $m) && (int) $m[1] >= 9, 'admin-panel.js cache number bumped');

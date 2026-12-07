@@ -182,7 +182,7 @@ function eg_push_tickle(PDO $pdo, string $endpoint, string $subject) {
     $ch = curl_init($endpoint);
     curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => '', CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_HTTPHEADER => array('Authorization: vapid t=' . $tok . ', k=' . $k['public'], 'TTL: 3600', 'Urgency: high', 'Content-Length: 0')));
-    curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); $GLOBALS['eg_push_last'] = $code > 0 ? 'HTTP ' . $code : 'connection failed: ' . substr(curl_error($ch), 0, 80); curl_close($ch);
     if ($code >= 200 && $code < 300) return 'ok';
     return ($code === 404 || $code === 410) ? 'gone' : 'fail';
 }
@@ -252,7 +252,7 @@ function eg_push_api(string $action): void {
             eg_push_test_set($pdo, $id);
             $subject = defined('SITE_URL') ? SITE_URL : 'https://etel.et';
             $n = eg_push_tickle_admin($pdo, $id, function ($ep) use ($pdo, $subject) { return eg_push_tickle($pdo, $ep, $subject); });
-            ok(array('reached' => $n));
+            ok(array('reached' => $n, 'why' => $n > 0 ? '' : (string) ($GLOBALS['eg_push_last'] ?? 'no phone saved')));
         default:
             err("Unknown action: $action", 404);
     }

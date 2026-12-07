@@ -12,7 +12,7 @@
   function css() {
     if (document.getElementById('eg-card-css')) return;
     var s = document.createElement('style'); s.id = 'eg-card-css';
-    s.textContent = '#eg-card{position:sticky;bottom:0;margin-top:auto;padding:.5rem;background:inherit;border-top:1px solid rgba(212,175,55,.25)}' +
+    s.textContent = '#eg-card{position:sticky;z-index:60;bottom:0;margin-top:auto;padding:.5rem;background:inherit;border-top:1px solid rgba(212,175,55,.25)}' +
       '#eg-card-btn{display:flex;align-items:center;gap:.6rem;width:100%;background:none;border:0;color:inherit;cursor:pointer;text-align:left;padding:.35rem;border-radius:10px;font:inherit}' +
       '#eg-card-btn:hover{background:rgba(212,175,55,.12)}' +
       '.eg-av{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#d4af37;color:#1a1a1a;font:700 .8rem system-ui;display:flex;align-items:center;justify-content:center}' +
