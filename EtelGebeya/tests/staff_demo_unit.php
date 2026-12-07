@@ -39,6 +39,8 @@ t(count(array_unique(array_column($made, 'password'))) === 10, 'every password d
 t(eg_staff_demo_login($pdo, $made[0]['phone'], $made[0]['password']) === null, 'login refused while OFF');
 eg_staff_set_test($pdo, true);
 t(eg_staff_test_on($pdo) === true, 'test ON');
+$hr = eg_staff_health_row($pdo);
+t($hr['status'] === 'fail' && strpos($hr['msg'], 'OFF') !== false, 'System Diagnostics row is RED while the Test period is ON');
 t(eg_staff_demo_login($pdo, $made[0]['phone'], 'wrong') === null, 'wrong password refused');
 $ok = eg_staff_demo_login($pdo, $made[0]['phone'], $made[0]['password']);
 t($ok && strlen($ok['token']) === 64, 'login works while ON');
@@ -54,6 +56,7 @@ t((int) $pdo->query('SELECT COUNT(*) FROM gebeya_admin_sessions')->fetchColumn()
 t(eg_staff_demo_new_password($pdo, 1, 1) === null, 'real admin cannot get a demo password');
 $ok2 = eg_staff_demo_login($pdo, $np['phone'], $np['password']);
 eg_staff_set_test($pdo, false);
+t(eg_staff_health_row($pdo)['status'] === 'pass', 'System Diagnostics row is green when the Test period is OFF');
 t((int) $pdo->query('SELECT COUNT(*) FROM gebeya_admin_sessions')->fetchColumn() === 0, 'OFF cuts demo sessions');
 eg_staff_set_test($pdo, true);
 $n = eg_staff_end_test($pdo, 1);
