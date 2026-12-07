@@ -29,3 +29,7 @@ Before sending to a bank:
 - `talk.py` builds `Etel_<Bank>_Meeting_Script_<EN|AM>.docx`: ground rules plus a short script for each of the 15 slides of the meeting deck, with timings (about 35 minutes before questions) and a demo order for slide 14. Needs python-docx and the letterhead images from `lh.py`.
 - Fill the [square brackets] (presenter name, total time). Do not demo anything that was not tested the same day.
 - The Amharic text is a draft and needs a native review.
+
+## CBE meeting kit
+- `BANK=cbe node build_meeting.js` (and `DECK_LANG=am`) builds the CBE meeting deck. `qa.py` and `talk.py` now also build `Etel_CBE_Meeting_QA_*` and `Etel_CBE_Meeting_Script_*`. Same content as the Abyssinia and Dashen kit, with the CBE logo and name.
+- CBE's own checklist (INSA, TIN, licence, registration, ID, MoA, proposal, request letter) is covered by the proposal deck and request letter, not by this meeting kit.

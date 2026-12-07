@@ -18,6 +18,7 @@ const LANG = process.env.DECK_LANG || 'en';
 const TR = LANG === 'am' ? Object.assign({}, require('./am_bank.js'), require('./am_meeting.js')) : {};
 const BANKS = {
   boa: { BF: 'Bank of Abyssinia', BS: 'Abyssinia', BFA: 'አቢሲንያ ባንክ', BSA: 'አቢሲንያ ባንክ', logo: 'boa_logo_dark.png', lw: 1.856, lh: 1.25, file: 'Abyssinia' },
+  cbe: { BF: 'Commercial Bank of Ethiopia', BS: 'CBE', BFA: 'ኢትዮጵያ ንግድ ባንክ', BSA: 'ኢትዮጵያ ንግድ ባንክ', logo: 'cbe_logo_t.png', lw: 1.88, lh: 1.25, file: 'CBE' },
   dashen: { BF: 'Dashen Bank', BS: 'Dashen', BFA: 'ዳሸን ባንክ', BSA: 'ዳሸን ባንክ', logo: 'dashen_logo_dark.png', lw: 1.561, lh: 1.25, file: 'Dashen' }
 };
 const BK = BANKS[process.env.BANK || 'boa'];
