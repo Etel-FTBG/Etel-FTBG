@@ -376,8 +376,8 @@
   "storefront.checkout.payment_method": "Payment Method",
   "storefront.checkout.etelpay_sub": "Held safely until you confirm receipt --",
   "storefront.checkout.buyer_protection_link": "buyer protection",
-  "storefront.checkout.chapa_sub": "Telebirr, CBE Birr, banks & cards",
-  "storefront.cart.pay_online_chapa": "Pay online with Chapa: Telebirr, CBE Birr, banks and cards",
+  "storefront.checkout.chapa_sub": "Online through Chapa: banks, mobile money and cards",
+  "storefront.cart.pay_online_chapa": "Pay online with Chapa: banks, mobile money and cards",
   "storefront.checkout.manual_wallet_sub": "you'll get payment instructions after placing the order; our team confirms it manually, not instant",
   "storefront.checkout.cod_sub": "Pay when you receive",
   "storefront.checkout.your_order": "Your Order",
@@ -920,7 +920,6 @@
   "admin.settings.cat_deployment_readiness": "Deployment Readiness",
 
   "storefront.meta_description": "Ethiopia's premium marketplace. Shop electronics, fashion, food and more.",
-  "storefront.topbar.pay_line": "Buy in Birr. Pay with Telebirr, CBE Birr or Cards.",
   "storefront.topbar.sell_link": "Sell on Etel Gebeya",
   "storefront.topbar.currency_line": "ETB • Ethiopian Birr",
   "storefront.nav.cart": "Cart",
