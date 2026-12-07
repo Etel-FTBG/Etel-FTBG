@@ -25,7 +25,8 @@
       '.eg-hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}' +
       '.eg-hc{position:relative;text-align:left;cursor:pointer;color:var(--text);font:inherit;padding:1rem;border-radius:14px;border:1px solid var(--glass-brd);background:var(--glass);transition:transform .2s,border-color .2s}' +
       '.eg-hc:hover,.eg-hc:focus-visible{transform:translateY(-3px);border-color:var(--g4);outline:none}' +
-      '.eg-hc .i{font-size:1.5rem;display:block;margin-bottom:.4rem}.eg-hc b{display:block;font-size:.95rem}.eg-hc small{display:block;color:var(--text-dim);font-size:.76rem;margin-top:.2rem;line-height:1.35}' +
+      '.eg-hc .i{font-size:1.5rem;display:block;margin-bottom:.4rem}' +
+      '.eg-hc .i img{width:44px;height:44px;object-fit:contain;display:block}.eg-hc b{display:block;font-size:.95rem}.eg-hc small{display:block;color:var(--text-dim);font-size:.76rem;margin-top:.2rem;line-height:1.35}' +
       '.eg-hc .n{position:absolute;top:10px;right:10px;background:#EF4444;color:#fff;border-radius:10px;font:700 .68rem system-ui;padding:1px 7px}' +
       '@media(max-width:768px){#eg-find{display:none}.eg-hg{grid-template-columns:1fr 1fr}}' +
       /* light theme */
@@ -136,12 +137,17 @@
     var first = box.querySelector('.sb-section'); box.insertBefore(n, first);
     if (typeof panelMeta !== 'undefined') panelMeta.home = { title: 'Home', sub: 'Everything you can do, in one place', actions: '' };
   }
+  /* Same logos and the same apps as the "Etel apps" button the other apps carry (/delivery/js/etel-apps.js), plus the admin pages only a Super Admin needs. */
   var APPS = [
-    ['\uD83E\uDEAA', 'EtelID', 'https://id.etel.et/', 'One sign-in and role for every Etel app'],
-    ['\uD83D\uDE9A', 'Delivery and Ride admin', 'https://ride.etel.et/admin', 'Orders, couriers, drivers and rides'],
-    ['\uD83D\uDCB3', 'EtelPay', 'https://pay.etel.et/', 'Wallet and payments'],
-    ['\u26FD', 'EtelMadeya admin', 'https://gas.etel.et/admin/', 'Fuel and station management'],
-    ['\uD83C\uDF10', 'Etel Group', 'https://www.etel.et/', 'The group website']
+    ['id',       'EtelID',                 'https://id.etel.et/',                              'One sign-in and role for every Etel app'],
+    ['delivery', 'Delivery and Ride admin', 'https://ride.etel.et/admin',                       'Orders, couriers, drivers and rides'],
+    ['pay',      'EtelPay',                'https://pay.etel.et/',                             'Wallet and payments'],
+    ['madeya',   'EtelMadeya admin',       'https://gas.etel.et/admin/',                       'Fuel and station management'],
+    ['gebeya',   'Etel Gebeya',            'https://shop.etel.et/',                            'The shop for customers'],
+    ['delivery', 'Etel Delivery',          'https://delivery.etel.et/delivery/customer.html',  'Order and track deliveries'],
+    ['ride',     'Etel Ride',              'https://ride.etel.et/',                            'Book a ride'],
+    ['driver',   'Etel Driver',            'https://delivery.etel.et/delivery/driver/',        'The driver app'],
+    ['group',    'Etel Group',             'https://www.etel.et/',                             'The group website']
   ];
   window.egRenderHome = function () {
     var p = document.getElementById('panel-home'); if (!p) return;
@@ -178,7 +184,8 @@
       var g2 = document.createElement('div'); g2.className = 'eg-hg'; g2.id = 'eg-apps'; p.appendChild(g2);
       APPS.forEach(function (a) {
         var l = document.createElement('a'); l.className = 'eg-hc'; l.href = a[2]; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.style.textDecoration = 'none';
-        var ic = document.createElement('span'); ic.className = 'i'; ic.textContent = a[0];
+        var ic = document.createElement('span'); ic.className = 'i';
+        var im = document.createElement('img'); im.src = '/delivery/img/apps/' + a[0] + '.webp'; im.alt = ''; im.width = 44; im.height = 44; im.loading = 'lazy'; ic.appendChild(im);
         var t = document.createElement('b'); t.textContent = a[1];
         var d = document.createElement('small'); d.textContent = a[3];
         l.appendChild(ic); l.appendChild(t); l.appendChild(d); g2.appendChild(l);

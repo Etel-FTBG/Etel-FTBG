@@ -23,5 +23,5 @@ t(strpos(file_get_contents("$d/admin-panel.js"), 'z-index:9998;width:min(340px')
 t(!preg_match('/[^\x00-\x7F]/', $nv) && strlen($nv) < 30000, 'admin-nav.js is ASCII only and under 30KB');
 t(strpos($pj, "home: () => { if (typeof egRenderHome") !== false && strpos($pj, "nav-item-home") !== false, 'admin-panel.js opens the Home page');
 t(strpos($nv, 'eg_theme') !== false && strpos($nv, 'password') === false && strpos($nv, 'token') === false, 'theme is remembered; script never touches password or token');
-t(strpos($nv, "EG_CAPS.indexOf('*')") !== false && strpos($nv, 'noopener') !== false && preg_match_all('#https://[a-z.]+etel\\.et/#', $nv) >= 5, 'Etel apps links: Super Admin only, safe new tab, no token');
+t(strpos($nv, "EG_CAPS.indexOf('*')") !== false && strpos($nv, 'noopener') !== false && preg_match_all('#https://[a-z.]+etel\\.et/#', $nv) >= 9, 'Etel apps links: Super Admin only, safe new tab, no token');
 echo "passed $P, failed $F\n"; exit($F ? 1 : 0);
