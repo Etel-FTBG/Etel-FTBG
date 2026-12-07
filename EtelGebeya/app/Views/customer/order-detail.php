@@ -90,6 +90,7 @@ ob_start();
   <div class="od-section-head"><i class="bi bi-truck" style="color:#3b82f6"></i> <?= e(t('delivery.courier_title')) ?></div>
   <div class="od-body" style="font-size:.85rem;color:var(--text-dim,#C9B88A);line-height:1.7">
     <div><strong><?= e(t('delivery.status.' . $__ds)) ?></strong> &middot; <?= e(t('delivery.job')) ?>: <span style="font-family:monospace"><?= e($o['delivery_job_code']) ?></span></div>
+    <?php if ($__ds === 'cancelled'): ?><div style="margin-top:.5rem"><?= e(t('delivery.cancelled_hint')) ?></div><?php endif; ?>
     <?php if ($__ds !== 'delivered' && $__ds !== 'cancelled' && !empty($o['delivery_drop_pin'])): ?>
       <div style="margin-top:.5rem"><?= e(t('delivery.drop_pin')) ?>: <span style="font-family:monospace;font-size:1.3rem;font-weight:800;letter-spacing:.2em"><?= e($o['delivery_drop_pin']) ?></span></div>
       <div style="font-size:.78rem;color:var(--text-muted,#7A6840)"><?= e(t('delivery.drop_pin_hint')) ?></div>

@@ -493,6 +493,8 @@
   "delivery.status.picked_up": "ወደ እርስዎ እየመጣ ነው",
   "delivery.status.delivered": "ደርሷል",
   "delivery.status.cancelled": "ማድረስ ተሰርዟል",
+  "delivery.cancelled_hint": "የዴሊቨሪ ስራው ተሰርዟል። ሻጩ ሌላ ማድረስ ያዘጋጃል ወይም ራሱ ይልካል።",
+  "vendor.orders.courier_cancelled": "የዴሊቨሪ ስራው ተሰርዟል። እንደገና ይጠይቁ ወይም እቃዎቹን እራስዎ ይላኩ።",
   "delivery.pickup_pin": "የማንሻ ፒን",
   "delivery.pickup_pin_hint": "መልእክተኛው እቃዎቹን ሲወስድ ይህን ፒን ይስጡት።",
   "delivery.drop_pin": "የእርስዎ የማድረሻ ፒን",

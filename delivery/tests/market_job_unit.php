@@ -63,6 +63,8 @@ check('a price that changed since the buyer was charged is refused before any jo
 check('the job is marked paid and tagged with market_ref, never as cash', strpos($f, "payment_status = 'paid', market_ref = ?") !== false && strpos($f, "'payment_method' => 'telebirr'") !== false && strpos($f, "'cash'") === false);
 check('market_ref is unique in the database (one job per Market order)', strpos($src, 'UNIQUE KEY uq_orders_market_ref') !== false);
 check('Delivery re-quotes the price itself, it never trusts one from the Market', strpos($f, 'etel_package_quote(') !== false);
+check('a cancelled job is recognised, any other is not (pure)', function_exists('etel_market_link_is_cancelled') && etel_market_link_is_cancelled(array('status' => 'cancelled')) === true && etel_market_link_is_cancelled(array('status' => 'delivered')) === false && etel_market_link_is_cancelled(array('status' => 'pending')) === false && etel_market_link_is_cancelled(null) === false);
+check('a cancelled job frees its order code so a fresh job can be made', strpos($f, 'etel_market_link_is_cancelled($have)') !== false && strpos($f, "SET market_ref = NULL WHERE id = ? AND status = 'cancelled'") !== false && strpos($f, "SET market_ref = NULL") < strpos($f, 'etel_package_create('));
 check('the new files are ASCII only', !preg_match('/[^\x00-\x7F]/', $ctl . $src));
 
 echo $fails ? "\nFAILED: $fails\n" : "\nAll passed\n";

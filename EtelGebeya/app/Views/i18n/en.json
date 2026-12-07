@@ -493,6 +493,8 @@
   "delivery.status.picked_up": "On the way to you",
   "delivery.status.delivered": "Delivered",
   "delivery.status.cancelled": "Delivery cancelled",
+  "delivery.cancelled_hint": "The courier job was cancelled. The seller will arrange another delivery or send it themselves.",
+  "vendor.orders.courier_cancelled": "The courier job was cancelled. Ask Etel Delivery again, or send the items yourself.",
   "delivery.pickup_pin": "Pickup PIN",
   "delivery.pickup_pin_hint": "Give this PIN to the courier when they collect the items.",
   "delivery.drop_pin": "Your delivery PIN",
