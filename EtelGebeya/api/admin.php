@@ -21,6 +21,9 @@ function cols(string $tbl): array {
 }
 function hasCol(string $tbl, string $col): bool { return in_array($col, cols($tbl)); }
 
+// Notification centre (the bell): any signed-in admin; items follow their capabilities
+if ($action === 'notifications' || $action === 'notifications_mark') { require_once __DIR__ . '/notifications.php'; eg_notif_api($action); }
+
 // Staff roles + demo team (owner only): every action that starts with staff_
 if (strncmp($action, 'staff_', 6) === 0) { require_once __DIR__ . '/staff_demo.php'; eg_staff_api($action); }
 

@@ -136,6 +136,7 @@ async function api(action, params={}, method='GET') {
 
 // ── PANEL SWITCHING ─────────────────────────────────────────
 const panelMeta = {
+  notifications:{title:'Notifications', sub:'What needs your attention now', actions:''},
   staff:        {title:'Staff & demo team',  sub:'Ready-made roles, demo accounts and the Test period', actions:''},
   dashboard:    {title:'Dashboard Overview',        sub:'Real-time marketplace intelligence',  actions:'<button class="btn btn-secondary" onclick="loadDashboard()">🔄 Refresh</button>'},
   products:     {title:'Products',                  sub:'Manage catalog & approvals',           actions:'<button class="btn btn-secondary" onclick="loadProducts()">🔄 Refresh</button>'},
@@ -171,6 +172,7 @@ function switchPanel(name, el) {
     disputes: loadDisputes, transactions: loadTransactions, payouts: loadPayouts,
     coupons: loadCoupons, users: loadUsers, couriers: loadCouriers,
     settings: loadSettings, updater: loadUpdaterSystem, diagnostics: () => {},
+    notifications: () => { if (typeof loadNotifPanel === 'function') loadNotifPanel(); },
     staff: () => { if (typeof loadStaffPanel === 'function') loadStaffPanel(); },
   };
   if (loaders[name]) loaders[name]();
