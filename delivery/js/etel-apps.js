@@ -37,10 +37,11 @@ st.textContent = '#etel-apps-btn{position:fixed;left:14px;bottom:calc(74px + env
   '#etel-apps-bg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}' +
   '#etel-apps-bg.on{display:flex}' +
   '#etel-apps-sheet{width:100%;max-width:460px;background:#14110a;color:#F5E6A3;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.5);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
-  '#etel-apps-sheet h2{margin:0 0 12px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#E6C85A;display:flex;justify-content:space-between;align-items:center}' +
-  '#etel-apps-x{background:none;border:0;color:#F5E6A3;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}' +
+  '#etel-apps-sheet h2{margin:0 0 12px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#E6C85A!important;display:flex;justify-content:space-between;align-items:center}' +
+  '#etel-apps-x{background:none!important;border:0;color:#F5E6A3!important;font-size:22px!important;line-height:1;cursor:pointer;padding:4px 8px}' +
   '#etel-apps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}' +
-  '#etel-apps-grid a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;background:rgba(230,200,90,.08);border:1px solid rgba(230,200,90,.25);color:#F5E6A3;text-decoration:none;font-size:12px;font-weight:600;text-align:center}' +
+  '#etel-apps-grid a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;background:rgba(230,200,90,.08);border:1px solid rgba(230,200,90,.25);color:#F5E6A3!important;text-decoration:none;font-size:12px;font-weight:600;text-align:center}' +
+  '#etel-apps-grid a span{color:#F5E6A3!important}' +
   '#etel-apps-grid a:active{transform:scale(.97)}#etel-apps-grid img{width:56px;height:56px;object-fit:contain}' +
   '@media print{#etel-apps-btn,#etel-apps-bg{display:none!important}}';
 document.head.appendChild(st);

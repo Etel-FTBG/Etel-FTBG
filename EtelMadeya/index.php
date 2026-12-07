@@ -128,7 +128,7 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
     <script>window.MADEYA_SITE=<?= json_encode(array('phone' => (string)$SC['phone'], 'email' => (string)$SC['email'], 'address' => (string)$SC['address']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
     <script src="assets/js/driver-app-r8.js?v=3"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="madeya" defer></script>
-<script src="/delivery/js/etel-apps.js?v=1" data-app="madeya" defer></script>
+<script src="/delivery/js/etel-apps.js?v=2" data-app="madeya" defer></script>
 <script src="/delivery/js/etel-langs.js?v=13" data-old="#langBtn"></script><script>document.addEventListener("DOMContentLoaded",function(){try{if(localStorage.getItem("etel_lang")==="am"&&typeof currentLang!=="undefined"&&currentLang==="en"&&document.getElementById("langBtn"))toggleLang();}catch(e){}});</script>
 </body>
 </html>
