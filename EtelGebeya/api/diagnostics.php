@@ -130,6 +130,14 @@ $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
       || (int)($_SERVER['SERVER_PORT'] ?? 80) === 443;
 $checks[] = chk('HTTPS', $https ? 'pass' : 'warn', $https ? 'On' : 'Off');
 
+// -- 7. Test period (demo accounts): red while ON ------------
+require_once __DIR__ . '/staff_demo.php';
+if ($db) { $checks[] = eg_staff_health_row($db); }
+
+// -- 8. Other Etel systems (Super Admin view; public addresses only) ----
+require_once __DIR__ . '/etel_links.php';
+foreach (eg_links_checks() as $r) { $r['name'] = 'Etel: ' . $r['name']; $checks[] = $r; }
+
 // -- Summary -----------------------------------------------
 $summary = ['pass' => 0, 'fail' => 0, 'warn' => 0, 'info' => 0];
 foreach ($checks as $c) { $summary[$c['status']] = ($summary[$c['status']] ?? 0) + 1; }

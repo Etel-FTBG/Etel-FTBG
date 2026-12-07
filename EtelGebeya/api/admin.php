@@ -21,6 +21,15 @@ function cols(string $tbl): array {
 }
 function hasCol(string $tbl, string $col): bool { return in_array($col, cols($tbl)); }
 
+// Phone alerts (push): push_latest is called by the phone's worker with its alert key; the rest need a personal sign-in
+if (strncmp($action, 'push_', 5) === 0) { require_once __DIR__ . '/push.php'; eg_push_api($action); }
+
+// Notification centre (the bell): any signed-in admin; items follow their capabilities
+if ($action === 'notifications' || $action === 'notifications_mark') { require_once __DIR__ . '/notifications.php'; eg_notif_api($action); }
+
+// Staff roles + demo team (owner only): every action that starts with staff_
+if (strncmp($action, 'staff_', 6) === 0) { require_once __DIR__ . '/staff_demo.php'; eg_staff_api($action); }
+
 switch ($action) {
 
 // AUTH
@@ -41,6 +50,19 @@ case 'admin_etelid_login': {
     $password   = (string)($_POST['password'] ?? '');
     if (!$identifier || !$password) err('identifier and password are required.', 400);
 
+    // Demo team: a reserved demo phone is checked here (they have no EtelID), only while the Test period is ON.
+    require_once __DIR__ . '/staff_demo.php';
+    if (eg_staff_is_demo_phone($identifier)) {
+        $dpdo = db();
+        if (!$dpdo) err('Database unavailable', 500);
+        eg_ensure_admin_schema($dpdo); eg_staff_ensure($dpdo);
+        usleep(random_int(150000, 350000));   // the same wait for a right and a wrong answer
+        $dl = eg_staff_demo_login($dpdo, $identifier, $password);
+        if (!$dl) err('Incorrect EtelID or password.', 401);
+        eg_staff_audit($dpdo, (int) $dl['admin']['id'], 'demo_login', $dl['admin']['role']);
+        ok(['token' => $dl['token'], 'admin' => ['full_name' => $dl['admin']['full_name'], 'role' => $dl['admin']['role']]], 'Welcome, ' . $dl['admin']['full_name']);
+    }
+
     $member = eg_etelid_authenticate($identifier, $password, trim((string)($_POST['totp_code'] ?? '')));
     if (isset($member['__2fa'])) {
         ob_end_clean();
@@ -51,64 +73,24 @@ case 'admin_etelid_login': {
     if (isset($member['__error'])) err($member['__error'], 502);
     if (!$member) err('Incorrect EtelID or password.', 401);
 
-    $pdo = db();
-    if (!$pdo) err('Database unavailable', 500);
-    eg_ensure_admin_schema($pdo);
-    $s = $pdo->prepare('SELECT * FROM gebeya_admins WHERE etel_id = ? OR phone = ? LIMIT 1');
-    $s->execute(array($member['etel_id'], $member['phone']));
-    $admin = $s->fetch();
+    require_once __DIR__ . '/etelid_login_finish.php';
+    $done = eg_finish_etelid_login($member);
+    ok(['token' => $done['token'], 'admin' => $done['admin']], 'Welcome, ' . $done['admin']['full_name']);
+    break;
+}
 
-    // Always check Etel Group's CURRENT role assignment - keeps the
-    // role name in sync (a rename or removal in EtelGroup's Employees
-    // panel takes effect on the very next login here) rather than only
-    // mattering the one time an account gets auto-created.
-    $egRole = eg_etelid_check_role($member['phone']);
-    if (isset($egRole['__error'])) err($egRole['__error'], 502);
-
-    if (!$admin) {
-        if (!$egRole) err('No admin account found for this EtelID. Ask a super admin to add you first.', 403);
-        $pdo->prepare(
-            'INSERT INTO gebeya_admins (full_name, phone, password_hash, role, is_etelgroup_managed, etel_id, created_at)
-             VALUES (?, ?, NULL, ?, 1, ?, NOW())'
-        )->execute(array($member['full_name'], $member['phone'], $egRole['role_at'], $member['etel_id']));
-        $s->execute(array($member['etel_id'], $member['phone']));
-        $admin = $s->fetch();
-    } else {
-        // Already an existing admin account. If it's already confirmed
-        // bridge-managed, EtelGroup must currently grant a role here -
-        // that's how "revoke instantly" is enforced. If not yet
-        // confirmed managed, this could be a true independently-created
-        // admin (should stay untouched forever) - but if EtelGroup DOES
-        // grant a role for this phone right now, that's the owner's
-        // deliberate signal to adopt this account into managed status.
-        $wasManaged = !empty($admin['is_etelgroup_managed']);
-        if ($wasManaged && !$egRole) {
-            err('Your Etel Group role at Etel Market has been removed. Ask a super admin to reassign it.', 403);
-        }
-        if ($egRole) {
-            $sets = array();
-            $params = array();
-            if ($egRole['role_at'] !== $admin['role']) { $sets[] = 'role=?'; $params[] = $egRole['role_at']; }
-            if (!$wasManaged) { $sets[] = 'is_etelgroup_managed=1'; }
-            if (empty($admin['etel_id'])) { $sets[] = 'etel_id=?'; $params[] = $member['etel_id']; }
-            if ($sets) {
-                $params[] = $admin['id'];
-                $pdo->prepare('UPDATE gebeya_admins SET ' . implode(', ', $sets) . ' WHERE id=?')->execute($params);
-                $s->execute(array($member['etel_id'], $member['phone']));
-                $admin = $s->fetch();
-            }
-        } elseif (empty($admin['etel_id'])) {
-            $pdo->prepare('UPDATE gebeya_admins SET etel_id = ? WHERE id = ?')->execute(array($member['etel_id'], $admin['id']));
-        }
-        // No egRole and never managed: true independently-created admin - untouched.
-    }
-    if (!$admin) err('No admin account found for this EtelID. Ask a super admin to add you first.', 403);
-
-    $token = bin2hex(random_bytes(32));
-    $pdo->prepare('INSERT INTO gebeya_admin_sessions (admin_id, token, expires_at, created_at)
-                   VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY), NOW())')
-        ->execute(array($admin['id'], $token));
-    ok(['token' => $token, 'admin' => ['full_name' => $admin['full_name'], 'role' => $admin['role']]], 'Welcome, ' . $admin['full_name']);
+// Continue with EtelID (hand-off): EtelID gave the browser a one-time code (60 seconds, one use). This server swaps it,
+// with its service key, for the member, then runs the same checks as the password sign-in. No password reaches this server.
+case 'admin_etelid_sso_redeem': {
+    require_once __DIR__ . '/etelid_service_bridge.php';
+    $code  = trim((string)($_POST['code'] ?? ''));
+    $state = trim((string)($_POST['state'] ?? ''));
+    if (!preg_match('/^[a-f0-9]{64}$/', $code) || !preg_match('/^[A-Za-z0-9_-]{16,64}$/', $state)) err('Invalid or expired sign-in. Please try again.', 400);
+    $member = eg_etelid_sso_redeem($code, $state);
+    if (isset($member['__error'])) err($member['__error'], 401);
+    require_once __DIR__ . '/etelid_login_finish.php';
+    $done = eg_finish_etelid_login($member);
+    ok(['token' => $done['token'], 'admin' => $done['admin'], 'ident' => $done['ident']], 'Welcome, ' . $done['admin']['full_name']);
     break;
 }
 
@@ -1070,7 +1052,13 @@ case 'admin_get_my_capabilities':
     auth();
     $db = db();
     $admin = current_gebeya_admin();
-    ok(['capabilities' => $admin ? gebeya_admin_capabilities($db, $admin) : ['*'], 'role' => $admin['role'] ?? null]);
+    require_once __DIR__ . '/staff_demo.php';
+    $isDemo = $admin ? eg_staff_is_demo($db, $admin) : false;
+    $caps = $admin ? gebeya_admin_capabilities($db, $admin) : ['*'];
+    ok(['capabilities' => $caps, 'role' => $admin['role'] ?? null, 'name' => $admin['full_name'] ?? null, 'demo' => $isDemo,
+        'phone_hint' => ($admin && !empty($admin['phone'])) ? ('...' . substr(preg_replace('/[^0-9]/', '', (string) $admin['phone']), -4)) : null,
+        'etel_id' => ($admin && !$isDemo && !empty($admin['etel_id'])) ? (string) $admin['etel_id'] : null,
+        'test_period' => (in_array('*', $caps, true) || $isDemo) ? eg_staff_test_on($db) : null]);
 
 default:
     err("Unknown action: $action", 404);

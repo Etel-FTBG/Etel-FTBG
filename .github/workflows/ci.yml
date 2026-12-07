@@ -76,10 +76,16 @@ jobs:
         run: php EtelId/tests/etel_code_pay_unit.php
       - name: Etel Pay - the member's choice to pay with the PIN instead of the 6-digit code (real service API, 2FA and TOTP)
         run: php EtelId/tests/pay_2fa_mode_unit.php
+      - name: EtelID hand-off sign-in (one-time code)
+        run: php EtelId/tests/sso_unit.php
       - name: Etel Pay - how you pay (PIN only after one sign-in, pay-only sessions, remembered phones; real helpers, in-memory database)
         run: php EtelId/tests/ep_pay_auth_unit.php
       - name: Etel Pay - the choice passed on to EtelID (real helper over HTTP to a stand-in EtelID)
         run: php EtelId/tests/etel_pay_code_mode_unit.php
+      - name: Etel Pay - hand-off sign-in (real helpers over HTTP to a stand-in EtelID, in-memory wallet database)
+        run: php EtelId/tests/pay_sso_unit.php
+      - name: EtelID portal - buttons for the other Etel systems
+        run: php EtelId/tests/portal_apps_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest
@@ -91,6 +97,23 @@ jobs:
         run: find EtelGebeya -name '*.php' -not -path '*/storage/backups/*' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
       - name: Market phase 1 - honest numbers on the storefront (real app on a test database)
         run: php EtelGebeya/tests/storefront_honest_unit.php
+      - name: Gebeya phone alerts - VAPID signing, storage, cron tick, wiring
+        run: php EtelGebeya/tests/push_unit.php
+      - name: Gebeya vendor panel look - wiring
+        run: php EtelGebeya/tests/vendor_polish_unit.php
+
+      - name: Gebeya Etel systems status - logic and wiring
+        run: php EtelGebeya/tests/etel_links_unit.php
+      - name: Gebeya shared bell - logic and wiring
+        run: php EtelGebeya/tests/remote_bell_unit.php
+      - name: Gebeya hand-off sign-in - wiring
+        run: php EtelGebeya/tests/sso_handoff_unit.php
+      - name: Gebeya person card - wiring
+        run: php EtelGebeya/tests/person_card_unit.php
+      - name: Gebeya notification centre - counts, capabilities, read marks, wiring
+        run: php EtelGebeya/tests/notifications_unit.php
+      - name: Gebeya staff roles and demo team - rules, storage, locks, wiring
+        run: php EtelGebeya/tests/staff_demo_unit.php
       - name: Market phase 2 - rules and help pages, links, honest payment list
         run: php EtelGebeya/tests/market_policies_unit.php
       - name: Market phase 3 - sitemap, canonical, share cards, product data, noindex
@@ -249,6 +272,8 @@ jobs:
           python3 delivery/tests/ci/check_customers_admin.py
           python3 delivery/tests/ci/check_people_admin.py
           python3 delivery/tests/ci/check_courier_approval.py
+          python3 delivery/tests/ci/check_admin_sso.py
+          python3 delivery/tests/ci/check_etel_apps.py
           python3 delivery/tests/ci/check_admin_boards.py
           python3 delivery/tests/ci/check_admin_nav.py
           python3 delivery/tests/ci/check_status_page.py

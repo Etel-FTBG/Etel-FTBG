@@ -34,6 +34,7 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <link rel="stylesheet" href="<?= View::asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
   <!-- Light theme (only active under html[data-theme="light"]) + the switch; loaded sync so the saved theme applies before first paint -->
   <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.4">
+  <link rel="stylesheet" href="<?= View::asset('css/vendor-polish.css') ?>?v=1">
   <script src="<?= View::asset('js/etel-theme.js') ?>?v=1.2"></script>
   <!-- Display size controller: the panels have a "Display size" row in the sidebar, so no floating button -->
   <script>window.ETEL_DISPLAY_USER = <?= json_encode((string)($user['id'] ?? '')) ?>;</script>
@@ -64,7 +65,7 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
           <?= e(mb_substr($seller['store_name']??'S',0,1,'UTF-8')) ?>
         </div>
         <div style="overflow:hidden;flex:1">
-          <div style="font-weight:800;font-size:.82rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><?= e($seller['store_name']??'') ?></div>
+          <div class="sidebar-store-name" style="font-weight:800;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><?= e($seller['store_name']??'') ?></div>
           <?php $sellerStatusColor = ($seller['status'] ?? 'active') === 'active' ? '#2ecc71' : (($seller['status'] ?? '') === 'suspended' ? '#e74c3c' : '#D4AF37'); ?>
           <div style="font-size:.68rem;color:<?= $sellerStatusColor ?>;font-weight:700;display:flex;align-items:center;gap:.3rem">
             <span style="width:5px;height:5px;background:<?= $sellerStatusColor ?>;border-radius:50%;display:inline-block;flex-shrink:0"></span>
@@ -161,6 +162,7 @@ document.querySelectorAll('.nav-item:not([data-etel-display-open])').forEach(el 
 });
 </script>
 <script src="/delivery/js/etel-help-fab.js" data-app="gebeya" defer></script>
+<script src="/delivery/js/etel-apps.js?v=2" data-app="gebeya" defer></script>
 <script src="/delivery/js/etel-langs.js?v=16" data-lang-url="<?= View::url('/lang/') ?>" data-old="a.topbar-btn[title='Toggle language']"></script>
 </body>
 </html>

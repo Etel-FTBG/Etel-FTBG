@@ -192,6 +192,7 @@ function eg_ensure_admin_schema(PDO $pdo): void {
 // admin.php action already calls, so upgrading it here covers the
 // whole file without touching each call site.
 function auth(?string $capability = null): void {
+    require_once __DIR__ . '/staff_demo.php';
     // Header or POST body only -- never $_GET, since a query-string token
     // lands in the server's own access logs and the admin's browser
     // history the moment the request is sent, whether or not it's ever
@@ -219,6 +220,11 @@ function auth(?string $capability = null): void {
             $s->execute(array($token));
             $admin = $s->fetch();
             if ($admin) {
+                // Demo team: only while the Test period is ON, and never the locked capabilities (lock 2).
+                if (eg_staff_is_demo($pdo, $admin)) {
+                    $why = eg_staff_demo_refusal(eg_staff_test_on($pdo), $capability);
+                    if ($why !== '') err($why, 403);
+                }
                 if ($capability !== null && !gebeya_admin_has_capability($pdo, $admin, $capability)) {
                     err("You don't have permission to do this (requires: $capability)", 403);
                 }
@@ -236,6 +242,7 @@ function auth(?string $capability = null): void {
 //   permissions (or a safe read-only baseline if unconfigured).
 // - EtelGroup-managed with no current role -> zero capabilities.
 function gebeya_admin_capabilities(PDO $pdo, array $admin): array {
+    require_once __DIR__ . '/staff_demo.php';
     $managed = !empty($admin['is_etelgroup_managed']);
     if (!$managed) return array('*');
     if (empty($admin['role'])) return array();
@@ -246,7 +253,10 @@ function gebeya_admin_capabilities(PDO $pdo, array $admin): array {
     } catch (Exception $e) { $row = null; }
     if (!$row) return array('orders.view', 'products.view');
     $caps = json_decode($row['capabilities'], true);
-    return is_array($caps) ? $caps : array();
+    $caps = is_array($caps) ? $caps : array();
+    // Demo team never holds the locked capabilities, whatever the role table says (lock 1).
+    if (eg_staff_is_demo($pdo, $admin)) $caps = eg_staff_demo_caps($caps);
+    return $caps;
 }
 function gebeya_admin_has_capability(PDO $pdo, array $admin, string $capability): bool {
     $caps = gebeya_admin_capabilities($pdo, $admin);

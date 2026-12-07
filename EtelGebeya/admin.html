@@ -19,7 +19,7 @@
   --g5:#C8922A; --g6:#A07020; --g7:#7A5518; --g8:#4A3210; --g9:#2A1A06;
   --carbon-0:#030205; --carbon-1:#0a0703; --carbon-2:#130d05; --carbon-3:#1a1206;
   --glass:rgba(16,8,0,.65); --glass-brd:rgba(212,175,55,.28);
-  --text:#F7EFD9; --text-dim:#9A8A6A; --text-muted:#5A5040;
+  --text:#F7EFD9; --text-dim:#9A8A6A; --text-muted:#8F8266;
   --ok:#10B981; --err:#EF4444; --warn:#F59E0B; --info:#3B82F6;
   --ease:cubic-bezier(.22,1,.36,1);
   --fd:'Outfit','Noto Sans Ethiopic',system-ui,sans-serif;
@@ -453,6 +453,26 @@ tbody tr:last-child td{border-bottom:none;}
 .sys-info-label{font-size:.65rem;font-family:var(--fm);color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;}
 .sys-info-val{font-size:1.1rem;font-weight:700;color:var(--g3);font-family:var(--fs);margin-top:3px;}
 
+/* ── PHONE AND BAR FIXES (Dec 2026) ── */
+html.eg-has-bar #app{padding-top:32px;box-sizing:border-box;}
+#etel-lang-btn.fl{top:16px !important;right:12px !important;}
+html.eg-has-bar #etel-lang-btn.fl{top:48px !important;}
+.header{padding-right:112px;}
+.sc-value{white-space:nowrap;}
+@media(max-width:768px){
+  .header{padding:0 70px 0 .6rem;}
+  .header-left{gap:8px;flex-shrink:0;}
+  .header-info .h-sub,.header-right .h-badge,#eg-vendor-txt{display:none;}
+  .header-right{gap:6px;min-width:0;}
+  .h-btn{width:34px;height:34px;flex:0 0 auto;font-size:1rem;}
+  .content-header{padding:.7rem .8rem;gap:.5rem;flex-wrap:wrap;}
+  .content-scroll{padding:.8rem;}
+  .charts-grid{grid-template-columns:1fr;}
+  .chart-card[style*="span 2"]{grid-column:auto !important;}
+  .chart-card{min-width:0;}
+}
+@media(max-width:480px){ .header-info{display:none;} }
+
 /* ── RESPONSIVE ── */
 @media(max-width:768px){
   .sidebar{width:56px;}
@@ -518,9 +538,9 @@ tbody tr:last-child td{border-bottom:none;}
     <div class="header-right">
       <div class="h-badge"><div class="h-dot"></div><span id="sys-status">All Systems Online</span></div>
       <div class="h-badge" style="font-family:var(--fm);">🕒 <span id="h-clock"></span></div>
-      <button class="h-btn" onclick="loadBadges()" title="Refresh badges">🔔</button>
+      <span style="position:relative;display:inline-block"><button class="h-btn" id="eg-bell" onclick="egBellToggle()" title="Notifications" aria-label="Notifications">🔔<span id="eg-bell-n" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#c0392b;color:#fff;font:700 10px/16px system-ui;text-align:center;padding:0 3px"></span></button><div id="eg-bell-box" style="display:none;position:absolute;right:0;top:36px;width:min(340px,92vw);max-height:70vh;overflow:auto;background:#fff;color:#111;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:10000"></div></span>
       <a href="." class="h-btn" title="Customer Store" style="text-decoration:none" onclick="event.preventDefault();window.open('https://ethelmarket.com/EtelGebeya','_blank')">🛍️</a>
-      <button class="h-btn" onclick="becomeVendor()" title="Open Vendor Panel as Admin-Vendor (no separate account needed)">🏪 Vendor</button>
+      <button class="h-btn" onclick="becomeVendor()" title="Open Vendor Panel as Admin-Vendor (no separate account needed)" style="width:auto;padding:0 .6rem">🏪<span id="eg-vendor-txt"> Vendor</span></button>
       <a href="/EtelGebeya/account" class="h-btn" title="My Account" style="text-decoration:none">👤</a>
       <button class="h-btn" onclick="doLogout()" title="Logout">🚪</button>
     </div>
@@ -557,6 +577,8 @@ tbody tr:last-child td{border-bottom:none;}
         <div class="sb-section">System</div>
         <div class="nav-item" data-panel="updater" onclick="switchPanel('updater',this)"><span class="nav-icon">⬆️</span><span>File Updater</span></div>
         <div class="nav-item" data-panel="diagnostics" onclick="switchPanel('diagnostics',this)"><span class="nav-icon">🔬</span><span>Diagnostics</span></div>
+        <div class="nav-item" data-panel="notifications" id="nav-item-notifications" onclick="switchPanel('notifications',this)"><span class="nav-icon">🔔</span><span>Notifications</span></div>
+        <div class="nav-item" data-panel="staff" id="nav-item-staff" onclick="switchPanel('staff',this)"><span class="nav-icon">🧑‍💼</span><span>Staff &amp; demo team</span></div>
         <div class="nav-item" data-panel="settings" onclick="switchPanel('settings',this)"><span class="nav-icon">⚙️</span><span>Settings</span></div>
         <div class="nav-item" data-panel="roles" id="nav-item-roles" onclick="switchPanel('roles',this)"><span class="nav-icon">🔐</span><span>Roles</span></div>
         <div class="nav-item" data-etel-display-open><span class="nav-icon">🔠</span><span>Display Size</span></div>
@@ -1016,6 +1038,10 @@ tbody tr:last-child td{border-bottom:none;}
           </div>
         </div>
 
+        <div id="panel-notifications" class="panel"><div id="notif-root" class="data-section"><p style="color:var(--text-dim)">Loading...</p></div></div>
+
+        <div id="panel-staff" class="panel"><div id="staff-root" class="data-section"><p style="color:var(--text-dim)">Loading...</p></div></div>
+
         <div id="panel-roles" class="panel">
           <div class="data-section">
             <div class="section-title">🔐 Roles &amp; Permissions</div>
@@ -1054,7 +1080,13 @@ tbody tr:last-child td{border-bottom:none;}
 <div class="toast-wrap" id="toast-wrap"></div>
 
 <script src="public/assets/js/etel-2fa.js?v=1"></script>
-<script src="admin-panel.js?v=6"></script>
+<script src="admin-panel.js?v=14"></script>
+<script src="admin-staff.js?v=2"></script>
+<script src="admin-notifications.js?v=2"></script>
+<script src="admin-push.js?v=2"></script>
+<script src="admin-card.js?v=3"></script>
+<script src="admin-sso.js?v=1"></script>
+<script src="admin-nav.js?v=4"></script>
 <script>
 /* ──────────────────────────────────────────────────────────────
    All JavaScript lives in admin-panel.js

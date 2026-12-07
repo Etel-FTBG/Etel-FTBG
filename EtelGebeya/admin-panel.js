@@ -100,9 +100,11 @@ function init() {
   if (TOKEN) {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'flex';
-    loadDashboard();
+    egStart();
     loadBadges();
     setInterval(loadBadges, 60000);
+    // Bell, Test/Demo bar and person card: ask again now, because sign-in does not reload the page.
+    ['loadNotifPanel', 'egRefreshStaffBar', 'egInitCard'].forEach(function (f) { if (typeof window[f] === 'function') window[f](); });
     setInterval(updateClock, 1000);
     updateClock();
   }
@@ -136,6 +138,8 @@ async function api(action, params={}, method='GET') {
 
 // ── PANEL SWITCHING ─────────────────────────────────────────
 const panelMeta = {
+  notifications:{title:'Notifications', sub:'What needs your attention now', actions:''},
+  staff:        {title:'Staff & demo team',  sub:'Ready-made roles, demo accounts and the Test period', actions:''},
   dashboard:    {title:'Dashboard Overview',        sub:'Real-time marketplace intelligence',  actions:'<button class="btn btn-secondary" onclick="loadDashboard()">🔄 Refresh</button>'},
   products:     {title:'Products',                  sub:'Manage catalog & approvals',           actions:'<button class="btn btn-secondary" onclick="loadProducts()">🔄 Refresh</button>'},
   categories:   {title:'Categories',                sub:'Shop browse structure',                actions:'<button class="btn btn-primary" onclick="openCatModal()">➕ New Category</button>'},
@@ -170,6 +174,9 @@ function switchPanel(name, el) {
     disputes: loadDisputes, transactions: loadTransactions, payouts: loadPayouts,
     coupons: loadCoupons, users: loadUsers, couriers: loadCouriers,
     settings: loadSettings, updater: loadUpdaterSystem, diagnostics: () => {},
+    notifications: () => { if (typeof loadNotifPanel === 'function') loadNotifPanel(); },
+    staff: () => { if (typeof loadStaffPanel === 'function') loadStaffPanel(); },
+    home: () => { if (typeof egRenderHome === 'function') egRenderHome(); },
   };
   if (loaders[name]) loaders[name]();
 }
@@ -987,6 +994,8 @@ function openModal(html) { document.getElementById('modal-body').innerHTML=html;
 function closeModal()    { document.getElementById('modal').classList.remove('open'); }
 
 function toast(msg, type='info') {
+  // A refusal for a missing permission is not an error for the person: say it calmly, not in red.
+  if (/don't have permission to do this|Demo accounts cannot do this|Demo accounts are switched off/i.test(String(msg))) { msg = 'Your role cannot do this.'; type = 'info'; }
   const wrap=document.getElementById('toast-wrap'), el=document.createElement('div');
   el.className=`toast toast-${type}`; el.textContent=msg;
   wrap.appendChild(el); setTimeout(()=>el.remove(),3500);
@@ -1011,7 +1020,7 @@ function exportCSV(type) { toast(`📥 Export for ${type} — connect to backend
     #hm-btn.hm-fail .hm-pulse{border:2px solid #ef4444;}
     #hm-btn.hm-warn .hm-pulse{border:2px solid #f59e0b;}
     @keyframes hm-ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
-    #hm-panel{position:fixed;bottom:76px;right:22px;z-index:9998;width:340px;max-height:480px;
+    #hm-panel{position:fixed;bottom:76px;right:22px;z-index:9998;width:min(340px,calc(100vw - 44px));max-height:min(480px,calc(100vh - 200px));
       overflow-y:auto;background:rgba(10,10,15,.97);border:1px solid var(--gold,#D4A017);
       border-radius:12px;padding:14px;box-shadow:0 8px 32px rgba(0,0,0,.6);
       font-family:'JetBrains Mono',monospace;font-size:11px;color:#e2e8f0;display:none;}
@@ -1392,30 +1401,57 @@ async function deleteRolePermissions(id, roleName) {
 
 function esc(s) { return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-(async function hideRestrictedNavForCurrentGebeyaUser() {
+// ── ROLE-AWARE MENU ─────────────────────────────────────────
+// Show only the pages the signed-in person's role can use. Runs after every sign-in (init), not only on page load.
+var EG_CAPS = null;
+function egCan(cap) { return !EG_CAPS || EG_CAPS.includes('*') || EG_CAPS.includes(cap); }
+async function egApplyRoleNav() {
   try {
     const res = await api('admin_get_my_capabilities', {}, 'GET');
-    if (!res.ok) return;
-    const caps = res.data.capabilities || [];
-    if (caps.includes('*')) return;
+    if (!res.ok) return null;
+    EG_CAPS = res.data.capabilities || [];
     const navMap = {
-      products:'products.view', categories:'marketing.view', vendors:'vendors.view', orders:'orders.view',
+      dashboard:'analytics.view', products:'products.view', categories:'marketing.view', vendors:'vendors.view', orders:'orders.view',
       reviews:'support.view', disputes:'support.view', transactions:'finance.view', payouts:'finance.view',
       coupons:'marketing.view', users:'users.view', couriers:'vendors.view', settings:'settings.view',
+      staff:'owner.only', roles:'owner.only', updater:'owner.only', diagnostics:'owner.only',
     };
     Object.keys(navMap).forEach(page => {
-      if (!caps.includes(navMap[page])) {
-        const el = document.querySelector(`.nav-item[data-panel="${page}"]`);
-        if (el) el.style.display = 'none';
-      }
+      const el = document.querySelector(`.nav-item[data-panel="${page}"]`);
+      if (el) el.style.display = egCan(navMap[page]) ? '' : 'none';
     });
-    const rolesNav = document.getElementById('nav-item-roles');
-    if (rolesNav && !caps.includes('owner.only')) rolesNav.style.display = 'none';
-    ['updater','diagnostics'].forEach(page => {
-      if (!caps.includes('owner.only')) {
-        const el = document.querySelector(`.nav-item[data-panel="${page}"]`);
-        if (el) el.style.display = 'none';
-      }
+    // a section title with no visible page under it is hidden too
+    document.querySelectorAll('.sidebar .sb-section').forEach(sec => {
+      let n = sec.nextElementSibling, any = false;
+      while (n && !n.classList.contains('sb-section')) { if (n.classList.contains('nav-item') && n.style.display !== 'none') any = true; n = n.nextElementSibling; }
+      sec.style.display = any ? '' : 'none';
     });
-  } catch (e) { /* fail open on network hiccup - server-side gating is the real boundary */ }
-})();
+    return res.data;
+  } catch (e) { return null; /* fail open on a network hiccup: the server is the real boundary */ }
+}
+// First screen after sign-in: the dashboard if the role may see it, otherwise the first page the role has.
+/* Make each dashboard number fit its card: shrink the font until the whole number shows. */
+function egFitStats() {
+  document.querySelectorAll('.sc-value').forEach(function (el) {
+    el.style.fontSize = '';
+    var px = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && px > 12) { px -= 1; el.style.fontSize = px + 'px'; }
+  });
+}
+function egWatchStats() {
+  var box = document.getElementById('dash-stats');
+  if (!box || box._egw) return;
+  box._egw = true;
+  new MutationObserver(function () { setTimeout(egFitStats, 0); }).observe(box, { childList: true });
+  window.addEventListener('resize', egFitStats);
+}
+async function egStart() {
+  egWatchStats();
+  await egApplyRoleNav();
+  if (typeof egBuildTabs === 'function') egBuildTabs();
+  const homeNav = document.getElementById('nav-item-home');
+  if (homeNav) { switchPanel('home', homeNav); return; }
+  if (egCan('analytics.view')) { loadDashboard(); return; }
+  const first = Array.from(document.querySelectorAll('.sidebar .nav-item[data-panel]')).find(n => n.style.display !== 'none');
+  if (first) switchPanel(first.getAttribute('data-panel'), first);
+}

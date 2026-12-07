@@ -1045,7 +1045,7 @@ switch ($action) {
         ok(array('accounts' => $accounts));
         break;
     }
-    case 'register': case 'login': case 'sg_login': case 'etelid_login': case 'admin_etelid_login': case 'change_password': case 'admin_reset_user_2fa': case 'user_2fa_status': case 'user_2fa_begin': case 'user_2fa_enable': case 'user_2fa_disable': case 'my_devices': case 'device_sign_out': case 'devices_sign_out_others': case 'user_2fa_backup_codes': case 'admin_2fa_status': case 'admin_2fa_begin': case 'admin_2fa_enable': case 'admin_2fa_disable': case 'admin_2fa_backup_codes':
+    case 'register': case 'login': case 'sg_login': case 'etelid_login': case 'admin_etelid_login': case 'admin_etelid_sso': case 'change_password': case 'admin_reset_user_2fa': case 'user_2fa_status': case 'user_2fa_begin': case 'user_2fa_enable': case 'user_2fa_disable': case 'my_devices': case 'device_sign_out': case 'devices_sign_out_others': case 'user_2fa_backup_codes': case 'admin_2fa_status': case 'admin_2fa_begin': case 'admin_2fa_enable': case 'admin_2fa_disable': case 'admin_2fa_backup_codes':
         require __DIR__ . '/controllers/AuthController.php';
         break;
     case 'set_user_language': {
@@ -1892,6 +1892,10 @@ switch ($action) {
 
     case 'admin_attention':
         require __DIR__ . '/controllers/AdminAttentionController.php';
+        break;
+    case 'service_attention':
+        // Gebeya Super Admin bell reads these counts server-to-server (service key). Counts only.
+        require __DIR__ . '/controllers/ServiceAttentionController.php';
         break;
     case 'admin_notifications': case 'admin_notifications_mark':
         require __DIR__ . '/controllers/NotificationController.php';

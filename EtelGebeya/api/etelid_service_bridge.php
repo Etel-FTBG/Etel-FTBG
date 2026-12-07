@@ -71,6 +71,18 @@ function eg_etelid_authenticate($identifier, $password, $totp = '') {
     return $res['member'];
 }
 
+/** Swap a one-time hand-off code (made by EtelID after the person signed in there) for the member.
+ *  Returns the member array, or ['__error' => reason]. The code works once and only for 60 seconds. */
+function eg_etelid_sso_redeem($code, $state) {
+    $res = eg_etelid_post('service/sso_redeem', array('code' => $code, 'state' => $state, 'app' => 'gebeya'));
+    if (isset($res['__error'])) return $res;
+    if (empty($res['ok']) || empty($res['member'])) return array('__error' => $res['message'] ?? 'Invalid or expired sign-in. Please try again.');
+    if (!empty($res['member']['profile_limited'])) {
+        return array('__error' => 'Your Etel-ID is limited to Ride. Add your profile photo and both sides of your Fayda ID in the EtelID portal to unlock Etel Gebeya.');
+    }
+    return $res['member'];
+}
+
 /** Any active Etel-Group-assigned role for this phone at
  *  EG_ETELID_COMPANY_SLUG. Returns null if genuinely none assigned,
  *  or an array with '__error' set if the lookup itself failed (config/
