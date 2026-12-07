@@ -74,6 +74,16 @@ function etelid_bridge_member_from_service($d) {
  * Service API isn't configured or unreachable - same choice Delivery's
  * bridge made after an audit flagged direct-DB coupling as fragile.
  */
+/* Hand-off sign-in: swap the one-time code (and the secret this browser made) for the person, with the service key.
+   Returns array('member' => [...]) or array('error' => message). No password is involved. */
+function etelid_bridge_sso_redeem($code, $state, $app = 'madeya-admin') {
+    $svc = etelid_bridge_service_call('sso_redeem', array('code' => (string) $code, 'state' => (string) $state, 'app' => $app));
+    if ($svc === null) return array('error' => 'EtelID sign-in is temporarily unavailable. Please try again shortly.');
+    $m = etelid_bridge_member_from_service($svc);
+    if ($m) return array('member' => $m);
+    return array('error' => isset($svc['message']) ? $svc['message'] : 'Invalid or expired sign-in. Please try again.');
+}
+
 function etelid_bridge_authenticate($identifier, $password, $totpCode = '') {
     $svc = etelid_bridge_service_call('authenticate', array(
         'identifier' => $identifier,

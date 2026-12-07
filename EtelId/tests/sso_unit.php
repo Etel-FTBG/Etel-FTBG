@@ -175,6 +175,21 @@ check( 'Etel Pay: a limited (Ride-only) account cannot hand off to Pay', code_of
 EtelID_Security::$limited = false;
 
 /* ---- wiring ---- */
+/* Etel Madeya admin: its own app name, only the admin pages */
+$MAD = 'https://ethelmarket.com/EtelMadeya/admin/index.php';
+$um = EtelID_SSO::start_target( $m, array( 'app' => 'madeya-admin', 'return' => $MAD, 'state' => $state ) );
+check( 'Madeya admin: its registered page gets a code', is_string( $um ) && strpos( $um, $MAD . '#etelid_code=' ) === 0, (string) $um );
+check( 'Madeya admin: the short address gas.etel.et/admin/ is registered too', is_string( EtelID_SSO::start_target( $m, array( 'app' => 'madeya-admin', 'return' => 'https://gas.etel.et/admin/', 'state' => $state ) ) ) );
+check( 'Madeya admin: the controller page is refused', code_of( EtelID_SSO::start_target( $m, array( 'app' => 'madeya-admin', 'return' => 'https://ethelmarket.com/EtelMadeya/controller.php', 'state' => $state ) ) ) === 'bad_return' );
+check( 'Madeya admin: a Delivery or Pay address is refused for it', code_of( EtelID_SSO::start_target( $m, array( 'app' => 'madeya-admin', 'return' => $DEL, 'state' => $state ) ) ) === 'bad_return' && code_of( EtelID_SSO::start_target( $m, array( 'app' => 'madeya-admin', 'return' => $PAY, 'state' => $state ) ) ) === 'bad_return' );
+$r = redeem( code_from( $um ), 'madeya-admin', $state );
+check( 'Madeya admin: the code gives back the member once', ! is_wp_error( $r ) && code_of( redeem( code_from( $um ), 'madeya-admin', $state ) ) === 'bad_code' );
+$um2 = EtelID_SSO::start_target( $m, array( 'app' => 'madeya-admin', 'return' => $MAD, 'state' => $state ) );
+check( 'Madeya admin: its code cannot be used as a Delivery admin code', code_of( redeem( code_from( $um2 ), 'delivery-admin', $state ) ) === 'bad_code' );
+EtelID_Security::$limited = true;
+check( 'Madeya admin: a limited (Ride-only) account cannot hand off', code_of( EtelID_SSO::start_target( EtelID_DB::get_member( $dagi ), array( 'app' => 'madeya-admin', 'return' => $MAD, 'state' => $state ) ) ) === 'profile_incomplete' );
+EtelID_Security::$limited = false;
+
 $svc = file_get_contents( __DIR__ . '/../includes/class-etelid-service-api.php' );
 check( 'sso_redeem is a service route and uses the authenticate key scope', strpos( $svc, "'sso_redeem'          => 'sso_redeem'" ) !== false && strpos( $svc, "'sso_redeem' => 'authenticate'" ) !== false );
 $ss = file_get_contents( __DIR__ . '/../includes/class-etelid-sso.php' );

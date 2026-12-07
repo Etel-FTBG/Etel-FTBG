@@ -440,6 +440,7 @@
     <script src="../assets/js/madeya-plates-r2.js"></script>
     <script src="../assets/js/icons.js"></script>
     <script src="../assets/js/admin-app-r14.js"></script>
+    <script src="../assets/js/admin-sso.js?v=1"></script>
     <script src="../assets/js/admin-station-r2.js"></script>
 <script src="/delivery/js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </body>

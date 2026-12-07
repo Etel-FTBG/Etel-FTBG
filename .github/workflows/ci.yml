@@ -36,6 +36,8 @@ jobs:
         run: php EtelId/tests/push_unit.php
       - name: Etel Madeya sign-in asks for the authenticator code
         run: php EtelMadeya/tests/login_2fa_unit.php
+      - name: Etel Madeya admin hand-off (Continue with EtelID)
+        run: php EtelMadeya/tests/sso_unit.php
       - name: Etel-ID language switcher files are up to date
         run: python3 tools/i18n/build_etelid_langs.py --check
       - name: Etel-ID page words are in the Amharic dictionary

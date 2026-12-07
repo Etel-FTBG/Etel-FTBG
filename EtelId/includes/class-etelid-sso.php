@@ -32,6 +32,13 @@ class EtelID_SSO {
                 'https://delivery.etel.et/admin-login.html',
             ) ),
             /* its own name, NOT "pay": EtelID treats app "pay" specially for the pay two-step choice */
+            /* the Madeya ADMIN page only: the controller and driver pages are other apps and are not registered */
+            'madeya-admin' => array( 'name' => 'Etel Madeya admin', 'returns' => array(
+                'https://gas.etel.et/admin/',
+                'https://gas.etel.et/admin/index.php',
+                'https://ethelmarket.com/EtelMadeya/admin/',
+                'https://ethelmarket.com/EtelMadeya/admin/index.php',
+            ) ),
             'etelpay' => array( 'name' => 'Etel Pay', 'returns' => array(
                 'https://ethelmarket.com/Etel.Pay/wallet/login.html',
                 'https://pay.etel.et/wallet/login.html',
