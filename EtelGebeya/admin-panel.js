@@ -100,7 +100,7 @@ function init() {
   if (TOKEN) {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'flex';
-    loadDashboard();
+    egStart();
     loadBadges();
     setInterval(loadBadges, 60000);
     // Bell, Test/Demo bar and person card: ask again now, because sign-in does not reload the page.
@@ -993,6 +993,8 @@ function openModal(html) { document.getElementById('modal-body').innerHTML=html;
 function closeModal()    { document.getElementById('modal').classList.remove('open'); }
 
 function toast(msg, type='info') {
+  // A refusal for a missing permission is not an error for the person: say it calmly, not in red.
+  if (/don't have permission to do this|Demo accounts cannot do this|Demo accounts are switched off/i.test(String(msg))) { msg = 'Your role cannot do this.'; type = 'info'; }
   const wrap=document.getElementById('toast-wrap'), el=document.createElement('div');
   el.className=`toast toast-${type}`; el.textContent=msg;
   wrap.appendChild(el); setTimeout(()=>el.remove(),3500);
@@ -1398,32 +1400,38 @@ async function deleteRolePermissions(id, roleName) {
 
 function esc(s) { return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-(async function hideRestrictedNavForCurrentGebeyaUser() {
+// ── ROLE-AWARE MENU ─────────────────────────────────────────
+// Show only the pages the signed-in person's role can use. Runs after every sign-in (init), not only on page load.
+var EG_CAPS = null;
+function egCan(cap) { return !EG_CAPS || EG_CAPS.includes('*') || EG_CAPS.includes(cap); }
+async function egApplyRoleNav() {
   try {
     const res = await api('admin_get_my_capabilities', {}, 'GET');
-    if (!res.ok) return;
-    const caps = res.data.capabilities || [];
-    if (caps.includes('*')) return;
+    if (!res.ok) return null;
+    EG_CAPS = res.data.capabilities || [];
     const navMap = {
-      products:'products.view', categories:'marketing.view', vendors:'vendors.view', orders:'orders.view',
+      dashboard:'analytics.view', products:'products.view', categories:'marketing.view', vendors:'vendors.view', orders:'orders.view',
       reviews:'support.view', disputes:'support.view', transactions:'finance.view', payouts:'finance.view',
       coupons:'marketing.view', users:'users.view', couriers:'vendors.view', settings:'settings.view',
+      staff:'owner.only', roles:'owner.only', updater:'owner.only', diagnostics:'owner.only',
     };
     Object.keys(navMap).forEach(page => {
-      if (!caps.includes(navMap[page])) {
-        const el = document.querySelector(`.nav-item[data-panel="${page}"]`);
-        if (el) el.style.display = 'none';
-      }
+      const el = document.querySelector(`.nav-item[data-panel="${page}"]`);
+      if (el) el.style.display = egCan(navMap[page]) ? '' : 'none';
     });
-    const staffNav = document.getElementById('nav-item-staff');
-    if (staffNav && !caps.includes('owner.only')) staffNav.style.display = 'none';
-    const rolesNav = document.getElementById('nav-item-roles');
-    if (rolesNav && !caps.includes('owner.only')) rolesNav.style.display = 'none';
-    ['updater','diagnostics'].forEach(page => {
-      if (!caps.includes('owner.only')) {
-        const el = document.querySelector(`.nav-item[data-panel="${page}"]`);
-        if (el) el.style.display = 'none';
-      }
+    // a section title with no visible page under it is hidden too
+    document.querySelectorAll('.sidebar .sb-section').forEach(sec => {
+      let n = sec.nextElementSibling, any = false;
+      while (n && !n.classList.contains('sb-section')) { if (n.classList.contains('nav-item') && n.style.display !== 'none') any = true; n = n.nextElementSibling; }
+      sec.style.display = any ? '' : 'none';
     });
-  } catch (e) { /* fail open on network hiccup - server-side gating is the real boundary */ }
-})();
+    return res.data;
+  } catch (e) { return null; /* fail open on a network hiccup: the server is the real boundary */ }
+}
+// First screen after sign-in: the dashboard if the role may see it, otherwise the first page the role has.
+async function egStart() {
+  await egApplyRoleNav();
+  if (egCan('analytics.view')) { loadDashboard(); return; }
+  const first = Array.from(document.querySelectorAll('.sidebar .nav-item[data-panel]')).find(n => n.style.display !== 'none');
+  if (first) switchPanel(first.getAttribute('data-panel'), first);
+}
