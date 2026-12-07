@@ -120,7 +120,7 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
     window.MAD = { requireLogin: <?= $SC['require_login'] ? 'true' : 'false' ?>, member: <?= $MEM ? json_encode($MEM['name']) : 'null' ?>, privileged: <?= (isset($_SESSION['controller_id']) || $IS_ADMIN) ? 'true' : 'false' ?> };
     </script>
     <script src="assets/js/madeya-vehicles-r4.js"></script>
-    <script src="assets/js/madeya-access.js"></script>
+    <script src="assets/js/madeya-access.js?v=2"></script>
     <script src="assets/js/madeya-plates-r2.js"></script>
     <script src="assets/js/icons.js"></script>
     <script src="assets/js/driver-stations-r8.js"></script>

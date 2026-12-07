@@ -74,16 +74,21 @@ function etelid_bridge_member_from_service($d) {
  * Service API isn't configured or unreachable - same choice Delivery's
  * bridge made after an audit flagged direct-DB coupling as fragile.
  */
-function etelid_bridge_authenticate($identifier, $password) {
+function etelid_bridge_authenticate($identifier, $password, $totpCode = '') {
     $svc = etelid_bridge_service_call('authenticate', array(
         'identifier' => $identifier,
         'password'   => $password,
+        'totp_code'  => (string) $totpCode, // two-step sign-in: authenticator or backup code
         'app'        => 'madeya', // a limited (Ride-only) EtelID is refused by EtelID itself
     ));
     if ($svc !== null) {
         $m = etelid_bridge_member_from_service($svc);
         if ($m) return array('member' => $m);
-        return array('error' => isset($svc['message']) ? $svc['message'] : 'EtelID sign-in failed.');
+        $res = array('error' => isset($svc['message']) ? $svc['message'] : 'EtelID sign-in failed.');
+        // The password was right but this member has two-step sign-in on and the code was
+        // missing or wrong: the sign-in screen must show a box for the code.
+        if (!empty($svc['data']['requires_2fa'])) $res['requires_2fa'] = true;
+        return $res;
     }
     return array('error' => 'EtelID sign-in is temporarily unavailable. Please try again shortly.');
 }
