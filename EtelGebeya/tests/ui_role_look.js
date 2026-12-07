@@ -56,8 +56,10 @@ const vis = (pg, panel) => pg.$eval(`.nav-item[data-panel="${panel}"]`, e => get
   await pg.evaluate(() => { const b = document.createElement('button'); b.id = 'etel-lang-btn'; b.className = 'fl'; b.textContent = 'EN v'; b.style.cssText = 'position:fixed;top:8px;right:8px;width:88px;height:34px;z-index:9999'; document.body.appendChild(b); });
   const ov = await pg.evaluate(() => { const f = document.getElementById('etel-lang-btn').getBoundingClientRect(); return Array.from(document.querySelectorAll('.header-right > *')).filter(e => e.offsetParent && getComputedStyle(e).display !== 'none').filter(e => { const r = e.getBoundingClientRect(); return r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom; }).map(e => e.id || e.className); });
   t(ov.length === 0, 'flag does not cover header buttons on desktop: ' + ov);
-  const apps = await pg.$$eval('#eg-apps a', e => e.map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel]));
-  t(apps.length === 5 && apps.every(a => /^https:\/\/[a-z.]+etel\.et\//.test(a[1]) && a[2] === '_blank' && /noopener/.test(a[3])), 'Super Admin sees 5 Etel app links that open safely in a new tab: ' + apps.map(a => a[1]));
+  const apps = await pg.$$eval('#eg-apps a', e => e.map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel, (a.querySelector('img') || {}).src || '']));
+  t(apps.length === 9 && apps.every(a => /^https:\/\/[a-z.]+etel\.et\//.test(a[1]) && a[2] === '_blank' && /noopener/.test(a[3])), 'Super Admin sees 9 Etel app links that open safely in a new tab: ' + apps.map(a => a[1]));
+  t(apps.every(a => /\/delivery\/img\/apps\/[a-z]+\.webp$/.test(a[4])) && apps.every(a => require('fs').existsSync(require('path').join(__dirname, '..', '..', 'delivery', 'img', 'apps', a[4].split('/').pop()))), 'every Etel app card shows its own logo and the file exists');
+  t(['Etel Gebeya', 'Etel Delivery', 'Etel Ride', 'Etel Driver', 'EtelPay'].every(n => apps.some(a => a[0].indexOf(n) === 0)), 'the list has the same apps as the Etel apps button');
   // search, collapse, theme
   await pg.fill('#eg-find', 'coupon');
   const vis1 = await pg.$$eval('.sidebar .nav-item[data-panel]', e => e.filter(x => getComputedStyle(x).display !== 'none').map(x => x.dataset.panel));
