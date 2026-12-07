@@ -32,7 +32,7 @@ function kpi(label, value, sub, bad) {
     '<div style="font-size:11px;opacity:.65">' + esc(sub) + '</div></div>';
 }
 function tabs() {
-  return '<div class="pp-range" style="margin-bottom:12px">' + [['refunds', 'Refunds'], ['cash', 'Courier cash']].map(function (t) {
+  return '<div class="pp-range" style="margin-bottom:12px">' + [['refunds', 'Refunds'], ['cash', 'Courier cash'], ['market', 'Market owes']].map(function (t) {
     return '<button type="button" data-mtab="' + t[0] + '"' + (t[0] === tab ? ' class="active"' : '') + '>' + t[1] + '</button>';
   }).join('') + '</div><div id="money-note" role="status" style="font-size:12.5px;min-height:18px;margin-bottom:6px"></div>';
 }
@@ -126,15 +126,45 @@ function wireCash(el, d) {
   });
 }
 
+/* ---------- what the Market owes Delivery ---------- */
+function renderMarket(d) {
+  var h = head('What the Market owes Delivery', 'For every delivered Market job, Delivery paid the courier and the Market owes the delivery fee. Mark them repaid when the Market pays.');
+  h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' +
+    kpi('The Market owes', etb(d.total), 'delivered jobs not yet repaid', Number(d.total) > 0) + kpi('Jobs', Number(d.count), 'delivered, not repaid') + '</div>';
+  if (!(d.jobs || []).length) h += '<div style="padding:14px;border:1px dashed rgba(128,128,128,.4);border-radius:12px;opacity:.8">Nothing owed right now.</div>';
+  else {
+    (d.jobs || []).forEach(function (j) {
+      h += '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-bottom:1px solid rgba(128,128,128,.2);padding:5px 2px"><span>' + esc(j.market_ref) + ' · job ' + esc(j.order_code) + ' · ' + esc(when(j.delivered_at)) + '</span><b>' + etb(j.fee) + '</b></div>';
+    });
+    h += '<form data-mowed style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><input name="reference" maxlength="60" placeholder="Payment reference (optional)" style="' + FIELD + ';min-width:220px">' +
+      '<button type="submit" style="' + BTN + '">Mark these ' + Number(d.count) + ' jobs repaid (' + etb(d.total) + ')</button></form>';
+  }
+  if ((d.repaid || []).length) {
+    h += '<div style="font-size:13px;font-weight:700;margin:16px 0 6px">Recent repayments</div>';
+    (d.repaid || []).forEach(function (r) { h += '<div style="font-size:12.5px;opacity:.8;padding:3px 2px">' + esc(r.day) + ' · ' + Number(r.jobs) + ' jobs · ' + etb(r.amount) + (r.reference ? ' · ' + esc(r.reference) : '') + '</div>'; });
+  }
+  return h;
+}
+function wireMarket(el, d) {
+  var f = el.querySelector('[data-mowed]'); if (!f) return;
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    if (!window.confirm('Mark ' + d.count + ' jobs (' + etb(d.total) + ') as repaid by the Market?')) return;
+    api('admin_market_owed_settle', { up_to_id: d.up_to_id, reference: new FormData(f).get('reference') }).then(function (r) {
+      if (r && r.success) { load(function () { note('Recorded: ' + r.data.settled + ' jobs marked repaid', false); }); } else note((r && r.message) || 'Could not record the repayment', true);
+    }).catch(function (x) { note(x.message, true); });
+  };
+}
+
 /* ---------- page ---------- */
 function load(done) {
   var el = panel(); if (!el) return;
   el.innerHTML = tabs() + '<div style="padding:14px;opacity:.7">Loading…</div>'; wireTabs(el);
-  var action = tab === 'refunds' ? 'admin_refunds_report' : 'admin_courier_cash_report';
+  var action = tab === 'refunds' ? 'admin_refunds_report' : (tab === 'market' ? 'admin_market_owed_report' : 'admin_courier_cash_report');
   api(action, tab === 'refunds' ? { days: 30 } : {}).then(function (r) {
     if (!(r && r.success)) { el.innerHTML = tabs() + '<div style="padding:14px;color:#e74c3c">Money: ' + esc((r && r.message) || 'could not load') + '</div>'; wireTabs(el); return; }
-    el.innerHTML = tabs() + (tab === 'refunds' ? renderRefunds(r.data) : renderCash(r.data));
-    wireTabs(el); if (tab === 'refunds') wireRefunds(el, r.data); else wireCash(el, r.data);
+    el.innerHTML = tabs() + (tab === 'refunds' ? renderRefunds(r.data) : (tab === 'market' ? renderMarket(r.data) : renderCash(r.data)));
+    wireTabs(el); if (tab === 'refunds') wireRefunds(el, r.data); else if (tab === 'market') wireMarket(el, r.data); else wireCash(el, r.data);
     if (typeof done === 'function') done();
   }).catch(function (e) { el.innerHTML = tabs() + '<div style="padding:14px;color:#e74c3c">Money: ' + esc(e.message) + '</div>'; wireTabs(el); });
 }
