@@ -21,6 +21,9 @@ function cols(string $tbl): array {
 }
 function hasCol(string $tbl, string $col): bool { return in_array($col, cols($tbl)); }
 
+// Staff roles + demo team (owner only): every action that starts with staff_
+if (strncmp($action, 'staff_', 6) === 0) { require_once __DIR__ . '/staff_demo.php'; eg_staff_api($action); }
+
 switch ($action) {
 
 // AUTH
@@ -41,6 +44,19 @@ case 'admin_etelid_login': {
     $password   = (string)($_POST['password'] ?? '');
     if (!$identifier || !$password) err('identifier and password are required.', 400);
 
+    // Demo team: a reserved demo phone is checked here (they have no EtelID), only while the Test period is ON.
+    require_once __DIR__ . '/staff_demo.php';
+    if (eg_staff_is_demo_phone($identifier)) {
+        $dpdo = db();
+        if (!$dpdo) err('Database unavailable', 500);
+        eg_ensure_admin_schema($dpdo); eg_staff_ensure($dpdo);
+        usleep(random_int(150000, 350000));   // the same wait for a right and a wrong answer
+        $dl = eg_staff_demo_login($dpdo, $identifier, $password);
+        if (!$dl) err('Incorrect EtelID or password.', 401);
+        eg_staff_audit($dpdo, (int) $dl['admin']['id'], 'demo_login', $dl['admin']['role']);
+        ok(['token' => $dl['token'], 'admin' => ['full_name' => $dl['admin']['full_name'], 'role' => $dl['admin']['role']]], 'Welcome, ' . $dl['admin']['full_name']);
+    }
+
     $member = eg_etelid_authenticate($identifier, $password, trim((string)($_POST['totp_code'] ?? '')));
     if (isset($member['__2fa'])) {
         ob_end_clean();
@@ -57,6 +73,8 @@ case 'admin_etelid_login': {
     $s = $pdo->prepare('SELECT * FROM gebeya_admins WHERE etel_id = ? OR phone = ? LIMIT 1');
     $s->execute(array($member['etel_id'], $member['phone']));
     $admin = $s->fetch();
+    eg_staff_ensure($pdo);
+    if ($admin && eg_staff_is_demo($pdo, $admin)) err('No admin account found for this EtelID. Ask a super admin to add you first.', 403);   // a demo account is never reached through EtelID
 
     // Always check Etel Group's CURRENT role assignment - keeps the
     // role name in sync (a rename or removal in EtelGroup's Employees
@@ -1070,7 +1088,11 @@ case 'admin_get_my_capabilities':
     auth();
     $db = db();
     $admin = current_gebeya_admin();
-    ok(['capabilities' => $admin ? gebeya_admin_capabilities($db, $admin) : ['*'], 'role' => $admin['role'] ?? null]);
+    require_once __DIR__ . '/staff_demo.php';
+    $isDemo = $admin ? eg_staff_is_demo($db, $admin) : false;
+    $caps = $admin ? gebeya_admin_capabilities($db, $admin) : ['*'];
+    ok(['capabilities' => $caps, 'role' => $admin['role'] ?? null, 'name' => $admin['full_name'] ?? null, 'demo' => $isDemo,
+        'test_period' => (in_array('*', $caps, true) || $isDemo) ? eg_staff_test_on($db) : null]);
 
 default:
     err("Unknown action: $action", 404);
