@@ -16,7 +16,7 @@ function fake(role) {
     const me = roles[role];
     if (action === 'admin_get_my_capabilities') return { ok: true, data: me };
     if (action === 'notifications') return { ok: true, data: { items: [{ key: 'orders_late', level: 'critical', count: 2, page: 'orders', text: '2 order(s) waiting for more than 1 day', unread: true }], unread: 1, critical_unread: 1 } };
-    if (action === 'stats') return me.capabilities.includes('*') ? { ok: true, data: { orders: 12, pending: 6, delivered: 3, revenue: 122550, revenue_today: 0, products: 1, products_pending: 0, vendors: 3, vendors_pending: 0, users: 4, couriers: 0, reviews_pending: 0, recent_orders: [], top_products: [], by_status: [], daily: [], by_category: [], inventory: {} } } : { ok: false, error: "You don't have permission to do this (requires: analytics.view)" };
+    if (action === 'stats') return me.capabilities.includes('*') ? { ok: true, data: { orders: 12, pending: 6, delivered: 3, revenue: 12255012, revenue_today: 0, products: 1, products_pending: 0, vendors: 3, vendors_pending: 0, users: 4, couriers: 0, reviews_pending: 0, recent_orders: [], top_products: [], by_status: [], daily: [], by_category: [], inventory: {} } } : { ok: false, error: "You don't have permission to do this (requires: analytics.view)" };
     if (action === 'categories') return { ok: false, error: "You don't have permission to do this (requires: marketing.view)" };
     if (action === 'vendors') return { ok: true, data: { vendors: [], total: 0 } };
     return { ok: true, data: {} };
@@ -52,6 +52,12 @@ const vis = (pg, panel) => pg.$eval(`.nav-item[data-panel="${panel}"]`, e => get
   t(await pg.evaluate(() => document.querySelector('.panel.active').id) === 'panel-dashboard', 'owner lands on the dashboard');
   t(/TEST PERIOD IS ON/.test(await pg.textContent('#eg-staff-bar')), 'owner sees the red Test bar');
   t(await pg.textContent('#eg-bell-n') === '1', 'bell shows 1');
+  // the language flag (added by a shared script) must not cover any header button
+  await pg.evaluate(() => { const b = document.createElement('button'); b.id = 'etel-lang-btn'; b.className = 'fl'; b.textContent = 'EN v'; b.style.cssText = 'position:fixed;top:8px;right:8px;width:88px;height:34px;z-index:9999'; document.body.appendChild(b); });
+  const ov = await pg.evaluate(() => { const f = document.getElementById('etel-lang-btn').getBoundingClientRect(); return Array.from(document.querySelectorAll('.header-right > *')).filter(e => e.offsetParent && getComputedStyle(e).display !== 'none').filter(e => { const r = e.getBoundingClientRect(); return r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom; }).map(e => e.id || e.className); });
+  t(ov.length === 0, 'flag does not cover header buttons on desktop: ' + ov);
+  const fit = await pg.$$eval('.sc-value', e => e.map(x => x.scrollWidth <= x.clientWidth + 1));
+  t(fit.length > 0 && fit.every(Boolean), 'dashboard numbers are fully shown (not cut with ...)');
   if (shots) await pg.screenshot({ path: shots + '/owner-desktop.png' });
   await pg.context().close();
 
