@@ -138,6 +138,8 @@ jobs:
         run: php EtelGebeya/tests/market_sentence_pieces_unit.php
       - name: Market - payment methods offered only when they can work
         run: php EtelGebeya/tests/market_payment_switches_unit.php
+      - name: Gebeya - shop wording does not promise payment methods that may be switched off
+        run: php EtelGebeya/tests/payment_wording_unit.php
       - name: Market - sellers are asked to set a real pickup point
         run: php EtelGebeya/tests/market_seller_pickup_unit.php
       - name: Market - buyer is charged the Delivery price when the link is on

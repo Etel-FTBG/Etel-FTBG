@@ -376,8 +376,8 @@
   "storefront.checkout.payment_method": "የክፍያ ዘዴ",
   "storefront.checkout.etelpay_sub": "እርስዎ እስከሚያረጋግጡ ድረስ በደህና ይያዛል --",
   "storefront.checkout.buyer_protection_link": "የገዢ ጥበቃ",
-  "storefront.checkout.chapa_sub": "ቴሌብር፣ ሲቢኢ ብር፣ ባንኮች እና ካርዶች",
-  "storefront.cart.pay_online_chapa": "በChapa በመስመር ላይ ይክፈሉ፦ ቴሌብር፣ ሲቢኢ ብር፣ ባንኮች እና ካርዶች",
+  "storefront.checkout.chapa_sub": "በመስመር ላይ በChapa፦ ባንኮች፣ የሞባይል ገንዘብ እና ካርዶች",
+  "storefront.cart.pay_online_chapa": "በChapa በመስመር ላይ ይክፈሉ፦ ባንኮች፣ የሞባይል ገንዘብ እና ካርዶች",
   "storefront.checkout.manual_wallet_sub": "ትዕዛዙን ካስቀመጡ በኋላ የክፍያ መመሪያ ያገኛሉ፤ ቡድናችን በእጅ ያረጋግጣል፣ ወዲያውኑ አይደለም",
   "storefront.checkout.cod_sub": "ሲደርስዎት ይክፈሉ",
   "storefront.checkout.your_order": "የእርስዎ ትዕዛዝ",
@@ -920,7 +920,6 @@
   "admin.settings.cat_deployment_readiness": "የዝርጋታ ዝግጁነት",
 
   "storefront.meta_description": "የኢትዮጵያ ፕሪሚየም ገበያ። ኤሌክትሮኒክስ፣ ፋሽን፣ ምግብ እና ሌሎችንም ይግዙ።",
-  "storefront.topbar.pay_line": "በብር ይግዙ። በቴሌብር፣ በሲቢኢ ብር ወይም በካርዶች ይክፈሉ።",
   "storefront.topbar.sell_link": "በኢትኤል ገበያ ይሽጡ",
   "storefront.topbar.currency_line": "ብር • የኢትዮጵያ ብር",
   "storefront.nav.cart": "ጋሪ",
