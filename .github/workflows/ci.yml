@@ -123,6 +123,8 @@ jobs:
         run: php EtelGebeya/tests/market_delivery_job_unit.php
       - name: Market - PINs and courier progress from Etel Delivery
         run: php EtelGebeya/tests/market_delivery_sync_unit.php
+      - name: Market escrow rule (PIN release)
+        run: php EtelGebeya/tests/market_escrow_rule_unit.php
 
   etelerp:
     runs-on: ubuntu-latest
