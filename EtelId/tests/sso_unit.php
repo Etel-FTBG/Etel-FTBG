@@ -142,6 +142,21 @@ $last = '';
 for ( $i = 0; $i < 31; $i++ ) { $last = code_of( redeem( 'abc', 'gebeya', $state ) ); }
 check( 'guessing is rate limited per IP (429 after 30 a minute)', $last === 'rate_limited', $last );
 
+/* ---- the Delivery admin page uses its own app name ---- */
+$DEL = 'https://ethelmarket.com/delivery/admin-login.html';
+reset_limits();
+$ud = EtelID_SSO::start_target( $m, array( 'app' => 'delivery-admin', 'return' => $DEL, 'state' => $state ) );
+check( 'Delivery admin: code made for its registered address', is_string( $ud ) && strpos( $ud, $DEL . '#etelid_code=' ) === 0, (string) $ud );
+check( 'Delivery admin: a Gebeya address is refused for it', code_of( EtelID_SSO::start_target( $m, array( 'app' => 'delivery-admin', 'return' => $GEB, 'state' => $state ) ) ) === 'bad_return' );
+check( 'Gebeya: a Delivery admin address is refused for it', code_of( EtelID_SSO::start_target( $m, array( 'app' => 'gebeya', 'return' => $DEL, 'state' => $state ) ) ) === 'bad_return' );
+$r = redeem( code_from( $ud ), 'delivery-admin', $state );
+check( 'Delivery admin: the app swaps the code for the member', is_array( $r ) && $r['ok'] === true && $r['member']['etel_id'] === $m->etel_id );
+$ud2 = EtelID_SSO::start_target( $m, array( 'app' => 'delivery-admin', 'return' => $DEL, 'state' => $state ) );
+check( 'a Delivery admin code cannot be used as a Gebeya or Ride code', code_of( redeem( code_from( $ud2 ), 'gebeya', $state ) ) === 'bad_code' );
+EtelID_Security::$limited = true;
+check( 'a limited (Ride-only) account cannot hand off to the Delivery admin page', code_of( EtelID_SSO::start_target( EtelID_DB::get_member( $dagi ), array( 'app' => 'delivery-admin', 'return' => $DEL, 'state' => $state ) ) ) === 'profile_incomplete' );
+EtelID_Security::$limited = false;
+
 /* ---- wiring ---- */
 $svc = file_get_contents( __DIR__ . '/../includes/class-etelid-service-api.php' );
 check( 'sso_redeem is a service route and uses the authenticate key scope', strpos( $svc, "'sso_redeem'          => 'sso_redeem'" ) !== false && strpos( $svc, "'sso_redeem' => 'authenticate'" ) !== false );

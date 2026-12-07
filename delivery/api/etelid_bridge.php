@@ -484,6 +484,21 @@ function etelid_bridge_member_from_sso_token($pdo, $token) {
     }
 }
 
+/* "Continue with EtelID": swap the one-time hand-off code (made by EtelID after the person signed in there) for the member.
+   Same answer shape as etelid_bridge_authenticate: array('member'=>..., 'twofa_verified'=>true) or array('error'=>..., 'code'=>...). */
+function etelid_bridge_sso_redeem($code, $state, $app = 'delivery-admin') {
+    $svc = etelid_bridge_service_call('sso_redeem', array('code' => (string) $code, 'state' => (string) $state, 'app' => $app), 10);
+    if ($svc === null) return array('error' => 'EtelID sign-in is temporarily unavailable. Please try again shortly.', 'code' => 503);
+    $m = etelid_bridge_member_from_service($svc);
+    if ($m) {
+        $r = array('member' => $m);
+        if (!empty($svc['twofa_verified'])) $r['twofa_verified'] = true;
+        return $r;
+    }
+    return array('error' => isset($svc['message']) ? $svc['message'] : 'Invalid or expired sign-in. Please try again.',
+        'code' => isset($svc['data']['status']) ? intval($svc['data']['status']) : 401);
+}
+
 function etelid_bridge_authenticate($identifier, $password, $totpCode = '') {
     // Sign-in gets a longer timeout than the other lookups: live timings showed
     // it averaging ~1.2 s with a worst case of 5.2 s, i.e. exactly the old

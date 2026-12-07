@@ -25,6 +25,12 @@ class EtelID_SSO {
                 'https://shop.etel.et/admin.html',
                 'https://ethelmarket.com/EtelGebeya/admin.html',
             ) ),
+            /* its own name, NOT "ride": limited (Ride-only) accounts may use the "ride" app, and this is the admin page */
+            'delivery-admin' => array( 'name' => 'ETEL Delivery admin', 'returns' => array(
+                'https://ethelmarket.com/delivery/admin-login.html',
+                'https://ride.etel.et/admin-login.html',
+                'https://delivery.etel.et/admin-login.html',
+            ) ),
         );
     }
 
