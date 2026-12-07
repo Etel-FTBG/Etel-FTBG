@@ -21,6 +21,9 @@ function cols(string $tbl): array {
 }
 function hasCol(string $tbl, string $col): bool { return in_array($col, cols($tbl)); }
 
+// Phone alerts (push): push_latest is called by the phone's worker with its alert key; the rest need a personal sign-in
+if (strncmp($action, 'push_', 5) === 0) { require_once __DIR__ . '/push.php'; eg_push_api($action); }
+
 // Notification centre (the bell): any signed-in admin; items follow their capabilities
 if ($action === 'notifications' || $action === 'notifications_mark') { require_once __DIR__ . '/notifications.php'; eg_notif_api($action); }
 
