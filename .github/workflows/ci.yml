@@ -91,6 +91,8 @@ jobs:
         run: find EtelGebeya -name '*.php' -not -path '*/storage/backups/*' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
       - name: Market phase 1 - honest numbers on the storefront (real app on a test database)
         run: php EtelGebeya/tests/storefront_honest_unit.php
+      - name: Gebeya staff roles and demo team - rules, storage, locks, wiring
+        run: php EtelGebeya/tests/staff_demo_unit.php
       - name: Market phase 2 - rules and help pages, links, honest payment list
         run: php EtelGebeya/tests/market_policies_unit.php
       - name: Market phase 3 - sitemap, canonical, share cards, product data, noindex

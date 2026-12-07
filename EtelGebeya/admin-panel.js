@@ -136,6 +136,7 @@ async function api(action, params={}, method='GET') {
 
 // ── PANEL SWITCHING ─────────────────────────────────────────
 const panelMeta = {
+  staff:        {title:'Staff & demo team',  sub:'Ready-made roles, demo accounts and the Test period', actions:''},
   dashboard:    {title:'Dashboard Overview',        sub:'Real-time marketplace intelligence',  actions:'<button class="btn btn-secondary" onclick="loadDashboard()">🔄 Refresh</button>'},
   products:     {title:'Products',                  sub:'Manage catalog & approvals',           actions:'<button class="btn btn-secondary" onclick="loadProducts()">🔄 Refresh</button>'},
   categories:   {title:'Categories',                sub:'Shop browse structure',                actions:'<button class="btn btn-primary" onclick="openCatModal()">➕ New Category</button>'},
@@ -170,6 +171,7 @@ function switchPanel(name, el) {
     disputes: loadDisputes, transactions: loadTransactions, payouts: loadPayouts,
     coupons: loadCoupons, users: loadUsers, couriers: loadCouriers,
     settings: loadSettings, updater: loadUpdaterSystem, diagnostics: () => {},
+    staff: () => { if (typeof loadStaffPanel === 'function') loadStaffPanel(); },
   };
   if (loaders[name]) loaders[name]();
 }
@@ -1409,6 +1411,8 @@ function esc(s) { return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp
         if (el) el.style.display = 'none';
       }
     });
+    const staffNav = document.getElementById('nav-item-staff');
+    if (staffNav && !caps.includes('owner.only')) staffNav.style.display = 'none';
     const rolesNav = document.getElementById('nav-item-roles');
     if (rolesNav && !caps.includes('owner.only')) rolesNav.style.display = 'none';
     ['updater','diagnostics'].forEach(page => {

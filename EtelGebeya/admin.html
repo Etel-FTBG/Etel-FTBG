@@ -557,6 +557,7 @@ tbody tr:last-child td{border-bottom:none;}
         <div class="sb-section">System</div>
         <div class="nav-item" data-panel="updater" onclick="switchPanel('updater',this)"><span class="nav-icon">⬆️</span><span>File Updater</span></div>
         <div class="nav-item" data-panel="diagnostics" onclick="switchPanel('diagnostics',this)"><span class="nav-icon">🔬</span><span>Diagnostics</span></div>
+        <div class="nav-item" data-panel="staff" id="nav-item-staff" onclick="switchPanel('staff',this)"><span class="nav-icon">🧑‍💼</span><span>Staff &amp; demo team</span></div>
         <div class="nav-item" data-panel="settings" onclick="switchPanel('settings',this)"><span class="nav-icon">⚙️</span><span>Settings</span></div>
         <div class="nav-item" data-panel="roles" id="nav-item-roles" onclick="switchPanel('roles',this)"><span class="nav-icon">🔐</span><span>Roles</span></div>
         <div class="nav-item" data-etel-display-open><span class="nav-icon">🔠</span><span>Display Size</span></div>
@@ -1016,6 +1017,8 @@ tbody tr:last-child td{border-bottom:none;}
           </div>
         </div>
 
+        <div id="panel-staff" class="panel"><div id="staff-root" class="data-section"><p style="color:var(--text-dim)">Loading...</p></div></div>
+
         <div id="panel-roles" class="panel">
           <div class="data-section">
             <div class="section-title">🔐 Roles &amp; Permissions</div>
@@ -1054,7 +1057,8 @@ tbody tr:last-child td{border-bottom:none;}
 <div class="toast-wrap" id="toast-wrap"></div>
 
 <script src="public/assets/js/etel-2fa.js?v=1"></script>
-<script src="admin-panel.js?v=6"></script>
+<script src="admin-panel.js?v=7"></script>
+<script src="admin-staff.js?v=1"></script>
 <script>
 /* ──────────────────────────────────────────────────────────────
    All JavaScript lives in admin-panel.js
