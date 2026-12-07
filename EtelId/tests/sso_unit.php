@@ -157,6 +157,23 @@ EtelID_Security::$limited = true;
 check( 'a limited (Ride-only) account cannot hand off to the Delivery admin page', code_of( EtelID_SSO::start_target( EtelID_DB::get_member( $dagi ), array( 'app' => 'delivery-admin', 'return' => $DEL, 'state' => $state ) ) ) === 'profile_incomplete' );
 EtelID_Security::$limited = false;
 
+/* Etel Pay: its own app name, its own return addresses */
+$PAY = 'https://ethelmarket.com/Etel.Pay/wallet/login.html';
+$up = EtelID_SSO::start_target( $m, array( 'app' => 'etelpay', 'return' => $PAY, 'state' => $state ) );
+check( 'Etel Pay: its registered sign-in page gets a code', is_string( $up ) && strpos( $up, '#etelid_code=' ) !== false && strpos( $up, $PAY ) === 0 );
+check( 'Etel Pay: the short address pay.etel.et is registered too', is_string( EtelID_SSO::start_target( $m, array( 'app' => 'etelpay', 'return' => 'https://pay.etel.et/wallet/login.html', 'state' => $state ) ) ) );
+check( 'Etel Pay: a Delivery or Gebeya address is refused for it', code_of( EtelID_SSO::start_target( $m, array( 'app' => 'etelpay', 'return' => $DEL, 'state' => $state ) ) ) === 'bad_return' && code_of( EtelID_SSO::start_target( $m, array( 'app' => 'etelpay', 'return' => $GEB, 'state' => $state ) ) ) === 'bad_return' );
+check( 'Etel Pay: another path on the same site is refused', code_of( EtelID_SSO::start_target( $m, array( 'app' => 'etelpay', 'return' => 'https://ethelmarket.com/Etel.Pay/wallet/send.html', 'state' => $state ) ) ) === 'bad_return' );
+$r = redeem( code_from( $up ), 'etelpay', $state );
+check( 'Etel Pay: the code gives back the member once', ! is_wp_error( $r ) && code_of( redeem( code_from( $up ), 'etelpay', $state ) ) === 'bad_code' );
+$up2 = EtelID_SSO::start_target( $m, array( 'app' => 'etelpay', 'return' => $PAY, 'state' => $state ) );
+check( 'Etel Pay: a Pay code cannot be used as a Delivery or Gebeya code', code_of( redeem( code_from( $up2 ), 'delivery-admin', $state ) ) === 'bad_code' );
+$up3 = EtelID_SSO::start_target( $m, array( 'app' => 'etelpay', 'return' => $PAY, 'state' => $state ) );
+check( 'Etel Pay: a wrong secret is refused', code_of( redeem( code_from( $up3 ), 'etelpay', 'not-the-secret' ) ) === 'bad_code' );
+EtelID_Security::$limited = true;
+check( 'Etel Pay: a limited (Ride-only) account cannot hand off to Pay', code_of( EtelID_SSO::start_target( EtelID_DB::get_member( $dagi ), array( 'app' => 'etelpay', 'return' => $PAY, 'state' => $state ) ) ) === 'profile_incomplete' );
+EtelID_Security::$limited = false;
+
 /* ---- wiring ---- */
 $svc = file_get_contents( __DIR__ . '/../includes/class-etelid-service-api.php' );
 check( 'sso_redeem is a service route and uses the authenticate key scope', strpos( $svc, "'sso_redeem'          => 'sso_redeem'" ) !== false && strpos( $svc, "'sso_redeem' => 'authenticate'" ) !== false );

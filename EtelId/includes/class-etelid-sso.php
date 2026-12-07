@@ -31,6 +31,11 @@ class EtelID_SSO {
                 'https://ride.etel.et/admin-login.html',
                 'https://delivery.etel.et/admin-login.html',
             ) ),
+            /* its own name, NOT "pay": EtelID treats app "pay" specially for the pay two-step choice */
+            'etelpay' => array( 'name' => 'Etel Pay', 'returns' => array(
+                'https://ethelmarket.com/Etel.Pay/wallet/login.html',
+                'https://pay.etel.et/wallet/login.html',
+            ) ),
         );
     }
 
