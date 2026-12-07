@@ -1,0 +1,15 @@
+# Bank payment-integration proposals and request letters - sources
+
+For CBE, Bank of Abyssinia and Dashen Bank. Each bank gets a 10-slide business proposal deck (English and Amharic) and a one-page request letter on Etel letterhead (English and Amharic).
+
+- `build_cbe.js`, `build_boa.js`, `build_dashen.js` build the decks with pptxgenjs. `DECK_LANG=am node build_cbe.js` builds the Amharic deck. Output: `ETEL_<Bank>_Business_Proposal[_AM].pptx`. Amharic text comes from `am_bank.js` (`keys_bank.json` lists the English keys; `{B}` and `{BF}` become the bank short and full name).
+- Setup is the same as `../presentation/README.md`: `npm install pptxgenjs sharp react react-dom react-icons`, run with `NODE_PATH=$PWD/node_modules`. Fonts: Noto Sans Ethiopic for Amharic decks.
+- `letters.py` builds the six `Etel_<Bank>_Request_Letter_<EN|AM>_Premium.docx` files (needs python-docx). `lh.py` makes the letterhead images `lh_header.jpg` and `lh_footer.jpg` (needs Pillow). The Amharic letters use Nyala.
+- The backgrounds and HD logos are copies from `../presentation/`. Bank logos: `cbe_logo_t.png` (transparent), `boa_logo_dark.png` (text recoloured white), `dashen_logo_dark.png` (hidden "Super App" text cropped out); all sit on a dark glass panel in the decks.
+- The built PPTX files are not stored here (about 5 MB each); rebuild them with the scripts.
+
+Before sending to a bank:
+- Fill the placeholders in the letters: date, signatory name, phone, email.
+- Confirm which channels each bank really offers (the text in `letters.py` and the decks is marked "[Confirm ...]"). Only the CBE checklist has been received; Abyssinia and Dashen use the same layout until their checklists arrive.
+- The INSA certificate is valid for 6 months and only for etelride.com. EtelPay may need a National Bank of Ethiopia licence: check before promising it.
+- The Amharic wording is a draft and needs a native review.
