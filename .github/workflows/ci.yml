@@ -84,6 +84,8 @@ jobs:
         run: php EtelId/tests/etel_pay_code_mode_unit.php
       - name: Etel Pay - hand-off sign-in (real helpers over HTTP to a stand-in EtelID, in-memory wallet database)
         run: php EtelId/tests/pay_sso_unit.php
+      - name: EtelID portal - buttons for the other Etel systems
+        run: php EtelId/tests/portal_apps_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest
