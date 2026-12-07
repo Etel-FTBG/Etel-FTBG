@@ -91,6 +91,8 @@ jobs:
         run: find EtelGebeya -name '*.php' -not -path '*/storage/backups/*' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
       - name: Market phase 1 - honest numbers on the storefront (real app on a test database)
         run: php EtelGebeya/tests/storefront_honest_unit.php
+      - name: Gebeya phone alerts - VAPID signing, storage, cron tick, wiring
+        run: php EtelGebeya/tests/push_unit.php
       - name: Gebeya person card - wiring
         run: php EtelGebeya/tests/person_card_unit.php
       - name: Gebeya notification centre - counts, capabilities, read marks, wiring
