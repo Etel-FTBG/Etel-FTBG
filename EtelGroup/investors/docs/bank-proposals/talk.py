@@ -5,7 +5,7 @@ from docx.shared import Pt, Inches, RGBColor
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 NAVY=RGBColor(0x0A,0x1D,0x4D); GOLD=RGBColor(0xB7,0x82,0x00); GREY=RGBColor(0x33,0x3F,0x5C)
-BANKS={'Abyssinia':dict(en='Bank of Abyssinia',am='አቢሲንያ ባንክ',s_en='Abyssinia',s_am='አቢሲንያ ባንክ'),'Dashen':dict(en='Dashen Bank',am='ዳሸን ባንክ',s_en='Dashen',s_am='ዳሸን ባንክ')}
+BANKS={'CBE':dict(en='Commercial Bank of Ethiopia',am='ኢትዮጵያ ንግድ ባንክ',s_en='CBE',s_am='ኢትዮጵያ ንግድ ባንክ'),'Abyssinia':dict(en='Bank of Abyssinia',am='አቢሲንያ ባንክ',s_en='Abyssinia',s_am='አቢሲንያ ባንክ'),'Dashen':dict(en='Dashen Bank',am='ዳሸን ባንክ',s_en='Dashen',s_am='ዳሸን ባንክ')}
 RULES_EN=['Speak simply and slowly. One idea per sentence.','Say only what the deck and the Q&A sheet support. If you do not know, say: "We will confirm this in writing."','Never promise dates, fees or volumes that are not decided.','Be honest about limits. The technical team will find them anyway.','Keep the demo short. Have screenshots ready in case the internet fails.']
 RULES_AM=['ቀላል አድርገው በዝግታ ይናገሩ። በአንድ ዓረፍተ ነገር አንድ ሐሳብ።','ገለጻውና የጥያቄ-መልስ ወረቀቱ የሚደግፈውን ብቻ ይናገሩ። ካላወቁ፦ "ይህንን በጽሑፍ እናረጋግጣለን" ይበሉ።','ያልተወሰነ ቀን፣ ክፍያ ወይም መጠን ቃል አይግቡ።','ስለ ገደቦች እውነቱን ይናገሩ። የቴክኒክ ቡድኑ ለማንኛውም ያገኛቸዋል።','ማሳያውን አጭር ያድርጉ። ኢንተርኔት ቢቋረጥ ስክሪንሾቶች ያዘጋጁ።']
 # (slide, minutes, title_en, title_am, say_en, say_am)
