@@ -13,3 +13,9 @@ Before sending to a bank:
 - Confirm which channels each bank really offers (the text in `letters.py` and the decks is marked "[Confirm ...]"). Only the CBE checklist has been received; Abyssinia and Dashen use the same layout until their checklists arrive.
 - The INSA certificate is valid for 6 months and only for etelride.com. EtelPay may need a National Bank of Ethiopia licence: check before promising it.
 - The Amharic wording is a draft and needs a native review.
+
+## Meeting presentation (Abyssinia and Dashen)
+- `build_meeting.js` builds the 15-slide meeting deck: Part A (business: who we are, the problem, solution, workflow, benefits for the bank, the community and the government, next steps) and Part B (technology: architecture, bank connection design, security, reliability, what the technical team will see).
+- `BANK=boa node build_meeting.js` or `BANK=dashen node build_meeting.js`; add `DECK_LANG=am` for Amharic (text in `am_meeting.js`). Output: `ETEL_<Bank>_Meeting_Presentation[_AM].pptx`.
+- Architecture facts come from `docs/SDD_*.docx` and the INSA findings. "Planned with the bank" items on the reliability slide are proposals, not things already built.
+- The bank connection slide is our proposed design; adjust it to each bank's real API once they share their documents.
