@@ -111,7 +111,7 @@ final class DeliveryJob
      * Returns ['set' => [item id => new status], 'delivery_status' => text to keep]. Rules, nothing else:
      * picked_up moves confirmed items to shipped; delivered moves confirmed or shipped items to delivered;
      * cancelled, returned and already delivered items are never touched; nothing ever moves backward.
-     * Money is not touched here: the escrow release stays with the buyer's own confirmation.
+     * Money is not touched here: the release is EscrowRule's job, and only for trusted sellers and buyers.
      */
     public static function plan(string $current, string $answer, array $items): array
     {
@@ -155,6 +155,7 @@ final class DeliveryJob
                 catch (\Throwable $e) { error_log('[EtelGebeya] order status not updated: ' . $e->getMessage()); }   // the items are already right; keep the PIN and job status saved below
             }
             $db->query("UPDATE orders SET delivery_status = ?, delivery_synced_at = ? WHERE id = ?", [$p['delivery_status'], $now, $orderId]);
+            if ($p['delivery_status'] === 'delivered' && $p['set']) EscrowRule::maybeRelease($db, $orderId);   // step 6: only for verified sellers and trusted buyers, switch off by default
             return $p['delivery_status'];
         } catch (\Throwable $e) {
             error_log('[EtelGebeya] Delivery sync failed: ' . $e->getMessage());
