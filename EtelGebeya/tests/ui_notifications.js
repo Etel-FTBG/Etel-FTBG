@@ -35,6 +35,16 @@ let P = 0, F = 0; const t = (ok, n) => { if (ok) P++; else { F++; console.log('F
   await pg.click('#eg-bell'); await pg.waitForSelector('[data-nall]');
   await pg.click('#eg-bell-box [data-nall]'); await pg.waitForTimeout(200);
   t(await pg.$eval('#eg-bell-n', e => e.style.display) === 'none', 'mark all hides badge');
+  // other Etel system item: opens its own page in a new tab, never inside Gebeya
+  await pg.evaluate(() => { window.opened = []; window.open = (u, n, f) => { opened.push([u, f]); return null; }; S.items = [{ key: 'ride_sos', level: 'critical', count: 1, page: 'home', url: 'https://ride.etel.et/admin', text: 'Delivery and Ride: 1 open SOS alerts', unread: true }]; return loadNotifPanel(); });
+  await pg.click('#eg-bell'); await pg.waitForSelector('[data-nkey="ride_sos"]');
+  await pg.click('[data-nkey="ride_sos"]'); await pg.waitForTimeout(150);
+  const op = await pg.evaluate(() => opened);
+  t(op.length === 1 && op[0][0] === 'https://ride.etel.et/admin' && /noopener/.test(op[0][1]), 'other-system item opens its page in a new tab with noopener');
+  t((await pg.evaluate(() => sw.length)) === 1, 'other-system item does not switch a Gebeya page');
+  await pg.evaluate(() => { opened.length = 0; S.items = [{ key: 'x_evil', level: 'normal', count: 1, page: 'home', url: 'javascript:alert(1)', text: 'bad', unread: true }]; return loadNotifPanel(); });
+  await pg.click('#eg-bell'); await pg.waitForSelector('[data-nkey="x_evil"]'); await pg.click('[data-nkey="x_evil"]'); await pg.waitForTimeout(100);
+  t((await pg.evaluate(() => opened.length)) === 0, 'a non-https link is never opened');
   await pg.evaluate(() => { S.items = []; return loadNotifPanel(); });
   await pg.waitForTimeout(150);
   t(/Nothing needs your attention/.test(await pg.textContent('#notif-root')), 'empty page message');

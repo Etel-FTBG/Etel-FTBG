@@ -1889,6 +1889,10 @@ switch ($action) {
     case 'admin_attention':
         require __DIR__ . '/controllers/AdminAttentionController.php';
         break;
+    case 'service_attention':
+        // Gebeya Super Admin bell reads these counts server-to-server (service key). Counts only.
+        require __DIR__ . '/controllers/ServiceAttentionController.php';
+        break;
     case 'admin_notifications': case 'admin_notifications_mark':
         require __DIR__ . '/controllers/NotificationController.php';
         break;

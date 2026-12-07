@@ -98,6 +98,8 @@ jobs:
 
       - name: Gebeya Etel systems status - logic and wiring
         run: php EtelGebeya/tests/etel_links_unit.php
+      - name: Gebeya shared bell - logic and wiring
+        run: php EtelGebeya/tests/remote_bell_unit.php
       - name: Gebeya person card - wiring
         run: php EtelGebeya/tests/person_card_unit.php
       - name: Gebeya notification centre - counts, capabilities, read marks, wiring
