@@ -26,13 +26,13 @@ final class DeliveryJob
 
     /**
      * Pure. Can this seller ask for a courier for this order?
-     * $order: payment_status, payment_method, delivery_lat, delivery_lng, delivery_job_code.
+     * $order: payment_status, payment_method, delivery_lat, delivery_lng, delivery_job_code, delivery_status.
      * $items: this seller's items in the order (status, is_dropship). $otherSellers: other sellers with active items in it.
      * Returns 'ok' or a reason: already, not_paid, cod, several_sellers, no_items, not_ready, dropship, no_pickup_pin, no_drop_pin.
      */
     public static function check(array $order, array $items, int $otherSellers, array $seller): string
     {
-        if (!empty($order['delivery_job_code'])) return 'already';
+        if (!empty($order['delivery_job_code']) && ($order['delivery_status'] ?? '') !== 'cancelled') return 'already';   // a cancelled job may be asked for again
         if (($order['payment_status'] ?? '') !== 'paid') return 'not_paid';
         if (($order['payment_method'] ?? '') === 'cash') return 'cod';
         if ($otherSellers > 0) return 'several_sellers';
@@ -89,7 +89,7 @@ final class DeliveryJob
         $r = DeliveryQuote::createJob(self::payload($order, $seller, $active));
         if (empty($r['ok'])) return ['ok' => false, 'reason' => ($r['status'] ?? 0) > 0 ? 'refused' : 'error', 'message' => (string)($r['message'] ?? '')];
         // The PINs are saved with the job: the seller sees the pickup PIN, the buyer the delivery PIN (never the other one).
-        $db->query("UPDATE orders SET delivery_job_code = ?, delivery_pickup_pin = ?, delivery_drop_pin = ?, delivery_status = 'pending', delivery_synced_at = NULL WHERE id = ? AND delivery_job_code IS NULL",
+        $db->query("UPDATE orders SET delivery_job_code = ?, delivery_pickup_pin = ?, delivery_drop_pin = ?, delivery_status = 'pending', delivery_synced_at = NULL WHERE id = ? AND (delivery_job_code IS NULL OR delivery_status = 'cancelled')",
             [$r['order_code'], (string)($r['pickup_pin'] ?? ''), (string)($r['delivery_pin'] ?? ''), $orderId]);
         return ['ok' => true, 'code' => $r['order_code']];
     }

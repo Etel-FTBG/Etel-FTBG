@@ -110,6 +110,11 @@ function etel_market_link_ensure_schema($pdo) {
     } catch (Exception $e) { error_log('[ETEL] market link schema: ' . $e->getMessage()); }
 }
 
+// Pure. Is this job (a row with 'status') a cancelled one? A cancelled job never blocks a new request for the same Market order.
+function etel_market_link_is_cancelled($row) {
+    return is_array($row) && isset($row['status']) && $row['status'] === 'cancelled';
+}
+
 // The job already made for this Market order, or null.
 function etel_market_link_find($pdo, $ref) {
     etel_market_link_ensure_schema($pdo);
@@ -124,6 +129,10 @@ function etel_market_link_find($pdo, $ref) {
 // Returns array('ok' => true, order_id, order_code, status, delivery_fee, repeat) or array('ok' => false, 'message', 'code').
 function etel_market_link_create($pdo, $bridge_user, $job) {
     $have = etel_market_link_find($pdo, $job['ref']);
+    if ($have && etel_market_link_is_cancelled($have)) {   // the seller asks again after a cancelled job: free the code so a fresh job can take it
+        $pdo->prepare("UPDATE orders SET market_ref = NULL WHERE id = ? AND status = 'cancelled'")->execute(array(intval($have['id'])));
+        $have = null;
+    }
     if ($have) return array('ok' => true, 'repeat' => true, 'order_id' => intval($have['id']), 'order_code' => $have['order_code'], 'status' => $have['status'], 'delivery_fee' => intval($have['delivery_fee']),
         'pickup_pin' => (string) $have['pickup_pin'], 'delivery_pin' => (string) $have['delivery_pin']);
     $q = etel_package_quote($pdo, $job['base']['pickup'], $job['base']['drop'], $job['base']['details']);

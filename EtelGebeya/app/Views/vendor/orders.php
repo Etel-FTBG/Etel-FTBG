@@ -140,7 +140,8 @@ foreach ($items as $__it) {
                 <?php if (!empty($it['tracking_number'])): ?><span class="orders-tracking-num"><?= e($it['tracking_number']) ?></span><?php endif; ?>
               </div>
             <?php endif; ?>
-            <?php if (!empty($it['delivery_job_code'])): ?>
+            <?php $__cx = (($it['delivery_status'] ?? '') === 'cancelled'); ?>
+            <?php if (!empty($it['delivery_job_code']) && !$__cx): ?>
               <div class="orders-tracking"><span><i class="bi bi-truck"></i> <?= e(t('vendor.orders.courier_job')) ?></span><span class="orders-tracking-num"><?= e($it['delivery_job_code']) ?></span>
                 <span><?= e(t('delivery.status.' . ((string)($it['delivery_status'] ?? '') !== '' ? $it['delivery_status'] : 'pending'))) ?></span>
                 <?php if (!empty($it['delivery_pickup_pin']) && !in_array($it['delivery_status'] ?? '', ['picked_up', 'delivered', 'cancelled'], true)): ?>
@@ -149,6 +150,7 @@ foreach ($items as $__it) {
                 <?php endif; ?>
               </div>
             <?php elseif (!empty($jobsOn) && $it['item_status'] === 'confirmed' && empty($it['is_dropship'])): ?>
+              <?php if ($__cx): ?><div class="orders-tracking"><span><i class="bi bi-exclamation-triangle"></i> <?= e(t('vendor.orders.courier_cancelled')) ?></span></div><?php endif; ?>
               <form method="POST" action="<?= View::url('/vendor-panel/orders/request-courier') ?>" class="orders-status-form">
                 <?= csrf() ?>
                 <input type="hidden" name="order_id" value="<?= (int)$it['order_id'] ?>">
