@@ -50,9 +50,10 @@ class EtelID_Service_API {
         'member_count'        => 'member_count',
         'list_companies'      => 'list_companies',
         'pay_2fa_mode'        => 'pay_2fa_mode',
+        'sso_redeem'          => 'sso_redeem',
     );
     /* a route that is allowed by another route's scope (Etel Pay's key already has "authenticate"; no new key setting is needed) */
-    private static $route_scope = array( 'pay_2fa_mode' => 'authenticate' );
+    private static $route_scope = array( 'pay_2fa_mode' => 'authenticate', 'sso_redeem' => 'authenticate' );
 
     public static function register_routes() {
         foreach ( self::$routes as $scope => $method ) {
@@ -497,6 +498,23 @@ class EtelID_Service_API {
         }
 
         return rest_ensure_response( $payload );
+    }
+
+    /* ---- POST /service/sso_redeem ---------------------------------
+       The app swaps a one-time hand-off code (made by EtelID_SSO::issue) for the member. Same answer shape as authenticate.
+       Allowed by the same app key scope as authenticate. */
+    public static function sso_redeem( $request ) {
+        $ip = EtelID_Security::get_ip();
+        $key = 'etelid_svc_sso_' . md5( $ip );
+        $n = (int) get_transient( $key );
+        if ( $n >= self::RATE_LIMIT ) return new WP_Error( 'rate_limited', 'Too many attempts. Try again in a minute.', array( 'status' => 429 ) );
+        set_transient( $key, $n + 1, 60 );
+        $m = EtelID_SSO::redeem( sanitize_text_field( (string) $request->get_param( 'code' ) ), sanitize_key( (string) $request->get_param( 'app' ) ), (string) $request->get_param( 'state' ) );
+        if ( is_wp_error( $m ) ) return $m;
+        EtelID_DB::log( $m->id, $m->etel_id, 'login', 'Hand-off sign-in (' . substr( $ip, 0, 45 ) . ', app: ' . self::caller_label() . ')' );
+        $on = class_exists( 'EtelID_2FA' ) && EtelID_2FA::is_enabled( $m->id );
+        return rest_ensure_response( array( 'ok' => true, 'member' => self::member_payload( $m ), 'twofa_verified' => $on, 'twofa_skipped' => false,
+            'twofa_required' => class_exists( 'EtelID_2FA' ) ? EtelID_2FA::required_for( $m ) : false ) );
     }
 
     /* ---- POST /service/company_admin ------------------------------

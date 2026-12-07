@@ -16,6 +16,7 @@ The Test period lets the demo accounts sign in. It must be OFF on launch day.
 - [ ] Remove or disable demo accounts you do not need after launch.
 - [ ] Every real admin has their own EtelID account (no shared admin login).
 - [ ] Every Super Admin and admin turned on two-step sign-in (EtelID Portal > Two-step sign-in), and saved the 8 backup codes.
+- [ ] EtelID Console: staff two-step mode is **enforce** (not log).
 
 ## 3. Secrets and files
 - [ ] `config.php` and `.env` are on the server only, never in GitHub.
@@ -44,6 +45,6 @@ The Test period lets the demo accounts sign in. It must be OFF on launch day.
 - [ ] One person owns the phone for support.
 
 ## Known gaps (honest)
-- Two-step sign-in is **opt-in**. EtelID does not force it for admins. Taxi admin, Pay, ERP and Gebeya all pass the code to EtelID, so it works when the person turned it on, but nothing stops an admin without it. Decision for Dagi: force it for admin roles.
+- Two-step sign-in in EtelID: site admins are already required to have it. For other staff roles the Console setting is `log` by default (it only records who has no two-step); it must be switched to `enforce` before launch. Check this in the EtelID Console: staff two-step mode = enforce. (Corrected: an earlier note said nothing could force it. It can; the default is just not enforcing.)
 - Real phones and iPhone were not tested for the Gebeya panel.
 - The light theme was not checked on every page with real data.
