@@ -115,6 +115,9 @@
   "storefront.product.error": "Error",
 
   "storefront.vendor.verified_seller": "Verified seller",
+  "storefront.vendor.verified_note": "Checked by the Etel Gebeya team (:date): contact details and, where given, business papers. This is not a guarantee for every product.",
+  "storefront.vendor.verified_more": "What does this mean?",
+  "storefront.vendor.not_verified_note": "This shop has not been verified by the Etel Gebeya team yet.",
   "storefront.vendor.items_sold": "Items sold",
   "storefront.vendor.reviews": "Reviews",
   "storefront.vendor.rating": "Rating",

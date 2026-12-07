@@ -115,6 +115,9 @@
   "storefront.product.error": "ስህተት",
 
   "storefront.vendor.verified_seller": "የተረጋገጠ ሻጭ",
+  "storefront.vendor.verified_note": "በኢትኤል ገበያ ቡድን ተረጋግጧል (:date)፦ የመገናኛ መረጃ እና (ከተሰጠ) የንግድ ወረቀቶች። ለእያንዳንዱ ምርት ዋስትና አይደለም።",
+  "storefront.vendor.verified_more": "ይህ ምን ማለት ነው?",
+  "storefront.vendor.not_verified_note": "ይህ ሱቅ በኢትኤል ገበያ ቡድን ገና አልተረጋገጠም።",
   "storefront.vendor.items_sold": "የተሸጡ ዕቃዎች",
   "storefront.vendor.reviews": "ግምገማዎች",
   "storefront.vendor.rating": "ደረጃ",
