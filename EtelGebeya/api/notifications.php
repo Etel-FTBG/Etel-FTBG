@@ -98,6 +98,12 @@ function eg_notif_list(PDO $pdo, array $caps, int $adminId): array {
     require_once __DIR__ . '/staff_demo.php';
     $isOwner = in_array('*', $caps, true);
     $items = eg_notif_build(eg_notif_counts($pdo, $caps), $isOwner, $isOwner && eg_staff_test_on($pdo), eg_notif_reads($pdo, $adminId));
+    if ($isOwner) {   // Super Admin only: add the other Etel systems
+        require_once __DIR__ . '/etel_remote_bell.php';
+        $reads = eg_notif_reads($pdo, $adminId);
+        foreach (eg_remote_items() as $r) { $r['unread'] = !isset($reads[$r['key']]) || $r['count'] > (int) $reads[$r['key']]; $items[] = $r; }
+        usort($items, function ($a, $b) { $la = $a['level'] === 'critical' ? 0 : 1; $lb = $b['level'] === 'critical' ? 0 : 1; return $la <=> $lb; });
+    }
     $unread = 0; $crit = 0;
     foreach ($items as $it) { if ($it['unread']) { $unread++; if ($it['level'] === 'critical') $crit++; } }
     return array('items' => $items, 'unread' => $unread, 'critical_unread' => $crit);
