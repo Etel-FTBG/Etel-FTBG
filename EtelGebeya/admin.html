@@ -518,7 +518,7 @@ tbody tr:last-child td{border-bottom:none;}
     <div class="header-right">
       <div class="h-badge"><div class="h-dot"></div><span id="sys-status">All Systems Online</span></div>
       <div class="h-badge" style="font-family:var(--fm);">🕒 <span id="h-clock"></span></div>
-      <button class="h-btn" onclick="loadBadges()" title="Refresh badges">🔔</button>
+      <span style="position:relative;display:inline-block"><button class="h-btn" id="eg-bell" onclick="egBellToggle()" title="Notifications" aria-label="Notifications">🔔<span id="eg-bell-n" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#c0392b;color:#fff;font:700 10px/16px system-ui;text-align:center;padding:0 3px"></span></button><div id="eg-bell-box" style="display:none;position:absolute;right:0;top:36px;width:min(340px,92vw);max-height:70vh;overflow:auto;background:#fff;color:#111;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:10000"></div></span>
       <a href="." class="h-btn" title="Customer Store" style="text-decoration:none" onclick="event.preventDefault();window.open('https://ethelmarket.com/EtelGebeya','_blank')">🛍️</a>
       <button class="h-btn" onclick="becomeVendor()" title="Open Vendor Panel as Admin-Vendor (no separate account needed)">🏪 Vendor</button>
       <a href="/EtelGebeya/account" class="h-btn" title="My Account" style="text-decoration:none">👤</a>
@@ -557,6 +557,7 @@ tbody tr:last-child td{border-bottom:none;}
         <div class="sb-section">System</div>
         <div class="nav-item" data-panel="updater" onclick="switchPanel('updater',this)"><span class="nav-icon">⬆️</span><span>File Updater</span></div>
         <div class="nav-item" data-panel="diagnostics" onclick="switchPanel('diagnostics',this)"><span class="nav-icon">🔬</span><span>Diagnostics</span></div>
+        <div class="nav-item" data-panel="notifications" id="nav-item-notifications" onclick="switchPanel('notifications',this)"><span class="nav-icon">🔔</span><span>Notifications</span></div>
         <div class="nav-item" data-panel="staff" id="nav-item-staff" onclick="switchPanel('staff',this)"><span class="nav-icon">🧑‍💼</span><span>Staff &amp; demo team</span></div>
         <div class="nav-item" data-panel="settings" onclick="switchPanel('settings',this)"><span class="nav-icon">⚙️</span><span>Settings</span></div>
         <div class="nav-item" data-panel="roles" id="nav-item-roles" onclick="switchPanel('roles',this)"><span class="nav-icon">🔐</span><span>Roles</span></div>
@@ -1017,6 +1018,8 @@ tbody tr:last-child td{border-bottom:none;}
           </div>
         </div>
 
+        <div id="panel-notifications" class="panel"><div id="notif-root" class="data-section"><p style="color:var(--text-dim)">Loading...</p></div></div>
+
         <div id="panel-staff" class="panel"><div id="staff-root" class="data-section"><p style="color:var(--text-dim)">Loading...</p></div></div>
 
         <div id="panel-roles" class="panel">
@@ -1057,8 +1060,9 @@ tbody tr:last-child td{border-bottom:none;}
 <div class="toast-wrap" id="toast-wrap"></div>
 
 <script src="public/assets/js/etel-2fa.js?v=1"></script>
-<script src="admin-panel.js?v=7"></script>
+<script src="admin-panel.js?v=8"></script>
 <script src="admin-staff.js?v=1"></script>
+<script src="admin-notifications.js?v=1"></script>
 <script>
 /* ──────────────────────────────────────────────────────────────
    All JavaScript lives in admin-panel.js
