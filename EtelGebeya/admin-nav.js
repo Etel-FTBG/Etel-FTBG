@@ -10,7 +10,7 @@
     document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
     put('eg_theme', t === 'light' ? 'light' : 'dark');
     var b = document.getElementById('eg-theme-btn');
-    if (b) { b.textContent = t === 'light' ? '☀️' : '🌙'; b.title = t === 'light' ? 'Switch to dark theme' : 'Switch to light theme'; }
+    if (b) { b.textContent = t === 'light' ? '\u2600\uFE0F' : '\uD83C\uDF19'; b.title = t === 'light' ? 'Switch to dark theme' : 'Switch to light theme'; }
   }
 
   function css() {
@@ -102,7 +102,7 @@
     dash.parentNode.insertBefore(p, dash);
     var n = document.createElement('div'); n.className = 'nav-item'; n.setAttribute('data-panel', 'home'); n.id = 'nav-item-home';
     n.setAttribute('onclick', "switchPanel('home',this)");
-    n.innerHTML = '<span class="nav-icon">🏠</span><span>Home</span>';
+    n.innerHTML = '<span class="nav-icon">\uD83C\uDFE0</span><span>Home</span>';
     var first = box.querySelector('.sb-section'); box.insertBefore(n, first);
     if (typeof panelMeta !== 'undefined') panelMeta.home = { title: 'Home', sub: 'Everything you can do, in one place', actions: '' };
   }
