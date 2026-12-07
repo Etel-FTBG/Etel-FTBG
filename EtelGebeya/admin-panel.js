@@ -1429,7 +1429,23 @@ async function egApplyRoleNav() {
   } catch (e) { return null; /* fail open on a network hiccup: the server is the real boundary */ }
 }
 // First screen after sign-in: the dashboard if the role may see it, otherwise the first page the role has.
+/* Make each dashboard number fit its card: shrink the font until the whole number shows. */
+function egFitStats() {
+  document.querySelectorAll('.sc-value').forEach(function (el) {
+    el.style.fontSize = '';
+    var px = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && px > 12) { px -= 1; el.style.fontSize = px + 'px'; }
+  });
+}
+function egWatchStats() {
+  var box = document.getElementById('dash-stats');
+  if (!box || box._egw) return;
+  box._egw = true;
+  new MutationObserver(function () { setTimeout(egFitStats, 0); }).observe(box, { childList: true });
+  window.addEventListener('resize', egFitStats);
+}
 async function egStart() {
+  egWatchStats();
   await egApplyRoleNav();
   if (egCan('analytics.view')) { loadDashboard(); return; }
   const first = Array.from(document.querySelectorAll('.sidebar .nav-item[data-panel]')).find(n => n.style.display !== 'none');

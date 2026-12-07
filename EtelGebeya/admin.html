@@ -455,11 +455,12 @@ tbody tr:last-child td{border-bottom:none;}
 
 /* ── PHONE AND BAR FIXES (Dec 2026) ── */
 html.eg-has-bar #app{padding-top:32px;box-sizing:border-box;}
-html.eg-has-bar #etel-lang-btn.fl{top:40px !important;}
-.header{padding-right:52px;}
-.sc-value{font-size:clamp(1.2rem,5vw,1.7rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#etel-lang-btn.fl{top:16px !important;right:12px !important;}
+html.eg-has-bar #etel-lang-btn.fl{top:48px !important;}
+.header{padding-right:112px;}
+.sc-value{white-space:nowrap;}
 @media(max-width:768px){
-  .header{padding:0 46px 0 .6rem;}
+  .header{padding:0 70px 0 .6rem;}
   .header-left{gap:8px;flex-shrink:0;}
   .header-info .h-sub,.header-right .h-badge,#eg-vendor-txt{display:none;}
   .header-right{gap:6px;min-width:0;}
@@ -1079,11 +1080,11 @@ html.eg-has-bar #etel-lang-btn.fl{top:40px !important;}
 <div class="toast-wrap" id="toast-wrap"></div>
 
 <script src="public/assets/js/etel-2fa.js?v=1"></script>
-<script src="admin-panel.js?v=10"></script>
+<script src="admin-panel.js?v=11"></script>
 <script src="admin-staff.js?v=2"></script>
 <script src="admin-notifications.js?v=1"></script>
 <script src="admin-push.js?v=2"></script>
-<script src="admin-card.js?v=2"></script>
+<script src="admin-card.js?v=3"></script>
 <script>
 /* ──────────────────────────────────────────────────────────────
    All JavaScript lives in admin-panel.js
