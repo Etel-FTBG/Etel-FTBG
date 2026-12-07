@@ -224,6 +224,8 @@ jobs:
         run: php delivery/tests/market_job_unit.php
       - name: Market link - PINs back to the Market and job status
         run: php delivery/tests/market_status_unit.php
+      - name: Delivery - what the Market owes Delivery
+        run: php delivery/tests/market_owed_unit.php
       - name: Migration numbering and XSS ratchet
         run: |
           python3 delivery/tests/ci/check_migrations.py

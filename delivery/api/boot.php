@@ -770,6 +770,7 @@ $ETEL_DELIVERY_ONLY_ACTIONS = array(
     'admin_get_orders','get_orders','admin_get_couriers','admin_get_live_couriers','admin_update_courier',
     'admin_ratings_report',
     'admin_refunds_report','admin_refund_mark','admin_courier_cash_report','admin_cash_remit',
+    'admin_market_owed_report','admin_market_owed_settle',
     'admin_dispatch_board','admin_assign_courier','admin_take_back_order','admin_cancel_order',
     'admin_package_rates_get','admin_package_rates_save','admin_package_type_add','admin_package_setting_save',
     'admin_get_service_givers','admin_get_service_givers_list','admin_get_service_giver','admin_get_service_giver_statistics',
@@ -1861,6 +1862,9 @@ switch ($action) {
         break;
     case 'admin_refunds_report': case 'admin_refund_mark': case 'admin_courier_cash_report': case 'admin_cash_remit':
         require __DIR__ . '/controllers/MoneyLedgerController.php';
+        break;
+    case 'admin_market_owed_report': case 'admin_market_owed_settle':
+        require __DIR__ . '/controllers/MarketOwedController.php';
         break;
     case 'admin_dispatch_board': case 'admin_assign_courier': case 'admin_take_back_order': case 'admin_cancel_order':
         require __DIR__ . '/controllers/ManualDispatchController.php';
