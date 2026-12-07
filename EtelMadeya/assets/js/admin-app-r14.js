@@ -78,6 +78,12 @@ async function handleEtelIDLogin(event) {
     formData.append('action', 'admin_etelid_login');
     formData.append('identifier', identifier);
     formData.append('password', password);
+    // Two-step sign-in: once the server asks for the code, the box is shown and its value is sent too.
+    const codeRow = document.getElementById('etelidCodeRow');
+    const codeInput = document.getElementById('etelidCode');
+    if (codeRow && codeRow.style.display !== 'none' && codeInput && codeInput.value.trim()) {
+        formData.append('totp_code', codeInput.value.trim());
+    }
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Signing in…';
@@ -95,6 +101,10 @@ async function handleEtelIDLogin(event) {
         } else {
             errorDiv.textContent = data.message || 'EtelID sign-in failed';
             errorDiv.style.display = 'block';
+            if (data.requires_2fa && codeRow && codeInput) {
+                codeRow.style.display = '';
+                codeInput.focus();
+            }
         }
     } catch (error) {
         errorDiv.textContent = 'Connection error. Please try again.';

@@ -42,9 +42,10 @@ try {
                 jsonResponse(['success' => false, 'message' => 'Too many attempts. Try again in 15 minutes.'], 429);
             }
 
-            $auth = etelid_bridge_authenticate($identifier, $password);
+            $totp = isset($_POST['totp_code']) ? trim((string)$_POST['totp_code']) : '';
+            $auth = etelid_bridge_authenticate($identifier, $password, $totp);
             if (isset($auth['error'])) {
-                jsonResponse(['success' => false, 'message' => $auth['error']], 401);
+                jsonResponse(['success' => false, 'message' => $auth['error'], 'requires_2fa' => !empty($auth['requires_2fa'])], 401);
             }
             $member = $auth['member'];
 

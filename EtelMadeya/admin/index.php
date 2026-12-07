@@ -50,6 +50,11 @@
                         <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
                         <input type="password" id="etelidPassword" required autocomplete="current-password">
                     </div>
+                    <div class="form-group form-group-icon" id="etelidCodeRow" style="display:none">
+                        <label for="etelidCode">Authenticator code</label>
+                        <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z"/></svg>
+                        <input type="text" id="etelidCode" inputmode="numeric" autocomplete="one-time-code" maxlength="16" placeholder="6-digit code or backup code">
+                    </div>
                     <button type="submit" class="btn-primary btn-block">Sign in with EtelID</button>
                 </form>
                 <div id="loginError" class="error-message" style="display:none"></div>
@@ -434,7 +439,7 @@
     <script src="../assets/js/madeya-vehicles-r4.js"></script>
     <script src="../assets/js/madeya-plates-r2.js"></script>
     <script src="../assets/js/icons.js"></script>
-    <script src="../assets/js/admin-app-r13.js"></script>
+    <script src="../assets/js/admin-app-r14.js"></script>
     <script src="../assets/js/admin-station-r2.js"></script>
 <script src="/delivery/js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </body>

@@ -21,6 +21,7 @@
       '<h2>EtelID login</h2><p class="mad-sub">' + esc(msg || 'Sign in with your EtelID phone / ID and password.') + '</p>' +
       '<form onsubmit="madLoginSubmit(event)"><label>EtelID, phone or FIN</label><input id="madLid" type="text" autocomplete="username" required>' +
       '<label>Password</label><input id="madLpw" type="password" autocomplete="current-password" required>' +
+      '<div id="madLcodeRow" style="display:none"><label>Authenticator code</label><input id="madLcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="16" placeholder="6-digit code or backup code"></div>' +
       '<div id="madLerr" class="mad-err"></div><button type="submit" class="btn btn-primary" id="madLbtn">Sign in</button></form>' +
       '<p class="mad-sub">No EtelID yet? <a href="/EtelId/" target="_blank" rel="noopener">Create one</a></p></div>';
     d.addEventListener('click', function (e) { if (e.target === d) window.madLoginClose(); });
@@ -34,9 +35,14 @@
     b.disabled = true; b.textContent = 'Signing in…'; er.textContent = '';
     var fd = new FormData(); fd.append('action', 'driver_etelid_login');
     fd.append('identifier', document.getElementById('madLid').value); fd.append('password', document.getElementById('madLpw').value);
+    var cr = document.getElementById('madLcodeRow'), ci = document.getElementById('madLcode');
+    if (cr && cr.style.display !== 'none' && ci && ci.value.trim()) fd.append('totp_code', ci.value.trim());
     fetch(API, { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (d) {
       if (d && d.success) { location.reload(); }
-      else { er.textContent = (d && d.message) || 'Sign-in failed'; b.disabled = false; b.textContent = 'Sign in'; }
+      else {
+        er.textContent = (d && d.message) || 'Sign-in failed'; b.disabled = false; b.textContent = 'Sign in';
+        if (d && d.requires_2fa && cr && ci) { cr.style.display = ''; ci.focus(); }
+      }
     }).catch(function () { er.textContent = 'Connection error'; b.disabled = false; b.textContent = 'Sign in'; });
   };
   window.madLogout = function () {
