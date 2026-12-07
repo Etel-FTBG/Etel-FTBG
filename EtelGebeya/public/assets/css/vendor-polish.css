@@ -1,0 +1,45 @@
+/* Etel Gebeya - vendor panel polish (Dec 2026). Loaded after etel-theme-light.css.
+   1) Dark theme: hero and banners sit on the gold page, so they get a dark card behind the text.
+   2) Light theme: text that was hard-coded white (#fff) is made dark.
+   3) Big numbers never wrap. */
+
+/* ---- dark theme ---- */
+.vd-hero { background: linear-gradient(135deg, rgba(9,7,3,.88), rgba(22,15,4,.8)) !important; border-color: rgba(212,175,55,.35) !important; }
+.vd-hero-left p { color: #CFC3A0; }
+.vd-banner { background: rgba(9,7,3,.88) !important; color: #F7EFD9 !important; border-color: rgba(212,175,55,.45) !important; }
+.vd-banner .vd-card-link { color: #F5E6A3; }
+.vd-banner-info i { color: #7CC2FF !important; }
+.vd-stat-val { white-space: nowrap; max-width: 100%; }
+.vd-stat-label, .vd-stat-sub { overflow-wrap: anywhere; }
+.sidebar-store-name { color: #fff; }
+
+/* ---- light theme ---- */
+html[data-theme="light"] .vd-hero-left h1,
+html[data-theme="light"] .vd-stat-val,
+html[data-theme="light"] .vd-card-title,
+html[data-theme="light"] .stat-card-value,
+html[data-theme="light"] .data-section-title,
+html[data-theme="light"] .modal-title,
+html[data-theme="light"] .cg-toolbar h1,
+html[data-theme="light"] .cg-name,
+html[data-theme="light"] .pf-section-title,
+html[data-theme="light"] .pub-head,
+html[data-theme="light"] .prod-name,
+html[data-theme="light"] .prod-price,
+html[data-theme="light"] .eg-avatar-name,
+html[data-theme="light"] .eg-ring-value,
+html[data-theme="light"] .eg-readiness-title,
+html[data-theme="light"] .sp-toolbar h1,
+html[data-theme="light"] .sp-name,
+html[data-theme="light"] .sidebar-store-name { color: #1A1200; }
+html[data-theme="light"] .vd-hero { background: #FFFFFF !important; border-color: rgba(160,120,20,.4) !important; }
+html[data-theme="light"] .vd-hero-left p { color: #4A3A10; }
+html[data-theme="light"] .vd-banner { background: #FFF8E1 !important; color: #1A1200 !important; border-color: rgba(160,120,20,.5) !important; }
+html[data-theme="light"] .vd-banner .vd-card-link,
+html[data-theme="light"] .vd-card-link,
+html[data-theme="light"] .vd-hero-store { color: #7A5500; }
+html[data-theme="light"] .vd-banner-info i { color: #0B5FA5 !important; }
+html[data-theme="light"] .vd-table th { color: #7A5500; background: rgba(160,120,20,.08); }
+html[data-theme="light"] .sp-pending, html[data-theme="light"] .sp-processing { color: #7A5500; }
+html[data-theme="light"] .sp-active, html[data-theme="light"] .sp-completed, html[data-theme="light"] .sp-delivered { color: #0B6B3A; }
+html[data-theme="light"] .sp-cancelled, html[data-theme="light"] .sp-refunded { color: #B3261E; }
