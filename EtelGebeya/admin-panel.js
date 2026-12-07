@@ -1020,7 +1020,7 @@ function exportCSV(type) { toast(`📥 Export for ${type} — connect to backend
     #hm-btn.hm-fail .hm-pulse{border:2px solid #ef4444;}
     #hm-btn.hm-warn .hm-pulse{border:2px solid #f59e0b;}
     @keyframes hm-ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
-    #hm-panel{position:fixed;bottom:76px;right:22px;z-index:9998;width:340px;max-height:480px;
+    #hm-panel{position:fixed;bottom:76px;right:22px;z-index:9998;width:min(340px,calc(100vw - 44px));max-height:min(480px,calc(100vh - 200px));
       overflow-y:auto;background:rgba(10,10,15,.97);border:1px solid var(--gold,#D4A017);
       border-radius:12px;padding:14px;box-shadow:0 8px 32px rgba(0,0,0,.6);
       font-family:'JetBrains Mono',monospace;font-size:11px;color:#e2e8f0;display:none;}
@@ -1448,6 +1448,7 @@ function egWatchStats() {
 async function egStart() {
   egWatchStats();
   await egApplyRoleNav();
+  if (typeof egBuildTabs === 'function') egBuildTabs();
   const homeNav = document.getElementById('nav-item-home');
   if (homeNav) { switchPanel('home', homeNav); return; }
   if (egCan('analytics.view')) { loadDashboard(); return; }
