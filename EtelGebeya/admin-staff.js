@@ -5,10 +5,11 @@
 
   function bar(kind, text) {
     var b = document.getElementById('eg-staff-bar');
+    document.documentElement.classList.toggle('eg-has-bar', !!kind);
     if (!kind) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.id = 'eg-staff-bar'; document.body.insertBefore(b, document.body.firstChild); }
     b.setAttribute('data-kind', kind);
-    b.style.cssText = 'position:sticky;top:0;z-index:9999;padding:.45rem .9rem;font:600 .82rem system-ui,sans-serif;text-align:center;color:' +
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;height:32px;z-index:9999;padding:0 .6rem;font:600 .75rem/32px system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:' +
       (kind === 'test' ? '#fff;background:#c0392b' : '#1a1a1a;background:#d4af37');
     b.textContent = text;
   }

@@ -453,6 +453,25 @@ tbody tr:last-child td{border-bottom:none;}
 .sys-info-label{font-size:.65rem;font-family:var(--fm);color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;}
 .sys-info-val{font-size:1.1rem;font-weight:700;color:var(--g3);font-family:var(--fs);margin-top:3px;}
 
+/* ── PHONE AND BAR FIXES (Dec 2026) ── */
+html.eg-has-bar #app{padding-top:32px;box-sizing:border-box;}
+html.eg-has-bar #etel-lang-btn.fl{top:40px !important;}
+.header{padding-right:52px;}
+.sc-value{font-size:clamp(1.2rem,5vw,1.7rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media(max-width:768px){
+  .header{padding:0 46px 0 .6rem;}
+  .header-left{gap:8px;flex-shrink:0;}
+  .header-info .h-sub,.header-right .h-badge,#eg-vendor-txt{display:none;}
+  .header-right{gap:6px;min-width:0;}
+  .h-btn{width:34px;height:34px;flex:0 0 auto;font-size:1rem;}
+  .content-header{padding:.7rem .8rem;gap:.5rem;flex-wrap:wrap;}
+  .content-scroll{padding:.8rem;}
+  .charts-grid{grid-template-columns:1fr;}
+  .chart-card[style*="span 2"]{grid-column:auto !important;}
+  .chart-card{min-width:0;}
+}
+@media(max-width:480px){ .header-info{display:none;} }
+
 /* ── RESPONSIVE ── */
 @media(max-width:768px){
   .sidebar{width:56px;}
@@ -520,7 +539,7 @@ tbody tr:last-child td{border-bottom:none;}
       <div class="h-badge" style="font-family:var(--fm);">🕒 <span id="h-clock"></span></div>
       <span style="position:relative;display:inline-block"><button class="h-btn" id="eg-bell" onclick="egBellToggle()" title="Notifications" aria-label="Notifications">🔔<span id="eg-bell-n" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#c0392b;color:#fff;font:700 10px/16px system-ui;text-align:center;padding:0 3px"></span></button><div id="eg-bell-box" style="display:none;position:absolute;right:0;top:36px;width:min(340px,92vw);max-height:70vh;overflow:auto;background:#fff;color:#111;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:10000"></div></span>
       <a href="." class="h-btn" title="Customer Store" style="text-decoration:none" onclick="event.preventDefault();window.open('https://ethelmarket.com/EtelGebeya','_blank')">🛍️</a>
-      <button class="h-btn" onclick="becomeVendor()" title="Open Vendor Panel as Admin-Vendor (no separate account needed)">🏪 Vendor</button>
+      <button class="h-btn" onclick="becomeVendor()" title="Open Vendor Panel as Admin-Vendor (no separate account needed)" style="width:auto;padding:0 .6rem">🏪<span id="eg-vendor-txt"> Vendor</span></button>
       <a href="/EtelGebeya/account" class="h-btn" title="My Account" style="text-decoration:none">👤</a>
       <button class="h-btn" onclick="doLogout()" title="Logout">🚪</button>
     </div>
@@ -1060,7 +1079,7 @@ tbody tr:last-child td{border-bottom:none;}
 <div class="toast-wrap" id="toast-wrap"></div>
 
 <script src="public/assets/js/etel-2fa.js?v=1"></script>
-<script src="admin-panel.js?v=9"></script>
+<script src="admin-panel.js?v=10"></script>
 <script src="admin-staff.js?v=1"></script>
 <script src="admin-notifications.js?v=1"></script>
 <script src="admin-push.js?v=1"></script>
