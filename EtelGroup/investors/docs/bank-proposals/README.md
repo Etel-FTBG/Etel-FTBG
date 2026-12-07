@@ -19,3 +19,8 @@ Before sending to a bank:
 - `BANK=boa node build_meeting.js` or `BANK=dashen node build_meeting.js`; add `DECK_LANG=am` for Amharic (text in `am_meeting.js`). Output: `ETEL_<Bank>_Meeting_Presentation[_AM].pptx`.
 - Architecture facts come from `docs/SDD_*.docx` and the INSA findings. "Planned with the bank" items on the reliability slide are proposals, not things already built.
 - The bank connection slide is our proposed design; adjust it to each bank's real API once they share their documents.
+
+## Meeting Q&A sheets (Abyssinia and Dashen)
+- `qa.py` builds `Etel_<Bank>_Meeting_QA_<EN|AM>.docx`: 24 likely questions with short, honest answers (business, money flow, architecture, security, community and government, next steps). Needs python-docx and the letterhead images from `lh.py`.
+- Answers come from `docs/SDD_*.docx` and `docs/INSA_FINDINGS*.md`. Anything in [square brackets] must be filled or confirmed before the meeting (user numbers, server location, backup schedule, NBE licence, fees, contact names).
+- The Amharic text is a draft and needs a native review.
