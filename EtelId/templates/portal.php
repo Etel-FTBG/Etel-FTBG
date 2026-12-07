@@ -36,9 +36,9 @@ $rider_app_url    = etelid_short_app_url( etelid_sibling_url( get_option('etelid
 $customer_app_url = etelid_short_app_url( etelid_sibling_url( get_option('etelid_customer_app_url', '') ?: 'https://ethelmarket.com/delivery/customer.html' ) );
 /* The group's other systems, same idea as the three buttons above. Addresses can be corrected under Settings (options), nothing is hardcoded in the page. */
 $more_apps = array(
-    array( 'EtelPay',     'Pay',     'etelid_pay_app_url',     'https://pay.etel.et/' ),
-    array( 'EtelGebeya',  'Gebeya',  'etelid_gebeya_app_url',  'https://shop.etel.et/' ),
-    array( 'EtelMadeya',  'Madeya',  'etelid_madeya_app_url',  'https://gas.etel.et/' ),
+    array( 'EtelPay',     'etel-pay-badge.webp',     'etelid_pay_app_url',     'https://pay.etel.et/' ),
+    array( 'EtelGebeya',  'etel-gebeya-badge.webp',  'etelid_gebeya_app_url',  'https://shop.etel.et/' ),
+    array( 'EtelMadeya',  'etel-madeya-badge.webp',  'etelid_madeya_app_url',  'https://gas.etel.et/' ),
 );
 $logo_src     = defined('ETELID_LOGO_B64') ? ETELID_LOGO_B64 : ETELID_URL.'public/images/etel-logo.png';
 $nonce        = wp_create_nonce('etelid_auth');
@@ -936,7 +936,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 
     <?php foreach ( $more_apps as $ma ) : $ma_url = etelid_sibling_url( get_option( $ma[2], '' ) ?: $ma[3] ); ?>
     <a href="<?php echo esc_url($ma_url); ?>" target="_blank" rel="noopener" class="p-action">
-      <div class="p-action-icon"><?php echo esc_html( strtoupper( substr( $ma[1], 0, 2 ) ) ); ?></div>
+      <div class="p-action-icon logo-icon"><img src="<?php echo esc_url( ETELID_URL . 'public/images/' . $ma[1] . '?v=3' ); ?>" alt="<?php echo esc_attr( $ma[0] ); ?>"></div>
       <span class="p-action-lbl"><?php echo esc_html( $ma[0] ); ?></span>
     </a>
     <?php endforeach; ?>
