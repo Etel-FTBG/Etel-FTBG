@@ -24,3 +24,8 @@ Before sending to a bank:
 - `qa.py` builds `Etel_<Bank>_Meeting_QA_<EN|AM>.docx`: 24 likely questions with short, honest answers (business, money flow, architecture, security, community and government, next steps). Needs python-docx and the letterhead images from `lh.py`.
 - Answers come from `docs/SDD_*.docx` and `docs/INSA_FINDINGS*.md`. Anything in [square brackets] must be filled or confirmed before the meeting (user numbers, server location, backup schedule, NBE licence, fees, contact names).
 - The Amharic text is a draft and needs a native review.
+
+## Meeting talking scripts (Abyssinia and Dashen)
+- `talk.py` builds `Etel_<Bank>_Meeting_Script_<EN|AM>.docx`: ground rules plus a short script for each of the 15 slides of the meeting deck, with timings (about 35 minutes before questions) and a demo order for slide 14. Needs python-docx and the letterhead images from `lh.py`.
+- Fill the [square brackets] (presenter name, total time). Do not demo anything that was not tested the same day.
+- The Amharic text is a draft and needs a native review.
