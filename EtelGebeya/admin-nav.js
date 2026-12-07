@@ -106,6 +106,13 @@
     var first = box.querySelector('.sb-section'); box.insertBefore(n, first);
     if (typeof panelMeta !== 'undefined') panelMeta.home = { title: 'Home', sub: 'Everything you can do, in one place', actions: '' };
   }
+  var APPS = [
+    ['\uD83E\uDEAA', 'EtelID', 'https://id.etel.et/', 'One sign-in and role for every Etel app'],
+    ['\uD83D\uDE9A', 'Delivery and Ride admin', 'https://ride.etel.et/admin', 'Orders, couriers, drivers and rides'],
+    ['\uD83D\uDCB3', 'EtelPay', 'https://pay.etel.et/', 'Wallet and payments'],
+    ['\u26FD', 'EtelMadeya admin', 'https://gas.etel.et/admin/', 'Fuel and station management'],
+    ['\uD83C\uDF10', 'Etel Group', 'https://www.etel.et/', 'The group website']
+  ];
   window.egRenderHome = function () {
     var p = document.getElementById('panel-home'); if (!p) return;
     p.textContent = '';
@@ -135,6 +142,18 @@
         g.appendChild(c);
       });
     });
+    // Etel apps: plain links for the Super Admin only. Nothing is shared with the other sites.
+    if (window.EG_CAPS && window.EG_CAPS.indexOf('*') >= 0) {
+      var h2 = document.createElement('div'); h2.className = 'eg-hs'; h2.textContent = 'Etel apps'; p.appendChild(h2);
+      var g2 = document.createElement('div'); g2.className = 'eg-hg'; g2.id = 'eg-apps'; p.appendChild(g2);
+      APPS.forEach(function (a) {
+        var l = document.createElement('a'); l.className = 'eg-hc'; l.href = a[2]; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.style.textDecoration = 'none';
+        var ic = document.createElement('span'); ic.className = 'i'; ic.textContent = a[0];
+        var t = document.createElement('b'); t.textContent = a[1];
+        var d = document.createElement('small'); d.textContent = a[3];
+        l.appendChild(ic); l.appendChild(t); l.appendChild(d); g2.appendChild(l);
+      });
+    }
     if (!count) { var e = document.createElement('div'); e.className = 'eg-hs'; e.textContent = 'No pages are open for your role yet. Ask the Super Admin.'; p.appendChild(e); }
   };
 
