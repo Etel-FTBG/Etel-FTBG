@@ -14,6 +14,7 @@ ASSETS = os.path.join(HERE, '..', 'EtelGroup', 'investors', 'docs', 'bank-propos
 TMP = os.environ.get('V13_TMP', '/tmp/ride_v13')
 os.makedirs(TMP, exist_ok=True)
 DATE = 'December 2026'
+VERSION = '1.3'   # build_company_docs sets this for the other systems
 
 COLOR_MAP = {'F2CC6B': 'F6C22B', 'E8DCB5': 'C9DBFF', '7A5A06': '0A1D4D', '1B1B1B': '1F2A44', 'C8960C': 'B78200'}
 FILL_MAP = {'0D0D0D': '0A1D4D', 'FBF6E6': 'EEF4FF', 'C8960C': 'B78200'}
@@ -179,9 +180,9 @@ def letterhead(doc, key, short):
     for i, sec in enumerate(doc.sections):
         w_in = sec.page_width / 914400.0
         px = int(round(w_in * 464))
-        hp = os.path.join(TMP, '%s_h_%d.jpg' % (key, px))
+        hp = os.path.join(TMP, '%s_%s_h_%d.jpg' % (key, VERSION, px))
         if not os.path.exists(hp):
-            slim_header(hp, px, short + ' v1.3')
+            slim_header(hp, px, short + ' v' + VERSION)
         sec.header_distance = Emu(0); sec.footer_distance = Emu(0)
         lm = sec.left_margin
         def put(par, img, width):
@@ -207,7 +208,7 @@ def letterhead(doc, key, short):
         for r in list(fp._p.findall(qn('w:r'))):
             fp._p.remove(r)
         fp.paragraph_format.left_indent = Emu(0)
-        r = fp.add_run('%s v1.3  |  Page ' % label); r.font.size = Pt(8); r.font.color.rgb = None
+        r = fp.add_run('%s v%s  |  Page ' % (label, VERSION)); r.font.size = Pt(8); r.font.color.rgb = None
         rpr = r._r.get_or_add_rPr(); c = OxmlElement('w:color'); c.set(qn('w:val'), '0A1D4D'); rpr.append(c)
         f = add_field(fp, ' PAGE ')
         f.font.size = Pt(8)
@@ -223,7 +224,7 @@ def letterhead(doc, key, short):
     ff = s0.first_page_footer; ff.is_linked_to_previous = False
     fp = ff.paragraphs[0]
     fp.alignment = 1
-    r = fp.add_run('%s v1.3  |  Page ' % key); r.font.size = Pt(8)
+    r = fp.add_run('%s v%s  |  Page ' % (key, VERSION)); r.font.size = Pt(8)
     rpr = r._r.get_or_add_rPr(); c = OxmlElement('w:color'); c.set(qn('w:val'), '0A1D4D'); rpr.append(c)
     add_field(fp, ' PAGE ').font.size = Pt(8)
     fb = ff.add_paragraph()
