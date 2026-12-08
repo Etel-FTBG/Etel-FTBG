@@ -224,6 +224,37 @@ def main():
     s, r = call("driver_group_post", {"dropoff_lat": DLAT, "dropoff_lng": DLNG, "seats": 3}, a)
     check("a rider (not a driver) cannot post a driver trip", s in (401, 403) or r.get("success") is False, (s, r))
 
+    print("8. Admin view")
+    s, r = call("login", {"phone": "0900000000", "password": "admin1234"})
+    adm = (r.get("data") or {}).get("token")
+    if not adm:
+        print("  SKIP: no seeded admin")
+    else:
+        s, r = call("admin_ride_groups", {"filter": "all"}, adm)
+        dd = d(r)
+        mine = [x for x in dd.get("groups", []) if x["id"] == gid]
+        check("admin lists groups with settings and counts", r.get("success") is True and "ride_group_on" in dd.get("settings", {}) and "live" in dd.get("counts", {}), r)
+        check("admin sees the group with named riders, phones and shares", bool(mine) and len(mine[0]["people"]) >= 1 and mine[0]["people"][0].get("phone") and mine[0]["total_fare"] == round(total), mine)
+        s, r = call("admin_ride_groups", {"filter": "all"}, a)
+        check("a rider cannot open the admin list", s in (401, 403) or r.get("success") is False, (s, r))
+        s, r = call("admin_ride_groups_save", {"ride_group_on": 1, "ride_group_radius_km": 99}, adm)
+        check("admin radius out of range is refused", s == 400, (s, r))
+        s, r = call("admin_ride_groups_save", {"ride_group_on": 0, "ride_group_radius_km": 3}, adm)
+        check("admin pauses group trips", d(r).get("settings", {}).get("ride_group_on") == 0, r)
+        s, r = call("ride_group_create", dict(trip, seats=3), b)
+        check("while paused a new group is refused", s == 409 and (r.get("data") or {}).get("paused") is True or s == 409, (s, r))
+        s, r = call("admin_ride_groups_save", {"ride_group_on": 1, "ride_group_radius_km": 3}, adm)
+        check("admin turns group trips back on", d(r).get("settings", {}).get("ride_group_on") == 1, r)
+        s, r = call("ride_group_create", dict(trip, seats=3), b)
+        g2 = grp(r).get("id")
+        check("a new group can be made again", bool(g2), (s, r))
+        s, r = call("admin_ride_group_cancel", {"group_id": g2, "reason": "test"}, a)
+        check("a rider cannot cancel a group as admin", s in (401, 403) or r.get("success") is False, (s, r))
+        s, r = call("admin_ride_group_cancel", {"group_id": g2, "reason": "test"}, adm)
+        check("admin cancels a group that has not started", d(r).get("cancelled") is True and sql1("SELECT status FROM ride_groups WHERE id=%d" % int(g2)) == "cancelled", (s, r))
+        s, r = call("admin_ride_group_cancel", {"group_id": g2}, adm)
+        check("a cancelled group cannot be cancelled again", s == 409, (s, r))
+
     print("\n%d passed, %d failed" % (len(PASS), len(FAIL)))
     for f in FAIL:
         print("  FAILED:", f)
