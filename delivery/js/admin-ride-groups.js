@@ -30,6 +30,7 @@ function card(g) {
   return '<div class="ak-card" style="cursor:default;margin-bottom:10px"><div class="ak-top"><div class="ak-nm"><b>Group #' + esc(g.id) + ' - ' + esc(g.pickup_address || 'Pick-up') + ' to ' + esc(g.dropoff_address || 'Drop-off') + '</b>' +
     '<small>' + (g.kind === 'driver' ? 'Posted by a driver' : 'Made by a rider') + ' - ' + esc(g.vehicle_type) + ' - ' + esc(g.riders) + ' of ' + esc(g.seats_total) + ' seats - ' + esc(g.distance_km) + ' km - ' + esc(g.created_at) + '</small></div>' +
     K.pill(st[0], st[1]) + '</div>' +
+    (g.wallet_paid > 0 ? '<div style="margin-top:6px;font-size:13px"><b>Paid by wallet:</b> ' + K.money(g.wallet_paid) + (g.refund_due ? ' ' + K.pill('Refund due: the group was cancelled', 'red') : '') + '</div>' : '') +
     '<div style="margin-top:8px;font-size:13px"><b>Total fare:</b> ' + K.money(g.total_fare) + ' - <b>Driver:</b> ' + person(g.driver) + ' - <b>Organiser:</b> ' + person(g.organiser) + '</div>' +
     '<div style="margin-top:6px"><b style="font-size:13px">Riders and their share</b>' + (people || '<div class="ak-fh">No riders</div>') + '</div>' +
     '<div class="ak-acts" style="margin-top:10px"><a class="ak-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + esc(g.pickup_lat) + ',' + esc(g.pickup_lng) + '">Map</a>' +

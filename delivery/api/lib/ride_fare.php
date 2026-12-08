@@ -533,6 +533,14 @@ if (!function_exists('rides_complete_and_pay')) {
    first (wallet verification, ownership, status checks - those differ
    between call sites, so they stay at the call site, not in here). */
 function rides_complete_and_pay($pdo, $rideId, $driverId, $fare, $paymentMethod, $walletTxRef = null) {
+    /* A group trip: riders may have paid their own share from the wallet (lib/ride_group_pay.php). Whatever the caller says, the
+       wallet part is platform-collected and only the rest is cash: 'wallet' when all of it was paid, 'mixed' when some was. */
+    $groupWallet = 0.0;
+    if (function_exists('ride_group_wallet_part') || is_file(__DIR__ . '/ride_group_pay.php')) {
+        require_once __DIR__ . '/ride_group_pay.php';
+        $groupWallet = ride_group_wallet_part($pdo, $rideId, $fare);
+        if ($groupWallet > 0) { $paymentMethod = ($groupWallet >= floatval($fare) - 0.5) ? 'wallet' : 'mixed'; $walletTxRef = null; }
+    }
     /* Idempotent: the status flip is the claim. If the ride is already
        completed (a double tap, or the auto-close sweeper racing the
        customer's confirm), rowCount() is 0 and NOTHING is paid out a second
@@ -574,7 +582,12 @@ function rides_complete_and_pay($pdo, $rideId, $driverId, $fare, $paymentMethod,
             ->execute(array($commissionAmt, $driverId));
         // 'chapa' counts as platform-collected ONLY with a verified tx ref
         // (chapa_settle passes one); a bare client-supplied 'chapa' stays cash-like.
-        if ($paymentMethod === 'wallet' || ($paymentMethod === 'chapa' && $walletTxRef)) {
+        if ($paymentMethod === 'mixed') {
+            // group trip, part paid from wallets (Etel holds that money, the driver may cash it out) and the rest in cash to the driver
+            $cashPart = max(0.0, round($fare - $groupWallet, 2));
+            $pdo->prepare("UPDATE ride_drivers SET total_earnings=total_earnings+?, cash_fares_total=cash_fares_total+?, commission_owed=commission_owed+?, total_rides=total_rides+1 WHERE user_id=?")
+                ->execute(array($groupWallet, $cashPart, $fare > 0 ? round($commissionAmt * $cashPart / $fare, 2) : 0, $driverId));
+        } elseif ($paymentMethod === 'wallet' || ($paymentMethod === 'chapa' && $walletTxRef)) {
             $pdo->prepare("UPDATE ride_drivers SET total_earnings=total_earnings+?, total_rides=total_rides+1 WHERE user_id=?")
                 ->execute(array($grossFare, $driverId));
         } else {

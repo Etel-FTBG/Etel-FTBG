@@ -26,7 +26,7 @@ fi
 # tests/admin_2fa_required_smoke.py switches it on for itself and puts it back.
 (cd tests && python3 -c "import etel_test_db as t; print(t.run_sql(\"INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('require_admin_2fa', 0, 'CI: demo admin has no two-step sign-in') ON DUPLICATE KEY UPDATE rule_value = 0\"))") || true
 
-PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:"$PORT" -t . >/tmp/etel-php.log 2>&1 &
+PHP_CLI_SERVER_WORKERS=4 php -d auto_prepend_file="$PWD/tests/ci/pay_stub_prepend.php" -S 127.0.0.1:"$PORT" -t . >/tmp/etel-php.log 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null' EXIT
 for i in $(seq 1 30); do curl -s -o /dev/null "http://127.0.0.1:$PORT/api/list-zones.php" && break; sleep 0.5; done

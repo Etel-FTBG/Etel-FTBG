@@ -266,12 +266,15 @@ function ride_group_view($pdo, $g, $uid, $forDriver = false) {
     $seats = intval($g['seats_total']);
     $isMember = false; $isLead = false; $myShare = null;
     $people = array();
+    require_once __DIR__ . '/ride_group_pay.php';
+    $paidMap = ride_group_paid_map($pdo, $g['id']);
     foreach ($mem as $i => $m) {
         $first = trim(strtok((string)$m['name'], ' '));
         $mine = intval($m['user_id']) === intval($uid);
         if ($mine) { $isMember = true; $isLead = ($i === 0); }
         $row = array('name' => $first !== '' ? $first : 'Rider', 'me' => $mine, 'lead' => ($i === 0),
                      'share' => $i === 0 ? ride_group_lead_share($total, $n) : ride_group_share($total, $n),
+                     'paid' => isset($paidMap[intval($m['user_id'])]),
                      'pickup_address' => $m['pickup_address'], 'dropoff_address' => $m['dropoff_address'] !== '' && $m['dropoff_address'] !== null ? $m['dropoff_address'] : $g['dropoff_address']);
         if ($mine) $myShare = $row['share'];
         if ($forDriver) {
@@ -296,10 +299,20 @@ function ride_group_view($pdo, $g, $uid, $forDriver = false) {
         'depart_at' => $g['depart_at'], 'expires_at' => $g['expires_at'],
         'is_member' => $isMember, 'is_lead' => $isLead, 'my_share' => $myShare,
         'is_creator' => intval($g['creator_id']) === intval($uid), 'people' => $people,
+        'wallet_paid' => round(array_sum($paidMap)), 'cash_to_collect' => 0,
         'can_join' => ride_group_can_join($g, $ride, $state) && $n < $seats && !$isMember,
         'can_book' => ($g['kind'] === 'rider' && $state === 'open' && $n >= 2 && intval($g['creator_id']) === intval($uid)),
         'ride_id' => $ride ? intval($ride['id']) : null
     );
+    $cash = 0;
+    foreach ($people as $pp) { if (empty($pp['paid'])) $cash += $pp['share']; }
+    $out['cash_to_collect'] = $cash;
+    $out['i_paid'] = $isMember && isset($paidMap[intval($uid)]);
+    $out['wallet_ok'] = false;   // may this rider pay his share from his Etel Pay wallet now?
+    if ($isMember && $state === 'on_trip' && !$out['i_paid']) {
+        require_once __DIR__ . '/ride_fare.php';
+        $out['wallet_ok'] = rides_wallet_enabled($pdo, intval($uid));
+    }
     /* Live map for the riders in the group: where the driver is now (only while he is coming or on the trip, and only if his phone
        reported in the last 10 minutes) and the pick-up stops in the order people joined. Members and the driver only. */
     if (($isMember || $forDriver) && ($state === 'driver_coming' || $state === 'on_trip')) {

@@ -22,13 +22,16 @@ function rides_trip_money($r) {
     $commission = round($gross * $rate, 2);
     $method = isset($r['payment_method']) ? strtolower((string)$r['payment_method']) : 'cash';
     $etel = ($method === 'wallet') || ($method === 'chapa' && !empty($r['wallet_tx_ref']));
+    // a group trip paid partly from wallets: that part is collected by Etel, the rest by the driver in cash
+    $etelPart = $etel ? $paid : ($method === 'mixed' ? max(0.0, min($paid, round(floatval(isset($r['wallet_part']) ? $r['wallet_part'] : 0), 2))) : 0.0);
     return array(
+        'etel_part'     => $etelPart,
         'rider_paid'    => $paid,
         'promo'         => $promo,
         'gross'         => $gross,
         'commission'    => $commission,
         'you_keep'      => round($gross - $commission, 2),
-        'collected_by'  => $etel ? 'etel' : 'cash'
+        'collected_by'  => $etel ? 'etel' : ($method === 'mixed' ? 'mixed' : 'cash')
     );
 }
 
@@ -54,6 +57,19 @@ function rides_statement_ref_col($pdo) {
     return $col;
 }
 
+// Group trips paid partly from wallets: the wallet part of each ride, 0 when there is none (or the group tables do not exist yet).
+function rides_statement_wallet_part_col($pdo) {
+    static $col = null;
+    if ($col !== null) return $col;
+    $col = '0 AS wallet_part';
+    try {
+        if ($pdo->query("SHOW TABLES LIKE 'ride_group_payments'")->fetch()) {
+            $col = "COALESCE((SELECT SUM(p.amount) FROM ride_group_payments p JOIN ride_groups g ON g.id = p.group_id WHERE g.ride_id = r.id), 0) AS wallet_part";
+        }
+    } catch (Exception $e) { /* keep 0 */ }
+    return $col;
+}
+
 // Monday (Y-m-d) of the week that contains $ymd.
 function rides_statement_monday($ymd) {
     $d = DateTime::createFromFormat('Y-m-d', $ymd);
@@ -68,7 +84,7 @@ function rides_statement_week($pdo, $driverId, $weekStart) {
     $end = date('Y-m-d', strtotime($weekStart . ' +7 days'));
     $q = $pdo->prepare(
         "SELECT r.id, r.pickup_address, r.dropoff_address, r.distance_km, r.traveled_km, r.open_trip, r.fare_paid, r.promo_code,
-                r.promo_discount, r.payment_method, " . rides_statement_ref_col($pdo) . ", " . rides_statement_rate_col($pdo) . ", r.completed_at, DATE(r.completed_at) AS day
+                r.promo_discount, r.payment_method, " . rides_statement_wallet_part_col($pdo) . ", " . rides_statement_ref_col($pdo) . ", " . rides_statement_rate_col($pdo) . ", r.completed_at, DATE(r.completed_at) AS day
          FROM rides r
          WHERE r.driver_id=? AND r.status='completed' AND r.completed_at >= ? AND r.completed_at < ?
          ORDER BY r.completed_at DESC LIMIT 500");
@@ -88,7 +104,7 @@ function rides_statement_week($pdo, $driverId, $weekStart) {
         $t['trips']++;
         $t['rider_paid'] += $m['rider_paid']; $t['promo'] += $m['promo']; $t['gross'] += $m['gross'];
         $t['commission'] += $m['commission']; $t['you_keep'] += $m['you_keep'];
-        if ($m['collected_by'] === 'cash') $t['cash_collected'] += $m['rider_paid']; else $t['etel_collected'] += $m['rider_paid'];
+        $t['etel_collected'] += $m['etel_part']; $t['cash_collected'] += round($m['rider_paid'] - $m['etel_part'], 2);
         $t['km'] += floatval(intval($r['open_trip']) === 1 ? $r['traveled_km'] : $r['distance_km']);
         $day = $r['day'];
         if (isset($days[$day])) {

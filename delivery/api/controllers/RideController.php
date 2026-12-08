@@ -1953,7 +1953,7 @@ case 'driver_get_ride_history': {
     $s = $pdo->prepare(
         "SELECT r.id, r.pickup_address, r.dropoff_address, r.distance_km, r.fare_paid, r.fare_final,
                 r.status, r.rating, r.created_at, r.completed_at, r.assigned_at,
-                r.payment_method, r.open_trip, r.traveled_km, r.promo_code, r.promo_discount, " . rides_statement_ref_col($pdo) . ", " . rides_statement_rate_col($pdo) . ",
+                r.payment_method, r.open_trip, r.traveled_km, r.promo_code, r.promo_discount, " . rides_statement_wallet_part_col($pdo) . ", " . rides_statement_ref_col($pdo) . ", " . rides_statement_rate_col($pdo) . ",
                 p.name AS passenger_name, p.phone AS passenger_phone
          FROM rides r
          LEFT JOIN users p ON p.id = r.passenger_id
@@ -3826,6 +3826,13 @@ case 'customer_confirm_arrival': {
     // A trip with no fare must never complete as "paid ETB 0" - leave it for support.
     if ($fare <= 0) fail('This trip has no fare yet. Please contact support so it can be corrected.', 409);
     $wallet_tx_ref = null;
+    // A group trip is paid share by share (cash to the driver, or each rider's own wallet share on the group screen): the full-fare
+    // wallet payment must never be used on it, and nothing the client says changes how it settles (rides_complete_and_pay reads the shares).
+    require_once __DIR__ . '/../lib/ride_group_pay.php';
+    if (ride_group_is_group_ride($pdo, $rid)) {
+        if ($pm === 'wallet' || $pm === 'chapa') fail('This is a group trip. Pay your own share from the group trip screen, or in cash to the driver.', 409);
+        $pm = 'cash';
+    }
     // Chapa rides settle through chapa_init/chapa_status (chapa_bridge.php),
     // never on the client's say-so here.
     if ($pm === 'chapa') fail('Pay with Chapa through the Chapa checkout (chapa_init), then the ride completes automatically.', 400);
