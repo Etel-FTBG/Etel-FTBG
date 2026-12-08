@@ -63,6 +63,29 @@ const G = (o) => Object.assign({ id: 7, kind: 'rider', state: 'open', vehicle_ty
   t('without places the Start tab says set pick-up and drop-off first', /Set your pick-up and drop-off/.test(await o.pg.textContent('#rgp-sheet')));
   t('and there is no create button', !(await o.pg.isVisible('[data-rgp=create]')));
   await o.ctx.close();
+  // 2b) live map: a stand-in google.maps records markers; the driver moves between refreshes
+  let live = G({ state: 'driver_coming', riders: 2, seats_left: 1, is_creator: false, is_lead: false, my_share: 222, driver: { name: 'Dawit', plate: 'AA1' },
+    driver_pos: { lat: 7.06, lng: 38.495 }, stops: [{ n: 1, me: false, lat: 7.05, lng: 38.49 }, { n: 2, me: true, lat: 7.052, lng: 38.492 }],
+    dropoff_lat: 7.09, dropoff_lng: 38.52, pickup_lat: 7.05, pickup_lng: 38.49, people: [{ name: 'Anna', me: false, lead: true, share: 222 }, { name: 'Me', me: true, lead: false, share: 222 }] });
+  o = await open('/ride', a => (a.action === 'ride_group_mine' ? { success: true, data: { group: live } } : { success: true, data: {} }));
+  await o.pg.evaluate(() => {
+    window.__mk = []; window.__fit = 0;
+    window.google = { maps: { SymbolPath: { CIRCLE: 0 }, Map: function () { this.fitBounds = function () { window.__fit++; }; },
+      Marker: function (op) { const m = { pos: op.position, label: op.label, icon: op.icon, map: op.map, setPosition(p) { m.pos = p; }, setMap(x) { m.map = x; } }; window.__mk.push(m); return m; },
+      LatLngBounds: function () { this.extend = function () {}; }, event: { trigger() {} } } };
+  });
+  await o.pg.click('#etel-group-btn'); await o.pg.waitForTimeout(700);
+  t('a map slot is shown once the driver is coming', await o.pg.isVisible('#rgp-map-slot'));
+  let mk = await o.pg.evaluate(() => window.__mk.filter(m => m.map).map(m => ({ lat: m.pos.lat, lng: m.pos.lng, t: m.label && m.label.text })));
+  t('map has the driver, 2 numbered stops and the drop-off', mk.length === 4 && mk.some(m => m.lat === 7.06) && mk.filter(m => m.t === '1' || m.t === '2').length === 2 && mk.some(m => m.t === 'B'), JSON.stringify(mk));
+  const mine2 = await o.pg.evaluate(() => window.__mk.filter(m => m.map && m.icon && m.icon.fillColor === '#D4AF37').length);
+  t('my own stop is the gold one', mine2 === 1, mine2);
+  live = Object.assign({}, live, { driver_pos: { lat: 7.07, lng: 38.5 } });
+  await o.pg.waitForTimeout(7600);
+  const drv = await o.pg.evaluate(() => window.__mk.filter(m => m.label && m.label.text && m.label.text.length > 1 && m.map).map(m => m.pos.lat));
+  t('the driver marker moves on the next refresh (7.06 to 7.07)', drv.length === 1 && drv[0] === 7.07, JSON.stringify(drv));
+  t('the map is fitted once, not on every refresh', await o.pg.evaluate(() => window.__fit) === 1);
+  await o.ctx.close();
   // 3) driver card
   let dmine = null;
   o = await open('/driver', a => {

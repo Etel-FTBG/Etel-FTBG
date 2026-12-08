@@ -98,6 +98,7 @@
       '<div class="rgp-r"><div><div class="rgp-big">' + etb(g.my_share) + '</div><div class="rgp-sm">' + esc(tx('youPay')) + ' (1/' + g.riders + ')</div></div>' +
       '<div style="text-align:right" class="rgp-sm">' + esc(tx('total')) + ' ' + etb(g.total_fare) + '<br>' + g.seats_left + ' ' + esc(g.seats_left === 1 ? tx('seatLeft') : tx('seatsLeft')) + '</div></div>' +
       '<div class="rgp-sm" style="margin-top:6px">' + esc(tx('pay')) + '</div></div>';
+    if ((g.state === 'driver_coming' || g.state === 'on_trip') && window.google && google.maps) h += '<div id="rgp-map-slot" style="height:210px;border-radius:14px;overflow:hidden;margin-bottom:10px"></div>';
     h += '<div class="rgp-card">';
     (g.people || []).forEach(function (p) {
       h += '<div class="rgp-r" style="padding:4px 0"><span>' + esc(p.name) + (p.me ? ' (' + esc(tx('you')) + ')' : '') + (p.lead ? ' <span class="rgp-sm">' + esc(tx('lead')) + '</span>' : '') + '</span><b>' + etb(p.share) + '</b></div>';
@@ -149,6 +150,7 @@
     }
     h += '<div class="rgp-err" id="rgp-err"></div><button type="button" class="rgp-b alt" data-rgp="close">' + esc(tx('close')) + '</button>';
     b.innerHTML = h;
+    if (mine) paintMap(mine); else { fitted = false; }
     if (!mine && tab === 'join') loadNearby();
     if (!mine && tab === 'start') loadQuote();
   }
@@ -234,6 +236,41 @@
       if (!res || !res.success) { t.disabled = false; showErr(msg(res)); return; }
       if (a === 'book') { mine = res.data.group; paintButton(); render(); } else { mine = null; paintButton(); render(); }
     }).catch(function () { t.disabled = false; showErr(tx('net')); });
+  }
+
+  /* Live map: the driver (moves), the pick-up stops in join order (mine highlighted) and the drop-off. The map node is kept between
+     refreshes (the sheet is rebuilt every few seconds) and put back into the slot. */
+  var mapEl = null, map = null, drvMarker = null, stopMarkers = [], dropMarker = null, fitted = false;
+  function pin(bg) {
+    return { path: google.maps.SymbolPath ? google.maps.SymbolPath.CIRCLE : 0, scale: 11, fillColor: bg, fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2 };
+  }
+  function paintMap(g) {
+    var slot = document.getElementById('rgp-map-slot');
+    if (!slot || !window.google || !google.maps) return;
+    if (!mapEl) {
+      mapEl = document.createElement('div'); mapEl.id = 'rgp-map'; mapEl.style.cssText = 'width:100%;height:100%';
+      map = new google.maps.Map(mapEl, { center: { lat: g.pickup_lat, lng: g.pickup_lng }, zoom: 14, disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy' });
+    }
+    if (mapEl.parentNode !== slot) slot.appendChild(mapEl);
+    stopMarkers.forEach(function (m) { m.setMap(null); }); stopMarkers = [];
+    (g.stops || []).forEach(function (st) {
+      stopMarkers.push(new google.maps.Marker({ map: map, position: { lat: st.lat, lng: st.lng }, label: { text: String(st.n), color: '#1a1a2e', fontWeight: '800' },
+        icon: pin(st.me ? '#D4AF37' : '#B8B8CC'), title: st.me ? tx('you') : '' }));
+    });
+    var drop = { lat: g.dropoff_lat, lng: g.dropoff_lng };
+    if (!dropMarker) dropMarker = new google.maps.Marker({ map: map, position: drop, label: { text: 'B', color: '#ffffff', fontWeight: '800' }, icon: pin('#1FA463') });
+    else dropMarker.setPosition(drop);
+    var pts = (g.stops || []).map(function (st) { return { lat: st.lat, lng: st.lng }; }); pts.push(drop);
+    if (g.driver_pos) {
+      var dp = { lat: g.driver_pos.lat, lng: g.driver_pos.lng };
+      if (!drvMarker) drvMarker = new google.maps.Marker({ map: map, position: dp, label: { text: '\uD83D\uDE95' }, zIndex: 999, title: tx('driver') });
+      else drvMarker.setPosition(dp);
+      pts.push(dp);
+    } else if (drvMarker) { drvMarker.setMap(null); drvMarker = null; }
+    if (!fitted && pts.length > 1 && google.maps.LatLngBounds) {
+      var bds = new google.maps.LatLngBounds(); pts.forEach(function (p) { bds.extend(p); }); map.fitBounds(bds, 30); fitted = true;
+    }
+    if (google.maps.event && google.maps.event.trigger) google.maps.event.trigger(map, 'resize');
   }
 
   function paintButton() {
