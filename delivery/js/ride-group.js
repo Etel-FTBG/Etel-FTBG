@@ -49,28 +49,35 @@
   var mine = null, pollT = null, tab = 'join', seatsPick = 3, quote = null, here = null;
 
   function css() {
+    if (UI()) UI().css();
     if (document.getElementById('rgp-css')) return;
     var s = document.createElement('style'); s.id = 'rgp-css';
     s.textContent = '#rgp-sheet{position:fixed;inset:0;z-index:20000;background:rgba(5,5,10,.72);display:flex;align-items:flex-end;justify-content:center;font-family:Outfit,sans-serif}' +
-      '#rgp-sheet .rgp-box{width:min(460px,100vw);max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,#14141f,#0b0b13);border:1px solid rgba(212,175,55,.2);border-bottom:none;border-radius:22px 22px 0 0;padding:20px 18px 26px;color:#EDEDF5 !important}' +
+      '#rgp-sheet .rgp-box{width:min(460px,100vw);max-height:90vh;overflow-y:auto;background:radial-gradient(120% 60% at 50% 0%,rgba(212,175,55,.10),transparent 60%),linear-gradient(180deg,#171726,#0a0a12);border:1px solid rgba(212,175,55,.28);border-bottom:none;border-radius:26px 26px 0 0;padding:10px 18px 28px;color:#EDEDF5 !important;box-shadow:0 -18px 50px rgba(0,0,0,.55);animation:rgpup .28s ease-out}@keyframes rgpup{from{transform:translateY(40px);opacity:.4}}#rgp-sheet .rgp-box:before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin:0 auto 14px}' +
       '#rgp-sheet .rgp-box *{color:inherit;-webkit-text-fill-color:currentColor}' +
-      '#rgp-sheet h3{margin:0 0 12px;font-size:16px;font-weight:800;color:#F6E7B0 !important;-webkit-text-fill-color:#F6E7B0 !important}' +
-      '#rgp-sheet .rgp-tabs{display:flex;gap:6px;margin-bottom:12px}' +
-      '#rgp-sheet .rgp-tab{flex:1;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:transparent;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;color:#C9C9D8 !important}' +
-      '#rgp-sheet .rgp-tab.on{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.6);color:#F6E7B0 !important}' +
-      '#rgp-sheet .rgp-card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:14px;padding:12px;margin-bottom:10px}' +
+      '#rgp-sheet h3{margin:0 0 14px;font-size:19px;font-weight:800;letter-spacing:-.3px;color:#F6E7B0 !important;-webkit-text-fill-color:#F6E7B0 !important}' +
+      '#rgp-sheet .rgp-tabs{display:flex;gap:4px;margin-bottom:14px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}' +
+      '#rgp-sheet .rgp-tab{flex:1;padding:10px 6px;border-radius:11px;border:0;background:transparent;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;color:#C9C9D8 !important}' +
+      '#rgp-sheet .rgp-tab.on{background:linear-gradient(135deg,rgba(255,233,168,.22),rgba(212,175,55,.22));box-shadow:inset 0 0 0 1px rgba(212,175,55,.6);color:#F6E7B0 !important}' +
+      '#rgp-sheet .rgp-card{border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border-radius:18px;padding:14px;margin-bottom:12px}' +
       '#rgp-sheet .rgp-r{display:flex;justify-content:space-between;align-items:center;gap:8px}' +
       '#rgp-sheet .rgp-big{font-size:20px;font-weight:800;color:#F6E7B0 !important;-webkit-text-fill-color:#F6E7B0 !important}' +
       '#rgp-sheet .rgp-sm{font-size:12px;color:#B8B8CC !important;-webkit-text-fill-color:#B8B8CC !important;line-height:1.45}' +
-      '#rgp-sheet .rgp-b{display:block;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#FFE9A8,#D4AF37);color:#1a1a2e !important;-webkit-text-fill-color:#1a1a2e !important;margin-top:8px}' +
-      '#rgp-sheet .rgp-b.alt{background:transparent;border:1px solid rgba(255,255,255,.2);color:#D8D8E6 !important;-webkit-text-fill-color:#D8D8E6 !important}' +
+      '#rgp-sheet .rgp-b{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;background:linear-gradient(135deg,#FFE9A8,#D4AF37);box-shadow:0 6px 18px rgba(212,175,55,.28);color:#1a1a2e !important;-webkit-text-fill-color:#1a1a2e !important;margin-top:8px}' +
+      '#rgp-sheet .rgp-b.alt{box-shadow:none;background:transparent;border:1px solid rgba(255,255,255,.2);color:#D8D8E6 !important;-webkit-text-fill-color:#D8D8E6 !important}' +
       '#rgp-sheet .rgp-b:disabled{opacity:.55;cursor:default}' +
-      '#rgp-sheet .rgp-seat{flex:1;padding:12px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:transparent;font:inherit;cursor:pointer;text-align:center}' +
-      '#rgp-sheet .rgp-seat.on{background:rgba(212,175,55,.18);border-color:#D4AF37}' +
+      '#rgp-sheet .rgp-seat{flex:1;padding:14px 4px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:transparent;font:inherit;cursor:pointer;text-align:center}' +
+      '#rgp-sheet .rgp-seat.on{background:linear-gradient(180deg,rgba(255,233,168,.2),rgba(212,175,55,.16));border-color:#D4AF37;box-shadow:0 0 0 3px rgba(212,175,55,.15)}' +
       '#rgp-sheet .rgp-dots{letter-spacing:3px;font-size:15px;color:#D4AF37 !important;-webkit-text-fill-color:#D4AF37 !important}' +
       '#rgp-sheet .rgp-err{color:#FF8A80 !important;-webkit-text-fill-color:#FF8A80 !important;font-size:12.5px;margin:6px 0;text-align:center;display:none}';
     document.head.appendChild(s);
   }
+
+  /* Shared premium pieces (js/group-ui.js). Without that file the sheet falls back to plain text. */
+  function UI() { return window.EtelGroupUI || null; }
+  function routeHtml(a, b) { var u = UI(); return u ? u.route(a, b) : '<div style="margin:6px 0;font-weight:700;font-size:13.5px">' + esc(a || '...') + ' &rarr; ' + esc(b || '...') + '</div>'; }
+  function seatsHtml(g, mineFlag) { var u = UI(); return u ? u.seats(g.seats_total, g.riders, mineFlag) : '<div class="rgp-dots">' + seatDots(g) + '</div>'; }
+  function whoAv(name, me) { var u = UI(); return u ? u.avatar(name, me) : ''; }
 
   function seatDots(g) {
     var o = '';
@@ -84,33 +91,36 @@
   }
 
   function groupCard(g, joinable) {
-    var who = g.kind === 'driver' ? tx('driverPost') + (g.driver && g.driver.name ? ': ' + esc(g.driver.name) : '') : tx('riderPost');
-    var left = g.seats_left === 1 ? tx('seatLeft') : tx('seatsLeft');
-    return '<div class="rgp-card"><div class="rgp-r"><span class="rgp-sm">' + who + '</span><span class="rgp-sm">' + (g.km_from_you != null ? esc(g.km_from_you) + ' ' + esc(tx('away')) : '') + '</span></div>' +
-      '<div style="margin:6px 0;font-weight:700;font-size:13.5px">' + esc(g.pickup_address || '...') + ' &rarr; ' + esc(g.dropoff_address || '...') + '</div>' +
-      '<div class="rgp-r"><div><div class="rgp-big">' + etb(g.share_if_join) + '</div><div class="rgp-sm">' + esc(tx('ifJoin')) + ' (1/' + (g.riders + 1) + ')</div></div>' +
-      '<div style="text-align:right"><div class="rgp-dots">' + seatDots(g) + '</div><div class="rgp-sm">' + g.seats_left + ' ' + esc(left) + '</div></div></div>' +
+    var drv = g.kind === 'driver', who = drv ? tx('driverPost') + (g.driver && g.driver.name ? ': ' + esc(g.driver.name) : '') : tx('riderPost');
+    var left = g.seats_left === 1 ? tx('seatLeft') : tx('seatsLeft'), u = UI();
+    return '<div class="rgp-card gx-card"><div class="rgp-r"><span class="gx-row" style="padding:0;gap:8px">' + (u ? u.avatar(drv && g.driver ? g.driver.name : tx('riderPost'), false) : '') +
+      '<span class="rgp-sm" style="font-weight:800">' + who + '</span></span><span class="rgp-sm">' + (g.km_from_you != null ? (u ? u.pill(g.km_from_you + ' ' + tx('away')) : esc(g.km_from_you) + ' ' + esc(tx('away'))) : '') + '</span></div>' +
+      routeHtml(g.pickup_address, g.dropoff_address) +
+      '<div class="rgp-r gx-hero"><div><div class="rgp-big gx-price">' + etb(g.share_if_join) + '</div><div class="rgp-sm">' + esc(tx('ifJoin')) + ' (1/' + (g.riders + 1) + ')</div></div>' +
+      '<div style="text-align:right">' + seatsHtml(g, false) + '<div class="rgp-sm" style="margin-top:4px">' + g.seats_left + ' ' + esc(left) + '</div></div></div>' +
       '<div class="rgp-sm" style="margin-top:4px">' + esc(tx('whenFull')) + ': ' + etb(g.share_when_full) + ' ' + esc(tx('each')) + ' (' + esc(g.fraction_when_full) + ') &middot; ' + esc(tx('total')) + ' ' + etb(g.total_fare) + '</div>' +
       (joinable ? '<div class="rgp-sm" id="rgp-q-' + g.id + '" style="margin-top:6px"></div><button type="button" class="rgp-b" data-rgp-join="' + g.id + '">' + esc(tx('joinBtn')) + '</button>' : '') + '</div>';
   }
 
   function mineView(g) {
-    var h = '<div class="rgp-card"><div class="rgp-r"><b>' + esc(tx('state_' + g.state)) + '</b><span class="rgp-dots">' + seatDots(g) + '</span></div>' +
-      '<div style="margin:6px 0;font-weight:700;font-size:13.5px">' + esc(g.pickup_address || '...') + ' &rarr; ' + esc(g.dropoff_address || '...') + '</div>' +
-      '<div class="rgp-r"><div><div class="rgp-big">' + etb(g.my_share) + '</div><div class="rgp-sm">' + esc(tx('youPay')) + ' (1/' + g.riders + ')</div></div>' +
-      '<div style="text-align:right" class="rgp-sm">' + esc(tx('total')) + ' ' + etb(g.total_fare) + '<br>' + g.seats_left + ' ' + esc(g.seats_left === 1 ? tx('seatLeft') : tx('seatsLeft')) + '</div></div>' +
+    var u = UI(), pk = (g.state === 'cancelled' || g.state === 'expired') ? 'bad' : (g.state === 'done' ? 'ok' : '');
+    var h = (u ? u.steps(g.state) : '') + '<div class="rgp-card gx-card"><div class="rgp-r">' + (u ? u.pill(tx('state_' + g.state), pk).replace('<span', '<b').replace('</span>', '</b>') : '<b>' + esc(tx('state_' + g.state)) + '</b>') +
+      '<span class="rgp-sm">' + esc(tx(g.kind === 'driver' ? 'driverPost' : 'riderPost')) + '</span></div>' +
+      routeHtml(g.pickup_address, g.dropoff_address) +
+      '<div class="rgp-r gx-hero"><div><div class="rgp-big gx-price">' + etb(g.my_share) + '</div><div class="rgp-sm">' + esc(tx('youPay')) + ' (1/' + g.riders + ')</div></div>' +
+      '<div style="text-align:right">' + seatsHtml(g, true) + '<div class="rgp-sm" style="margin-top:4px">' + esc(tx('total')) + ' ' + etb(g.total_fare) + ' &middot; ' + g.seats_left + ' ' + esc(g.seats_left === 1 ? tx('seatLeft') : tx('seatsLeft')) + '</div></div></div>' +
       '<div class="rgp-sm" style="margin-top:6px">' + esc(tx('pay')) + '</div></div>';
-    if ((g.state === 'driver_coming' || g.state === 'on_trip') && window.google && google.maps) h += '<div id="rgp-map-slot" style="height:210px;border-radius:14px;overflow:hidden;margin-bottom:10px"></div>';
-    h += '<div class="rgp-card">';
+    if ((g.state === 'driver_coming' || g.state === 'on_trip') && window.google && google.maps) h += '<div id="rgp-map-slot" style="height:210px;border-radius:18px;overflow:hidden;margin-bottom:12px;border:1px solid rgba(212,175,55,.3)"></div>';
+    h += '<div class="rgp-card gx-card">';
     (g.people || []).forEach(function (p) {
-      h += '<div class="rgp-r" style="padding:4px 0"><span>' + esc(p.name) + (p.me ? ' (' + esc(tx('you')) + ')' : '') + (p.lead ? ' <span class="rgp-sm">' + esc(tx('lead')) + '</span>' : '') + '</span><b>' + etb(p.share) + '</b></div>' +
-        (p.dropoff_address && p.dropoff_address !== g.dropoff_address ? '<div class="rgp-sm" style="padding:0 0 4px">' + esc(tx('getsOff')) + ' ' + esc(p.dropoff_address) + '</div>' : '');
+      h += '<div class="gx-row">' + whoAv(p.name, p.me) + '<div class="gx-grow"><div class="gx-name">' + esc(p.name) + (p.me ? ' (' + esc(tx('you')) + ')' : '') + (p.lead ? ' <span class="rgp-sm">' + esc(tx('lead')) + '</span>' : '') + '</div>' +
+        (p.dropoff_address && p.dropoff_address !== g.dropoff_address ? '<div class="rgp-sm">' + esc(tx('getsOff')) + ' ' + esc(p.dropoff_address) + '</div>' : '') + '</div><b>' + etb(p.share) + '</b></div>';
     });
     h += '</div>';
     if (g.driver) {
-      h += '<div class="rgp-card"><div class="rgp-r"><span>' + esc(tx('driver')) + ': <b>' + esc(g.driver.name) + '</b> ' + esc(g.driver.plate || '') + '</span>' +
-        (g.driver.phone ? '<a href="tel:' + esc(g.driver.phone) + '" style="color:#F6E7B0 !important;-webkit-text-fill-color:#F6E7B0 !important;font-weight:800">' + esc(tx('call')) + '</a>' : '') + '</div>' +
-        (g.driver.vehicle ? '<div class="rgp-sm">' + esc(g.driver.vehicle) + '</div>' : '') + '</div>';
+      h += '<div class="rgp-card gx-card"><div class="gx-row" style="padding:0">' + whoAv(g.driver.name, false) + '<div class="gx-grow"><div class="gx-name">' + esc(tx('driver')) + ': ' + esc(g.driver.name) + '</div>' +
+        (g.driver.vehicle ? '<div class="rgp-sm">' + esc(g.driver.vehicle) + '</div>' : '') + (g.driver.plate ? '<div style="margin-top:5px"><span class="gx-chip">' + esc(g.driver.plate) + '</span></div>' : '') + '</div>' +
+        (g.driver.phone ? '<a class="gx-call" href="tel:' + esc(g.driver.phone) + '" style="color:#1a1a2e !important;-webkit-text-fill-color:#1a1a2e !important">' + esc(tx('call')) + '</a>' : '') + '</div></div>';
     }
     if (g.can_book) h += '<button type="button" class="rgp-b" data-rgp="book">' + esc(tx('book')) + '</button>';
     else if (g.is_creator && g.state === 'open' && g.riders < 2) h += '<div class="rgp-sm" style="text-align:center">' + esc(tx('oneMore')) + '</div>';
