@@ -56,7 +56,11 @@ function navLink(p) { return 'https://www.google.com/maps/dir/?api=1&destination
 function paint() {
   var host = document.getElementById('page-requests'); if (!host) return;
   var el = document.getElementById('dgp');
-  if (!el) { css(); el = document.createElement('div'); el.id = 'dgp'; host.insertBefore(el, host.firstChild); el.addEventListener('click', onTap); }
+  if (!el) { css(); el = document.createElement('div'); el.id = 'dgp';
+    /* inside the bottom sheet (under the online bar), NOT first in the page: the page starts with the map space, which would hide the box */
+    var sheet = document.getElementById('req-sheet'), anchor = sheet && (document.getElementById('active-ride-container') || document.getElementById('requests-list'));
+    if (sheet && anchor && anchor.parentNode === sheet) sheet.insertBefore(el, anchor); else host.insertBefore(el, host.firstChild);
+    el.addEventListener('click', onTap); }
   var h = '<h4>&#128101; ' + esc(tx('title')) + '</h4>';
   if (cur) {
     h += '<div class="g-r"><b>' + esc(tx('state_' + cur.state) || cur.state) + '</b><span class="g-sm">' + esc(seatsLine(cur)) + '</span></div>' +
@@ -129,7 +133,7 @@ function onTap(e) {
 
 function load() {
   api('driver_group_mine', {}, function (res) {
-    if (!res || !res.success) return;
+    if (!res || !res.success) { if (!document.getElementById('dgp')) paint(); return; }   // still show the box, so the driver can always find it
     var g = res.data.group;
     if (!g && !cur && !form && document.getElementById('dgp')) { /* nothing changed */ }
     cur = g || null;
