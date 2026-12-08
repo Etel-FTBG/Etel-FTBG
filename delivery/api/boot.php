@@ -1973,6 +1973,9 @@ switch ($action) {
     case 'ride_schedule': case 'ride_get_scheduled': case 'ride_cancel_scheduled':
         require __DIR__ . '/controllers/RideController.php';
         break;
+    case 'ride_group_quote': case 'ride_group_create': case 'ride_group_nearby': case 'ride_group_join': case 'ride_group_leave': case 'ride_group_book': case 'ride_group_cancel': case 'ride_group_mine': case 'driver_group_post': case 'driver_group_mine': case 'driver_group_cancel':
+        require __DIR__ . '/controllers/RideGroupController.php';
+        break;
     case 'save_push_subscription': case 'remove_push_subscription': case 'get_vapid_public_key': case 'test_send_push': case 'save_push_token': case 'remove_push_token':
         require __DIR__ . '/controllers/PushController.php';
         break;

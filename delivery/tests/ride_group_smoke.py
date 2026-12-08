@@ -1,0 +1,228 @@
+"""
+ETEL Ride -- group trips (shared rides), over the real API.
+
+    php -S 127.0.0.1:8765 -t . > /tmp/etel-php.log 2>&1 &
+    python3 tests/ride_group_smoke.py
+
+Rider-made group: organiser starts it, nearby riders join, ONE ride goes to the drivers, equal shares (1/2, 1/3, 1/4).
+Driver-posted trip: driver posts a trip on his way, nearby riders join, the first joiner makes his (accepted) ride.
+Throwaway database only.
+"""
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import etel_test_db  # noqa: E402
+
+API_URL = os.environ.get("ETEL_API_URL", "http://127.0.0.1:8765/api/boot.php")
+SUFFIX = str(int(time.time()))
+PASS, FAIL = [], []
+LAT, LNG = 7.0505, 38.49      # Hawassa
+DLAT, DLNG = 7.09, 38.52
+
+
+def call(action, body=None, token=None):
+    payload = dict(body or {}, action=action)
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(API_URL, data=json.dumps(payload).encode(), headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as f:
+            return f.status, json.loads(f.read().decode())
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode())
+        except Exception:
+            return e.code, {}
+
+
+def check(name, cond, detail=""):
+    (PASS if cond else FAIL).append(name)
+    print(("  OK   " if cond else "  FAIL ") + name + ("" if cond else "  " + str(detail)))
+
+
+def register(phone, role, name):
+    s, r = call("register", {"name": name, "phone": phone, "password": "test1234", "role": role})
+    d = r.get("data") or {}
+    return d.get("token"), d.get("user_id")
+
+
+def d(r):
+    return (r.get("data") or {})
+
+
+def grp(r):
+    return d(r).get("group") or {}
+
+
+def sql1(q):
+    ok, out, _ = etel_test_db.query_text(q)
+    return out.strip().split("\n")[-1] if ok and out.strip() else ""
+
+
+def main():
+    ok, why = etel_test_db.run_sql("SELECT 1")
+    if not ok:
+        print("SKIP: no test database (%s)" % why); return 0
+    etel_test_db.run_sql("UPDATE rides SET status='cancelled' WHERE status IN ('searching','accepted')")
+    etel_test_db.run_sql("UPDATE ride_drivers SET online=0")
+    etel_test_db.run_sql("INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('ride_offer_wave_secs', 0, 'test') ON DUPLICATE KEY UPDATE rule_value=0")
+    tail = SUFFIX[-6:]
+    a, a_id = register("+251941%s" % tail, "customer", "Anna Org")
+    b, b_id = register("+251942%s" % tail, "customer", "Bela Two")
+    c, c_id = register("+251943%s" % tail, "customer", "Chala Three")
+    far, far_id = register("+251944%s" % tail, "customer", "Far Away")
+    dv1, dv1_id = register("+251945%s" % tail, "courier", "Driver One")
+    dv2, dv2_id = register("+251946%s" % tail, "courier", "Driver Two")
+    if not all((a, b, c, far, dv1, dv2)):
+        check("test users registered", False); return 1
+    for tok, uid, lat in ((dv1, dv1_id, LAT), (dv2, dv2_id, LAT + 0.001)):
+        call("driver_get_profile", {}, tok)
+        etel_test_db.onboard_driver(uid)
+        etel_test_db.run_sql("UPDATE ride_drivers SET vehicle_type='Car' WHERE user_id=%d" % int(uid))
+        call("driver_go_online", {"lat": lat, "lng": LNG}, tok)
+    trip = {"pickup_lat": LAT, "pickup_lng": LNG, "dropoff_lat": DLAT, "dropoff_lng": DLNG, "vehicle_type": "car",
+            "pickup_addr": "Pickup A", "dropoff_addr": "Place B"}
+
+    print("1. Quote and shares")
+    s, r = call("ride_group_quote", trip, a)
+    q = d(r)
+    total = q.get("total_fare")
+    check("quote gives a total and 1/2, 1/3, 1/4 options for a car", r.get("success") is True and total and [o["fraction"] for o in q.get("options", [])] == ["1/2", "1/3", "1/4"], r)
+    check("each option share is the total split equally", all(o["share"] == round(total / o["seats"]) for o in q.get("options", [])), q)
+    s, r = call("ride_group_quote", dict(trip, vehicle_type="moto"), a)
+    check("a moto cannot take a group (no options)", not d(r).get("options"), r)
+
+    print("2. A rider starts a group")
+    s, r = call("ride_group_create", dict(trip, seats=3), a)
+    g = grp(r)
+    gid = g.get("id")
+    check("group created: open, 1 of 3 seats, organiser pays the whole total for now", bool(gid) and g["state"] == "open" and g["riders"] == 1 and g["seats_left"] == 2 and g["my_share"] == total and g["is_creator"], r)
+    check("the fraction when full is 1/3", g.get("fraction_when_full") == "1/3" and g.get("share_when_full") == round(total / 3), g)
+    s, r = call("ride_group_create", dict(trip, seats=3), a)
+    check("the organiser cannot start a second group", s == 409, (s, r))
+    s, r = call("ride_group_create", dict(trip, seats=9), b)
+    check("too many seats are refused", s == 422, (s, r))
+    s, r = call("ride_group_mine", {}, a)
+    check("my group is returned", grp(r).get("id") == gid, r)
+
+    print("3. Nearby riders see price and seats, join")
+    s, r = call("ride_group_nearby", {"lat": LAT + 0.003, "lng": LNG}, b)
+    row = [x for x in d(r).get("groups", []) if x["id"] == gid]
+    check("a rider 300 m away sees the group with seats left and the price if he joins (1/2)", bool(row) and row[0]["seats_left"] == 2 and row[0]["share_if_join"] == round(total / 2), r)
+    s, r = call("ride_group_nearby", {"lat": LAT + 0.5, "lng": LNG}, far)
+    check("a rider 55 km away does not see it", not [x for x in d(r).get("groups", []) if x["id"] == gid], r)
+    s, r = call("ride_group_nearby", {"lat": LAT, "lng": LNG}, a)
+    check("the organiser does not see his own group in the list", not [x for x in d(r).get("groups", []) if x["id"] == gid], r)
+    s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT + 0.2, "pickup_lng": LNG, "pickup_addr": "too far"}, far)
+    check("joining from too far away is refused", s == 422, (s, r))
+    s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT + 0.003, "pickup_lng": LNG, "pickup_addr": "Pickup B"}, b)
+    g = grp(r)
+    check("rider B joins: 2 of 3, each pays 1/2 of the total now", r.get("success") is True and g["riders"] == 2 and g["seats_left"] == 1 and g["my_share"] == round(total / 2) and g["share_now"] == round(total / 2), r)
+    s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT, "pickup_lng": LNG}, b)
+    check("joining twice is refused", s == 409, (s, r))
+    s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT, "pickup_lng": LNG}, a)
+    check("the organiser cannot join his own group", s == 409, (s, r))
+    s, r = call("ride_group_leave", {"group_id": gid}, b)
+    check("B can leave while it is open", d(r).get("left") is True, r)
+    s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT + 0.003, "pickup_lng": LNG, "pickup_addr": "Pickup B"}, b)
+    check("B joins again", r.get("success") is True, r)
+    s, r = call("ride_group_leave", {"group_id": gid}, a)
+    check("the organiser cannot 'leave' (he cancels instead)", s == 409, (s, r))
+
+    print("4. Full group: ONE ride goes to the drivers")
+    s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT - 0.002, "pickup_lng": LNG, "pickup_addr": "Pickup C"}, c)
+    g = grp(r)
+    check("C joins: full 3 of 3, each pays 1/3, a ride is posted to drivers", r.get("success") is True and g["riders"] == 3 and g["seats_left"] == 0 and g["state"] == "finding" and g["my_share"] == round(total / 3) and g["ride_id"], r)
+    rid = g.get("ride_id")
+    check("the ride carries the whole total fare (the driver earns the total)", float(sql1("SELECT fare_final FROM rides WHERE id=%d" % int(rid))) == float(total), sql1("SELECT fare_final FROM rides WHERE id=%d" % int(rid)))
+    check("the ride belongs to the organiser (lead)", sql1("SELECT passenger_id FROM rides WHERE id=%d" % int(rid)) == str(a_id))
+    s, rl = call("driver_get_nearby_requests", {}, dv1)
+    check("a car driver sees the group ride in his normal request list", rid in [int(x["id"]) for x in d(rl).get("requests", [])], rl)
+    s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT, "pickup_lng": LNG}, far)
+    check("nobody can join a full group", s == 409, (s, r))
+    s, r = call("driver_accept_ride", {"request_id": rid}, dv1)
+    check("a driver accepts the group ride", r.get("success") is True, r)
+    s, r = call("ride_group_mine", {}, b)
+    g = grp(r)
+    check("riders see 'driver coming' with the driver and plate", g.get("state") == "driver_coming" and (g.get("driver") or {}).get("name") == "Driver", g)
+    s, r = call("driver_group_mine", {}, dv1)
+    g = grp(r)
+    check("the driver sees all 3 riders with phones, pickups and shares", len(g.get("people", [])) == 3 and all(p.get("phone") and p.get("pickup_lat") for p in g["people"]) and sum(p["share"] for p in g["people"]) == round(total), r)
+    s, r = call("ride_group_leave", {"group_id": gid}, c)
+    check("a rider cannot leave once the driver is coming", s == 409, (s, r))
+    call("driver_start_ride", {"ride_id": rid}, dv1)
+    s, r = call("driver_arrived", {"ride_id": rid}, dv1)
+    s, r = call("customer_confirm_arrival", {"ride_id": rid, "payment_method": "cash"}, a)
+    check("trip completes through the normal flow", sql1("SELECT status FROM rides WHERE id=%d" % int(rid)) == "completed", r)
+    check("the final fare is still the group total", float(sql1("SELECT fare_final FROM rides WHERE id=%d" % int(rid))) == float(total), sql1("SELECT fare_final FROM rides WHERE id=%d" % int(rid)))
+    s, r = call("ride_group_mine", {}, b)
+    check("after the trip nobody is in a live group", grp(r) == {}, r)
+
+    print("5. Organiser books with 2 riders, then cancels")
+    s, r = call("ride_group_create", dict(trip, seats=4), a)
+    gid2 = grp(r).get("id")
+    s, r = call("ride_group_book", {"group_id": gid2}, a)
+    check("booking alone is refused (needs another rider)", s == 409, (s, r))
+    call("ride_group_join", {"group_id": gid2, "pickup_lat": LAT + 0.001, "pickup_lng": LNG, "pickup_addr": "B"}, b)
+    s, r = call("ride_group_book", {"group_id": gid2}, b)
+    check("only the organiser can book", s == 404, (s, r))
+    s, r = call("ride_group_book", {"group_id": gid2}, a)
+    check("organiser books with 2 of 4: each pays 1/2", grp(r).get("state") == "finding" and grp(r).get("my_share") == round(total / 2), r)
+    s, r = call("ride_group_leave", {"group_id": gid2}, b)
+    check("a member can still leave while the drivers are being asked", d(r).get("left") is True, r)
+    s, r = call("ride_group_cancel", {"group_id": gid2}, a)
+    check("organiser cancels: group and ride cancelled", d(r).get("cancelled") is True and sql1("SELECT status FROM rides WHERE id=%d" % int(grp(call("ride_group_mine", {}, a)[1]).get("ride_id") or 0)) in ("", "NULL"), r)
+
+    print("6. A driver posts a trip on his way")
+    s, r = call("ride_group_quote", dict(trip, pickup_lat=LAT + 0.001), a)
+    ptotal = d(r).get("total_fare")      # the driver stands 100 m north of the rider spot, so his own distance gives his total
+    s, r = call("driver_group_post", {"dropoff_lat": DLAT, "dropoff_lng": DLNG, "dropoff_addr": "Town", "seats": 3, "depart_in": 5}, dv2)
+    g = grp(r)
+    pg = g.get("id")
+    check("the driver posts a trip: open, 3 seats, price from his own vehicle", r.get("success") is True and g["kind"] == "driver" and g["seats_left"] == 3 and g["total_fare"] == ptotal, r)
+    s, r = call("driver_group_post", {"dropoff_lat": DLAT, "dropoff_lng": DLNG, "seats": 3}, dv2)
+    check("a second posted trip is refused", s == 409, (s, r))
+    s, r = call("ride_group_nearby", {"lat": LAT + 0.002, "lng": LNG}, b)
+    row = [x for x in d(r).get("groups", []) if x["id"] == pg]
+    check("riders near the driver see his trip with price per seat and the driver", bool(row) and row[0]["kind"] == "driver" and row[0]["share_if_join"] == ptotal and (row[0].get("driver") or {}).get("name") == "Driver", r)
+    s, r = call("ride_group_join", {"group_id": pg, "pickup_lat": LAT + 0.002, "pickup_lng": LNG, "pickup_addr": "B"}, b)
+    g = grp(r)
+    check("first rider joins: the driver's ride exists and is already accepted", r.get("success") is True and g["state"] == "driver_coming" and g["ride_id"], r)
+    prid = g.get("ride_id")
+    check("the ride is the driver's and carries the agreed total", sql1("SELECT CONCAT(driver_id,'/',status,'/',agreed_fare,'/',passenger_id) FROM rides WHERE id=%d" % int(prid)) == "%s/accepted/%s/%s" % (dv2_id, "%.2f" % ptotal, b_id), sql1("SELECT CONCAT(driver_id,'/',status,'/',agreed_fare,'/',passenger_id) FROM rides WHERE id=%d" % int(prid)))
+    s, r = call("ride_group_join", {"group_id": pg, "pickup_lat": LAT + 0.001, "pickup_lng": LNG, "pickup_addr": "C"}, c)
+    g = grp(r)
+    check("second rider joins a trip the driver is already on; each pays 1/2", r.get("success") is True and g["riders"] == 2 and g["my_share"] == round(ptotal / 2), r)
+    s, r = call("driver_group_mine", {}, dv2)
+    check("the driver sees 2 riders (phones and pickups) and seats left", len(grp(r).get("people", [])) == 2 and grp(r)["seats_left"] == 1, r)
+    s, r = call("ride_group_leave", {"group_id": pg}, b)
+    check("the first rider leaves: the next one becomes the lead on the ride", sql1("SELECT passenger_id FROM rides WHERE id=%d" % int(prid)) == str(c_id), sql1("SELECT passenger_id FROM rides WHERE id=%d" % int(prid)))
+    s, r = call("ride_group_leave", {"group_id": pg}, c)
+    s, r = call("driver_group_mine", {}, dv2)
+    check("last rider leaves: the ride is cancelled and the trip is open again", grp(r).get("state") == "open" and sql1("SELECT status FROM rides WHERE id=%d" % int(prid)) == "cancelled", r)
+    s, r = call("driver_group_cancel", {"group_id": pg}, dv1)
+    check("another driver cannot cancel his trip", s == 404, (s, r))
+    s, r = call("driver_group_cancel", {"group_id": pg}, dv2)
+    check("the driver cancels his posted trip", d(r).get("cancelled") is True, r)
+
+    print("7. Safety")
+    s, r = call("ride_group_nearby", {"lat": LAT, "lng": LNG})
+    check("signed-out calls are refused", s in (401, 403), (s, r))
+    s, r = call("driver_group_post", {"dropoff_lat": DLAT, "dropoff_lng": DLNG, "seats": 3}, a)
+    check("a rider (not a driver) cannot post a driver trip", s in (401, 403) or r.get("success") is False, (s, r))
+
+    print("\n%d passed, %d failed" % (len(PASS), len(FAIL)))
+    for f in FAIL:
+        print("  FAILED:", f)
+    return 1 if FAIL else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
