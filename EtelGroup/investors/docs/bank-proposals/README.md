@@ -41,3 +41,7 @@ Before sending to a bank:
 ## NBE Regulatory Sandbox application outline
 - `sandbox.py` builds `Etel_NBE_Sandbox_Application_Outline_<EN|AM>.docx` (2 pages each): how the sandbox works, the stage 1 and later-stage packages, proposed test scope with risks and safeguards, where the banks fit, and a checklist for Dagi. Needs python-docx and the letterhead images from `lh.py`.
 - It follows NBE web pages and a summary of Directive FS/01/2026. The full directive, the licensing directive (ONPS/01/2020) and the proclamations were not read. Fill every [square bracket] and check against the official form.
+
+## Meeting cheat sheet (for Dagi)
+- `cheatsheet.py` builds `Etel_Meeting_Cheat_Sheet_<EN|AM>.docx` (2 pages each): seven things to prepare (system, code, architecture, integration, the deal, live demo, workflow), ten likely technical questions with short answers, and three golden rules. Internal use only; do not give to the bank. Needs python-docx and the letterhead images from `lh.py`.
+- Answers repeat the meeting Q&A sheets. Fill the [square brackets] there and here.
