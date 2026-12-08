@@ -33,3 +33,7 @@ Before sending to a bank:
 ## CBE meeting kit
 - `BANK=cbe node build_meeting.js` (and `DECK_LANG=am`) builds the CBE meeting deck. `qa.py` and `talk.py` now also build `Etel_CBE_Meeting_QA_*` and `Etel_CBE_Meeting_Script_*`. Same content as the Abyssinia and Dashen kit, with the CBE logo and name.
 - CBE's own checklist (INSA, TIN, licence, registration, ID, MoA, proposal, request letter) is covered by the proposal deck and request letter, not by this meeting kit.
+
+## NBE licence wording (all three banks)
+- Q&A question "Do you need a National Bank of Ethiopia licence for the wallet?" now answers honestly: Etel is checking which activities need a licence, starts with a merchant account for its own rides and orders, knows the NBE Regulatory Sandbox (Directive FS/01/2026) and plans to apply. Slide 9 of the meeting deck now asks the bank for guidance on NBE rules.
+- Source: NBE website pages read in Dec 2026. The licensing directive (ONPS/01/2020) and the proclamations were not read. This is not legal advice: confirm with NBE or a lawyer, then edit the [square-bracket] note.
