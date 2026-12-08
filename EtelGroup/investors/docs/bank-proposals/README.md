@@ -37,3 +37,7 @@ Before sending to a bank:
 ## NBE licence wording (all three banks)
 - Q&A question "Do you need a National Bank of Ethiopia licence for the wallet?" now answers honestly: Etel is checking which activities need a licence, starts with a merchant account for its own rides and orders, knows the NBE Regulatory Sandbox (Directive FS/01/2026) and plans to apply. Slide 9 of the meeting deck now asks the bank for guidance on NBE rules.
 - Source: NBE website pages read in Dec 2026. The licensing directive (ONPS/01/2020) and the proclamations were not read. This is not legal advice: confirm with NBE or a lawyer, then edit the [square-bracket] note.
+
+## NBE Regulatory Sandbox application outline
+- `sandbox.py` builds `Etel_NBE_Sandbox_Application_Outline_<EN|AM>.docx` (2 pages each): how the sandbox works, the stage 1 and later-stage packages, proposed test scope with risks and safeguards, where the banks fit, and a checklist for Dagi. Needs python-docx and the letterhead images from `lh.py`.
+- It follows NBE web pages and a summary of Directive FS/01/2026. The full directive, the licensing directive (ONPS/01/2020) and the proclamations were not read. Fill every [square bracket] and check against the official form.
