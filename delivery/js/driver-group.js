@@ -33,18 +33,20 @@ function api(action, body, cb) {
   fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(Object.assign({ action: action }, body || {})) })
     .then(function (r) { return r.json(); }).then(function (j) { cb(j); }, function () { cb(null); });
 }
+function UI() { return window.EtelGroupUI || null; }
 function css() {
+  if (UI()) UI().css();
   if (document.getElementById('dgp-css')) return;
   var s = document.createElement('style'); s.id = 'dgp-css';
-  s.textContent = '#dgp{margin:10px 12px;padding:14px;border-radius:16px;border:1.5px solid rgba(212,175,55,.5);background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(20,20,31,.6))}' +
+  s.textContent = '#dgp{margin:10px 12px;padding:16px;border-radius:20px;border:1px solid rgba(212,175,55,.45);background:radial-gradient(120% 80% at 0% 0%,rgba(212,175,55,.18),transparent 60%),linear-gradient(160deg,rgba(26,26,44,.92),rgba(14,14,24,.92));box-shadow:0 10px 30px rgba(0,0,0,.3)}body.light-mode #dgp{background:radial-gradient(120% 80% at 0% 0%,rgba(212,175,55,.2),transparent 60%),linear-gradient(160deg,#fffdf5,#f6efd8);box-shadow:0 6px 18px rgba(120,90,10,.12)}' +
     '#dgp h4,#dgp h4 *{margin:0 0 6px;font-size:14px;font-weight:800;color:#f6e7b0 !important;-webkit-text-fill-color:#f6e7b0 !important}' +
     'body.light-mode #dgp h4,body.light-mode #dgp h4 *{color:#6b4e00 !important;-webkit-text-fill-color:#6b4e00 !important}' +
     '#dgp,#dgp p,#dgp span,#dgp div,#dgp label{color:#eef2fb;-webkit-text-fill-color:currentColor}body.light-mode #dgp,body.light-mode #dgp p,body.light-mode #dgp span,body.light-mode #dgp div,body.light-mode #dgp label{color:#2a2110}' +
     '#dgp p{margin:0 0 10px;font-size:12.5px;line-height:1.5;opacity:.92}#dgp .g-r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0}' +
-    '#dgp .g-b{display:inline-block;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;color:#1a1a2e !important;-webkit-text-fill-color:#1a1a2e !important;background:linear-gradient(135deg,#FFE9A8,#D4AF37)}' +
+    '#dgp .g-b{display:inline-block;border:0;border-radius:14px;padding:11px 18px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;color:#1a1a2e !important;-webkit-text-fill-color:#1a1a2e !important;background:linear-gradient(135deg,#FFE9A8,#D4AF37)}' +
     '#dgp .g-b.alt{background:transparent;border:1px solid rgba(212,175,55,.6);color:inherit !important;-webkit-text-fill-color:currentColor !important}' +
     '#dgp .g-b:disabled{opacity:.55}#dgp input,#dgp select{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font:inherit;margin:4px 0 10px}' +
-    '#dgp .g-p{border-top:1px solid rgba(255,255,255,.1);padding:8px 0}#dgp .g-sm{font-size:12px;opacity:.85}#dgp .g-err{color:#ff8a80 !important;-webkit-text-fill-color:#ff8a80 !important;font-size:12.5px;margin:4px 0}';
+    '#dgp .g-p{border-top:1px solid rgba(128,128,128,.22);padding:10px 0}#dgp .g-sm{font-size:12px;opacity:.85}#dgp .g-err{color:#ff8a80 !important;-webkit-text-fill-color:#ff8a80 !important;font-size:12.5px;margin:4px 0}';
   document.head.appendChild(s);
 }
 var cur = null, form = false, dest = null, routeKm = '', timer = null;
@@ -63,15 +65,17 @@ function paint() {
     el.addEventListener('click', onTap); }
   var h = '<h4>&#128101; ' + esc(tx('title')) + '</h4>';
   if (cur) {
-    h += '<div class="g-r"><b>' + esc(tx('state_' + cur.state) || cur.state) + '</b><span class="g-sm">' + esc(seatsLine(cur)) + '</span></div>' +
-      '<div class="g-sm">' + esc(cur.pickup_address || tx('from')) + ' &rarr; ' + esc(cur.dropoff_address || '') + '</div>' +
-      '<div class="g-r"><span>' + esc(tx('fare')) + '</span><b>' + etb(cur.total_fare) + '</b></div>' +
-      '<div class="g-sm">' + esc(tx('each')) + ': ' + etb(cur.share_when_full) + ' (' + esc(cur.fraction_when_full) + ')</div>' +
+    var u = UI(), pk = (cur.state === 'cancelled' || cur.state === 'expired') ? 'bad' : (cur.state === 'done' ? 'ok' : '');
+    h += (u ? u.steps(cur.state) : '') + '<div class="g-r">' + (u ? u.pill(tx('state_' + cur.state) || cur.state, pk).replace('<span', '<b').replace('</span>', '</b>') : '<b>' + esc(tx('state_' + cur.state) || cur.state) + '</b>') + '<span class="g-sm">' + esc(seatsLine(cur)) + '</span></div>' +
+      (u ? u.route(cur.pickup_address || tx('from'), cur.dropoff_address || '') + '<div class="gx-tiles"><div class="gx-tile"><span class="gx-cap">' + esc(tx('fare')) + '</span><b>' + etb(cur.total_fare) + '</b></div><div class="gx-tile"><span class="gx-cap">' + esc(tx('each')) + ' (' + esc(cur.fraction_when_full) + ')</span><b>' + etb(cur.share_when_full) + '</b></div><div class="gx-tile"><span class="gx-cap">' + esc(tx('riders')) + '</span>' + u.seats(cur.seats_total, cur.riders || (cur.people ? cur.people.length : 0), false) + '</div></div>'
+        : '<div class="g-sm">' + esc(cur.pickup_address || tx('from')) + ' &rarr; ' + esc(cur.dropoff_address || '') + '</div>' +
+          '<div class="g-r"><span>' + esc(tx('fare')) + '</span><b>' + etb(cur.total_fare) + '</b></div>' +
+          '<div class="g-sm">' + esc(tx('each')) + ': ' + etb(cur.share_when_full) + ' (' + esc(cur.fraction_when_full) + ')</div>') +
       (cur.wallet_paid > 0 ? '<div class="g-sm"><b>' + esc(tx('cashAll')) + ': ' + etb(cur.cash_to_collect) + '</b> &middot; ' + etb(cur.wallet_paid) + ' ' + esc(tx('paidW')) + '</div>' : '') +
       '<div style="margin-top:8px"><b>' + esc(tx('riders')) + '</b></div>';
     if (!cur.people || !cur.people.length) h += '<p class="g-sm">' + esc(tx('none')) + '</p>';
     (cur.people || []).forEach(function (p) {
-      h += '<div class="g-p"><div class="g-r"><b>' + esc(p.name) + '</b><span>' + (p.paid ? '&#9989; <b>' + esc(tx('paidW')) + '</b>' : esc(tx('collect')) + ': <b>' + etb(p.share) + '</b>') + '</span></div>' +
+      h += '<div class="g-p"><div class="g-r"><span class="gx-row" style="padding:0">' + (UI() ? UI().avatar(p.name, false) : '') + '<b>' + esc(p.name) + '</b></span><span>' + (p.paid ? '&#9989; <b>' + esc(tx('paidW')) + '</b>' : esc(tx('collect')) + ': <b>' + etb(p.share) + '</b>') + '</span></div>' +
         '<div class="g-sm">' + esc(p.pickup_address || '') + '</div>' +
         (p.dropoff_address ? '<div class="g-sm">' + esc(tx('drop')) + ': ' + esc(p.dropoff_address) + '</div>' : '') + '<div style="margin-top:6px">' +
         '<a class="g-b alt" target="_blank" rel="noopener" href="' + esc(navLink(p)) + '">' + esc(tx('navigate')) + '</a> ' +

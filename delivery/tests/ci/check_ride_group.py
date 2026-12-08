@@ -102,6 +102,11 @@ if al.encode('ascii', 'ignore').decode() != al or len(al) > 30000:
     bad.append('ride_group_alert.php must be ASCII and under 30KB')
 if 'ride-group-alert.js' not in read('delivery/ride/index.html'):
     bad.append('ride/index.html does not load ride-group-alert.js')
+for page in ('delivery/ride/index.html', 'delivery/driver/index.html'):
+    if 'group-ui.js' not in read(page):
+        bad.append(page + ' does not load group-ui.js')
+    elif read(page).index('group-ui.js') > read(page).index('ride-group.js' if 'ride/' in page else 'driver-group.js'):
+        bad.append('group-ui.js must load before the group script in ' + page)
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
 print('ok: group trips wired (%d actions)' % len(actions))
