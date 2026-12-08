@@ -91,6 +91,17 @@ if 'ride-group-pay.js' not in read('delivery/ride/index.html'):
     bad.append('ride/index.html does not load ride-group-pay.js')
 if re.search(r'on(click|change|submit)=', read('delivery/js/ride-group-pay.js').replace("onclick*=", "")):
     bad.append('ride-group-pay.js must not use inline handlers')
+if "case 'ride_group_watch'" not in ctl or 'ride_group_watch' not in boot:
+    bad.append('the rider alert switch is not routed')
+if 'ride_group_alert_riders(' not in ctl:
+    bad.append('driver_group_post must alert nearby riders')
+if "'ride_group_watch'" not in read('delivery/api/controllers/SystemResetController.php'):
+    bad.append('ride_group_watch is not in the reset wipe list')
+al = read('delivery/api/lib/ride_group_alert.php')
+if al.encode('ascii', 'ignore').decode() != al or len(al) > 30000:
+    bad.append('ride_group_alert.php must be ASCII and under 30KB')
+if 'ride-group-alert.js' not in read('delivery/ride/index.html'):
+    bad.append('ride/index.html does not load ride-group-alert.js')
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
 print('ok: group trips wired (%d actions)' % len(actions))
