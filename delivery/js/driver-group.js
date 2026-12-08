@@ -15,13 +15,13 @@ var T = {
     each: 'each when full', riders: 'Riders', none: 'No riders yet. They will see your trip and join.', collect: 'Collect in cash', navigate: 'Navigate', call: 'Call',
     left: 'seats left', one: 'seat left', state_open: 'Waiting for riders', state_finding: 'Looking for a driver', state_driver_coming: 'Riders are waiting for you',
     state_on_trip: 'On the trip', pickNeeded: 'Pick a place from the list.', online: 'Go online first so riders near you can find your trip.', fail: 'Could not do that. Try again.',
-    from: 'Pick-up', drop: 'Drop-off', navDrop: 'Navigate to drop-off', fare: 'Total fare', note: 'You earn the whole fare. Each rider pays you an equal share in cash.' },
+    badge: 'Group trip', ridersW: 'riders share this fare', eachW: 'each', dropsW: 'drop-offs', from: 'Pick-up', drop: 'Drop-off', navDrop: 'Navigate to drop-off', fare: 'Total fare', note: 'You earn the whole fare. Each rider pays you an equal share in cash.' },
   am: { title: 'የቡድን ጉዞ', post: 'በመንገዴ ላይ ጉዞ ልለጥፍ', intro: 'ወደ አንድ ቦታ እየሄዱ ነው? ይለጥፉ። በአጠገብዎ ያሉ ተሳፋሪዎች ተቀላቅለው ክፍያውን ይካፈላሉ፣ መኪናዎ ይሞላል።', where: 'ወዴት ይሄዳሉ?',
     seats: 'ለተሳፋሪዎች መቀመጫ', leave: 'የሚነሱበት (ደቂቃ)', send: 'ጉዞዬን ለጥፍ', sending: 'በመለጠፍ ላይ...', cancel: 'ይህን ጉዞ ሰርዝ', close: 'ዝጋ', total: 'ጠቅላላ ጉዞ',
     each: 'ሲሞላ እያንዳንዱ', riders: 'ተሳፋሪዎች', none: 'ገና ተሳፋሪ የለም። ጉዞዎን አይተው ይቀላቀላሉ።', collect: 'በጥሬ የሚሰበሰብ', navigate: 'ምራኝ', call: 'ደውል',
     left: 'ክፍት መቀመጫ', one: 'ክፍት መቀመጫ', state_open: 'ተሳፋሪዎችን በመጠበቅ ላይ', state_finding: 'ሹፌር በመፈለግ ላይ', state_driver_coming: 'ተሳፋሪዎች ይጠብቁዎታል',
     state_on_trip: 'በጉዞ ላይ', pickNeeded: 'ከዝርዝሩ ቦታ ይምረጡ።', online: 'በአጠገብዎ ያሉ ተሳፋሪዎች ጉዞዎን እንዲያገኙ መጀመሪያ መስመር ላይ ይግቡ።', fail: 'አልተሳካም። እንደገና ይሞክሩ።',
-    from: 'መነሻ', drop: 'መድረሻ', navDrop: 'ወደ መድረሻው ምራኝ', fare: 'ጠቅላላ ክፍያ', note: 'ሙሉውን ክፍያ ያገኛሉ። እያንዳንዱ ተሳፋሪ እኩል ድርሻውን በጥሬ ይከፍልዎታል።' }
+    badge: 'የቡድን ጉዞ', ridersW: 'ተሳፋሪዎች ክፍያውን ይጋራሉ', eachW: 'እያንዳንዱ', dropsW: 'መድረሻዎች', from: 'መነሻ', drop: 'መድረሻ', navDrop: 'ወደ መድረሻው ምራኝ', fare: 'ጠቅላላ ክፍያ', note: 'ሙሉውን ክፍያ ያገኛሉ። እያንዳንዱ ተሳፋሪ እኩል ድርሻውን በጥሬ ይከፍልዎታል።' }
 };
 function lang() { try { return localStorage.getItem('etel_driver_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
 function tx(k) { return (T[lang()] || T.en)[k] || T.en[k] || k; }
@@ -134,8 +134,51 @@ function load() {
     paint();
   });
 }
+/* A "Group trip" label on the requests in the list that are group trips: how many riders share the fare and how many drop-offs.
+   The list is drawn by the app itself, so this watches it, asks the server which of the shown rides are groups, and adds a small label. */
+var tagCache = {}, tagT = null;
+function tagHtml(t) {
+  var line = '&#128101; ' + esc(tx('badge')) + ' &middot; ' + t.riders + ' ' + esc(tx('ridersW')) + ' (' + etb(t.share) + ' ' + esc(tx('eachW')) + ')' +
+    (t.drops > 1 ? ' &middot; ' + t.drops + ' ' + esc(tx('dropsW')) : '');
+  return '<div class="dgp-tag" style="margin:0 0 8px;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.55);color:#f6e7b0;-webkit-text-fill-color:#f6e7b0">' + line + '</div>';
+}
+function decorate() {
+  var cards = document.querySelectorAll('#requests-list .req-card[id^="req-card-"]');
+  Array.prototype.forEach.call(cards, function (c) {
+    var id = c.id.replace('req-card-', ''), t = tagCache[id] && tagCache[id].t;
+    var old = c.querySelector('.dgp-tag');
+    if (!t) { if (old) old.remove(); return; }
+    if (old) { old.outerHTML = tagHtml(t); return; }
+    var top = c.querySelector('.req-top');
+    if (top) top.insertAdjacentHTML('afterend', tagHtml(t));
+  });
+}
+function tagCards() {
+  var cards = document.querySelectorAll('#requests-list .req-card[id^="req-card-"]'), need = [], now = Date.now();
+  Array.prototype.forEach.call(cards, function (c) {
+    var id = c.id.replace('req-card-', '');
+    if (!tagCache[id] || now - tagCache[id].at > 20000) need.push(parseInt(id, 10));
+  });
+  decorate();
+  if (!need.length) return;
+  api('driver_group_tags', { ride_ids: need }, function (res) {
+    if (!res || !res.success) return;
+    var tags = (res.data && res.data.tags) || {}, at = Date.now();
+    need.forEach(function (id) { tagCache[id] = { t: tags[id] || null, at: at }; });
+    decorate();
+  });
+}
+function watchList() {
+  var list = document.getElementById('requests-list');
+  if (!list || list.__dgpWatch || !window.MutationObserver) return;
+  list.__dgpWatch = true;
+  new MutationObserver(function () { clearTimeout(tagT); tagT = setTimeout(tagCards, 150); }).observe(list, { childList: true });
+  tagCards();
+}
+
 function init() {
   if (!document.getElementById('page-requests')) return;
+  watchList();
   load();
   if (!timer) timer = setInterval(function () { if (!document.hidden) load(); }, 15000);
 }

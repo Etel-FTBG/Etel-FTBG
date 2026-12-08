@@ -69,6 +69,8 @@ except UnicodeEncodeError:
     bad.append('RideGroupAdminController.php must be ASCII only')
 if len(adm) > 30000:
     bad.append('RideGroupAdminController.php is over 30KB')
+if 'driver_group_tags' not in boot or 'dgp-tag' not in read('delivery/js/driver-group.js'):
+    bad.append('the driver request list label (driver_group_tags + dgp-tag) is not wired')
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
 print('ok: group trips wired (%d actions)' % len(actions))

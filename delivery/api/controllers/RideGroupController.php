@@ -309,6 +309,30 @@ case 'driver_group_mine': {
     break;
 }
 
+case 'driver_group_tags': {
+    // Which of these requests in the driver's list are group trips (riders going the same way, one fare shared equally).
+    $ids = array();
+    foreach ((isset($body['ride_ids']) && is_array($body['ride_ids'])) ? $body['ride_ids'] : array() as $x) { $x = intval($x); if ($x > 0) $ids[$x] = $x; }
+    $ids = array_slice(array_values($ids), 0, 30);
+    $tags = array();
+    if ($ids) {
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $q = $pdo->prepare("SELECT g.id, g.ride_id, g.kind, g.seats_total, g.total_fare, r.fare_final,
+                                   (SELECT COUNT(*) FROM ride_group_members m WHERE m.group_id = g.id AND m.status='joined') AS riders,
+                                   (SELECT COUNT(DISTINCT CONCAT(ROUND(m.dropoff_lat,4), ',', ROUND(m.dropoff_lng,4))) FROM ride_group_members m WHERE m.group_id = g.id AND m.status='joined' AND m.dropoff_lat IS NOT NULL) AS drops
+                            FROM ride_groups g JOIN rides r ON r.id = g.ride_id WHERE g.ride_id IN ($in) AND g.status <> 'cancelled'");
+        $q->execute($ids);
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $riders = max(1, intval($row['riders']));
+            $total = floatval($row['fare_final']) > 0 ? floatval($row['fare_final']) : floatval($row['total_fare']);
+            $tags[intval($row['ride_id'])] = array('group_id' => intval($row['id']), 'kind' => $row['kind'], 'riders' => $riders, 'seats' => intval($row['seats_total']),
+                'share' => ride_group_share($total, $riders), 'drops' => max(1, intval($row['drops'])));
+        }
+    }
+    ok(array('tags' => (object)$tags));
+    break;
+}
+
 case 'driver_group_cancel': {
     $gid = isset($body['group_id']) ? intval($body['group_id']) : 0;
     $g = ride_group_get($pdo, $gid);

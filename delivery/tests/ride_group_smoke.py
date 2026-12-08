@@ -26,6 +26,11 @@ LAT, LNG = 7.0505, 38.49      # Hawassa
 DLAT, DLNG = 7.09, 38.52
 
 
+def rhu(x):
+    """round half up, like PHP round() (Python rounds .5 to even; the fare moves with the time of day)"""
+    return int(float(x) + 0.5)
+
+
 def call(action, body=None, token=None):
     payload = dict(body or {}, action=action)
     headers = {"Content-Type": "application/json"}
@@ -95,7 +100,7 @@ def main():
     q = d(r)
     total = q.get("total_fare")
     check("quote gives a total and 1/2, 1/3, 1/4 options for a car", r.get("success") is True and total and [o["fraction"] for o in q.get("options", [])] == ["1/2", "1/3", "1/4"], r)
-    check("each option share is the total split equally", all(o["share"] == round(total / o["seats"]) for o in q.get("options", [])), q)
+    check("each option share is the total split equally", all(o["share"] == rhu(total / o["seats"]) for o in q.get("options", [])), q)
     s, r = call("ride_group_quote", dict(trip, vehicle_type="moto"), a)
     check("a moto cannot take a group (no options)", not d(r).get("options"), r)
 
@@ -104,7 +109,7 @@ def main():
     g = grp(r)
     gid = g.get("id")
     check("group created: open, 1 of 3 seats, organiser pays the whole total for now", bool(gid) and g["state"] == "open" and g["riders"] == 1 and g["seats_left"] == 2 and g["my_share"] == total and g["is_creator"], r)
-    check("the fraction when full is 1/3", g.get("fraction_when_full") == "1/3" and g.get("share_when_full") == round(total / 3), g)
+    check("the fraction when full is 1/3", g.get("fraction_when_full") == "1/3" and g.get("share_when_full") == rhu(total / 3), g)
     s, r = call("ride_group_create", dict(trip, seats=3), a)
     check("the organiser cannot start a second group", s == 409, (s, r))
     s, r = call("ride_group_create", dict(trip, seats=9), b)
@@ -115,7 +120,7 @@ def main():
     print("3. Nearby riders see price and seats, join")
     s, r = call("ride_group_nearby", {"lat": LAT + 0.003, "lng": LNG}, b)
     row = [x for x in d(r).get("groups", []) if x["id"] == gid]
-    check("a rider 300 m away sees the group with seats left and the price if he joins (1/2)", bool(row) and row[0]["seats_left"] == 2 and row[0]["share_if_join"] == round(total / 2), r)
+    check("a rider 300 m away sees the group with seats left and the price if he joins (1/2)", bool(row) and row[0]["seats_left"] == 2 and row[0]["share_if_join"] == rhu(total / 2), r)
     s, r = call("ride_group_nearby", {"lat": LAT + 0.5, "lng": LNG}, far)
     check("a rider 55 km away does not see it", not [x for x in d(r).get("groups", []) if x["id"] == gid], r)
     s, r = call("ride_group_nearby", {"lat": LAT, "lng": LNG}, a)
@@ -124,7 +129,7 @@ def main():
     check("joining from too far away is refused", s == 422, (s, r))
     s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT + 0.003, "pickup_lng": LNG, "pickup_addr": "Pickup B"}, b)
     g = grp(r)
-    check("rider B joins: 2 of 3, each pays 1/2 of the total now", r.get("success") is True and g["riders"] == 2 and g["seats_left"] == 1 and g["my_share"] == round(total / 2) and g["share_now"] == round(total / 2), r)
+    check("rider B joins: 2 of 3, each pays 1/2 of the total now", r.get("success") is True and g["riders"] == 2 and g["seats_left"] == 1 and g["my_share"] == rhu(total / 2) and g["share_now"] == rhu(total / 2), r)
     s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT, "pickup_lng": LNG}, b)
     check("joining twice is refused", s == 409, (s, r))
     s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT, "pickup_lng": LNG}, a)
@@ -139,7 +144,7 @@ def main():
     print("4. Full group: ONE ride goes to the drivers")
     s, r = call("ride_group_join", {"group_id": gid, "pickup_lat": LAT - 0.002, "pickup_lng": LNG, "pickup_addr": "Pickup C"}, c)
     g = grp(r)
-    check("C joins: full 3 of 3, each pays 1/3, a ride is posted to drivers", r.get("success") is True and g["riders"] == 3 and g["seats_left"] == 0 and g["state"] == "finding" and g["my_share"] == round(total / 3) and g["ride_id"], r)
+    check("C joins: full 3 of 3, each pays 1/3, a ride is posted to drivers", r.get("success") is True and g["riders"] == 3 and g["seats_left"] == 0 and g["state"] == "finding" and g["my_share"] == rhu(total / 3) and g["ride_id"], r)
     rid = g.get("ride_id")
     check("the ride carries the whole total fare (the driver earns the total)", float(sql1("SELECT fare_final FROM rides WHERE id=%d" % int(rid))) == float(total), sql1("SELECT fare_final FROM rides WHERE id=%d" % int(rid)))
     check("the ride belongs to the organiser (lead)", sql1("SELECT passenger_id FROM rides WHERE id=%d" % int(rid)) == str(a_id))
@@ -160,7 +165,7 @@ def main():
     check("a rider outside the group gets no position and no stops", grp(r) == {}, r)
     s, r = call("driver_group_mine", {}, dv1)
     g = grp(r)
-    check("the driver sees all 3 riders with phones, pickups and shares", len(g.get("people", [])) == 3 and all(p.get("phone") and p.get("pickup_lat") for p in g["people"]) and sum(p["share"] for p in g["people"]) == round(total), r)
+    check("the driver sees all 3 riders with phones, pickups and shares", len(g.get("people", [])) == 3 and all(p.get("phone") and p.get("pickup_lat") for p in g["people"]) and sum(p["share"] for p in g["people"]) == rhu(total), r)
     s, r = call("ride_group_leave", {"group_id": gid}, c)
     check("a rider cannot leave once the driver is coming", s == 409, (s, r))
     call("driver_start_ride", {"ride_id": rid}, dv1)
@@ -180,7 +185,7 @@ def main():
     s, r = call("ride_group_book", {"group_id": gid2}, b)
     check("only the organiser can book", s == 404, (s, r))
     s, r = call("ride_group_book", {"group_id": gid2}, a)
-    check("organiser books with 2 of 4: each pays 1/2", grp(r).get("state") == "finding" and grp(r).get("my_share") == round(total / 2), r)
+    check("organiser books with 2 of 4: each pays 1/2", grp(r).get("state") == "finding" and grp(r).get("my_share") == total - rhu(total / 2), r)
     s, r = call("ride_group_leave", {"group_id": gid2}, b)
     check("a member can still leave while the drivers are being asked", d(r).get("left") is True, r)
     s, r = call("ride_group_cancel", {"group_id": gid2}, a)
@@ -207,7 +212,7 @@ def main():
     check("the ride is the driver's and carries the agreed total", sql1("SELECT CONCAT(driver_id,'/',status,'/',agreed_fare,'/',passenger_id) FROM rides WHERE id=%d" % int(prid)) == "%s/accepted/%s/%s" % (dv2_id, "%.2f" % ptotal, b_id), sql1("SELECT CONCAT(driver_id,'/',status,'/',agreed_fare,'/',passenger_id) FROM rides WHERE id=%d" % int(prid)))
     s, r = call("ride_group_join", {"group_id": pg, "pickup_lat": LAT + 0.001, "pickup_lng": LNG, "pickup_addr": "C"}, c)
     g = grp(r)
-    check("second rider joins a trip the driver is already on; each pays 1/2", r.get("success") is True and g["riders"] == 2 and g["my_share"] == round(ptotal / 2), r)
+    check("second rider joins a trip the driver is already on; each pays 1/2", r.get("success") is True and g["riders"] == 2 and g["my_share"] == rhu(ptotal / 2), r)
     s, r = call("driver_group_mine", {}, dv2)
     check("the driver sees 2 riders (phones and pickups) and seats left", len(grp(r).get("people", [])) == 2 and grp(r)["seats_left"] == 1, r)
     s, r = call("ride_group_leave", {"group_id": pg}, b)
@@ -235,7 +240,7 @@ def main():
     check("organiser starts a group; his drop-off is the group's", bool(egid) and t0, r)
     mid = (LAT + 0.02, LNG + 0.015)       # on the way, nearer
     s, r = call("ride_group_join_quote", {"group_id": egid, "dropoff_lat": mid[0], "dropoff_lng": mid[1]}, f)
-    check("quote: a stop on the way is allowed and the total does not change", d(r).get("allowed") is True and d(r).get("total_fare") == t0 and d(r).get("share") == round(t0 / 2), r)
+    check("quote: a stop on the way is allowed and the total does not change", d(r).get("allowed") is True and d(r).get("total_fare") == t0 and d(r).get("share") == rhu(t0 / 2), r)
     s, r = call("ride_group_join_quote", {"group_id": egid, "dropoff_lat": LAT - 0.06, "dropoff_lng": LNG - 0.06}, f)
     check("quote: a place the other way is refused with words", d(r).get("allowed") is False and d(r).get("message"), r)
     s, r = call("ride_group_join", {"group_id": egid, "pickup_lat": LAT + 0.001, "pickup_lng": LNG, "pickup_addr": "F pick", "dropoff_lat": LAT - 0.06, "dropoff_lng": LNG - 0.06}, f)
@@ -243,11 +248,11 @@ def main():
     s, r = call("ride_group_join", {"group_id": egid, "pickup_lat": LAT + 0.001, "pickup_lng": LNG, "pickup_addr": "F pick", "dropoff_lat": mid[0], "dropoff_lng": mid[1], "dropoff_addr": "Midway"}, f)
     g = grp(r)
     me = [p for p in g.get("people", []) if p["me"]]
-    check("a rider joins with his own nearer drop-off: total same, each pays 1/2", r.get("success") is True and g["total_fare"] == t0 and g["my_share"] == round(t0 / 2) and me and me[0]["dropoff_address"] == "Midway", r)
+    check("a rider joins with his own nearer drop-off: total same, each pays 1/2", r.get("success") is True and g["total_fare"] == t0 and g["my_share"] == rhu(t0 / 2) and me and me[0]["dropoff_address"] == "Midway", r)
     beyond = (DLAT + 0.02, DLNG + 0.015)  # a little past the far end, same direction
     s, r = call("ride_group_join", {"group_id": egid, "pickup_lat": LAT + 0.002, "pickup_lng": LNG, "pickup_addr": "G pick", "dropoff_lat": beyond[0], "dropoff_lng": beyond[1], "dropoff_addr": "Beyond"}, gg)
     g = grp(r)
-    check("a rider going farther moves the trip: the total rises and all three pay equally", r.get("success") is True and g["total_fare"] > t0 and abs(g["dropoff_lat"] - beyond[0]) < 1e-6 and g["my_share"] == round(g["total_fare"] / 3), r)
+    check("a rider going farther moves the trip: the total rises and all three pay equally", r.get("success") is True and g["total_fare"] > t0 and abs(g["dropoff_lat"] - beyond[0]) < 1e-6 and g["my_share"] == rhu(g["total_fare"] / 3), r)
     t1 = g.get("total_fare")
     check("the group's drop-off and the ride row follow the farthest rider", sql1("SELECT dropoff_address FROM ride_groups WHERE id=%d" % int(egid)) == "Beyond", sql1("SELECT dropoff_address FROM ride_groups WHERE id=%d" % int(egid)))
     rid8 = g.get("ride_id")   # the third rider filled the car, so the ride went to the drivers at once
@@ -255,7 +260,11 @@ def main():
     s, r = call("ride_group_leave", {"group_id": egid}, gg)
     g = grp(call("ride_group_mine", {}, e)[1])
     check("the farthest rider leaves: the total goes back down (also on the searching ride)", g.get("total_fare") == t0 and g["dropoff_address"] != "Beyond" and float(sql1("SELECT fare_final FROM rides WHERE id=%d" % int(rid8))) == float(t0), (g.get("total_fare"), t0))
-    s, r = call("driver_group_mine", {}, dv2)
+    s, r = call("driver_group_tags", {"ride_ids": [rid8, 999999]}, dv2)
+    tg = (d(r).get("tags") or {}).get(str(rid8)) or {}
+    check("a driver's request list: the group ride is tagged with riders, equal share and drop-offs", tg.get("riders") == 2 and tg.get("drops") == 2 and tg.get("share") == rhu(float(t0) / 2) and "999999" not in (d(r).get("tags") or {}), r)
+    s, r = call("driver_group_tags", {"ride_ids": []}, dv2)
+    check("no ids gives an empty answer", r.get("success") is True and not (d(r).get("tags") or {}), r)
     s, r = call("ride_group_cancel", {"group_id": egid}, e)
     check("the organiser cancels", d(r).get("cancelled") is True, r)
     print("9. Admin view")
@@ -268,7 +277,7 @@ def main():
         dd = d(r)
         mine = [x for x in dd.get("groups", []) if x["id"] == gid]
         check("admin lists groups with settings and counts", r.get("success") is True and "ride_group_on" in dd.get("settings", {}) and "live" in dd.get("counts", {}), r)
-        check("admin sees the group with named riders, phones and shares", bool(mine) and len(mine[0]["people"]) >= 1 and mine[0]["people"][0].get("phone") and mine[0]["total_fare"] == round(total), mine)
+        check("admin sees the group with named riders, phones and shares", bool(mine) and len(mine[0]["people"]) >= 1 and mine[0]["people"][0].get("phone") and mine[0]["total_fare"] == rhu(total), mine)
         s, r = call("admin_ride_groups", {"filter": "all"}, a)
         check("a rider cannot open the admin list", s in (401, 403) or r.get("success") is False, (s, r))
         s, r = call("admin_ride_groups_save", {"ride_group_on": 1, "ride_group_radius_km": 99}, adm)
