@@ -282,6 +282,24 @@ function ride_group_view($pdo, $g, $uid, $forDriver = false) {
         'can_book' => ($g['kind'] === 'rider' && $state === 'open' && $n >= 2 && intval($g['creator_id']) === intval($uid)),
         'ride_id' => $ride ? intval($ride['id']) : null
     );
+    /* Live map for the riders in the group: where the driver is now (only while he is coming or on the trip, and only if his phone
+       reported in the last 10 minutes) and the pick-up stops in the order people joined. Members and the driver only. */
+    if (($isMember || $forDriver) && ($state === 'driver_coming' || $state === 'on_trip')) {
+        $drvId = $g['driver_id'] ? intval($g['driver_id']) : ($ride && $ride['driver_id'] ? intval($ride['driver_id']) : 0);
+        if ($drvId) {
+            $dp = $pdo->prepare("SELECT lat, lng, TIMESTAMPDIFF(SECOND, last_seen, NOW()) AS age FROM ride_drivers WHERE user_id=? LIMIT 1");
+            $dp->execute(array($drvId));
+            $pos = $dp->fetch(PDO::FETCH_ASSOC);
+            if ($pos && $pos['lat'] && $pos['lng'] && intval($pos['age']) <= 600) {
+                $out['driver_pos'] = array('lat' => floatval($pos['lat']), 'lng' => floatval($pos['lng']), 'age_s' => intval($pos['age']));
+            }
+        }
+        $stops = array();
+        foreach ($mem as $i => $m) {
+            $stops[] = array('n' => $i + 1, 'me' => intval($m['user_id']) === intval($uid), 'lat' => floatval($m['pickup_lat']), 'lng' => floatval($m['pickup_lng']));
+        }
+        $out['stops'] = $stops;
+    }
     if ($g['driver_id']) {
         $d = $pdo->prepare("SELECT u.name, u.phone, d.vehicle_plate, d.vehicle_make, d.vehicle_color FROM users u LEFT JOIN ride_drivers d ON d.user_id = u.id WHERE u.id=? LIMIT 1");
         $d->execute(array(intval($g['driver_id'])));
