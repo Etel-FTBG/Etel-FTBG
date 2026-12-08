@@ -5,7 +5,7 @@ let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fai
 const ROOT = path.join(__dirname, '..', '..');
 const RIDE_PAGE = '<!doctype html><html data-theme="light"><head><style>html[data-theme="light"] h3{color:#3A2A00!important}</style></head><body><div id="view-book"><input id="pickup-input" value="Pickup A"><input id="dropoff-input" value="Place B"><div class="pay-row"></div></div>' +
   '<script>window.RIDE={pickupLatLng:{lat:7.05,lng:38.49},dropoffLatLng:{lat:7.09,lng:38.52},lastRouteKm:5.5,selectedVtype:"car"};localStorage.setItem("etel_token","tk");</script><script src="/delivery/js/ride-group.js"></script></body></html>';
-const DRV_PAGE = '<!doctype html><html><body><div id="page-requests"><p>requests</p></div><script>localStorage.setItem("etel_token","tk");</script><script src="/delivery/js/driver-group.js"></script></body></html>';
+const DRV_PAGE = '<!doctype html><html><body><div id="page-requests"><p>requests</p><div id="requests-list"><div class="req-card" id="req-card-31"><div class="req-top">ETB 444</div></div><div class="req-card" id="req-card-32"><div class="req-top">ETB 90</div></div></div></div><script>localStorage.setItem("etel_token","tk");</script><script src="/delivery/js/driver-group.js"></script></body></html>';
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/ride') { r.setHeader('Content-Type', 'text/html'); return r.end(RIDE_PAGE); }
@@ -116,6 +116,21 @@ const G = (o) => Object.assign({ id: 7, kind: 'rider', state: 'open', vehicle_ty
   const links = await o.pg.$$eval('#dgp a', els => els.map(e => e.getAttribute('href')));
   t('navigate and call links are there for each rider', links.filter(h => /google\.com\/maps\/dir/.test(h)).length === 2 && links.filter(h => /^tel:/.test(h)).length === 2, JSON.stringify(links));
   t('cancel shows while the trip has not started', await o.pg.isVisible('#dgp [data-g=cancel]'));
+  await o.ctx.close();
+  // 4) the "Group trip" label in the driver's request list
+  o = await open('/driver', a => {
+    if (a.action === 'driver_group_tags') { const tags = {}; if (a.ride_ids.indexOf(31) >= 0) tags['31'] = { group_id: 5, kind: 'rider', riders: 3, seats: 3, share: 148, drops: 2 }; if (a.ride_ids.indexOf(33) >= 0) tags['33'] = { group_id: 6, kind: 'driver', riders: 2, seats: 3, share: 222, drops: 1 }; return { success: true, data: { tags } }; }
+    return { success: true, data: { group: null } };
+  });
+  const tg = await o.pg.$$eval('#requests-list .req-card', els => els.map(e => (e.querySelector('.dgp-tag') || {}).textContent || ''));
+  t('only the group request gets the Group trip label', /Group trip/.test(tg[0]) && tg[1] === '', JSON.stringify(tg));
+  t('the label says riders, the equal share and the number of drop-offs', /3 riders share this fare/.test(tg[0]) && /ETB 148 each/.test(tg[0]) && /2 drop-offs/.test(tg[0]), tg[0]);
+  const ask = o.calls.filter(c => c.action === 'driver_group_tags')[0];
+  t('it asked the server about the shown rides only', ask && ask.ride_ids.length === 2 && ask.ride_ids.indexOf(31) >= 0 && ask.ride_ids.indexOf(32) >= 0, JSON.stringify(ask));
+  await o.pg.evaluate(() => { document.getElementById('requests-list').innerHTML = '<div class="req-card" id="req-card-33"><div class="req-top">ETB 444</div></div>'; });
+  await o.pg.waitForTimeout(700);
+  const tg2 = await o.pg.$$eval('#requests-list .req-card', els => els.map(e => (e.querySelector('.dgp-tag') || {}).textContent || ''));
+  t('when the app redraws the list the label comes back on the new card (no drop-offs text for one drop-off)', /2 riders share/.test(tg2[0]) && !/drop-offs/.test(tg2[0]), JSON.stringify(tg2));
   await o.ctx.close();
   await b.close(); srv.close();
   console.log(fails.length ? fails.join('\n') + '\n' + fails.length + ' FAILED' : 'ALL PASS\n' + pass + ' checks passed'); process.exit(fails.length ? 1 : 0);
