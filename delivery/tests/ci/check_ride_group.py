@@ -1,0 +1,41 @@
+"""Guards Group trips: every action the controller handles is routed in boot.php, PHP files are ASCII and under 30KB, the rider and
+driver scripts are loaded by their pages, the money rule is one total split equally, and the shares can never add up to less than the
+total. Plain checks on the source."""
+import os
+import re
+import sys
+
+root = os.path.abspath(os.path.join(__file__, '..', '..', '..', '..'))
+read = lambda p: open(os.path.join(root, p), encoding='utf-8', errors='replace').read()
+bad = []
+for f in ('delivery/api/lib/ride_group.php', 'delivery/api/controllers/RideGroupController.php'):
+    b = open(os.path.join(root, f), 'rb').read()
+    if re.search(rb'[^\x00-\x7F]', b) or len(b) > 30000:
+        bad.append(f + ' must be ASCII and under 30KB')
+ctl = read('delivery/api/controllers/RideGroupController.php')
+boot = read('delivery/api/boot.php')
+actions = set(re.findall(r"^case '([a-z_]+)':", ctl, re.M))
+if len(actions) < 11:
+    bad.append('controller should handle 11 actions, found %d' % len(actions))
+for a in actions:
+    if "case '%s':" % a not in boot:
+        bad.append('boot.php does not route ' + a)
+if 'ride_group_ensure($pdo)' not in ctl or 'rides_offer_price_ensure($pdo)' not in ctl.split('try {')[0]:
+    bad.append('schema (including the rides price columns) must be ensured before any transaction starts')
+lib = read('delivery/api/lib/ride_group.php')
+if 'function ride_group_lead_share' not in lib or 'ride_group_share($total, $n) * ($n - 1)' not in lib:
+    bad.append('the lead rider must absorb the rounding so the shares add up to the total')
+if "payment_method" in lib and "'cash'" not in lib:
+    bad.append('group rides are cash only for now')
+for page, tag in (('delivery/ride/index.html', 'ride-group.js?v='), ('delivery/driver/index.html', 'driver-group.js?v=')):
+    if tag not in read(page):
+        bad.append(page + ' does not load ' + tag)
+for js in ('delivery/js/ride-group.js', 'delivery/js/driver-group.js'):
+    s = read(js)
+    if re.search(r'on(click|change|submit)=', s):
+        bad.append(js + ' must not use inline handlers')
+    if 'innerHTML' in s and 'function esc(' not in s:
+        bad.append(js + ' builds HTML so it must escape server text')
+if bad:
+    print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
+print('ok: group trips wired (%d actions)' % len(actions))
