@@ -10,12 +10,18 @@ require_once __DIR__ . '/../push.php';
 require_once __DIR__ . '/../lib/schema_helpers.php';
 require_once __DIR__ . '/../lib/ride_fare.php';
 require_once __DIR__ . '/../lib/ride_group.php';
+require_once __DIR__ . '/../lib/ride_group_stops.php';
 
 $pdo = db();
 $u = require_auth($pdo);
 ride_group_ensure($pdo);
 require_once __DIR__ . '/../lib/ride_price_offer.php';
 rides_offer_price_ensure($pdo);   // adds columns (DDL ends a transaction), so it runs before any transaction below
+if (in_array($action, array('ride_group_join', 'ride_group_leave'), true)) {   // the fare and area code may create tables on first use: warm them up before a transaction
+    require_once __DIR__ . '/../lib/service_areas.php';
+    rides_calc_fare($pdo, 1, 'car');
+    etel_area_check_trip($pdo, 7.05, 38.49, 7.06, 38.5);
+}
 $uid = intval($u['id']);
 
 /* Distance for a pair of points: the app's real route km when it is sane, else straight line. */
@@ -78,8 +84,8 @@ case 'ride_group_create': {
                    VALUES ('rider',?,?,?,?,?,?,?,?,?,?,?, 'open', DATE_ADD(NOW(), INTERVAL ? MINUTE), NOW())")
         ->execute(array($uid, $vtype, $seats, $plat, $plng, rg_text($body, 'pickup_addr'), $dlat, $dlng, rg_text($body, 'dropoff_addr'), round($dist, 2), $total, $wait));
     $gid = intval($pdo->lastInsertId());
-    $pdo->prepare("INSERT INTO ride_group_members (group_id, user_id, pickup_lat, pickup_lng, pickup_address, status, joined_at) VALUES (?,?,?,?,?, 'joined', NOW())")
-        ->execute(array($gid, $uid, $plat, $plng, rg_text($body, 'pickup_addr')));
+    $pdo->prepare("INSERT INTO ride_group_members (group_id, user_id, pickup_lat, pickup_lng, pickup_address, dropoff_lat, dropoff_lng, dropoff_address, dropoff_km, status, joined_at) VALUES (?,?,?,?,?,?,?,?,?, 'joined', NOW())")
+        ->execute(array($gid, $uid, $plat, $plng, rg_text($body, 'pickup_addr'), $dlat, $dlng, rg_text($body, 'dropoff_addr'), round($dist, 2)));
     $pdo->commit();
     ok(array('group' => ride_group_view($pdo, ride_group_get($pdo, $gid), $uid)));
     break;
@@ -105,6 +111,20 @@ case 'ride_group_nearby': {
     }
     usort($list, function ($a, $b) { return ($a['km_from_you'] < $b['km_from_you']) ? -1 : (($a['km_from_you'] > $b['km_from_you']) ? 1 : 0); });
     ok(array('groups' => $list, 'radius_km' => $radius));
+    break;
+}
+
+case 'ride_group_join_quote': {
+    $g = ride_group_get($pdo, isset($body['group_id']) ? intval($body['group_id']) : 0);
+    if (!$g) fail('Group trip not found', 404);
+    $dlat = isset($body['dropoff_lat']) ? floatval($body['dropoff_lat']) : 0;
+    $dlng = isset($body['dropoff_lng']) ? floatval($body['dropoff_lng']) : 0;
+    $n = count(ride_group_members($pdo, $g['id'])) + 1;
+    if (!$dlat || !$dlng) { $dlat = floatval($g['dropoff_lat']); $dlng = floatval($g['dropoff_lng']); }
+    $bad = ride_group_check_stop($pdo, $g, $dlat, $dlng);
+    $pv = ride_group_preview($pdo, $g, $n, $dlat, $dlng);
+    ok(array('allowed' => $bad === null, 'message' => $bad, 'total_fare' => round($pv['total_fare']), 'share' => $pv['share'], 'riders_after' => $n,
+             'current_total' => round(ride_group_total($g, ride_group_ride($pdo, $g)))));
     break;
 }
 
@@ -134,10 +154,28 @@ case 'ride_group_join': {
     }
     if ($g['kind'] === 'driver' && !$ride && rides_get_active_for_driver($pdo, intval($g['driver_id']))) { $pdo->rollBack(); fail('This driver is busy right now.', 409); }
     $paddr = rg_text($body, 'pickup_addr');
-    $pdo->prepare("INSERT INTO ride_group_members (group_id, user_id, pickup_lat, pickup_lng, pickup_address, status, joined_at) VALUES (?,?,?,?,?, 'joined', NOW())
-                   ON DUPLICATE KEY UPDATE status='joined', pickup_lat=VALUES(pickup_lat), pickup_lng=VALUES(pickup_lng), pickup_address=VALUES(pickup_address), joined_at=NOW()")
-        ->execute(array($gid, $uid, $plat, $plng, $paddr));
+    // own drop-off (optional): none given = the group's drop-off
+    $dlat = isset($body['dropoff_lat']) ? floatval($body['dropoff_lat']) : 0;
+    $dlng = isset($body['dropoff_lng']) ? floatval($body['dropoff_lng']) : 0;
+    $daddr = rg_text($body, 'dropoff_addr');
+    if (!$dlat || !$dlng) { $dlat = floatval($g['dropoff_lat']); $dlng = floatval($g['dropoff_lng']); $daddr = $g['dropoff_address']; }
+    else {
+        $bad = ride_group_check_stop($pdo, $g, $dlat, $dlng);
+        if ($bad !== null) { $pdo->rollBack(); fail($bad, 422); }
+        require_once __DIR__ . '/../lib/service_areas.php';
+        $chk = etel_area_check_trip($pdo, $plat, $plng, $dlat, $dlng);
+        if (!$chk['ok']) { $pdo->rollBack(); fail($chk['message'], 409, array('reason' => $chk['reason'])); }
+    }
+    ride_group_stops_backfill($pdo, $g);
+    $dkm = ride_group_stop_km($g, $dlat, $dlng);
+    if ($g['kind'] === 'driver') $dkm = min($dkm, floatval($g['distance_km']));
+    $pdo->prepare("INSERT INTO ride_group_members (group_id, user_id, pickup_lat, pickup_lng, pickup_address, dropoff_lat, dropoff_lng, dropoff_address, dropoff_km, status, joined_at) VALUES (?,?,?,?,?,?,?,?,?, 'joined', NOW())
+                   ON DUPLICATE KEY UPDATE status='joined', pickup_lat=VALUES(pickup_lat), pickup_lng=VALUES(pickup_lng), pickup_address=VALUES(pickup_address),
+                   dropoff_lat=VALUES(dropoff_lat), dropoff_lng=VALUES(dropoff_lng), dropoff_address=VALUES(dropoff_address), dropoff_km=VALUES(dropoff_km), joined_at=NOW()")
+        ->execute(array($gid, $uid, $plat, $plng, $paddr, $dlat, $dlng, $daddr, $dkm));
     $n++;
+    $fareRes = ride_group_recalc($pdo, $g);
+    $g = ride_group_get($pdo, $gid);   // the drop-off and total may have moved
     $rideId = null; $pushDrivers = false;
     $lead = ride_group_members($pdo, $gid)[0];
     if ($g['kind'] === 'driver' && !$ride) {
@@ -148,6 +186,7 @@ case 'ride_group_join': {
     }
     $pdo->commit();
     if ($pushDrivers) ride_group_push_drivers($pdo, $g, $rideId);
+    ride_group_push_fare_change($pdo, $g, $fareRes, $uid);
     $who = trim(strtok((string)$u['name'], ' ')); if ($who === '') $who = 'A rider';
     $notify = ($g['kind'] === 'driver') ? array(intval($g['driver_id'])) : array(intval($g['creator_id']));
     foreach ($notify as $nid) {
@@ -173,7 +212,10 @@ case 'ride_group_leave': {
     $mm->execute(array($gid, $uid));
     if (!$mm->rowCount()) { $pdo->rollBack(); fail('You are not in this group trip.', 409); }
     ride_group_resync_lead($pdo, $g);
+    ride_group_stops_backfill($pdo, $g);
+    $fareRes = ride_group_recalc($pdo, $g);
     $pdo->commit();
+    ride_group_push_fare_change($pdo, ride_group_get($pdo, $gid), $fareRes, $uid);
     ok(array('left' => true));
     break;
 }

@@ -27,7 +27,8 @@ const G = (o) => Object.assign({ id: 7, kind: 'rider', state: 'open', vehicle_ty
   let o = await open('/ride', a => {
     if (a.action === 'ride_group_mine') return { success: true, data: { group: state.mine } };
     if (a.action === 'ride_group_quote') return { success: true, data: { total_fare: 444, distance_km: 5.5, options: [{ seats: 2, fraction: '1/2', share: 222 }, { seats: 3, fraction: '1/3', share: 148 }, { seats: 4, fraction: '1/4', share: 111 }] } };
-    if (a.action === 'ride_group_nearby') return { success: true, data: { groups: [G({ id: 9, is_member: false, is_creator: false, is_lead: false, can_join: true, km_from_you: 0.4, riders: 1, seats_left: 2, people: [] })] } };
+    if (a.action === 'ride_group_nearby') return { success: true, data: { groups: [G({ id: 9, dropoff_lat: 7.12, dropoff_lng: 38.56, is_member: false, is_creator: false, is_lead: false, can_join: true, km_from_you: 0.4, riders: 1, seats_left: 2, people: [] })] } };
+    if (a.action === 'ride_group_join_quote') return { success: true, data: { allowed: true, total_fare: 444, share: 222, riders_after: 2 } };
     if (a.action === 'ride_group_join') { state.mine = G({ id: 9, riders: 2, seats_left: 1, is_creator: false, is_lead: false, my_share: 222, share_now: 222, people: [{ name: 'Anna', me: false, lead: true, share: 222 }, { name: 'Me', me: true, lead: false, share: 222 }] }); return { success: true, data: { group: state.mine } }; }
     if (a.action === 'ride_group_create') { state.mine = G(); return { success: true, data: { group: state.mine } }; }
     if (a.action === 'ride_group_cancel' || a.action === 'ride_group_leave') { state.mine = null; return { success: true, data: { cancelled: true } }; }
@@ -50,10 +51,14 @@ const G = (o) => Object.assign({ id: 7, kind: 'rider', state: 'open', vehicle_ty
   t('book button is hidden with only 1 rider', !(await o.pg.isVisible('[data-rgp=book]')));
   await o.pg.click('[data-rgp=cancel]'); await o.pg.waitForTimeout(400);
   t('cancel returns to the join/start tabs', await o.pg.isVisible('[data-rgp-tab=join]'));
-  await o.pg.click('[data-rgp-tab=join]'); await o.pg.waitForTimeout(400);
+  await o.pg.click('[data-rgp-tab=join]'); await o.pg.waitForTimeout(600);
+  t('the card shows where I get off and what I pay', /You get off at/.test(await o.pg.textContent('#rgp-q-9')) && /ETB 222/.test(await o.pg.textContent('#rgp-q-9')), await o.pg.textContent('#rgp-q-9'));
   await o.pg.click('[data-rgp-join="9"]'); await o.pg.waitForTimeout(500);
   const jn = o.calls.filter(c => c.action === 'ride_group_join')[0];
   t('join sends the group and my pickup', jn && jn.group_id === 9 && jn.pickup_lat === 7.05, JSON.stringify(jn));
+  t('join also sends my own drop-off place (set on the Book tab)', jn && jn.dropoff_lat === 7.09 && jn.dropoff_lng === 38.52, JSON.stringify(jn));
+  const jq = o.calls.filter(c => c.action === 'ride_group_join_quote')[0];
+  t('the card asked the server what my own drop-off costs', jq && jq.group_id === 9 && jq.dropoff_lat === 7.09, JSON.stringify(jq));
   t('after joining I see my 1/2 share and Leave', /ETB 222/.test(await o.pg.textContent('#rgp-sheet')) && await o.pg.isVisible('[data-rgp=leave]'));
   await o.ctx.close();
   // 2) a page with no places set: Start tab explains
@@ -85,6 +90,10 @@ const G = (o) => Object.assign({ id: 7, kind: 'rider', state: 'open', vehicle_ty
   const drv = await o.pg.evaluate(() => window.__mk.filter(m => m.label && m.label.text && m.label.text.length > 1 && m.map).map(m => m.pos.lat));
   t('the driver marker moves on the next refresh (7.06 to 7.07)', drv.length === 1 && drv[0] === 7.07, JSON.stringify(drv));
   t('the map is fitted once, not on every refresh', await o.pg.evaluate(() => window.__fit) === 1);
+  live = Object.assign({}, live, { drops: [{ n: 1, me: false, lat: 7.09, lng: 38.52 }, { n: 2, me: true, lat: 7.07, lng: 38.50 }] });
+  await o.pg.waitForTimeout(7600);
+  const dm = await o.pg.evaluate(() => window.__mk.filter(m => m.map && m.icon && (m.icon.fillColor === '#1FA463' || m.icon.fillColor === '#B8860B')).map(m => m.label.text + ':' + m.icon.fillColor));
+  t('separate drop-offs: one numbered green marker per rider (mine darker gold) and no single B', dm.length === 2 && dm.indexOf('2:#B8860B') >= 0 && dm.indexOf('1:#1FA463') >= 0, JSON.stringify(dm));
   await o.ctx.close();
   // 3) driver card
   let dmine = null;

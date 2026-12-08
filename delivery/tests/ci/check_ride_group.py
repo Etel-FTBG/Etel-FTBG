@@ -36,6 +36,21 @@ for js in ('delivery/js/ride-group.js', 'delivery/js/driver-group.js'):
         bad.append(js + ' must not use inline handlers')
     if 'innerHTML' in s and 'function esc(' not in s:
         bad.append(js + ' builds HTML so it must escape server text')
+stops = read('delivery/api/lib/ride_group_stops.php')
+for fn in ('ride_group_check_stop', 'ride_group_recalc', 'ride_group_preview'):
+    if 'function ' + fn not in stops:
+        bad.append('ride_group_stops.php is missing ' + fn)
+if 'ride_group_recalc($pdo' not in ctl or 'ride_group_check_stop($pdo' not in ctl:
+    bad.append('join/leave must re-check the drop-off and recalculate the fare')
+if "case 'ride_group_join_quote'" not in boot and 'ride_group_join_quote' not in boot:
+    bad.append('boot.php does not route ride_group_join_quote')
+try:
+    stops.encode('ascii')
+except UnicodeEncodeError:
+    bad.append('ride_group_stops.php must be ASCII only')
+for f in ('delivery/api/lib/ride_group_stops.php', 'delivery/api/lib/ride_group.php', 'delivery/api/controllers/RideGroupController.php'):
+    if len(read(f)) > 30000:
+        bad.append(f + ' is over 30KB')
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
 print('ok: group trips wired (%d actions)' % len(actions))

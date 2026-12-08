@@ -198,6 +198,8 @@ def main():
     s, r = call("ride_group_nearby", {"lat": LAT + 0.002, "lng": LNG}, b)
     row = [x for x in d(r).get("groups", []) if x["id"] == pg]
     check("riders near the driver see his trip with price per seat and the driver", bool(row) and row[0]["kind"] == "driver" and row[0]["share_if_join"] == ptotal and (row[0].get("driver") or {}).get("name") == "Driver", r)
+    s, r = call("ride_group_join_quote", {"group_id": pg, "dropoff_lat": DLAT + 0.03, "dropoff_lng": DLNG + 0.02}, b)
+    check("a driver's trip: a drop-off beyond his destination is refused", d(r).get("allowed") is False, r)
     s, r = call("ride_group_join", {"group_id": pg, "pickup_lat": LAT + 0.002, "pickup_lng": LNG, "pickup_addr": "B"}, b)
     g = grp(r)
     check("first rider joins: the driver's ride exists and is already accepted", r.get("success") is True and g["state"] == "driver_coming" and g["ride_id"], r)
@@ -223,6 +225,39 @@ def main():
     check("signed-out calls are refused", s in (401, 403), (s, r))
     s, r = call("driver_group_post", {"dropoff_lat": DLAT, "dropoff_lng": DLNG, "seats": 3}, a)
     check("a rider (not a driver) cannot post a driver trip", s in (401, 403) or r.get("success") is False, (s, r))
+
+    print("8. A separate drop-off for each rider")
+    e, e_id = register("+251947%s" % tail, "customer", "Eden Org")
+    f, f_id = register("+251948%s" % tail, "customer", "Fikre Near")
+    gg, g_id = register("+251949%s" % tail, "customer", "Girma Far")
+    s, r = call("ride_group_create", dict(trip, seats=3, dropoff_addr="Far place"), e)
+    eg = grp(r); egid = eg.get("id"); t0 = eg.get("total_fare")
+    check("organiser starts a group; his drop-off is the group's", bool(egid) and t0, r)
+    mid = (LAT + 0.02, LNG + 0.015)       # on the way, nearer
+    s, r = call("ride_group_join_quote", {"group_id": egid, "dropoff_lat": mid[0], "dropoff_lng": mid[1]}, f)
+    check("quote: a stop on the way is allowed and the total does not change", d(r).get("allowed") is True and d(r).get("total_fare") == t0 and d(r).get("share") == round(t0 / 2), r)
+    s, r = call("ride_group_join_quote", {"group_id": egid, "dropoff_lat": LAT - 0.06, "dropoff_lng": LNG - 0.06}, f)
+    check("quote: a place the other way is refused with words", d(r).get("allowed") is False and d(r).get("message"), r)
+    s, r = call("ride_group_join", {"group_id": egid, "pickup_lat": LAT + 0.001, "pickup_lng": LNG, "pickup_addr": "F pick", "dropoff_lat": LAT - 0.06, "dropoff_lng": LNG - 0.06}, f)
+    check("joining with an off-route drop-off is refused", s == 422, (s, r))
+    s, r = call("ride_group_join", {"group_id": egid, "pickup_lat": LAT + 0.001, "pickup_lng": LNG, "pickup_addr": "F pick", "dropoff_lat": mid[0], "dropoff_lng": mid[1], "dropoff_addr": "Midway"}, f)
+    g = grp(r)
+    me = [p for p in g.get("people", []) if p["me"]]
+    check("a rider joins with his own nearer drop-off: total same, each pays 1/2", r.get("success") is True and g["total_fare"] == t0 and g["my_share"] == round(t0 / 2) and me and me[0]["dropoff_address"] == "Midway", r)
+    beyond = (DLAT + 0.02, DLNG + 0.015)  # a little past the far end, same direction
+    s, r = call("ride_group_join", {"group_id": egid, "pickup_lat": LAT + 0.002, "pickup_lng": LNG, "pickup_addr": "G pick", "dropoff_lat": beyond[0], "dropoff_lng": beyond[1], "dropoff_addr": "Beyond"}, gg)
+    g = grp(r)
+    check("a rider going farther moves the trip: the total rises and all three pay equally", r.get("success") is True and g["total_fare"] > t0 and abs(g["dropoff_lat"] - beyond[0]) < 1e-6 and g["my_share"] == round(g["total_fare"] / 3), r)
+    t1 = g.get("total_fare")
+    check("the group's drop-off and the ride row follow the farthest rider", sql1("SELECT dropoff_address FROM ride_groups WHERE id=%d" % int(egid)) == "Beyond", sql1("SELECT dropoff_address FROM ride_groups WHERE id=%d" % int(egid)))
+    rid8 = g.get("ride_id")   # the third rider filled the car, so the ride went to the drivers at once
+    check("full: the ride carries the farthest drop-off and the total", bool(rid8) and sql1("SELECT CONCAT(dropoff_address,'/',fare_final,'/',rider_offer) FROM rides WHERE id=%d" % int(rid8)) == "Beyond/%.2f/%.2f" % (t1, t1), sql1("SELECT CONCAT(dropoff_address,'/',fare_final,'/',rider_offer) FROM rides WHERE id=%d" % int(rid8)))
+    s, r = call("ride_group_leave", {"group_id": egid}, gg)
+    g = grp(call("ride_group_mine", {}, e)[1])
+    check("the farthest rider leaves: the total goes back down (also on the searching ride)", g.get("total_fare") == t0 and g["dropoff_address"] != "Beyond" and float(sql1("SELECT fare_final FROM rides WHERE id=%d" % int(rid8))) == float(t0), (g.get("total_fare"), t0))
+    s, r = call("driver_group_mine", {}, dv2)
+    s, r = call("ride_group_cancel", {"group_id": egid}, e)
+    check("the organiser cancels", d(r).get("cancelled") is True, r)
 
     print("\n%d passed, %d failed" % (len(PASS), len(FAIL)))
     for f in FAIL:

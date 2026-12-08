@@ -19,7 +19,8 @@
       driverPost: 'Driver trip', riderPost: 'Rider group', state_open: 'Waiting for riders', state_finding: 'Looking for a driver', state_driver_coming: 'Driver is coming',
       state_on_trip: 'On the trip', state_done: 'Trip finished', state_cancelled: 'Cancelled', state_expired: 'Expired', driver: 'Driver', call: 'Call driver', you: 'you', lead: 'organiser',
       failed: 'Could not do that. Please try again.', net: 'Network error', locNeed: 'Allow your location, or set your pick-up on the Book tab.', oneMore: 'Waiting for at least one more rider.',
-      joinPick: 'Your pick-up place will be the one set on the Book tab (or your location).' },
+      joinPick: 'Your pick-up place will be the one set on the Book tab (or your location).',
+      ownDrop: 'You get off at', ownTotal: 'Whole trip', ownPay: 'you pay', sameDrop: 'You will get off at the group drop-off.', getsOff: 'gets off at' },
     am: { btn: 'የቡድን ጉዞ: መኪና ተጋርተው ያነሰ ይክፈሉ', btnMine: 'የእኔ የቡድን ጉዞ', title: 'የቡድን ጉዞ', join: 'ቡድን ይቀላቀሉ', start: 'ቡድን ይጀምሩ', mine: 'የእኔ ቡድን',
       close: 'ዝጋ', none: 'አሁን በአቅራቢያዎ የቡድን ጉዞ የለም። አንዱን ይጀምሩ: ወደዚያው የሚሄዱ ሌሎች ተሳፋሪዎች ይቀላቀላሉ።', seatsLeft: 'ክፍት መቀመጫ', seatLeft: 'ክፍት መቀመጫ',
       youPay: 'የሚከፍሉት', each: 'እያንዳንዱ', ifJoin: 'ከተቀላቀሉ', whenFull: 'ሲሞላ', joinBtn: 'ይህን ጉዞ ይቀላቀሉ', total: 'ጠቅላላ ጉዞ', away: 'ኪ.ሜ ርቀት',
@@ -29,7 +30,8 @@
       driverPost: 'የሹፌር ጉዞ', riderPost: 'የተሳፋሪ ቡድን', state_open: 'ተሳፋሪዎችን በመጠበቅ ላይ', state_finding: 'ሹፌር በመፈለግ ላይ', state_driver_coming: 'ሹፌሩ እየመጣ ነው',
       state_on_trip: 'በጉዞ ላይ', state_done: 'ጉዞ ተጠናቋል', state_cancelled: 'ተሰርዟል', state_expired: 'ጊዜው አልፏል', driver: 'ሹፌር', call: 'ሹፌሩን ደውል', you: 'እርስዎ', lead: 'አደራጅ',
       failed: 'አልተሳካም። እባክዎ እንደገና ይሞክሩ።', net: 'የኔትወርክ ችግር', locNeed: 'አካባቢዎን ይፍቀዱ፣ ወይም መነሻዎን በ"ቦታ ማስያዝ" ገጽ ያስቀምጡ።', oneMore: 'ቢያንስ አንድ ተጨማሪ ተሳፋሪ በመጠበቅ ላይ።',
-      joinPick: 'መነሻዎ በ"ቦታ ማስያዝ" ገጽ ያስቀመጡት (ወይም አካባቢዎ) ይሆናል።' }
+      joinPick: 'መነሻዎ በ"ቦታ ማስያዝ" ገጽ ያስቀመጡት (ወይም አካባቢዎ) ይሆናል።',
+      ownDrop: 'የሚወርዱት', ownTotal: 'ጠቅላላ ጉዞ', ownPay: 'የሚከፍሉት', sameDrop: 'በቡድኑ መድረሻ ይወርዳሉ።', getsOff: 'የሚወርደው' }
   };
   function lang() { try { return localStorage.getItem('etel_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
   function tx(k) { return (T[lang()] || T.en)[k] || T.en[k] || k; }
@@ -89,7 +91,7 @@
       '<div class="rgp-r"><div><div class="rgp-big">' + etb(g.share_if_join) + '</div><div class="rgp-sm">' + esc(tx('ifJoin')) + ' (1/' + (g.riders + 1) + ')</div></div>' +
       '<div style="text-align:right"><div class="rgp-dots">' + seatDots(g) + '</div><div class="rgp-sm">' + g.seats_left + ' ' + esc(left) + '</div></div></div>' +
       '<div class="rgp-sm" style="margin-top:4px">' + esc(tx('whenFull')) + ': ' + etb(g.share_when_full) + ' ' + esc(tx('each')) + ' (' + esc(g.fraction_when_full) + ') &middot; ' + esc(tx('total')) + ' ' + etb(g.total_fare) + '</div>' +
-      (joinable ? '<button type="button" class="rgp-b" data-rgp-join="' + g.id + '">' + esc(tx('joinBtn')) + '</button>' : '') + '</div>';
+      (joinable ? '<div class="rgp-sm" id="rgp-q-' + g.id + '" style="margin-top:6px"></div><button type="button" class="rgp-b" data-rgp-join="' + g.id + '">' + esc(tx('joinBtn')) + '</button>' : '') + '</div>';
   }
 
   function mineView(g) {
@@ -101,7 +103,8 @@
     if ((g.state === 'driver_coming' || g.state === 'on_trip') && window.google && google.maps) h += '<div id="rgp-map-slot" style="height:210px;border-radius:14px;overflow:hidden;margin-bottom:10px"></div>';
     h += '<div class="rgp-card">';
     (g.people || []).forEach(function (p) {
-      h += '<div class="rgp-r" style="padding:4px 0"><span>' + esc(p.name) + (p.me ? ' (' + esc(tx('you')) + ')' : '') + (p.lead ? ' <span class="rgp-sm">' + esc(tx('lead')) + '</span>' : '') + '</span><b>' + etb(p.share) + '</b></div>';
+      h += '<div class="rgp-r" style="padding:4px 0"><span>' + esc(p.name) + (p.me ? ' (' + esc(tx('you')) + ')' : '') + (p.lead ? ' <span class="rgp-sm">' + esc(tx('lead')) + '</span>' : '') + '</span><b>' + etb(p.share) + '</b></div>' +
+        (p.dropoff_address && p.dropoff_address !== g.dropoff_address ? '<div class="rgp-sm" style="padding:0 0 4px">' + esc(tx('getsOff')) + ' ' + esc(p.dropoff_address) + '</div>' : '');
     });
     h += '</div>';
     if (g.driver) {
@@ -164,8 +167,26 @@
         var list = (res && res.data && res.data.groups) || [];
         m2.innerHTML = list.length ? list.map(function (g) { return groupCard(g, true); }).join('') + '<div class="rgp-sm">' + esc(tx('joinPick')) + '</div>'
           : '<div class="rgp-sm" style="text-align:center;padding:14px">' + esc(tx('none')) + '</div>';
+        list.slice(0, 12).forEach(quoteOwn);
       }).catch(function () { var m3 = document.getElementById('rgp-main'); if (m3) m3.innerHTML = '<div class="rgp-sm" style="text-align:center">' + esc(tx('net')) + '</div>'; });
     });
+  }
+  /* The rider's own drop-off (set on the Book tab): ask the server if it fits this group and what the trip and his share become. */
+  var useOwn = {};
+  function ownDrop() {
+    if (!window.RIDE || !RIDE.dropoffLatLng) return null;
+    return { dropoff_lat: RIDE.dropoffLatLng.lat, dropoff_lng: RIDE.dropoffLatLng.lng, dropoff_addr: (document.getElementById('dropoff-input') || {}).value || '' };
+  }
+  function quoteOwn(g) {
+    var od = ownDrop(); useOwn[g.id] = null; if (!od) return;
+    if (Math.abs(od.dropoff_lat - g.dropoff_lat) < 0.001 && Math.abs(od.dropoff_lng - g.dropoff_lng) < 0.001) return;
+    api('ride_group_join_quote', { group_id: g.id, dropoff_lat: od.dropoff_lat, dropoff_lng: od.dropoff_lng }).then(function (res) {
+      var el = document.getElementById('rgp-q-' + g.id), q = res && res.data; if (!el || !q) return;
+      if (q.allowed) {
+        useOwn[g.id] = od;
+        el.textContent = tx('ownDrop') + ' ' + (od.dropoff_addr || '...') + ' - ' + tx('ownTotal') + ' ' + etb(q.total_fare) + ' - ' + tx('ownPay') + ' ' + etb(q.share);
+      } else el.textContent = (q.message || '') + ' ' + tx('sameDrop');
+    }).catch(function () { /* the card still works with the group's drop-off */ });
   }
   function loadQuote() {
     if (!window.RIDE || !RIDE.pickupLatLng || !RIDE.dropoffLatLng) return;
@@ -213,7 +234,7 @@
       getHere(function (h) {
         if (!h) { showErr(tx('locNeed')); return; }
         busy(t);
-        api('ride_group_join', { group_id: gid, pickup_lat: h.lat, pickup_lng: h.lng, pickup_addr: h.addr }).then(function (res) {
+        api('ride_group_join', Object.assign({ group_id: gid, pickup_lat: h.lat, pickup_lng: h.lng, pickup_addr: h.addr }, useOwn[gid] || {})).then(function (res) {
           if (res && res.success) { mine = res.data.group; paintButton(); render(); } else { t.disabled = false; showErr(msg(res)); }
         }).catch(function () { t.disabled = false; showErr(tx('net')); });
       });
@@ -240,7 +261,7 @@
 
   /* Live map: the driver (moves), the pick-up stops in join order (mine highlighted) and the drop-off. The map node is kept between
      refreshes (the sheet is rebuilt every few seconds) and put back into the slot. */
-  var mapEl = null, map = null, drvMarker = null, stopMarkers = [], dropMarker = null, fitted = false;
+  var mapEl = null, map = null, drvMarker = null, stopMarkers = [], dropMarker = null, dropMarkers = [], fitted = false;
   function pin(bg) {
     return { path: google.maps.SymbolPath ? google.maps.SymbolPath.CIRCLE : 0, scale: 11, fillColor: bg, fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2 };
   }
@@ -258,9 +279,20 @@
         icon: pin(st.me ? '#D4AF37' : '#B8B8CC'), title: st.me ? tx('you') : '' }));
     });
     var drop = { lat: g.dropoff_lat, lng: g.dropoff_lng };
-    if (!dropMarker) dropMarker = new google.maps.Marker({ map: map, position: drop, label: { text: 'B', color: '#ffffff', fontWeight: '800' }, icon: pin('#1FA463') });
+    dropMarkers.forEach(function (m) { m.setMap(null); }); dropMarkers = [];
+    var drops = g.drops || [], own = false;
+    drops.forEach(function (dr) {   // one green marker per rider's own drop-off place (same number as his pick-up stop)
+      if (Math.abs(dr.lat - drop.lat) > 0.0005 || Math.abs(dr.lng - drop.lng) > 0.0005) own = true;
+    });
+    if (own) {
+      if (dropMarker) { dropMarker.setMap(null); dropMarker = null; }
+      drops.forEach(function (dr) {
+        dropMarkers.push(new google.maps.Marker({ map: map, position: { lat: dr.lat, lng: dr.lng }, label: { text: String(dr.n), color: '#ffffff', fontWeight: '800' }, icon: pin(dr.me ? '#B8860B' : '#1FA463') }));
+      });
+    } else if (!dropMarker) dropMarker = new google.maps.Marker({ map: map, position: drop, label: { text: 'B', color: '#ffffff', fontWeight: '800' }, icon: pin('#1FA463') });
     else dropMarker.setPosition(drop);
     var pts = (g.stops || []).map(function (st) { return { lat: st.lat, lng: st.lng }; }); pts.push(drop);
+    if (own) drops.forEach(function (dr) { pts.push({ lat: dr.lat, lng: dr.lng }); });
     if (g.driver_pos) {
       var dp = { lat: g.driver_pos.lat, lng: g.driver_pos.lng };
       if (!drvMarker) drvMarker = new google.maps.Marker({ map: map, position: dp, label: { text: '\uD83D\uDE95' }, zIndex: 999, title: tx('driver') });
