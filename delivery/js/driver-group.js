@@ -10,13 +10,13 @@
 if (window.__etelDriverGroup) return;
 window.__etelDriverGroup = true;
 var T = {
-  en: { title: 'Group trip', post: 'Post a trip on my way', intro: 'Going somewhere? Post it. Riders near you can join and share the fare, so the car is full.', where: 'Where are you going?',
+  en: { lock: 'Close the seats', unlock: 'Open the seats', locked: 'Seats closed: no more riders can join', msg: 'Message the riders', msgAsk: 'Short message to all riders (max 140 letters):', msgSent: 'Message sent to the riders.', remove: 'Remove', removeAsk: 'Remove this rider from your trip? The fare is shared again among the others.', title: 'Group trip', post: 'Post a trip on my way', intro: 'Going somewhere? Post it. Riders near you can join and share the fare, so the car is full.', where: 'Where are you going?',
     seats: 'Seats for riders', leave: 'Leave in (minutes)', send: 'Post my trip', sending: 'Posting...', cancel: 'Cancel this trip', close: 'Close', total: 'Whole trip',
     each: 'each when full', riders: 'Riders', none: 'No riders yet. They will see your trip and join.', collect: 'Collect in cash', navigate: 'Navigate', call: 'Call',
     left: 'seats left', one: 'seat left', state_open: 'Waiting for riders', state_finding: 'Looking for a driver', state_driver_coming: 'Riders are waiting for you',
     state_on_trip: 'On the trip', pickNeeded: 'Pick a place from the list.', online: 'Go online first so riders near you can find your trip.', fail: 'Could not do that. Try again.',
     paidW: 'Paid with wallet', cashAll: 'Cash to collect', badge: 'Group trip', ridersW: 'riders share this fare', eachW: 'each', dropsW: 'drop-offs', from: 'Pick-up', drop: 'Drop-off', navDrop: 'Navigate to drop-off', fare: 'Total fare', note: 'You earn the whole fare. Each rider pays you an equal share in cash.' },
-  am: { title: 'የቡድን ጉዞ', post: 'በመንገዴ ላይ ጉዞ ልለጥፍ', intro: 'ወደ አንድ ቦታ እየሄዱ ነው? ይለጥፉ። በአጠገብዎ ያሉ ተሳፋሪዎች ተቀላቅለው ክፍያውን ይካፈላሉ፣ መኪናዎ ይሞላል።', where: 'ወዴት ይሄዳሉ?',
+  am: { lock: 'መቀመጫዎችን ዝጋ', unlock: 'መቀመጫዎችን ክፈት', locked: 'መቀመጫዎች ተዘግተዋል: ተጨማሪ ተሳፋሪ መቀላቀል አይችልም', msg: 'ለተሳፋሪዎች መልእክት', msgAsk: 'ለሁሉም ተሳፋሪዎች አጭር መልእክት (ቢበዛ 140 ፊደል):', msgSent: 'መልእክቱ ለተሳፋሪዎች ተልኳል።', remove: 'አስወግድ', removeAsk: 'ይህን ተሳፋሪ ከጉዞዎ ያስወግዱ? ክፍያው በሌሎቹ መካከል እንደገና ይካፈላል።', title: 'የቡድን ጉዞ', post: 'በመንገዴ ላይ ጉዞ ልለጥፍ', intro: 'ወደ አንድ ቦታ እየሄዱ ነው? ይለጥፉ። በአጠገብዎ ያሉ ተሳፋሪዎች ተቀላቅለው ክፍያውን ይካፈላሉ፣ መኪናዎ ይሞላል።', where: 'ወዴት ይሄዳሉ?',
     seats: 'ለተሳፋሪዎች መቀመጫ', leave: 'የሚነሱበት (ደቂቃ)', send: 'ጉዞዬን ለጥፍ', sending: 'በመለጠፍ ላይ...', cancel: 'ይህን ጉዞ ሰርዝ', close: 'ዝጋ', total: 'ጠቅላላ ጉዞ',
     each: 'ሲሞላ እያንዳንዱ', riders: 'ተሳፋሪዎች', none: 'ገና ተሳፋሪ የለም። ጉዞዎን አይተው ይቀላቀላሉ።', collect: 'በጥሬ የሚሰበሰብ', navigate: 'ምራኝ', call: 'ደውል',
     left: 'ክፍት መቀመጫ', one: 'ክፍት መቀመጫ', state_open: 'ተሳፋሪዎችን በመጠበቅ ላይ', state_finding: 'ሹፌር በመፈለግ ላይ', state_driver_coming: 'ተሳፋሪዎች ይጠብቁዎታል',
@@ -80,8 +80,16 @@ function paint() {
         (p.dropoff_address ? '<div class="g-sm">' + esc(tx('drop')) + ': ' + esc(p.dropoff_address) + '</div>' : '') + '<div style="margin-top:6px">' +
         '<a class="g-b alt" target="_blank" rel="noopener" href="' + esc(navLink(p)) + '">' + esc(tx('navigate')) + '</a> ' +
         (p.dropoff_lat ? '<a class="g-b alt" target="_blank" rel="noopener" href="' + esc(dropLink(p)) + '">' + esc(tx('navDrop')) + '</a> ' : '') +
-        (p.phone ? '<a class="g-b alt" href="tel:' + esc(p.phone) + '">' + esc(tx('call')) + '</a>' : '') + '</div></div>';
+        (p.phone ? '<a class="g-b alt" href="tel:' + esc(p.phone) + '">' + esc(tx('call')) + '</a> ' : '') +
+        (cur.kind === 'driver' && (cur.state === 'open' || cur.state === 'driver_coming') && p.user_id ? '<button type="button" class="g-b alt" data-g="remove" data-uid="' + esc(p.user_id) + '">' + esc(tx('remove')) + '</button>' : '') + '</div></div>';
     });
+    if (cur.kind === 'driver' && (cur.state === 'open' || cur.state === 'driver_coming' || cur.state === 'on_trip')) {
+      var canEdit = cur.state !== 'on_trip';
+      h += '<div class="dgp-tools" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">' +
+        (canEdit ? '<button type="button" class="g-b alt" data-g="lock" data-locked="' + (cur.locked ? 0 : 1) + '">' + esc(tx(cur.locked ? 'unlock' : 'lock')) + '</button>' : '') +
+        (cur.people && cur.people.length ? '<button type="button" class="g-b alt" data-g="msg">' + esc(tx('msg')) + '</button>' : '') + '</div>' +
+        (cur.locked && canEdit ? '<div class="g-sm" style="margin-top:6px"><b>' + esc(tx('locked')) + '</b></div>' : '');
+    }
     if (cur.kind === 'driver' && (cur.state === 'open' || cur.state === 'driver_coming')) h += '<div style="margin-top:10px"><button type="button" class="g-b alt" data-g="cancel">' + esc(tx('cancel')) + '</button></div>';
     h += '<p class="g-sm" style="margin-top:8px">' + esc(tx('note')) + '</p>';
   } else if (form) {
@@ -122,6 +130,15 @@ function onTap(e) {
   var a = t.getAttribute('data-g');
   if (a === 'open') { form = true; paint(); return; }
   if (a === 'close') { form = false; paint(); return; }
+  if (a === 'lock' && cur) { t.disabled = true; api('driver_group_lock', { group_id: cur.id, locked: parseInt(t.getAttribute('data-locked'), 10) }, function (res) { if (res && res.success) cur = res.data.group; else if (res && res.message) window.alert(res.message); paint(); }); return; }
+  if (a === 'msg' && cur) {
+    var text = window.prompt(tx('msgAsk'), ''); if (!text || !text.trim()) return;
+    t.disabled = true; api('driver_group_message', { group_id: cur.id, text: text.trim().slice(0, 140) }, function (res) { t.disabled = false; window.alert((res && res.success) ? tx('msgSent') : ((res && res.message) || tx('fail'))); }); return;
+  }
+  if (a === 'remove' && cur) {
+    if (!window.confirm(tx('removeAsk'))) return;
+    t.disabled = true; api('driver_group_remove_rider', { group_id: cur.id, user_id: parseInt(t.getAttribute('data-uid'), 10) }, function (res) { if (res && res.success) cur = res.data.group; else if (res && res.message) window.alert(res.message); paint(); }); return;
+  }
   if (a === 'cancel' && cur) { t.disabled = true; api('driver_group_cancel', { group_id: cur.id }, function () { cur = null; load(); }); return; }
   if (a === 'send') {
     var err = document.getElementById('dgp-err');

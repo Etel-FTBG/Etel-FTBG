@@ -156,6 +156,10 @@ case 'ride_group_join': {
     $n = count(ride_group_members($pdo, $gid));
     if (intval($g['creator_id']) === $uid) { $pdo->rollBack(); fail('This is your own trip.', 409); }
     if (!ride_group_can_join($g, $ride, $state)) { $pdo->rollBack(); fail('This group trip is no longer open.', 409); }
+    if (!empty($g['locked'])) { $pdo->rollBack(); fail('The driver has closed the seats of this trip.', 409); }
+    $was = $pdo->prepare("SELECT status FROM ride_group_members WHERE group_id=? AND user_id=? LIMIT 1");
+    $was->execute(array($gid, $uid));
+    if ($was->fetchColumn() === 'removed') { $pdo->rollBack(); fail('The driver removed you from this trip.', 403); }
     if ($n >= intval($g['seats_total'])) { $pdo->rollBack(); fail('No seats left in this group trip.', 409); }
     if (rides_haversine_km($plat, $plng, floatval($g['pickup_lat']), floatval($g['pickup_lng'])) > ride_group_radius_km($pdo)) {
         $pdo->rollBack(); fail('Your pickup place is too far from where this group starts.', 422);

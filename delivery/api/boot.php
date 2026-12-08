@@ -1976,6 +1976,9 @@ switch ($action) {
     case 'ride_schedule': case 'ride_get_scheduled': case 'ride_cancel_scheduled':
         require __DIR__ . '/controllers/RideController.php';
         break;
+    case 'driver_group_lock': case 'driver_group_remove_rider': case 'driver_group_message':
+        require __DIR__ . '/controllers/RideGroupDriverController.php';
+        break;
     case 'ride_group_quote': case 'ride_group_join_quote': case 'ride_group_create': case 'ride_group_nearby': case 'ride_group_join': case 'ride_group_leave': case 'ride_group_book': case 'ride_group_cancel': case 'ride_group_mine': case 'driver_group_post': case 'ride_group_pay_wallet': case 'ride_group_watch': case 'driver_group_tags': case 'driver_group_mine': case 'driver_group_cancel':
         require __DIR__ . '/controllers/RideGroupController.php';
         break;
