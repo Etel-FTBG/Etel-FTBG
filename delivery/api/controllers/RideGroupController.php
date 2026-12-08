@@ -12,11 +12,13 @@ require_once __DIR__ . '/../lib/ride_fare.php';
 require_once __DIR__ . '/../lib/ride_group.php';
 require_once __DIR__ . '/../lib/ride_group_stops.php';
 require_once __DIR__ . '/../lib/ride_group_pay.php';
+require_once __DIR__ . '/../lib/ride_group_alert.php';
 
 $pdo = db();
 $u = require_auth($pdo);
 ride_group_ensure($pdo);
 ride_group_pay_ensure($pdo);   // DDL: before any transaction
+ride_group_watch_ensure($pdo);
 require_once __DIR__ . '/../lib/ride_price_offer.php';
 rides_offer_price_ensure($pdo);   // adds columns (DDL ends a transaction), so it runs before any transaction below
 if (in_array($action, array('ride_group_join', 'ride_group_leave'), true)) {   // the fare and area code may create tables on first use: warm them up before a transaction
@@ -100,6 +102,7 @@ case 'ride_group_nearby': {
     $lat = isset($body['lat']) ? floatval($body['lat']) : 0;
     $lng = isset($body['lng']) ? floatval($body['lng']) : 0;
     if (!$lat || !$lng) fail('Your location is needed');
+    ride_group_watch_touch($pdo, $uid, $lat, $lng);
     $radius = ride_group_radius_km($pdo);
     $dl = $radius / 111.0; $dn = $radius / (111.0 * max(0.2, cos(deg2rad($lat))));
     $q = $pdo->prepare("SELECT * FROM ride_groups WHERE status='open' AND expires_at > NOW() AND creator_id <> ?
@@ -267,6 +270,21 @@ case 'ride_group_mine': {
     break;
 }
 
+case 'ride_group_watch': {
+    // The rider's switch "Tell me about group trips near me". Without "on" it only reports the switch.
+    rate_limit_check($pdo, 'rgwatch:' . $uid, 30, 600, 600);
+    rate_limit_fail($pdo, 'rgwatch:' . $uid);
+    if (isset($body['on'])) {
+        $on = !empty($body['on']) && $body['on'] !== '0' && $body['on'] !== 'false';
+        $lat = isset($body['lat']) ? floatval($body['lat']) : 0;
+        $lng = isset($body['lng']) ? floatval($body['lng']) : 0;
+        if ($on && (!$lat || !$lng || abs($lat) > 90 || abs($lng) > 180)) fail('Your location is needed');
+        ride_group_watch_set($pdo, $uid, $on, $lat, $lng);
+    }
+    ok(array('on' => ride_group_watch_get($pdo, $uid)));
+    break;
+}
+
 case 'driver_group_post': {
     rate_limit_check($pdo, 'rgpost:' . $uid, 6, 600, 600);
     rate_limit_fail($pdo, 'rgpost:' . $uid);
@@ -293,7 +311,9 @@ case 'driver_group_post': {
                    VALUES ('driver',?,?,?,?,?,?,?,?,?,?,?,?, 'open', DATE_ADD(NOW(), INTERVAL ? MINUTE), DATE_ADD(NOW(), INTERVAL ? MINUTE), NOW())")
         ->execute(array($uid, $uid, $vtype, $seats, $plat, $plng, rg_text($body, 'pickup_addr'), $dlat, $dlng, rg_text($body, 'dropoff_addr'), round($dist, 2), $total, $in, $in + 15));
     $gid = intval($pdo->lastInsertId());
-    ok(array('group' => ride_group_view($pdo, ride_group_get($pdo, $gid), $uid, true)));
+    $newG = ride_group_get($pdo, $gid);
+    ride_group_alert_riders($pdo, $newG);   // push to riders nearby who switched the alert on
+    ok(array('group' => ride_group_view($pdo, $newG, $uid, true)));
     break;
 }
 
