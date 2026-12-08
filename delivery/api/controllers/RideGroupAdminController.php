@@ -8,6 +8,7 @@
 require_once __DIR__ . '/../push.php';
 require_once __DIR__ . '/../lib/ride_fare.php';
 require_once __DIR__ . '/../lib/ride_group.php';
+require_once __DIR__ . '/../lib/ride_group_pay.php';
 
 function rga_settings($pdo) {
     return array('ride_group_on' => ride_group_enabled($pdo) ? 1 : 0, 'ride_group_radius_km' => ride_group_radius_km($pdo));
@@ -18,6 +19,7 @@ function rga_row($pdo, $g) {
     $mem = ride_group_members($pdo, $g['id']);
     $total = ride_group_total($g, $ride);
     $n = count($mem);
+    $walletPaid = round(array_sum(ride_group_paid_map($pdo, $g['id'])));
     $people = array();
     foreach ($mem as $i => $m) {
         $people[] = array('name' => $m['name'], 'phone' => $m['phone'], 'share' => $i === 0 ? ride_group_lead_share($total, $n) : ride_group_share($total, $n), 'pickup_address' => $m['pickup_address']);
@@ -32,6 +34,7 @@ function rga_row($pdo, $g) {
     return array('id' => intval($g['id']), 'kind' => $g['kind'], 'state' => $state, 'created_at' => $g['created_at'], 'vehicle_type' => $g['vehicle_type'],
         'seats_total' => intval($g['seats_total']), 'riders' => $n, 'total_fare' => round($total), 'distance_km' => floatval($g['distance_km']),
         'pickup_address' => $g['pickup_address'], 'dropoff_address' => $g['dropoff_address'], 'pickup_lat' => floatval($g['pickup_lat']), 'pickup_lng' => floatval($g['pickup_lng']),
+        'wallet_paid' => $walletPaid, 'refund_due' => ($walletPaid > 0 && ($state === 'cancelled' || $state === 'expired')),
         'organiser' => $names[0], 'driver' => $names[1], 'people' => $people, 'ride_id' => $ride ? intval($ride['id']) : null, 'ride_status' => $ride ? $ride['status'] : null,
         'can_cancel' => in_array($state, array('open', 'finding', 'driver_coming'), true));
 }

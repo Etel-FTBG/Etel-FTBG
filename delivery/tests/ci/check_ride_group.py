@@ -71,6 +71,26 @@ if len(adm) > 30000:
     bad.append('RideGroupAdminController.php is over 30KB')
 if 'driver_group_tags' not in boot or 'dgp-tag' not in read('delivery/js/driver-group.js'):
     bad.append('the driver request list label (driver_group_tags + dgp-tag) is not wired')
+pay = read('delivery/api/lib/ride_group_pay.php')
+for fn in ('ride_group_wallet_part', 'ride_group_paid_map', 'ride_group_is_group_ride', 'ride_group_verify_payment'):
+    if 'function ' + fn not in pay:
+        bad.append('ride_group_pay.php is missing ' + fn)
+if "case 'ride_group_pay_wallet'" not in ctl or 'ride_group_pay_wallet' not in boot:
+    bad.append('the wallet share payment is not routed')
+if 'ride_group_verify_payment($tx' not in ctl or 'ride_group_claim_payment($pdo' not in ctl:
+    bad.append('a wallet share must be verified with Etel Pay and claimed before it is recorded')
+if 'ride_group_wallet_part' not in read('delivery/api/lib/ride_fare.php'):
+    bad.append('rides_complete_and_pay must settle the wallet part of a group trip')
+if 'ride_group_is_group_ride' not in read('delivery/api/controllers/RideController.php'):
+    bad.append('the full-fare wallet payment must be refused on a group ride')
+if "'ride_group_payments'" not in read('delivery/api/controllers/SystemResetController.php'):
+    bad.append('ride_group_payments is not in the reset wipe list')
+if pay.encode('ascii', 'ignore').decode() != pay:
+    bad.append('ride_group_pay.php must be ASCII only')
+if 'ride-group-pay.js' not in read('delivery/ride/index.html'):
+    bad.append('ride/index.html does not load ride-group-pay.js')
+if re.search(r'on(click|change|submit)=', read('delivery/js/ride-group-pay.js').replace("onclick*=", "")):
+    bad.append('ride-group-pay.js must not use inline handlers')
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
 print('ok: group trips wired (%d actions)' % len(actions))

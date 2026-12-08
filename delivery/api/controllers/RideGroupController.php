@@ -11,10 +11,12 @@ require_once __DIR__ . '/../lib/schema_helpers.php';
 require_once __DIR__ . '/../lib/ride_fare.php';
 require_once __DIR__ . '/../lib/ride_group.php';
 require_once __DIR__ . '/../lib/ride_group_stops.php';
+require_once __DIR__ . '/../lib/ride_group_pay.php';
 
 $pdo = db();
 $u = require_auth($pdo);
 ride_group_ensure($pdo);
+ride_group_pay_ensure($pdo);   // DDL: before any transaction
 require_once __DIR__ . '/../lib/ride_price_offer.php';
 rides_offer_price_ensure($pdo);   // adds columns (DDL ends a transaction), so it runs before any transaction below
 if (in_array($action, array('ride_group_join', 'ride_group_leave'), true)) {   // the fare and area code may create tables on first use: warm them up before a transaction
@@ -306,6 +308,54 @@ case 'driver_group_mine': {
         }
     }
     ok(array('group' => $g ? ride_group_view($pdo, $g, $uid, true) : null));
+    break;
+}
+
+case 'ride_group_pay_wallet': {
+    // A rider pays HIS share from his Etel Pay wallet while the trip is on the road. His phone already sent the share to the merchant
+    // account; we verify that transfer with Etel Pay before recording it (never on the client's word), once per transfer.
+    rate_limit_check($pdo, 'rgpay:' . $uid, 10, 600, 600);
+    rate_limit_fail($pdo, 'rgpay:' . $uid);
+    $gid = isset($body['group_id']) ? intval($body['group_id']) : 0;
+    $tx = isset($body['wallet_tx_ref']) ? trim((string)$body['wallet_tx_ref']) : '';
+    if (!$gid) fail('group_id required');
+    if (!preg_match('/^[A-Za-z0-9_.\-]{6,64}$/', $tx)) fail('wallet_tx_ref required for wallet payment');
+    if (!rides_wallet_enabled($pdo, $uid)) fail(RIDES_WALLET_SOON_MSG, 400);
+    $g = ride_group_get($pdo, $gid);
+    if (!$g) fail('Group trip not found', 404);
+    $ride = ride_group_ride($pdo, $g);
+    $mem = ride_group_members($pdo, $gid);
+    $idx = -1;
+    foreach ($mem as $i => $m) { if (intval($m['user_id']) === $uid) $idx = $i; }
+    if ($idx < 0) fail('You are not in this group trip.', 403);
+    if (ride_group_state($g, $ride) !== 'on_trip') fail('You can pay your share by wallet once the trip has started.', 409);
+    $paid = ride_group_paid_map($pdo, $gid);
+    if (isset($paid[$uid])) {
+        $q = $pdo->prepare("SELECT tx_ref FROM ride_group_payments WHERE group_id=? AND user_id=?");
+        $q->execute(array($gid, $uid));
+        if ($q->fetchColumn() === $tx) ok(array('group' => ride_group_view($pdo, $g, $uid), 'already' => true));   // the same transfer sent again: fine
+        fail('You already paid your share by wallet.', 409);
+    }
+    $n = count($mem);
+    $total = ride_group_total($g, $ride);
+    $share = ($idx === 0) ? ride_group_lead_share($total, $n) : ride_group_share($total, $n);
+    if ($share <= 0) fail('Nothing to pay.', 409);
+    $txd = ride_group_verify_payment($tx, $u['phone'], $share);
+    if (!$txd) fail('Could not verify your Etel Pay payment. If money left your wallet, contact support with reference ' . $tx, 402);
+    // claim the transfer first (one transfer can settle only one thing; this creates its table, which must not happen inside a transaction)
+    if (!ride_group_claim_payment($pdo, $tx)) fail('This payment has already been used.', 409);
+    try {
+        $pdo->prepare("INSERT INTO ride_group_payments (group_id, user_id, amount, tx_ref, created_at) VALUES (?,?,?,?, NOW())")->execute(array($gid, $uid, $share, $tx));
+    } catch (Exception $e) {
+        try { $pdo->prepare("DELETE FROM payment_claims WHERE tx_ref=? AND kind='ride'")->execute(array($tx)); } catch (Exception $e2) { /* support can see it */ }
+        fail('You already paid your share by wallet.', 409);
+    }
+    $drv = $g['driver_id'] ? intval($g['driver_id']) : ($ride && $ride['driver_id'] ? intval($ride['driver_id']) : 0);
+    if ($drv) {
+        $who = trim(strtok((string)$u['name'], ' ')); if ($who === '') $who = 'A rider';
+        etel_push_send_async($pdo, $drv, 'Group trip: wallet payment', $who . ' paid ETB ' . number_format($share, 0) . ' with Etel Pay. Collect less cash.', array('url' => '/delivery/driver/'));
+    }
+    ok(array('group' => ride_group_view($pdo, ride_group_get($pdo, $gid), $uid)));
     break;
 }
 
