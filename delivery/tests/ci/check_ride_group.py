@@ -107,6 +107,14 @@ for page in ('delivery/ride/index.html', 'delivery/driver/index.html'):
         bad.append(page + ' does not load group-ui.js')
     elif read(page).index('group-ui.js') > read(page).index('ride-group.js' if 'ride/' in page else 'driver-group.js'):
         bad.append('group-ui.js must load before the group script in ' + page)
+dctl = read('delivery/api/controllers/RideGroupDriverController.php')
+for act in ('driver_group_lock', 'driver_group_remove_rider', 'driver_group_message'):
+    if "case '" + act + "'" not in dctl or act not in boot:
+        bad.append(act + ' is not routed')
+if dctl.encode('ascii', 'ignore').decode() != dctl or len(dctl) > 30000:
+    bad.append('RideGroupDriverController.php must be ASCII and under 30KB')
+if "'removed'" not in ctl or "'locked'" not in read('delivery/api/lib/ride_group.php'):
+    bad.append('a removed rider must not be able to join again and a locked trip must refuse joins')
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
 print('ok: group trips wired (%d actions)' % len(actions))

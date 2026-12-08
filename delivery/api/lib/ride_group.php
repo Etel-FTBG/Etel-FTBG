@@ -65,6 +65,10 @@ function ride_group_ensure($pdo) {
         $pdo->exec("ALTER TABLE ride_group_members ADD COLUMN dropoff_lat DECIMAL(10,7) NULL, ADD COLUMN dropoff_lng DECIMAL(10,7) NULL,
                     ADD COLUMN dropoff_address VARCHAR(255) NOT NULL DEFAULT '', ADD COLUMN dropoff_km DECIMAL(8,2) NULL");
     }
+    // a driver can lock the seats of his trip (no more riders may join)
+    $haveG = array();
+    foreach ($pdo->query("SHOW COLUMNS FROM ride_groups")->fetchAll(PDO::FETCH_ASSOC) as $c) { $haveG[strtolower($c['Field'])] = true; }
+    if (!isset($haveG['locked'])) { $pdo->exec("ALTER TABLE ride_groups ADD COLUMN locked TINYINT NOT NULL DEFAULT 0"); }
     $done = true;
 }
 
@@ -278,6 +282,7 @@ function ride_group_view($pdo, $g, $uid, $forDriver = false) {
                      'pickup_address' => $m['pickup_address'], 'dropoff_address' => $m['dropoff_address'] !== '' && $m['dropoff_address'] !== null ? $m['dropoff_address'] : $g['dropoff_address']);
         if ($mine) $myShare = $row['share'];
         if ($forDriver) {
+            $row['user_id'] = intval($m['user_id']);
             $row['phone'] = $m['phone']; $row['pickup_lat'] = floatval($m['pickup_lat']); $row['pickup_lng'] = floatval($m['pickup_lng']);
             $hasD = ($m['dropoff_lat'] !== null && $m['dropoff_lng'] !== null);
             $row['dropoff_lat'] = $hasD ? floatval($m['dropoff_lat']) : floatval($g['dropoff_lat']);
@@ -300,7 +305,8 @@ function ride_group_view($pdo, $g, $uid, $forDriver = false) {
         'is_member' => $isMember, 'is_lead' => $isLead, 'my_share' => $myShare,
         'is_creator' => intval($g['creator_id']) === intval($uid), 'people' => $people,
         'wallet_paid' => round(array_sum($paidMap)), 'cash_to_collect' => 0,
-        'can_join' => ride_group_can_join($g, $ride, $state) && $n < $seats && !$isMember,
+        'can_join' => ride_group_can_join($g, $ride, $state) && $n < $seats && !$isMember && empty($g['locked']),
+        'locked' => !empty($g['locked']),
         'can_book' => ($g['kind'] === 'rider' && $state === 'open' && $n >= 2 && intval($g['creator_id']) === intval($uid)),
         'ride_id' => $ride ? intval($ride['id']) : null
     );
