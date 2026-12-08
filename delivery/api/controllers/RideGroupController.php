@@ -17,7 +17,9 @@ require_once __DIR__ . '/../lib/ride_group_alert.php';
 $pdo = db();
 $u = require_auth($pdo);
 ride_group_ensure($pdo);
-ride_group_pay_ensure($pdo);   // DDL: before any transaction
+ride_group_pay_ensure($pdo);
+require_once __DIR__ . '/../lib/ride_group_rider.php';
+ride_group_rider_ensure($pdo);   // DDL: before any transaction
 ride_group_watch_ensure($pdo);
 require_once __DIR__ . '/../lib/ride_price_offer.php';
 rides_offer_price_ensure($pdo);   // adds columns (DDL ends a transaction), so it runs before any transaction below

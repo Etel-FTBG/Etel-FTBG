@@ -363,6 +363,15 @@ function ride_group_view($pdo, $g, $uid, $forDriver = false) {
             if ($isMember && ride_group_is_live($state)) $out['driver']['phone'] = $dr['phone'];
         }
     }
+    if (!empty($out['driver'])) {
+        require_once __DIR__ . '/ride_group_rider.php';
+        $st = ride_group_driver_stats($pdo, ride_group_driver_id($pdo, $g));
+        if ($st) $out['driver'] = array_merge($out['driver'], $st);
+    }
+    if ($isMember || $state === 'done') {
+        require_once __DIR__ . '/ride_group_rider.php';
+        $out = array_merge($out, ride_group_rating_info($pdo, $g, $uid, $state));
+    }
     return $out;
 }
 
