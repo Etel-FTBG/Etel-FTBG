@@ -15,13 +15,13 @@ var T = {
     each: 'each when full', riders: 'Riders', none: 'No riders yet. They will see your trip and join.', collect: 'Collect in cash', navigate: 'Navigate', call: 'Call',
     left: 'seats left', one: 'seat left', state_open: 'Waiting for riders', state_finding: 'Looking for a driver', state_driver_coming: 'Riders are waiting for you',
     state_on_trip: 'On the trip', pickNeeded: 'Pick a place from the list.', online: 'Go online first so riders near you can find your trip.', fail: 'Could not do that. Try again.',
-    from: 'Pick-up', fare: 'Total fare', note: 'You earn the whole fare. Each rider pays you an equal share in cash.' },
+    from: 'Pick-up', drop: 'Drop-off', navDrop: 'Navigate to drop-off', fare: 'Total fare', note: 'You earn the whole fare. Each rider pays you an equal share in cash.' },
   am: { title: 'የቡድን ጉዞ', post: 'በመንገዴ ላይ ጉዞ ልለጥፍ', intro: 'ወደ አንድ ቦታ እየሄዱ ነው? ይለጥፉ። በአጠገብዎ ያሉ ተሳፋሪዎች ተቀላቅለው ክፍያውን ይካፈላሉ፣ መኪናዎ ይሞላል።', where: 'ወዴት ይሄዳሉ?',
     seats: 'ለተሳፋሪዎች መቀመጫ', leave: 'የሚነሱበት (ደቂቃ)', send: 'ጉዞዬን ለጥፍ', sending: 'በመለጠፍ ላይ...', cancel: 'ይህን ጉዞ ሰርዝ', close: 'ዝጋ', total: 'ጠቅላላ ጉዞ',
     each: 'ሲሞላ እያንዳንዱ', riders: 'ተሳፋሪዎች', none: 'ገና ተሳፋሪ የለም። ጉዞዎን አይተው ይቀላቀላሉ።', collect: 'በጥሬ የሚሰበሰብ', navigate: 'ምራኝ', call: 'ደውል',
     left: 'ክፍት መቀመጫ', one: 'ክፍት መቀመጫ', state_open: 'ተሳፋሪዎችን በመጠበቅ ላይ', state_finding: 'ሹፌር በመፈለግ ላይ', state_driver_coming: 'ተሳፋሪዎች ይጠብቁዎታል',
     state_on_trip: 'በጉዞ ላይ', pickNeeded: 'ከዝርዝሩ ቦታ ይምረጡ።', online: 'በአጠገብዎ ያሉ ተሳፋሪዎች ጉዞዎን እንዲያገኙ መጀመሪያ መስመር ላይ ይግቡ።', fail: 'አልተሳካም። እንደገና ይሞክሩ።',
-    from: 'መነሻ', fare: 'ጠቅላላ ክፍያ', note: 'ሙሉውን ክፍያ ያገኛሉ። እያንዳንዱ ተሳፋሪ እኩል ድርሻውን በጥሬ ይከፍልዎታል።' }
+    from: 'መነሻ', drop: 'መድረሻ', navDrop: 'ወደ መድረሻው ምራኝ', fare: 'ጠቅላላ ክፍያ', note: 'ሙሉውን ክፍያ ያገኛሉ። እያንዳንዱ ተሳፋሪ እኩል ድርሻውን በጥሬ ይከፍልዎታል።' }
 };
 function lang() { try { return localStorage.getItem('etel_driver_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
 function tx(k) { return (T[lang()] || T.en)[k] || T.en[k] || k; }
@@ -50,6 +50,7 @@ function css() {
 var cur = null, form = false, dest = null, routeKm = '', timer = null;
 
 function seatsLine(g) { return g.seats_left + ' ' + (g.seats_left === 1 ? tx('one') : tx('left')); }
+function dropLink(p) { return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.dropoff_lat + ',' + p.dropoff_lng); }
 function navLink(p) { return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.pickup_lat + ',' + p.pickup_lng); }
 
 function paint() {
@@ -65,8 +66,10 @@ function paint() {
     if (!cur.people || !cur.people.length) h += '<p class="g-sm">' + esc(tx('none')) + '</p>';
     (cur.people || []).forEach(function (p) {
       h += '<div class="g-p"><div class="g-r"><b>' + esc(p.name) + '</b><span>' + esc(tx('collect')) + ': <b>' + etb(p.share) + '</b></span></div>' +
-        '<div class="g-sm">' + esc(p.pickup_address || '') + '</div><div style="margin-top:6px">' +
+        '<div class="g-sm">' + esc(p.pickup_address || '') + '</div>' +
+        (p.dropoff_address ? '<div class="g-sm">' + esc(tx('drop')) + ': ' + esc(p.dropoff_address) + '</div>' : '') + '<div style="margin-top:6px">' +
         '<a class="g-b alt" target="_blank" rel="noopener" href="' + esc(navLink(p)) + '">' + esc(tx('navigate')) + '</a> ' +
+        (p.dropoff_lat ? '<a class="g-b alt" target="_blank" rel="noopener" href="' + esc(dropLink(p)) + '">' + esc(tx('navDrop')) + '</a> ' : '') +
         (p.phone ? '<a class="g-b alt" href="tel:' + esc(p.phone) + '">' + esc(tx('call')) + '</a>' : '') + '</div></div>';
     });
     if (cur.kind === 'driver' && (cur.state === 'open' || cur.state === 'driver_coming')) h += '<div style="margin-top:10px"><button type="button" class="g-b alt" data-g="cancel">' + esc(tx('cancel')) + '</button></div>';

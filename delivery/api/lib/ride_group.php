@@ -58,6 +58,13 @@ function ride_group_ensure($pdo) {
         UNIQUE KEY uq_rgm (group_id, user_id),
         KEY idx_rgm_user (user_id, status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // each rider's own drop-off (NULL = the group's drop-off: groups made before this existed)
+    $have = array();
+    foreach ($pdo->query("SHOW COLUMNS FROM ride_group_members")->fetchAll(PDO::FETCH_ASSOC) as $c) { $have[strtolower($c['Field'])] = true; }
+    if (!isset($have['dropoff_lat'])) {
+        $pdo->exec("ALTER TABLE ride_group_members ADD COLUMN dropoff_lat DECIMAL(10,7) NULL, ADD COLUMN dropoff_lng DECIMAL(10,7) NULL,
+                    ADD COLUMN dropoff_address VARCHAR(255) NOT NULL DEFAULT '', ADD COLUMN dropoff_km DECIMAL(8,2) NULL");
+    }
     $done = true;
 }
 
@@ -104,7 +111,7 @@ function ride_group_get($pdo, $gid) {
 }
 
 function ride_group_members($pdo, $gid) {
-    $s = $pdo->prepare("SELECT m.user_id, m.pickup_lat, m.pickup_lng, m.pickup_address, m.joined_at, u.name, u.phone
+    $s = $pdo->prepare("SELECT m.user_id, m.pickup_lat, m.pickup_lng, m.pickup_address, m.dropoff_lat, m.dropoff_lng, m.dropoff_address, m.dropoff_km, m.joined_at, u.name, u.phone
                         FROM ride_group_members m JOIN users u ON u.id = m.user_id
                         WHERE m.group_id=? AND m.status='joined' ORDER BY m.joined_at ASC, m.id ASC");
     $s->execute(array(intval($gid)));
@@ -265,9 +272,14 @@ function ride_group_view($pdo, $g, $uid, $forDriver = false) {
         if ($mine) { $isMember = true; $isLead = ($i === 0); }
         $row = array('name' => $first !== '' ? $first : 'Rider', 'me' => $mine, 'lead' => ($i === 0),
                      'share' => $i === 0 ? ride_group_lead_share($total, $n) : ride_group_share($total, $n),
-                     'pickup_address' => $m['pickup_address']);
+                     'pickup_address' => $m['pickup_address'], 'dropoff_address' => $m['dropoff_address'] !== '' && $m['dropoff_address'] !== null ? $m['dropoff_address'] : $g['dropoff_address']);
         if ($mine) $myShare = $row['share'];
-        if ($forDriver) { $row['phone'] = $m['phone']; $row['pickup_lat'] = floatval($m['pickup_lat']); $row['pickup_lng'] = floatval($m['pickup_lng']); }
+        if ($forDriver) {
+            $row['phone'] = $m['phone']; $row['pickup_lat'] = floatval($m['pickup_lat']); $row['pickup_lng'] = floatval($m['pickup_lng']);
+            $hasD = ($m['dropoff_lat'] !== null && $m['dropoff_lng'] !== null);
+            $row['dropoff_lat'] = $hasD ? floatval($m['dropoff_lat']) : floatval($g['dropoff_lat']);
+            $row['dropoff_lng'] = $hasD ? floatval($m['dropoff_lng']) : floatval($g['dropoff_lng']);
+        }
         $people[] = $row;
     }
     $out = array(
@@ -305,6 +317,13 @@ function ride_group_view($pdo, $g, $uid, $forDriver = false) {
             $stops[] = array('n' => $i + 1, 'me' => intval($m['user_id']) === intval($uid), 'lat' => floatval($m['pickup_lat']), 'lng' => floatval($m['pickup_lng']));
         }
         $out['stops'] = $stops;
+        $drops = array();   // each rider's own drop-off, same numbers as the pick-up stops
+        foreach ($mem as $i => $m) {
+            $has = ($m['dropoff_lat'] !== null && $m['dropoff_lng'] !== null);
+            $drops[] = array('n' => $i + 1, 'me' => intval($m['user_id']) === intval($uid),
+                             'lat' => $has ? floatval($m['dropoff_lat']) : floatval($g['dropoff_lat']), 'lng' => $has ? floatval($m['dropoff_lng']) : floatval($g['dropoff_lng']));
+        }
+        $out['drops'] = $drops;
     }
     if ($g['driver_id']) {
         $d = $pdo->prepare("SELECT u.name, u.phone, d.vehicle_plate, d.vehicle_make, d.vehicle_color FROM users u LEFT JOIN ride_drivers d ON d.user_id = u.id WHERE u.id=? LIMIT 1");
