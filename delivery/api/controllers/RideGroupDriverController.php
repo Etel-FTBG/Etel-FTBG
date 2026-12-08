@@ -18,6 +18,8 @@ $pdo = db();
 $u = require_auth($pdo);
 ride_group_ensure($pdo);
 ride_group_pay_ensure($pdo);
+require_once __DIR__ . '/../lib/ride_group_rider.php';
+ride_group_rider_ensure($pdo);
 require_once __DIR__ . '/../lib/ride_price_offer.php';
 rides_offer_price_ensure($pdo);
 if ($action === 'driver_group_remove_rider') { rides_calc_fare($pdo, 1, 'car'); }   // the fare code may create tables on first use: warm it up before the transaction

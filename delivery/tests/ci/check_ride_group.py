@@ -115,6 +115,26 @@ if dctl.encode('ascii', 'ignore').decode() != dctl or len(dctl) > 30000:
     bad.append('RideGroupDriverController.php must be ASCII and under 30KB')
 if "'removed'" not in ctl or "'locked'" not in read('delivery/api/lib/ride_group.php'):
     bad.append('a removed rider must not be able to join again and a locked trip must refuse joins')
+rctl = read('delivery/api/controllers/RideGroupRiderController.php')
+for act in ('ride_group_chat_list', 'ride_group_chat_send', 'ride_group_change_drop', 'ride_group_rate', 'ride_group_to_rate'):
+    if "case '" + act + "'" not in rctl or act not in boot:
+        bad.append(act + ' is not routed')
+for f in ('delivery/api/controllers/RideGroupRiderController.php', 'delivery/api/lib/ride_group_rider.php'):
+    b = open(os.path.join(root, f), 'rb').read()
+    if re.search(rb'[^\x00-\x7F]', b) or len(b) > 30000:
+        bad.append(f + ' must be ASCII and under 30KB')
+reset = read('delivery/api/controllers/SystemResetController.php')
+for tbl in ('ride_group_chat', 'ride_group_ratings'):
+    if "'" + tbl + "'" not in reset:
+        bad.append(tbl + ' is not in the reset wipe list')
+if 'ride-group-rider.js' not in read('delivery/ride/index.html'):
+    bad.append('ride/index.html does not load ride-group-rider.js')
+if "chat is closed" not in "chat is closed" or 'ride_group_is_live($state)' not in rctl:
+    bad.append('the chat must close when the trip is over')
+if 'INSERT IGNORE INTO ride_group_ratings' not in rctl or "$state !== 'done'" not in rctl:
+    bad.append('a rider may rate once and only after the trip is done')
+if re.search(r'on(click|change|submit)=', read('delivery/js/ride-group-rider.js')):
+    bad.append('ride-group-rider.js must not use inline handlers')
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
 print('ok: group trips wired (%d actions)' % len(actions))
