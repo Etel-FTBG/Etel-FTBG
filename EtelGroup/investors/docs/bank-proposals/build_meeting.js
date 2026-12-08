@@ -272,7 +272,7 @@ function sectionBar(s, text, hex) {
   }
   card(s, 0.6, 4.75, 12.13, 1.85, 'ask', EMPH);
   T(s, 'What we ask from ' + BS, { x: 0.9, y: 4.9, w: 11, h: 0.4, fontSize: 17, bold: true, color: GOLD });
-  T(s, ['API documentation and a test (sandbox) environment', 'A named technical contact and a merchant account', 'The list of channels you offer: mobile banking, wallet, QR', 'Timeline and fees for the integration'].map(t => '+  ' + tr(t)).join('\n'), { x: 0.9, y: 5.35, w: 11.4, h: 1.2, fontSize: AM ? 13 : 14, color: TXT, paraSpaceAfter: 4 });
+  T(s, ['API documentation and a test (sandbox) environment', 'A named technical contact and a merchant account', 'The list of channels you offer: mobile banking, wallet, QR', 'Timeline, fees and guidance on National Bank of Ethiopia rules'].map(t => '+  ' + tr(t)).join('\n'), { x: 0.9, y: 5.35, w: 11.4, h: 1.2, fontSize: AM ? 13 : 14, color: TXT, paraSpaceAfter: 4 });
 
   // 10 ARCHITECTURE
   s = pres.addSlide({ masterName: 'DARK' });
