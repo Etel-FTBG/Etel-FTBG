@@ -36,6 +36,24 @@ for js in ('delivery/js/ride-group.js', 'delivery/js/driver-group.js'):
         bad.append(js + ' must not use inline handlers')
     if 'innerHTML' in s and 'function esc(' not in s:
         bad.append(js + ' builds HTML so it must escape server text')
+adm = read('delivery/api/controllers/RideGroupAdminController.php')
+for act in ('admin_ride_groups', 'admin_ride_group_cancel', 'admin_ride_groups_save'):
+    if "case '%s'" % act not in boot:
+        bad.append('boot.php does not route ' + act)
+if "require_admin($pdo, 'rides.manage')" not in adm or "require_admin($pdo, 'rides.view')" not in adm:
+    bad.append('admin group actions must check rides.view / rides.manage')
+aj = read('delivery/js/admin-ride-groups.js')
+if re.search(r'on(click|change|submit)=', aj):
+    bad.append('admin-ride-groups.js must not use inline handlers')
+for f, needle in (('delivery/admin.html', 'admin-ride-groups.js'), ('delivery/js/admin-workspaces.js', "'ridegroups'"), ('delivery/js/admin-nav.js', 'ridegroups')):
+    if needle not in read(f):
+        bad.append(f + ' does not register the group trips page')
+try:
+    adm.encode('ascii')
+except UnicodeEncodeError:
+    bad.append('RideGroupAdminController.php must be ASCII only')
+if len(adm) > 30000:
+    bad.append('RideGroupAdminController.php is over 30KB')
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
 print('ok: group trips wired (%d actions)' % len(actions))

@@ -43,6 +43,9 @@ function rg_seats($body, $vtype) {
     return $seats;
 }
 
+$rgPausedActions = array('ride_group_quote', 'ride_group_create', 'ride_group_nearby', 'ride_group_join', 'ride_group_book', 'driver_group_post');
+if (in_array($action, $rgPausedActions, true) && !ride_group_enabled($pdo)) fail('Group trips are paused for now. Please book a normal ride.', 409, array('paused' => true));
+
 try {
 switch ($action) {
 
@@ -216,7 +219,7 @@ case 'ride_group_cancel': {
 
 case 'ride_group_mine': {
     $g = ride_group_user_live_group($pdo, $uid);
-    ok(array('group' => $g ? ride_group_view($pdo, $g, $uid) : null));
+    ok(array('group' => $g ? ride_group_view($pdo, $g, $uid) : null, 'enabled' => ride_group_enabled($pdo)));
     break;
 }
 

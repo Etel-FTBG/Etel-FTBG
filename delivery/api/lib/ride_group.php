@@ -69,6 +69,12 @@ function ride_group_max_seats($vtype) {
     return 4;
 }
 
+/* Admin switch (Admin > Ride > Group trips): off pauses new groups, joins and driver posts. Running groups carry on. */
+function ride_group_enabled($pdo) {
+    require_once __DIR__ . '/ride_fare.php';
+    return intval(rides_rule_value($pdo, 'ride_group_on', 1)) !== 0;
+}
+
 function ride_group_radius_km($pdo) {
     require_once __DIR__ . '/ride_fare.php';
     return max(0.5, min(15, floatval(rides_rule_value($pdo, 'ride_group_radius_km', 3))));

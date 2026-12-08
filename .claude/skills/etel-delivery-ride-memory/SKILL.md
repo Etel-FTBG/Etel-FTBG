@@ -649,3 +649,5 @@ Dagi sent phone and desktop screenshots; PRs #1109-#1114 merged, one zip each. S
 - Lesson: `rides_offer_price_ensure()` runs ALTER TABLE, which ends a MySQL transaction, so it must run before `beginTransaction()`.
 - App: `js/ride-group.js` (Group trip button on Book tab, sheet with Join / Start / My group), `js/driver-group.js` (card on the Requests tab). Tests: `tests/ride_group_smoke.py` (48 checks, in run_integration.sh), `tests/ui_ride_group.js` (20, by hand), `tests/ci/check_ride_group.py`.
 - Not done yet / ideas: paying a share from the wallet, live map for co-riders, separate drop-off points per rider, group badge in the driver's request list, admin view of groups, Amharic review by a native reader.
+
+- Admin view of groups (PR group-admin): Admin > Ride > Group trips (`js/admin-ride-groups.js`, `RideGroupAdminController.php`): list with filters and search, counts, cancel a group that has not started, switches `ride_group_on` and `ride_group_radius_km` (paused = new groups, joins, driver posts refused with 409; running groups carry on). Smoke part 8 needs `require_admin_2fa=0` (CI sets it).

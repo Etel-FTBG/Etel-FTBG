@@ -1872,6 +1872,9 @@ switch ($action) {
     case 'admin_ride_offers_get': case 'admin_ride_offers_save': case 'admin_ride_area_save': case 'admin_ride_area_delete':
         require __DIR__ . '/controllers/RideOffersAdminController.php';
         break;
+    case 'admin_ride_groups': case 'admin_ride_group_cancel': case 'admin_ride_groups_save':
+        require __DIR__ . '/controllers/RideGroupAdminController.php';
+        break;
     case 'admin_shield_get': case 'admin_shield_save': case 'admin_shield_events': case 'admin_shield_bans': case 'admin_shield_ban': case 'admin_shield_unban': case 'admin_shield_geo_check':
         require __DIR__ . '/controllers/ShieldController.php';
     case 'session_ping': case 'stream_ticket': case 'admin_idle_get': case 'admin_idle_save':
