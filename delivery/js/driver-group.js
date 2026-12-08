@@ -89,6 +89,7 @@ function paint() {
     h += '<p>' + esc(tx('intro')) + '</p><button type="button" class="g-b" data-g="open">' + esc(tx('post')) + '</button>';
   }
   if (document.activeElement && document.activeElement.id === 'dgp-dest') return;   // do not rebuild the form while typing
+  if (form && !cur && el.querySelector('#dgp-dest')) return;   // the form is open: the 15 second refresh must not rebuild it (that emptied the place he had picked)
   el.innerHTML = h;
   if (form && !cur) wirePlaces();
 }
