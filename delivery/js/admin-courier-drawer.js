@@ -181,6 +181,7 @@ function render(d, row, dr, H) {
     var t = cp.getAttribute('data-copy');
     try { navigator.clipboard.writeText(t).then(function () { K.toast('Code copied'); }, function () { K.toast(t); }); } catch (e) { K.toast(t); }
   });
+  if (window.AdminCourierDocs) { try { window.AdminCourierDocs.mount(dr, d); } catch (e) { /* the documents panel is extra */ } }
 }
 
 window.AdminCourierDrawer = { render: render };

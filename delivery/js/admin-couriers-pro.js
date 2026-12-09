@@ -154,7 +154,7 @@ function drawer(d, row, dr) {
   if (window.AdminCourierDrawer) { try { return window.AdminCourierDrawer.render(d, row, dr, H); } catch (e) { K.toast('Courier drawer problem: ' + (e && e.message ? e.message : e), true); } }
   if (!V.libTried) {   // the page did not load the premium drawer (an old admin.html): load it here once, then draw again
     V.libTried = true;
-    var sc = document.createElement('script'); sc.src = 'js/admin-courier-drawer.js?v=4';
+    var sc = document.createElement('script'); sc.src = 'js/admin-courier-drawer.js?v=5';
     sc.onload = function () { if (K.drawerEl() === dr || K.drawerEl()) drawer(d, row, dr); };
     sc.onerror = function () { /* the older drawer below stays */ };
     document.head.appendChild(sc);
