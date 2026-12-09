@@ -76,8 +76,9 @@ function ride_group_ensure($pdo) {
 function ride_group_max_seats($vtype) {
     $v = strtolower((string)$vtype);
     if ($v === 'moto') return 0;
-    if ($v === 'bajaj' || $v === 'qute') return 3;
-    return 4;
+    $max = ($v === 'bajaj' || $v === 'qute') ? 3 : 4;
+    $cap = function_exists('ride_group_admin_seat_cap') ? ride_group_admin_seat_cap() : 0;   // Admin > Ride > Group trips > limits
+    return ($cap >= 2 && $cap < $max) ? $cap : $max;
 }
 
 /* Admin switch (Admin > Ride > Group trips): off pauses new groups, joins and driver posts. Running groups carry on. */
@@ -376,3 +377,4 @@ function ride_group_view($pdo, $g, $uid, $forDriver = false) {
 }
 
 }
+require_once __DIR__ . '/ride_group_safety.php';

@@ -281,6 +281,7 @@ jobs:
           python3 delivery/tests/ci/check_admin_sso.py
           python3 delivery/tests/ci/check_etel_apps.py
           python3 delivery/tests/ci/check_ride_group.py
+          python3 delivery/tests/ci/check_group_safety.py
           python3 delivery/tests/ci/check_driver_fix.py
           python3 delivery/tests/ci/check_courier_docs.py
           python3 delivery/tests/ci/check_admin_boards.py

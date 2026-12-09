@@ -55,6 +55,7 @@ function rg_seats($body, $vtype) {
     return $seats;
 }
 
+if (in_array($action, array('ride_group_create', 'ride_group_join', 'driver_group_post'), true)) ride_group_assert_not_blocked($pdo, $uid);   // Admin > Group trips > blocked people
 $rgPausedActions = array('ride_group_quote', 'ride_group_create', 'ride_group_nearby', 'ride_group_join', 'ride_group_book', 'driver_group_post');
 if (in_array($action, $rgPausedActions, true) && !ride_group_enabled($pdo)) fail('Group trips are paused for now. Please book a normal ride.', 409, array('paused' => true));
 
@@ -67,6 +68,7 @@ case 'ride_group_quote': {
     $vtype = rg_vtype($pdo, $body);
     $dist = rg_distance($body, $plat, $plng, $dlat, $dlng);
     $total = round(rides_calc_fare($pdo, $dist, $vtype)['fare']);
+    ride_group_assert_total_ok($pdo, $total);
     $opts = array();
     for ($n = 2; $n <= ride_group_max_seats($vtype); $n++) $opts[] = array('seats' => $n, 'fraction' => ride_group_fraction($n), 'share' => ride_group_share($total, $n));
     ok(array('total_fare' => $total, 'distance_km' => round($dist, 2), 'vehicle_type' => $vtype, 'options' => $opts));
@@ -87,6 +89,7 @@ case 'ride_group_create': {
     if (ride_group_user_live_group($pdo, $uid)) fail('You are already in a group trip. Leave it first.', 409);
     $dist = rg_distance($body, $plat, $plng, $dlat, $dlng);
     $total = round(rides_calc_fare($pdo, $dist, $vtype)['fare']);
+    ride_group_assert_total_ok($pdo, $total);
     $wait = max(5, min(120, intval(isset($body['wait_minutes']) ? $body['wait_minutes'] : 30)));
     $pdo->beginTransaction();
     $pdo->prepare("INSERT INTO ride_groups (kind, creator_id, vehicle_type, seats_total, pickup_lat, pickup_lng, pickup_address, dropoff_lat, dropoff_lng, dropoff_address, distance_km, total_fare, status, expires_at, created_at)
@@ -312,6 +315,7 @@ case 'driver_group_post': {
     $seats = rg_seats($body, $vtype);
     $dist = rg_distance($body, $plat, $plng, $dlat, $dlng);
     $total = round(rides_calc_fare($pdo, $dist, $vtype)['fare']);
+    ride_group_assert_total_ok($pdo, $total);
     $in = max(0, min(60, intval(isset($body['depart_in']) ? $body['depart_in'] : 10)));
     $pdo->prepare("INSERT INTO ride_groups (kind, creator_id, driver_id, vehicle_type, seats_total, pickup_lat, pickup_lng, pickup_address, dropoff_lat, dropoff_lng, dropoff_address, distance_km, total_fare, status, depart_at, expires_at, created_at)
                    VALUES ('driver',?,?,?,?,?,?,?,?,?,?,?,?, 'open', DATE_ADD(NOW(), INTERVAL ? MINUTE), DATE_ADD(NOW(), INTERVAL ? MINUTE), NOW())")
