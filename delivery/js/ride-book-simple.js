@@ -8,7 +8,7 @@ if (window.__etelBookSimple) return;
 window.__etelBookSimple = true;
 
 var KEY = 'etel_book_more';
-var EXTRA = '#rop-box,#rp-box,#etel-group-btn,#etel-schedule-btn,#view-book a.loc-card[href*="delivery.etel.et"]';
+var EXTRA = '#rop-box,#rp-box,#etel-group-btn,#view-book a.loc-card[href*="delivery.etel.et"]';   // the schedule (Now / later) button stays visible next to the payment row
 function lang() { try { return localStorage.getItem('etel_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
 var T = { en: { more: 'More options', less: 'Fewer options', hint: 'Group trip, offer your own price, promo code, send a package' } };
 function tx(k) { return T.en[k]; }

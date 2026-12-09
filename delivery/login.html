@@ -761,6 +761,7 @@ html[data-etel-on] .del-lang-switch{position:static!important;margin:0 0 10px au
 </div>
 
 <!-- Core scripts (same as original login.html) -->
+<script src="js/etel-ride-home.js?v=1"></script>
 <script src="js/core.js?v=5.20"></script>
 <script src="js/login.js?v=4.4"></script>
 <script src="js/etel-2fa.js?v=1"></script>
@@ -959,9 +960,9 @@ function showRoleTabs() {
    hole. Falls back to null so callers use their normal role-based default. */
 function safeRedirectTarget() {
   var allowed = ['ride/', 'customer.html', 'courier/', 'driver/', 'servicegiver.html', 'admin.html'];
-  if (_forceRideRedirect) return 'ride/';
+  if (_forceRideRedirect) return window.etelRideHome ? etelRideHome('ride/') : 'ride/';   // on ride.etel.et the Ride app is "/", not "/ride/"
   var r = new URLSearchParams(location.search).get('redirect');
-  return (r && allowed.indexOf(r) !== -1) ? r : null;
+  return (r && allowed.indexOf(r) !== -1) ? (window.etelRideHome ? etelRideHome(r) : r) : null;
 }
 var ROLE_IDS = { customer:'tab-c', courier:'tab-d', driver:'tab-r', service_giver:'tab-s', ride:'tab-ride' };
 // Ride isn't a real backend role - Ride passengers are just customers,
@@ -1262,7 +1263,7 @@ async function doEtelIdLogin() {
     var target = (_role === 'customer') ? 'customer.html' : ((ur === 'admin' && map[_role]) ? map[_role] : (map[ur] || 'customer.html'));
     // Ride-only accounts (audit test users) on the Driver tab go to the Driver app if they are drivers, else the Ride app - never the Delivery customer page.
     if (u && u.ride_scoped && _role === 'driver') target = (ur === 'driver') ? 'driver/' : 'ride/';
-    if (_autoRole) target = autoTarget(u);
+    if (_autoRole) target = autoTarget(u); target = (window.etelRideHome ? etelRideHome(target) : target);
     // Staff signing in via admin_etelid_login carry a staff_role from
     // EtelGroup's Employees panel (Dispatcher, Finance, Traffic Officer,
     // Manager, etc.) - land them on the admin page most relevant to that
@@ -1335,7 +1336,7 @@ async function doLogin() {
     var target = (_role === 'customer') ? 'customer.html' : ((ur === 'admin' && map[_role]) ? map[_role] : (map[ur] || 'index.html'));
     // Ride-only accounts (audit test users) on the Driver tab go to the Driver app if they are drivers, else the Ride app - never the Delivery customer page.
     if (u && u.ride_scoped && _role === 'driver') target = (ur === 'driver') ? 'driver/' : 'ride/';
-    if (_autoRole) target = autoTarget(u);
+    if (_autoRole) target = autoTarget(u); target = (window.etelRideHome ? etelRideHome(target) : target);
     // Same staff-role landing as the EtelID path (doEtelIdLogin above) -
     // now that the backend also returns staff_role for a plain
     // phone+password login, not just admin_etelid_login, this needs the

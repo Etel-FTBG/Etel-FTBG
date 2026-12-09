@@ -1,0 +1,24 @@
+"""Guards the ride.etel.et address fix: the helper exists, login.html uses it for every ride/ redirect, the pages that link to ride/ load it,
+ride-nearby-cars.js defines hideNearbyCarMarkers and is loaded, and no inline handlers."""
+import os
+import re
+import sys
+
+root = os.path.abspath(os.path.join(__file__, '..', '..', '..', '..'))
+read = lambda p: open(os.path.join(root, p), encoding='utf-8', errors='replace').read()
+bad = []
+login = read('delivery/login.html')
+if 'etel-ride-home.js' not in login or login.count('etelRideHome(') < 4:
+    bad.append('login.html must load etel-ride-home.js and pass every ride/ target through etelRideHome')
+for f in ('admin.html', 'customer.html', 'servicegiver.html', 'index.html'):
+    if 'etel-ride-home.js' not in read('delivery/' + f):
+        bad.append(f + ' links to ride/ but does not load etel-ride-home.js')
+cars = read('delivery/js/ride-nearby-cars.js')
+if 'hideNearbyCarMarkers' not in cars or 'ride-nearby-cars.js' not in read('delivery/ride/index.html'):
+    bad.append('ride-nearby-cars.js must define hideNearbyCarMarkers and be loaded by ride/index.html')
+for f in ('delivery/js/etel-ride-home.js', 'delivery/js/ride-nearby-cars.js'):
+    if re.search(r'\bon(click|change|input)=', read(f)):
+        bad.append(f + ' must not use inline handlers')
+if bad:
+    print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)
+print('ok: ride address fix and nearby cars wired')
