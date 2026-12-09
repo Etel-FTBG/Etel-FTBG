@@ -5,6 +5,7 @@ let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fai
 const ROOT = path.join(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { let p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.statusCode = 404; return r.end(''); } r.setHeader('Content-Type', MIME[path.extname(p)] || 'application/octet-stream'); r.end(fs.readFileSync(p)); });
+const FIX = {};
 const DRIVERS = () => [
   { id: 1, name: 'Abebe Kebede', phone: '+251911000001', online: 1, onboarded: 1, identity_match: 'matched', vehicle_type: 'Bajaj', vehicle_plate: 'AA 1111', total_rides: 40, rating: 4.8, last_seen: '2026-11-23 10:00:00' },
   { id: 2, name: 'Bekele Tola', phone: '+251911000002', online: 0, onboarded: 0, identity_match: 'pending', vehicle_type: 'Motorcycle', vehicle_plate: '', total_rides: 0, rating: 0, last_seen: null },
@@ -13,6 +14,7 @@ const DRIVERS = () => [
 (async () => {
   await new Promise(r => srv.listen(0, r)); const HOST = 'http://127.0.0.1:' + srv.address().port; const b = await chromium.launch();
   for (const mode of [{ n: 'desktop', w: 1300, h: 900, maps: true }, { n: 'mobile', w: 390, h: 844, maps: false }]) {
+    for (const k in FIX) delete FIX[k];
     const calls = []; let SUS = [{ user_id: 4, name: 'Dawit Alemu', phone: '+251911000004', suspended_at: '2026-11-22 09:00:00', suspended_reason: 'Rude' }];
     const ctx = await b.newContext({ viewport: { width: mode.w, height: mode.h }, serviceWorkers: 'block' });
     await ctx.addInitScript((maps) => {
@@ -27,6 +29,9 @@ const DRIVERS = () => [
       else if (a === 'admin_get_drivers') data = { drivers: DRIVERS() };
       else if (a === 'admin_get_suspended_drivers') data = { suspended: SUS };
       else if (a === 'admin_get_live_drivers') data = { drivers: [{ user_id: 1, name: 'Abebe Kebede', lat: 7.06, lng: 38.47, vehicle_type: 'Bajaj', vehicle_plate: 'AA 1111' }] };
+      else if (a === 'admin_driver_fix_status') data = { requests: FIX };
+      else if (a === 'admin_driver_ask_changes') { calls.push(d); FIX[String(d.user_id)] = { status: 'open', items: d.items }; }
+      else if (a === 'driver_fix_close') { calls.push(d); }
       else if (a === 'admin_approve_driver_identity') { calls.push(d); data = { approved: true, fully_onboarded: true }; }
       else if (a === 'admin_reject_driver_identity') { calls.push(d); }
       else if (a === 'admin_suspend_driver') { calls.push(d); SUS.push({ user_id: d.user_id, suspended_at: '2026-11-23 12:00:00', suspended_reason: d.reason }); }
@@ -55,7 +60,17 @@ const DRIVERS = () => [
     await p.locator('#panel-ridedrivers .rdv-card[data-uid="3"] [data-review]').click(); await p.waitForTimeout(500);
     const d3 = p.locator('.ak-dr'); const t3 = await d3.innerText();
     t(n + ': a complete driver shows licence details and photos', /L-77/.test(t3) && /1990-01-01/.test(t3) && (await d3.locator('img').count()) === 2 && /does not match/i.test(t3), t3.slice(0, 200));
-    await d3.locator('[data-ap]').click(); await p.waitForTimeout(600);
+    t(n + ': a flagged driver offers Ask for changes', (await p.locator('.ak-dr [data-ask]').count()) === 1);
+    await p.locator('.ak-dr [data-ask]').click(); await p.waitForTimeout(200);
+    await p.locator('.ak-dr [data-fixsend]').click(); await p.waitForTimeout(300);
+    t(n + ': sending with nothing ticked is refused on the screen', !calls.some(c => c.items));
+    await p.locator('.ak-dr [data-fixitem="selfie"]').check(); await p.locator('.ak-dr [data-fixitem="licence_photo"]').check();
+    await p.fill('.ak-dr [data-fixnote]', 'Blurry, retake in daylight'); await p.locator('.ak-dr [data-fixsend]').click(); await p.waitForTimeout(600);
+    const ask = calls.filter(c => c.items)[0];
+    t(n + ': Send gives the ticked items and the note', ask && ask.user_id === 3 && ask.items.join() === 'selfie,licence_photo' && ask.note === 'Blurry, retake in daylight', JSON.stringify(ask));
+    t(n + ': the card now says Asked for changes', /Asked for changes/.test(await p.innerText('#panel-ridedrivers .rdv-card[data-uid="3"]')) && (await p.locator('.ak-dr').count()) === 0);
+    await p.locator('#panel-ridedrivers .rdv-card[data-uid="3"] [data-review]').click(); await p.waitForTimeout(400);
+    await p.locator('.ak-dr [data-ap]').click(); await p.waitForTimeout(600);
     t(n + ': Approve sends admin_approve_driver_identity for that driver', calls.some(c => c.user_id === 3 && c.reason === undefined), JSON.stringify(calls));
     t(n + ': after approval the card is no longer flagged', !/ID does not match/.test(await p.innerText('#panel-ridedrivers .rdv-card[data-uid="3"]')) && (await p.locator('.ak-dr').count()) === 0);
     await p.locator('#panel-ridedrivers .rdv-card[data-uid="2"] [data-review]').click(); await p.waitForTimeout(400);

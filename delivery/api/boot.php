@@ -2003,6 +2003,9 @@ switch ($action) {
     case 'get_hub_apps': case 'app_status': case 'admin_hub_apps_get': case 'admin_hub_apps_save': case 'admin_hub_content_get': case 'admin_hub_content_save': case 'admin_hub_settings_save':
         require __DIR__ . '/controllers/HubAppsController.php';
         break;
+    case 'admin_driver_ask_changes': case 'admin_driver_fix_status': case 'driver_get_fix_request': case 'driver_fix_close':
+        require __DIR__ . '/controllers/RideDriverFixController.php';
+        break;
     case 'admin_driver_trust': case 'admin_gps_clear':
         require __DIR__ . '/controllers/TrustController.php';
         break;

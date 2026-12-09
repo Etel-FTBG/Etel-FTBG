@@ -3431,6 +3431,8 @@ case 'driver_update_profile': {
             $resp['message'] = 'Could not verify against EtelID right now - your details were saved and will be checked automatically once reachable.';
         }
     }
+    require_once __DIR__ . '/../lib/driver_fix.php';
+    etel_fix_mark_resubmitted($pdo, intval($u['id']));   // an open "please fix" request from the admin is now answered
     ok($resp);
     break;
 }
