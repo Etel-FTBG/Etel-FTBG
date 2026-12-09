@@ -379,6 +379,7 @@ function rides_get_active_for_driver($pdo, $uid) {
     $s->execute(array($uid));
     $r = $s->fetch();
     if (!$r) return null;
+    if (!empty($r['for_name'])) { require_once __DIR__ . '/ride_for_other.php'; $r = rides_for_other_apply($r); }   // ride booked for someone else
 
     /* Live meter fare, computed off ACTUAL traveled_km (0 at trip start),
        not the static pre-trip booking estimate (fare_estimate/distance_km).

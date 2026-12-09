@@ -122,8 +122,9 @@ function rides_pull_for_driver($pdo, $uid, $me) {
     try {
         require_once __DIR__ . '/ride_price_offer.php';
         rides_offer_price_ensure($pdo); // adds rides.rider_offer on a fresh database
+        require_once __DIR__ . '/ride_for_other.php'; rides_for_other_ensure($pdo);
         $s = $pdo->prepare("SELECT r.id, r.pickup_lat, r.pickup_lng, r.dropoff_lat, r.dropoff_lng, r.pickup_address, r.dropoff_address, r.distance_km, r.fare_final, r.fare_estimate, r.rider_offer,
-                   r.created_at, u.name AS passenger_name
+                   r.created_at, r.for_name, u.name AS passenger_name
             FROM rides r JOIN users u ON u.id = r.passenger_id
             WHERE r.status = 'searching' AND r.passenger_id != ? AND (r.expires_at IS NULL OR r.expires_at > NOW())
               AND (LOWER(r.vehicle_type) = LOWER(?) OR r.vehicle_type IS NULL)
@@ -147,6 +148,7 @@ function rides_pull_for_driver($pdo, $uid, $me) {
                      'trip_km' => round(floatval($r['distance_km']), 1), 'fare' => round($fare), 'rider_offer' => floatval($r['rider_offer']) > 0 ? round(floatval($r['rider_offer'])) : 0,
                      'from_driver_km' => round($dist, 1), 'eta_min' => max(1, (int) round($dist / 25 * 60)), 'waiting_s' => $age,
                      'passenger_name' => $r['passenger_name'] ? preg_replace('/\s.*$/', '', $r['passenger_name']) : '', 'tags' => $tags);
+        if (!empty($r['for_name'])) { $row['passenger_name'] = preg_replace('/\s.*$/', '', $r['for_name']) . ' (for someone else)'; }
         if ($tags) { $out['offers'][] = $row; continue; }
         if ($set['ride_pull_on'] >= 1 && $age >= $set['ride_pull_after_secs'] && $dist >= $set['ride_pull_min_km']) $out['pull'][] = $row;
     }

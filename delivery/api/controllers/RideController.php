@@ -218,6 +218,7 @@ require_once __DIR__ . '/../lib/ride_promo.php';
 require_once __DIR__ . '/../lib/ride_tip.php';
 require_once __DIR__ . '/../lib/ride_statement.php';
 require_once __DIR__ . '/../lib/ride_price_offer.php';
+require_once __DIR__ . '/../lib/ride_for_other.php';
 require_once __DIR__ . '/../lib/ride_quote_cap.php';   // fare versus quote: warn the rider, cap the final fare
 
 /* True only if $url points at a file THIS user uploaded through upload.php for
@@ -1255,6 +1256,7 @@ case 'book_ride': {
     }
     $pdo->prepare("INSERT INTO rides ($cols) VALUES ($ph)")->execute($vals);
     $new_ride_id = intval($pdo->lastInsertId());
+    rides_for_other_save($pdo, $new_ride_id, $body);   // booked for someone else (optional)
     if ($offerIn > 0) {
         // fare_final carries the offer, so every driver screen already shows the offered price; fare_estimate keeps the quote
         $pdo->prepare("UPDATE rides SET rider_offer=?, fare_final=? WHERE id=?")->execute(array($offerIn, $offerIn, $new_ride_id));
@@ -2539,8 +2541,9 @@ case 'driver_get_nearby_requests': {
     $myVtype = ($me && !empty($me['vehicle_type'])) ? $me['vehicle_type'] : 'bajaj';
     rides_ensure_exclusions_table($pdo);
     rides_offer_price_ensure($pdo);
+    rides_for_other_ensure($pdo);
     $s = $pdo->prepare(
-        "SELECT r.id, r.pickup_lat, r.pickup_lng, r.dropoff_lat, r.dropoff_lng,
+        "SELECT r.id, r.pickup_lat, r.pickup_lng, r.dropoff_lat, r.dropoff_lng, r.for_name,
                 r.pickup_address, r.dropoff_address, r.distance_km, r.fare_final, r.rider_offer, r.fare_estimate,
                 (SELECT c.price FROM ride_counter_offers c WHERE c.ride_id = r.id AND c.driver_id = ? AND c.status = 'pending') AS my_counter,
                 r.expires_at, r.created_at, TIMESTAMPDIFF(SECOND, r.created_at, NOW()) AS age_s, u.name AS passenger_name
@@ -2590,7 +2593,8 @@ case 'driver_get_nearby_requests': {
             $ob = rides_offer_bounds($pdo, floatval($r['fare_estimate']) > 0 ? $r['fare_estimate'] : $r['fare_final']);
             $r['offer_max'] = $ob['max'];
         }
-        $out[] = $r;
+        if (!empty($r['for_name'])) $r = rides_for_other_apply($r, true);   // ride booked for someone else: the offer shows who rides
+         $out[] = $r;
     }
     // Offer waves (lib/ride_offer.php): the nearest drivers see a new request first, the rest a few seconds later.
     if ($me && $me['lat'] !== null && $me['lng'] !== null) {
