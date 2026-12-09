@@ -124,3 +124,14 @@ Remove that name's part of the block (each part starts with `# NAME.etel.et`) an
 - Dagi: in `public_html/.htaccess` (make a `.htaccess.bakN` copy first) find the two lines under `# delivery.etel.et`: `RewriteCond %{HTTP_HOST} ^delivery\.etel\.et$ [NC]` and `RewriteRule ^$ /delivery/ [L]`. Change ONLY the second line, the one that says `^$ /delivery/` (NOT the last line of the block: the last rule of the block, `^(.+/)$ /delivery/$1 [L]`, must stay), to `RewriteRule ^$ /customer [R=302,QSA,L]`. (On 4 Dec 2026 the last rule was replaced by mistake; the live file was fixed the same day.) Save, clear SpeedyCache, test in a private window: `https://delivery.etel.et/` shows the customer page and the address bar says `delivery.etel.et/customer`.
 - Roll-back: put the old second line back (`RewriteRule ^$ /delivery/ [L]`) or the `.bakN` copy.
 - Honest note: NOT run on Apache or LiteSpeed (no web server in the test machine). Checked by `check_etet_short.py` (rule shape, targets exist) and by reading the rules in order. The rest of the delivery block was tested on a local Apache earlier (2 Dec).
+
+## Addendum (10 Dec 2026): `ride.etel.et/ride/` shows the wrong address
+Links and redirects written as `ride/` (login.html after sign in, the Ride tile on admin / customer / service pages) turn into `https://ride.etel.et/ride/` on the short name. The pages now use `js/etel-ride-home.js`: on ride.etel.et `ride/` becomes `/`. Old bookmarks of `ride.etel.et/ride/` still open the app (the address bar keeps `/ride/`).
+Optional server rule (NOT tested, add under the ride.etel.et block in `public_html/.htaccess` only if you want old `/ride/` links moved to `/`; THE_REQUEST keeps `/` itself from looping):
+```apache
+RewriteCond %{HTTP_HOST} ^ride\.etel\.et$ [NC]
+RewriteCond %{THE_REQUEST} "^(GET|HEAD) /ride/?(\?| )"
+RewriteCond %{QUERY_STRING} !(^|&)source=pwa(&|$)
+RewriteRule ^ride/?$ https://ride.etel.et/ [R=302,L]
+```
+Driver app addresses in use today (all work, each name keeps its own sign in): `delivery.etel.et/delivery/driver/` (Etel apps menu, EtelId portal, EtelGebeya admin menu), `ride.etel.et/driver/` (from the Ride app and from a sign in on ride.etel.et), `ethelmarket.com/delivery/driver/` (EtelId setting, installed app: start_url `/delivery/driver/?source=pwa`).

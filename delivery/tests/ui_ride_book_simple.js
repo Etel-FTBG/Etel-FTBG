@@ -16,7 +16,8 @@ const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   await p.evaluate(() => { const v = document.getElementById('view-book'); ['rop-box', 'rp-box', 'etel-group-btn', 'etel-schedule-btn'].forEach(id => { const d = document.createElement('div'); d.id = id; d.textContent = id; v.appendChild(d); }); });
   await p.waitForTimeout(400);
   t('first visit: addresses, payment row and the vehicle button show', await vis(p, '#lc') && await vis(p, '#pay') && await vis(p, '#go'));
-  t('first visit: the extras are hidden (package, price, promo, group, schedule)', !(await vis(p, '#pk')) && !(await vis(p, '#rop-box')) && !(await vis(p, '#rp-box')) && !(await vis(p, '#etel-group-btn')) && !(await vis(p, '#etel-schedule-btn')));
+  t('first visit: the extras are hidden (package, price, promo, group)', !(await vis(p, '#pk')) && !(await vis(p, '#rop-box')) && !(await vis(p, '#rp-box')) && !(await vis(p, '#etel-group-btn')));
+  t('the schedule button stays visible next to payment', await vis(p, '#etel-schedule-btn'));
   t('the More options chip is there and says what is inside', /More options/.test(await p.innerText('#bk-more')) && /Group trip/.test(await p.innerText('#bk-more')));
   await p.click('#bk-more'); await p.waitForTimeout(200);
   t('tap shows every extra and the chip says Fewer options', await vis(p, '#pk') && await vis(p, '#rop-box') && await vis(p, '#etel-group-btn') && /Fewer options/.test(await p.innerText('#bk-more')));
