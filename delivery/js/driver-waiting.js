@@ -47,7 +47,16 @@ function flag(on) { try { if (on) localStorage.setItem(KEY, '1'); else localStor
 function flagged() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
 
 /* ---------- the waiting card ---------- */
+function cardCss() {
+  if (document.getElementById('dw-css')) return;
+  var st = document.createElement('style'); st.id = 'dw-css';
+  st.textContent = '#dw-box,#dw-box *{color:#F4EBD0 !important;-webkit-text-fill-color:#F4EBD0 !important;background-image:none}' +
+    '#dw-box h2{color:#F2CC6B !important;-webkit-text-fill-color:#F2CC6B !important}' +
+    '#dw-box button.go{background-image:linear-gradient(135deg,#FFE9A8,#D4AF37) !important;color:#1c1500 !important;-webkit-text-fill-color:#1c1500 !important}';
+  document.head.appendChild(st);
+}
 function card() {
+  cardCss();
   var box = document.getElementById('dw-box');
   if (!isWaiting(D) || FIX) { if (box) box.style.display = 'none'; return; }
   if (!box) {
@@ -68,7 +77,7 @@ function card() {
   box.innerHTML = '<div style="max-width:380px;width:100%;text-align:center"><div style="font-size:54px;margin-bottom:8px">&#9203;</div>' +
     '<h2 id="dw-title" style="margin:0 0 8px;font-size:22px;color:#F2CC6B">' + esc(tx('wait')) + '</h2>' +
     '<p style="margin:0 0 14px;line-height:1.5;opacity:.88">' + esc(tx('waitp')) + '</p>' + extra +
-    (canFix ? '<button type="button" data-dw="fix" style="' + b + 'border:0;margin-bottom:10px;background:linear-gradient(135deg,#FFE9A8,#D4AF37);color:#1c1500">' + esc(tx('fix')) + '</button>' : '') +
+    (canFix ? '<button type="button" class="go" data-dw="fix" style="' + b + 'border:0;margin-bottom:10px;background:linear-gradient(135deg,#FFE9A8,#D4AF37);color:#1c1500">' + esc(tx('fix')) + '</button>' : '') +
     '<button type="button" data-dw="again" style="' + b + 'border:1px solid rgba(212,175,55,.6);background:transparent;color:inherit">' + esc(tx('again')) + '</button>' +
     '<button type="button" data-dw="out" style="' + b + 'margin-top:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-weight:500;font-size:14px;padding:12px">' + esc(tx('out')) + '</button></div>';
 }
@@ -129,7 +138,7 @@ window.etelDriverWaitFix = function (items) {
 function phCss() {
   if (document.getElementById('dwp-css')) return;
   var s = document.createElement('style'); s.id = 'dwp-css';
-  s.textContent = '#dwp{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.75);font-family:system-ui,sans-serif}' +
+  s.textContent = '#dwp,#dwp *{color:#F4EBD0 !important;-webkit-text-fill-color:#F4EBD0 !important}#dwp h3{color:#F2CC6B !important;-webkit-text-fill-color:#F2CC6B !important}#dwp .dwp-m{color:#ffb4a8 !important;-webkit-text-fill-color:#ffb4a8 !important}#dwp .go,#dwp .go *{color:#1c1500 !important;-webkit-text-fill-color:#1c1500 !important}#dwp{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.75);font-family:system-ui,sans-serif}' +
     '#dwp .dwp-b{width:100%;max-width:400px;max-height:94vh;overflow:auto;border-radius:18px;padding:18px;background:#16141f;color:#f4efe0;border:1px solid rgba(212,175,55,.5)}' +
     '#dwp h3{margin:0 0 6px;color:#F2CC6B;font-size:19px}#dwp p{margin:0 0 12px;font-size:13.5px;opacity:.85}' +
     '#dwp .dwp-s{display:block;margin-bottom:10px;padding:10px;border:1px dashed rgba(212,175,55,.6);border-radius:12px;cursor:pointer;font-size:14px}' +
