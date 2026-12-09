@@ -9,9 +9,11 @@ require_once __DIR__ . '/../push.php';
 require_once __DIR__ . '/../lib/ride_fare.php';
 require_once __DIR__ . '/../lib/ride_group.php';
 require_once __DIR__ . '/../lib/ride_group_pay.php';
+require_once __DIR__ . '/../lib/ride_group_safety.php';
 
 function rga_settings($pdo) {
-    return array('ride_group_on' => ride_group_enabled($pdo) ? 1 : 0, 'ride_group_radius_km' => ride_group_radius_km($pdo));
+    $l = ride_group_limits($pdo);
+    return array('ride_group_on' => ride_group_enabled($pdo) ? 1 : 0, 'ride_group_radius_km' => ride_group_radius_km($pdo), 'seats_max' => $l['seats_max'], 'max_total' => $l['max_total']);
 }
 function rga_row($pdo, $g) {
     $ride = ride_group_ride($pdo, $g);
@@ -22,7 +24,7 @@ function rga_row($pdo, $g) {
     $walletPaid = round(array_sum(ride_group_paid_map($pdo, $g['id'])));
     $people = array();
     foreach ($mem as $i => $m) {
-        $people[] = array('name' => $m['name'], 'phone' => $m['phone'], 'share' => $i === 0 ? ride_group_lead_share($total, $n) : ride_group_share($total, $n), 'pickup_address' => $m['pickup_address']);
+        $people[] = array('user_id' => intval($m['user_id']), 'blocked' => ride_group_is_blocked($pdo, $m['user_id']), 'name' => $m['name'], 'phone' => $m['phone'], 'share' => $i === 0 ? ride_group_lead_share($total, $n) : ride_group_share($total, $n), 'pickup_address' => $m['pickup_address']);
     }
     $names = array();
     foreach (array(intval($g['creator_id']), intval($g['driver_id'] ? $g['driver_id'] : ($ride ? $ride['driver_id'] : 0))) as $uid) {
@@ -31,7 +33,12 @@ function rga_row($pdo, $g) {
         $q->execute(array($uid));
         $names[] = $q->fetch(PDO::FETCH_ASSOC);
     }
-    return array('id' => intval($g['id']), 'kind' => $g['kind'], 'state' => $state, 'created_at' => $g['created_at'], 'vehicle_type' => $g['vehicle_type'],
+    $dpos = null; $dId = intval($g['driver_id'] ? $g['driver_id'] : ($ride ? $ride['driver_id'] : 0));
+    if ($dId && ride_group_is_live($state)) {
+        try { $dq = $pdo->prepare('SELECT lat, lng, last_seen FROM ride_drivers WHERE user_id=? LIMIT 1'); $dq->execute(array($dId)); $dr = $dq->fetch(PDO::FETCH_ASSOC);
+              if ($dr && $dr['lat']) $dpos = array('lat' => floatval($dr['lat']), 'lng' => floatval($dr['lng']), 'seen' => $dr['last_seen']); } catch (Exception $e) { $dpos = null; }
+    }
+    return array('sos_open' => ride_group_open_sos($pdo, $g['id']), 'driver_pos' => $dpos, 'driver_id' => $dId, 'id' => intval($g['id']), 'kind' => $g['kind'], 'state' => $state, 'created_at' => $g['created_at'], 'vehicle_type' => $g['vehicle_type'],
         'seats_total' => intval($g['seats_total']), 'riders' => $n, 'total_fare' => round($total), 'distance_km' => floatval($g['distance_km']),
         'pickup_address' => $g['pickup_address'], 'dropoff_address' => $g['dropoff_address'], 'pickup_lat' => floatval($g['pickup_lat']), 'pickup_lng' => floatval($g['pickup_lng']),
         'wallet_paid' => $walletPaid, 'refund_due' => ($walletPaid > 0 && ($state === 'cancelled' || $state === 'expired')),
