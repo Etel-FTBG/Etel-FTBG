@@ -59,7 +59,7 @@ function card(d) {
     '<div class="ak-fh" style="margin:8px 0 0">' + esc(Number(d.total_rides || 0)) + ' rides · rating ' + esc(Number(d.rating || 0) || '-') + ' · seen ' + esc(ago(d.last_seen)) +
     (d.suspended_at ? ' · suspended ' + esc(ago(d.suspended_at)) + (d.suspended_reason ? ': “' + esc(d.suspended_reason) + '”' : '') : '') + '</div>' +
     '<div class="ak-acts" style="margin-top:10px">' + (d.phone ? '<a class="ak-btn" href="tel:' + esc(d.phone) + '">📞 Call</a>' : '') +
-    '<button type="button" class="ak-btn" data-docs="' + esc(d.id) + '">📄 Documents</button>' +
+    (s === 'pending' || s === 'mismatch' ? '<button type="button" class="ak-btn gold" data-review="' + esc(d.id) + '">Review and approve</button>' : '<button type="button" class="ak-btn" data-review="' + esc(d.id) + '">📄 Details</button>') +
     (d.suspended_at ? '<button type="button" class="ak-btn gold" data-unsus="' + esc(d.id) + '">Let drive again</button>' : '<button type="button" class="ak-btn danger" data-sus="' + esc(d.id) + '">Suspend</button>') + '</div></div>';
   return h;
 }
@@ -150,12 +150,76 @@ function startTimer() {
   S.timer = setInterval(function () { var p = panel(); if (!p || !p.classList.contains('active') || document.hidden) return; loadLive(); }, 20000);
 }
 function find(id) { return S.drivers.filter(function (d) { return Number(d.id) === Number(id); })[0]; }
+
+/* ---- one driver in full: photos, licence, vehicle, and the decision (Approve / Decline / Suspend) ---- */
+function pic(u) { u = String(u || ''); return (/^(https?:)?\/\//i.test(u) || u.charAt(0) === '/') ? u : ''; }
+function thumb(u, label) {
+  var h = pic(u);
+  if (!h) return '<div class="ak-fh" style="flex:1;min-width:96px;padding:18px 6px;text-align:center;border:1px dashed rgba(127,127,127,.4);border-radius:10px">' + esc(label) + '<br>not added</div>';
+  return '<a href="' + esc(h) + '" target="_blank" rel="noopener" style="flex:1;min-width:96px;text-align:center;text-decoration:none"><img src="' + esc(h) + '" alt="' + esc(label) + '" loading="lazy" style="width:100%;height:96px;object-fit:cover;border-radius:10px;border:1px solid rgba(127,127,127,.3)"><div class="ak-fh" style="margin-top:3px">' + esc(label) + '</div></a>';
+}
+function missing(d) {
+  var m = [];
+  if (!d.vehicle_type) m.push('vehicle type'); if (!d.vehicle_plate) m.push('plate number');
+  if (!pic(d.selfie_url)) m.push('selfie'); if (!pic(d.license_photo_url)) m.push('licence photo');
+  return m;
+}
+function openDriver(d) {
+  var s = stateOf(d), miss = missing(d), canApprove = (s === 'pending' || s === 'mismatch') && !miss.length;
+  var head = '<div class="ak-nm"><b>' + esc(d.name || 'No name') + '</b><small>' + esc(d.phone || '') + '</small></div>' + pillFor(d);
+  var body = '';
+  if (s === 'pending' || s === 'mismatch') {
+    body += '<div class="ak-fh" style="margin:0 0 10px">' + (s === 'mismatch' ? 'The licence name or date of birth did not match the EtelID record. Look at the photos, then decide.' : 'This driver registered by themselves and waits for you. Check the photos and the licence, then approve or decline.') + '</div>';
+    if (miss.length) body += '<div class="ak-fh" style="margin:0 0 10px;color:#d6364a"><b>Cannot approve yet.</b> The driver has not added: ' + esc(miss.join(', ')) + '. Ask them to finish in the driver app.</div>';
+  }
+  body += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px">' + thumb(d.selfie_url, 'Selfie') + thumb(d.license_photo_url, 'Licence') + '</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px">' + thumb(d.vehicle_photo_front, 'Vehicle front') + thumb(d.vehicle_photo_side, 'Vehicle side') + thumb(d.vehicle_photo_back, 'Vehicle back') + '</div>';
+  body += K.kv([['Name', d.name || ''], ['Phone', d.phone || ''], ['Registered', d.created_at ? K.ago(d.created_at) : ''],
+    ['Vehicle', [d.vehicle_type, d.vehicle_make, d.vehicle_color].filter(Boolean).join(' · ')], ['Plate', d.vehicle_plate || ''],
+    ['Licence name', d.license_name || ''], ['Licence number', d.license_number || ''], ['Date of birth', d.license_dob || ''],
+    ['ID check', d.identity_match === 'mismatch' ? 'Does not match EtelID' : (d.identity_match === 'matched' ? 'Matches EtelID' : (d.identity_match || ''))],
+    ['Rides', String(Number(d.total_rides || 0))], ['Rating', Number(d.rating || 0) ? String(d.rating) : ''], ['Last seen', ago(d.last_seen)],
+    ['Suspended', d.suspended_at ? ago(d.suspended_at) + (d.suspended_reason ? ': ' + d.suspended_reason : '') : '']]);
+  var foot = '';
+  if (d.phone) foot += '<a class="ak-btn" href="tel:' + esc(d.phone) + '">📞 Call</a>';
+  if (canApprove) foot += '<button type="button" class="ak-btn good" data-ap="' + esc(d.id) + '">✓ Approve</button>';
+  if ((s === 'pending' || s === 'mismatch') && !d.suspended_at) foot += '<button type="button" class="ak-btn danger" data-dc="' + esc(d.id) + '">Decline…</button>';
+  else if (d.suspended_at) foot += '<button type="button" class="ak-btn gold" data-dun="' + esc(d.id) + '">Let drive again</button>';
+  else foot += '<button type="button" class="ak-btn danger" data-dsus="' + esc(d.id) + '">Suspend…</button>';
+  var dr = K.openDrawer(head, body, foot);
+  dr.addEventListener('click', function (e) {
+    var t = e.target, b; if (!t.closest) return;
+    if ((b = t.closest('[data-ap]'))) {
+      b.disabled = true;
+      K.api('admin_approve_driver_identity', { user_id: d.id }).then(function (res) {
+        if (!K.okRes(res)) { b.disabled = false; K.toast(K.failText(res, 'Could not approve.'), true); return; }
+        var full = !!K.data(res).fully_onboarded;
+        if (full) { d.onboarded = 1; d.identity_match = 'matched'; }
+        K.closeDrawer(); render(); K.toast(full ? 'Driver approved. They can go online now.' : 'ID approved, but the driver still has to finish their profile.', !full);
+      });
+    } else if ((b = t.closest('[data-dc],[data-dsus]'))) {
+      var decline = b.hasAttribute('data-dc');
+      K.confirm({ title: (decline ? 'Decline ' : 'Suspend ') + (d.name || 'this driver') + '?', text: decline ? 'The driver is suspended and cannot go online. You can let them drive again later.' : 'They go offline now and cannot drive until you let them again.', label: decline ? 'Decline' : 'Suspend', danger: true, reason: 'Why? (the driver does not see this)', required: decline }).then(function (r) {
+        if (!r) return;
+        var why = r.reason || '';
+        K.api(decline ? 'admin_reject_driver_identity' : 'admin_suspend_driver', { user_id: d.id, reason: why }).then(function (res) {
+          if (K.okRes(res)) { d.suspended_at = new Date().toISOString().slice(0, 19).replace('T', ' '); d.suspended_reason = why; d.online = 0; K.closeDrawer(); render(); K.toast(decline ? 'Driver declined' : 'Driver suspended'); }
+          else K.toast(K.failText(res, 'Could not do it.'), true);
+        });
+      });
+    } else if ((b = t.closest('[data-dun]'))) {
+      K.api('admin_unsuspend_driver', { user_id: d.id }).then(function (res) {
+        if (K.okRes(res)) { d.suspended_at = null; d.suspended_reason = null; K.closeDrawer(); render(); K.toast('Driver can drive again'); } else K.toast(K.failText(res, 'Could not do it.'), true);
+      });
+    }
+  });
+}
 function onClick(e) {
   var t = e.target, b; if (!t.closest) return;
   if ((b = t.closest('[data-kpi]'))) { S.filter = b.getAttribute('data-kpi'); render(); return; }
   if (t.closest('[data-add]')) { if (window.EtelDriverRegister && EtelDriverRegister.open) EtelDriverRegister.open(); else K.toast('The driver form is not loaded. Refresh the page.', true); return; }
   if (t.closest('[data-live-refresh]')) { loadLive().then(function () { K.toast('Updated'); }); return; }
-  if ((b = t.closest('[data-docs]'))) { if (typeof window.switchPage === 'function') window.switchPage('trust', document.querySelector('.nav-item[data-page="trust"]')); return; }
+  if ((b = t.closest('[data-review]'))) { var rd = find(b.getAttribute('data-review')); if (rd) openDriver(rd); return; }
   if ((b = t.closest('[data-sus]'))) {
     var d = find(b.getAttribute('data-sus')); if (!d) return;
     K.confirm({ title: 'Suspend ' + (d.name || 'this driver') + '?', text: 'They go offline now and cannot drive until you let them again.', label: 'Suspend', danger: true, reason: 'Why? (the driver does not see this)' }).then(function (r) {
