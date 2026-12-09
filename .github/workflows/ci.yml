@@ -284,6 +284,7 @@ jobs:
           python3 delivery/tests/ci/check_group_safety.py
           python3 delivery/tests/ci/check_driver_fix.py
           python3 delivery/tests/ci/check_driver_waiting.py
+          python3 delivery/tests/ci/check_ride_recent.py
           python3 delivery/tests/ci/check_courier_docs.py
           python3 delivery/tests/ci/check_admin_boards.py
           python3 delivery/tests/ci/check_admin_nav.py

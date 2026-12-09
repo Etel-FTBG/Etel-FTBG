@@ -62,7 +62,7 @@ function initials(n) { var p = String(n || '?').trim().split(/\s+/); return (p[0
 window.EtelGroupUI = {
   ready: true, esc: esc,
   css: css,
-  route: function (a, b) { return '<div class="gx-route"><div class="gx-pt">' + esc(a || '...') + '</div><div class="gx-pt b">' + esc(b || '...') + '</div></div>'; },
+  route: function (a, b) { return '<div class="gx-route"><div class="gx-pt">' + esc(a || 'Starts near the driver') + '</div><div class="gx-pt b">' + esc(b || 'Set when you join') + '</div></div>'; },
   seats: function (total, riders, mine) {
     var o = '<div class="gx-seats" aria-label="' + esc(riders + '/' + total) + '">';
     for (var i = 0; i < total; i++) o += '<span class="gx-seat' + (i < riders ? ' on' : '') + (mine && i === 0 && riders > 0 ? ' me' : '') + '">' + PERSON + '</span>';
