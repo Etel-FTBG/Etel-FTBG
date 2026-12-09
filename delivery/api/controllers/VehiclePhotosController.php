@@ -8,11 +8,19 @@
 // ============================================================
 require_once __DIR__ . '/../lib/vehicle_photos.php';
 
+/* A driver who is still waiting for approval is not promoted to the driver role yet, but has a ride_drivers row: treat as driver. */
+function etel_vp_role($pdo, $u) {
+    $role = isset($u['role']) ? $u['role'] : '';
+    if ($role === 'courier' || $role === 'driver') return $role;
+    try { $q = $pdo->prepare('SELECT 1 FROM ride_drivers WHERE user_id = ? LIMIT 1'); $q->execute(array($u['id'])); if ($q->fetchColumn()) return 'driver'; } catch (Exception $e) { }
+    return $role;
+}
+
 switch ($action) {
 
 case 'vehicle_photos_get': {
     $pdo = db(); $u = require_auth($pdo);
-    $role = isset($u['role']) ? $u['role'] : '';
+    $role = etel_vp_role($pdo, $u);
     if ($role !== 'courier' && $role !== 'driver') fail('Only couriers and drivers have vehicle pictures.', 403);
     $p = etel_vp_get($pdo, $role, $u['id']);
     $needed = !etel_vp_complete($p);
@@ -25,11 +33,12 @@ case 'vehicle_photos_get': {
 
 case 'vehicle_photos_save': {
     $pdo = db(); $u = require_auth($pdo);
-    $role = isset($u['role']) ? $u['role'] : '';
+    $role = etel_vp_role($pdo, $u);
     if ($role !== 'courier' && $role !== 'driver') fail('Only couriers and drivers have vehicle pictures.', 403);
     $urls = etel_vp_clean($body);
     if (!array_filter($urls)) fail('Send at least one picture of the vehicle.', 400);
     etel_vp_save($pdo, $role, $u['id'], $urls);
+    if ($role === 'driver') { require_once __DIR__ . '/../lib/driver_fix.php'; etel_fix_mark_resubmitted($pdo, intval($u['id'])); }
     $p = etel_vp_get($pdo, $role, $u['id']);
     ok(array('saved' => true, 'have' => array('front' => $p['front'] !== '', 'side' => $p['side'] !== '', 'back' => $p['back'] !== ''), 'complete' => etel_vp_complete($p)));
     break;

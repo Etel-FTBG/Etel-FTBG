@@ -60,7 +60,11 @@ function load() {
 document.addEventListener('click', function (e) {
   var t = e.target && e.target.closest ? e.target.closest('[data-dfx]') : null; if (!t || !cur) return;
   if (t.getAttribute('data-dfx') === 'hide') { hidden = String(cur.id); paint(); return; }
+  /* driver-waiting.js knows every place a fix can happen (wizard step or the vehicle pictures panel) */
+  if (typeof window.etelDriverWaitFix === 'function') { window.etelDriverWaitFix(cur.items || []); return; }
   var first = 4; (cur.items || []).forEach(function (k) { if ((STEP[k] || 1) < first) first = STEP[k] || 1; });
+  var o = document.getElementById('reg-overlay');
+  if (o && o.classList.contains('open') && typeof window.regGoStep === 'function') { window.regGoStep(first); return; }
   if (typeof window.openReg === 'function') {
     window.openReg();
     setTimeout(function () { if (typeof window.regGoStep === 'function') window.regGoStep(first); }, 600);
