@@ -7,7 +7,7 @@
  *   - Navigation    → Network-first, fallback to offline.html
  */
 
-const CACHE_NAME   = 'etel-v353';
+const CACHE_NAME   = 'etel-v354';
 const API_CACHE    = 'etel-api-v7';
 const IMG_CACHE    = 'etel-img-v8';
 
@@ -191,7 +191,10 @@ self.addEventListener('notificationclick', e => {
     e.waitUntil(
         clients.matchAll({type:'window'}).then(cs => {
             const c = cs.find(c => c.focus);
-            if (c) { c.focus(); c.navigate(e.notification.data); }
+            const d = e.notification.data;
+            let other = false;
+            try { other = typeof d === 'string' && /^https?:/i.test(d) && new URL(d).origin !== self.location.origin; } catch (x) {}
+            if (c && !other) { c.focus(); c.navigate(d); }
             else clients.openWindow(e.notification.data || './login.html');
         })
     );

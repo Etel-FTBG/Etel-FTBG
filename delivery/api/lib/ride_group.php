@@ -239,7 +239,7 @@ function ride_group_push_drivers($pdo, $g, $rideId) {
         foreach (rides_offer_first_push_targets($pdo, $in, floatval($g['pickup_lat']), floatval($g['pickup_lng'])) as $rd) {
             etel_push_send_async($pdo, intval($rd['user_id']), 'Group trip request nearby!',
                 'ETB ' . number_format(floatval($g['total_fare']), 0) . ' total - ' . round($rd['km'], 1) . ' km away',
-                array('type' => 'new_ride_request', 'ride_id' => $rideId, 'url' => '/delivery/driver/'));
+                array('type' => 'new_ride_request', 'ride_id' => $rideId, 'url' => 'https://ride.etel.et/driver/'));
         }
     } catch (Exception $e) { error_log('[ETEL][group] driver push failed: ' . $e->getMessage()); }
 }

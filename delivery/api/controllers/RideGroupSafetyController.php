@@ -51,7 +51,7 @@ case 'ride_group_sos': {
     foreach ($members as $m) { if (intval($m['user_id']) !== $uid) $others[] = intval($m['user_id']); }
     if ($drv && $drv !== $uid) $others[] = $drv;
     foreach (array_unique($others) as $o) {
-        etel_push_send_async($pdo, $o, 'SOS in your group trip', $name . ' pressed the SOS button. ETEL support was told. Please check on them.', array('type' => 'ride_group_sos', 'url' => '/delivery/ride/'));
+        etel_push_send_async($pdo, $o, 'SOS in your group trip', $name . ' pressed the SOS button. ETEL support was told. Please check on them.', array('type' => 'ride_group_sos', 'url' => 'https://ride.etel.et/'));
         $told++;
     }
     error_log('[ETEL][ride-group] SOS in group ' . intval($g['id']) . ' by user ' . $uid);
@@ -95,7 +95,7 @@ case 'admin_ride_group_block': {
     $reason = isset($body['reason']) ? mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', (string)$body['reason'])), 0, 160) : '';
     $pdo->prepare("INSERT INTO ride_group_blocks (user_id, reason, blocked_by, created_at) VALUES (?,?,?, NOW()) ON DUPLICATE KEY UPDATE reason=VALUES(reason), blocked_by=VALUES(blocked_by)")
         ->execute(array($t, $reason, intval($a['id'])));
-    etel_push_send_async($pdo, $t, 'Group trips are not available for you', 'ETEL stopped group trips for your account. You can still book a normal ride. Contact support to ask why.', array('url' => '/delivery/ride/'));
+    etel_push_send_async($pdo, $t, 'Group trips are not available for you', 'ETEL stopped group trips for your account. You can still book a normal ride. Contact support to ask why.', array('url' => 'https://ride.etel.et/'));
     error_log('[ETEL][ride-group] user ' . $t . ' blocked from group trips by admin ' . intval($a['id']));
     ok(array('blocked' => true));
     break;

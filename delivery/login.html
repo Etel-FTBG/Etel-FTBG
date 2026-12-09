@@ -761,7 +761,7 @@ html[data-etel-on] .del-lang-switch{position:static!important;margin:0 0 10px au
 </div>
 
 <!-- Core scripts (same as original login.html) -->
-<script src="js/etel-ride-home.js?v=1"></script>
+<script src="js/etel-ride-home.js?v=2"></script>
 <script src="js/core.js?v=5.20"></script>
 <script src="js/login.js?v=4.4"></script>
 <script src="js/etel-2fa.js?v=1"></script>
@@ -1385,7 +1385,7 @@ async function doRegister() {
     showAlert('Account created! Signing in...','ok');
     setTimeout(async function() {
       var lr=await api('login',{phone:phone,password:pw});
-      if(lr.success) { Auth.save(lr.data); var u=Auth.getUser(); var map={customer:'customer.html',courier:'courier/',driver:'driver/',service_giver:'servicegiver.html',admin:'admin.html'}; location.href=safeRedirectTarget()||map[u&&u.role]||'index.html'; }
+      if(lr.success) { Auth.save(lr.data); var u=Auth.getUser(); var map={customer:'customer.html',courier:'courier/',driver:'driver/',service_giver:'servicegiver.html',admin:'admin.html'}; location.href=(function(t){return window.etelRideHome?etelRideHome(t):t;})(safeRedirectTarget()||map[u&&u.role]||'index.html'); }
     }, 800);
   } catch(err) {
     if(btn) btn.disabled=false; if(txt) txt.textContent='Create Account →';
@@ -1453,7 +1453,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
     var u = Auth.getUser();
     var map={admin:'admin.html',service_giver:'servicegiver.html',courier:'courier/',driver:'driver/'};
-    location.href = safeRedirectTarget() || map[u&&u.role] || 'customer.html';
+    location.href = (function(t){return window.etelRideHome?etelRideHome(t):t;})(safeRedirectTarget() || map[u&&u.role] || 'customer.html');
     return;
   }
   var params = new URLSearchParams(location.search);

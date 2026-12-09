@@ -712,7 +712,7 @@ case 'driver_counter_offer': {
     try {
         etel_push_send($pdo, intval($r['passenger_id']), 'New price offer',
             'A driver offers ETB ' . number_format($price, 0) . ' for your trip. Open the app to choose.',
-            array('action' => 'ride_counter', 'ride_id' => $rid, 'url' => '/delivery/ride/'));
+            array('action' => 'ride_counter', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/'));
     } catch (Exception $e) { /* push is best effort */ }
     ok(array('request_id' => $rid, 'price' => $price, 'status' => 'pending'));
     break;
@@ -784,7 +784,7 @@ case 'ride_counter_accept': {
     try {
         etel_push_send($pdo, intval($c['driver_id']), 'Your price was accepted',
             'The rider accepted ETB ' . number_format(floatval($c['price']), 0) . '. Head to the pickup.',
-            array('action' => 'ride_accepted', 'ride_id' => $rid, 'url' => '/delivery/driver/'));
+            array('action' => 'ride_accepted', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/driver/'));
     } catch (Exception $e) { /* push is best effort */ }
     ok(array('ride_id' => $rid, 'driver_id' => intval($c['driver_id']), 'agreed_fare' => floatval($c['price'])));
     break;
@@ -1289,7 +1289,7 @@ case 'book_ride': {
                service, and every driver's push starts at once instead of one after another. */
             etel_push_send_async($pdo, intval($rd['user_id']), 'New ride request nearby!',
                 'ETB ' . number_format($fare, 0) . ' \u2022 ' . round($rd['km'], 1) . ' km away',
-                array('type' => 'new_ride_request', 'ride_id' => $new_ride_id, 'url' => '/delivery/driver/'));
+                array('type' => 'new_ride_request', 'ride_id' => $new_ride_id, 'url' => 'https://ride.etel.et/driver/'));
         }
     } catch (Exception $e) { error_log('[ETEL][push] nearby-driver push failed: ' . $e->getMessage()); }
 
@@ -3487,7 +3487,7 @@ case 'driver_accept_ride': {
         $dn = $dnRow ? $dnRow['name'] : 'Your driver';
         etel_push_send($pdo, intval($acceptedRide['passenger_id']), 'Ride Accepted',
             $dn . ' is on the way. Track on map.',
-            array('action' => 'ride_accepted', 'ride_id' => $rid, 'url' => '/delivery/ride/'));
+            array('action' => 'ride_accepted', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/'));
     }
     ok($acceptedRide);
     break;
@@ -3626,7 +3626,7 @@ case 'driver_hail_customer': {
         try {
             etel_push_send($pdo, intval($cust['id']), 'Street hail started',
                 'A driver started a trip with you. If this is not you, open ETEL Ride and cancel it now.',
-                array('action' => 'ride_street_hail', 'url' => '/delivery/ride/'));
+                array('action' => 'ride_street_hail', 'url' => 'https://ride.etel.et/'));
         } catch (Exception $e) { /* best-effort */ }
     }
     ok(rides_get_active_for_driver($pdo, $u['id']));
@@ -3971,7 +3971,7 @@ case 'driver_cancel_ride': {
         try {
             etel_push_send($pdo, intval($r['passenger_id']), 'Ride cancelled',
                 'Your driver cancelled this ride.',
-                array('action' => 'ride_cancelled', 'ride_id' => $rid, 'url' => '/delivery/ride/'));
+                array('action' => 'ride_cancelled', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/'));
         } catch (Exception $e) { /* push is best-effort */ }
         ok(array('cancelled' => true, 'redispatched' => false));
         break;
@@ -4071,7 +4071,7 @@ case 'send_ride_message': {
             try {
                 $preview = mb_strlen($msg_body) > 80 ? mb_substr($msg_body, 0, 77) . '...' : $msg_body;
                 etel_push_send($pdo, $otherId, ($role === 'driver' ? 'Message from your driver' : 'Message from your passenger'), $preview,
-                    array('action' => 'ride_chat', 'ride_id' => intval($ride_id), 'url' => ($role === 'driver' ? '/delivery/ride/' : '/delivery/driver/')));
+                    array('action' => 'ride_chat', 'ride_id' => intval($ride_id), 'url' => ($role === 'driver' ? 'https://ride.etel.et/' : 'https://ride.etel.et/driver/')));
             } catch (Exception $e) { /* best-effort */ }
         }
     }

@@ -230,7 +230,7 @@ case 'admin_phone_book_ride': {
         foreach (rides_offer_first_push_targets($pdo, $inRange, $plat, $plng) as $rd) {
             etel_push_send_async($pdo, intval($rd['user_id']), 'New ride request nearby!',
                 'ETB ' . number_format($fare, 0) . ' • ' . round($rd['km'], 1) . ' km away',
-                array('type' => 'new_ride_request', 'ride_id' => $rid, 'url' => '/delivery/driver/'));
+                array('type' => 'new_ride_request', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/driver/'));
         }
     } catch (Exception $e) { error_log('[ETEL][push] phone-booking push failed: ' . $e->getMessage()); }
     ok(array('ride_id' => $rid, 'passenger_id' => $cid, 'fare' => $fare, 'open' => $open ? 1 : 0, 'new_account' => $newAcct ? 1 : 0));

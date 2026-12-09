@@ -68,8 +68,8 @@ case 'ride_group_chat_send': {
     $who = trim(strtok((string)$u['name'], ' ')); if ($who === '') $who = 'A rider';
     $drv = ride_group_driver_id($pdo, $g);
     $to = array();
-    foreach (ride_group_members($pdo, $gid) as $m) { if (intval($m['user_id']) !== $uid) $to[intval($m['user_id'])] = '/delivery/ride/'; }
-    if ($drv && $drv !== $uid) $to[$drv] = '/delivery/driver/';
+    foreach (ride_group_members($pdo, $gid) as $m) { if (intval($m['user_id']) !== $uid) $to[intval($m['user_id'])] = 'https://ride.etel.et/'; }
+    if ($drv && $drv !== $uid) $to[$drv] = 'https://ride.etel.et/driver/';
     foreach ($to as $tid => $url) {
         etel_push_send_async($pdo, $tid, 'Group chat: ' . $who, mb_substr($text, 0, 80), array('type' => 'ride_group_chat', 'group_id' => $gid, 'url' => $url));
     }

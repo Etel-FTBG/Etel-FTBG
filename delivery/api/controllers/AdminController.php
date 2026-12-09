@@ -1365,14 +1365,14 @@ case 'admin_create_announcement': {
                 $driverIds = $pdo->query("SELECT DISTINCT user_id FROM ride_drivers")->fetchAll(PDO::FETCH_COLUMN);
                 if ($driverIds) {
                     etel_push_send_multi($pdo, $driverIds, $title, mb_substr($bodytxt, 0, 150),
-                        array('type' => 'announcement', 'announcement_id' => $newAnnouncementId, 'url' => '/delivery/driver/'));
+                        array('type' => 'announcement', 'announcement_id' => $newAnnouncementId, 'url' => 'https://ride.etel.et/driver/'));
                 }
             }
             if ($audience === 'riders' || $audience === 'all') {
                 $riderIds = $pdo->query("SELECT DISTINCT passenger_id FROM rides")->fetchAll(PDO::FETCH_COLUMN);
                 if ($riderIds) {
                     etel_push_send_multi($pdo, $riderIds, $title, mb_substr($bodytxt, 0, 150),
-                        array('type' => 'announcement', 'announcement_id' => $newAnnouncementId, 'url' => '/delivery/ride/'));
+                        array('type' => 'announcement', 'announcement_id' => $newAnnouncementId, 'url' => 'https://ride.etel.et/'));
                 }
             }
         } catch (Exception $pushEx) {

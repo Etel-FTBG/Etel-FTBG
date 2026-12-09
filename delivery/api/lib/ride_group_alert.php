@@ -73,7 +73,7 @@ function ride_group_alert_riders($pdo, $g) {
             $pdo->prepare("UPDATE ride_group_watch SET last_alert_at=NOW() WHERE user_id=?")->execute(array($t['user_id']));
             etel_push_send_async($pdo, $t['user_id'], 'Group trip near you',
                 ($to !== '' ? 'Going to ' . mb_substr($to, 0, 60) . '. ' : '') . 'Your share about ETB ' . number_format($share, 0) . ' - ' . round($t['km'], 1) . ' km away. ' . $seats . ' seats.',
-                array('type' => 'ride_group_open', 'group_id' => intval($g['id']), 'url' => '/delivery/ride/'));
+                array('type' => 'ride_group_open', 'group_id' => intval($g['id']), 'url' => 'https://ride.etel.et/'));
         }
         return count($list);
     } catch (Exception $e) { error_log('[ETEL][group] rider alert failed: ' . $e->getMessage()); return 0; }

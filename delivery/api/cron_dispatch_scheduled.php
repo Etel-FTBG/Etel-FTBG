@@ -158,13 +158,13 @@ foreach ($rows as $row) {
             if ($d <= 8) {
                 etel_push_send($pdo, intval($rd['user_id']), 'Scheduled ride request nearby!',
                     round($d, 1) . ' km away - a pre-booked ride just came due',
-                    array('type' => 'new_ride_request', 'ride_id' => $id, 'url' => '/delivery/driver/'));
+                    array('type' => 'new_ride_request', 'ride_id' => $id, 'url' => 'https://ride.etel.et/driver/'));
             }
         }
 
         etel_push_send($pdo, intval($row['passenger_id']), 'Finding your driver',
             'Your scheduled ride is now searching for a nearby driver',
-            array('type' => 'ride_dispatched', 'ride_id' => $id, 'url' => '/delivery/ride/'));
+            array('type' => 'ride_dispatched', 'ride_id' => $id, 'url' => 'https://ride.etel.et/'));
 
         $dispatched[] = $id;
     } catch (Exception $e) {

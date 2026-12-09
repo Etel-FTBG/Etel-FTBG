@@ -208,7 +208,7 @@ case 'ride_group_join': {
     $notify = ($g['kind'] === 'driver') ? array(intval($g['driver_id'])) : array(intval($g['creator_id']));
     foreach ($notify as $nid) {
         etel_push_send_async($pdo, $nid, 'Someone joined your group trip', $who . ' joined. ' . $n . ' of ' . intval($g['seats_total']) . ' seats are taken.',
-            array('url' => ($g['kind'] === 'driver' ? '/delivery/driver/' : '/delivery/ride/')));
+            array('url' => ($g['kind'] === 'driver' ? 'https://ride.etel.et/driver/' : 'https://ride.etel.et/')));
     }
     ok(array('group' => ride_group_view($pdo, ride_group_get($pdo, $gid), $uid)));
     break;
@@ -267,7 +267,7 @@ case 'ride_group_cancel': {
     if ($ride) $pdo->prepare("UPDATE rides SET status='cancelled' WHERE id=? AND status='searching'")->execute(array(intval($ride['id'])));
     $pdo->commit();
     foreach (ride_group_members($pdo, $gid) as $m) {
-        if (intval($m['user_id']) !== $uid) etel_push_send_async($pdo, intval($m['user_id']), 'Group trip cancelled', 'The organiser cancelled the group trip.', array('url' => '/delivery/ride/'));
+        if (intval($m['user_id']) !== $uid) etel_push_send_async($pdo, intval($m['user_id']), 'Group trip cancelled', 'The organiser cancelled the group trip.', array('url' => 'https://ride.etel.et/'));
     }
     ok(array('cancelled' => true));
     break;
@@ -383,7 +383,7 @@ case 'ride_group_pay_wallet': {
     $drv = $g['driver_id'] ? intval($g['driver_id']) : ($ride && $ride['driver_id'] ? intval($ride['driver_id']) : 0);
     if ($drv) {
         $who = trim(strtok((string)$u['name'], ' ')); if ($who === '') $who = 'A rider';
-        etel_push_send_async($pdo, $drv, 'Group trip: wallet payment', $who . ' paid ETB ' . number_format($share, 0) . ' with Etel Pay. Collect less cash.', array('url' => '/delivery/driver/'));
+        etel_push_send_async($pdo, $drv, 'Group trip: wallet payment', $who . ' paid ETB ' . number_format($share, 0) . ' with Etel Pay. Collect less cash.', array('url' => 'https://ride.etel.et/driver/'));
     }
     ok(array('group' => ride_group_view($pdo, ride_group_get($pdo, $gid), $uid)));
     break;
@@ -425,7 +425,7 @@ case 'driver_group_cancel': {
     if ($ride) $pdo->prepare("UPDATE rides SET status='cancelled' WHERE id=? AND status='accepted'")->execute(array(intval($ride['id'])));
     $pdo->commit();
     foreach (ride_group_members($pdo, $gid) as $m) {
-        etel_push_send_async($pdo, intval($m['user_id']), 'Group trip cancelled', 'The driver cancelled this group trip.', array('url' => '/delivery/ride/'));
+        etel_push_send_async($pdo, intval($m['user_id']), 'Group trip cancelled', 'The driver cancelled this group trip.', array('url' => 'https://ride.etel.et/'));
     }
     ok(array('cancelled' => true));
     break;
