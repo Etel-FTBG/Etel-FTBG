@@ -10,9 +10,12 @@ bad = []
 login = read('delivery/login.html')
 if 'etel-ride-home.js' not in login or login.count('etelRideHome(') < 4:
     bad.append('login.html must load etel-ride-home.js and pass every ride/ target through etelRideHome')
-for f in ('admin.html', 'customer.html', 'servicegiver.html', 'index.html'):
-    if 'etel-ride-home.js' not in read('delivery/' + f):
-        bad.append(f + ' links to ride/ but does not load etel-ride-home.js')
+for f in ('admin.html', 'customer.html', 'servicegiver.html', 'index.html', 'ride/index.html', 'driver/index.html', 'courier/index.html', 'courier/courier-index.html'):
+    if 'etel-ride-home.js?v=2' not in read('delivery/' + f):
+        bad.append(f + ' links to ride/ or driver/ but does not load etel-ride-home.js v2')
+for f in ('delivery/api/controllers/RideController.php', 'delivery/api/lib/ride_offer.php', 'delivery/api/lib/hub_apps.php', 'delivery/js/etel-apps.js'):
+    if '/delivery/driver/' in read(f):
+        bad.append(f + ' still points at /delivery/driver/ (the driver address is https://ride.etel.et/driver/)')
 cars = read('delivery/js/ride-nearby-cars.js')
 if 'hideNearbyCarMarkers' not in cars or 'ride-nearby-cars.js' not in read('delivery/ride/index.html'):
     bad.append('ride-nearby-cars.js must define hideNearbyCarMarkers and be loaded by ride/index.html')

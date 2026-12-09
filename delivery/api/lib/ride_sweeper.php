@@ -47,7 +47,7 @@ function rides_sweeper_push($pdo, $userId, $title, $body, $rideId) {
     if (!function_exists('etel_push_send') || !$userId) return;
     try {
         etel_push_send($pdo, intval($userId), $title, $body,
-            array('action' => 'ride_auto_closed', 'ride_id' => $rideId, 'url' => '/delivery/ride/'));
+            array('action' => 'ride_auto_closed', 'ride_id' => $rideId, 'url' => 'https://ride.etel.et/'));
     } catch (Exception $e) { /* best-effort */ }
 }
 

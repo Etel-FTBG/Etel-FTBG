@@ -13,7 +13,7 @@ require_once __DIR__ . '/sms_send.php';
 
 if (!function_exists('fa_sms_link')) {
 
-function fa_sms_link() { return 'ethelmarket.com/delivery/ride/'; }
+function fa_sms_link() { return 'ride.etel.et'; }
 
 /* kind => array(title, when-it-is-sent, mode) for the admin screen. */
 function fa_sms_kinds() {

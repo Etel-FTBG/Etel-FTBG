@@ -95,7 +95,7 @@ case 'admin_ride_group_cancel': {
     $drv = $g['driver_id'] ? intval($g['driver_id']) : ($ride ? intval($ride['driver_id']) : 0);
     if ($drv) $who[] = $drv;
     foreach (array_unique($who) as $uid) {
-        etel_push_send_async($pdo, $uid, 'Group trip cancelled', 'Etel cancelled this group trip.' . ($reason !== '' ? ' ' . $reason : ''), array('url' => '/delivery/ride/'));
+        etel_push_send_async($pdo, $uid, 'Group trip cancelled', 'Etel cancelled this group trip.' . ($reason !== '' ? ' ' . $reason : ''), array('url' => 'https://ride.etel.et/'));
     }
     error_log('[ETEL][ride-group] group ' . intval($g['id']) . ' cancelled by admin ' . intval($u['id']) . ($reason !== '' ? ' (' . $reason . ')' : ''));
     ok(array('cancelled' => true));

@@ -90,7 +90,7 @@ function ride_group_push_fare_change($pdo, $g, $res, $exceptUid) {
         if (intval($m['user_id']) === intval($exceptUid)) continue;
         etel_push_send_async($pdo, intval($m['user_id']), 'Group trip price changed',
             'The trip is now ETB ' . number_format($res['new_total'], 0) . ' in all. Your share: ETB ' . number_format(ride_group_share($res['new_total'], $n), 0) . '.',
-            array('url' => '/delivery/ride/'));
+            array('url' => 'https://ride.etel.et/'));
     }
 }
 

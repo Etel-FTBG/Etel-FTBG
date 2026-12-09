@@ -962,7 +962,7 @@ function etelBecomeDriver() {
   try {
     if (typeof Auth !== 'undefined' && Auth.isLoggedIn && Auth.isLoggedIn()) {
       var u = Auth.getUser ? Auth.getUser() : null;
-      if (u && u.role === 'driver') { location.href = '../driver/'; return; }
+      if (u && u.role === 'driver') { location.href = (window.etelRideHome ? etelRideHome('../driver/') : '../driver/'); return; }
     }
   } catch (e) {}
   var base = (typeof ETEL !== 'undefined' && ETEL.api) ? ETEL.api.replace('api/boot.php', '') : '../';
@@ -1588,6 +1588,7 @@ function apiBase() {
 </script>
 <script src="../js/apk-download-badge.js?v=2" data-role="ride"></script>
 <script src="../js/etel-help-fab.js?v=2" data-app="ride" defer></script>
+<script src="../js/etel-ride-home.js?v=2" defer></script>
 <script src="../js/etel-apps.js?v=2" data-app="ride" defer></script>
 </body>
 </html>

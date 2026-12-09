@@ -14,8 +14,8 @@ if (!function_exists('hub_apps_catalogue')) {
 function hub_apps_catalogue() {
     return array(
         'id'       => array('EtelID', 'Identity', 'on', '/EtelId/', 'Everyone', 'app'),
-        'ride'     => array('ETEL Ride', 'Mobility', 'on', '/delivery/ride/', 'Everyone', 'app'),
-        'driver'   => array('ETEL Driver', 'Mobility', 'on', '/delivery/driver/', 'Driver and courier accounts', 'app'),
+        'ride'     => array('ETEL Ride', 'Mobility', 'on', 'https://ride.etel.et/', 'Everyone', 'app'),
+        'driver'   => array('ETEL Driver', 'Mobility', 'on', 'https://ride.etel.et/driver/', 'Driver and courier accounts', 'app'),
         'courier'  => array('ETEL Courier', 'Delivery and services', 'on', '/delivery/courier/', 'Courier accounts', 'app'),
         'customer' => array('ETEL Delivery', 'Delivery and services', 'on', '/delivery/customer.html', 'Everyone', 'app'),
         'service'  => array('ETEL Services', 'Delivery and services', 'on', '/delivery/servicegiver.html', 'Service giver accounts', 'app'),

@@ -43,7 +43,7 @@ case 'admin_driver_ask_changes': {
     foreach ($items as $k) $names[] = $known[$k];
     etel_push_send_async($pdo, $did, 'Please update your driver documents',
         'We need: ' . implode(', ', $names) . '.' . ($note !== '' ? ' ' . mb_substr($note, 0, 80) : '') . ' Open the driver app to fix it.',
-        array('type' => 'driver_fix_request', 'url' => '/delivery/driver/'));
+        array('type' => 'driver_fix_request', 'url' => 'https://ride.etel.et/driver/'));
     ok(array('asked' => true, 'items' => $items));
     break;
 }

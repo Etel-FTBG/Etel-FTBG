@@ -42,7 +42,7 @@ function costOf(text) {
   return { chars: chars, encoding: uni ? 'Unicode' : 'GSM-7', per: per, segments: segs };
 }
 window.__etelSmsCost = costOf;
-function link() { return M.d ? M.d.link : 'ethelmarket.com/delivery/ride/'; }
+function link() { return M.d ? M.d.link : 'ride.etel.et'; }
 function resolve(t) { return String(t || '').split('{link}').join(link()); }
 function manage() { return A.can('agents.manage'); }
 function kindOf(k) { var r = null; (M.d ? M.d.kinds : []).forEach(function (x) { if (x.kind === k) r = x; }); return r; }

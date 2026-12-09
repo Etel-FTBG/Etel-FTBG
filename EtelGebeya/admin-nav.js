@@ -146,7 +146,7 @@
     ['gebeya',   'Etel Gebeya',            'https://shop.etel.et/',                            'The shop for customers'],
     ['delivery', 'Etel Delivery',          'https://delivery.etel.et/delivery/customer.html',  'Order and track deliveries'],
     ['ride',     'Etel Ride',              'https://ride.etel.et/',                            'Book a ride'],
-    ['driver',   'Etel Driver',            'https://delivery.etel.et/delivery/driver/',        'The driver app'],
+    ['driver',   'Etel Driver',            'https://ride.etel.et/driver/',        'The driver app'],
     ['group',    'Etel Group',             'https://www.etel.et/',                             'The group website']
   ];
   window.egRenderHome = function () {

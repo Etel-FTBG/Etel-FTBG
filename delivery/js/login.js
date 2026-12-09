@@ -155,7 +155,7 @@ async function doLogin(e){
       admin: 'admin.html'
     };
 
-    const dest = roleMap[ur] || 'index.html';
+    const dest = (window.etelRideHome ? window.etelRideHome(roleMap[ur] || 'index.html') : (roleMap[ur] || 'index.html'));
     // Staff who signed in via EtelID (admin_etelid_login) land on the
     // admin page most relevant to their EtelGroup role instead of
     // always starting at the full Dashboard - e.g. a Dispatcher goes
@@ -229,7 +229,7 @@ async function doRegister(e){
             service_giver: 'servicegiver.html',
             admin: 'admin.html'
           };
-          location.href = roleMap[r] || 'index.html';
+          location.href = (window.etelRideHome ? window.etelRideHome(roleMap[r] || 'index.html') : (roleMap[r] || 'index.html'));
         }
       }
     },800);

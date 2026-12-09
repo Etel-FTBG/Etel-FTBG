@@ -69,7 +69,7 @@ case 'driver_group_remove_rider': {
     $fareRes = ride_group_recalc($pdo, $g);
     $pdo->commit();
     etel_push_send_async($pdo, $rid, 'Removed from the group trip', 'The driver removed you from this group trip. You can look for another one.',
-        array('type' => 'ride_group_removed', 'group_id' => $gid, 'url' => '/delivery/ride/'));
+        array('type' => 'ride_group_removed', 'group_id' => $gid, 'url' => 'https://ride.etel.et/'));
     ride_group_push_fare_change($pdo, ride_group_get($pdo, $gid), $fareRes, $rid);
     ok(array('group' => ride_group_view($pdo, ride_group_get($pdo, $gid), $uid, true)));
     break;
@@ -90,7 +90,7 @@ case 'driver_group_message': {
     if (!$mem) fail('There are no riders in this trip yet.', 409);
     foreach ($mem as $m) {
         etel_push_send_async($pdo, intval($m['user_id']), 'Message from your driver', $text,
-            array('type' => 'ride_group_msg', 'group_id' => $gid, 'url' => '/delivery/ride/'));
+            array('type' => 'ride_group_msg', 'group_id' => $gid, 'url' => 'https://ride.etel.et/'));
     }
     ok(array('sent' => count($mem)));
     break;

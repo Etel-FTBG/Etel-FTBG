@@ -234,7 +234,7 @@ function copy(text) {
 }
 function success(d) {
   var D = S.D; S.result = d;
-  S.msg = 'Welcome to ETEL, ' + D.name + '! Your driver account is ready.\nOpen the ETEL Driver app: ' + baseUrl() + 'driver/\nPhone: ' + D.phone + '\nPassword: ' + D.pw + '\nKeep this password private.' +
+  S.msg = 'Welcome to ETEL, ' + D.name + '! Your driver account is ready.\nOpen the ETEL Driver app: https://ride.etel.et/driver/\nPhone: ' + D.phone + '\nPassword: ' + D.pw + '\nKeep this password private.' +
     (d.activated ? '\nYou can go online now.' : '\nETEL is checking your details. We will tell you when you can go online.');
   var miss = (d.missing || []).length ? '<p class="ak-fh" style="color:var(--amber,#d98e04)">Still missing: ' + esc(d.missing.join(', ')) + '. Add them, then approve the driver in Rides &gt; Drivers.</p>' : '';
   S.dr.querySelector('.ak-dr-body').innerHTML = '<div class="dv-done"><div class="dv-ok">✓</div><h3 style="margin:0 0 4px">' + (d.activated ? 'Driver is switched on' : 'Driver saved for review') + '</h3>' +

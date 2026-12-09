@@ -33,7 +33,7 @@ function rides_send_scheduled_reminders($pdo, $send, $windowMin = 30) {
             $from = trim((string) $r['pickup_address']);
             call_user_func($send, $pdo, intval($r['passenger_id']), 'Your ride is coming up',
                 'Your ETEL Ride is booked for ' . $when . ($from !== '' ? ' from ' . $from : '') . '. We will start looking for your driver then.',
-                array('type' => 'ride_reminder', 'ride_id' => intval($r['id']), 'url' => '/delivery/ride/'));
+                array('type' => 'ride_reminder', 'ride_id' => intval($r['id']), 'url' => 'https://ride.etel.et/'));
             $done[] = intval($r['id']);
         }
     } catch (Exception $e) {
