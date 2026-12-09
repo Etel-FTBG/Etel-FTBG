@@ -33,7 +33,7 @@
     var path = window.location.pathname;
     var marker = "/delivery/";
     var idx = path.indexOf(marker);
-    var base = idx >= 0 ? path.substring(0, idx + marker.length) : path.substring(0, path.lastIndexOf("/") + 1);
+    var base = idx >= 0 ? path.substring(0, idx + marker.length) : path.substring(0, path.lastIndexOf("/") + 1).replace(/\/(driver|ride|courier)\/$/, "/");
     return window.location.protocol + "//" + window.location.host + base + "api/boot.php";
   }
   function authHeaders() {

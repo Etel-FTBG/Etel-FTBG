@@ -135,7 +135,7 @@ const ETEL = {
     const loc = window.location.pathname;
     const marker = '/delivery/';
     const markerIdx = loc.indexOf(marker);
-    const dir = markerIdx >= 0 ? loc.substring(0, markerIdx + marker.length) : loc.substring(0, loc.lastIndexOf('/') + 1);
+    const dir = markerIdx >= 0 ? loc.substring(0, markerIdx + marker.length) : loc.substring(0, loc.lastIndexOf('/') + 1).replace(/\/(driver|ride|courier)\/$/, '/');
     return window.location.protocol + '//' + window.location.host + dir + 'api/boot.php';
   })(),
 

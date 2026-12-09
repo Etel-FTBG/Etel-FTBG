@@ -25,7 +25,7 @@
     function dir() {
         var loc = window.location.pathname, mk = '/delivery/', i = loc.indexOf(mk);
         return window.location.protocol + '//' + window.location.host +
-            (i >= 0 ? loc.substring(0, i + mk.length) : loc.substring(0, loc.lastIndexOf('/') + 1));
+            (i >= 0 ? loc.substring(0, i + mk.length) : loc.substring(0, loc.lastIndexOf('/') + 1).replace(/\/(driver|ride|courier)\/$/, '/'));
     }
     function apiUrl() {
         try { if (typeof ETEL !== 'undefined' && ETEL && ETEL.api) return ETEL.api; } catch (e) {}

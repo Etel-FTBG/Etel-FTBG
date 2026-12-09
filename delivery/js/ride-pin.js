@@ -15,7 +15,7 @@
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function apiUrl() {
         var path = window.location.pathname, mk = '/delivery/', i = path.indexOf(mk);
-        var base = i >= 0 ? path.substring(0, i + mk.length) : path.substring(0, path.lastIndexOf('/') + 1);
+        var base = i >= 0 ? path.substring(0, i + mk.length) : path.substring(0, path.lastIndexOf('/') + 1).replace(/\/(driver|ride|courier)\/$/, '/');
         return window.location.protocol + '//' + window.location.host + base + 'api/boot.php';
     }
     function token() { try { return (window.Auth && Auth.getToken) ? Auth.getToken() : (localStorage.getItem('etel_token') || ''); } catch (e) { return ''; } }

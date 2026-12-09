@@ -25,7 +25,7 @@
     var loc = window.location.pathname;
     var marker = '/delivery/';
     var idx = loc.indexOf(marker);
-    var dir = idx >= 0 ? loc.substring(0, idx + marker.length) : loc.substring(0, loc.lastIndexOf('/') + 1);
+    var dir = idx >= 0 ? loc.substring(0, idx + marker.length) : loc.substring(0, loc.lastIndexOf('/') + 1).replace(/\/(driver|ride|courier)\/$/, '/');
     return window.location.protocol + '//' + window.location.host + dir + 'api/boot.php';
   }
 
@@ -33,7 +33,7 @@
     var loc = window.location.pathname;
     var marker = '/delivery/';
     var idx = loc.indexOf(marker);
-    var dir = idx >= 0 ? loc.substring(0, idx + marker.length) : loc.substring(0, loc.lastIndexOf('/') + 1);
+    var dir = idx >= 0 ? loc.substring(0, idx + marker.length) : loc.substring(0, loc.lastIndexOf('/') + 1).replace(/\/(driver|ride|courier)\/$/, '/');
     return window.location.protocol + '//' + window.location.host + dir + folder + '/';
   }
 
