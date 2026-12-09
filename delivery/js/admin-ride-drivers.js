@@ -7,7 +7,8 @@
 var K = window.AdminKit;
 if (!K) return;
 var esc = K.esc;
-var S = { drivers: [], live: [], loaded: false, filter: 'all', q: '', timer: 0, map: null, markers: [], mapState: '' };
+var FIX_ITEMS = [['selfie', 'Selfie'], ['licence_photo', 'Licence photo'], ['licence_details', 'Licence name, number or date of birth'], ['plate', 'Plate number'], ['vehicle', 'Vehicle type and details'], ['vehicle_photos', 'Vehicle photos'], ['other', 'Something else (write it in the note)']];
+var S = { fix: {}, drivers: [], live: [], loaded: false, filter: 'all', q: '', timer: 0, map: null, markers: [], mapState: '' };
 
 function panel() { return document.getElementById('panel-ridedrivers'); }
 function ago(s) {
@@ -44,6 +45,10 @@ function visible() {
     return nm.indexOf(q) >= 0 || pl.indexOf(q) >= 0 || (qd.length > 2 && ph.indexOf(qd) >= 0);
   });
 }
+function fixPill(d) {
+  var f = S.fix && S.fix[String(d.id)]; if (!f) return '';
+  return f.status === 'resubmitted' ? K.pill('Resubmitted: check again', 'green') : K.pill('Asked for changes', 'amber');
+}
 function pillFor(d) {
   var s = stateOf(d);
   if (s === 'suspended') return K.pill('Suspended', 'red');
@@ -55,7 +60,7 @@ function card(d) {
   var s = stateOf(d), ini = String(d.name || '?').trim().charAt(0).toUpperCase() || '?';
   var veh = [d.vehicle_type, d.vehicle_make, d.vehicle_color].filter(Boolean).join(' · ') || 'No vehicle yet';
   var h = '<div class="ak-card rdv-card" data-uid="' + esc(d.id) + '" style="cursor:default;margin-bottom:10px"><div class="ak-top"><div class="ak-av" style="--a:' + (s === 'online' ? '#2fa56a' : s === 'suspended' || s === 'mismatch' ? '#d6364a' : '#8a7f66') + ';--b:#7a5a00">' + esc(ini) + '</div>' +
-    '<div class="ak-nm"><b>' + esc(d.name || 'No name') + '</b><small>' + esc(d.phone || '') + ' · ' + esc(veh) + (d.vehicle_plate ? ' · ' + esc(d.vehicle_plate) : '') + '</small></div>' + pillFor(d) + '</div>' +
+    '<div class="ak-nm"><b>' + esc(d.name || 'No name') + '</b><small>' + esc(d.phone || '') + ' · ' + esc(veh) + (d.vehicle_plate ? ' · ' + esc(d.vehicle_plate) : '') + '</small></div>' + pillFor(d) + fixPill(d) + '</div>' +
     '<div class="ak-fh" style="margin:8px 0 0">' + esc(Number(d.total_rides || 0)) + ' rides · rating ' + esc(Number(d.rating || 0) || '-') + ' · seen ' + esc(ago(d.last_seen)) +
     (d.suspended_at ? ' · suspended ' + esc(ago(d.suspended_at)) + (d.suspended_reason ? ': “' + esc(d.suspended_reason) + '”' : '') : '') + '</div>' +
     '<div class="ak-acts" style="margin-top:10px">' + (d.phone ? '<a class="ak-btn" href="tel:' + esc(d.phone) + '">📞 Call</a>' : '') +
@@ -137,7 +142,8 @@ function load(quiet) {
   var el = panel(); if (!el) return;
   K.css();
   if (!S.loaded && !quiet) el.innerHTML = '<div class="ak">' + K.skeleton(4) + '</div>';
-  Promise.all([K.api('admin_get_drivers', {}), K.api('admin_get_suspended_drivers', {}), K.api('admin_get_live_drivers', {})]).then(function (r) {
+  Promise.all([K.api('admin_get_drivers', {}), K.api('admin_get_suspended_drivers', {}), K.api('admin_get_live_drivers', {}), K.api('admin_driver_fix_status', {})]).then(function (r) {
+    S.fix = (K.okRes(r[3]) && K.data(r[3]).requests) || {};
     if (!K.okRes(r[0])) { el.innerHTML = '<div class="ak">' + K.empty('⚠️', 'Could not load the drivers', K.failText(r[0])) + '</div>'; return; }
     var sus = {}; (K.okRes(r[1]) ? (K.data(r[1]).suspended || []) : []).forEach(function (x) { sus[String(x.user_id)] = x; });
     S.drivers = (K.data(r[0]).drivers || []).map(function (d) { var x = sus[String(d.id)]; if (x) { d.suspended_at = x.suspended_at; d.suspended_reason = x.suspended_reason; } return d; });
@@ -183,6 +189,7 @@ function openDriver(d) {
   var foot = '';
   if (d.phone) foot += '<a class="ak-btn" href="tel:' + esc(d.phone) + '">📞 Call</a>';
   if (canApprove) foot += '<button type="button" class="ak-btn good" data-ap="' + esc(d.id) + '">✓ Approve</button>';
+  if ((s === 'pending' || s === 'mismatch') && !d.suspended_at) foot += '<button type="button" class="ak-btn" data-ask="' + esc(d.id) + '">Ask for changes…</button>';
   if ((s === 'pending' || s === 'mismatch') && !d.suspended_at) foot += '<button type="button" class="ak-btn danger" data-dc="' + esc(d.id) + '">Decline…</button>';
   else if (d.suspended_at) foot += '<button type="button" class="ak-btn gold" data-dun="' + esc(d.id) + '">Let drive again</button>';
   else foot += '<button type="button" class="ak-btn danger" data-dsus="' + esc(d.id) + '">Suspend…</button>';
@@ -195,6 +202,7 @@ function openDriver(d) {
         if (!K.okRes(res)) { b.disabled = false; K.toast(K.failText(res, 'Could not approve.'), true); return; }
         var full = !!K.data(res).fully_onboarded;
         if (full) { d.onboarded = 1; d.identity_match = 'matched'; }
+        if (full && S.fix[String(d.id)]) { delete S.fix[String(d.id)]; K.api('driver_fix_close', { user_id: d.id }); }
         K.closeDrawer(); render(); K.toast(full ? 'Driver approved. They can go online now.' : 'ID approved, but the driver still has to finish their profile.', !full);
       });
     } else if ((b = t.closest('[data-dc],[data-dsus]'))) {
@@ -206,6 +214,27 @@ function openDriver(d) {
           if (K.okRes(res)) { d.suspended_at = new Date().toISOString().slice(0, 19).replace('T', ' '); d.suspended_reason = why; d.online = 0; K.closeDrawer(); render(); K.toast(decline ? 'Driver declined' : 'Driver suspended'); }
           else K.toast(K.failText(res, 'Could not do it.'), true);
         });
+      });
+    } else if ((b = t.closest('[data-ask]'))) {
+      var host = dr.querySelector('.ak-dr-body'); if (!host) return;
+      var old = host.querySelector('[data-askbox]'); if (old) { old.parentNode.removeChild(old); return; }
+      var f = S.fix && S.fix[String(d.id)];
+      var box = document.createElement('div'); box.setAttribute('data-askbox', '1'); box.style.cssText = 'border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:12px;margin:0 0 12px';
+      box.innerHTML = '<div style="font-weight:800;margin-bottom:6px">What must ' + esc(d.name || 'the driver') + ' fix?</div>' +
+        (f ? '<div class="ak-fh" style="margin-bottom:6px">Already asked ' + esc(ago(f.created_at)) + (f.status === 'resubmitted' ? ' and the driver sent new details.' : '. A new request replaces it.') + '</div>' : '') +
+        FIX_ITEMS.map(function (it) { return '<label style="display:flex;gap:8px;align-items:center;margin:5px 0"><input type="checkbox" data-fixitem="' + esc(it[0]) + '"' + (f && f.items && f.items.indexOf(it[0]) >= 0 ? ' checked' : '') + '> ' + esc(it[1]) + '</label>'; }).join('') +
+        '<textarea class="ak-in" data-fixnote rows="3" maxlength="300" placeholder="Short note for the driver (optional). Example: the licence photo is blurry, take it again in daylight." style="width:100%;margin-top:8px"></textarea>' +
+        '<div class="ak-acts" style="margin-top:8px"><button type="button" class="ak-btn gold" data-fixsend="' + esc(d.id) + '">Send to driver</button></div>';
+      host.insertBefore(box, host.firstChild); host.scrollTop = 0;
+    } else if ((b = t.closest('[data-fixsend]'))) {
+      var bx = dr.querySelector('[data-askbox]'); if (!bx) return;
+      var items = Array.prototype.map.call(bx.querySelectorAll('[data-fixitem]:checked'), function (c) { return c.getAttribute('data-fixitem'); });
+      if (!items.length) { K.toast('Tick at least one thing.', true); return; }
+      b.disabled = true;
+      K.api('admin_driver_ask_changes', { user_id: d.id, items: items, note: (bx.querySelector('[data-fixnote]') || {}).value || '' }).then(function (res) {
+        if (!K.okRes(res)) { b.disabled = false; K.toast(K.failText(res, 'Could not send.'), true); return; }
+        S.fix[String(d.id)] = { status: 'open', items: items, created_at: new Date().toISOString().slice(0, 19).replace('T', ' ') };
+        K.closeDrawer(); render(); K.toast('Sent. The driver gets a message and a note in the app.');
       });
     } else if ((b = t.closest('[data-dun]'))) {
       K.api('admin_unsuspend_driver', { user_id: d.id }).then(function (res) {
