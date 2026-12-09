@@ -222,6 +222,7 @@ case 'admin_courier_set_approval': {
     } catch (PDOException $e) { fail_ex($e, 'Could not update the courier', 500); }
     $promoted = false;
     if ($asDriver && $status === 'approved') { require_once __DIR__ . '/../lib/driver_courier.php'; $promoted = etel_dc_promote($pdo, $id); }
+    if ($status !== 'pending') { try { require_once __DIR__ . '/../lib/driver_fix.php'; etel_fix_ensure($pdo); $pdo->prepare("UPDATE driver_fix_requests SET status='closed' WHERE driver_user_id=? AND status <> 'closed'")->execute(array($id)); } catch (Exception $e) { /* the request stays open: harmless */ } }
     error_log('[ETEL][admin] courier ' . $id . ' ' . $status . ' by admin ' . intval($u['id']) . ($note !== '' ? ' (' . $note . ')' : ''));
     ok(array('id' => $id, 'approval_status' => $status, 'now_courier' => $promoted));
     break;
