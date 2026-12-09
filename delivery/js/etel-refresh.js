@@ -27,7 +27,7 @@
     }
 
     /* ---------- finding a free spot ---------- */
-    var INTERACTIVE = 'button,a,input,select,textarea,label,[role="button"],[onclick],[data-etel-2fa-open]';
+    var INTERACTIVE = 'button,a,input,select,textarea,label,[role="button"],[onclick],[data-etel-2fa-open],[data-vt-sig]';
     function blocked(x, y) {
         var stack = doc.elementsFromPoint ? doc.elementsFromPoint(x, y) : [];
         for (var i = 0; i < stack.length; i++) {
