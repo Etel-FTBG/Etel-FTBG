@@ -288,6 +288,7 @@ jobs:
           python3 delivery/tests/ci/check_ride_book_simple.py
           python3 delivery/tests/ci/check_ride_home.py
           python3 delivery/tests/ci/check_ride_for_other.py
+          python3 delivery/tests/ci/check_host_base.py
           python3 delivery/tests/ci/check_courier_docs.py
           python3 delivery/tests/ci/check_admin_boards.py
           python3 delivery/tests/ci/check_admin_nav.py

@@ -128,7 +128,7 @@
     function saveMeta(m) { try { localStorage.setItem(metaKey(), JSON.stringify(m)); } catch (e) {} }
     function deliveryApi() {
         var loc = window.location.pathname, mk = '/delivery/', i = loc.indexOf(mk);
-        var dir = i >= 0 ? loc.substring(0, i + mk.length) : loc.substring(0, loc.lastIndexOf('/') + 1);
+        var dir = i >= 0 ? loc.substring(0, i + mk.length) : loc.substring(0, loc.lastIndexOf('/') + 1).replace(/\/(driver|ride|courier)\/$/, '/');
         return window.location.protocol + '//' + window.location.host + dir + 'api/boot.php';
     }
     function readJson(r) { return r.text().then(function (t) { try { return JSON.parse(t); } catch (e) { return null; } }); }

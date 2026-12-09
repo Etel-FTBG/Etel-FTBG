@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ETEL Driver">
+<script src="../js/etel-host-base.js?v=1"></script>
 <script src="../js/etel-stream-ticket.js?v=1"></script><!-- keeps the login token out of web addresses (stream tickets) -->
 <link rel="manifest" href="../manifest-driver.json">
 <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
@@ -945,7 +946,7 @@ body.light-mode [style*="color:#D4AF37"],body.light-mode [style*="color:#FFD700"
      script fails to run for any reason the page underneath is
      completely unaffected, it just won't have a splash. -->
 <div id="etel-master-splash" style="position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#1c2a52 0%,#0A1230 72%);transition:opacity .35s ease;">
-  <img src="/delivery/assets/images/splash-transport.webp?v=1" alt="ETEL" style="width:min(260px,62vw);height:auto;object-fit:contain;filter:drop-shadow(0 8px 32px rgba(0,0,0,.5));animation:etelSplashPulse 1.4s ease-in-out infinite;">
+  <img src="../assets/images/splash-transport.webp?v=1" alt="ETEL" style="width:min(260px,62vw);height:auto;object-fit:contain;filter:drop-shadow(0 8px 32px rgba(0,0,0,.5));animation:etelSplashPulse 1.4s ease-in-out infinite;">
 </div>
 <style>@keyframes etelSplashPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.05);opacity:.88}}</style>
 <script>

@@ -17,7 +17,7 @@
     function apiUrl() {
         try { if (typeof ETEL !== 'undefined' && ETEL && ETEL.api) return ETEL.api; } catch (e) {}
         var loc = window.location.pathname, mk = '/delivery/', i = loc.indexOf(mk);
-        var dir = i >= 0 ? loc.substring(0, i + mk.length) : loc.substring(0, loc.lastIndexOf('/') + 1);
+        var dir = i >= 0 ? loc.substring(0, i + mk.length) : loc.substring(0, loc.lastIndexOf('/') + 1).replace(/\/(driver|ride|courier)\/$/, '/');
         return window.location.protocol + '//' + window.location.host + dir + 'api/boot.php';
     }
     function token() { try { return localStorage.getItem('etel_token') || ''; } catch (e) { return ''; } }
