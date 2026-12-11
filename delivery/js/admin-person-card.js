@@ -6,6 +6,7 @@
 (function () {
 'use strict';
 if (window.ETELPersonCard) return;
+function ic(n) { return '<svg class="e-ic e-sm" aria-hidden="true"><use href="img/etel-icons.svg#i-' + n + '"/></svg>'; }   /* line icons, never emoji */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 var P = { name: '', phone: '', role: '', demo: false };
 var open = false;
@@ -33,23 +34,21 @@ function css() {
     '.pc-wrap.pc-sheet{position:relative;flex:none;padding:10px 12px 14px;border-top:1px solid rgba(128,128,128,.3)}',
     '.pc-card{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:16px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.1);color:inherit;font:inherit;cursor:pointer}',
     '.pc-card:hover,.pc-card:focus-visible{border-color:#D4AF37;outline:none;background:rgba(212,175,55,.18)}',
-    '.pc-av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:.02em;background:linear-gradient(135deg,#0b1b4d,#1a2f6e);color:#f6e7b0;border:2px solid #D4AF37}',
+    '.pc-av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:.02em;background:#1C2C55;color:#DCE5F7;border:0}',
     '.pc-tx{flex:1;min-width:0}.pc-name{display:flex;align-items:center;font-weight:800;font-size:14px;min-width:0}.pc-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
-    '.pc-role{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.pc-demo{display:inline-block;flex:none;font-size:10px;font-weight:800;letter-spacing:.07em;padding:1px 7px;border-radius:99px;background:#D4AF37;color:#0b1b4d;margin-left:6px;vertical-align:1px}',
-    '.pc-chev{flex:none;font-size:12px;opacity:.7}',
-    '.pc-menu{position:absolute;left:8px;right:8px;bottom:calc(100% - 4px);border-radius:14px;padding:6px;background:#17152b;color:#f3efe2;border:1.5px solid rgba(212,175,55,.5);box-shadow:0 12px 36px rgba(0,0,0,.35)}',
-    'body.light-mode .pc-menu,body.etel-light .pc-menu{background:#fffdf6;color:#1a1200}',
+    '.pc-role{display:block;font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.pc-demo{display:inline-block;flex:none;font-size:13px;font-weight:800;letter-spacing:.07em;padding:1px 7px;border-radius:99px;background:#D4AF37;color:#0b1b4d;margin-left:6px;vertical-align:1px}',
+    '.pc-chev{flex:none;font-size:13px;opacity:.7}',
+    '.pc-menu{position:absolute;left:8px;right:8px;bottom:calc(100% - 4px);border-radius:14px;padding:6px;background:var(--surface,#fff);color:var(--text,#0E1524);border:1px solid var(--border,#E2E6EC);box-shadow:var(--sh-3,0 12px 36px rgba(0,0,0,.2))}',
     '.pc-menu[hidden]{display:none}',
     '.pc-wrap.pc-sheet .pc-menu{left:12px;right:12px}',
     '.pc-item{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer}',
-    '.pc-item:hover,.pc-item:focus-visible{background:rgba(212,175,55,.2);outline:none}',
-    '.pc-item.out{color:#e5484d;font-weight:700}.pc-item small{margin-left:auto;opacity:.7;font-size:12px}',
+    '.pc-item:hover{background:var(--sunken,#EEF1F5)}.pc-item:focus-visible{background:var(--sunken,#EEF1F5);outline:2px solid var(--focus,#1368E8);outline-offset:-2px}',
+    '.pc-item.out{color:var(--bad,#C0362C);font-weight:600}.pc-item small{margin-left:auto;opacity:.7;font-size:13px}',
     '.pc-ov{position:fixed;inset:0;z-index:100003;background:rgba(8,6,20,.6);display:flex;align-items:center;justify-content:center;padding:14px}',
-    '.pc-dlg{width:min(420px,100%);border-radius:18px;padding:18px;background:#17152b;color:#f3efe2;border:1.5px solid rgba(212,175,55,.5)}',
-    'body.light-mode .pc-dlg,body.etel-light .pc-dlg{background:#fffdf6;color:#1a1200}',
+    '.pc-dlg{width:min(420px,100%);border-radius:18px;padding:18px;background:var(--surface,#fff);color:var(--text,#0E1524);border:1px solid var(--border,#E2E6EC)}',
     '.pc-dlg h3{margin:0 0 12px;font-size:17px}.pc-big{display:flex;align-items:center;gap:12px;margin:0 0 12px}.pc-big .pc-av{width:54px;height:54px;font-size:18px}',
-    '.pc-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(128,128,128,.3);font-size:13.5px}.pc-row span:first-child{opacity:.7}',
+    '.pc-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(128,128,128,.3);font-size:13px}.pc-row span:first-child{opacity:.7}',
     '.pc-close{margin-top:14px;width:100%;padding:11px;border-radius:12px;border:1px solid rgba(212,175,55,.6);background:rgba(212,175,55,.15);color:inherit;font:inherit;font-weight:700;cursor:pointer}',
     '@media(max-width:768px){.sidebar>.pc-wrap{display:none!important}}',
     '@media(min-width:769px){.aws-sheet .pc-wrap{display:none}}'
@@ -61,12 +60,12 @@ function cardHtml(sheet) {
   return '<button type="button" class="pc-card" aria-haspopup="menu" aria-expanded="false" data-pc="card" aria-label="Account: ' + esc(P.name) + ', ' + esc(P.role) + (P.demo ? ', demo account' : '') + '">' +
     '<span class="pc-av" aria-hidden="true">' + esc(initials(P.name)) + '</span>' +
     '<span class="pc-tx"><span class="pc-name"><span class="pc-nm">' + esc(P.name) + '</span>' + (P.demo ? '<span class="pc-demo">DEMO</span>' : '') + '</span><span class="pc-role">' + esc(P.role) + '</span></span>' +
-    '<span class="pc-chev" aria-hidden="true">▲</span></button>' +
+    '<span class="pc-chev" aria-hidden="true">' + ic('up') + '</span></button>' +
     '<div class="pc-menu" role="menu" hidden>' +
-    '<button type="button" class="pc-item" role="menuitem" data-pc="profile"><span aria-hidden="true">👤</span>My profile</button>' +
-    '<button type="button" class="pc-item" role="menuitem" data-pc="theme"><span aria-hidden="true">' + (dark() ? '☀️' : '🌙') + '</span>Theme<small>' + (dark() ? 'Dark' : 'Light') + '</small></button>' +
-    '<button type="button" class="pc-item" role="menuitem" data-pc="lang"><span aria-hidden="true">🌐</span>Language</button>' +
-    '<button type="button" class="pc-item out" role="menuitem" data-pc="out"><span aria-hidden="true">🚪</span>Sign out</button></div>';
+    '<button type="button" class="pc-item" role="menuitem" data-pc="profile">' + ic('user') + 'My profile</button>' +
+    '<button type="button" class="pc-item" role="menuitem" data-pc="theme">' + ic(dark() ? 'sun' : 'moon') + 'Theme<small>' + (dark() ? 'Dark' : 'Light') + '</small></button>' +
+    '<button type="button" class="pc-item" role="menuitem" data-pc="lang">' + ic('globe') + 'Language</button>' +
+    '<button type="button" class="pc-item out" role="menuitem" data-pc="out">' + ic('logout') + 'Sign out</button></div>';
 }
 function mount(host, sheet) {
   if (!host || host.querySelector(':scope > .pc-wrap')) return;
