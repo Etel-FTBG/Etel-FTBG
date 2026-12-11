@@ -309,7 +309,7 @@ function switchTier(btn, tier, color, enLabel, amLabel) {
 
     try {
       const fd = new FormData(form);
-      const res = await fetch('EtelGroup/php/contact.php', {
+      const res = await fetch('/EtelGroup/php/contact.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.fromEntries(fd)),
@@ -373,7 +373,7 @@ function switchTier(btn, tier, color, enLabel, amLabel) {
   let memberStarted = false;
 
   function apiBase() {
-    return window.ETEL_GROUP_API || 'EtelGroup/api/boot.php';
+    return window.ETEL_GROUP_API || '/EtelGroup/api/boot.php';
   }
 
   function startMemberCounter() {

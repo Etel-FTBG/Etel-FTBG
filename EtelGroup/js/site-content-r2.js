@@ -2,7 +2,7 @@
    Only fields that have a saved value change; everything else keeps the built-in text. Fails quiet if the API is down. */
 (function () {
   'use strict';
-  function apiBase() { return window.ETEL_GROUP_API || 'EtelGroup/api/boot.php'; }
+  function apiBase() { return window.ETEL_GROUP_API || '/EtelGroup/api/boot.php'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function q(sel, root) { return (root || document).querySelector(sel); }
 

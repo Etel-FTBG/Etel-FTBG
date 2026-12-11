@@ -2,7 +2,7 @@
    Etel Group super-page — Admin dashboard JS
    ============================================================ */
 
-const EGA = { apiBase: 'EtelGroup/api/boot.php' };
+const EGA = { apiBase: '/EtelGroup/api/boot.php' };
 
 function egaGetToken() { return localStorage.getItem('ega_token') || ''; }
 function egaSetToken(t) { localStorage.setItem('ega_token', t); }
@@ -306,7 +306,7 @@ async function loadFinanceTab() {
       '.irx-brand small,.irx-side-foot,.irx-nav a,.irx-nav-h{font-family:var(--f-body)!important;letter-spacing:normal!important}' +
       '.irx-top .btn{font:600 12px var(--f-body)!important;text-transform:none!important;letter-spacing:normal!important}';
     document.head.appendChild(financeScrollFix);
-    await egaLoadScript('../delivery/js/core.js');
+    await egaLoadScript('/delivery/js/core.js');
     // core.js's ETEL.api auto-detects the API base from a "/delivery/"
     // marker in the CURRENT PAGE's own URL - that marker isn't present
     // here (we're on EtelGroup/admin.html), so it would otherwise fall
@@ -582,7 +582,7 @@ async function uploadCompanyLogo(inputEl) {
   form.append('logo', file);
   form.append('slug', slug);
   try {
-    const res = await fetch('EtelGroup/api/upload_logo.php', {
+    const res = await fetch('/EtelGroup/api/upload_logo.php', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + egaGetToken() },
       body: form,

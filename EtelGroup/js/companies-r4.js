@@ -59,7 +59,7 @@
   // side, so every card showed a generic icon no matter what an admin
   // typed into that field.
   function apiBase() {
-    return (window.ETEL_GROUP_API) || 'EtelGroup/api/boot.php';
+    return (window.ETEL_GROUP_API) || '/EtelGroup/api/boot.php';
   }
 
   function renderNavDropdown(companies) {
