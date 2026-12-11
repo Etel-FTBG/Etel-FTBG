@@ -136,7 +136,7 @@ function search(q) {
   sb.classList.toggle('anav-searching', !!q);
   var shown = 0;
   Array.prototype.forEach.call(sb.querySelectorAll('.nav-item'), function (el) {
-    var hit = !q || el.textContent.toLowerCase().indexOf(q) >= 0;
+    var hit = !q || (el.textContent + ' ' + (el.getAttribute('data-af-old') || '')).toLowerCase().indexOf(q) >= 0;   /* data-af-old: the name before admin-frame.js shortened it */
     el.classList.toggle('anav-filtered', !hit);
     el.style.display = hit ? '' : 'none';
     if (hit && q && !el.classList.contains('etel-cap-hidden')) shown++;

@@ -415,7 +415,7 @@ Offer declined	ጥያቄው ውድቅ ተደርጓል	Dhiyeessi didame	ሓሳብ
 You're offline	ከመስመር ውጭ ነዎት	Interneetii alaa jirta	ኣብ መስመር የለኻን	Waad offline tahay	
 You're online	በመስመር ላይ ነዎት	Interneetii irra jirta	ኣብ መስመር ኣለኻ	Waad onlayn tahay	
 📦 New job available!	📦 አዲስ ሥራ አለ!	📦 Hojiin haaraan jira!	📦 ሓድሽ ስራሕ ኣሎ!	📦 Shaqo cusub ayaa jirta!	
-Home		Mana	ገዛ	Hoyga	
+Home	መነሻ	Mana	ገዛ	Hoyga	
 Favorites		Kan jaallatamu	ዝፈትዎም	Kuwa la jecel yahay	
 Orders	ትዕዛዞች	Ajajoota	ትእዛዛት	Dalabyo	
 Open		Banaa	ክፉት	Furan	
@@ -2488,8 +2488,8 @@ We will let you know when it launches.	ሲጀመር እናሳውቅዎታለን�
 Buy in Birr. Pay with: {t}		Birrin bitadhu. Kanaan kaffali: {t}	ብብር ዕደጉ። ብዚ ክፈሉ፦ {t}	Ku iibso Birr. Ku bixi: {t}	
 Sell on Etel Gebeya		Etel Gebeya irratti gurguri	ኣብ ኢትኤል ገበያ ሽጡ	Ka iibi Etel Gebeya	
 ETB • Ethiopian Birr		ETB • Birrii Itoophiyaa	ETB • ብር ኢትዮጵያ	ETB • Birta Itoobiya	
-Dark mode		Haala dukkanaa	ጸልማት ሞድ	Habka mugdiga	
-Light mode		Haala ifaa	ብሩህ ሞድ	Habka iftiinka	
+Dark mode	ጨለማ ገጽታ	Haala dukkanaa	ጸልማት ሞድ	Habka mugdiga	
+Light mode	ብሩህ ገጽታ	Haala ifaa	ብሩህ ሞድ	Habka iftiinka	
 Cart		Gaarii	ዓረብያ	Dambiisha	
 Register		Galmaa'i	ተመዝገብ	Isdiiwaangeli	
 All Products		Oomishaalee hunda	ኩሉ ፍርያት	Dhammaan alaabta	
@@ -2586,7 +2586,7 @@ Start Shopping		Bittaa jalqabi	ዕድጊ ጀምር	Bilow wax iibsiga
 {n} products available		Oomishaaleen {n} ni argamu	{n} ፍርያት ኣለዉ	{n} alaab ayaa la heli karaa	
 Any price		Gatii kamiyyuu	ዝኾነ ዋጋ	Qiime kasta	
 Verified seller		Gurgurtaa mirkanaa'e	ዝተረጋገጸ ሸያጢ	Iibiye la xaqiijiyay	
-Products		Oomishaalee	ፍርያት	Alaabta	
+Products	ምርቶች	Oomishaalee	ፍርያት	Alaabta	
 Items sold		Wantoota gurguraman	ዝተሸጡ ኣቑሑ	Alaabta la iibiyay	
 Products by {t}		Oomishaalee {t}	ፍርያት {t}	Alaabta {t}	
 {n} items available		Wantootni {n} ni argamu	{n} ኣቑሑ ኣለዉ	{n} shay ayaa la heli karaa	
@@ -2622,3 +2622,12 @@ I agree to:	በሚከተሉት እስማማለሁ፦	Kanneen armaan gadii irratt
 I have read and accept:	አንብቤ ተቀብያለሁ፦	Dubbiseen fudhadheera:	ኣንቢበ ተቐቢለ ኣለኹ፦	Waan akhriyay oo aqbalay:	
 The marketplace	ገበያው	Gabaa	ዕዳጋ	Suuqa	
 built for Ethiopia.	ለኢትዮጵያ የተሰራ።	Itoophiyaaf kan ijaarame.	ንኢትዮጵያ ዝተሰርሐ።	Loo dhisay Itoobiya.	
+Live now	አሁን በቀጥታ				
+Cash and refunds	ጥሬ ገንዘብ እና ተመላሽ				
+Ride payments	የጉዞ ክፍያዎች				
+Payment companies	የክፍያ ድርጅቶች				
+Shops	ሱቆች				
+Field agents	የመስክ ወኪሎች				
+Text size	የጽሑፍ መጠን				
+Search phone, order, ride, person	ስልክ፣ ትዕዛዝ፣ ጉዞ ወይም ሰው ይፈልጉ				
+Delivery and Ride	ማድረስ እና ጉዞ				
