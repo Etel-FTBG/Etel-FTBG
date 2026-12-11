@@ -1,6 +1,6 @@
 /* ETEL Admin - grouped menu.
-   The sidebar was one flat list of 25 items. This sorts the same items into sections (Overview, Operations, People,
-   Catalog & pricing, Money, Support & records, System), lets a section fold away, adds a "find a page" box, hides a
+   The sidebar was one flat list of 25 items. This sorts the same items into sections (Overview, Delivery, Ride, Money,
+   People, Shops, Agents, Settings, System: the 2030 Admin frame), lets a section fold away, adds a "find a page" box, hides a
    section when the signed-in person can open nothing in it, and makes every menu item reachable with the keyboard
    (Tab, Enter, Space) and announced properly by screen readers (role, aria-current, aria-expanded).
    Standalone: it moves the existing menu items, it does not recreate them, so their click handlers and the
@@ -10,17 +10,19 @@
 'use strict';
 
 var GROUPS = [
-  { id: 'overview', label: 'Overview', icon: '📊', pages: ['dashboard', 'notifications'] },
-  { id: 'ops', label: 'Operations', icon: '🧾', pages: ['orders', 'packages', 'rides', 'liveops', 'ridedrivers', 'rideoffers', 'ridegroups', 'trust', 'ridepay', 'agents', 'orderchats'] },
-  { id: 'people', label: 'People', icon: '👥', pages: ['users', 'customers', 'couriers', 'servicegivers'] },
-  { id: 'catalog', label: 'Catalog & pricing', icon: '🏷️', pages: ['items', 'menucat', 'pricing', 'dfees', 'promos'] },
-  { id: 'money', label: 'Money', icon: '💰', pages: ['telebirr', 'finance', 'equb', 'reports'] },
-  { id: 'support', label: 'Support & records', icon: '🛟', pages: ['supportdesk', 'support', 'documents', 'launch'] },
-  { id: 'system', label: 'System', icon: '⚙️', pages: ['settings', 'serviceareas', 'branding', 'roles', 'staff', 'releases', 'etelapp', 'updater', 'danger', '#2fa', '#shield', '#display'] }
+  { id: 'overview', label: 'Overview', icon: 'grid', pages: ['dashboard', 'notifications'] },
+  { id: 'delivery', label: 'Delivery', icon: 'package', pages: ['dispatch', 'orders', 'packages', 'orderchats'] },
+  { id: 'ride', label: 'Ride', icon: 'car', pages: ['liveops', 'rides', 'ridedrivers', 'rideoffers', 'ridegroups', 'trust'] },
+  { id: 'money', label: 'Money', icon: 'wallet', pages: ['money', 'telebirr', 'ridepay', 'finance', 'equb', 'reports', 'integrations'] },
+  { id: 'people', label: 'People', icon: 'users', pages: ['users', 'customers', 'couriers', 'ratings', 'supportdesk', 'support'] },
+  { id: 'shops', label: 'Shops', icon: 'store', pages: ['servicegivers', 'items', 'menucat', 'promos'] },
+  { id: 'agents', label: 'Agents', icon: 'user', pages: ['agents'] },
+  { id: 'settings', label: 'Settings', icon: 'sliders', pages: ['settings', 'pricing', 'dfees', 'serviceareas', 'branding', 'etelapp', '#display'] },
+  { id: 'system', label: 'System', icon: 'shield', pages: ['roles', 'staff', '#2fa', '#shield', 'releases', 'updater', 'documents', 'launch', 'danger'] }
 ];
 /* Pages added by other scripts after the menu loads need a capability here (the rest are hidden by admin-roles.js). */
 var EXTRA_CAPS = { dfees: 'settings.view', customers: 'users.view', packages: 'orders.view', agents: 'agents.view', supportdesk: 'support.view', serviceareas: 'settings.view', etelapp: 'owner.only', staff: '*', liveops: 'rides.view', rideoffers: 'rides.view', ridegroups: 'rides.view', ridedrivers: 'users.view', trust: 'rides.view' };
-var OPEN_BY_DEFAULT = { overview: 1, ops: 1, people: 1 };
+var OPEN_BY_DEFAULT = { overview: 1, delivery: 1, ride: 1, money: 1, people: 1, shops: 1, agents: 1, settings: 1, system: 1 };
 var STORE = 'admin-nav-open';
 var state = {};
 try { state = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { state = {}; }
@@ -42,19 +44,19 @@ function css() {
   var s = document.createElement('style'); s.id = 'anav-css';
   s.textContent = [
     '.anav-find{margin:4px 6px 8px}',
-    '.anav-find input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-size:12.5px}',
+    '.anav-find input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-size:14px}',
     '.anav-find input:focus{outline:2px solid #D4AF37;outline-offset:1px}',
     '.anav-group{margin-bottom:4px}',
-    '.anav-head{display:flex;width:100%;align-items:center;gap:8px;padding:8px 10px;margin:2px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75;cursor:pointer;border-radius:8px;text-align:left}',
+    '.anav-head{display:flex;width:100%;align-items:center;gap:8px;padding:8px 10px;margin:2px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;letter-spacing:.02em;opacity:.8;cursor:pointer;border-radius:8px;text-align:left}',
     '.anav-head:hover{opacity:1;background:rgba(212,175,55,.1)}',
     '.anav-head:focus-visible,.nav-item:focus-visible{outline:2px solid #D4AF37;outline-offset:-2px}',
     '.anav-head .anav-caret{margin-left:auto;transition:transform .15s}',
     '.anav-group.closed .anav-caret{transform:rotate(-90deg)}',
     '.anav-group.closed .anav-body{display:none}',
     '.anav-group.anav-empty{display:none}',
-    '.anav-nomatch{padding:10px;font-size:12px;opacity:.7}',
+    '.anav-nomatch{padding:10px;font-size:13px;opacity:.7}',
     '@media(max-width:768px){.anav-find,.anav-head,.anav-nomatch{display:none!important}.anav-group,.anav-body{display:contents!important}.anav-group.closed .anav-body{display:contents!important}}',
-    '.anav-skip{position:absolute;left:8px;top:-60px;z-index:100000;padding:10px 16px;border-radius:10px;background:#1A1A2E;color:#fff;font-weight:700;font-size:14px;text-decoration:none;border:2px solid #F2CC6B}',
+    '.anav-skip{position:absolute;left:8px;top:-60px;z-index:100000;padding:10px 16px;border-radius:10px;background:var(--nav-bg,#061230);color:#fff;font-weight:600;font-size:14px;text-decoration:none;border:2px solid var(--gold-500,#F6C22B)}',
     '.anav-skip:focus{top:8px}',
     '.anav-head:focus-visible,.anav-find input:focus-visible{outline:3px solid #F2CC6B;outline-offset:2px}',
     '@media(prefers-reduced-motion:reduce){.anav-caret{transition:none}}'
@@ -86,7 +88,7 @@ function build() {
     var wrap = sb.querySelector('.anav-group[data-g="' + g.id + '"]');
     if (!wrap) {
       wrap = document.createElement('div'); wrap.className = 'anav-group'; wrap.setAttribute('data-g', g.id);
-      wrap.innerHTML = '<button type="button" class="anav-head" aria-expanded="true" aria-controls="anav-b-' + g.id + '"><span aria-hidden="true">' + g.icon + '</span><span>' + g.label + '</span><span class="anav-caret" aria-hidden="true">▾</span></button><div class="anav-body" id="anav-b-' + g.id + '" role="group" aria-label="' + g.label + '"></div>';
+      wrap.innerHTML = '<button type="button" class="anav-head" aria-expanded="true" aria-controls="anav-b-' + g.id + '"><svg class="e-ic e-sm anav-gi" aria-hidden="true"><use href="img/etel-icons.svg#i-' + g.icon + '"/></svg><span>' + g.label + '</span><svg class="e-ic e-sm anav-caret" aria-hidden="true"><use href="img/etel-icons.svg#i-down"/></svg></button><div class="anav-body" id="anav-b-' + g.id + '" role="group" aria-label="' + g.label + '"></div>';
       sb.insertBefore(wrap, apps || null);
     }
     var body = wrap.querySelector('.anav-body');
