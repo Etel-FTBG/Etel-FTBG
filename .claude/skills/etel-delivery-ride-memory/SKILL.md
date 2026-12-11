@@ -690,3 +690,47 @@ Dagi sent phone and desktop screenshots; PRs #1109-#1114 merged, one zip each. S
 - Book for someone else: Book tab row "Who rides? Myself / Someone else" (`js/ride-for-other.js`, wraps fetch like ride-offer-price.js, sends for_name/for_phone with book_ride; empty name blocks the booking). Backend `api/lib/ride_for_other.php`: columns rides.for_name/for_phone added on first use; driver trip card (rides_get_active_for_driver), nearby requests and pull offers show "Name (booked by First)" and the rider phone; the offer view never shows the rider phone. Payer, receipt, chat and rating stay with the booking account. Tests: ride_for_other_test.php, ride_for_other_smoke.py (real DB), ui_ride_for_other.js, ci/check_ride_for_other.py.
 
 - ride.etel.et/driver/ was dark and the slider dead (Dagi, 10 Dec 2026): the released driver bundle (and the other scripts) work out the API and file base from the page address; without "/delivery/" in it they asked for /driver/api/boot.php and /driver/js/... (404). Fix: `js/etel-host-base.js` (first script in driver, courier and ride pages) moves /app/api|js|css|img... requests to /api, /js... for fetch, XHR, EventSource, sendBeacon; and the address fallbacks in core.js, etel-ui.js, driver-rate-rider.js, release-loader.js and 12 small scripts strip the app folder. Bundles v27 and older still hold the old code, so the shim is what fixes them; the next bundle build gets the source fix. Test: ui_driver_ride_host.js (maps ride.etel.et to the local server like the real rewrite; needs mysqld + php -S on 8765), ci/check_host_base.py.
+
+## 79. Read-only audit of Delivery & Ride, and the fix roadmap (11 Dec 2026)
+Source: a read-only audit Dagi brought on 11 Dec 2026. It is a LEAD, not a verdict: check each point in the real code before fixing (line numbers are approximate). Mark each item below when it is done (PR number) or found wrong.
+
+### CRITICAL
+- **C1 Bank/Telebirr manual payments.** Admin "confirm" marks the order paid whatever amount the customer typed. The amount is never compared with the order total; the same bank reference can be used again; the admin list does not show the order total. `OrderController.php` ~1846-1867, ~1985-2012, ~2060-2070. Plan: confirm guard (amount vs total, reference used once, total shown in admin list).
+- **C2 Demo staff.** 15 demo staff admins are live, Test period is ON, and demo skips two-step (`boot.php` ~496). They can see users, phones, rides, SOS, documents. Fix in code: mask phones and hide documents for demo accounts.
+- **C3 Unpaid cash commission has no limit** (`ride_fare.php` ~589-595, `ride_drivers.commission_owed`). Add a debt limit (owner setting, default 500 ETB) and "Pay what you owe" with Telebirr or EtelPay. Over the limit, cash trips pause.
+- **C4 Trip-start PIN is OFF when the rule is missing** (`lib/ride_pin.php` ~18-23). Default must be ON.
+- **C5 Fatal-error answer leaks error text and file:line** (`boot.php` ~23-29). Send only "Server error" + a request id (log the detail on the server).
+- **C6 Peak windows mislabeled** (`pricing_rules.ride_peak_windows`). Add an Admin guard/preview (same problem as section 8 item 2 of the working method).
+
+### IMPORTANT
+- **I1** `js/etel-display-settings.js:270` uses a regex with `\p{...}` and the `u` flag: old phones crash (seen in `client_errors`). Use `new RegExp` inside try/catch.
+- **I2** `ride/index.html:331-333` inline `onclick` calls `switchRideTab` / `switchPage` before the scripts load (seen in `client_errors`). Add an early stub that queues taps.
+- **I3** Open trips save `fare_estimate=0`; no warning when the meter passes the quote; ride 372: quote 205, charged 527. Save the quote; warn the rider when the meter is over quote + X%.
+- **I4** Huge files: `boot.php` 202KB, `RideController` 253KB, `OrderController` 122KB, `ServiceGiverController` 120KB. Split step by step, no behaviour change.
+- **I5** Page weight: ride 57 scripts, admin 125 scripts / 2.2MB JS, customer 0.9MB. One bundle per app + lazy parts + a CI size budget.
+- **I6** CSP has `'unsafe-inline'` and esm.sh / unpkg / jsdelivr (`delivery/.htaccess:68`). Self-host the libraries.
+- **I7** Design system is broken: 45 CSS files, 512 colours, 7 fonts, 155 rules with 9-11px text.
+- **I8** i18n files are about 730KB: load only the chosen language.
+- **I9** Only 1 real driver and 0 couriers: dispatch is untested at scale. Fake-driver load script on staging.
+- **I10** Chapa is unproven and the reconcile cron is not set.
+- **I11** Guided first-sign-in two-step setup for staff.
+- **NICE:** remove `api/diagnose.php` in production; old branding in `install.html`; automatic service-worker cache name; separate the test driver from the owner account; touch targets and screen-reader labels.
+
+### Design direction (Dagi, 11 Dec 2026)
+Navy `#061230` base; gold `#F6C22B` only for the main action and money; blue `#1F7BFF` for maps and links; carbon `#0D0F14` for dark. One accent per app. Only 2 fonts (Outfit + Noto Sans Ethiopic). No text under 13px. One rounded line icon set, no emoji in the UI. Map first + bottom sheet, 56px main button, 4/8 spacing. Light default + true dark, WCAG AA. First load under 250KB. Amharic first (draft, needs a native reader). NEVER show the "5% fee".
+
+### Roadmap (do in this order, wait for Dagi's "go" between steps)
+1. **Phase 1, safe fixes:** C1, C5, I1, I2, C3, C6 guard, I3, C2 masking, I11 (and C4 with C5 if small).
+2. **Phase 2, design system:** tokens, fonts, icons; HTML mock-ups for Dagi to approve FIRST; then the Ride app first.
+3. **Phase 3, features:** upfront price, share trip + safety centre, earnings goals, business accounts, multi-stop, support chat.
+4. **Phase 4, growth.**
+
+### Status (update here)
+| Item | Status |
+|---|---|
+| This section saved | PR for step 1 (11 Dec 2026) |
+| C1 | not started: waits for Dagi's "go" |
+| all others | not started |
+
+### How to work this roadmap
+One draft PR per item on a `claude/` branch from `origin/main`. Write the test FIRST and prove it fails on the old code. Every new API action goes into `boot.php` case lists. After each merge send the zip of only the changed files (paths relative to `public_html`) with `TEST.txt`, without being asked. Use read-only live tools only (`delivery_query`). Say honestly what was not tested.
