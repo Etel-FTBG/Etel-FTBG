@@ -1,0 +1,71 @@
+/* ETEL design tokens (2030 look, Phase 2 step 3).
+   One source for colour, type, space, radius, shadow and motion. Safe to link anywhere:
+   it only defines variables and fonts, it does not style any element.
+   Light is the default. Dark: <html data-theme="dark"> or the .dark-theme class the apps use today.
+   Rules: navy for menus and headers; gold ONLY for the one main action and money highlights;
+   blue for maps and links; status colours only for status; one accent per app.
+   Checked by tests/ci/check_design_foundation.py (contrast, fonts, sizes, no purple/glow/gradient). */
+
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 300 500; font-display: swap; src: url(../fonts/outfit-400.woff2) format('woff2'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 600 800; font-display: swap; src: url(../fonts/outfit-700.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Sans Ethiopic'; font-style: normal; font-weight: 300 500; font-display: swap; src: url(../fonts/noto-sans-ethiopic-400.woff2) format('woff2'); unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F; }
+@font-face { font-family: 'Noto Sans Ethiopic'; font-style: normal; font-weight: 600 800; font-display: swap; src: url(../fonts/noto-sans-ethiopic-700.woff2) format('woff2'); unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F; }
+
+:root {
+  /* brand */
+  --navy-950: #040B1F; --navy-900: #061230; --navy-800: #0A1D4D; --navy-700: #12337A; --navy-100: #E6EBF5; --navy-50: #F2F5FA;
+  --gold-500: #F6C22B; --gold-600: #E0AC12; --gold-100: #FDF3D3; --gold-ink: #6B4E00;
+  --blue-500: #1F7BFF; --blue-600: #1368E8; --blue-100: #E3EEFF;
+  --carbon: #0D0F14;
+
+  /* one accent per app */
+  --acc-ride: #1F7BFF; --acc-delivery: #E0AC12; --acc-pay: #0E9F8E; --acc-taxi: #1E9E55; --acc-gas: #E07B12;
+
+  /* status (text colour on its own soft background) */
+  --ok: #0F7552; --ok-bg: #E5F5EE;
+  --warn: #8A5000; --warn-bg: #FEF1DC;
+  --bad: #C0362C; --bad-bg: #FCEAE8;
+  --info: #0F5FD6; --info-bg: #E3EEFF;
+
+  /* surfaces and text (light, default) */
+  --bg: #F4F6F9; --surface: #FFFFFF; --surface-2: #F8F9FB; --sunken: #EEF1F5;
+  --border: #E2E6EC; --border-strong: #CBD2DC;
+  --text: #0E1524; --text-2: #4A5468; --text-3: #5F687B;
+  --link: #1368E8;
+  --nav-bg: #061230; --nav-text: #C9D3E6; --nav-text-active: #FFFFFF; --nav-hover: rgba(255,255,255,.06); --nav-active: rgba(255,255,255,.10);
+  --primary: #F6C22B; --primary-hover: #E0AC12; --on-primary: #061230;
+  --focus: #1F7BFF;
+
+  /* maps (drawn previews and map chrome) */
+  --map-land: #EDEFE9; --map-water: #BFD9F2; --map-road: #FFFFFF; --map-road-2: #DADDD6; --map-park: #D8E8CF; --map-label: #5F687B;
+
+  /* type: sizes 13/14/16/20/24/32 only, nothing under 13px */
+  --font: 'Outfit', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --font-am: 'Noto Sans Ethiopic', 'Outfit', system-ui, sans-serif;
+  --fs-13: 13px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-24: 24px; --fs-32: 32px;
+  --lh: 1.45; --lh-am: 1.6;
+
+  /* space (4/8 grid), radius, shadow, motion, touch */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px;
+  --r-sm: 8px; --r: 12px; --r-lg: 16px; --r-xl: 24px; --r-pill: 999px;
+  --sh-1: 0 1px 2px rgba(14,21,36,.06), 0 1px 1px rgba(14,21,36,.04);
+  --sh-2: 0 4px 12px rgba(14,21,36,.08), 0 1px 3px rgba(14,21,36,.06);
+  --sh-3: 0 16px 40px rgba(14,21,36,.16), 0 4px 10px rgba(14,21,36,.08);
+  --ease: cubic-bezier(.2,.8,.2,1); --t-fast: 150ms; --t: 220ms;
+  --tap: 44px; --tap-main: 56px;
+}
+
+[data-theme="dark"], .dark-theme {
+  --bg: #0D0F14; --surface: #151922; --surface-2: #1A1F2A; --sunken: #10131A;
+  --border: #262D3B; --border-strong: #354055;
+  --text: #EDF1F7; --text-2: #A9B3C6; --text-3: #8F99AD;
+  --link: #6FA8FF;
+  --nav-bg: #0A0F1C; --nav-text: #A9B3C6;
+  --ok: #4CC796; --ok-bg: #18302A; --warn: #F2B24C; --warn-bg: #312A1C; --bad: #F48A80; --bad-bg: #352022; --info: #7DB1FF; --info-bg: #1A2740;
+  --gold-100: #2C2715; --gold-ink: #F6C22B; --blue-100: #172743; --navy-50: #141A26; --navy-100: #1C2433;
+  --primary: #F6C22B; --primary-hover: #FFD45A; --on-primary: #061230;
+  --focus: #6FA8FF;
+  --map-land: #161B24; --map-water: #10273F; --map-road: #2A3242; --map-road-2: #212835; --map-park: #17261C; --map-label: #8F99AD;
+  --sh-1: 0 1px 2px rgba(0,0,0,.4); --sh-2: 0 4px 14px rgba(0,0,0,.45); --sh-3: 0 18px 44px rgba(0,0,0,.55);
+  color-scheme: dark;
+}
