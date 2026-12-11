@@ -22,16 +22,18 @@ register_shutdown_function(function () {
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
         }
+        /* C5: the answer carries NO PHP message, file or line - only "Server error" and the request id.
+           The real reason goes to client_errors under the same id (below), so support can find it from the id. */
+        $fatal_rid = defined('ETEL_RID') ? ETEL_RID : substr(md5(uniqid('', true)), 0, 12);
         echo json_encode(array(
             'success' => false,
-            'message' => 'Server fatal error',
-            'fatal'   => $e['message'],
-            'file'    => basename($e['file']) . ':' . $e['line']
+            'message' => 'Server error',
+            'rid'     => $fatal_rid
         ));
         /* Keep the real reason where an admin can read it (client_errors, System health); a failure to write it never matters. */
         try {
             require_once __DIR__ . '/lib/server_errors.php';
-            etel_log_server_error('fatal', isset($GLOBALS['action']) ? $GLOBALS['action'] : '', $e['message'], $e['file'], $e['line']);
+            etel_log_server_error('fatal', isset($GLOBALS['action']) ? $GLOBALS['action'] : '', $e['message'], $e['file'], $e['line'], $fatal_rid);
         } catch (Exception $logEx) { } catch (Throwable $logEx) { }
     }
 });
