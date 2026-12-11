@@ -969,6 +969,13 @@
         // moderation action, not a full duplicate of the owner's Staff &
         // Roles screen.
         // ─── TELEBIRR MANUAL PAYMENT CONFIRMATION ────────────────────────
+        // C1: say it in words when a payment is below the order total or the order is already paid.
+        function payBlocked(p) { return parseInt(p.amount_low, 10) === 1 || p.order_payment_status === 'paid'; }
+        function payWarn(p) {
+            if (parseInt(p.amount_low, 10) === 1) return '<div style="font-size:12px;color:#e74c3c;font-weight:700">The amount is less than the order total. Do not confirm: reject it, or ask the customer to pay the rest.</div>';
+            if (p.order_payment_status === 'paid') return '<div style="font-size:12px;color:#e74c3c;font-weight:700">This order is already paid. Reject this payment.</div>';
+            return '';
+        }
         async function loadTelebirrPayments() {
             const listEl = document.getElementById('telebirr-list');
             if (listEl) listEl.innerHTML = UI.loading('Loading payments…');
@@ -987,11 +994,11 @@
             listEl.innerHTML = payments.map(p => `
                 <div class="stat-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
                     <div>
-                        <div style="font-weight:700;font-size:14px">Order ${esc(p.order_code)} — ETB ${parseFloat(p.amount).toFixed(2)}</div>
+                        <div style="font-weight:700;font-size:14px">Order ${esc(p.order_code)} — sent ETB ${parseFloat(p.amount).toFixed(2)} of ETB ${parseFloat(p.order_total || 0).toFixed(2)}</div>${payWarn(p)}
                         <div style="font-size:12px;color:#B8B0A0">${esc(p.customer_name)} · Telebirr number: ${esc(p.phone)} · ${new Date(p.created_at).toLocaleString()}</div>
                     </div>
                     <div style="display:flex;gap:8px">
-                        <button class="act-btn act-green" onclick="confirmTelebirrPayment(${p.id},'confirm')">✓ Confirm</button>
+                        <button class="act-btn act-green" ${payBlocked(p) ? 'disabled title="Cannot confirm: see the red note"' : ''} onclick="confirmTelebirrPayment(${p.id},'confirm')">✓ Confirm</button>
                         <button class="act-btn act-red" onclick="confirmTelebirrPayment(${p.id},'reject')">✕ Reject</button>
                     </div>
                 </div>`).join('');
@@ -1023,11 +1030,11 @@
             listEl.innerHTML = payments.map(p => `
                 <div class="stat-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
                     <div>
-                        <div style="font-weight:700;font-size:14px">Order ${esc(p.order_code)} — ETB ${parseFloat(p.amount).toFixed(2)}</div>
+                        <div style="font-weight:700;font-size:14px">Order ${esc(p.order_code)} — sent ETB ${parseFloat(p.amount).toFixed(2)} of ETB ${parseFloat(p.order_total || 0).toFixed(2)}</div>${payWarn(p)}
                         <div style="font-size:12px;color:#B8B0A0">${esc(p.customer_name)} · ${esc(bankLabel[p.bank] || p.bank)} · Ref: ${esc(p.reference_no)} · ${new Date(p.created_at).toLocaleString()}</div>
                     </div>
                     <div style="display:flex;gap:8px">
-                        <button class="act-btn act-green" onclick="confirmBankPayment(${p.id},'confirm')">✓ Confirm</button>
+                        <button class="act-btn act-green" ${payBlocked(p) ? 'disabled title="Cannot confirm: see the red note"' : ''} onclick="confirmBankPayment(${p.id},'confirm')">✓ Confirm</button>
                         <button class="act-btn act-red" onclick="confirmBankPayment(${p.id},'reject')">✕ Reject</button>
                     </div>
                 </div>`).join('');

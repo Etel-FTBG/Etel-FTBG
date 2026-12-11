@@ -1859,6 +1859,10 @@ case 'initiate_telebirr_payment': {
         if (!$order) fail('Order not found', 404);
         if (intval($order['customer_id']) !== intval($auth_user['id'])) fail('Not your order', 403);
         if ($order['payment_method'] !== 'telebirr') fail('This order is not set up for Telebirr payment', 400);
+        // C1: not below the order total, and nothing for an order that is already paid.
+        require_once __DIR__ . '/../lib/manual_pay_guard.php';
+        $mp_problem = etel_mp_problem(etel_mp_order($pdo, $order_id), $amount);
+        if ($mp_problem !== '') fail($mp_problem, strpos($mp_problem, 'already') !== false ? 409 : 400);
 
         $merchantTxId = 'ETEL' . time() . rand(1000, 9999);
         $ins = $pdo->prepare("INSERT INTO telebirr_payments
@@ -1910,13 +1914,15 @@ case 'admin_list_telebirr_payments': {
     $auth_user = require_admin($pdo, 'finance.view');
     try {
         $s = $pdo->query("SELECT tp.id, tp.order_id, tp.phone, tp.amount, tp.merchant_transaction_id, tp.status, tp.created_at,
-                                  o.order_code, u.name AS customer_name, u.phone AS customer_phone
+                                  o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status,
+                                  u.name AS customer_name, u.phone AS customer_phone
                            FROM telebirr_payments tp
                            JOIN orders o ON o.id = tp.order_id
                            JOIN users u ON u.id = tp.user_id
                            WHERE tp.status = 'pending'
                            ORDER BY tp.created_at ASC");
-        ok(array('payments' => $s->fetchAll()));
+        require_once __DIR__ . '/../lib/manual_pay_guard.php';
+        ok(array('payments' => etel_mp_flag_rows($s->fetchAll())));
     } catch (Exception $e) {
         fail_ex($e, 'Could not load Telebirr payments', 500);
     }
@@ -1951,18 +1957,24 @@ case 'admin_confirm_telebirr_payment': {
     if (!in_array($decision, array('confirm','reject'), true)) fail("decision must be 'confirm' or 'reject'", 400);
 
     try {
-        $s = $pdo->prepare('SELECT id, order_id, status FROM telebirr_payments WHERE id=?');
+        $s = $pdo->prepare('SELECT id, order_id, amount, status FROM telebirr_payments WHERE id=?');
         $s->execute(array($payment_id));
         $row = $s->fetch();
         if (!$row) fail('Payment record not found', 404);
         if ($row['status'] !== 'pending') fail('This payment was already ' . $row['status'], 409);
 
+        // C1: confirm only an amount that covers the order total, and only an order that is not paid yet.
+        require_once __DIR__ . '/../lib/manual_pay_guard.php';
+        if ($decision === 'confirm') {
+            $mp_problem = etel_mp_problem(etel_mp_order($pdo, $row['order_id']), $row['amount']);
+            if ($mp_problem !== '') fail($mp_problem . '. Reject this payment or ask the customer to pay the rest.', strpos($mp_problem, 'already') !== false ? 409 : 400);
+        }
+
         $pdo->beginTransaction();
         if ($decision === 'confirm') {
             $pdo->prepare("UPDATE telebirr_payments SET status='completed', completed_at=NOW() WHERE id=?")
                 ->execute(array($payment_id));
-            $pdo->prepare("UPDATE orders SET payment_status='paid' WHERE id=?")
-                ->execute(array($row['order_id']));
+            if (!etel_mp_mark_paid($pdo, $row['order_id'])) { $pdo->rollBack(); fail('This order is already paid. Reject this payment.', 409); }
         } else {
             $pdo->prepare("UPDATE telebirr_payments SET status='failed', error_message='Rejected by admin - manual review' WHERE id=?")
                 ->execute(array($payment_id));
@@ -2004,6 +2016,11 @@ case 'confirm_bank_payment': {
         if (!$order) fail('Order not found', 404);
         if (intval($order['customer_id']) !== intval($auth_user['id'])) fail('Not your order', 403);
         if ($order['payment_method'] !== $bank) fail('This order was not set up for ' . $bank . ' payment', 400);
+        // C1: not below the order total, nothing for a paid order, and a reference is used only once.
+        require_once __DIR__ . '/../lib/manual_pay_guard.php';
+        $mp_problem = etel_mp_problem(etel_mp_order($pdo, $order_id), $amount);
+        if ($mp_problem !== '') fail($mp_problem, strpos($mp_problem, 'already') !== false ? 409 : 400);
+        if (etel_mp_ref_used($pdo, $reference_no, 0, array('pending', 'verified'))) fail('This payment reference was already used. Check the number on your receipt.', 409);
 
         $ins = $pdo->prepare("INSERT INTO bank_payments (user_id, order_id, bank, amount, reference_no, status, created_at)
                                VALUES (?, ?, ?, ?, ?, 'pending', NOW())");
@@ -2022,13 +2039,15 @@ case 'admin_list_bank_payments': {
     $auth_user = require_admin($pdo, 'finance.view');
     try {
         $s = $pdo->query("SELECT bp.id, bp.order_id, bp.bank, bp.amount, bp.reference_no, bp.status, bp.created_at,
-                                  o.order_code, u.name AS customer_name, u.phone AS customer_phone
+                                  o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status,
+                                  u.name AS customer_name, u.phone AS customer_phone
                            FROM bank_payments bp
                            JOIN orders o ON o.id = bp.order_id
                            JOIN users u ON u.id = bp.user_id
                            WHERE bp.status = 'pending'
                            ORDER BY bp.created_at ASC");
-        ok(array('payments' => $s->fetchAll()));
+        require_once __DIR__ . '/../lib/manual_pay_guard.php';
+        ok(array('payments' => etel_mp_flag_rows($s->fetchAll())));
     } catch (Exception $e) {
         fail_ex($e, 'Could not load bank payments', 500);
     }
@@ -2053,18 +2072,27 @@ case 'admin_confirm_bank_payment': {
     if (!in_array($decision, array('confirm','reject'), true)) fail("decision must be 'confirm' or 'reject'", 400);
 
     try {
-        $s = $pdo->prepare('SELECT id, order_id, status FROM bank_payments WHERE id=?');
+        $s = $pdo->prepare('SELECT id, order_id, amount, reference_no, status FROM bank_payments WHERE id=?');
         $s->execute(array($payment_id));
         $row = $s->fetch();
         if (!$row) fail('Payment record not found', 404);
         if ($row['status'] !== 'pending') fail('This payment was already ' . $row['status'], 409);
 
+        // C1: confirm only an amount that covers the order total, an order that is not paid yet,
+        // and a reference that no other verified payment has used.
+        require_once __DIR__ . '/../lib/manual_pay_guard.php';
+        if ($decision === 'confirm') {
+            $mp_problem = etel_mp_problem(etel_mp_order($pdo, $row['order_id']), $row['amount']);
+            if ($mp_problem !== '') fail($mp_problem . '. Reject this payment or ask the customer to pay the rest.', strpos($mp_problem, 'already') !== false ? 409 : 400);
+            $mp_dup = etel_mp_ref_used($pdo, $row['reference_no'], $payment_id, array('verified'));
+            if ($mp_dup) fail('This reference was already used for another payment (order ' . intval($mp_dup['order_id']) . '). Reject this payment.', 409);
+        }
+
         $pdo->beginTransaction();
         if ($decision === 'confirm') {
             $pdo->prepare("UPDATE bank_payments SET status='verified', verified_by=?, verified_at=NOW() WHERE id=?")
                 ->execute(array($auth_user['id'], $payment_id));
-            $pdo->prepare("UPDATE orders SET payment_status='paid' WHERE id=?")
-                ->execute(array($row['order_id']));
+            if (!etel_mp_mark_paid($pdo, $row['order_id'])) { $pdo->rollBack(); fail('This order is already paid. Reject this payment.', 409); }
         } else {
             $pdo->prepare("UPDATE bank_payments SET status='rejected', verified_by=?, verified_at=NOW(), notes='Rejected by admin - manual review' WHERE id=?")
                 ->execute(array($auth_user['id'], $payment_id));

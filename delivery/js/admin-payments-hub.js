@@ -141,8 +141,12 @@ function online() {
 function confirmItem(kind, p) {
   var tb = kind === 'tb';
   var sub = tb ? esc(p.customer_name || '') + ' · Telebirr number ' + esc(p.phone || '') : esc(p.customer_name || '') + ' · ' + esc(BANK[p.bank] || p.bank || '') + ' · Ref ' + esc(p.reference_no || '');
-  return '<div class="ph-item"><div><div class="t">Order ' + esc(p.order_code) + ' — ' + esc(etb(p.amount)) + '</div><div class="s">' + sub + ' · ' + esc(K.ago(p.created_at)) + '</div></div>' +
-    '<div class="ak-acts"><button type="button" class="ak-btn good" data-' + kind + '-ok="' + esc(p.id) + '" data-amt="' + esc(f(p.amount)) + '" data-code="' + esc(p.order_code) + '">✔ Confirm</button>' +
+  // C1: show the order total, and say in words when the amount is too low or the order is already paid.
+  var low = parseInt(p.amount_low, 10) === 1, paid = p.order_payment_status === 'paid';
+  var warn = low ? '<div class="s" style="color:#ff6b6b;font-weight:700">The amount is less than the order total. Do not confirm: reject it, or ask the customer to pay the rest.</div>'
+    : (paid ? '<div class="s" style="color:#ff6b6b;font-weight:700">This order is already paid. Reject this payment.</div>' : '');
+  return '<div class="ph-item"><div><div class="t">Order ' + esc(p.order_code) + ' — sent ' + esc(etb(p.amount)) + ' of ' + esc(etb(p.order_total || 0)) + '</div>' + warn + '<div class="s">' + sub + ' · ' + esc(K.ago(p.created_at)) + '</div></div>' +
+    '<div class="ak-acts"><button type="button" class="ak-btn good" ' + (low || paid ? 'disabled title="Cannot confirm: see the red note" ' : '') + 'data-' + kind + '-ok="' + esc(p.id) + '" data-amt="' + esc(f(p.amount)) + '" data-code="' + esc(p.order_code) + '">✔ Confirm</button>' +
     '<button type="button" class="ak-btn danger" data-' + kind + '-no="' + esc(p.id) + '" data-code="' + esc(p.order_code) + '">✖ Reject</button></div></div>';
 }
 function confirmView() {

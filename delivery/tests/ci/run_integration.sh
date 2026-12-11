@@ -47,6 +47,7 @@ run python3 tests/admin_2fa_required_smoke.py
 run python3 tests/standalone_auth_smoke.py
 run python3 tests/etel_code_login_smoke.py
 run python3 tests/auditor_findings_smoke.py
+run python3 tests/manual_pay_guard_smoke.py
 run python3 tests/package_smoke.py
 run python3 tests/cart_vehicle_smoke.py
 run python3 tests/track_stage_smoke.py
