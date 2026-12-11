@@ -729,7 +729,7 @@ Navy `#061230` base; gold `#F6C22B` only for the main action and money; blue `#1
 | Item | Status |
 |---|---|
 | This section saved | PR for step 1 (11 Dec 2026) |
-| C1 | not started: waits for Dagi's "go" |
+| C1 | DONE in a draft PR (11 Dec 2026): new `api/lib/manual_pay_guard.php`; admin confirm and customer send now refuse an amount below `orders.fare_total`, a bank reference already used (spaces, dashes, case ignored), and an order already paid; admin lists show `order_total`, `amount_low`, `order_payment_status`; Confirm button is off for those rows (`admin-payments-hub.js` v2, `admin.js` v9.0, sw etel-v357). Tests: `tests/manual_pay_guard_smoke.py` (25), `tests/ui_admin_manual_pay.js` (18). Gaps: no database unique index on the reference (old rows may repeat); two admins confirming the same reference at the same second is not locked; not tested on the live site |
 | all others | not started |
 
 ### How to work this roadmap
