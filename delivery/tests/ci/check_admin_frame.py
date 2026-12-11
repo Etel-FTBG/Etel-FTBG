@@ -179,6 +179,40 @@ if re.search(r'\son[a-z]+\s*=\s*\\?["\']', fjs):
 if '.innerHTML' in fjs and 'esc(' not in fjs:
     bad.append('admin-frame.js writes innerHTML without an esc() helper')
 
+# ---------- frame part 2: one top bar, brand in the menu, theme button, menu counts, short names ----------
+for f, minv in (('css/admin-frame.css', 2), ('js/admin-frame.js', 2), ('js/admin-nav.js', 14)):
+    m = re.search(re.escape(f) + r'\?v=(\d+)', html)
+    if not m or int(m.group(1)) < minv:
+        bad.append('bump %s to ?v=%d or more (the file changed)' % (f, minv))
+for need, why in (('af-brand', 'the logo and name at the top of the navy menu'),
+                  ('af-theme', 'the dark/light button in the top bar'),
+                  ('af-count', 'counts in the menu'),
+                  ("'admin_live_ops'", 'live counts (orders waiting, requests searching, SOS)'),
+                  ('ETELNotif', 'counts from the notification centre (shops, couriers, drivers to check)'),
+                  ('data-af-old', 'the old page name kept so the find box still finds it'),
+                  ('matchMedia', 'putting things back in the phone header on small screens')):
+    if need not in fjs:
+        bad.append('admin-frame.js must add ' + why + ' (' + need + ')')
+if not re.search(r"af-theme[^\n]*aria-label", fjs):
+    bad.append('the theme button needs an aria-label')
+if 'data-af-old' not in nav:
+    bad.append('admin-nav.js find box must also search the old page name (data-af-old)')
+if '--af-side' not in fcss or not re.search(r'@media\s*\(min-width:\s*769px\)', fcss):
+    bad.append('admin-frame.css needs the one-bar computer layout (--af-side, @media (min-width: 769px))')
+m = re.search(r'var\s+SHORT\s*=\s*\{(.*?)\};', fjs, re.S)
+if not m:
+    bad.append('admin-frame.js needs var SHORT = { page: short name }')
+else:
+    short = dict(re.findall(r"'?([#a-z0-9]+)'?\s*:\s*'([^']+)'", m.group(1)))
+    for p, want_name in (('servicegivers', 'Shops'), ('agents', 'Field agents'), ('liveops', 'Live now')):
+        if short.get(p) != want_name:
+            bad.append('short name for %s must be "%s"' % (p, want_name))
+    am = read('i18n/am.js')
+    words = list(short.values()) + ['Home', 'Search phone, order, ride, person', 'Dark mode', 'Light mode', 'Delivery and Ride']
+    for w in words:
+        if ('"%s":' % w) not in am:
+            bad.append('i18n/am.js has no Amharic for "%s" (the language switch would show English)' % w)
+
 # ---------- size ----------
 for f in ('js/admin-frame.js', 'css/admin-frame.css', 'js/admin-workspaces.js', 'js/admin-nav.js'):
     path = os.path.join(root, f)

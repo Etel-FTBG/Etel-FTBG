@@ -64,7 +64,7 @@ function menuIcons() {
 function header() {
   var h = q('.header'); if (!h) return;
   var right = q('.header-right', h);
-  document.body.classList.add('af-on');
+  if (!document.body.classList.contains('af-on')) document.body.classList.add('af-on');
   /* search in the middle of the header */
   var gs = document.getElementById('gsr-open');
   if (gs && !gs.getAttribute('data-af')) {
@@ -165,6 +165,13 @@ function actions() {
         for (var i = 0; i < BTN_ICON.length; i++) if (BTN_ICON[i][0].test(label)) { b.insertAdjacentHTML('afterbegin', svg(BTN_ICON[i][1], 'e-sm')); break; }
       }
     }
+    /* a button with an icon can show only the icon in the computer top bar: keep its name for screen readers and as a tooltip */
+    var name = (b.textContent || '').replace(/\s+/g, ' ').trim();
+    if (b.querySelector('svg') && name) {
+      if (!b.classList.contains('af-has-ic')) b.classList.add('af-has-ic');
+      if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', name);
+      if (!b.getAttribute('title')) b.setAttribute('title', name);
+    }
     var prim = b.classList.contains('btn-primary') && b.offsetParent !== null;
     b.classList.toggle('af-main', prim && first);
     b.classList.toggle('af-quiet', !(prim && first));
@@ -172,10 +179,125 @@ function actions() {
   });
 }
 
+/* ---------- short page names (the old name stays in data-af-old, so the find box and Ctrl+K still find it) ---------- */
+var SHORT = {
+  liveops: 'Live now', money: 'Cash and refunds', ridepay: 'Ride payments', integrations: 'Payment companies',
+  servicegivers: 'Shops', items: 'Products', agents: 'Field agents', '#display': 'Text size'
+};
+function shortNames() {
+  qa('.sidebar .nav-item').forEach(function (el) {
+    var key = keyOf(el), want = SHORT[key]; if (!want) return;
+    var ic = el.querySelector('.nav-icon'), sp = ic ? ic.nextElementSibling : null;
+    if (!sp || sp.tagName !== 'SPAN') return;
+    if (!el.hasAttribute('data-af-old')) el.setAttribute('data-af-old', sp.textContent.trim());
+    if (sp.getAttribute('data-af-name') !== want) { sp.setAttribute('data-af-name', want); sp.textContent = want; }
+  });
+}
+
+/* ---------- counts in the menu ----------
+   From data the Admin already loads: the notification centre (js/admin-notifications.js, only what this person may see)
+   and admin_live_ops (orders waiting, ride requests searching, SOS open; only for staff who may view rides).
+   The Payments count is the page's own red badge (#telebirr-badge). */
+var LIVE = null, liveAt = 0, liveBusy = false;
+var NOTIF_PAGE = { sos: 'liveops', couriers: 'couriers', servicegivers: 'servicegivers', ridedrivers: 'ridedrivers', supportdesk: 'supportdesk' };
+function loadLive() {
+  var K = window.AdminKit;
+  if (!K || !K.api || liveBusy || document.hidden || Date.now() - liveAt < 60000) return;
+  liveBusy = true; liveAt = Date.now();
+  K.api('admin_live_ops', {}).then(function (r) { liveBusy = false; if (K.okRes(r)) { LIVE = K.data(r); counts(); } }, function () { liveBusy = false; });
+}
+function counts() {
+  var c = {}, hot = {};
+  var N = window.ETELNotif && window.ETELNotif.state ? window.ETELNotif.state.d : null;
+  if (N && N.items && N.items.forEach) {
+    N.items.forEach(function (it) { var pg = NOTIF_PAGE[it.page]; if (pg) { c[pg] = (c[pg] || 0) + 1; if (it.severity === 'critical') hot[pg] = 1; } });
+    if (N.counts && N.counts.unread) { c.notifications = N.counts.unread; if (N.counts.unread_critical) hot.notifications = 1; }
+  }
+  var n = LIVE && LIVE.now ? LIVE.now : null, num = function (o, k) { return o && o[k] != null ? Number(o[k]) || 0 : 0; };
+  if (n) {
+    c.orders = num(n.orders, 'waiting');
+    c.rides = num(n.rides, 'searching');
+    c.liveops = num(n.sos, 'open'); if (c.liveops) hot.liveops = 1;
+  }
+  qa('.sidebar .nav-item').forEach(function (el) {
+    var key = keyOf(el), v = c[key] || 0, b = el.querySelector('.af-count');
+    /* the old badges inside menu items (Payments and others) get the same look; a 0 hides */
+    qa('span', el).forEach(function (s) {
+      if (s.classList.contains('af-count') || s.classList.contains('nav-icon') || s.closest('.nav-icon')) return;
+      if (/^\s*\d+\s*$/.test(s.textContent) && s.previousElementSibling) { s.classList.add('af-count-old'); s.classList.toggle('af-zero', /^\s*0\s*$/.test(s.textContent)); }
+    });
+    if (!v) { if (b) b.parentNode.removeChild(b); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'af-count'; el.appendChild(b); }
+    if (b.textContent !== String(v)) b.textContent = v > 99 ? '99+' : String(v);
+    b.classList.toggle('af-hot', !!hot[key]);
+    b.setAttribute('aria-label', v + ' waiting');
+  });
+}
+
+/* ---------- one top bar on computers ----------
+   Computer: logo and name at the top of the navy menu; the path, the title, the page buttons, the language, the bell,
+   the dark/light button and Apps all in one bar over the page. Phone (768px and less): everything goes back where it was,
+   because the phone header and the menu strip keep their old places. Each moved element is the same element, so every
+   script that finds it by id keeps working. */
+var WIDE = window.matchMedia ? window.matchMedia('(min-width: 769px)') : null;
+var MARK = {};
+function mark(el, name) { if (!el || MARK[name]) return; var c = document.createComment('af:' + name); el.parentNode.insertBefore(c, el); MARK[name] = c; }
+function back(el, name) { var c = MARK[name]; if (el && c && c.parentNode && el.previousSibling !== c) c.parentNode.insertBefore(el, c.nextSibling); }
+function themeBtn() {
+  var b = document.getElementById('af-theme');
+  if (!b) {
+    b = document.createElement('button'); b.type = 'button'; b.id = 'af-theme'; b.className = 'af-theme'; b.setAttribute('aria-label', 'Dark mode');
+    b.addEventListener('click', function () {
+      var t = document.getElementById('dark-theme-toggle');
+      if (t) t.click();
+      else { var d = !document.body.classList.contains('dark-theme'); document.body.classList.toggle('dark-theme', d); try { localStorage.setItem('theme', d ? 'dark' : 'light'); } catch (e) { /* not remembered */ } }
+      setTimeout(themeBtn, 30);
+    });
+  }
+  var dark = document.body.classList.contains('dark-theme'), want = dark ? 'sun' : 'moon';
+  if (b.getAttribute('data-ic') !== want) { b.setAttribute('data-ic', want); b.innerHTML = svg(want); }
+  b.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode'); b.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
+  return b;
+}
+function brand() {
+  var br = document.getElementById('af-brand');
+  if (!br) {
+    br = document.createElement('div'); br.id = 'af-brand'; br.className = 'af-brand';
+    br.innerHTML = '<span class="af-logo"></span><span class="af-name"><b>ETEL Admin</b><small>Delivery and Ride</small></span>';
+    document.body.appendChild(br);
+  }
+  return br;
+}
+function layout() {
+  var h = q('.header'), left = q('.header-left'), right = q('.header-right'), ch = q('.content-header');
+  var pt = document.getElementById('page-title'), cr = document.getElementById('af-crumb'), ab = document.getElementById('action-buttons');
+  var logo = left ? left.querySelector('picture') || left.querySelector('img') : null, lang = q('[data-etel-lang-host]');
+  if (!h || !left || !right || !ch || !pt) return;
+  mark(logo, 'logo'); mark(lang, 'lang'); mark(pt, 'title'); mark(ab, 'actions');
+  var head = document.getElementById('af-head');
+  if (!head) { head = document.createElement('div'); head.id = 'af-head'; head.className = 'af-head'; left.insertBefore(head, left.firstChild); }
+  var tb = themeBtn(), br = brand(), apps = document.getElementById('af-apps');
+  if (!WIDE || WIDE.matches) {
+    if (!document.body.classList.contains('af-wide')) document.body.classList.add('af-wide');
+    if (logo && logo.parentNode !== br.firstChild) br.firstChild.appendChild(logo);
+    if (cr && cr.parentNode !== head) head.appendChild(cr);
+    if (pt.parentNode !== head) head.appendChild(pt);
+    if (lang && lang.parentNode !== right) right.insertBefore(lang, right.querySelector('#nt-bell') || right.firstChild);
+    if (tb.parentNode !== right || tb.nextSibling !== apps) right.insertBefore(tb, apps || null);
+    if (ab && ab.parentNode !== right) right.appendChild(ab);
+  } else {
+    if (document.body.classList.contains('af-wide')) document.body.classList.remove('af-wide');
+    back(logo, 'logo'); back(lang, 'lang'); back(ab, 'actions');
+    if (pt.previousSibling !== MARK.title) back(pt, 'title');
+    if (cr && cr.nextSibling !== pt) pt.parentNode.insertBefore(cr, pt);
+    if (tb.parentNode) tb.parentNode.removeChild(tb);
+  }
+}
+
 /* ---------- wiring ---------- */
 var t = 0;
 function soon() { if (t) return; t = setTimeout(function () { t = 0; run(); }, 60); }
-function run() { menuIcons(); header(); crumb(); actions(); }
+function run() { menuIcons(); shortNames(); header(); layout(); crumb(); actions(); counts(); }
 function wire() {
   document.addEventListener('click', function (e) {
     var tg = e.target; if (!tg.closest) return;
@@ -204,6 +326,7 @@ function wire() {
     if (ab) mo.observe(ab, { childList: true, subtree: true });
     if (hd) mo.observe(hd, { childList: true });
     if (pt) mo.observe(pt, { childList: true, characterData: true, subtree: true });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });   /* dark/light changed elsewhere: update the theme button */
   }
 }
 
@@ -212,6 +335,10 @@ window.AdminFrame = { iconName: iconName, icon: function (k) { return svg(iconNa
 function install() {
   run(); wire();
   setTimeout(run, 500); setTimeout(run, 1600); setTimeout(run, 4200);
+  setTimeout(loadLive, 1200); setInterval(function () { loadLive(); counts(); }, 20000);
+  if (WIDE && WIDE.addEventListener) WIDE.addEventListener('change', run);
+  window.addEventListener('resize', soon);   /* after js/admin-notifications.js moves the bell on resize */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadLive(); });
   if (window.ETEL_CAPS_PROMISE && window.ETEL_CAPS_PROMISE.then) window.ETEL_CAPS_PROMISE.then(function () { setTimeout(run, 120); }, function () { /* the menu stays as it is */ });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();

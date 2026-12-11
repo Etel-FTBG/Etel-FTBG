@@ -253,3 +253,106 @@ html body:not(#af) .sidebar .nav-item:focus-visible { outline-offset: -2px !impo
   html body:not(#af) .content-header .content-title { font-size: 20px !important; }
   html body:not(#af) .content-scroll { padding: 4px 16px 72px !important; }
 }
+
+/* ================= Frame part 2: one top bar on computers, logo in the menu, counts ================= */
+:root { --af-side: 252px; --af-top: 72px; }
+@media (max-width: 1200px) { :root { --af-side: 224px; } }
+
+/* logo and name at the top of the navy menu (js/admin-frame.js moves the same logo here) */
+.af-brand { display: none; }
+.af-brand .af-logo { display: inline-flex; flex: none; }
+.af-brand .af-logo img { width: 36px !important; height: 36px !important; border-radius: 10px !important; border: 0 !important; box-shadow: none !important; }
+.af-brand .af-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.af-brand .af-name b { font-size: 16px; font-weight: 600; color: #fff; }
+.af-brand .af-name small { font-size: 13px; color: #8FA0C2; }
+html body:not(#af) .af-brand .af-name b { color: #fff !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .af-brand .af-name small { color: #B4C0D9 !important; -webkit-text-fill-color: currentColor !important; }
+
+/* counts in the menu */
+html body:not(#af) .sidebar .nav-item :is(.af-count, .af-count-old) {
+  margin-left: auto !important; min-width: 22px; height: 20px; padding: 0 6px !important; border-radius: 10px !important;
+  display: inline-grid; place-items: center; flex: none;
+  background: var(--gold-500) !important; color: var(--navy-900) !important; -webkit-text-fill-color: currentColor !important;
+  font-size: 13px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; line-height: 20px;
+}
+html body:not(#af) .sidebar .nav-item .af-count.af-hot { background: var(--bad) !important; color: #fff !important; }
+html body:not(#af) .sidebar .nav-item .af-count-old.af-zero { display: none !important; }
+
+/* the workspace switch takes less room */
+html body:not(#af) .aws-switch { gap: 2px !important; padding: 3px; margin-bottom: 8px !important; }
+html body:not(#af) .aws-chip { flex-direction: row; gap: 4px !important; min-height: 36px; padding: 0 4px !important; font-size: 13px !important; min-width: 0; }
+@media (min-width: 769px) and (max-width: 1200px) { html body:not(#af) .aws-chip .ic { display: none !important; } }
+html body:not(#af) .aws-chip .ic .e-ic { width: 16px; height: 16px; }
+html body:not(#af) .aws-chip[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--c) !important; }
+html body:not(#af) .aws-tool { min-height: 32px; }
+
+.af-theme { display: none; }
+
+@media (min-width: 769px) {
+  html body:not(#af).af-wide .af-brand {
+    display: flex; align-items: center; gap: 10px; position: fixed; top: 0; left: 0; z-index: 302;
+    width: var(--af-side); height: var(--af-top); padding: 0 16px; background: var(--nav-bg); color: #fff; box-sizing: border-box;
+  }
+  html body:not(#af).af-wide .sidebar {
+    position: fixed !important; top: var(--af-top) !important; left: 0 !important; bottom: 0; height: auto !important;
+    width: var(--af-side) !important; z-index: 301; padding-top: 0 !important; padding-bottom: 0 !important;
+  }
+  html body:not(#af).af-wide .header {
+    position: fixed !important; top: 0 !important; left: var(--af-side) !important; right: 0 !important;
+    height: var(--af-top) !important; z-index: 300; padding: 0 24px !important; gap: 16px;
+  }
+  html body:not(#af).af-wide .main-container { height: 100vh !important; }
+  html body:not(#af).af-wide .content { margin-left: var(--af-side) !important; padding-top: var(--af-top) !important; }
+  html body:not(#af).af-wide .content-header { display: none !important; }
+  html body:not(#af).af-wide .content-scroll { padding-top: 24px !important; }
+
+  /* left of the bar: the path over the title */
+  html body:not(#af).af-wide .header-left { flex: 0 1 auto; min-width: 0; gap: 0 !important; }
+  html body:not(#af).af-wide .header-left .header-info { display: none !important; }
+  .af-head { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  html body:not(#af).af-wide .af-head .af-crumb { flex: none; min-height: 0; }
+  html body:not(#af).af-wide .af-head .content-title {
+    font-size: 24px !important; font-weight: 600 !important; line-height: 1.2 !important; color: var(--text) !important;
+    -webkit-text-fill-color: currentColor !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 !important;
+  }
+
+  /* right of the bar: language, bell, dark/light, Apps, then the page buttons (gold last) */
+  html body:not(#af).af-wide .af-search { flex: 1 1 240px; min-width: 160px; }
+  html body:not(#af).af-wide .header-right { flex: none; }
+  html body:not(#af).af-wide .af-theme {
+    display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;
+    border-radius: var(--r-sm); border: 1px solid transparent; background: transparent; color: var(--text-2); cursor: pointer;
+  }
+  html body:not(#af).af-wide .af-theme, html body:not(#af).af-wide .af-theme .e-ic { color: var(--text-2) !important; -webkit-text-fill-color: currentColor !important; }
+  html body:not(#af).af-wide .af-theme:hover { background: var(--sunken); color: var(--text) !important; }
+  /* the bar has the dark/light button, so the old floating one is not needed here */
+  html body:not(#af).af-wide #dark-theme-toggle { display: none !important; }
+  /* the footer starts after the menu; the person card sits on the menu's bottom edge */
+  html body:not(#af).af-wide .admin-footer { left: var(--af-side) !important; }
+  html body:not(#af).af-wide .sidebar .pc-wrap { bottom: 0 !important; margin-bottom: 0 !important; padding-bottom: 12px !important; }
+  html body:not(#af).af-wide .af-theme .e-ic { width: 20px; height: 20px; }
+  html body:not(#af).af-wide .header-right .action-buttons { flex-wrap: nowrap; margin-left: 4px; }
+  /* in the bar, quiet buttons that have an icon show only the icon; their name stays for screen readers and as a tooltip */
+  html body:not(#af).af-wide .header-right .action-buttons .af-quiet.af-has-ic { width: 40px; padding: 0 !important; justify-content: center; font-size: 0 !important; }
+  html body:not(#af).af-wide .header-right .action-buttons .af-quiet.af-has-ic .e-ic { width: 18px; height: 18px; }
+  html body:not(#af).af-wide .header .header-stat:not([href]) { display: none !important; }
+}
+/* narrower computers: the search, Apps and language get small so the bar fits on one line */
+@media (min-width: 769px) and (max-width: 1100px) {
+  html body:not(#af).af-wide .header { gap: 8px; padding: 0 16px !important; }
+  html body:not(#af).af-wide .af-search { flex: none; min-width: 0; }
+  html body:not(#af).af-wide .af-search .gsr-btn { width: 40px; min-width: 40px; flex: none; padding: 0 !important; justify-content: center; margin: 0 !important; }
+  html body:not(#af).af-wide .header-right > *, html body:not(#af).af-wide .header-right .action-buttons > * { flex-shrink: 0 !important; }
+  html body:not(#af).af-wide .af-search .gsr-btn > :not(svg) { display: none !important; }
+  html body:not(#af).af-wide .af-apps-btn .af-txt, html body:not(#af).af-wide .af-apps-btn .e-sm { display: none !important; }
+  html body:not(#af).af-wide .header-right { gap: 4px !important; }
+  html body:not(#af).af-wide .header-left { flex: 1 1 0; }
+}
+@media (min-width: 769px) and (max-width: 900px) {
+  html body:not(#af).af-wide .header-right .action-buttons .af-main.af-has-ic { width: 40px; min-width: 40px; padding: 0 !important; justify-content: center; font-size: 0 !important; }
+}
+@media (min-width: 1700px) {
+  html body:not(#af).af-wide .header .header-stat:not([href]) { display: inline-flex !important; }
+}
+@media (prefers-reduced-motion: reduce) { .af-theme { transition: none; } }
+html body:not(#af) .af-theme:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: 2px !important; }
