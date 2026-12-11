@@ -86,7 +86,8 @@ def main():
     if not admin:
         print("  SKIP no seeded demo admin (or two-step is on); see the header")
         return 0
-    base = SUFFIX % 9000000 + 1000000
+    # Other smokes build phones from the clock too and run just before this one: shift ours by about 46 days so they never meet.
+    base = (SUFFIX + 4000000) % 9000000 + 1000000
     s, r = call("register", {"name": "Pay Guard Customer", "phone": "09%08d" % base, "password": "testpass123", "role": "customer"})
     cust = (r.get("data") or {}).get("token")
     uid = (r.get("data") or {}).get("user_id")
