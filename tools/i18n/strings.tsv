@@ -2839,3 +2839,8 @@ Confirm payment	ክፍያውን አረጋግጥ
 This order is already paid	ይህ ትዕዛዝ አስቀድሞ ተከፍሏል				
 The amount is below the order total	መጠኑ ከትዕዛዙ ጠቅላላ በታች ነው				
 Reject it, or ask the customer to pay the rest.	ውድቅ ያድርጉት፣ ወይም ደንበኛው የቀረውን እንዲከፍል ይጠይቁ።				
+Mark as part paid	በከፊል እንደተከፈለ ምልክት አድርግ				
+Already received (part paid)	ቀድሞ የተቀበልነው (በከፊል የተከፈለ)				
+Still due	ገና የሚቀረው				
+The amount is below what is due	መጠኑ ከሚፈለገው በታች ነው				
+Mark it as part paid (the order stays unpaid and the customer pays the rest), or reject it.	በከፊል እንደተከፈለ ምልክት ያድርጉት (ትዕዛዙ ያልተከፈለ ሆኖ ይቆያል፤ ደንበኛው የቀረውን ይከፍላል)፣ ወይም ውድቅ ያድርጉት።				

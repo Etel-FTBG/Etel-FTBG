@@ -1912,9 +1912,11 @@ case 'admin_list_telebirr_payments': {
     // SMS/dashboard - the whole point of this feature existing at all.
     $pdo = db();
     $auth_user = require_admin($pdo, 'finance.view');
+    require_once __DIR__ . '/../lib/manual_pay_guard.php';
+    etel_mp_ensure_paid_amount($pdo);
     try {
         $s = $pdo->query("SELECT tp.id, tp.order_id, tp.phone, tp.amount, tp.merchant_transaction_id, tp.status, tp.created_at,
-                                  o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status,
+                                  o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status, o.paid_amount AS order_paid_amount,
                                   u.name AS customer_name, u.phone AS customer_phone
                            FROM telebirr_payments tp
                            JOIN orders o ON o.id = tp.order_id
@@ -2037,9 +2039,11 @@ case 'admin_list_bank_payments': {
     // verification against the founder's own bank statement/SMS alerts.
     $pdo = db();
     $auth_user = require_admin($pdo, 'finance.view');
+    require_once __DIR__ . '/../lib/manual_pay_guard.php';
+    etel_mp_ensure_paid_amount($pdo);
     try {
         $s = $pdo->query("SELECT bp.id, bp.order_id, bp.bank, bp.amount, bp.reference_no, bp.status, bp.created_at,
-                                  o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status,
+                                  o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status, o.paid_amount AS order_paid_amount,
                                   u.name AS customer_name, u.phone AS customer_phone
                            FROM bank_payments bp
                            JOIN orders o ON o.id = bp.order_id
