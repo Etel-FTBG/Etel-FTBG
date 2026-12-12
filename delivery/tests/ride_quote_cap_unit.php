@@ -11,6 +11,7 @@ define('APP_VER', 'test');
 require_once __DIR__ . '/../api/lib/ride_fare.php';
 require_once __DIR__ . '/../api/lib/ride_quote_cap.php';
 require_once __DIR__ . '/../api/lib/ride_peak_check.php';
+require_once __DIR__ . '/../api/lib/ride_open_alert.php';
 
 $fails = 0;
 function check($name, $cond) { global $fails; echo ($cond ? '  PASS  ' : '  FAIL  ') . $name . "\n"; if (!$cond) $fails++; }
@@ -107,6 +108,18 @@ check('"Night" starting at 10:00 is flagged', strpos($labTxt($nt), 'named for th
 check('a name with no time or day words gives no label warning', count(rides_peak_label_warnings(array(array('label' => 'Window 1', 'days' => array(1), 'start' => '10:00', 'end' => '12:00')))) === 0);
 check('the window summary is readable', rides_peak_window_summary(array('days' => array(1, 2, 3, 4, 5), 'start' => '06:00', 'end' => '09:00', 'multiplier' => 1.3)) === 'Mon-Fri, 06:00 to 09:00 (x1.3)');
 
+/* ---- open trip alert level (audit I3) ---- */
+$o = rides_open_alert_info(500, true, null, 0, 620);
+check('open alert: an open trip at 620 reaches the level 500', $o['applies'] && $o['over'] && $o['level'] === 500);
+$o = rides_open_alert_info(500, true, null, 0, 499.99);
+check('open alert: 499.99 is below the level', $o['applies'] && !$o['over']);
+$o = rides_open_alert_info(500, true, null, 0, 500);
+check('open alert: exactly the level counts as reached', $o['applies'] && $o['over']);
+check('open alert: level 0 switches it off', !rides_open_alert_info(0, true, null, 0, 9999)['applies']);
+check('open alert: a normal trip (has a destination) is not an open trip', !rides_open_alert_info(500, false, null, 200, 9999)['applies']);
+check('open alert: an agreed price is left alone', !rides_open_alert_info(500, true, 250, 0, 9999)['applies']);
+check('open alert: an open trip that somehow has an estimate uses the quote rule, not this one', !rides_open_alert_info(500, true, null, 300, 9999)['applies']);
+
 /* ---- database part: rides_quote_cap_apply on a throwaway in-memory database (skipped without pdo_sqlite) ---- */
 if (extension_loaded('pdo_sqlite')) {
     $issues = array();
@@ -117,6 +130,7 @@ if (extension_loaded('pdo_sqlite')) {
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $db->exec("CREATE TABLE pricing_rules (rule_key TEXT, rule_value TEXT)");
     $db->exec("CREATE TABLE ride_issues (ride_id INT, category TEXT, details TEXT)");
+    $db->exec("CREATE TABLE app_hub_settings (setting_key TEXT, setting_value TEXT)");
     $db->exec("CREATE TABLE rides (id INT, fare_estimate REAL, fare_final REAL, agreed_fare REAL, open_trip INT, driver_id INT, fare_breakdown_json TEXT)");
     $b = json_encode(array('fare_base' => 100, 'fare_distance' => 305.7, 'fare_total' => 527.41));
     $db->exec("INSERT INTO rides VALUES (372, 205.68, 527.41, NULL, 0, 5, '" . $b . "')");
@@ -137,7 +151,24 @@ if (extension_loaded('pdo_sqlite')) {
     $bj = json_decode($row['fare_breakdown_json'], true);
     check('apply: a fare inside the limit is unchanged but the estimate is saved', abs($fare - 230) < 0.005 && floatval($row['fare_final']) == 230 && $bj['quote_estimate'] == 200 && $bj['quote_capped'] == 0 && $bj['quote_over'] == 1);
 
-    check('apply: an open trip is left alone', abs(rides_quote_cap_apply($db, 374, 800) - 800) < 0.005);
+    check('apply: an open trip fare is never changed', abs(rides_quote_cap_apply($db, 374, 800) - 800) < 0.005);
+    $open = $db->query("SELECT fare_breakdown_json FROM rides WHERE id=374")->fetch(PDO::FETCH_ASSOC);
+    $ob = json_decode($open['fare_breakdown_json'], true);
+    check('open alert: the level (default 500) and the result are saved in the breakdown', $ob['open_alert_level'] == 500 && $ob['open_alert_over'] == 1, $open['fare_breakdown_json']);
+    $openIssues = array_filter($issues, function ($i) { return $i[0] == 374; });
+    check('open alert: the office gets one review item for the open trip', count($openIssues) === 1 && strpos(array_values($openIssues)[0][2], 'Open trip fare ETB 800.00 reached the alert level ETB 500') === 0, json_encode($openIssues));
+    $db->exec("INSERT INTO app_hub_settings VALUES ('ride_open_alert_etb', '1000')");
+    $db->exec("INSERT INTO rides VALUES (376, 0, 800, NULL, 1, 5, '{}')");
+    rides_quote_cap_apply($db, 376, 800);
+    $b376 = json_decode($db->query("SELECT fare_breakdown_json FROM rides WHERE id=376")->fetchColumn(), true);
+    check('open alert: with the owner level 1000, a fare of 800 is saved as not over', $b376['open_alert_level'] == 1000 && $b376['open_alert_over'] == 0);
+    $live = rides_open_alert_live($db, array('open_trip' => 1, 'fare_estimate' => 0, 'agreed_fare' => null), 1200);
+    check('open alert: live answer says over at 1200 with level 1000', $live['open_alert_level'] === 1000 && $live['open_alert_over'] === 1, json_encode($live));
+    $live = rides_open_alert_live($db, array('open_trip' => 1, 'fare_estimate' => 0, 'agreed_fare' => null), 300);
+    check('open alert: live answer says not over at 300', $live['open_alert_over'] === 0);
+    check('open alert: a quoted trip gets the quote fields, not the open ones', !isset(rides_quote_cap_live($db, array('open_trip' => 0, 'fare_estimate' => 200, 'agreed_fare' => null), 230)['open_alert_level']));
+    check('open alert: live answer for an open trip carries no quote fields', !isset(rides_quote_cap_live($db, array('open_trip' => 1, 'fare_estimate' => 0, 'agreed_fare' => null), 1200)['quote_estimate']) && rides_quote_cap_live($db, array('open_trip' => 1, 'fare_estimate' => 0, 'agreed_fare' => null), 1200)['open_alert_over'] === 1);
+    $db->exec("DELETE FROM app_hub_settings");
     check('apply: an agreed price is left alone', abs(rides_quote_cap_apply($db, 375, 250) - 250) < 0.005);
     check('apply: an unknown ride returns the fare it was given', abs(rides_quote_cap_apply($db, 999, 123) - 123) < 0.005);
 } else {

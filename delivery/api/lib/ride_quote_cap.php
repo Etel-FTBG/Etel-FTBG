@@ -42,7 +42,11 @@ function rides_quote_cap_live($pdo, $ride, $liveFare) {
     $agreed = (isset($ride['agreed_fare']) && $ride['agreed_fare'] !== null) ? $ride['agreed_fare'] : null;
     $info = rides_quote_cap_info(rides_quote_cap_pct($pdo),
         isset($ride['fare_estimate']) ? $ride['fare_estimate'] : 0, $liveFare, intval(isset($ride['open_trip']) ? $ride['open_trip'] : 0) === 1, $agreed);
-    if (empty($info['applies'])) return array();
+    if (empty($info['applies'])) {
+        /* audit I3: an open trip has no quote - use the owner's alert level instead (lib/ride_open_alert.php) */
+        require_once dirname(__FILE__) . '/ride_open_alert.php';
+        return rides_open_alert_live($pdo, $ride, $liveFare);
+    }
     $out = array(
         'quote_estimate' => $info['estimate'],
         'quote_cap' => $info['cap'],
@@ -64,7 +68,10 @@ function rides_quote_cap_apply($pdo, $rideId, $fare) {
         if (!$r) return $fare;
         $agreed = ($r['agreed_fare'] !== null && floatval($r['agreed_fare']) > 0) ? $r['agreed_fare'] : null;
         $info = rides_quote_cap_info(rides_quote_cap_pct($pdo), $r['fare_estimate'], $fare, intval($r['open_trip']) === 1, $agreed);
-        if (empty($info['applies'])) return $fare;
+        if (empty($info['applies'])) {
+            require_once dirname(__FILE__) . '/ride_open_alert.php';   /* audit I3 */
+            return rides_open_alert_apply($pdo, $rideId, $fare, $r);
+        }
         $bj = json_decode((string)$r['fare_breakdown_json'], true);
         if (!is_array($bj)) $bj = array();
         $bj['quote_estimate'] = $info['estimate'];

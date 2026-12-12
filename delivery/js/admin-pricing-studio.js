@@ -83,7 +83,7 @@ function loadAll() {
     S.err = {};
     function job(name, action, fn) { jobs.push(run(action).then(function (res) { if (K.okRes(res)) fn(K.data(res)); else S.err[name] = K.failText(res); })); }
     if (can('pricing.manage')) {
-      job('fares', 'admin_get_ride_fare_rules', function (d) { S.rules = d.rules || []; S.surge = f(d.ride_surge_multiplier) || 1.3; });
+      job('fares', 'admin_get_ride_fare_rules', function (d) { S.rules = d.rules || []; S.surge = f(d.ride_surge_multiplier) || 1.3; S.openAlert = d.open_alert_etb != null ? d.open_alert_etb : 500; S.openAlertDef = d.open_alert_default != null ? d.open_alert_default : 500; });
       job('peak', 'admin_get_ride_peak_windows', function (d) {
         S.isDefault = !!d.is_default;
         S.warnings = d.warnings || [];
@@ -162,7 +162,9 @@ function faresView() {
   }).join('');
   var surge = '<div class="ps-box"><h3>Peak-hour surge</h3><div class="sub">The default multiplier for new peak windows. Each window on the Peak hours tab can use its own.</div><div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">' +
     '<label class="ak-fl">Multiplier<input class="ak-in" id="ps-surge" type="number" step="0.01" min="0.1" max="5" value="' + esc(S.surge) + '" style="width:120px"></label><button type="button" class="ak-btn gold" data-save-surge>💾 Save</button></div></div>';
-  return calc + surge + '<div class="ak-tools"><span style="flex:1"></span><button type="button" class="ak-btn gold" data-add-vt>➕ Add vehicle type</button></div>' + (cards ? '<div class="ps-vs">' + cards + '</div>' : K.empty('🚖', 'No vehicle types yet', 'Use "Add vehicle type" to create the first one.'));
+  var openBox = '<div class="ps-box"><h3>Open trips: fare alert</h3><div class="sub">An open trip has no destination, so it has no quote and no cap: the rider pays the meter. When the meter reaches this amount the rider is told, and the office gets one review item when the trip ends. The fare is never changed. Empty = ' + esc(S.openAlertDef) + ', 0 = no alert.</div><div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">' +
+    '<label class="ak-fl">Alert at (ETB)<input class="ak-in" id="ps-open-alert" type="number" inputmode="numeric" step="1" min="0" max="999999" value="' + esc(S.openAlert) + '" style="width:140px"></label><button type="button" class="ak-btn gold" data-save-open-alert>💾 Save</button></div></div>';
+  return calc + surge + openBox + '<div class="ak-tools"><span style="flex:1"></span><button type="button" class="ak-btn gold" data-add-vt>➕ Add vehicle type</button></div>' + (cards ? '<div class="ps-vs">' + cards + '</div>' : K.empty('🚖', 'No vehicle types yet', 'Use "Add vehicle type" to create the first one.'));
 }
 
 function peakMap() {
@@ -411,6 +413,11 @@ function onClick(e) {
     run('admin_save_commission_plan', { standard_rate: f(v('cm-std').value) / 100, holiday_on: v('cm-on').checked ? 1 : 0, phase1_days: parseInt(v('cm-d1').value, 10) || 0, phase1_rate: f(v('cm-r1').value) / 100,
       phase2_days: parseInt(v('cm-d2').value, 10) || 0, phase2_rate: f(v('cm-r2').value) / 100, starts_on: v('cm-start').value, enroll_until: v('cm-enrol').value })
       .then(function (r) { return done(r, 'Commission plan saved'); }); return;
+  }
+  if (t.closest('[data-save-open-alert]')) {
+    var oa = String(document.getElementById('ps-open-alert').value).trim();
+    if (oa !== '' && !/^[0-9]{1,6}$/.test(oa)) { K.toast('Enter a whole number of birr, for example 500. Use 0 for no alert.', true); return; }
+    run('admin_hub_settings_save', { settings: { ride_open_alert_etb: oa } }).then(function (r) { return done(r, oa === '0' ? 'Open-trip alert is off' : 'Open-trip alert saved'); }); return;
   }
   if (t.closest('[data-save-surge]')) { run('admin_update_ride_surge_multiplier', { value: f(document.getElementById('ps-surge').value) }).then(function (r) { return done(r, 'Surge multiplier saved'); }); return; }
   if ((b = t.closest('.ps-day'))) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); var w = S.windows[parseInt(b.closest('.ps-win').getAttribute('data-i'), 10)]; if (w) { var d = parseInt(b.getAttribute('data-day'), 10), ix = w.days.indexOf(d); if (ix < 0) w.days.push(d); else w.days.splice(ix, 1); } refreshMap(); return; }
