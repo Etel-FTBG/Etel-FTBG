@@ -67,6 +67,16 @@ m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
 if not m or int(m.group(1)) < 369:
     bad.append('sw.js CACHE_NAME must be bumped to etel-v369 or later (admin.html changed)')
 
+# ---------- the filter dropdowns follow the language (the walker skips <select>) ----------
+for need in ('function trSel', 'ordp-probe', 'trSel(root)'):
+    if need not in jsl:
+        bad.append('js/admin-ord.js is missing: ' + need + ' (dropdown words must follow the language)')
+mv = re.search(r'js/admin-ord\.js\?v=(\d+)', html)
+if not mv or int(mv.group(1)) < 2:
+    bad.append('admin.html must load js/admin-ord.js?v=2 or later (dropdown language fix)')
+if not m or int(m.group(1)) < 370:
+    bad.append('sw.js CACHE_NAME must be etel-v370 or later (admin-ord.js changed)')
+
 # ---------- the page ----------
 for need in ("'admin_orders_page'", "'admin_order_detail'", "'admin_order_extra'", 'aria-busy', 'ordp-on',
              'Try again', 'You are offline', 'More details', 'More filters', 'Columns', 'Export CSV',
