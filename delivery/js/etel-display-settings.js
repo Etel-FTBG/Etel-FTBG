@@ -267,9 +267,10 @@
     var RE_NOBAR = /progress|track|fill|meter|skeleton/i;
     var RE_ICONFONT = /::?(before|after)|(^|[^a-z])(bi|fa[srb]?|material-icons)([^a-z]|$|-)/i;
     var RE_PAGEPAD = /body|main|content|page|screen|view|container|wrap/i;
-    var RE_EMOJI = /^[\s‍️\p{Extended_Pictographic}\p{Emoji_Presentation}]+$/u;
+    // I1: a Unicode property escape written as a /literal/ is a syntax error on old phones and the whole file would not run. Build it at run time instead.
+    var RE_EMOJI = null;
     var emojiOk = true;
-    try { RE_EMOJI.test('x'); } catch (e) { emojiOk = false; }
+    try { RE_EMOJI = new RegExp('^[\\s\\u200d\\ufe0f\\p{Extended_Pictographic}\\p{Emoji_Presentation}]+$', 'u'); } catch (e) { emojiOk = false; }
 
     function classifyCompound(c) {
         if (RE_ICONBTN.test(c)) return 'button';

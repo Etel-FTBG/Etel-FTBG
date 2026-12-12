@@ -59,11 +59,14 @@ function saveRecent(r) {
 
 /* pages the signed-in person can open, read from the side menu itself (so hidden pages never show) */
 function collectPages() {
+  // I1: a Unicode property escape written as a /literal/ is a syntax error on old phones; build it at run time, and fall back to Latin + Ethiopic letters.
+  var RE_LEAD_JUNK;
+  try { RE_LEAD_JUNK = new RegExp('^[^\\p{L}\\p{N}]+', 'u'); } catch (e) { RE_LEAD_JUNK = /^[^a-z0-9\u00c0-\u024f\u1200-\u139f]+/i; }
   var out = [], seen = {};
   Array.prototype.forEach.call(document.querySelectorAll('.sidebar .nav-item[data-page]'), function (el) {
     var p = el.getAttribute('data-page');
     if (!p || seen[p] || el.classList.contains('etel-cap-hidden') || el.offsetParent === null && el.style.display === 'none') return;
-    var label = (el.textContent || '').replace(/\s+/g, ' ').trim().replace(/^[^\p{L}\p{N}]+/u, '');
+    var label = (el.textContent || '').replace(/\s+/g, ' ').trim().replace(RE_LEAD_JUNK, '');
     if (!label) return;
     seen[p] = 1; out.push({ kind: 'page', page: p, title: label, sub: t('Open this page'), icon: ICON[p] || ICON.page });
   });
