@@ -72,6 +72,8 @@ for card in ('Trips completed', 'Orders delivered', 'Bookings value', 'Etel earn
 for ic in set(re.findall(r"ic\('([a-z0-9-]+)'", js)) | set(re.findall(r"[a-z_]+: '([a-z0-9-]+)'", js.split('var ACT_ICON', 1)[-1].split(';', 1)[0])):
     if icons and ic not in icons:
         bad.append('icon not in img/etel-icons.svg: ' + ic)
+if 'etel_ride_debt_limit' not in lib or 'etel_money_balance' not in lib or 'commission_owed' in lib:
+    bad.append('driver debt on the dashboard must use the debt limit rule (api/lib/ride_debt.php: Etel money below zero), not commission_owed')
 if 'aria-label="Open: ' not in js:
     bad.append('each Open button needs an aria-label naming its line')
 # old parts are kept in admin.html (moved under More details at run time, never deleted)
@@ -90,7 +92,7 @@ if 'require_admin(' not in ctl:
     bad.append('admin_dashboard must require a signed-in admin')
 if "case 'admin_dashboard':" not in boot or 'AdminDashboardController.php' not in boot:
     bad.append('boot.php must route admin_dashboard to controllers/AdminDashboardController.php')
-for k in ("'sos'", "'payments'", "'owed'", "'documents'", "'late_orders'", "'shops'"):
+for k in ("'sos'", "'payments'", "'over_limit'", "'documents'", "'late_orders'", "'shops'"):
     if k not in lib:
         bad.append('Needs your action line missing in the library: ' + k)
 if 'tests/admin_dashboard_smoke.py' not in runner or 'admin_dashboard' not in smoke:

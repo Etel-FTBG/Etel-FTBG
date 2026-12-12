@@ -68,6 +68,7 @@ def cleanup():
     sql("DELETE FROM orders WHERE order_code LIKE 'DASHT-%'")
     sql("DELETE FROM sos_alerts WHERE message = 'DASH-TEST'")
     sql("DELETE FROM bank_payments WHERE reference_no = 'DASH-TEST'")
+    sql("DELETE FROM ride_drivers WHERE user_id = 990001")
 
 
 ok, why = etel_test_db.run_sql("SELECT 1")
@@ -108,7 +109,7 @@ for k in ("drivers", "couriers"):
     check("'" + k + "' has online and total", isinstance(K.get(k), dict) and isinstance(K[k].get("online"), int) and isinstance(K[k].get("total"), int), K.get(k))
 check("cash to collect is a number", isinstance((K.get("cash_to_collect") or {}).get("now"), (int, float)), K.get("cash_to_collect"))
 keys = [it.get("key") for it in d0.get("action") or []]
-check("needs-your-action has the six lines in order", keys == ["sos", "payments", "owed", "documents", "late_orders", "shops"], keys)
+check("needs-your-action has the six lines in order", keys == ["sos", "payments", "over_limit", "documents", "late_orders", "shops"], keys)
 check("every action line has a page to open", all(it.get("page") for it in d0.get("action") or []), d0.get("action"))
 ch = d0.get("chart") or []
 check("chart has 14 days, oldest first", len(ch) == 14 and all("day" in c and "trips" in c and "orders" in c for c in ch) and ch[0]["day"] < ch[-1]["day"], ch[:2])
@@ -127,6 +128,8 @@ seeded = all([
     sql("INSERT INTO orders (order_code, customer_id, status, fare_total, service_charge, placed_at, delivered_at) VALUES ('DASHT-1', 1, 'delivered', 150, 5, NOW(), NOW())"),
     sql("INSERT INTO sos_alerts (ride_id, reporter_id, role, message, status, created_at) VALUES (NULL, 1, 'rider', 'DASH-TEST', 'open', NOW())"),
     sql("INSERT INTO bank_payments (user_id, order_id, bank, amount, reference_no, status, created_at) VALUES (1, NULL, 'CBE', 150, 'DASH-TEST', 'pending', NOW())"),
+    # a driver whose Etel money is ETB 9,999 below zero: over the debt limit (default 500), cash trips paused
+    sql("INSERT INTO ride_drivers (user_id, online, onboarded, etel_money_balance) VALUES (990001, 0, 1, -9999)"),
 ])
 check("test rows added", seeded)
 st, r = call("admin_dashboard", {"days": 1}, admin)
@@ -137,6 +140,8 @@ check("orders delivered today went up by 1", kpi(d1, "orders_delivered") - kpi(d
 check("bookings value went up by 200 + 150", abs(kpi(d1, "bookings_value") - kpi(d0, "bookings_value") - 350) < 0.01, (kpi(d0, "bookings_value"), kpi(d1, "bookings_value")))
 check("Etel earnings went up by 20 + 5", abs(kpi(d1, "etel_earnings") - kpi(d0, "etel_earnings") - 25) < 0.01, (kpi(d0, "etel_earnings"), kpi(d1, "etel_earnings")))
 check("open SOS went up by 1", (action_count(d1, "sos") or 0) - (action_count(d0, "sos") or 0) == 1)
+check("drivers over the cash limit went up by 1 (debt = Etel money below zero, as the driver app counts it)", (action_count(d1, "over_limit") or 0) - (action_count(d0, "over_limit") or 0) == 1, (action_count(d0, "over_limit"), action_count(d1, "over_limit")))
+check("cash to collect went up by the driver's 9,999 debt", abs(kpi(d1, "cash_to_collect") - kpi(d0, "cash_to_collect") - 9999) < 0.01, (kpi(d0, "cash_to_collect"), kpi(d1, "cash_to_collect")))
 check("payments to confirm went up by 1", (action_count(d1, "payments") or 0) - (action_count(d0, "payments") or 0) == 1)
 a, b = (d1.get("chart") or [{}])[-1], (ch or [{}])[-1]
 check("today's bar in the chart went up by 1 trip and 1 order", a.get("trips", 0) - b.get("trips", 0) == 1 and a.get("orders", 0) - b.get("orders", 0) == 1, (a, b))
