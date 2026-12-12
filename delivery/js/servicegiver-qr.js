@@ -8,8 +8,8 @@
     var _qrScanning = false;
     function setQrType(type) {
         _qrType = type;
-        document.getElementById('qr-type-pickup').style.opacity = type === 'pickup' ? 1 : .5;
-        document.getElementById('qr-type-delivery').style.opacity = type === 'delivery' ? 1 : .5;
+        document.getElementById('qr-type-pickup').setAttribute('aria-pressed', type === 'pickup' ? 'true' : 'false');
+        document.getElementById('qr-type-delivery').setAttribute('aria-pressed', type === 'delivery' ? 'true' : 'false');
     }
     setQrType('pickup');
 
@@ -35,6 +35,7 @@
             await video.play();
         } catch (error) {
             showNotification(cameraAccessMessage(error), 'error');
+            resultEl.className = 'qr-result err'; resultEl.style.display = ''; resultEl.textContent = cameraAccessMessage(error);
             return;
         }
 
@@ -64,18 +65,18 @@
         var resultEl = document.getElementById('qr-result');
         var orderId = _qrExtractOrderId(text);
         if (!orderId) {
-            resultEl.className = 'qr-result err'; resultEl.textContent = '❌ Could not read an order ID from that QR code.';
+            resultEl.className = 'qr-result err'; resultEl.textContent = sgT('sg_qr_unread');
             return;
         }
-        resultEl.className = 'qr-result'; resultEl.style.display = 'block'; resultEl.textContent = 'Confirming…';
+        resultEl.className = 'qr-result'; resultEl.style.display = 'block'; resultEl.textContent = sgT('sg_qr_confirming');
         var data = await apiCall('sg_scan_qr', { order_id: orderId, qr_type: _qrType });
         if (data) {
             resultEl.className = 'qr-result ok';
-            resultEl.textContent = '✅ Order #' + orderId + ' ' + _qrType + ' confirmed!';
+            resultEl.textContent = sgT(_qrType === 'pickup' ? 'sg_qr_ok_pickup' : 'sg_qr_ok_delivery').replace('{n}', orderId);
             if (typeof loadDashboardData === 'function') loadDashboardData();
         } else {
             resultEl.className = 'qr-result err';
-            resultEl.textContent = '❌ Could not confirm order #' + orderId + '.';
+            resultEl.textContent = sgT('sg_qr_fail').replace('{n}', orderId);
         }
     }
     
