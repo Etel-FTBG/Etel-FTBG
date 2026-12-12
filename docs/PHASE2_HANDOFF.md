@@ -28,7 +28,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Service Giver app: frame (ETEL Shop: navy side menu, phone tab bar, tools in the top bar, no floating buttons) | merged (#1200) |
 | Service Giver app: Home (Open/Closed one tap, checklist, 4 number cards, new orders on top) | merged (#1201) |
 | Service Giver app: Menu / My Services (one gold Add item, real switch, photo, form above the tab bar) | merged (#1202) |
-| Service Giver app: Money (earnings, waiting, cash vs ETEL, payout accounts; no fee shown) | draft PR (12 Dec 2026) |
+| Service Giver app: Money (earnings, waiting, cash vs ETEL, payout accounts; no fee shown) | merged (#1203) |
+| Service Giver app: Settings and Staff & Roles (one gold button each, Account and safety last, plain roles and staff lists) | draft PR (12 Dec 2026) |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -252,3 +253,11 @@ give the WHOLE file.
 - The old "Payment Method" card always said "Not configured" (nothing filled it). It is hidden; the payout card reads the real accounts.
 - NOT built (needs a server ledger, its own PR): money Etel has paid out to the shop and "what Etel owes the shop". No such data exists on the server today, so the screen does not invent it.
 - Test: `tests/ci/check_sg_money.py` (code) + `ui_sgmoney.js` by hand (174 checks: 1440 and 390, light and dark, Amharic; numbers compared with the database, periods, error, offline, empty).
+
+## Service Giver Settings and Staff & Roles (STEP 6)
+
+- Files: `css/servicegiver-settings.css` (new), `js/servicegiver-settings.js` (new), `servicegiver.html` (both pages), `js/servicegiver-i18n.js`, `js/servicegiver-location.js`, `js/servicegiver-papers.js`. No server change.
+- Settings: title "Settings". ONE gold button: Save Changes (business profile). The bank / Telebirr save buttons, Connect Printer and Save location are quiet. Bank tiles are flat with line icons (no gradient). Order: business profile, papers, payment details, printer, shop location, Account and safety LAST (2-step sign-in, Display size, Delete my account in red text).
+- Staff & Roles: ONE gold button: Add Staff. Save Role is quiet. Roles and Staff lists redrawn by `servicegiver-settings.js` with plain words for permissions (no `orders.view` codes), a green Active / grey Deactivated pill, Deactivate in red text, 44px role select. States: loading, empty, error with Try again, offline.
+- All emoji removed from both pages (text, i18n dictionary, papers and location scripts).
+- Test: `tests/ci/check_sg_settings.py` (code) + `ui_sgsettings.js` by hand (1440 and 390, light and dark, Amharic; save profile, create / edit / delete role, add / deactivate / reactivate staff, change role, error, offline, all checked against the database).

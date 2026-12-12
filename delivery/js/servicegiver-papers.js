@@ -17,7 +17,7 @@ function paint(d) {
     return '<div style="padding:10px 0;border-top:1px solid rgba(128,128,128,.2)">' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:140px">' + esc(t.label) + (t.required ? '' : ' <small style="opacity:.7">(optional)</small>') + '</b>' +
       '<span style="font-size:12px;font-weight:700;color:' + st[1] + '">' + esc(st[0]) + '</span>' +
-      (locked ? '' : '<label class="btn btn-secondary btn-small" style="cursor:pointer;margin:0">' + (x ? '📷 Send a new photo' : '📷 Choose photo') + '<input type="file" accept="image/*" hidden data-paper="' + esc(k) + '"></label>') + '</div>' +
+      (locked ? '' : '<label class="btn btn-secondary btn-small" style="cursor:pointer;margin:0">' + (x ? 'Send a new photo' : 'Choose photo') + '<input type="file" accept="image/*" hidden data-paper="' + esc(k) + '"></label>') + '</div>' +
       (x && x.status === 'rejected' && x.reject_reason ? '<div style="font-size:12.5px;color:#e74c3c;margin-top:4px">ETEL says: ' + esc(x.reject_reason) + '</div>' : '') + '</div>';
   }).join('');
 }
