@@ -1,4 +1,4 @@
-/* ETEL Ride - estimate versus final fare notice (v1.0, launch-readiness phase 2)
+/* ETEL Ride - estimate versus final fare notice (v1.1: also open trips, audit I3)
  * The server (api/lib/ride_quote_cap.php) adds quote_estimate / quote_cap / quote_over / quote_capped to the
  * rider's ride_status and my_active_ride answers. This small add-on reads those answers and shows the rider:
  *   - while the trip runs: a warning when the meter is above the estimate, and the most they can be charged;
@@ -30,6 +30,17 @@
   }
 
   function handle(d) {
+    /* Audit I3: an open trip has no estimate. When the meter reaches the owner's alert level, say so once. */
+    if (d && d.quote_estimate == null && d.open_alert_level != null) {
+      if (d.status !== "in_progress" || !Number(d.open_alert_over)) return;
+      var ko = (d.id || d.ride_id || "") + ":open";
+      if (shownKey === ko) return;
+      shownKey = ko;
+      var now = d.meter_fare != null ? Number(d.meter_fare) : (d.fare_total != null ? Number(d.fare_total) : null);
+      show("This trip has no fixed price: you pay what the meter shows. The meter is now " + (now && !isNaN(now) ? "about <b>" + etb(now) + "</b>, " : "") +
+        "above <b>" + etb(d.open_alert_level) + "</b>. If this is more than you expected, ask your driver to stop and check the route.", "warn");
+      return;
+    }
     if (!d || d.quote_estimate == null) { return; }
     var est = Number(d.quote_estimate);
     if (!(est > 0)) return;

@@ -38,7 +38,8 @@ case 'admin_get_ride_fare_rules': {
         $sv = $pdo->query("SELECT rule_value FROM pricing_rules WHERE rule_key='ride_surge_multiplier' LIMIT 1")->fetchColumn();
         if ($sv !== false && $sv !== null && $sv !== '') $surge = floatval($sv);
     } catch (Exception $e) { /* table may not exist yet - default stands */ }
-    ok(array('rules' => $rules, 'ride_surge_multiplier' => $surge));
+    require_once __DIR__ . '/../lib/ride_open_alert.php';   /* audit I3: the open-trip fare alert level (owner setting) */
+    ok(array('rules' => $rules, 'ride_surge_multiplier' => $surge, 'open_alert_etb' => rides_open_alert_level($pdo), 'open_alert_default' => rides_open_alert_default()));
     break;
 }
 
