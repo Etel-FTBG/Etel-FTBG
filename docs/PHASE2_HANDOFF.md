@@ -21,8 +21,9 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Admin Payments page (picture 5) | MERGED #1193 |
 | Payments: Mark as part paid | MERGED #1194 |
 | Admin Shops (service givers) page + side drawer (no picture: same look) | MERGED #1195 |
-| Service Giver app: Orders screen (no picture) | draft PR (12 Dec 2026) |
-| **Next: Service Giver app: header, dashboard tiles, My Services, Settings (one screen per PR)** | not started |
+| Service Giver app: Orders screen (no picture) | MERGED #1196 |
+| Service Giver app: phone header | draft PR (12 Dec 2026) |
+| **Next: Service Giver app: dashboard tiles, My Services, Settings (one screen per PR)** | not started |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -185,3 +186,9 @@ give the WHOLE file.
 - The old texts start with an emoji; the new screen shows them without it (`plain()`). `js/servicegiver-3d-premium.js` paints a dark gradient on `#orders-container > div`; `css/servicegiver-p2.css` overrides it for `#orders-container > .sgo` only (the rest of that file is untouched).
 - The cramped phone header (shop name and "Open now" overflow) and the dashboard tiles are NOT changed yet: next PRs.
 - `servicegiver-orders.js?v=1`, `servicegiver-p2.css?v=1`, sw etel-v377. Guard `tests/ci/check_sg_orders.py`. Browser test run by hand (26 checks), not in CI.
+
+## Service Giver app - phone header (CSS only)
+
+- Block `/* ==== header (phone) ==== */` at the end of `css/servicegiver-p2.css` (now `?v=2`, sw etel-v378). Up to 900px wide: 44px menu button, logo icon and subtitle hidden, "ETEL Pro" never shrinks, the shop name and the open/closed line stay on one line each and are cut with "..." (13px or more), the avatar is hidden up to 420px. The language button (`#etel-lang-btn`, drawn by etel-langs) no longer covers the logo.
+- HTML ids and `data-act` buttons are unchanged (guard checks them). Desktop header is unchanged.
+- Guard `tests/ci/check_sg_header.py`. Browser test run by hand (38 checks at 360, 390, 430, 820 px, English and Amharic), not in CI.

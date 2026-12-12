@@ -55,3 +55,25 @@ html body .sgo-card header { background: transparent !important; border: 0 !impo
 html body .sgo-card { box-shadow: none !important; }
 html body #recent-orders-container { background: var(--sgo-surface, #fff) !important; border-radius: 12px; padding: 0 16px !important; }
 html body #orders-container > .sgo { background: transparent !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; transform: none !important; }
+
+/* ==== header (phone) ==== */
+@media (max-width: 900px) {
+  html body .header { height: auto; min-height: 68px; padding: 6px 12px; gap: 8px; }
+  html body .header-left { gap: 8px; flex: none; }
+  html body .hamburger { width: 44px; height: 44px; flex: none; }
+  html body .logo-section { flex: none; }
+  html body .logo-icon, html body .logo-sub { display: none; }
+  html body .logo-main { font-size: 16px; white-space: nowrap; flex: none; }
+  html body #etel-lang-btn { flex: none; }
+  html body .header-right { gap: 8px; flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+  html body .user-profile { gap: 8px; min-width: 0; flex: 0 1 auto; }
+  html body .user-profile > div:last-child { min-width: 0; max-width: 150px; }
+  html body .user-avatar { flex: none; width: 40px; height: 40px; }
+  html body .user-name { display: block; font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body .user-status { display: block; font-size: 13px; line-height: 20px; padding: 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 420px) {
+  html body .user-avatar { display: none; }
+  html body .user-profile > div:last-child { max-width: 128px; }
+}
+/* ==== end header ==== */
