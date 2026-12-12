@@ -14,10 +14,11 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Dashboard uses the driver debt limit (C3) | MERGED #1185 |
 | Admin Orders page + side drawer (picture 2) | MERGED #1187 |
 | Orders dropdown words follow the language (Amharic) | MERGED #1188 |
-| Orders: New phone order (staff book a package for a caller) | draft PR (12 Dec 2026) |
-| **Next: Admin Rides page (picture 3)** | not started |
+| Orders: New phone order (staff book a package for a caller) | MERGED #1189 |
+| Admin Rides page + side drawer (picture 3) | draft PR (12 Dec 2026) |
+| **Next: Admin Drivers page (picture 4)** | not started |
 
-Order after that, one draft PR each: Rides (picture 3), Drivers (picture 4),
+Order after that, one draft PR each: Drivers (picture 4),
 Payments / Money (picture 5), Users / Customers, Shops, Settings + Shield,
 then the rest of the admin pages. Then **Step 2B: the phone apps**, one
 screen per PR (Ride app first), from `docs/phase2-mockups/apps.html`.
@@ -132,3 +133,11 @@ TEST.txt inside: upload list, order (new PHP files before `boot.php`),
 short click tests for computer and phone, what was not tested, "put back
 the .bak files if something breaks". If `public_html/.htaccess` changes,
 give the WHOLE file.
+
+## Rides page (picture 3) - what is built and what is not
+
+- New list `#ridp` on top of `#panel-rides` (`js/admin-rid.js`, side drawer `js/admin-rid-dr.js`, `css/admin-rid.css`; it reuses the `ordp-*` rules of `css/admin-ord.css`). The old live desk, trip board, stats, Ride tips and the Phone dispatch booking form are folded under "More details" (a waiting ride tip is shown on that bar).
+- Server (read-only): `admin_rides_page` (tabs All / Searching / On trip / Completed / Cancelled / Over quote with counts, search, period, vehicle, payment, no-driver filter, sort on Final, export) and `admin_ride_extra` (drawer) in `api/lib/admin_rides_page.php` + `AdminRidesPageController.php`. "Over quote" = completed, not an open trip, no agreed price, final above the quote plus the quote-cap percent (`rides_quote_cap_pct`, default 25). Needs `rides.view`.
+- Drawer keeps the old actions with the same server calls: Cancel ride (`admin_cancel_ride`, rides.manage or rides.book for a searching ride) and Complete by hand (`ridesShowManualComplete`).
+- NOT built (picture 3 shows them): gold "Refund the difference" (there is no ride refund feature; needs an owner decision on wallet rules), "Message rider" (no in-app messaging; there is Call rider), the map in the drawer (no map here), "Book a ride" opens the existing Phone dispatch form instead of a new booking dialog.
+- `admin-rid.js?v=1`, `admin-rid-dr.js?v=1`, `admin-rid.css?v=1`, sw etel-v372. Guard `tests/ci/check_admin_rides.py`; smoke `tests/admin_rides_smoke.py`.

@@ -2032,6 +2032,9 @@ switch ($action) {
     case 'admin_phone_order_options': case 'admin_phone_order_customer': case 'admin_phone_order_create':
         require __DIR__ . '/controllers/AdminPhoneOrderController.php';
         break;
+    case 'admin_rides_page': case 'admin_ride_extra':
+        require __DIR__ . '/controllers/AdminRidesPageController.php';
+        break;
     case 'admin_broadcast_preview': case 'admin_broadcast_send': case 'admin_broadcast_list':
         require __DIR__ . '/controllers/BroadcastController.php';
         break;

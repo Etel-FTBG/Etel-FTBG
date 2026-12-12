@@ -716,7 +716,7 @@ Receipt / PDF		Ragaa / PDF	ቅብሊት / PDF	Rasiid / PDF
 Tracking number copied		Lakkoofsi hordoffii garagalfameera	ቁጽሪ ክትትል ተቐዲሑ	Lambarka la-socodka waa la koobiyeeyay	
 kg		kg	ኪ.ግ	kg	
 Chapa (online)		Chapa (interneetiin)	ቻፓ (ኣብ መስመር)	Chapa (onlayn)	
-CBE		CBE	CBE	CBE	
+CBE	ንግድ ባንክ	CBE	CBE	CBE	
 Tracking link		Linkii hordoffii	ሊንክ ክትትል	Xiriirka la-socodka	
 Share tracking		Hordoffii qoodi	ክትትል ኣካፍል	Wadaag la-socodka	
 Share tracking link		Linkii hordoffii qoodi	ሊንክ ክትትል ኣካፍል	Wadaag xiriirka la-socodka	
@@ -746,7 +746,7 @@ Service Dashboard	የአገልግሎት ዳሽቦርድ	Gabatee tajaajilaa	ዳ�
 Welcome Back	እንኳን ደህና መጡ	Baga nagaan deebitan	እንቋዕ ብደሓን ተመለስካ	Ku soo dhowow mar kale	
 Here's what's happening with your business today	ዛሬ በንግድዎ ላይ እየሆነ ያለው ይህ ነው	Har'a daldalli kee akkamitti jira	ሎሚ ኣብ ንግድካ እንታይ ይካየድ ኣሎ	Waa kan wixii ka socda ganacsigaaga maanta	
 Today's Orders		Ajajoota har'aa	ትእዛዛት ሎሚ	Dalabyada maanta	
-Completed		Xumurame	ተወዲኡ	Dhammaaday	
+Completed	ተጠናቋል	Xumurame	ተወዲኡ	Dhammaaday	
 Total Earnings		Argama waliigalaa	ጠቕላላ ኣታዊ	Wadarta dakhliga	
 Recent Orders		Ajajoota dhiyoo	ቀረባ ትእዛዛት	Dalabyadii dhawaa	
 View All	ሁሉንም ተመልከት	Hunda ilaali	ኩሉ ርአ	Eeg dhammaan	
@@ -2743,3 +2743,40 @@ Could not load the form.	ቅጹን መጫን አልተቻለም።
 Could not check this number.	ይህን ቁጥር መፈተሽ አልተቻለም።				
 Notes	ማስታወሻ				
 Abyssinia	አቢሲኒያ				
+Over quote	ከዋጋው በላይ				
+Book a ride	ጉዞ ያስይዙ				
+Vehicle: any	ተሽከርካሪ፦ ማንኛውም				
+None yet	ገና የለም				
+Search ride, name, phone or plate	ጉዞ፣ ስም፣ ስልክ ወይም ታርጋ ይፈልጉ				
+Quote	የቀረበ ዋጋ				
+Final	የመጨረሻ				
+Any driver	ማንኛውም ሾፌር				
+No driver yet	ገና ሾፌር የለም				
+Arriving	በመምጣት ላይ				
+Call rider	ተሳፋሪን ደውል				
+Call driver	ሾፌርን ደውል				
+Cancel ride...	ጉዞ ሰርዝ...				
+Complete by hand...	በእጅ አጠናቅ...				
+Trip	ጉዞ				
+Peak hours	የሥራ ብዛት ሰዓት				
+Minimum fare top-up	ዝቅተኛ ዋጋ ማሟያ				
+Promo	ቅናሽ				
+Agreed price	የተስማማ ዋጋ				
+Booked	ተይዟል				
+Driver accepted	ሾፌር ተቀብሏል				
+Driver arrived	ሾፌር ደርሷል				
+Trip started	ጉዞ ተጀምሯል				
+Open trip	ክፍት ጉዞ				
+Scheduled	የተያዘለት ጊዜ				
+The meter went far past the quote	ቆጣሪው ከቀረበው ዋጋ እጅግ አልፏል				
+No rides here	እዚህ ጉዞ የለም				
+Rides will appear as riders book them.	ተሳፋሪዎች ሲያስይዙ ጉዞዎች እዚህ ይታያሉ።				
+Could not load the rides.	ጉዞዎቹን መጫን አልተቻለም።				
+Could not load this ride.	ይህን ጉዞ መጫን አልተቻለም።				
+Cancel ride	ጉዞ ሰርዝ				
+EtelPay	ኢቴል ፔይ				
+Charged, ETB	የተከፈለ፣ ብር				
+Stars	ኮከብ				
+Comment	አስተያየት				
+Final is {n1}% over quote	የመጨረሻው ከቀረበው ዋጋ በ{n1}% በላይ ነው				
+Quote + {n1}%	ቀረበ ዋጋ + {n1}%				
