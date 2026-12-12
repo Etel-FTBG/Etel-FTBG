@@ -22,6 +22,9 @@ fi
 # The other smokes sign couriers up and put them straight to work, so approval is off for the run;
 # tests/courier_approval_smoke.py switches it on for itself and puts it back.
 (cd tests && python3 -c "import etel_test_db as t; print(t.run_sql(\"INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('courier_require_approval', 0, 'CI: couriers start work without approval') ON DUPLICATE KEY UPDATE rule_value = 0\"))") || true
+# The trip-start PIN is ON by default (audit C4). The other smokes start trips without a rider app, so the PIN is switched off for the run;
+# tests/ride_pin_default_smoke.py removes the rule for itself and puts it back.
+(cd tests && python3 -c "import etel_test_db as t; print(t.run_sql(\"INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('ride_pin_required', 0, 'CI: no trip PIN in the other smokes') ON DUPLICATE KEY UPDATE rule_value = 0\"))") || true
 # Admins must have two-step sign-in (the launch default). The demo admin has none, so the other smokes run with the rule off;
 # tests/admin_2fa_required_smoke.py switches it on for itself and puts it back.
 (cd tests && python3 -c "import etel_test_db as t; print(t.run_sql(\"INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('require_admin_2fa', 0, 'CI: demo admin has no two-step sign-in') ON DUPLICATE KEY UPDATE rule_value = 0\"))") || true
@@ -119,6 +122,7 @@ run python3 tests/ride_meter_smoke.py
 run python3 tests/ride_payments_smoke.py
 run python3 tests/ride_offer_price_smoke.py
 run python3 tests/ride_debt_smoke.py
+run python3 tests/ride_pin_default_smoke.py
 run python3 tests/peak_guard_smoke.py
 run python3 tests/request_id_beacon_smoke.py
 run python3 tests/post_deploy_check.py "http://127.0.0.1:$PORT" --prefix "" --allow-degraded

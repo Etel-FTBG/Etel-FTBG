@@ -2354,7 +2354,7 @@ case 'ride_pin_get': {
     $s = $pdo->prepare("SELECT id, pickup_address FROM rides WHERE passenger_id=? AND status='accepted' ORDER BY id DESC LIMIT 1");
     $s->execute(array($u['id']));
     $r = $s->fetch();
-    if (!$r || $r['pickup_address'] === 'Street hail') ok(array('required' => true, 'pin' => null));
+    if (!$r || $r['pickup_address'] === 'Street hail' || etel_ride_pin_is_exempt($pdo, $r['id'])) ok(array('required' => true, 'pin' => null));
     ok(array('required' => true, 'pin' => etel_ride_pin($r['id'], $u['id']), 'ride_id' => intval($r['id'])));
     break;
 }

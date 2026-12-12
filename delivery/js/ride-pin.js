@@ -1,6 +1,7 @@
 /* ETEL trip start PIN - additive script for ride/index.html (rider) and driver/index.html (driver).
 
-   Server side (api/lib/ride_pin.php) is optional and off by default. When an admin turns it on:
+   Server side (api/lib/ride_pin.php): the PIN is ON by default (the owner can switch it off in System health). Street hails and
+   trips booked by phone, field agent or ETEL AI are exempt. When it is on:
    - RIDER: after a driver accepts, a card shows a 4-digit PIN to give the driver when they meet.
    - DRIVER: tapping "Start ride" is answered "ask the rider for the PIN"; this script catches that
      answer, asks for the PIN in a small box, and repeats the same request with the PIN added.

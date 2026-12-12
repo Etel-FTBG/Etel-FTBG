@@ -353,8 +353,8 @@ function etel_system_health($pdo, $adminId = 0) {
     // Trip start PIN
     try {
         $pq = $pdo->query("SELECT rule_value FROM pricing_rules WHERE rule_key='ride_pin_required' LIMIT 1")->fetchColumn();
-        $pon = intval($pq) === 1;
-        $checks[] = etel_health_item('Trip start PIN', $pon ? 'ok' : 'info', $pon ? 'Required: drivers type the rider\'s 4-digit PIN to start a trip (street hails exempt).' : 'Off. When on, riders see a 4-digit PIN and the driver must type it to start the trip.', array('pin_toggle' => $pon ? 'on' : 'off'));
+        $pon = ($pq === false || $pq === null) ? true : intval($pq) === 1;   // nothing saved = ON by default
+        $checks[] = etel_health_item('Trip start PIN', $pon ? 'ok' : 'info', $pon ? 'Required: drivers type the rider\'s 4-digit PIN to start a trip (street hails and phone, field-agent and ETEL AI bookings exempt).' : 'Off (the owner switched it off). When on, riders see a 4-digit PIN and the driver must type it to start the trip.', array('pin_toggle' => $pon ? 'on' : 'off'));
     } catch (Exception $e) {}
 
     $rank = array('ok' => 0, 'info' => 0, 'warn' => 1, 'bad' => 2);

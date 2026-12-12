@@ -216,6 +216,8 @@ jobs:
             -not -name '*.min.js' -print0 | xargs -0 -n1 node --check
       - name: Ride fare versus quote cap and peak-window check
         run: php delivery/tests/ride_quote_cap_unit.php
+      - name: Trip start PIN is on by default
+        run: php delivery/tests/ride_pin_default_unit.php
       - name: Demo accounts see masked phones and no document pictures
         run: php delivery/tests/demo_mask_unit.php
       - name: Delivery fees by distance (fee maths, split, rounding)
