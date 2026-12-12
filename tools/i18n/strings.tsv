@@ -760,7 +760,7 @@ vs last month	ከባለፈው ወር ጋር	ji'a darbe waliin	ምስ ዝሓለ�
 nothing to compare yet	ለማነጻጸር ገና ምንም የለም	wanti wal-bira qabuu hin jiru	ክሳብ ሕጂ ዘወዳድር የለን	weli waxba lama barbardhigin	
 no data yet	ገና መረጃ የለም	daataan hin jiru	ክሳብ ሕጂ ዳታ የለን	weli xog ma jirto	
 Pending		Eegaa jira	ዝጽበ	Sugaya	
-Preparing		Qophaa'aa jira	ይዳሎ ኣሎ	Waa la diyaarinayaa	
+Preparing	በዝግጅት ላይ	Qophaa'aa jira	ይዳሎ ኣሎ	Waa la diyaarinayaa	
 Ready for Pickup		Fudhachuuf qophii	ንምውሳድ ድሉው	Diyaar u ah qaadasho	
 Courier On Way		Ergamaan karaarra	ኣብጻሒ ኣብ መገዲ	Qaade ayaa soo socda	
 Picked Up		Fudhatame	ተወሲዱ	La qaaday	
@@ -2867,3 +2867,9 @@ Full profile	ሙሉ መገለጫ
 Waiting for you	እርስዎን በመጠበቅ ላይ				
 Latest orders	የቅርብ ትዕዛዞች				
 Not sent	አልተላከም				
+Ready	ዝግጁ				
+Order status	የትዕዛዝ ሁኔታ				
+Mark ready	ዝግጁ ነው ብለው ምልክት ያድርጉ				
+Nothing here	እዚህ ምንም የለም				
+No orders in this tab right now.	በዚህ ትር አሁን ትዕዛዝ የለም።				
+New orders will appear here with a sound.	አዲስ ትዕዛዞች በድምፅ እዚህ ይታያሉ።				
