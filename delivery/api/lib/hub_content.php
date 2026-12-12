@@ -86,7 +86,7 @@ function hub_settings_rules() {
         'banner_image_url' => 'image', 'banner_link_app' => 'appkey', 'banner_audience' => 'audience', 'banner_starts_at' => 'date', 'banner_ends_at' => 'date',
         'maint_enabled' => 'flag', 'maint_text_en' => 'text160', 'maint_text_am' => 'text160',
         'min_version_android' => 'version', 'update_text_en' => 'text160', 'update_text_am' => 'text160', 'update_url_android' => 'storeurl',
-        'trust_block_expired_docs' => 'flag', 'trust_block_fake_gps' => 'flag',
+        'trust_block_expired_docs' => 'flag', 'trust_block_fake_gps' => 'flag', 'ride_debt_limit' => 'amount',
     );
 }
 
@@ -105,6 +105,7 @@ function hub_settings_clean_one($rule, $v, $host) {
             return array('', 'Telegram must be a name like @etelsupport or a https://t.me/... link.');
         }
         case 'email': return (filter_var($v, FILTER_VALIDATE_EMAIL) && strlen($v) <= 120) ? array($v, '') : array('', 'The email address looks wrong.');
+        case 'amount': return preg_match('/^[0-9]{1,6}$/', $v) ? array((string) intval($v), '') : array('', 'The limit must be a whole number of birr (0 to 999999). Use 0 to switch the limit off.');
         case 'flag': return array(($v === '1' || $v === 'true' || $v === 'on') ? '1' : '0', '');
         case 'image': { $e = hub_content_icon_error($v, $host); return $e === '' ? array($v, '') : array('', $e); }
         case 'appkey': { require_once __DIR__ . '/hub_apps.php'; $cat = hub_apps_catalogue(); return (isset($cat[$v]) && $cat[$v][5] === 'app') ? array($v, '') : array('', 'The banner link must be one of the apps.'); }

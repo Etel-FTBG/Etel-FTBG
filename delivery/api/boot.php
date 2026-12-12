@@ -2014,7 +2014,7 @@ switch ($action) {
     case 'courier_docs_get': case 'courier_docs_save': case 'admin_courier_docs_status': case 'admin_courier_ask_changes':
         require __DIR__ . '/controllers/CourierDocsController.php';
         break;
-    case 'admin_driver_trust': case 'admin_gps_clear':
+    case 'admin_driver_trust': case 'admin_gps_clear': case 'driver_get_debt':
         require __DIR__ . '/controllers/TrustController.php';
         break;
     case 'admin_live_ops':

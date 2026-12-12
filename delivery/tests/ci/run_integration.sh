@@ -118,6 +118,7 @@ run python3 tests/ride_statement_smoke.py
 run python3 tests/ride_meter_smoke.py
 run python3 tests/ride_payments_smoke.py
 run python3 tests/ride_offer_price_smoke.py
+run python3 tests/ride_debt_smoke.py
 run python3 tests/request_id_beacon_smoke.py
 run python3 tests/post_deploy_check.py "http://127.0.0.1:$PORT" --prefix "" --allow-degraded
 run python3 tests/week1_hardening_smoke.py
