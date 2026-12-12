@@ -2020,6 +2020,9 @@ switch ($action) {
     case 'admin_live_ops':
         require __DIR__ . '/controllers/LiveOpsController.php';
         break;
+    case 'admin_dashboard':
+        require __DIR__ . '/controllers/AdminDashboardController.php';
+        break;
     case 'admin_broadcast_preview': case 'admin_broadcast_send': case 'admin_broadcast_list':
         require __DIR__ . '/controllers/BroadcastController.php';
         break;
