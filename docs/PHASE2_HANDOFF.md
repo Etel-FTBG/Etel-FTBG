@@ -12,7 +12,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Admin frame part 2 (to match the pictures) | MERGED #1175 |
 | Admin Dashboard (picture 1) | MERGED #1177 |
 | Dashboard uses the driver debt limit (C3) | MERGED #1185 |
-| **Next: Admin Orders page + side drawer (picture 2)** | not started |
+| Admin Orders page + side drawer (picture 2) | draft PR (12 Dec 2026) |
+| **Next: Admin Rides page (picture 3)** | not started |
 
 Order after that, one draft PR each: Rides (picture 3), Drivers (picture 4),
 Payments / Money (picture 5), Users / Customers, Shops, Settings + Shield,
@@ -64,7 +65,7 @@ Files of the Dashboard, to copy from:
    colours (old CSS paints spans and h3; dark mode makes h3 gold).
 5. `admin.html`: add the new css after `admin-frame.css`, js after
    `admin-frame.js`; bump `?v=` of every changed file and the
-   `CACHE_NAME` in `delivery/sw.js` (main is etel-v368 after #1185).
+   `CACHE_NAME` in `delivery/sw.js` (main is etel-v368 after #1185; the Orders PR makes it etel-v369).
 6. New words: add rows to `tools/i18n/strings.tsv` (6 columns: English, am,
    om, ti, so, aa), run `python3 tools/i18n/build_langs.py` and
    `python3 tools/i18n/build_etelid_langs.py`, then

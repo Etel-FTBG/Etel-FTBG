@@ -2026,6 +2026,9 @@ switch ($action) {
     case 'admin_dashboard':
         require __DIR__ . '/controllers/AdminDashboardController.php';
         break;
+    case 'admin_orders_page': case 'admin_order_extra':
+        require __DIR__ . '/controllers/AdminOrdersPageController.php';
+        break;
     case 'admin_broadcast_preview': case 'admin_broadcast_send': case 'admin_broadcast_list':
         require __DIR__ . '/controllers/BroadcastController.php';
         break;
