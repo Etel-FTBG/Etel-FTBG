@@ -1,0 +1,37 @@
+/* ETEL Admin - Payments page extras (Phase 2, picture 5). The tabs, table, buttons and dialog frame reuse css/admin-ord.css and css/admin-ord-po.css (ordp-*, po-*). Only the Payments-specific parts are here. */
+html body:not(#af) #panel-telebirr.ordp-on { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; backdrop-filter: none !important; }
+html body:not(#af) .payp, html body:not(#af) .payp-dlg, html body:not(#af) .payp * , html body:not(#af) .payp-dlg * { font-family: var(--font) !important; letter-spacing: normal !important; text-transform: none !important; filter: none !important; text-shadow: none !important; box-sizing: border-box; }
+html body:not(#af) .payp-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0; padding: 14px 16px; border-radius: var(--r); background: var(--info-bg); }
+html body:not(#af) .payp-note .e-ic { width: 22px; height: 22px; flex: none; margin-top: 2px; color: var(--blue-600, #1D4ED8); }
+html body:not(#af) .payp-note b { display: block; font-size: var(--fs-16); font-weight: 600; color: var(--blue-600, #1D4ED8) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .payp-note span { display: block; font-size: var(--fs-14); color: var(--text) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .payp-sub { display: block; color: var(--text-2) !important; font-size: var(--fs-14); -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .payp-sub2 { margin: 4px 0 0; font-size: var(--fs-14); color: var(--text-2) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .payp-ref { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; word-break: break-all; width: 130px; max-width: 130px; }
+html body:not(#af) .payp-chk { display: flex; flex-wrap: wrap; gap: 6px; max-width: 150px; }
+html body:not(#af) .payp .ordp-t th, html body:not(#af) .payp .ordp-t td { padding-left: 10px; padding-right: 10px; }
+html body:not(#af) .payp-bad { color: var(--bad) !important; -webkit-text-fill-color: currentColor !important; font-weight: 600; }
+html body:not(#af) .payp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html body:not(#af) .payp-box { width: min(560px, 100%); }
+html body:not(#af) .payp-sum { margin: 0 0 16px; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+html body:not(#af) .payp-sum > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: var(--fs-16); }
+html body:not(#af) .payp-sum > div:last-child { border-bottom: 0; }
+html body:not(#af) .payp-sum > div.strong { background: var(--sunken); font-weight: 600; }
+html body:not(#af) .payp-sum dt, html body:not(#af) .payp-sum dd { margin: 0; color: var(--text) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .payp-sum dd.payp-bad { color: var(--bad) !important; }
+html body:not(#af) .payp-alert { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border-radius: var(--r); background: var(--bad-bg); }
+html body:not(#af) .payp-alert .e-ic { width: 22px; height: 22px; flex: none; color: var(--bad); margin-top: 2px; }
+html body:not(#af) .payp-alert b { display: block; color: var(--bad) !important; -webkit-text-fill-color: currentColor !important; font-weight: 600; }
+html body:not(#af) .payp-alert span { display: block; font-size: var(--fs-14); color: var(--text) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .payp-why { min-height: 88px; padding: 10px 12px; resize: vertical; font-size: var(--fs-16); }
+html body:not(#af) .payp-foot { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--border); }
+html body:not(#af) .payp-dlg .ordp-btn.danger { color: var(--bad) !important; border-color: var(--bad); background: var(--surface); }
+html body:not(#af) .payp-dlg .ordp-btn[disabled] { opacity: .6; cursor: default; }
+html body:not(#af) #payp-more.payp-bare > summary { display: none; }
+html body:not(#af) #payp-more.payp-bare { border: 0; background: transparent; box-shadow: none; }
+html body:not(#af) #payp-more.payp-bare .ordp-more-body { padding: 0; }
+html body:not(#af) #payp-more.payp-bare #pay-hub .ak-hero, html body:not(#af) #payp-more.payp-bare #pay-hub .ph-tabs .ak-seg { display: none; }
+@media (max-width: 640px) {
+  html body:not(#af) .payp-foot .ordp-btn { flex: 1 1 100%; }
+  html body:not(#af) .payp-box { max-height: 100vh; }
+}
