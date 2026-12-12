@@ -2570,7 +2570,7 @@ Any rating		Madaallii kamiyyuu	ዝኾነ ደረጃ	Qiimeyn kasta
 No products found for "{t}"		"{t}" dhaaf oomishni hin argamne	ን"{t}" ዝኸውን ፍርያት ኣይተረኽበን	Lama helin alaab "{t}"	
 Try different keywords or browse by category		Jechoota biroo yaali ykn ramaddiidhaan sakatta'i	ካልእ ቃላት ፈትን ወይ ብምድብ ዳህስስ	Isku day erayo kale ama ku baadh qayb ahaan	
 FEATURED		FILATAME	ዝተመርጸ	LA XULAY	
-No reviews yet		Ammaaf yaadni hin jiru	ክሳብ ሕጂ ርእይቶ የለን	Weli faallo ma jirto	
+No reviews yet	እስካሁን ግምገማ የለም	Ammaaf yaadni hin jiru	ክሳብ ሕጂ ርእይቶ የለን	Weli faallo ma jirto	
 Only {n} left!		{n} qofatu hafe!	{n} ጥራይ ተሪፉ!	{n} kaliya ayaa haray!	
 Delivery and returns:		Geessii fi deebisuu:	ኣቕርቦትን ምምላስን፦	Gaarsiin iyo celin:	
 New seller		Gurgurtaa haaraa	ሓድሽ ሸያጢ	Iibiye cusub	
@@ -2882,3 +2882,13 @@ new orders waiting	አዲስ ትዕዛዞች እየጠበቁ ናቸው
 More	ተጨማሪ				
 Business	ንግድ				
 Account and safety	መለያ እና ደህንነት				
+Shop is open	ሱቁ ክፍት ነው				
+Shop is closed	ሱቁ ዝግ ነው				
+Customers can order now.	ደንበኞች አሁን ማዘዝ ይችላሉ።				
+Customers cannot order. Tap the switch to open.	ደንበኞች ማዘዝ አይችሉም። ለመክፈት ማብሪያውን ይንኩ።				
+Following your opening hours	የመክፈቻ ሰዓትዎን በመከተል ላይ				
+Open or closed	ክፍት ወይም ዝግ				
+Finish setting up	ዝግጅትዎን ያጠናቅቁ				
+Open Settings	ቅንብሮችን ክፈት				
+Open Menu items	የምናሌ ዕቃዎችን ክፈት				
+Welcome to ETEL, you are live	እንኳን ወደ ኢቴል በደህና መጡ፣ ቀጥታ ላይ ነዎት				
