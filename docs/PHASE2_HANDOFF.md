@@ -26,7 +26,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Service Giver app: dashboard tiles, My Services, Settings (three screens in one PR because Dagi said "at once") | MERGED #1198 |
 | Admin polish (one gold button per page in the top bar, Payments reference, tables with the drawer) | merged (#1199) |
 | Service Giver app: frame (ETEL Shop: navy side menu, phone tab bar, tools in the top bar, no floating buttons) | merged (#1200) |
-| Service Giver app: Home (Open/Closed one tap, checklist, 4 number cards, new orders on top) | draft PR (12 Dec 2026) |
+| Service Giver app: Home (Open/Closed one tap, checklist, 4 number cards, new orders on top) | merged (#1201) |
+| Service Giver app: Menu / My Services (one gold Add item, real switch, photo, form above the tab bar) | draft PR (12 Dec 2026) |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -232,3 +233,12 @@ give the WHOLE file.
 - Text is written only when its key changes (`data-k`) so the Amharic walker is not fought. Cards follow light and dark through `--sgf-*`.
 - Test: `tests/ci/check_sg_home.py` (code) + `ui_sghome.js` by hand (97 checks, 1440 and 390, light and dark, Amharic).
 - Not done (steps 4-7): the other pages, the sentences inside the welcome card (Amharic draft only for its title), "x of y done" count text is English.
+
+## Service Giver Menu / My Services (STEP 4)
+
+- Files: `css/servicegiver-menu.css` (new), `js/servicegiver-screens.js` (item card), `servicegiver.html` (header buttons, form text). No server change.
+- Header: ONE gold button "Add item"; "Pick from catalog" quiet; Import CSV and CSV template sit in a "More ways to add items" group (`details.sgm-more`).
+- Item card: photo (a button, opens the edit form; "Add photo" when empty), name, ETB price, stock, status, a real switch (checkbox `role=switch`) "Available today" / "Not available today", Sold out today, Edit, Delete.
+- Add / Edit form: surface and text follow light and dark, labels 14px sentence case, inputs 44px, Save item = the one gold button, close = line icon. It opens ABOVE the phone tab bar (`.modal-overlay` z-index 9300) and is a bottom sheet on a phone.
+- Emoji removed from the screen and the form. The "Delete ... cannot be undone" box is the shared ETEL confirm (`js/etel-dialog.js`, used by every app): NOT restyled here (it still has gold gradient); do it in its own PR for all apps.
+- Test: `tests/ci/check_sg_menu.py` (code) + `ui_sgmenu.js` by hand (150 checks: 1440 and 390, light and dark, Amharic; switch, sold out, edit, add, delete against the database).

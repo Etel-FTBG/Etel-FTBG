@@ -1,0 +1,94 @@
+/* ETEL Shop - Menu / My Services (STEP 4). Loaded after servicegiver-home.css; uses the --sgf-* variables (light and dark).
+   Gold = the ONE main action of the screen (Add item, and Save item inside the form). Green = the "available today" switch.
+   No gradients, no glow, no emoji. Rules start with "html body:not(#sgf)" and use !important because the old css paints these cards and the form. */
+
+/* the forms and pop-ups open above the phone tab bar */
+html body:not(#sgf) .modal-overlay { z-index: 9300; }
+
+/* header: one gold main action, the rest quiet */
+html body:not(#sgf) #page-services .card-header { flex-wrap: wrap; gap: 10px; align-items: center; }
+html body:not(#sgf) #page-services .card-title { color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; font-size: 20px !important; font-weight: 600 !important; }
+html body:not(#sgf) .sgm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+html body:not(#sgf) #page-services .sgm-bar .btn, html body:not(#sgf) #page-services .sgm-more summary { min-height: 44px !important; padding: 0 16px !important; font-size: 15px !important; font-weight: 600 !important; border-radius: 12px !important; display: inline-flex; align-items: center; gap: 8px; box-shadow: none !important; cursor: pointer; }
+html body:not(#sgf) #page-services .sgm-bar .btn-primary { background: var(--sgf-gold) !important; color: #0D1B3D !important; -webkit-text-fill-color: #0D1B3D !important; border: 0 !important; }
+html body:not(#sgf) #page-services .sgm-bar .btn-secondary, html body:not(#sgf) #page-services .sgm-more-in .btn { background: transparent !important; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; border: 1px solid var(--sgf-border) !important; }
+html body:not(#sgf) #page-services .sgm-bar .e-ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html body:not(#sgf) #page-services .sgm-bar .e-ic * { color: inherit !important; stroke: currentColor !important; }
+html body:not(#sgf) .sgm-more { position: relative; }
+html body:not(#sgf) .sgm-more[style*="display:none"], html body:not(#sgf) .sgm-more[style*="display: none"] { display: none !important; }
+html body:not(#sgf) .sgm-more summary { list-style: none; color: var(--sgf-text-2) !important; border: 1px dashed var(--sgf-border); }
+html body:not(#sgf) .sgm-more summary::-webkit-details-marker { display: none; }
+html body:not(#sgf) .sgm-more[open] summary { color: var(--sgf-text) !important; }
+html body:not(#sgf) .sgm-more-in { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* search and tabs */
+html body:not(#sgf) #page-services .sgs-search { background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; color: var(--sgf-text-2) !important; min-height: 48px; }
+html body:not(#sgf) #page-services .sgs-search input { background: transparent !important; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; font-size: 16px !important; }
+html body:not(#sgf) #page-services .sgo-tabs { background: var(--sgf-sunken) !important; }
+html body:not(#sgf) #page-services .sgo-tab { color: var(--sgf-text-2) !important; background: transparent !important; min-height: 44px; }
+html body:not(#sgf) #page-services .sgo-tab b { background: var(--sgf-surface) !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) #page-services .sgo-tab[aria-selected="true"] { background: var(--sgf-surface) !important; color: var(--sgf-text) !important; box-shadow: inset 0 -3px 0 var(--sgf-acc) !important; }
+
+/* item cards: photo, name, price, switch */
+html body:not(#sgf) #page-services .sgs-item { background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; color: var(--sgf-text) !important; grid-template-columns: 88px minmax(0, 1fr); gap: 6px 14px; padding: 14px; box-shadow: none !important; }
+html body:not(#sgf) #page-services .sgs-item.hidden { opacity: 1; }
+html body:not(#sgf) #page-services .sgs-item.hidden .sgs-name, html body:not(#sgf) #page-services .sgs-item.hidden .sgs-img { opacity: .7; }
+html body:not(#sgf) #page-services .sgs-img { width: 88px; height: 88px; border-radius: 14px; background: var(--sgf-sunken) !important; }
+html body:not(#sgf) #page-services .sgs-imgb { display: block; width: 88px; height: 88px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: transparent !important; cursor: pointer; grid-row: span 2; min-height: 44px; }
+html body:not(#sgf) #page-services .sgs-imgb .sgs-img, html body:not(#sgf) #page-services .sgs-imgb .sgs-ph { width: 88px; height: 88px; }
+html body:not(#sgf) #page-services .sgs-imgb img { width: 88px; height: 88px; object-fit: cover; display: block; }
+html body:not(#sgf) #page-services .sgs-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 88px; height: 88px; background: var(--sgf-sunken); border: 1px dashed var(--sgf-border); border-radius: 14px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) #page-services .sgs-ph small { font-size: 13px; color: var(--sgf-text-2) !important; text-transform: none; margin: 0; }
+html body:not(#sgf) #page-services .sgs-ph .e-ic { width: 24px; height: 24px; stroke: currentColor; }
+html body:not(#sgf) #page-services .sgs-ph .e-ic * { color: inherit !important; stroke: currentColor !important; }
+html body:not(#sgf) #page-services .sgs-name { color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; font-size: 17px; font-weight: 600; }
+html body:not(#sgf) #page-services .sgs-info small, html body:not(#sgf) #page-services .sgs-stock { color: var(--sgf-text-2) !important; font-size: 14px; }
+html body:not(#sgf) #page-services .sgs-price { color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; font-size: 18px; font-weight: 700; }
+html body:not(#sgf) #page-services .sgo-pill { font-size: 13px; }
+html body:not(#sgf) #page-services .sgo-pill.ok { background: var(--sgf-acc-bg) !important; color: var(--sgf-acc) !important; }
+html body:not(#sgf) #page-services .sgo-pill.muted { background: var(--sgf-sunken) !important; color: var(--sgf-text-2) !important; }
+/* the switch: real checkbox with role=switch, drawn as a switch, 44px high */
+html body:not(#sgf) #page-services .sgs-sw { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; cursor: pointer; }
+html body:not(#sgf) #page-services .sgs-sw input { position: absolute; left: 0; top: 0; width: 56px; height: 44px; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+html body:not(#sgf) #page-services .sgs-sk { position: relative; flex: none; width: 56px; height: 32px; border-radius: 16px; background: var(--sgf-sunken); box-shadow: inset 0 0 0 2px var(--sgf-text-2); transition: background 150ms ease; }
+html body:not(#sgf) #page-services .sgs-sk::after { content: ""; position: absolute; top: 5px; left: 5px; width: 22px; height: 22px; border-radius: 50%; background: var(--sgf-text-2); transition: left 150ms ease, background 150ms ease; }
+html body:not(#sgf) #page-services .sgs-sw input:checked + .sgs-sk { background: var(--sgf-acc-bg); box-shadow: inset 0 0 0 2px var(--sgf-acc); }
+html body:not(#sgf) #page-services .sgs-sw input:checked + .sgs-sk::after { left: 29px; background: var(--sgf-acc); }
+html body:not(#sgf) #page-services .sgs-sw input:focus-visible + .sgs-sk { outline: 2px solid #1F7BFF; outline-offset: 3px; }
+html body:not(#sgf) #page-services .sgs-sw input:disabled + .sgs-sk { opacity: .5; }
+html body:not(#sgf) #page-services .sgs-sw input { accent-color: var(--sgf-acc); }
+/* actions */
+html body:not(#sgf) #page-services .sgs-acts .sgo-quiet, html body:not(#sgf) #page-services .sgs-acts .sgo-danger { min-height: 44px; font-size: 15px; background: transparent !important; box-shadow: none !important; }
+html body:not(#sgf) #page-services .sgs-acts .sgo-quiet { color: var(--sgf-text) !important; border: 1px solid var(--sgf-border) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#sgf) #page-services .sgs-acts .sgo-danger { color: var(--bad, #C0362C) !important; border: 1px solid currentColor !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#sgf):not(.etel-light) #page-services .sgs-acts .sgo-danger { color: #F48A80 !important; }
+html body:not(#sgf) #page-services .sgo-empty { color: var(--sgf-text-2) !important; }
+html body:not(#sgf) #page-services .sgo-empty b { color: var(--sgf-text) !important; }
+html body:not(#sgf) #page-services .sgs-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+@media (max-width: 520px) { html body:not(#sgf) #page-services .sgs-grid { grid-template-columns: 1fr; } }
+
+/* Add / Edit item form and the catalog: same look in light and dark, bottom sheet on a phone */
+html body:not(#sgf) #item-modal-overlay .modal-box, html body:not(#sgf) #catalog-overlay .modal-box { background: var(--sgf-surface) !important; color: var(--sgf-text) !important; border: 1px solid var(--sgf-border) !important; border-radius: 20px !important; box-shadow: none !important; padding: 22px !important; max-width: 560px; }
+html body:not(#sgf) #item-modal-overlay .modal-title, html body:not(#sgf) #catalog-overlay .modal-title { color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; font-size: 22px !important; font-weight: 600 !important; margin: 0 48px 14px 0 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body:not(#sgf) #item-modal-overlay .modal-close, html body:not(#sgf) #catalog-overlay .modal-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--sgf-border) !important; border-radius: 12px; background: transparent !important; color: var(--sgf-text) !important; cursor: pointer; padding: 0; }
+html body:not(#sgf) #item-modal-overlay .modal-close .e-ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+html body:not(#sgf) #item-modal-overlay .modal-close .e-ic * { color: inherit !important; stroke: currentColor !important; }
+html body:not(#sgf) #item-modal-overlay .field-label, html body:not(#sgf) #catalog-overlay .field-label { font-size: 14px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; margin-bottom: 6px !important; }
+html body:not(#sgf) #item-modal-overlay .field-label span { opacity: 1 !important; color: var(--sgf-text-2) !important; font-weight: 400 !important; }
+html body:not(#sgf) #item-modal-overlay .field-input, html body:not(#sgf) #item-modal-overlay select.field-input, html body:not(#sgf) #item-modal-overlay textarea.field-input, html body:not(#sgf) #catalog-overlay .field-input { min-height: 44px; font-size: 16px !important; background: var(--sgf-sunken) !important; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; border: 1px solid var(--sgf-border) !important; border-radius: 12px !important; padding: 10px 12px !important; box-shadow: none !important; }
+html body:not(#sgf) #item-modal-overlay .field-input:focus { border-color: #1F7BFF !important; outline: 2px solid #1F7BFF; outline-offset: 1px; }
+html body:not(#sgf) #item-modal-overlay .field-input::placeholder { color: var(--sgf-text-2) !important; opacity: 1; }
+html body:not(#sgf) #item-modal-overlay [style*="dashed"] { background: var(--sgf-sunken) !important; border: 1px dashed var(--sgf-border) !important; }
+html body:not(#sgf) #item-modal-overlay label[style*="color:var(--text-dim)"], html body:not(#sgf) #item-modal-overlay label[style*="font-size:13px"] { color: var(--sgf-text-2) !important; font-size: 14px !important; min-height: 44px; }
+html body:not(#sgf) #item-modal-overlay input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--sgf-acc); }
+html body:not(#sgf) #item-modal-overlay .btn-primary { background: var(--sgf-gold) !important; color: #0D1B3D !important; -webkit-text-fill-color: #0D1B3D !important; border: 0 !important; min-height: 52px; font-size: 16px !important; font-weight: 700 !important; border-radius: 12px !important; box-shadow: none !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body:not(#sgf) #item-modal-overlay .btn-secondary { min-height: 44px; font-size: 15px !important; background: transparent !important; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; border: 1px solid var(--sgf-border) !important; border-radius: 12px !important; box-shadow: none !important; }
+@media (max-width: 900px) {
+  html body:not(#sgf) #item-modal-overlay, html body:not(#sgf) #catalog-overlay { padding: 0 !important; align-items: flex-end !important; }
+  html body:not(#sgf) #item-modal-overlay .modal-box, html body:not(#sgf) #catalog-overlay .modal-box { width: 100% !important; max-width: none; max-height: 92vh; border-radius: 20px 20px 0 0 !important; padding-bottom: 28px !important; }
+}
+html body:not(#sgf) #item-modal-overlay .modal-box::before, html body:not(#sgf) #item-modal-overlay .modal-box::after, html body:not(#sgf) #catalog-overlay .modal-box::before, html body:not(#sgf) #catalog-overlay .modal-box::after { display: none !important; }
+html body:not(#sgf) #page-services .page-title { font-size: 26px !important; font-weight: 600 !important; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; background: none !important; }
+html body:not(#sgf) #page-services .page-subtitle { font-size: 15px !important; color: var(--sgf-text-2) !important; -webkit-text-fill-color: currentColor !important; margin-bottom: 18px !important; }
+@media (max-width: 900px) { html body:not(#sgf) #page-services .page-title { font-size: 22px !important; } }
+html body:not(#sgf) #item-modal-overlay div[style*="font-size: 12px"], html body:not(#sgf) #item-modal-overlay small, html body:not(#sgf) #item-modal-overlay [style*="font-size: 11px"] { font-size: 14px !important; opacity: 1 !important; color: var(--sgf-text-2) !important; }

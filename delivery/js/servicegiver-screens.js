@@ -19,7 +19,7 @@ function isOn(it) { return it.is_available == '1' || it.is_available === true; }
 function stateOf(it) { return !isOn(it) ? 'hidden' : (it.sold_out == 1 ? 'soldout' : 'available'); }
 
 /* ---------- emoji off the titles and buttons of these screens ---------- */
-var STRIP = '#page-dashboard .kpi-label, #page-dashboard .card-title, #page-services .card-title, #page-services .card-header .btn, #page-settings .card-title';
+var STRIP = '#item-modal-overlay .btn, #catalog-overlay .btn, #item-modal-overlay .modal-title, #page-dashboard .kpi-label, #page-dashboard .card-title, #page-services .card-title, #page-services .card-header .btn, #page-settings .card-title';
 var busy = false;
 function strip() {
   if (busy) return; busy = true;
@@ -58,14 +58,15 @@ window.renderAllOrders = function () { var r = typeof prevAll === 'function' ? p
 function counts(list) { var c = { all: list.length, available: 0, hidden: 0, soldout: 0 }; list.forEach(function (it) { c[stateOf(it)]++; }); return c; }
 function card(it, canManage) {
   var st = stateOf(it), on = isOn(it);
-  var img = it.image_url ? '<img src="' + window.escUrl(it.image_url) + '" alt="" loading="lazy">' : '<span class="sgs-ph">' + ic('package') + '</span>';
+  var img = it.image_url ? '<img src="' + window.escUrl(it.image_url) + '" alt="" loading="lazy">' : '<span class="sgs-ph">' + ic('camera') + (canManage ? '<small>Add photo</small>' : '') + '</span>';
+  if (canManage) img = '<button type="button" class="sgs-imgb" data-sgm-photo ' + _ea('openEditItemModal', [it.id]) + ' aria-label="' + window.escapeHtml(it.name || '') + '">' + img + '</button>';
   var pill = st === 'available' ? '<span class="sgo-pill ok">' + window.escapeHtml(plain('sg_it_available') || 'Available') + '</span>' : (st === 'soldout' ? '<span class="sgo-pill warn">Sold out today</span>' : '<span class="sgo-pill muted">' + window.escapeHtml(plain('sg_it_hidden') || 'Hidden') + '</span>');
   var extra = [it.portion, it.menu_section].filter(Boolean).map(function (x) { return window.escapeHtml(x); }).join(' · ');
-  var sw = '<label class="sgs-sw"><input type="checkbox" ' + (on ? 'checked ' : '') + (canManage ? _ea('toggleItem', [it.id, EtelActions.CHECKED], { event: 'change' }) : 'disabled') + '><span>' + window.escapeHtml(plain(on ? 'sg_it_available' : 'sg_it_hidden')) + '</span></label>';
+  var sw = '<label class="sgs-sw"><input type="checkbox" role="switch" aria-label="Available today" ' + (on ? 'checked ' : '') + (canManage ? _ea('toggleItem', [it.id, EtelActions.CHECKED], { event: 'change' }) : 'disabled') + '><i class="sgs-sk" aria-hidden="true"></i><span>' + (on ? 'Available today' : 'Not available today') + '</span></label>';
   var sold = '';
   if (canManage && on) sold = it.sold_out == 1 ? '<button type="button" class="sgo-quiet" ' + _ea('setSoldOut', [it.id, 0]) + '>' + window.escapeHtml(plain('sg_it_undo')) + '</button>' : '<button type="button" class="sgo-quiet" ' + _ea('setSoldOut', [it.id, 1]) + '>' + window.escapeHtml(plain('sg_it_soldout')) + '</button>';
   var acts = canManage ? '<div class="sgs-acts">' + sold + '<button type="button" class="sgo-quiet" ' + _ea('openEditItemModal', [it.id]) + '>' + window.escapeHtml(plain('sg_it_edit')) + '</button>' +
-    '<button type="button" class="sgo-danger" data-name="' + window.escapeHtml(it.name) + '" ' + _ea('deleteItemFromButton', [it.id, EtelActions.EL]) + '>' + window.escapeHtml(plain('sg_it_del')) + '</button></div>' : '';
+    '<button type="button" class="sgo-danger" data-name="' + window.escapeHtml(it.name) + '" ' + _ea('deleteItemFromButton', [it.id, EtelActions.EL]) + '>' + 'Delete</button></div>' : '';
   return '<article class="sgs-item ' + st + '"><div class="sgs-img">' + img + '</div><div class="sgs-info"><b class="sgs-name">' + window.escapeHtml(it.name) + '</b>' +
     '<small>' + window.escapeHtml(String(it.category || '').replace(/_/g, ' ')) + (it.quality ? ' · ' + window.escapeHtml(it.quality) : '') + (extra ? ' · ' + extra : '') + '</small>' +
     '<div class="sgs-row"><b class="sgs-price">' + window.escapeHtml(money(it.price)) + '</b><span class="sgs-stock">Stock ' + window.escapeHtml(String(it.stock_quantity == null ? '-' : it.stock_quantity)) + '</span>' + pill + '</div></div>' +
@@ -105,7 +106,7 @@ document.addEventListener('input', function (e) {
 function start() {
   strip(); strip2();
   var obs = new MutationObserver(strip);
-  ['page-dashboard', 'page-services', 'page-settings'].forEach(function (id) { var p = document.getElementById(id); if (p) obs.observe(p, { childList: true, subtree: true, characterData: true }); });
+  ['page-dashboard', 'page-services', 'page-settings', 'item-modal-overlay', 'catalog-overlay'].forEach(function (id) { var p = document.getElementById(id); if (p) obs.observe(p, { childList: true, subtree: true, characterData: true }); });
   if (typeof servicesCache !== 'undefined' && servicesCache.length) drawServices(servicesCache);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
