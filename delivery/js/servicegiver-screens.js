@@ -42,7 +42,7 @@ function strip2() {
   var n = waiting();
   el.hidden = !n;
   if (!n) { el.innerHTML = ''; return; }
-  el.innerHTML = '<div class="sgs-new-t">' + ic('bell') + '<div><b class="num">' + n + '</b> <span>new orders waiting</span></div></div><button type="button" class="sgs-main" data-sgs-new>See new orders</button>';
+  el.innerHTML = '<div class="sgs-new-t">' + ic('bell') + '<div><b class="num">' + n + '</b> <span>' + (n === 1 ? 'new order waiting' : 'new orders waiting') + '</span></div></div><button type="button" class="sgs-main" data-sgs-new>See new orders</button>';
 }
 document.addEventListener('click', function (e) {
   if (!(e.target.closest && e.target.closest('[data-sgs-new]'))) return;

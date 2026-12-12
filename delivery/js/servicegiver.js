@@ -859,8 +859,10 @@
             currentSgPage = pageName;
             document.querySelectorAll('[id^="page-"]').forEach(p => p.style.display = 'none');
             document.getElementById('page-' + pageName).style.display = 'block';
-            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
-            event.target.closest('.menu-item')?.classList.add('active');
+            /* the side menu follows the page, however the page was opened (menu, bottom tab, a button, or code) */
+            document.querySelectorAll('.menu-item').forEach(item => { item.classList.remove('active'); item.removeAttribute('aria-current'); });
+            const cur = document.querySelector('.menu-item[data-page="' + pageName + '"]');
+            if (cur) { cur.classList.add('active'); cur.setAttribute('aria-current', 'page'); }
             if (pageName === 'services') loadServices();
             if (pageName === 'orders') loadOrders();
             if (pageName === 'payments') loadSGFinancialReport();

@@ -30,7 +30,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Service Giver app: Menu / My Services (one gold Add item, real switch, photo, form above the tab bar) | merged (#1202) |
 | Service Giver app: Money (earnings, waiting, cash vs ETEL, payout accounts; no fee shown) | merged (#1203) |
 | Service Giver app: Settings and Staff & Roles (one gold button each, Account and safety last, plain roles and staff lists) | merged (#1204) |
-| Service Giver app: Reviews, Sales report (Analytics), QR scanner | draft PR (12 Dec 2026) |
+| Service Giver app: Reviews, Sales report (Analytics), QR scanner | merged (#1205) |
+| Fix PR: clock-proof admin smoke tests + Service Giver polish (singular order, status text, menu highlight, flat gold, Money never stuck) | draft PR (12 Dec 2026) |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -272,3 +273,13 @@ give the WHOLE file.
 - Note: the sales report "Orders" number counts every order placed in the period, including cancelled ones (the card below it says how many were cancelled). This is how the server has always counted; not changed here.
 - Note: after 21:00 UTC the app database day is already the next day in Ethiopia; tests that seed "today" must use the Ethiopian date (the same reason two old CI smoke tests fail late in the evening).
 - Test: `tests/ci/check_sg_insights.py` (code) + `ui_sginsights.js` by hand (212 checks: 1440 and 390, light and dark, Amharic; reply saved in the database, numbers compared with seeded orders, error, offline, camera blocked).
+
+## Fix PR: clock-proof tests + Service Giver polish (12 Dec 2026)
+
+- Tests: `admin_rides_smoke.py` and `admin_drivers_smoke.py` failed from 00:00 to 03:00 Ethiopia time (21:00 to 24:00 UTC) because they inserted rows with the test shell's UTC clock while the app uses +03:00. They now read `generated_at` from the server and `SET time_zone` before every insert (helper `tz_from_server` in `tests/etel_test_db.py`, same idea as `admin_dashboard_smoke.py`). Proved with the real clock inside that window: both failed before, pass after.
+- "1 new order waiting" (singular) on the dashboard strip (`servicegiver-screens.js`; Amharic draft row in `strings.tsv`).
+- Phone top bar: the status text ("Open now - until 23:59") wraps instead of being cut with "..." (`servicegiver-p2.css`).
+- Side menu: `switchPage()` read `event.target`, so a page opened by code or by a button (no menu click) threw an error and left no item highlighted. It now marks the item by its `data-page` and sets `aria-current="page"` (`servicegiver.js`). The green accent was already in the frame css.
+- Gold gradients: the gradient circle and glowing line on the dashboard cards (including the Earnings card top line) are gone; Earnings keeps one flat gold line. `css/servicegiver-ext.css` gradients are flat gold now.
+- Money: a request that never answers ends after 15 seconds in the error card with Try again (`SGY_TIMEOUT_MS` can shorten it in tests); coming back online reloads an offline or failed card.
+- Test: `tests/ci/check_sg_polish.py` (code) + `ui_sgpolish.js` by hand.

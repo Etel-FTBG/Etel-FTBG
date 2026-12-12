@@ -12,6 +12,7 @@ to DB_HOST / DB_USER / DB_PASS / DB_NAME in api/.env. Needs the `mysql` command-
 client. If the database is not reachable, onboard_driver() returns False and the
 caller should SKIP the checks that need an onboarded driver (not fail them).
 """
+import datetime
 import os
 import subprocess
 
@@ -80,3 +81,15 @@ def park_couriers():
     """
     ok, _ = run_sql("UPDATE couriers SET status='offline' WHERE status IN ('online','busy')")
     return ok
+
+
+def tz_from_server(generated_at):
+    """The app's database time zone (for example +03:00), worked out from the server's own generated_at
+    stamp. Tests use it as SET time_zone before they insert rows, so "now" in the test rows is the same
+    "now" the app sees (the app runs on Ethiopian time, the test shell on the machine clock)."""
+    try:
+        srv = datetime.datetime.strptime(generated_at or "", "%Y-%m-%d %H:%M:%S")
+        mins = int(round((srv - datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)).total_seconds() / 900.0)) * 15
+        return "%s%02d:%02d" % ("+" if mins >= 0 else "-", abs(mins) // 60, abs(mins) % 60)
+    except ValueError:
+        return ""
