@@ -834,11 +834,11 @@ Not configured	አልተዋቀረም	Hin qindaa'ne	ኣይተዳለወን	Lama ha
 Update Payment Method	የክፍያ መንገዱን አዘምን	Mala kaffaltii haaromsi	መንገዲ ክፍሊት ሓድስ	Cusboonaysii habka lacag bixinta	
 My Services & Items	የእኔ አገልግሎቶች እና ዕቃዎች	Tajaajila fi wantoota koo	ኣገልግሎትን ሸቶታትን	Adeegyadayda & Alaabta	
 Add and manage the products or services you offer	የሚያቀርቧቸውን ምርቶች ወይም አገልግሎቶች ያክሉ እና ያስተዳድሩ	Oomishaalee ykn tajaajila ati dhiyeessitu dabalii bulchi	ዘቕርቦም ዝውጽኢትን ኣገልግሎትን ወስኽን ኣመሓድርን	Ku dar oo maaree alaabta ama adeegyada aad bixiso	
-Item List		Tarree wantootaa	ዝርዝር ሸቶታት	Liiska alaabta	
-Pick from catalog		Kaataloogii irraa filadhu	ካብ ካታሎግ ምረጽ	Ka dooro buug-gacmeedka	
+Item List	የዕቃ ዝርዝር	Tarree wantootaa	ዝርዝር ሸቶታት	Liiska alaabta	
+Pick from catalog	ከካታሎግ ምረጥ	Kaataloogii irraa filadhu	ካብ ካታሎግ ምረጽ	Ka dooro buug-gacmeedka	
 Add custom item		Wanta addaa dabali	ብዓል ፍቓድ ሸቶ ወስኽ	Ku dar alaab gaar ah	
-Import CSV		CSV galchi	CSV ኣእትው	Soo geli CSV	
-CSV template		Fakkeenya CSV	ቅዲ CSV	Qaabka CSV	
+Import CSV	CSV አስገባ	CSV galchi	CSV ኣእትው	Soo geli CSV	
+CSV template	የCSV ቅጽ	Fakkeenya CSV	ቅዲ CSV	Qaabka CSV	
 Loading items…	ዕቃዎች በመጫን ላይ…	Wantoota fe'aa jira…	ሸቶታት ይጽዓኑ ኣለዉ…	Waxaa la raraya alaabta…	
 Loading menu items...	የምግብ ዝርዝር በመጫን ላይ...	Wantoota tarreeffamaa fe'aa jira...	ዝርዝር መግቢ ይጽዓን ኣሎ...	Waxaa la raraya alaabta liiska...	
 Image	ምስል	Fakkii	ስእሊ	Sawir	
@@ -2892,3 +2892,10 @@ Finish setting up	ዝግጅትዎን ያጠናቅቁ
 Open Settings	ቅንብሮችን ክፈት				
 Open Menu items	የምናሌ ዕቃዎችን ክፈት				
 Welcome to ETEL, you are live	እንኳን ወደ ኢቴል በደህና መጡ፣ ቀጥታ ላይ ነዎት				
+Add item	ዕቃ ጨምር				
+More ways to add items	ዕቃ ለመጨመር ሌሎች መንገዶች				
+Add photo	ፎቶ ጨምር				
+Available today	ዛሬ አለ				
+Not available today	ዛሬ የለም				
+Choose image	ምስል ምረጥ				
+Save item	ዕቃውን አስቀምጥ				
