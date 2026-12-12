@@ -27,7 +27,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Admin polish (one gold button per page in the top bar, Payments reference, tables with the drawer) | merged (#1199) |
 | Service Giver app: frame (ETEL Shop: navy side menu, phone tab bar, tools in the top bar, no floating buttons) | merged (#1200) |
 | Service Giver app: Home (Open/Closed one tap, checklist, 4 number cards, new orders on top) | merged (#1201) |
-| Service Giver app: Menu / My Services (one gold Add item, real switch, photo, form above the tab bar) | draft PR (12 Dec 2026) |
+| Service Giver app: Menu / My Services (one gold Add item, real switch, photo, form above the tab bar) | merged (#1202) |
+| Service Giver app: Money (earnings, waiting, cash vs ETEL, payout accounts; no fee shown) | draft PR (12 Dec 2026) |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -242,3 +243,12 @@ give the WHOLE file.
 - Add / Edit form: surface and text follow light and dark, labels 14px sentence case, inputs 44px, Save item = the one gold button, close = line icon. It opens ABOVE the phone tab bar (`.modal-overlay` z-index 9300) and is a bottom sheet on a phone.
 - Emoji removed from the screen and the form. The "Delete ... cannot be undone" box is the shared ETEL confirm (`js/etel-dialog.js`, used by every app): NOT restyled here (it still has gold gradient); do it in its own PR for all apps.
 - Test: `tests/ci/check_sg_menu.py` (code) + `ui_sgmenu.js` by hand (150 checks: 1440 and 390, light and dark, Amharic; switch, sold out, edit, add, delete against the database).
+
+## Service Giver Money (STEP 5)
+
+- Files: `css/servicegiver-money.css` (new), `js/servicegiver-money.js` (new, redraws the Payments screen), `servicegiver.html` (title "Money", no emoji, no word commission), `js/servicegiver-i18n.js` (same words), `api/controllers/ServiceGiverController.php` (one fix).
+- Screen: period buttons (7 / 30 / 90 days, All time), Earnings (paid and confirmed) with a thin gold line, Waiting for payment, "How customers paid" split into Paid in cash and Paid through ETEL, and "Your payout accounts" (last 4 digits only). No gold button, no fee, no percent anywhere. States: loading, error with Try again, offline, empty.
+- Server fix: cancelled orders were counted as "waiting for payment". `sg_financial_report` now leaves them out (test `tests/sg_financial_smoke.py`, failed before, passes now).
+- The old "Payment Method" card always said "Not configured" (nothing filled it). It is hidden; the payout card reads the real accounts.
+- NOT built (needs a server ledger, its own PR): money Etel has paid out to the shop and "what Etel owes the shop". No such data exists on the server today, so the screen does not invent it.
+- Test: `tests/ci/check_sg_money.py` (code) + `ui_sgmoney.js` by hand (174 checks: 1440 and 390, light and dark, Amharic; numbers compared with the database, periods, error, offline, empty).
