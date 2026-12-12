@@ -1,0 +1,57 @@
+/* ETEL Service Giver app - Phase 2 look for the Orders screen. Own variables (the app has its own :root), values from css/etel-tokens.css.
+   Gold = the one main button; blue = in progress; green = done; red only for danger. Flat colours only, no glow. */
+.sgo, .sgo-recent { --sgo-surface: #FFFFFF; --sgo-sunken: #F2F5FA; --sgo-border: #D5DCEA; --sgo-text: #061230; --sgo-text-2: #4A5672; --sgo-gold: #F6C22B; --sgo-gold-ink: #061230;
+  --sgo-ok: #0F7552; --sgo-ok-bg: #E5F5EE; --sgo-warn: #8A5000; --sgo-warn-bg: #FEF1DC; --sgo-bad: #C0362C; --sgo-bad-bg: #FCEAE8; --sgo-info: #0F5FD6; --sgo-info-bg: #E3EEFF;
+  font-family: 'Outfit', 'Noto Sans Ethiopic', 'Poppins', sans-serif; color: var(--sgo-text); }
+.dark-theme .sgo, .dark-theme .sgo-recent { --sgo-surface: #151922; --sgo-sunken: #10131A; --sgo-border: #262D3B; --sgo-text: #EDF1F7; --sgo-text-2: #A9B3C6; --sgo-ok: #4CC796; --sgo-ok-bg: #18302A;
+  --sgo-warn: #F2B24C; --sgo-warn-bg: #312A1C; --sgo-bad: #F48A80; --sgo-bad-bg: #352022; --sgo-info: #7DB1FF; --sgo-info-bg: #1A2740; }
+.sgo-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px; margin: 0 0 16px; background: var(--sgo-sunken); border-radius: 14px; scrollbar-width: none; }
+.sgo-tabs::-webkit-scrollbar { display: none; }
+.sgo-tab { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: var(--sgo-text-2); font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.sgo-tab b { font-weight: 700; min-width: 22px; padding: 3px 6px; border-radius: 999px; background: var(--sgo-surface); color: var(--sgo-text); font-size: 13px; text-align: center; }
+.sgo-tab[aria-selected="true"] { background: var(--sgo-surface); color: var(--sgo-text); box-shadow: 0 1px 2px rgba(6, 18, 48, .18); }
+.sgo-tab.hot b { background: var(--sgo-warn-bg); color: var(--sgo-warn); }
+.sgo-tab:focus-visible, .sgo-main:focus-visible, .sgo-quiet:focus-visible, .sgo-danger:focus-visible { outline: 3px solid var(--sgo-info); outline-offset: 2px; }
+.sgo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.sgo-card { background: var(--sgo-surface); border: 1px solid var(--sgo-border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; color: var(--sgo-text); }
+.sgo-card.new { border-left: 4px solid var(--sgo-warn); }
+.sgo-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.sgo-code { font-size: 18px; font-weight: 700; color: var(--sgo-text); display: block; }
+.sgo-card small, .sgo-recent small { display: block; margin-top: 2px; color: var(--sgo-text-2); font-size: 14px; }
+.sgo-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.sgo-pill.ok { background: var(--sgo-ok-bg); color: var(--sgo-ok); }
+.sgo-pill.warn { background: var(--sgo-warn-bg); color: var(--sgo-warn); }
+.sgo-pill.bad { background: var(--sgo-bad-bg); color: var(--sgo-bad); }
+.sgo-pill.info { background: var(--sgo-info-bg); color: var(--sgo-info); }
+.sgo-pill.muted { background: var(--sgo-sunken); color: var(--sgo-text-2); }
+.sgo-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--sgo-text-2); }
+.sgo-total b { font-size: 22px; font-weight: 700; color: var(--sgo-text); }
+.sgo-note { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--sgo-sunken); color: var(--sgo-text); font-size: 14px; }
+.sgo-note .e-ic { flex: none; margin-top: 2px; }
+.sgo-acts { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+.sgo-sec { display: flex; flex-wrap: wrap; gap: 8px; }
+.sgo-main, .sgo-quiet, .sgo-danger { min-height: 44px; border-radius: 12px; font: 600 15px/1.2 inherit; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; width: auto; margin: 0; text-transform: none; letter-spacing: 0; }
+.sgo-main { min-height: 52px; width: 100%; border: 0; background: var(--sgo-gold); color: var(--sgo-gold-ink); font-size: 16px; font-weight: 700; box-shadow: none; }
+.sgo-quiet { flex: 1 1 auto; border: 1px solid var(--sgo-border); background: transparent; color: var(--sgo-text); box-shadow: none; }
+.sgo-danger { flex: 1 1 auto; border: 1px solid var(--sgo-bad); background: transparent; color: var(--sgo-bad); box-shadow: none; }
+.sgo .e-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sgo-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 20px; text-align: center; color: var(--sgo-text-2); font-size: 15px; }
+.sgo-empty b { font-size: 18px; color: var(--sgo-text); }
+.sgo-empty .e-ic { width: 36px; height: 36px; margin-bottom: 6px; }
+.sgo-recent { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-family: 'Outfit', 'Noto Sans Ethiopic', 'Poppins', sans-serif; }
+.sgo-recent li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--sgo-border); }
+.sgo-recent li:last-child { border-bottom: 0; }
+.sgo-recent .sgo-code { font-size: 16px; }
+.sgo-r { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.sgo-r b { font-size: 16px; font-weight: 700; }
+@media (max-width: 520px) { .sgo-grid { grid-template-columns: 1fr; } .sgo-tab { padding: 0 14px; } }
+@media (prefers-reduced-motion: reduce) { .sgo * { transition: none !important; animation: none !important; } }
+
+/* the old page wraps the list in a dark card: make that wrapper flat so the new cards sit on the page */
+html body .card:has(> #orders-container), html body .card:has(> #recent-orders-container) { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body .card:has(> #orders-container)::before, html body .card:has(> #recent-orders-container)::before { display: none !important; }
+html body #orders-container, html body #recent-orders-container { background: transparent !important; padding: 0 !important; }
+html body .sgo-card header { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; position: static !important; height: auto !important; }
+html body .sgo-card { box-shadow: none !important; }
+html body #recent-orders-container { background: var(--sgo-surface, #fff) !important; border-radius: 12px; padding: 0 16px !important; }
+html body #orders-container > .sgo { background: transparent !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; transform: none !important; }

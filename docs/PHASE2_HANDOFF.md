@@ -20,8 +20,9 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Bell links no longer open blank pages; `tools/zip_needs.py` | MERGED #1192 |
 | Admin Payments page (picture 5) | MERGED #1193 |
 | Payments: Mark as part paid | MERGED #1194 |
-| Admin Shops (service givers) page + side drawer (no picture: same look) | draft PR (12 Dec 2026) |
-| **Next: Service Giver app screens (servicegiver.html), separate PR** | not started |
+| Admin Shops (service givers) page + side drawer (no picture: same look) | MERGED #1195 |
+| Service Giver app: Orders screen (no picture) | draft PR (12 Dec 2026) |
+| **Next: Service Giver app: header, dashboard tiles, My Services, Settings (one screen per PR)** | not started |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -176,3 +177,11 @@ give the WHOLE file.
 - The old directory (`js/admin-sg-pro.js`) is folded under "More details" inside `#sg-old`; nothing was deleted.
 - `admin-shp.js?v=1`, `admin-shp-dr.js?v=1`, `admin-shp.css?v=1`, sw etel-v376. Guard `tests/ci/check_admin_shops.py`. Browser test run by hand (45 checks), not in CI.
 - Not shown: commission or fee. No money is moved by this page.
+
+## Service Giver app - Orders screen (no picture was drawn)
+
+- `js/servicegiver-orders.js` + `css/servicegiver-p2.css`, loaded after `servicegiver.js`. They replace only how `renderAllOrders` and `renderRecentOrders` DRAW the orders: tabs All / New / Preparing / Ready / On the way / Done with counts (opens on New when something waits), a card per order (code, time, total, status pill, note), one gold button for the next step (Start preparing, Mark ready), quiet Details and Print ticket, red outline Decline.
+- No server change and no new action: every button still calls the old guarded functions through `_ea()` (`sgUpdateStatus`, `openDecline`, `openSgOrder`, `sgReprintTicket`). Statuses: pending = New, preparing, accepted/ready/assigned = Ready, picked_up/in_transit = On the way, delivered/cancelled/rejected = Done.
+- The old texts start with an emoji; the new screen shows them without it (`plain()`). `js/servicegiver-3d-premium.js` paints a dark gradient on `#orders-container > div`; `css/servicegiver-p2.css` overrides it for `#orders-container > .sgo` only (the rest of that file is untouched).
+- The cramped phone header (shop name and "Open now" overflow) and the dashboard tiles are NOT changed yet: next PRs.
+- `servicegiver-orders.js?v=1`, `servicegiver-p2.css?v=1`, sw etel-v377. Guard `tests/ci/check_sg_orders.py`. Browser test run by hand (26 checks), not in CI.
