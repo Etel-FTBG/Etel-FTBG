@@ -34,7 +34,10 @@
     return !!el.closest('label');
   }
   function humanize(s) { return clean(String(s || '').replace(/[_\-\[\]]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')); }
-  function letters(s) { return String(s || '').replace(/[^\p{L}\p{N}]/gu, ''); }
+  // I1: a Unicode property escape written as a /literal/ is a syntax error on old phones; build it at run time, and fall back to Latin + Ethiopic letters.
+  var RE_NOT_LETTER;
+  try { RE_NOT_LETTER = new RegExp('[^\\p{L}\\p{N}]', 'gu'); } catch (e) { RE_NOT_LETTER = /[^a-z0-9\u00c0-\u024f\u1200-\u139f]/gi; }
+  function letters(s) { return String(s || '').replace(RE_NOT_LETTER, ''); }
 
   function fixClickable(root) {
     var list = root.querySelectorAll('[onclick]');

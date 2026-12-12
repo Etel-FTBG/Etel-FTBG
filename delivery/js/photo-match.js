@@ -10,8 +10,11 @@
   var NOISE = { img: 1, image: 1, photo: 1, pic: 1, picture: 1, copy: 1, jpg: 1, jpeg: 1, png: 1, webp: 1, whatsapp: 1, screenshot: 1, final: 1, new: 1, dsc: 1, pxl: 1 };
 
   // lower case, letters and digits only (Amharic included), single spaces
+  // I1: a Unicode property escape written as a /literal/ is a syntax error on old phones; build it at run time, and fall back to Latin + Ethiopic letters.
+  var RE_NOT_WORD;
+  try { RE_NOT_WORD = new RegExp('[^\\p{L}\\p{N}]+', 'gu'); } catch (e) { RE_NOT_WORD = /[^a-z0-9\u00c0-\u024f\u1200-\u139f]+/gi; }
   function words(s) {
-    return String(s == null ? '' : s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);
+    return String(s == null ? '' : s).toLowerCase().replace(RE_NOT_WORD, ' ').trim().split(' ').filter(Boolean);
   }
   // file name -> meaningful words: drop the extension, camera noise ("IMG", "copy") and bare numbers like "(2)" or "20241014"
   function fileWords(name) {

@@ -287,6 +287,7 @@ jobs:
           python3 delivery/tests/ci/check_ride_recent.py
           python3 delivery/tests/ci/check_ride_book_simple.py
           python3 delivery/tests/ci/check_ride_home.py
+          python3 delivery/tests/ci/check_old_phone_regex.py
           python3 delivery/tests/ci/check_ride_for_other.py
           python3 delivery/tests/ci/check_host_base.py
           python3 delivery/tests/ci/check_etelgroup_paths.py
