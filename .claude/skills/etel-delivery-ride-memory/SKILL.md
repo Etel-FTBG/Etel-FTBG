@@ -750,3 +750,5 @@ Navy `#061230` base; gold `#F6C22B` only for the main action and money; blue `#1
 
 ### How to work this roadmap
 One draft PR per item on a `claude/` branch from `origin/main`. Write the test FIRST and prove it fails on the old code. Every new API action goes into `boot.php` case lists. After each merge send the zip of only the changed files (paths relative to `public_html`) with `TEST.txt`, without being asked. Use read-only live tools only (`delivery_query`). Say honestly what was not tested.
+
+| Notification links + zip check (Dec 2026) | Live Drivers page failed because older-merge file `api/lib/ride_debt.php` was never uploaded; fix zip `ETEL_fix_ride_debt.zip`. `tools/zip_needs.py` lists files that changed PHP loads. Bell links 'systemhealth' and 'sos' opened blank pages; now 'rides'. CI: `check_notif_links.py`. |
