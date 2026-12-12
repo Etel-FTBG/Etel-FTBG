@@ -5,7 +5,7 @@
 //     { days, generated_at, scope:{rides,orders},
 //       kpi:{ trips_completed, orders_delivered, bookings_value, etel_earnings, pickup_min: {now, prev},
 //             cash_to_collect:{now}, drivers:{online,total}, couriers:{online,total} },
-//       action:[ {key, label, detail, count, page, filter, tone} ]  (always the same six lines, in order),
+//       action:[ {key, label, detail, count, page, filter, tone} ]  (always the same six lines, in order: sos, payments, over_limit, documents, late_orders, shops),
 //       live:{ active, items:[ {kind, id, title, sub, status} ] },
 //       chart:[ {day, trips, orders} ]  (14 days, oldest first) }
 // A number the caller may not see, or that cannot be read, is null. Nothing here writes.
@@ -77,7 +77,8 @@ function etel_dash_kpi($pdo, $days, $R, $O) {
         $w = etel_dash_windows('arrived_at', $days);
         $a = etel_dash_one($pdo, $avg($w['now'])); $b = etel_dash_one($pdo, $avg($w['prev']));
         $k['pickup_min'] = array('now' => $a === null ? null : floatval($a), 'prev' => $b === null ? null : floatval($b));
-        $k['cash_to_collect'] = array('now' => etel_dash_money(etel_dash_one($pdo, "SELECT COALESCE(SUM(commission_owed),0) FROM ride_drivers WHERE commission_owed > 0", 0)));
+        // driver debt = Etel money below zero (api/lib/ride_debt.php, the same number the driver app shows)
+        $k['cash_to_collect'] = array('now' => etel_dash_money(etel_dash_one($pdo, "SELECT COALESCE(SUM(-etel_money_balance),0) FROM ride_drivers WHERE etel_money_balance < 0", 0)));
         $k['drivers'] = array(
             'online' => intval(etel_dash_one($pdo, "SELECT COUNT(*) FROM ride_drivers WHERE online = 1 AND last_seen >= DATE_SUB(NOW(), INTERVAL 10 MINUTE)", 0)),
             'total' => intval(etel_dash_one($pdo, "SELECT COUNT(*) FROM ride_drivers WHERE onboarded = 1", 0))
@@ -115,14 +116,19 @@ function etel_dash_actions($pdo, $R, $O, $S) {
         $payD = $pay > 0 ? 'Bank and Telebirr receipts. Oldest ' . intval($h) . ' h.' : 'Nothing waiting.';
     }
     $out[] = $line('payments', 'Payments to confirm', $pay, $payD, 'telebirr', '', 'amber');
-    // drivers who owe Etel commission from cash trips
-    $owed = null; $owedD = '';
+    // drivers over the debt limit: their cash trips are paused until they top up (api/lib/ride_debt.php)
+    $over = null; $overD = '';
     if ($R) {
-        $owed = intval(etel_dash_one($pdo, "SELECT COUNT(*) FROM ride_drivers WHERE commission_owed > 0", 0));
-        $sum = etel_dash_one($pdo, "SELECT COALESCE(SUM(commission_owed),0) FROM ride_drivers WHERE commission_owed > 0", 0);
-        $owedD = $owed > 0 ? 'ETB ' . number_format(floatval($sum), 0) . ' from cash trips in total.' : 'No driver owes commission.';
+        require_once __DIR__ . '/ride_debt.php';
+        $limit = etel_ride_debt_limit($pdo);
+        if ($limit > 0) {
+            $over = intval(etel_dash_one($pdo, "SELECT COUNT(*) FROM ride_drivers WHERE etel_money_balance < 0 AND -etel_money_balance > " . floatval($limit), 0));
+            $overD = 'Over ETB ' . number_format($limit, 0) . '. Cash trips are paused until they pay.';
+        } else {
+            $over = 0; $overD = 'The debt limit is off.';
+        }
     }
-    $out[] = $line('owed', 'Drivers who owe commission', $owed, $owedD, 'ridepay', '', 'amber');
+    $out[] = $line('over_limit', 'Drivers over the cash limit', $over, $overD, 'trust', '', 'amber');
     // documents: driver papers expired or ending within 3 days, couriers waiting for approval
     $docs = null; $docsD = '';
     if ($R || $O) {

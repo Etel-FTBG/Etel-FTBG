@@ -97,14 +97,14 @@ function kpis(k) {
   if (k.orders_delivered) h += card('package', 'Orders delivered', fmt(k.orders_delivered.now), delta(k.orders_delivered.now, k.orders_delivered.prev));
   if (k.bookings_value) h += card('chart', 'Bookings value', money(k.bookings_value.now), delta(k.bookings_value.now, k.bookings_value.prev), 'money');
   if (k.etel_earnings) h += card('wallet', 'Etel earnings', money(k.etel_earnings.now), delta(k.etel_earnings.now, k.etel_earnings.prev), 'money');
-  if (k.cash_to_collect) h += card('cash', 'Cash to collect', money(k.cash_to_collect.now), '<div class="dsh-kpi-d"><span>Owed by drivers now</span></div>', 'money');
+  if (k.cash_to_collect) h += card('cash', 'Cash to collect', money(k.cash_to_collect.now), '<div class="dsh-kpi-d"><span>Drivers owe Etel now</span></div>', 'money');
   if (k.drivers) h += card('idcard', 'Drivers online', fmt(k.drivers.online) + '<small>/ ' + fmt(k.drivers.total) + '</small>', '');
   if (k.couriers) h += card('bike', 'Couriers online', fmt(k.couriers.online) + '<small>/ ' + fmt(k.couriers.total) + '</small>', '');
   if (k.pickup_min) h += card('clock', 'Average pickup time', (k.pickup_min.now == null ? '-' : fmt(k.pickup_min.now, 1) + '<small>min</small>'), delta(k.pickup_min.now, k.pickup_min.prev, true, 'min'));
   return h;
 }
 
-var ACT_ICON = { sos: 'sos', payments: 'receipt', owed: 'cash', documents: 'file', late_orders: 'clock', shops: 'store' };
+var ACT_ICON = { sos: 'sos', payments: 'receipt', over_limit: 'cash', documents: 'file', late_orders: 'clock', shops: 'store' };
 function actions(list) {
   var shown = list.filter(function (a) { return a.count !== null && a.count !== undefined; });
   var urgent = 0; shown.forEach(function (a) { if (a.tone === 'red') urgent += a.count; });
