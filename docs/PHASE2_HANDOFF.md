@@ -24,7 +24,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Service Giver app: Orders screen (no picture) | MERGED #1196 |
 | Service Giver app: phone header | MERGED #1197 |
 | Service Giver app: dashboard tiles, My Services, Settings (three screens in one PR because Dagi said "at once") | MERGED #1198 |
-| Admin polish (one gold button per page in the top bar, Payments reference, tables with the drawer) | draft PR (12 Dec 2026) |
+| Admin polish (one gold button per page in the top bar, Payments reference, tables with the drawer) | merged (#1199) |
+| Service Giver app: frame (ETEL Shop: navy side menu, phone tab bar, tools in the top bar, no floating buttons) | draft PR (12 Dec 2026) |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -208,3 +209,14 @@ give the WHOLE file.
 - Payments reference: `.payp-refv` is cut with "..." and has a title (computer); a tap on a row opens the dialog, which shows the full reference (phone).
 - Drawer open: Shops hide `.c-drx` columns (30-day orders, Owner), like Orders hides `.c-cour`. Rule: a column that steps aside must show its value in the drawer (the Playwright run checks this). Long names in the list are cut at 160px.
 - Test: `tests/ci/check_admin_gold.py` (code) + `ui_polish.js` (real proof, run by hand: counts gold buttons at 1440 / 1024 / 390, light and dark).
+
+## Service Giver frame (STEP 2)
+
+- One name: ETEL Shop. Files: `css/servicegiver-frame.css`, `js/servicegiver-frame.js` (no API calls), edits in `servicegiver.html`.
+- Phone: bottom tab bar Home, Orders (badge = new orders), Menu (My Services), Money (Payments), More (opens the side menu with the rest, Refresh and Dark/Light mode). Computer: navy side menu, green active item, groups Business and Account.
+- No floating buttons: bell, refresh, chats and theme are quiet buttons in the top bar. They press the original buttons (hidden by css), so the old code still works.
+- Two-step sign-in, Display Size and Delete my account moved to Settings (card "Account and safety"). The old website footer is gone.
+- Token `--acc-shop` (green accent of this app) in `css/etel-tokens.css`: #0F7552 light, #4CC796 dark. Main button stays gold.
+- etel-a11y.js removes `aria-current` from items without class `active`, so tabs also get `active`.
+- Test: `tests/ci/check_sg_frame.py` (code) + `ui_sgframe.js` run by hand (116 checks: 1440 and 390, light and dark, English and Amharic).
+- Not done yet (steps 3-7): page bodies, emoji inside page content, Open/Closed in one tap.

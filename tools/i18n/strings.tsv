@@ -648,7 +648,7 @@ Telebirr	ቴሌብር	Telebirr	ተሌብር	Telebirr
 Abyssinia Bank		Baankii Abyssinia	ባንኪ ኣቢሲንያ	Bangiga Abyssinia	
 Commercial Bank of Ethiopia		Baankii Daldalaa Itoophiyaa	ንግዳዊ ባንኪ ኢትዮጵያ	Bangiga Ganacsiga Itoobiya	
 Not available yet		Amma hin jiru	ክሳብ ሕጂ ኣይርከብን	Weli lama heli karo	
-Account		Akkaawuntii	ኣካውንት	Akoon	
+Account	መለያ	Akkaawuntii	ኣካውንት	Akoon	
 Transfer reference number		Lakkoofsa wabii dabarsaa	ቁጽሪ ምጥቃስ ምቕያር	Lambarka tixraaca wareejinta	
 Courier location paused - it updates when their phone reconnects		Bakki ergamaa addaan citeera - bilbilli isaa yoo deebi'e haaromfama	ቦታ ኣብጻሒ ጠጠው ኢሉ - ተሌፎኑ ምስ ተራኸበ ይሓድስ	Goobta qaadaha waa joogsatay - way cusboonaysiin marka taleefankiisa dib isku xirmo	
 Scan Courier's QR to Confirm Delivery	ማድረሱን ለማረጋገጥ የተላላኪውን QR ቃኝ	QR ergamaa scan godhi geessii mirkaneessuuf	QR ኣብጻሒ ስካን ግበር ኣቕርቦት ንምርግጋጽ	Iskaan QR-ka qaadaha si aad u xaqiijiso gaarsiinta	
@@ -2879,3 +2879,6 @@ Search items	ዕቃዎችን ፈልግ
 No items yet	እስካሁን ምንም ዕቃ የለም				
 See new orders	አዲስ ትዕዛዞችን እይ				
 new orders waiting	አዲስ ትዕዛዞች እየጠበቁ ናቸው				
+More	ተጨማሪ				
+Business	ንግድ				
+Account and safety	መለያ እና ደህንነት				
