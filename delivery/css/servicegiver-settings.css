@@ -1,0 +1,70 @@
+/* ETEL Shop - Settings and Staff & Roles (STEP 6). Loaded after servicegiver-money.css (uses the --sgf-* variables, light and dark).
+   Gold = the ONE main button of each page (Save Changes, Add Staff). Green = active / saved / the accent of this app. Delete is red text, never a gold button.
+   No gradients, no glow, no emoji. Rules start with "html body:not(#sgf)" and use !important because the old page paints these cards with inline styles. */
+html body:not(#sgf) #page-settings, html body:not(#sgf) #page-staff { max-width: 900px; }
+html body:not(#sgf) :is(#page-settings, #page-staff) .page-title { font-size: 26px !important; font-weight: 600 !important; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; background: none !important; }
+html body:not(#sgf) :is(#page-settings, #page-staff) .page-subtitle { font-size: 15px !important; color: var(--sgf-text-2) !important; margin-bottom: 18px !important; }
+html body:not(#sgf) :is(#page-settings, #page-staff) .card { background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; border-radius: 16px !important; box-shadow: none !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) :is(#page-settings, #page-staff) .card-title { font-size: 17px !important; font-weight: 600 !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) :is(#page-settings, #page-staff) p, html body:not(#sgf) :is(#page-settings, #page-staff) .field-label { color: var(--sgf-text-2) !important; }
+html body:not(#sgf) :is(#page-settings, #page-staff) .field-label { font-size: 14px !important; font-weight: 500 !important; text-transform: none !important; letter-spacing: 0 !important; margin-bottom: 6px; display: block; }
+html body:not(#sgf) :is(#page-settings, #page-staff) [style*="font-size:10px"], html body:not(#sgf) :is(#page-settings, #page-staff) [style*="font-size:10.5px"], html body:not(#sgf) :is(#page-settings, #page-staff) [style*="font-size:11px"],
+html body:not(#sgf) :is(#page-settings, #page-staff) [style*="font-size:11.5px"], html body:not(#sgf) :is(#page-settings, #page-staff) [style*="font-size:12px"], html body:not(#sgf) :is(#page-settings, #page-staff) [style*="font-size:12.5px"] { font-size: 13px !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) :is(#page-settings, #page-staff) .field-input { min-height: 44px !important; background: var(--sgf-sunken) !important; color: var(--sgf-text) !important; border: 1px solid var(--sgf-border) !important; border-radius: 12px !important; font-size: 15px !important; box-shadow: none !important; }
+html body:not(#sgf) :is(#page-settings, #page-staff) .field-input:focus { outline: 2px solid #1F7BFF !important; outline-offset: 1px; }
+html body:not(#sgf) :is(#page-settings, #page-staff) .btn { min-height: 44px !important; font-size: 14px !important; border-radius: 12px !important; box-shadow: none !important; }
+html body:not(#sgf) :is(#page-settings, #page-staff) .btn.btn-secondary, html body:not(#sgf) :is(#page-settings, #page-staff) .btn[style*="background:none"] { background: var(--sgf-surface) !important; color: var(--sgf-text) !important; border: 1px solid var(--sgf-border) !important; }
+
+/* shop picture and name */
+html body:not(#sgf) .sgt-hero { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 20px !important; background: var(--sgf-sunken) !important; border-bottom: 1px solid var(--sgf-border) !important; }
+html body:not(#sgf) #settings-header-name { font-size: 19px !important; font-weight: 600 !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) #settings-logo-preview { border: 1px solid var(--sgf-border) !important; box-shadow: none !important; }
+html body:not(#sgf) .sgt-fallback { width: 84px; height: 84px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: var(--sgf-surface); border: 1px solid var(--sgf-border); color: var(--sgf-text-2); }
+html body:not(#sgf) .sgt-fallback .e-ic { width: 32px; height: 32px; }
+html body:not(#sgf) .sgt-cam { position: absolute; bottom: -8px; right: -8px; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--sgf-surface); border: 1px solid var(--sgf-border); color: var(--sgf-text); }
+html body:not(#sgf) .sgt-cam:focus-within, html body:not(#sgf) .sgt-cam:focus-visible { outline: 2px solid #1F7BFF; }
+html body:not(#sgf) #settings-header-type, html body:not(#sgf) #settings-header-status { font-size: 13px !important; padding: 4px 12px !important; border-radius: 14px !important; background: var(--sgf-sunken) !important; border: 1px solid var(--sgf-border) !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) #settings-cover-box { border: 1px dashed var(--sgf-border) !important; background: var(--sgf-sunken) !important; }
+html body:not(#sgf) .sgt-cover-ic .e-ic { width: 28px; height: 28px; color: var(--sgf-text-2) !important; }
+
+/* payout accounts */
+html body:not(#sgf) .sgt-tile { width: 44px; height: 44px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--sgf-acc-bg); color: var(--sgf-acc); }
+html body:not(#sgf) #pm-logo-wallet { margin: 0 auto 8px; }
+html body:not(#sgf) #page-settings [style*="border-radius:14px"][style*="padding:16px"] { background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; }
+html body:not(#sgf) #page-settings [id$="-status"][style*="#2ecc71"] { color: var(--sgf-acc) !important; font-size: 13px !important; }
+html body:not(#sgf) #page-settings #settings-payout-pending-banner { background: var(--sgf-sunken) !important; border: 1px solid var(--sgf-border) !important; color: var(--sgf-text) !important; font-size: 14px !important; }
+html body:not(#sgf) #page-settings [style*="opacity:.55"] { opacity: 1 !important; background: var(--sgf-sunken) !important; border: 1px solid var(--sgf-border) !important; }
+html body:not(#sgf) #page-settings #settings-telebirr-err { color: #C0392B !important; font-size: 13px !important; }
+
+/* account and safety: last on the page, Delete in red text only */
+html body:not(#sgf) .sgf-acc-list { display: flex; flex-direction: column; gap: 10px; }
+html body:not(#sgf) .sgf-acc-list .btn { justify-content: flex-start; gap: 10px; }
+html body:not(#sgf) .sgf-acc-list .sgf-danger { color: #C0392B !important; border-color: var(--sgf-border) !important; }
+
+/* roles and staff */
+html body:not(#sgf) .sgt-rows { list-style: none; margin: 0 0 12px; padding: 0; }
+html body:not(#sgf) .sgt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--sgf-border); }
+html body:not(#sgf) .sgt-main { flex: 1 1 220px; min-width: 0; }
+html body:not(#sgf) .sgt-main b { font-size: 16px; font-weight: 600; color: var(--sgf-text) !important; }
+html body:not(#sgf) .sgt-main p { margin: 2px 0 0; font-size: 14px; color: var(--sgf-text-2) !important; overflow-wrap: anywhere; }
+html body:not(#sgf) .sgt-n { font-size: 13px; color: var(--sgf-text-2); }
+html body:not(#sgf) .sgt-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+html body:not(#sgf) .sgt-q, html body:not(#sgf) .sgt-retry { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--sgf-border) !important; background: var(--sgf-surface) !important; color: var(--sgf-text) !important; font: 500 14px/1 Outfit, "Noto Sans Ethiopic", sans-serif; cursor: pointer; }
+html body:not(#sgf) .sgt-q.sgt-del { color: #C0392B !important; }
+html body:not(#sgf) .sgt-q:focus-visible, html body:not(#sgf) .sgt-retry:focus-visible { outline: 2px solid #1F7BFF; outline-offset: 2px; }
+html body:not(#sgf) .sgt-sel { width: auto !important; min-width: 150px; }
+html body:not(#sgf) .sgt-pill { display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 14px; font-size: 13px; font-weight: 500; border: 1px solid var(--sgf-border); }
+html body:not(#sgf) .sgt-pill.on { background: var(--sgf-acc-bg); color: var(--sgf-acc); border-color: var(--sgf-acc); }
+html body:not(#sgf) .sgt-pill.off { background: var(--sgf-sunken); color: var(--sgf-text-2); }
+html body:not(#sgf) #role-cap-checkboxes { gap: 4px !important; }
+html body:not(#sgf) .sgt-cap { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--sgf-text) !important; cursor: pointer; }
+html body:not(#sgf) .sgt-cap input { width: 22px; height: 22px; flex: none; accent-color: #0F7552; }
+html body:not(#sgf) .sgt-cap span { color: var(--sgf-text) !important; }
+
+html body:not(#sgf) .sgt-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 12px; text-align: center; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgt-state p { margin: 0; font-size: 15px; }
+html body:not(#sgf) .sgt-state .e-ic { width: 28px; height: 28px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgt-spin { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--sgf-border); border-top-color: var(--sgf-acc); animation: sgtspin 800ms linear infinite; }
+@keyframes sgtspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html body:not(#sgf) .sgt-spin { animation: none; } }
+@media (max-width: 420px) { html body:not(#sgf) .sgt-sel { width: 100% !important; } html body:not(#sgf) .sgt-acts { width: 100%; } }
