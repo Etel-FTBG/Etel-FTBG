@@ -83,7 +83,7 @@ function etel_notif_collect($pdo, $u) {
         foreach (etel_notif_rows($pdo, "SELECT sa.id, sa.ride_id, sa.role, sa.message, sa.created_at, u.name AS reporter_name FROM sos_alerts sa LEFT JOIN users u ON u.id = sa.reporter_id WHERE sa.status = 'open' ORDER BY sa.created_at DESC LIMIT 50") as $r) {
             $who = $r['reporter_name'] !== null && $r['reporter_name'] !== '' ? $r['reporter_name'] : ('a ' . $r['role']);
             $d = 'From ' . $who . ($r['ride_id'] ? ' on ride #' . intval($r['ride_id']) : '') . ($r['message'] ? ': ' . etel_notif_cut($r['message'], 120) : '');
-            $items[] = etel_notif_item('sos:' . intval($r['id']), 'safety', 'critical', 'SOS alert', $d, $r['created_at'], 'sos');
+            $items[] = etel_notif_item('sos:' . intval($r['id']), 'safety', 'critical', 'SOS alert', $d, $r['created_at'], 'rides');
         }
     }
     if ($has('rides.view')) {
@@ -97,7 +97,7 @@ function etel_notif_collect($pdo, $u) {
         }
         foreach (etel_notif_health($pdo) as $h) {
             $items[] = etel_notif_item('health:' . substr(md5($h['name']), 0, 12) . ':' . $h['status'], 'system', $h['status'] === 'bad' ? 'critical' : 'warning',
-                'System health: ' . $h['name'], $h['detail'], date('Y-m-d H:i:s'), 'systemhealth');
+                'System health: ' . $h['name'], $h['detail'], date('Y-m-d H:i:s'), 'rides');
         }
     }
     if ($has('orders.view') && !$rideOnly) {
