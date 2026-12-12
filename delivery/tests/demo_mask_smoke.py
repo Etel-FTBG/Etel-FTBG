@@ -96,7 +96,10 @@ check("the phone is masked to 0911****88", "0911****88" in txt, txt[:300])
 check("no licence picture link in the demo answer", "private_file.php" not in txt and "driver_licenses" not in txt, txt[:300])
 
 st, r, txt = jcall("admin_get_users", {}, dtok)
-check("the user list is masked for the demo account too", st == 200 and PHONE not in txt and "0911****88" in txt, txt[:300])
+# the list shows the newest 200 users, so look at the demo accounts themselves (always newest) instead of the test driver
+check("the user list is masked for the demo account too", st == 200 and "0900****" in txt and "09001000" not in txt and PHONE not in txt, txt[:300])
+st, r, txt_boss = jcall("admin_get_users", {}, boss)
+check("... and the Super Admin sees the same list in full", st == 200 and "09001000" in txt_boss and "0900****" not in txt_boss, txt_boss[:200])
 
 # a real staff member is not touched
 etel_test_db.run_sql("INSERT INTO role_permissions (role_name, capabilities) VALUES ('Mask Smoke Real', '[\"users.view\"]') ON DUPLICATE KEY UPDATE capabilities = VALUES(capabilities)")
