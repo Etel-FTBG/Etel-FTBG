@@ -153,6 +153,7 @@ case 'fa_agent_book_ride': {
     if (fa_bk_has_col($pdo, 'surge_applied')) { $cols .= ', surge_applied'; $ph .= ', ?'; $vals[] = !empty($fr['surge']) ? 1 : 0; }
     $pdo->prepare("INSERT INTO rides ($cols) VALUES ($ph)")->execute($vals);
     $rid = intval($pdo->lastInsertId());
+    require_once __DIR__ . '/../lib/ride_pin.php'; etel_ride_pin_exempt_mark($pdo, $rid);   // booked for the customer, who cannot see a trip PIN
 
     $pdo->prepare('INSERT INTO fa_bookings (agent_id, ride_id, customer_user_id, phone_last9, vehicle_type, fare_estimate, bonus_eligible, new_account, created_at) VALUES (?,?,?,?,?,?,?,?,NOW())')
         ->execute(array($agent['id'], $rid, $cid, $last9, $vtype, $fare, $eligible ? 1 : 0, $newAcct ? 1 : 0));

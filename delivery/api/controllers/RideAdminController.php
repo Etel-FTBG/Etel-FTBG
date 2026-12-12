@@ -218,6 +218,7 @@ case 'admin_phone_book_ride': {
     if (rides_has_surge_column($pdo)) { $cols .= ', surge_applied'; $ph .= ', ?'; $vals[] = $fareRes['surge'] ? 1 : 0; }
     $pdo->prepare("INSERT INTO rides ($cols) VALUES ($ph)")->execute($vals);
     $rid = intval($pdo->lastInsertId());
+    require_once __DIR__ . '/../lib/ride_pin.php'; etel_ride_pin_exempt_mark($pdo, $rid);   // the caller cannot see a trip PIN
 
     try {
         $nd = $pdo->prepare("SELECT user_id, lat, lng FROM ride_drivers WHERE online = 1 AND lat IS NOT NULL AND lng IS NOT NULL AND last_seen >= DATE_SUB(NOW(), INTERVAL 30 MINUTE) AND (LOWER(vehicle_type) = LOWER(?) OR vehicle_type IS NULL)");

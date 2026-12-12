@@ -613,6 +613,7 @@ case 'agent_book_ride': {
     }
     $pdo->prepare("INSERT INTO rides ($cols) VALUES ($ph)")->execute($vals);
     $new_ride_id = intval($pdo->lastInsertId());
+    require_once __DIR__ . '/../lib/ride_pin.php'; etel_ride_pin_exempt_mark($pdo, $new_ride_id);   // booked through ETEL AI: the member may not have the ride app open
 
     // Best-effort driver push, same as the normal booking flow - a
     // missing/failed push never blocks the booking itself.
