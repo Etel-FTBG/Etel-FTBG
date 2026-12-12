@@ -40,16 +40,25 @@ function draw(d) {
     '<h3 class="sgy-h">' + esc(T.how) + '</h3>' + group(T.cash, cash, by) + group(T.app, app, by);
 }
 var seq = 0;
+/* a request that never answers must not leave "Loading" on the screen: after 15 seconds it counts as failed (Try again) */
+function timed(pr) {
+  return new Promise(function (res, rej) {
+    var t = setTimeout(function () { res(null); }, window.SGY_TIMEOUT_MS || 15000);
+    pr.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+  });
+}
 window.loadSGFinancialReport = async function () {
   var n = ++seq;
   if (navigator.onLine === false) { state('off', T.off, true); payout(); return; }
   state('load', T.load, false);
   var sel = document.getElementById('sg-fr-range'), days = sel ? sel.value : '30', data = null;
-  try { data = await window.apiCall('sg_financial_report', { days: days }); } catch (e) { data = null; }
+  try { data = await timed(window.apiCall('sg_financial_report', { days: days })); } catch (e) { data = null; }
   if (n !== seq) return;
   if (!data) { state('fail', T.fail, true); payout(); return; }
   draw(data); payout();
 };
+
+window.addEventListener('online', function () { var st = body && body.querySelector('.sgy-off, .sgy-fail'); if (st) window.loadSGFinancialReport(); });
 
 /* range buttons drive the (hidden) select the old code reads */
 function range() {

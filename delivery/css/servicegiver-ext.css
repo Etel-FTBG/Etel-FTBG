@@ -69,8 +69,8 @@
     }
 
     .btn-primary {
-        background: linear-gradient(135deg, #C9A961 0%, #A68847 100%);
-        color: white;
+        background: #F6C22B;
+        color: #061230;
         padding: 10px 16px;
         border: none;
         border-radius: 6px;
@@ -303,8 +303,8 @@
     }
 
     .stat-item {
-        background: linear-gradient(135deg, #C9A961 0%, #A68847 100%);
-        color: white;
+        background: #F6C22B;
+        color: #061230;
         padding: 16px;
         border-radius: 8px;
         text-align: center;

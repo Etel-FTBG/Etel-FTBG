@@ -41,8 +41,11 @@ def call(action, body=None, token=None):
             return e.code, {}
 
 
+TZ = ""   # the app's database time zone, so test rows land on the same "now" and "today" as the server's
+
+
 def sql(q):
-    ok, why = etel_test_db.run_sql(q)
+    ok, why = etel_test_db.run_sql((("SET time_zone = '" + TZ + "'; ") if TZ else "") + q)
     if not ok:
         print("  sql failed: " + str(why)[:300])
     return ok
@@ -86,6 +89,7 @@ cid = one("SELECT id FROM users WHERE phone IN ('0911000001','+251911000001') LI
 did = one("SELECT id FROM users WHERE role = 'driver' ORDER BY id LIMIT 1") or "2"
 st, r = call("admin_rides_page", {"q": "RIDPT-", "days": 7}, admin)
 d0 = r.get("data") or {}
+TZ = etel_test_db.tz_from_server(d0.get("generated_at"))
 check("an admin gets the list", st == 200 and r.get("success") is True, (st, str(r)[:300]))
 for k in ("rows", "counts", "total", "page", "pages", "per", "days", "tab", "generated_at", "vehicles"):
     check("answer has '" + k + "'", k in d0, list(d0.keys()))

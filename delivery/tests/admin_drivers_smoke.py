@@ -42,8 +42,11 @@ def call(action, body=None, token=None):
             return e.code, {}
 
 
+TZ = ""   # the app's database time zone, so test rows land on the same "now" and "today" as the server's
+
+
 def sql(q):
-    ok, why = etel_test_db.run_sql(q)
+    ok, why = etel_test_db.run_sql((("SET time_zone = '" + TZ + "'; ") if TZ else "") + q)
     if not ok:
         print("  sql failed: " + str(why)[:300])
     return ok
@@ -89,6 +92,8 @@ for a in ("admin_drivers_page", "admin_driver_extra", "admin_driver_remind"):
     check(a + ": a customer is refused", st == 403, (st, r))
 
 cleanup()
+st, r = call("admin_drivers_page", {"q": "DRVPT", "days": 7}, admin)
+TZ = etel_test_db.tz_from_server(((r.get("data") or {}).get("generated_at")))
 cid = one("SELECT id FROM users WHERE phone IN ('0911000001','+251911000001') LIMIT 1") or "1"
 T = "(user_id, online, vehicle_type, vehicle_plate, onboarded, identity_match, etel_money_balance, insurance_expiry_date, rating_sum, rating_count, last_seen, license_number, license_photo_url, vehicle_photo_front, vehicle_photo_side, vehicle_photo_back, suspended_at, suspended_reason)"
 PH = "'x'"

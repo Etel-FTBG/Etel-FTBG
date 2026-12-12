@@ -70,7 +70,7 @@ html body #orders-container > .sgo { background: transparent !important; border:
   html body .user-profile > div:last-child { min-width: 0; max-width: 150px; }
   html body .user-avatar { flex: none; width: 40px; height: 40px; }
   html body .user-name { display: block; font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  html body .user-status { display: block; font-size: 13px; line-height: 20px; padding: 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body .user-status { display: block; font-size: 13px; line-height: 18px; padding: 4px 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 }
 @media (max-width: 420px) {
   html body .user-avatar { display: none; }

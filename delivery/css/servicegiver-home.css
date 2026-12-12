@@ -80,3 +80,6 @@ html body:not(#sgf) #page-dashboard .btn-small { background: transparent !import
   html body:not(#sgf) #page-dashboard .kpi-value { font-size: 26px !important; }
   html body:not(#sgf) #page-dashboard #kpi-earnings { font-size: 22px !important; }
 }
+/* old css drew a gold gradient circle and a glowing gold line on every card: none here, only the flat gold line above on Earnings */
+html body:not(#sgf) #page-dashboard .kpi-card::before, html body:not(#sgf) #page-dashboard .kpi-card::after { background: none !important; background-image: none !important; box-shadow: none !important; }
+html body:not(#sgf) .kpi-card::before, html body:not(#sgf) .kpi-card::after { background-image: none !important; }
