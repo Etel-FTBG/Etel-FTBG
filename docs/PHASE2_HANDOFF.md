@@ -23,7 +23,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Admin Shops (service givers) page + side drawer (no picture: same look) | MERGED #1195 |
 | Service Giver app: Orders screen (no picture) | MERGED #1196 |
 | Service Giver app: phone header | MERGED #1197 |
-| Service Giver app: dashboard tiles, My Services, Settings (three screens in one PR because Dagi said "at once") | draft PR (12 Dec 2026) |
+| Service Giver app: dashboard tiles, My Services, Settings (three screens in one PR because Dagi said "at once") | MERGED #1198 |
+| Admin polish (one gold button per page in the top bar, Payments reference, tables with the drawer) | draft PR (12 Dec 2026) |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -200,3 +201,10 @@ give the WHOLE file.
 - My Services: `renderServices` is replaced: search box, tabs All / Available / Hidden / Sold out, item cards. Old buttons stay (`toggleItem`, `setSoldOut`, `openEditItemModal`, `deleteItemFromButton`). Item text always goes through `escapeHtml`.
 - Settings: restyle only (white cards, 44px fields and buttons, gold main button, nothing under 13px).
 - Guard `tests/ci/check_sg_screens.py`. Browser test run by hand (34 checks, desktop + phone + Amharic), not in CI. Amharic rows are a DRAFT.
+
+## Admin polish (one small PR)
+
+- One gold button per admin page, in the top bar. `js/admin-frame.js` `MAIN` lists the pages (Orders, Rides, Drivers, Shops): the top bar gets `#af-page-main`, which presses the page's own button; the page's copy is hidden by `body[data-af-main=...]` in `css/admin-frame.css`. All other top-bar buttons are quiet. The Payments list has no gold (row "Confirm" is quiet; the dialog has its own one gold). A drawer or dialog may have its own one gold.
+- Payments reference: `.payp-refv` is cut with "..." and has a title (computer); a tap on a row opens the dialog, which shows the full reference (phone).
+- Drawer open: Shops hide `.c-drx` columns (30-day orders, Owner), like Orders hides `.c-cour`. Rule: a column that steps aside must show its value in the drawer (the Playwright run checks this). Long names in the list are cut at 160px.
+- Test: `tests/ci/check_admin_gold.py` (code) + `ui_polish.js` (real proof, run by hand: counts gold buttons at 1440 / 1024 / 390, light and dark).

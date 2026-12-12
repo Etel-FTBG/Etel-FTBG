@@ -136,7 +136,7 @@ function row(r) {
     '<td><b>' + esc(r.rider_name || '-') + '</b><small class="num">' + esc(mask(r.rider_phone)) + '</small></td>' +
     (c.driver ? '<td class="c-cour">' + (r.driver_name ? '<b>' + esc(r.driver_name) + '</b>' + (r.plate ? '<small>' + esc(r.plate) + '</small>' : '') : '<span class="ordp-dim">None yet</span>') + '</td>' : '') +
     '<td class="ridp-route"><b>' + esc(r.from || '-') + '</b><small>→ ' + esc(r.to || (r.open_trip ? 'Open trip' : '-')) + '</small></td>' +
-    (c.quote ? '<td class="r num">' + fmt(r.quote, 2) + '</td>' : '') +
+    (c.quote ? '<td class="r num c-drx">' + fmt(r.quote, 2) + '</td>' : '') +
     (c.final ? '<td class="r num">' + (r.final == null ? '<span class="ordp-dim">-</span>' : '<b>' + fmt(r.final, 2) + '</b>' + (r.diff_pct != null ? '<small class="' + tone(r) + '">' + esc(pct(r.diff_pct)) + '</small>' : '')) + '</td>' : '') +
     '<td>' + pill(st[0], st[1]) + '</td></tr>';
 }
@@ -153,7 +153,7 @@ function pager(d) {
 function table(d) {
   var c = S.cols, srt = S.f.sort;
   var h = '<div class="ordp-card"><div class="ordp-tw"><table class="ordp-t"><thead><tr><th scope="col">Ride</th><th scope="col">Rider</th>' + (c.driver ? '<th scope="col" class="c-cour">Driver</th>' : '') + '<th scope="col">Route</th>' +
-    (c.quote ? '<th scope="col" class="r">Quote</th>' : '') +
+    (c.quote ? '<th scope="col" class="r c-drx">Quote</th>' : '') +
     (c.final ? '<th scope="col" class="r" aria-sort="' + (srt === 'final_desc' ? 'descending' : srt === 'final_asc' ? 'ascending' : 'none') + '"><button type="button" class="ordp-sort" data-sort>Final ' + ic(srt === 'final_asc' ? 'up' : 'down') + '</button></th>' : '') +
     '<th scope="col">Status</th></tr></thead><tbody>';
   if (!d.rows.length) {

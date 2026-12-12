@@ -126,9 +126,9 @@ function row(r) {
     '<button type="button" class="ordp-code" data-open="' + r.id + '" aria-label="Open shop ' + esc(nm) + '"' + (on ? ' aria-current="true"' : '') + '>' + esc(nm) + '</button>' +
     '<small>' + esc(tname(r.service_type)) + (r.zone ? ' · ' + esc(r.zone) : '') + '</small></div></div></td>' +
     '<td>' + pill(st[0], st[1]) + (r.open_orders ? ' <span class="ordp-pill info">' + fmt(r.open_orders) + ' open</span>' : '') + '</td>' +
-    '<td class="r num"><b>' + fmt(r.orders_today) + '</b></td><td class="r num">' + fmt(r.orders_30d) + '</td>' +
+    '<td class="r num"><b>' + fmt(r.orders_today) + '</b></td><td class="r num c-drx">' + fmt(r.orders_30d) + '</td>' +
     '<td class="num">' + (r.average_rating > 0 ? ic('star', 'shpp-star') + esc(String(r.average_rating)) : '<span class="ordp-dim">-</span>') + '</td>' +
-    '<td><span class="num">' + esc(r.name || '') + '</span><small class="num">' + esc(mask(r.phone)) + '</small></td></tr>';
+    '<td class="c-drx"><span class="num">' + esc(r.name || '') + '</span><small class="num">' + esc(mask(r.phone)) + '</small></td></tr>';
 }
 function pager(total, page, pages) {
   var list = [];
@@ -144,7 +144,7 @@ function table() {
   var list = filtered(), total = list.length, pages = Math.max(1, Math.ceil(total / PER));
   if (S.f.page > pages) S.f.page = pages;
   var show = list.slice((S.f.page - 1) * PER, S.f.page * PER);
-  var h = '<div class="ordp-card"><div class="ordp-tw"><table class="ordp-t"><thead><tr><th scope="col">Shop</th><th scope="col">Status</th><th scope="col" class="r">Orders today</th><th scope="col" class="r">Orders, 30 days</th><th scope="col">Rating</th><th scope="col">Owner</th></tr></thead><tbody>';
+  var h = '<div class="ordp-card"><div class="ordp-tw"><table class="ordp-t"><thead><tr><th scope="col">Shop</th><th scope="col">Status</th><th scope="col" class="r">Orders today</th><th scope="col" class="r c-drx">Orders, 30 days</th><th scope="col">Rating</th><th scope="col" class="c-drx">Owner</th></tr></thead><tbody>';
   if (!show.length) {
     var any = S.f.q || S.f.tab !== 'all' || S.f.type !== 'any' || S.f.sort !== 'new';
     h += '<tr><td colspan="6" class="ordp-empty">' + ic('store') + '<b>No shops here</b><span>' + (any ? 'Nothing matches these filters.' : 'Shops will appear when a business is registered.') + '</span>' +

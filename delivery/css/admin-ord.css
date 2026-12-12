@@ -208,7 +208,10 @@ html body:not(#af).ordp-dr-open #_diag_fab, html body:not(#af).ordp-dr-open #ete
 }
 /* with the drawer open the list is narrow: the courier is in the drawer, so the column steps aside */
 @media (min-width: 769px) and (max-width: 1699px) {
-  html body:not(#af).ordp-dr-open .ordp-t .c-cour { display: none; }
+  html body:not(#af).ordp-dr-open .ordp-t .c-cour, html body:not(#af).ordp-dr-open .ordp-t .c-drx { display: none; }
+  /* a long name or shop is cut with "...": the full text is in the drawer */
+  html body:not(#af).ordp-dr-open .ordp-t td b, html body:not(#af).ordp-dr-open .ordp-t td small, html body:not(#af).ordp-dr-open .ordp-t td .ordp-code { display: block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  html body:not(#af).ordp-dr-open .ordp-t td div { min-width: 0; }
   html body:not(#af).ordp-dr-open .ordp-t th, html body:not(#af).ordp-dr-open .ordp-t td { padding-left: 12px; padding-right: 12px; }
 }
 @media (max-width: 900px) {

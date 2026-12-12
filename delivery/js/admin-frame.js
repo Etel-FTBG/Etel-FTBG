@@ -150,10 +150,40 @@ function crumb() {
   if (c.getAttribute('data-h') !== h) { c.setAttribute('data-h', h); c.innerHTML = h; }
   c.setAttribute('aria-label', 'You are here: ' + parts.join(', '));
 }
+/* The ONE gold button of a page lives in the top bar. These pages draw their own gold button inside the page
+   (js/admin-ord.js, admin-rid.js, admin-drv.js, admin-shp.js); the top bar gets a gold copy that presses it,
+   and the page's own copy is hidden by css (body[data-af-main]). Everything else in the top bar is quiet. */
+var MAIN = {
+  orders: ['#ordp [data-phone-order]', 'New phone order', 'phone'],
+  rides: ['#ridp [data-book]', 'Book a ride', 'car'],
+  ridedrivers: ['#drvp [data-add]', 'Add driver', 'plus'],
+  servicegivers: ['#shpp [data-add]', 'Register a business', 'plus']
+};
+var QUIET = { telebirr: 1 };   /* pages with no gold button at all (their action is in the rows and in the dialog) */
+function curPage() {
+  var page = '';
+  try { if (typeof currentPage !== 'undefined') page = currentPage; } catch (e) { /* not defined */ }
+  return page || window.currentPage || '';
+}
+function mainProxy(ab, m, pg) {
+  var px = document.getElementById('af-page-main'), target = q(m[0]);
+  if (!px) {
+    px = document.createElement('button'); px.type = 'button'; px.id = 'af-page-main'; px.className = 'btn btn-primary af-main';
+    px.setAttribute('data-af', '1'); px.setAttribute('aria-label', m[1]);
+    px.innerHTML = svg(m[2], 'e-sm') + '<span>' + esc(m[1]) + '</span>';
+    px.addEventListener('click', function () { var t2 = q(m[0]); if (t2) t2.click(); });
+  }
+  if (px.parentNode !== ab) ab.appendChild(px);
+  px.style.display = target ? '' : 'none';
+  if (target) document.body.setAttribute('data-af-main', pg); else document.body.removeAttribute('data-af-main');
+}
 function actions() {
   var ab = document.getElementById('action-buttons'); if (!ab) return;
-  var first = true;
+  var pg = curPage(), m = MAIN[pg], old = document.getElementById('af-page-main');
+  if (!m) { if (old) old.parentNode.removeChild(old); document.body.removeAttribute('data-af-main'); }
+  var first = !m && !QUIET[pg];
   qa('button, a.btn', ab).forEach(function (b) {
+    if (b.id === 'af-page-main') return;
     /* emoji off, line icon on */
     if (!b.getAttribute('data-af')) {
       b.setAttribute('data-af', '1');
@@ -177,6 +207,7 @@ function actions() {
     b.classList.toggle('af-quiet', !(prim && first));
     if (prim && first) first = false;
   });
+  if (m) mainProxy(ab, m, pg);
 }
 
 /* ---------- short page names (the old name stays in data-af-old, so the find box and Ctrl+K still find it) ---------- */
