@@ -965,7 +965,7 @@ Edit Item	ዕቃ አስተካክል	Wanta gulaali	ሸቶ ኣርም	Wax ka beddel
 Adding…	በመጨመር ላይ…	Dabalaa jira…	ይውስኽ ኣሎ…	Waa lagu darayaa…	
 Verified		Mirkanaa'e	ዝተረጋገጸ	La xaqiijiyay	
 Pending Verification		Mirkaneessuu eegaa jira	ምርግጋጽ ይጽበ	Sugaya xaqiijin	
-Suspended		Dhaabbate	ተሓጺሩ	La hakiyay	
+Suspended	ታግዷል	Dhaabbate	ተሓጺሩ	La hakiyay	
 Inactive	ንቁ አይደለም	Hojii hin qabne	ዘይንጡፍ	Aan firfircoonayn	
 Active Order	ንቁ ትዕዛዝ	Ajaja hojiirra jiru	ዘሎ ትእዛዝ	Dalab socda	
 Fast food, groceries & packages across all 12 Hawassa zones.	ፈጣን ምግብ፣ ግሮሰሪ እና ጥቅሎች በሁሉም 12 የሀዋሳ ዞኖች።	Nyaata ariifataa, nyaata mana keessaa fi qoodota naannoowwan Hawaasaa 12 hunda keessatti.	ቅልጡፍ መግቢ፡ መግቢ ገዛን ፓኬጅን ኣብ ኩለን 12 ከባብታት ሃዋሳ።	Cunto degdeg ah, raashin & xirmooyin dhammaan 12-ka aag ee Hawaasa.	
@@ -2780,3 +2780,37 @@ Stars	ኮከብ
 Comment	አስተያየት				
 Final is {n1}% over quote	የመጨረሻው ከቀረበው ዋጋ በ{n1}% በላይ ነው				
 Quote + {n1}%	ቀረበ ዋጋ + {n1}%				
+Waiting approval	ፈቃድ በመጠበቅ ላይ				
+Over cash limit	ከጥሬ ገንዘብ ገደብ በላይ				
+Add driver	ሾፌር ጨምር				
+Owed to Etel	ለኢቴል የሚከፈል				
+Cash paused	ጥሬ ገንዘብ ጉዞ ቆሟል				
+Check papers	ወረቀቶችን ይመልከቱ				
+Search name, phone or plate	ስም፣ ስልክ ወይም ታርጋ ይፈልጉ				
+Trips period	የጉዞ ጊዜ				
+Sort: latest seen	ቅደም ተከተል፦ በቅርብ የታየ				
+Sort: owes most	ቅደም ተከተል፦ ብዙ የሚከፍል				
+Sort: most trips	ቅደም ተከተል፦ ብዙ ጉዞ				
+No drivers here	እዚህ ሾፌር የለም				
+Drivers will appear when they register.	ሾፌሮች ሲመዘገቡ እዚህ ይታያሉ።				
+Send pay reminder	የክፍያ ማስታወሻ ላክ				
+This week	በዚህ ሳምንት				
+Earned, ETB	የተገኘ፣ ብር				
+Ready to drive	ለመንዳት ዝግጁ				
+Review and approve	ገምግም እና አጽድቅ				
+Papers and details	ወረቀቶች እና ዝርዝሮች				
+Let drive again	እንደገና እንዲነዳ ፍቀድ				
+ID does not match	መታወቂያ አይመሳሰልም				
+Could not load the drivers.	ሾፌሮቹን መጫን አልተቻለም።				
+Could not load this driver.	ይህን ሾፌር መጫን አልተቻለም።				
+Reminder sent	ማስታወሻ ተልኳል				
+Driver suspended	ሾፌር ታግዷል				
+Driver can drive again	ሾፌር እንደገና መንዳት ይችላል				
+Send reminder	ማስታወሻ ላክ				
+Driver status	የሾፌር ሁኔታ				
+Live map, approvals, ID review and Add driver	የቀጥታ ካርታ፣ ፈቃዶች፣ የመታወቂያ ምርመራ እና ሾፌር መጨመር				
+Insurance	ኢንሹራንስ				
+Road fund	የመንገድ ፈንድ				
+Technical inspection	ቴክኒካል ፍተሻ				
+ID checked	መታወቂያ ተረጋግጧል				
+Vehicle photos and plate	የተሽከርካሪ ፎቶ እና ታርጋ				

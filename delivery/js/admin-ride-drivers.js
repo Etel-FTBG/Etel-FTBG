@@ -10,7 +10,8 @@ var esc = K.esc;
 var FIX_ITEMS = [['selfie', 'Selfie'], ['licence_photo', 'Licence photo'], ['licence_details', 'Licence name, number or date of birth'], ['plate', 'Plate number'], ['vehicle', 'Vehicle type and details'], ['vehicle_photos', 'Vehicle photos'], ['other', 'Something else (write it in the note)']];
 var S = { fix: {}, drivers: [], live: [], loaded: false, filter: 'all', q: '', timer: 0, map: null, markers: [], mapState: '' };
 
-function panel() { return document.getElementById('panel-ridedrivers'); }
+/* the new Drivers page (js/admin-drv.js) keeps this old page, folded, inside #rdv-old; without it the old page uses the whole panel */
+function panel() { return document.getElementById('rdv-old') || document.getElementById('panel-ridedrivers'); }
 function ago(s) {
   if (!s) return 'never';
   var t = Date.parse(String(s).replace(' ', 'T')); if (!t) return String(s);
