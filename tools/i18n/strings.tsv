@@ -418,13 +418,13 @@ You're online	በመስመር ላይ ነዎት	Interneetii irra jirta	ኣብ መ
 Home	መነሻ	Mana	ገዛ	Hoyga	
 Favorites		Kan jaallatamu	ዝፈትዎም	Kuwa la jecel yahay	
 Orders	ትዕዛዞች	Ajajoota	ትእዛዛት	Dalabyo	
-Open		Banaa	ክፉት	Furan	
+Open	ክፈት	Banaa	ክፉት	Furan	
 Closed		Cufaa	ዕጹው	Xiran	
 Delivery from ETB		Geessii ETB irraa	ኣቕርቦት ካብ ETB	Gaarsiin laga bilaabo ETB	
 Your order		Ajaja kee	ትእዛዝካ	Dalabkaaga	
 Order placed		Ajajni kaa'ame	ትእዛዝ ተሰዲዱ	Dalabka waa la gudbiyay	
 Courier assigned		Ergamaan ramadame	ኣብጻሒ ተመዲቡ	Qaade ayaa loo xilsaaray	
-On the way		Karaarra	ኣብ መገዲ	Waddada ku jira	
+On the way	በመንገድ ላይ	Karaarra	ኣብ መገዲ	Waddada ku jira	
 Track		Hordofi	ተኸታተል	La soco	
 more		kan biraa	ተወሳኺ	kale	
 Popular		Kan beekamaa	ዝፍለጥ	Caan ah	
@@ -593,7 +593,7 @@ Getting prices…		Gatii argachaa jira…	ዋጋ የምጽእ ኣሎ…	Waxaa la
 Package booked		Qoodni ajajame	ፓኬጅ ተኣዚዙ	Xirmada waa la dalbay	
 A courier with the vehicle you chose will pick it up.		Ergamaan konkolaataa ati filatte qabu ni fudhata.	ኣብጻሒ ብተሽከርካሪ ዝመረጽካዮ ይወስዶ።	Qaade leh gaadhiga aad dooratay ayaa qaadi doona.	
 Track package		Qooda hordofi	ፓኬጅ ተኸታተል	La soco xirmada	
-Try again		Irra deebi'i	ደጊምካ ፈትን	Isku day mar kale	
+Try again	እንደገና ይሞክሩ	Irra deebi'i	ደጊምካ ፈትን	Isku day mar kale	
 Could not load. Check your connection.		Fe'uu hin dandeenye. Walqunnamtii kee ilaali.	ክጽዓን ኣይተኻኣለን። ርክብካ ርአ።	Lama rari karin. Hubi xiriirkaaga.	
 Enter the pickup address.		Teessoo ka'umsaa galchi.	ኣድራሻ መሳፈሪ ኣእትው።	Geli cinwaanka qaadashada.	
 Enter the drop-off address.		Teessoo ga'umsaa galchi.	ኣድራሻ መወረዲ ኣእትው።	Geli cinwaanka dejinta.	
@@ -2631,3 +2631,33 @@ Field agents	የመስክ ወኪሎች
 Text size	የጽሑፍ መጠን				
 Search phone, order, ride, person	ስልክ፣ ትዕዛዝ፣ ጉዞ ወይም ሰው ይፈልጉ				
 Delivery and Ride	ማድረስ እና ጉዞ				
+Needs your action	የእርስዎን እርምጃ የሚጠብቁ				
+System health	የሲስተም ጤና				
+More details	ተጨማሪ ዝርዝሮች				
+Trips completed	የተጠናቀቁ ጉዞዎች				
+Orders delivered	የደረሱ ትዕዛዞች				
+Bookings value	የትዕዛዞች ዋጋ				
+Etel earnings	የኢቴል ገቢ				
+Cash to collect	የሚሰበሰብ ጥሬ ገንዘብ				
+Drivers online	በመስመር ላይ ያሉ ሾፌሮች				
+Average pickup time	አማካይ የመድረሻ ጊዜ				
+Open reports	ሪፖርቶችን ክፈት				
+All good	ሁሉም ደህና				
+SOS alerts	የአደጋ ጥሪዎች				
+Payments to confirm	የሚረጋገጡ ክፍያዎች				
+Drivers who owe commission	ኮሚሽን ያለባቸው ሾፌሮች				
+Documents to check	የሚፈተሹ ሰነዶች				
+Late orders	የዘገዩ ትዕዛዞች				
+Shops waiting for approval	ማረጋገጫ የሚጠብቁ ሱቆች				
+Owed by drivers now	አሁን ሾፌሮች ያለባቸው				
+On trip	በጉዞ ላይ				
+Searching	በመፈለግ ላይ				
+Waiting	በመጠባበቅ ላይ				
+Driver coming	ሾፌር እየመጣ ነው				
+Courier going	ተላላኪ እየሄደ ነው				
+Arrived	ደርሷል				
+OK	ደህና				
+Check	ይፈትሹ				
+Problem	ችግር				
+All calm	ሁሉም ሰላም				
+Needs you	እርስዎን ይፈልጋል				
