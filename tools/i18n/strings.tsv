@@ -571,14 +571,14 @@ Pick up from		Irraa fudhadhu	ካብ ውሰድ	Ka qaad
 Street, building, landmark		Daandii, ijaarsa, mallattoo	ጽርግያ፡ ህንጻ፡ ምልክት	Waddo, dhisme, calaamad	
 Use my location		Bakka koo fayyadami	ቦታይ ተጠቐም	Isticmaal goobtayda	
 Or choose the area		Ykn naannoo filadhu	ወይ ከባቢ ምረጽ	Ama dooro aagga	
-Choose area		Naannoo filadhu	ከባቢ ምረጽ	Dooro aagga	
+Choose area	አካባቢ ይምረጡ	Naannoo filadhu	ከባቢ ምረጽ	Dooro aagga	
 Saved places		Iddoowwan olkaa'aman	ዝተቐመጡ ቦታታት	Goobaha la kaydiyay	
 Sender name		Maqaa ergaa	ስም ሰዳዲ	Magaca diraha	
 Sender phone		Bilbila ergaa	ተሌፎን ሰዳዲ	Taleefanka diraha	
-Recipient name		Maqaa fudhataa	ስም ተቐባሊ	Magaca qaataha	
-Recipient phone		Bilbila fudhataa	ተሌፎን ተቐባሊ	Taleefanka qaataha	
+Recipient name	የተቀባይ ስም	Maqaa fudhataa	ስም ተቐባሊ	Magaca qaataha	
+Recipient phone	የተቀባይ ስልክ	Bilbila fudhataa	ተሌፎን ተቐባሊ	Taleefanka qaataha	
 How big is it?		Hangam guddaa?	ክንደይ ዓቢ እዩ?	Intee leeg weyn yahay?	
-Weight (kg)		Ulfaatina (kg)	ክብደት (ኪ.ግ)	Miisaan (kg)	
+Weight (kg)	ክብደት (ኪ.ግ)	Ulfaatina (kg)	ክብደት (ኪ.ግ)	Miisaan (kg)	
 What is inside?		Maaltu keessa jira?	እንታይ ኣሎ ኣብ ውሽጢ?	Maxaa ku jira?	
 For example: books, clothes		Fknf: kitaabota, uffata	ንኣብነት: መጻሕፍቲ፡ ክዳውንቲ	Tusaale: buugaag, dhar	
 Note for the courier (optional)		Yaadannoo ergamaaf (dirqama miti)	መዘኻኸሪ ንኣብጻሒ (ኣማራጺ)	Xusuus qaadaha ah (ikhtiyaari)	
@@ -601,7 +601,7 @@ Enter the sender name.		Maqaa ergaa galchi.	ስም ሰዳዲ ኣእትው።	Gel
 Enter the recipient name.		Maqaa fudhataa galchi.	ስም ተቐባሊ ኣእትው።	Geli magaca qaataha.	
 Choose the package size.		Hanga qoodaa filadhu.	ዓቐን ፓኬጅ ምረጽ።	Dooro cabbirka xirmada.	
 Enter the weight in kg.		Ulfaatina kg'n galchi.	ክብደት ብኪ.ግ ኣእትው።	Geli miisaanka kg.	
-Choose a vehicle.		Konkolaataa filadhu.	ተሽከርካሪ ምረጽ።	Dooro gaadhiga.	
+Choose a vehicle.	ተሽከርካሪ ይምረጡ።	Konkolaataa filadhu.	ተሽከርካሪ ምረጽ።	Dooro gaadhiga.	
 Could not get your location.		Bakka kee argachuu hin dandeenye.	ቦታኻ ክርከብ ኣይተኻኣለን።	Goobtaada lama helin.	
 Package details		Ibsa qoodaa	ዝርዝር ፓኬጅ	Faahfaahinta xirmada	
 To		Gara	ናብ	U	
@@ -2709,3 +2709,37 @@ Nothing matches these filters.	ከእነዚህ ማጣሪያዎች ጋር የሚ�
 Orders will appear as customers place them.	ደንበኞች ሲያዘዙ ትዕዛዞች እዚህ ይታያሉ።				
 Reason	ምክንያት				
 By	በ				
+New phone order	አዲስ የስልክ ትዕዛዝ				
+Phone order	የስልክ ትዕዛዝ				
+Caller	ደዋይ				
+Caller phone	የደዋይ ስልክ				
+Caller name	የደዋይ ስም				
+Needed only for a new customer	ለአዲስ ደንበኛ ብቻ ያስፈልጋል				
+Existing customer	ነባር ደንበኛ				
+New customer: an account will be opened from this number.	አዲስ ደንበኛ፦ በዚህ ቁጥር አካውንት ይከፈታል።				
+Pickup and drop-off	መነሻና መድረሻ				
+Pickup area	የመነሻ አካባቢ				
+Drop-off area	የመድረሻ አካባቢ				
+Size	መጠን				
+Choose size	መጠን ይምረጡ				
+What is inside	ውስጡ ያለው ነገር				
+Choose the areas, the size and the weight to see the prices.	ዋጋውን ለማየት አካባቢዎቹን፣ መጠኑንና ክብደቱን ይምረጡ።				
+Looking up prices...	ዋጋ በመፈለግ ላይ...				
+{n1} km, about {n2} min	{n1} ኪ.ሜ፣ ወደ {n2} ደቂቃ				
+Notes for the courier	ለአስረካቢው ማስታወሻ				
+There are no prohibited items in the package	በጥቅሉ ውስጥ የተከለከለ ነገር የለም				
+Book order	ትዕዛዙን ያዝ				
+Booking...	በመያዝ ላይ...				
+Order {t} booked	ትዕዛዝ {t} ተይዟል				
+Enter the caller phone.	የደዋዩን ስልክ ያስገቡ።				
+Enter the pickup area and address.	የመነሻ አካባቢና አድራሻ ያስገቡ።				
+Enter the drop-off area and address.	የመድረሻ አካባቢና አድራሻ ያስገቡ።				
+Choose the package size and weight.	የጥቅሉን መጠንና ክብደት ይምረጡ።				
+Say what is inside.	ውስጡ ያለውን ነገር ይጻፉ።				
+Enter the recipient name and phone.	የተቀባይን ስምና ስልክ ያስገቡ።				
+Tick the box: there are no prohibited items.	ሳጥኑን ምልክት ያድርጉ፦ የተከለከለ ነገር የለም።				
+Could not book the order.	ትዕዛዙን መያዝ አልተቻለም።				
+Could not load the form.	ቅጹን መጫን አልተቻለም።				
+Could not check this number.	ይህን ቁጥር መፈተሽ አልተቻለም።				
+Notes	ማስታወሻ				
+Abyssinia	አቢሲኒያ				
