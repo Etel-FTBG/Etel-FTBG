@@ -283,3 +283,42 @@ give the WHOLE file.
 - Gold gradients: the gradient circle and glowing line on the dashboard cards (including the Earnings card top line) are gone; Earnings keeps one flat gold line. `css/servicegiver-ext.css` gradients are flat gold now.
 - Money: a request that never answers ends after 15 seconds in the error card with Try again (`SGY_TIMEOUT_MS` can shorten it in tests); coming back online reloads an offline or failed card.
 - Test: `tests/ci/check_sg_polish.py` (code) + `ui_sgpolish.js` by hand.
+
+## Ride app (ride.etel.et): APPROVED look, build plan (13 Dec 2026)
+
+Pictures (approved by Dagi, "bigger maps"): `docs/phase2-mockups/ride-1.webp` (screens 1-5) and
+`ride-2.webp` (screens 6-15). Source: `docs/phase2-mockups/ride/index.html` (`?set=1` or `?set=2`;
+serve the repo root with `python3 -m http.server`). Design notes only, never uploaded.
+
+Colours for Ride: blue = Ride colour (route, selected vehicle, active tab, links); gold = the ONE main
+button + money; green = good news (pickup time, paid); red = SOS only. Font Outfit + Noto Sans Ethiopic
+only (the live app also loads Cormorant Garamond: that is the serif on the address field; remove it from Ride).
+
+Screens: 1 Book (big map, header logo + city + language + menu, only SOS floats), 2 Choose vehicle
+(route summary, Myself/Someone else, 3 vehicles + scroll, Offer your price link, one gold Request button),
+3 No driver near you, 4 Driver on the way (dark), 5 Book in Amharic, 6 Finding your driver,
+7 On the trip, 8 Arrived: pay + rate + tip, 9 Receipt, 10 History, 11 Ride for someone else,
+12 Offer your price, 13 Street Hail, 14 Menu and account, 15 Lost item.
+
+Bugs seen on the live app (fix first, PR R0): city pill shows "ADDIS ABABA" in Hawassa; the city pill
+covers the language button; the floating refresh/grid/headset buttons cover prices and "Who rides?";
+serif font in the address field; "More options" pale gold on white fails AA; "Etel Admin" button in the
+rider header.
+
+Order, one draft PR each: R0 bugs; R1 frame (header, tabs, floating buttons, colours, fonts);
+R2 Book (1, 5); R3 Choose vehicle + Offer price + Someone else (2, 11, 12); R4 No driver + Notify me (3);
+R5 Finding + Driver on the way + On the trip (6, 4, 7); R6 Pay + rate + Receipt (8, 9); R7 History (10);
+R8 Street Hail (13); R9 Menu and account (14); R10 Lost item (15).
+
+Features that are NEW (need server work and their own tests; check first that nothing like it exists):
+- "Notify me when a driver is free" (screen 3): save the wish, send a push/SMS when a driver of that
+  type comes online near the pickup; the wish ends after 2 hours.
+- Lost item (screen 15): pick a past trip, item type + text, message the driver, the answer shows in
+  the rider's Help. Rider may call the driver for 24 hours after the trip with the number hidden
+  (only if a hidden-number call already exists; otherwise "Message the driver" only).
+- Street Hail driver code / QR (screen 13): only if drivers have a code; today the driver links the
+  rider by phone. If no code exists, keep the phone way and show it with this look.
+- Pickup as a place name (screen 1): nearest known place or zone name; the plus code stays small.
+Keep every feature that exists today (group trip, package, quick zones, promo, schedule, offer price,
+ride for someone else, trip PIN, trusted contacts, share trip, cancel reasons, open meter by km).
+Never show a fee percent to the rider.

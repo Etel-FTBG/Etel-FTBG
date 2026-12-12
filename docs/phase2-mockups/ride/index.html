@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ETEL Ride - phase 2 mock-up (draft)</title>
+<style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; background: #DDE3EE; color: #061230; font-variant-numeric: tabular-nums; }
+.board { display: flex; flex-wrap: wrap; row-gap: 40px; width: 2250px; gap: 36px; padding: 40px 40px 28px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.cap { min-height: 86px; font-size: 16px; font-weight: 700; color: #061230; }
+.cap small { display: block; font-weight: 400; font-size: 13px; color: #4A5573; margin-top: 2px; max-width: 390px; line-height: 1.35; }
+.phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #0A1022, 0 18px 40px rgba(6,18,48,.25); }
+
+/* themes */
+.light { --bg:#F2F5FA; --s:#FFFFFF; --s2:#F2F5FA; --t:#061230; --t2:#4A5573; --t3:#6B7591; --b:#E1E6F0; --blue:#1F7BFF; --blueT:#1368E8; --blueBg:#E3EEFF; --ok:#0F7552; --okBg:#E5F5EE; --warn:#8A5A00; --warnBg:#FFF4DB; --bad:#C62828; --badBg:#FDECEC; --gold:#F6C22B; --goldInk:#6B4E00; --navy:#061230;
+  --land:#EEF0EC; --water:#BFD8F2; --road:#FFFFFF; --road2:#E3E6E1; --park:#D6E9CF; --lab:#6B7591; }
+.dark { --bg:#0D0F14; --s:#151922; --s2:#1A1F2A; --t:#EEF1F7; --t2:#A9B1C3; --t3:#8F99AD; --b:#262C38; --blue:#4D94FF; --blueT:#7DB1FF; --blueBg:#172743; --ok:#4CC796; --okBg:#18302A; --warn:#F2B24C; --warnBg:#312A1C; --bad:#F48A80; --badBg:#352022; --gold:#F6C22B; --goldInk:#F6C22B; --navy:#061230;
+  --land:#161B24; --water:#10273F; --road:#2A3242; --road2:#212835; --park:#17261C; --lab:#8F99AD; }
+.phone { background: var(--bg); color: var(--t); }
+.status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 700; color: var(--t); position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 16px; height: 16px; }
+
+/* map */
+.map { position: absolute; left: 0; right: 0; top: 0; }
+.top { position: absolute; top: 52px; left: 12px; right: 12px; display: flex; align-items: center; gap: 6px; z-index: 4; }
+.pill { white-space: nowrap; height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font-weight: 700; font-size: 15px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.pill img { width: 32px; height: 32px; border-radius: 50%; }
+.chip { height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; font-size: 14px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.chip .ic { color: var(--blue); }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--s); color: var(--t); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); flex: none; }
+.sp { flex: 1; }
+.sos { position: absolute; right: 14px; z-index: 4; height: 44px; border-radius: 22px; background: #C62828; color: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-weight: 700; font-size: 14px; box-shadow: 0 2px 10px rgba(198,40,40,.3); }
+.loc { position: absolute; right: 14px; z-index: 4; }
+
+/* sheet */
+.sheet { position: absolute; left: 0; right: 0; bottom: 64px; background: var(--s); border-radius: 24px 24px 0 0; padding: 10px 18px 14px; box-shadow: 0 -6px 24px rgba(6,18,48,.12); z-index: 3; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--b); margin: 0 auto 12px; }
+h2 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--t2); }
+.field { border: 1px solid var(--b); border-radius: 16px; background: var(--s); margin-top: 12px; }
+.frow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 56px; }
+.frow + .frow { border-top: 1px solid var(--b); }
+.dotA { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--blue); flex: none; margin: 0 6px; }
+.dotB { width: 12px; height: 12px; border-radius: 2px; background: var(--t); flex: none; margin: 0 6px; }
+.fmain { flex: 1; min-width: 0; }
+.fmain b { display: block; font-size: 16px; font-weight: 700; }
+.fmain span { display: block; font-size: 13px; color: var(--t3); }
+.ph { font-size: 16px; color: var(--t3); }
+.place { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-height: 56px; }
+.place + .place { border-top: 1px solid var(--b); }
+.pico { width: 44px; height: 44px; border-radius: 12px; background: var(--s2); display: flex; align-items: center; justify-content: center; color: var(--t2); flex: none; }
+.chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tag { height: 36px; border-radius: 18px; border: 1px solid var(--b); background: var(--s); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; color: var(--t); }
+.tag .ic { color: var(--blueT); }
+.more { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--s2); min-height: 48px; font-size: 14px; }
+.more b { font-size: 14px; }
+.more span { color: var(--t2); font-size: 13px; }
+.seg { display: flex; background: var(--s2); border-radius: 12px; padding: 4px; gap: 4px; margin-top: 12px; }
+.seg div { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; color: var(--t2); }
+.seg .on { background: var(--s); color: var(--t); font-weight: 700; box-shadow: 0 1px 3px rgba(6,18,48,.12); border: 1px solid var(--b); }
+.lbl { font-size: 13px; color: var(--t3); margin-top: 12px; }
+.veh { display: flex; align-items: center; gap: 10px; border: 1px solid var(--b); border-radius: 14px; padding: 6px 12px 6px 6px; margin-top: 8px; min-height: 64px; background: var(--s); }
+.veh.sel { border: 2px solid var(--blue); background: var(--blueBg); padding: 5px 11px 5px 5px; }
+.veh img { width: 72px; height: 52px; object-fit: contain; flex: none; }
+.vm { flex: 1; min-width: 0; }
+.vm b { font-size: 16px; display: block; }
+.vm span { font-size: 13px; color: var(--t2); }
+.vp { text-align: right; }
+.vp b { display: block; font-size: 16px; font-weight: 700; }
+.vp span { font-size: 13px; color: var(--ok); }
+.veh.off { opacity: 1; }
+.veh.off img { filter: grayscale(1); opacity: .55; }
+.veh.off .vp span { color: var(--t3); }
+.money { display: inline-block; background: #FDF3D3; color: #6B4E00; border-radius: 8px; padding: 1px 6px; }
+.dark .money { background: #2C2715; color: #F6C22B; }
+.payrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+.payrow .ic { color: var(--t2); }
+.payrow a { margin-left: auto; color: var(--blueT); font-weight: 700; text-decoration: none; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; margin-top: 12px; width: 100%; border: 0; }
+.btn.gold { background: #F6C22B; color: #061230; }
+.btn.quiet { background: var(--s); color: var(--t); border: 1px solid var(--b); }
+.note { display: flex; gap: 10px; padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; margin-top: 12px; }
+.note.info { background: var(--blueBg); color: var(--t); }
+.note.info .ic { color: var(--blueT); }
+.note.warn { background: var(--warnBg); color: var(--t); }
+.note.warn .ic { color: var(--warn); }
+.note b { display: block; }
+
+/* tabs */
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 4; }
+.tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--t3); position: relative; }
+.tabs .on { color: var(--blueT); font-weight: 700; }
+.tabs .on::before { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--blue); }
+
+/* trip */
+.drv { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.av { width: 52px; height: 52px; border-radius: 50%; background: var(--blueBg); color: var(--blueT); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex: none; }
+.plate { margin-left: auto; border: 2px solid var(--t); border-radius: 8px; padding: 4px 8px; font-weight: 700; font-size: 14px; }
+.pin { display: flex; align-items: center; gap: 12px; background: var(--s2); border-radius: 14px; padding: 12px; margin-top: 12px; }
+.pin .d { display: flex; gap: 6px; margin-left: auto; }
+.pin .d span { width: 40px; height: 48px; border-radius: 10px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+.acts { display: flex; gap: 8px; margin-top: 12px; }
+.acts div { flex: 1; height: 56px; border-radius: 14px; border: 1px solid var(--b); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--t2); }
+.foot a { margin-left: auto; color: var(--bad); font-weight: 700; text-decoration: none; }
+.rsum { display:flex; align-items:center; gap:8px; font-size:14px; } .rsum .ic { color: var(--blueT); } .rsum span { margin-left:auto; color: var(--t2); }
+.peek { font-size:13px; color: var(--blueT); text-align:center; margin-top:6px; }
+.bar { height:6px; border-radius:3px; background: var(--s2); margin-top:12px; overflow:hidden; } .bar i { display:block; width:40%; height:100%; background: var(--blue); border-radius:3px; }
+.stars { display:flex; gap:8px; margin-top:6px; } .stars span { width:44px; height:44px; display:flex; align-items:center; justify-content:center; color: var(--b); } .stars span .ic { width:32px; height:32px; } .stars .on { color:#F6C22B; } .stars .on .ic { fill:#F6C22B; }
+.tag.on2 { border:2px solid var(--blue); background: var(--blueBg); font-weight:700; }
+.plain { position:absolute; top:44px; left:0; right:0; bottom:64px; padding:8px 18px; overflow:hidden; }
+.ptop { display:flex; align-items:center; gap:10px; justify-content:space-between; margin:8px 0 12px; } .ptop b { font-size:18px; }
+.card { background: var(--s); border:1px solid var(--b); border-radius:16px; padding:14px; }
+.rrow { display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-bottom:1px solid var(--b); } .rrow.tot { font-size:16px; border:0; } .rrow span { color: var(--t2); } .rrow.tot span { color: var(--t); font-weight:700; }
+.hrow { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--b); min-height:64px; }
+.hrow .fmain span, .place .fmain span { font-size:13px; color: var(--t3); }
+.st.ok { color: var(--ok); } .st.bad { color: var(--bad); } .vp .st { font-size:13px; }
+.inp { border:1px solid var(--b); border-radius:14px; padding:8px 12px; margin-top:10px; min-height:56px; display:flex; flex-direction:column; justify-content:center; } .inp b { font-size:16px; } .inp.tall { min-height:84px; justify-content:flex-start; }
+.offer { display:flex; align-items:center; justify-content:center; gap:22px; margin:16px 0 6px; } .offer b { font-size:32px; } .offer .round { font-size:24px; font-weight:700; }
+.qr { border:2px dashed var(--blue); border-radius:16px; height:170px; margin-top:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color: var(--blueT); } .qr .ic { width:40px; height:40px; } .qr b { color: var(--t); font-size:16px; }
+.or { text-align:center; color: var(--t3); font-size:13px; margin-top:10px; }
+.wal { display:flex; align-items:center; justify-content:space-between; background: var(--s2); border-radius:16px; padding:12px 14px; margin:14px 0 6px; } .wal b { display:block; font-size:20px; }
+.legend { padding: 0 40px 36px; font-size: 13px; color: #4A5573; max-width: 1900px; line-height: 1.5; }
+.legend b { color: #061230; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; }
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<div class="legend"><b>DRAFT for approval.</b> Colours:<span class="sw" style="background:#1F7BFF"></span>blue = the Ride colour (route, selected, active tab, links)
+<span class="sw" style="background:#F6C22B"></span>gold = the ONE main button + money
+<span class="sw" style="background:#0F7552"></span>green = good news (drivers near, paid)
+<span class="sw" style="background:#061230"></span>navy = text and base
+<span class="sw" style="background:#C62828"></span>red = SOS only. Font Outfit + Noto Sans Ethiopic only. Amharic text is a draft for a native speaker to check.</div>
+<script>
+var U = '../../../delivery/img/etel-icons.svg#i-';
+function I(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '"><use href="' + U + n + '"/></svg>'; }
+function map(h, route, car, pulse) {
+  var s = '<svg class="map" width="390" height="' + h + '" viewBox="0 0 390 ' + h + '">' +
+    '<rect width="390" height="' + h + '" fill="var(--land)"/>' +
+    '<path d="M0 0 H70 C95 120 60 220 90 330 C110 420 70 520 85 ' + h + ' H0Z" fill="var(--water)"/>' +
+    '<rect x="250" y="110" width="110" height="90" rx="14" fill="var(--park)"/>' +
+    '<g stroke="var(--road2)" stroke-width="5" fill="none"><path d="M100 160 H390 M110 300 H390 M95 440 H390 M150 0 V' + h + ' M215 0 V' + h + ' M330 0 V' + h + '"/></g>' +
+    '<g stroke="var(--road)" stroke-width="12" fill="none" stroke-linecap="round"><path d="M260 -10 V' + (h + 10) + '"/><path d="M90 230 C160 222 300 236 400 228"/></g>' +
+    '<g fill="var(--lab)" font-size="13" font-family="Outfit"><text x="275" y="285">Piassa</text><text x="268" y="96">University</text><text x="12" y="390">Lake Hawassa</text><text x="275" y="420">Tabor</text></g>';
+  if (route) s += '<path d="M150 150 C150 215 170 232 232 238 C262 242 268 300 300 360" stroke="var(--blue)" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="300" cy="360" r="9" fill="var(--s)" stroke="var(--blue)" stroke-width="5"/>' +
+    '<path d="M150 158 c-11-15-16-21-16-29a16 16 0 0 1 32 0c0 8-5 14-16 29z" fill="var(--t)"/><circle cx="150" cy="129" r="6" fill="#F6C22B"/>';
+  else s += '<circle cx="290" cy="330" r="26" fill="var(--blue)" opacity=".18"/><circle cx="290" cy="330" r="9" fill="var(--blue)" stroke="#fff" stroke-width="3"/>';
+  if (pulse) s += '<circle cx="290" cy="330" r="70" fill="var(--blue)" opacity=".10"/><circle cx="290" cy="330" r="40" fill="var(--blue)" opacity=".14"/>' + [[200,250],[340,200],[230,420],[350,420]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="var(--navy)" stroke="#fff" stroke-width="2"/>';}).join('');
+  if (car) s += '<circle cx="245" cy="241" r="20" fill="var(--navy)" stroke="#fff" stroke-width="3"/><path d="M237 247 h16 l-2 -10 h-12z" fill="#F6C22B"/>';
+  return s + '</svg>';
+}
+function topBar(am) {
+  return '<div class="top"><span class="pill"><img src="../img/ride-icon-192.png" alt="">ETEL Ride</span><span class="sp"></span>' +
+    '<span class="chip">' + I('pin', 's') + (am ? 'ሀዋሳ' : 'Hawassa') + '</span>' +
+    '<span class="chip" aria-label="Language">' + (am ? 'አማ' : 'EN') + '</span>' +
+    '<span class="round" aria-label="Menu">' + I('menu') + '</span></div>';
+}
+function tabs(am, on) {
+  var t = am ? [['car', 'ይዘዙ'], ['signal', 'መንገድ ላይ'], ['pin', 'ንቁ'], ['history', 'ታሪክ']] : [['car', 'Book'], ['signal', 'Street Hail'], ['pin', 'Active'], ['history', 'History']];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function status() { return '<div class="status"><span>9:41</span><span>4G &nbsp;80%</span></div>'; }
+
+var SET = new URLSearchParams(location.search).get('set') || '1';
+function mapB(route, car, pulse) { return map(844, route, car, pulse); }
+function back() { return '<div class="top"><span class="round" aria-label="Back">' + I('left') + '</span><span class="sp"></span></div><span class="sos" style="top:52px">' + I('shield', 's') + 'SOS</span>'; }
+function v(x, sel, off) { return '<div class="veh' + (sel ? ' sel' : '') + (off ? ' off' : '') + '"><img src="../../../delivery/img/vehicles/' + x[0] + '.png" alt=""><div class="vm"><b>' + x[1] + '</b><span>' + x[2] + '</span></div><div class="vp"><b><span class="money">ETB ' + x[3] + '</span></b><span>' + (off ? 'No driver now' : x[4]) + '</span></div></div>'; }
+var SCR = [];
+if (SET === '1') {
+SCR.push(['1. Book: where to?', 'Big map. Header: logo, city (follows your real place), language, menu. No admin link. Only SOS floats. Pickup = place name. Saved places open when you pull the sheet up.', 'light', function (am) {
+  return status() + mapB() + topBar(am) +
+    '<span class="sos" style="top:108px">' + I('shield', 's') + 'SOS</span><span class="round loc" style="top:420px" aria-label="My location">' + I('locate') + '</span>' +
+    '<div class="sheet"><div class="grab"></div><h2>' + (am ? 'ወዴት ይሄዳሉ?' : 'Where are you going?') + '</h2>' +
+    '<div class="field"><div class="frow"><span class="dotA"></span><div class="fmain"><b>' + (am ? 'ከሀዋሳ ዩኒቨርሲቲ ቴክኖ ካምፓስ አጠገብ' : 'Near Hawassa University Tecno Campus') + '</b><span>3G26+Q4Q · ' + (am ? 'ቦታዎ' : 'your pickup') + '</span></div>' + I('locate') + '</div>' +
+    '<div class="frow"><span class="dotB"></span><div class="fmain ph">' + (am ? 'ወዴት?' : 'Where to?') + '</div>' + I('search') + '</div></div>' +
+    '<div class="chips"><span class="tag">' + I('home', 's') + (am ? 'ቤት' : 'Home') + '</span><span class="tag">' + I('pin', 's') + (am ? 'ፈጣን ዞኖች' : 'Quick zones') + '</span><span class="tag">' + I('users', 's') + (am ? 'የቡድን ጉዞ' : 'Group') + '</span><span class="tag">' + I('package', 's') + (am ? 'እቃ' : 'Package') + '</span><span class="tag">' + I('calendar', 's') + (am ? 'በኋላ' : 'Later') + '</span></div>' +
+    '</div>' + tabs(am, 0);
+}]);
+SCR.push(['2. Choose vehicle', 'Bigger map with the route. Who rides first, quiet. 3 vehicles show, the list scrolls for more. One gold button. Price = money, pickup time in green.', 'light', function () {
+  var L = [['bajaj', 'Bajaj', '3 seats', '305', '3 min away'], ['qute', 'Qute', '3 seats · has doors', '330', '5 min away'], ['car', 'Car', '4 seats', '436', '7 min away']];
+  return status() + mapB(true) + back() +
+    '<div class="sheet" style="padding-top:8px"><div class="grab"></div>' +
+    '<div class="rsum">' + I('route', 's') + '<b>Tecno Campus → Haile Resort</b><span>4.1 km · 14 min</span></div>' +
+    '<div class="seg"><div class="on">' + I('user', 's') + 'Myself</div><div>' + I('users', 's') + 'Someone else</div></div>' +
+    v(L[0], 1) + v(L[1]) + v(L[2]) + '<div class="peek">+ Moto, Minibus, EV Bajaj</div>' +
+    '<div class="payrow">' + I('cash') + 'Cash<span class="sub" style="margin-left:6px">· Offer your price</span><a href="#">Change</a></div>' +
+    '<button class="btn gold">Request Bajaj · ETB 305</button></div>' + tabs(false, 0);
+}]);
+SCR.push(['3. No driver near you', 'Honest night state. No request the rider cannot get. Main action: Notify me. Prices stay so the rider can plan.', 'light', function () {
+  var L = [['bajaj', 'Bajaj', '3 seats', '305'], ['qute', 'Qute', '3 seats · has doors', '330'], ['car', 'Car', '4 seats', '436']];
+  return status() + mapB(true) + back() +
+    '<div class="sheet" style="padding-top:8px"><div class="grab"></div>' +
+    '<div class="note warn" style="margin-top:0">' + I('clock') + '<div><b>No driver near you right now</b>Most drivers start at 6:00. We can tell you when one is free.</div></div>' +
+    v(L[0], 0, 1) + v(L[1], 0, 1) + v(L[2], 0, 1) +
+    '<button class="btn gold">' + I('bell') + 'Notify me when a driver is free</button>' +
+    '<button class="btn quiet" style="margin-top:8px">' + I('calendar') + 'Book for later</button></div>' + tabs(false, 0);
+}]);
+SCR.push(['4. Driver on the way (dark)', 'True dark. Big map with the driver. Trip PIN clear. SOS always on the map. Cancel is red text.', 'dark', function () {
+  return status() + mapB(true, true) + back() +
+    '<div class="sheet"><div class="grab"></div><h2>Tesfaye is 2 min away</h2><div class="sub">Meet at the Tecno Campus main gate</div>' +
+    '<div class="drv"><span class="av">TM</span><div><b style="font-size:16px">Tesfaye M.</b><div class="sub">' + I('star', 's') + ' 4.8 · Blue Bajaj</div></div><span class="plate">3-B 45218</span></div>' +
+    '<div class="pin"><div><b>Trip PIN</b><div class="sub">Tell the driver</div></div><div class="d"><span>4</span><span>7</span><span>1</span><span>9</span></div></div>' +
+    '<div class="acts"><div>' + I('phone') + 'Call</div><div>' + I('message') + 'Message</div><div>' + I('share') + 'Share trip</div></div>' +
+    '<div class="foot">' + I('cash', 's') + 'Cash · <span class="money">ETB 305</span><a href="#">Cancel ride</a></div></div>' + tabs(false, 2);
+}]);
+SCR.push(['5. Book in Amharic (draft words)', 'Same screen in Amharic with Noto Sans Ethiopic. A native speaker must check the words.', 'light', function () { return SCR[0][3](true); }]);
+} else {
+SCR.push(['6. Finding your driver', 'The map shows drivers being asked. Clear time, a safety tip, and Cancel without a fee while searching.', 'light', function () {
+  return status() + mapB(false, false, true) + back() +
+    '<div class="sheet"><div class="grab"></div><h2>Finding your Bajaj</h2><div class="sub">Asking 4 drivers near you · 0:24</div>' +
+    '<div class="bar"><i></i></div>' +
+    '<div class="note info">' + I('shield') + '<div><b>Safety tip</b>Check the plate and the driver photo before you get in.</div></div>' +
+    '<div class="foot">' + I('cash', 's') + 'Cash · <span class="money">ETB 305</span><a href="#">Cancel, no fee</a></div></div>' + tabs(false, 2);
+}]);
+SCR.push(['7. On the trip', 'Big map to the drop-off. Time to arrive, Share trip and Safety. If the route changes the price, the rider is warned first.', 'light', function () {
+  return status() + mapB(true, true) + back() +
+    '<div class="sheet"><div class="grab"></div><h2>Arriving at 9:55</h2><div class="sub">Haile Resort · 11 min · 3.2 km left</div>' +
+    '<div class="acts"><div>' + I('share') + 'Share trip</div><div>' + I('shield') + 'Safety</div><div>' + I('message') + 'Message</div></div>' +
+    '<div class="foot">' + I('cash', 's') + 'Cash · <span class="money">ETB 305</span> quote<a href="#" style="color:var(--blueT)">Change drop-off</a></div></div>' + tabs(false, 2);
+}]);
+SCR.push(['8. You arrived: pay and rate', 'Pay first (clear amount), then stars, a quick reason and an optional tip. One gold button.', 'light', function () {
+  return status() + mapB(true) +
+    '<div class="sheet"><div class="grab"></div><div class="sub">You arrived at Haile Resort</div><h2>Pay <span class="money">ETB 305</span> in cash</h2>' +
+    '<div class="sub" style="margin-top:4px">Same as your quote.</div>' +
+    '<div class="lbl">How was Tesfaye?</div><div class="stars">' + [1,2,3,4,5].map(function (i) { return '<span class="' + (i < 5 ? 'on' : '') + '">' + I('star') + '</span>'; }).join('') + '</div>' +
+    '<div class="chips"><span class="tag on2">Safe driving</span><span class="tag">Clean</span><span class="tag">On time</span><span class="tag">Friendly</span></div>' +
+    '<div class="lbl">Add a tip (optional)</div><div class="chips"><span class="tag">ETB 10</span><span class="tag on2">ETB 20</span><span class="tag">ETB 50</span><span class="tag">Other</span></div>' +
+    '<button class="btn gold">Done · ETB 325</button></div>';
+}]);
+SCR.push(['9. Receipt', 'Clear fare parts. Never a fee percent. Download, share, and help with this trip (lost item, wrong price).', 'light', function () {
+  function r(a, b, c) { return '<div class="rrow' + (c ? ' tot' : '') + '"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  return status() + '<div class="plain"><div class="ptop"><span class="round" aria-label="Back">' + I('left') + '</span><b>Receipt</b><span class="round" aria-label="Share">' + I('share') + '</span></div>' +
+    '<div class="card"><div class="sub">12 Dec 2026 · 9:41 · R-0088</div><h2 style="margin-top:4px"><span class="money">ETB 325</span></h2><div class="sub">Paid in cash to Tesfaye M. · 3-B 45218</div>' +
+    '<div class="field" style="padding:4px 12px"><div class="frow" style="min-height:40px"><span class="dotA"></span><div class="fmain"><b style="font-size:14px">Tecno Campus</b></div><span class="sub">9:41</span></div><div class="frow" style="min-height:40px"><span class="dotB"></span><div class="fmain"><b style="font-size:14px">Haile Resort</b></div><span class="sub">9:55</span></div></div>' +
+    r('Start', '60.00') + r('Distance 4.1 km', '205.00') + r('Time 14 min', '40.00') + r('Tip', '20.00') + r('Total, ETB', '325.00', 1) + '</div>' +
+    '<button class="btn quiet">' + I('download') + 'Download PDF</button>' +
+    '<button class="btn quiet" style="margin-top:8px">' + I('help') + 'Help with this trip</button></div>';
+}]);
+SCR.push(['10. History', 'Every trip with date, route, price and status. Tap for the receipt. Book the same trip again in one tap.', 'light', function () {
+  var T = [['Today 9:41', 'Tecno Campus → Haile Resort', '325', 'ok', 'Done'], ['Yesterday 18:10', 'Piassa → Home', '120', 'ok', 'Done'], ['10 Dec 08:05', 'Home → Hawassa University', '145', 'bad', 'Cancelled'], ['8 Dec 13:30', 'Tabor → Bus station', '90', 'ok', 'Done']];
+  return status() + '<div class="plain"><div class="ptop"><b style="font-size:24px">History</b><span class="sp"></span><span class="tag">' + I('filter', 's') + 'All</span></div>' +
+    T.map(function (t) { return '<div class="hrow"><span class="pico">' + I('bajaj') + '</span><div class="fmain"><b style="font-size:14px">' + t[1] + '</b><span>' + t[0] + '</span></div><div class="vp"><b><span class="money">ETB ' + t[2] + '</span></b><span class="st ' + t[3] + '">' + t[4] + '</span></div></div>'; }).join('') +
+    '<button class="btn quiet">' + I('refresh') + 'Book Tecno Campus → Haile Resort again</button></div>' + tabs(false, 3);
+}]);
+SCR.push(['11. Ride for someone else', 'Name and phone of the person. They get an SMS with the driver, plate and their own PIN.', 'light', function () {
+  return status() + mapB(true) + back() +
+    '<div class="sheet"><div class="grab"></div><h2>Who is riding?</h2>' +
+    '<div class="inp"><span class="lbl" style="margin:0">Name</span><b>Almaz Bekele</b></div>' +
+    '<div class="inp"><span class="lbl" style="margin:0">Phone</span><b>0912 345 678</b></div>' +
+    '<div class="note info">' + I('message') + '<div>Almaz gets an SMS with the driver, the plate and her own trip PIN.</div></div>' +
+    '<button class="btn gold">Continue</button></div>';
+}]);
+SCR.push(['12. Offer your price', 'The fair price is shown first. The rider may offer more or a little less; drivers near can accept.', 'light', function () {
+  return status() + mapB(true) + back() +
+    '<div class="sheet"><div class="grab"></div><h2>Offer your price</h2><div class="sub">Usual price for this trip: ETB 305</div>' +
+    '<div class="offer"><span class="round" aria-label="Less">−</span><b>ETB 290</b><span class="round" aria-label="More">+</span></div>' +
+    '<div class="sub" style="text-align:center">Lowest you can offer: ETB 260</div>' +
+    '<div class="note warn">' + I('clock') + '<div>A lower offer may take longer to find a driver.</div></div>' +
+    '<button class="btn gold">Offer ETB 290</button></div>';
+}]);
+SCR.push(['13. Street Hail', 'For a driver you meet on the street: scan the driver code or tell your phone number. The trip then shows like a booked one.', 'light', function () {
+  return status() + '<div class="plain"><div class="ptop"><b style="font-size:24px">Street Hail</b></div><div class="sub">Met an ETEL driver on the street? Link the trip.</div>' +
+    '<div class="qr">' + I('camera') + '<b>Scan the driver code</b><span class="sub">On the sticker in the vehicle</span></div>' +
+    '<div class="or">or</div>' +
+    '<div class="inp"><span class="lbl" style="margin:0">Driver code</span><b class="ph">e.g. 3B45</b></div>' +
+    '<div class="lbl">No drop-off yet? Pick a distance</div><div class="chips"><span class="tag">2 km</span><span class="tag on2">5 km</span><span class="tag">10 km</span></div>' +
+    '<button class="btn gold">Link this trip</button></div>' + tabs(false, 1);
+}]);
+SCR.push(['14. Menu and account', 'Everything that is not booking lives here, not on the map. Safety contacts and saved places are easy to find.', 'light', function () {
+  function m(i, a, b) { return '<div class="place"><span class="pico">' + I(i) + '</span><div class="fmain"><b style="font-size:15px">' + a + '</b>' + (b ? '<span>' + b + '</span>' : '') + '</div>' + I('right') + '</div>'; }
+  return status() + '<div class="plain"><div class="drv" style="margin-top:4px"><span class="av">DK</span><div><b style="font-size:18px">Dawit K.</b><div class="sub">0911 ••• 218</div></div></div>' +
+    '<div class="wal"><div><span class="sub">ETEL Pay</span><b><span class="money">ETB 540.00</span></b></div><button class="btn quiet" style="width:auto;margin:0;padding:0 16px;height:44px">Top up</button></div>' +
+    m('pin', 'Saved places', 'Home, Work') + m('shield', 'Safety', 'Trusted contacts, trip sharing') + m('tag', 'Promo codes', '1 active') + m('gift', 'Invite friends', 'Both get a free ride') + m('sliders', 'Settings', 'Language, dark mode, notifications') + m('help', 'Help and support', 'Lost item, report a problem') + '</div>' + tabs(false, -1);
+}]);
+SCR.push(['15. Lost item (new)', 'NEW: today there is no way to report a lost item. Pick the trip, say what is lost; we message the driver and the rider sees the answer here.', 'light', function () {
+  return status() + '<div class="plain"><div class="ptop"><span class="round" aria-label="Back">' + I('left') + '</span><b>I lost something</b><span style="width:44px"></span></div>' +
+    '<div class="hrow" style="border:1px solid var(--b);border-radius:14px;padding:8px 12px"><span class="pico">' + I('bajaj') + '</span><div class="fmain"><b style="font-size:14px">Today 9:41 · Tecno Campus → Haile Resort</b><span>Tesfaye M. · 3-B 45218</span></div></div>' +
+    '<div class="lbl">What did you leave?</div><div class="chips"><span class="tag on2">Phone</span><span class="tag">Bag</span><span class="tag">Wallet</span><span class="tag">Keys</span><span class="tag">Other</span></div>' +
+    '<div class="inp tall"><span class="lbl" style="margin:0">Tell us more</span><span class="ph">Black Samsung phone, on the back seat</span></div>' +
+    '<div class="note info">' + I('phone') + '<div>We message Tesfaye now. You can also call him for 24 hours after the trip; your number stays hidden.</div></div>' +
+    '<button class="btn gold">Send to the driver</button></div>';
+}]);
+}
+var board = document.getElementById('board');
+var only = null;
+SCR.forEach(function (s, i) {
+  if (only !== null && String(i) !== only) return;
+  var c = document.createElement('div'); c.className = 'col';
+  c.innerHTML = '<div class="cap">' + s[0] + '<small>' + s[1] + '</small></div><div class="phone ' + s[2] + '">' + s[3](false) + '</div>';
+  var ph = c.querySelector('.phone'); if (!ph.querySelector('.tabs')) { var sh = ph.querySelector('.sheet'); if (sh) sh.style.bottom = '0'; var pl = ph.querySelector('.plain'); if (pl) pl.style.bottom = '0'; }
+  board.appendChild(c);
+});
+</script>
+</body>
+</html>
