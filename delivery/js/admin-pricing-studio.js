@@ -419,7 +419,14 @@ function onClick(e) {
   if (t.closest('[data-save-win]')) {
     readWindows();
     if (!S.windows.length) { K.toast('Add at least one window, or surge will never apply.', true); return; }
-    run('admin_update_ride_peak_windows', { windows: S.windows }).then(function (r) { return done(r, 'Peak-hour schedule saved'); }); return;
+    /* Guard: check first (nothing saved); if there are warnings, show them and ask before saving. */
+    var saveNow = function () { return run('admin_update_ride_peak_windows', { windows: S.windows }).then(function (r) { return done(r, 'Peak-hour schedule saved'); }); };
+    run('admin_update_ride_peak_windows', { windows: S.windows, dry_run: 1 }).then(function (r) {
+      var w = K.okRes(r) ? ((K.data(r) || {}).warnings || []) : [];
+      if (!K.okRes(r)) { K.toast(K.failText(r, 'Could not check the schedule.'), true); return; }
+      if (!w.length) return saveNow();
+      return K.confirm({ title: 'Check this schedule before saving', text: w.map(function (m, i) { return (i + 1) + ') ' + m; }).join(' '), label: 'Save anyway' }).then(function (yes) { if (yes) return saveNow(); });
+    }); return;
   }
   if ((b = t.closest('[data-save-goal]'))) { el = b.closest('tr'); var gb = vals(el); gb.id = parseInt(b.getAttribute('data-save-goal'), 10); gb.active = sw(el); run('admin_save_goal_tier', gb).then(function (r) { return done(r, 'Goal tier saved'); }); return; }
   if (t.closest('[data-add-goal]')) { var n = f(document.getElementById('ps-g-new').value); if (n < 1) { K.toast('Enter how many trips (1 or more).', true); return; } run('admin_save_goal_tier', { trips_required: n, active: 1 }).then(function (r) { return done(r, 'Goal tier added'); }); return; }

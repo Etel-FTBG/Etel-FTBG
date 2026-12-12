@@ -64,6 +64,8 @@ function rides_peak_windows_warnings($windows) {
             $out[] = '"' . $l . '" charges ' . $m . ' times the normal fare. Riders may refuse to pay more than 1.5 times.';
         }
     }
+    require_once dirname(__FILE__) . '/ride_peak_labels.php';
+    foreach (rides_peak_label_warnings($windows) as $lw) $out[] = $lw;
     return $out;
 }
 
