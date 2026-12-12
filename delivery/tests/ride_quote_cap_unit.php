@@ -76,6 +76,37 @@ $high = array(array('label' => 'Crazy', 'days' => array(1), 'start' => '10:00', 
 check('a multiplier above 1.5 is flagged', count(rides_peak_windows_warnings($high)) === 1);
 check('no windows: no warnings', count(rides_peak_windows_warnings(array())) === 0);
 
+/* ---- peak window names against their times (audit C6) ---- */
+$labTxt = function ($ws) { return implode(' | ', rides_peak_windows_warnings($ws)); };
+check('the 17 Nov live schedule is flagged: "Morning rush" at 18:00', strpos($txt, '"Morning rush" is named for the morning but it starts at 18:00') !== false);
+check('the 17 Nov live schedule is flagged: "Evening" from 12:00', strpos($txt, '"Evening" is named for the evening but it starts at 12:00') !== false);
+check('the built-in default schedule has no label warning', count(rides_peak_label_warnings(rides_default_peak_windows())) === 0);
+check('good names (Morning rush 06:30, Evening rush 16:30, Weekend night Fri-Sat 19:30) give no warning', count(rides_peak_label_warnings($good)) === 0);
+$eth = array(array('label' => 'Morning rush 6-9am', 'days' => array(1, 2, 3, 4, 5), 'start' => '12:00', 'end' => '15:00', 'multiplier' => 1.2));
+$t = $labTxt($eth);
+check('a time range in the name that differs from the times is flagged', strpos($t, 'says 6 to 9 but the times are 12:00 to 15:00') !== false, $t);
+check('and it says this looks like the Ethiopian clock', strpos($t, 'Ethiopian clock') !== false, $t);
+$ok = array(array('label' => 'Rush 6-9am', 'days' => array(1), 'start' => '06:00', 'end' => '09:00', 'multiplier' => 1.2),
+            array('label' => 'Evening 4pm-8pm', 'days' => array(2), 'start' => '16:00', 'end' => '20:00', 'multiplier' => 1.2),
+            array('label' => 'Lunch 12:00-14:00', 'days' => array(3), 'start' => '12:00', 'end' => '14:00', 'multiplier' => 1.2),
+            array('label' => 'Late 22-02', 'days' => array(4), 'start' => '22:00', 'end' => '02:00', 'multiplier' => 1.2));
+check('a time range in the name that matches gives no warning (am/pm, 24h, past midnight)', count(rides_peak_label_warnings($ok)) === 0, $labTxt($ok));
+$wd = array(array('label' => 'Weekday rush', 'days' => array(1, 2, 3, 4, 5, 6), 'start' => '07:00', 'end' => '09:00', 'multiplier' => 1.2));
+check('"weekday" with Saturday ticked is flagged', strpos($labTxt($wd), 'says weekdays but Saturday is ticked') !== false);
+$we = array(array('label' => 'Weekend night', 'days' => array(1, 6), 'start' => '20:00', 'end' => '23:00', 'multiplier' => 1.2));
+check('"weekend" with Monday ticked is flagged', strpos($labTxt($we), 'says weekend but Monday to Thursday is ticked') !== false);
+$fr = array(array('label' => 'Friday night', 'days' => array(6), 'start' => '20:00', 'end' => '23:00', 'multiplier' => 1.2));
+check('a named day that is not ticked is flagged', strpos($labTxt($fr), 'names Friday but that day is not ticked') !== false);
+$dl = array(array('label' => 'Daily rush', 'days' => array(1, 2, 3), 'start' => '07:00', 'end' => '09:00', 'multiplier' => 1.2));
+check('"daily" with 3 days is flagged', strpos($labTxt($dl), 'says every day but only 3 day(s) are ticked') !== false);
+$nm = array(array('label' => 'Month end rush', 'days' => array(1), 'start' => '07:00', 'end' => '09:00', 'multiplier' => 1.2),
+            array('label' => 'Sunrise', 'days' => array(2), 'start' => '05:00', 'end' => '07:00', 'multiplier' => 1.2));
+check('words that only look like days (Month, Sunrise) are not flagged', count(rides_peak_label_warnings($nm)) === 0, $labTxt($nm));
+$nt = array(array('label' => 'Night', 'days' => array(1), 'start' => '10:00', 'end' => '12:00', 'multiplier' => 1.2));
+check('"Night" starting at 10:00 is flagged', strpos($labTxt($nt), 'named for the night') !== false);
+check('a name with no time or day words gives no label warning', count(rides_peak_label_warnings(array(array('label' => 'Window 1', 'days' => array(1), 'start' => '10:00', 'end' => '12:00')))) === 0);
+check('the window summary is readable', rides_peak_window_summary(array('days' => array(1, 2, 3, 4, 5), 'start' => '06:00', 'end' => '09:00', 'multiplier' => 1.3)) === 'Mon-Fri, 06:00 to 09:00 (x1.3)');
+
 /* ---- database part: rides_quote_cap_apply on a throwaway in-memory database (skipped without pdo_sqlite) ---- */
 if (extension_loaded('pdo_sqlite')) {
     $issues = array();

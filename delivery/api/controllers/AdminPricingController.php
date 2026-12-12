@@ -416,6 +416,11 @@ case 'admin_update_ride_peak_windows': {
         if ($mult <= 0 || $mult > 5) fail("Window \"$label\": multiplier must be between 0 and 5 (e.g. 1.3 for +30%)", 400);
         $clean[] = array('label' => $label, 'days' => $days, 'start' => $start, 'end' => $end, 'multiplier' => round($mult, 2));
     }
+    /* Audit C6 guard: dry_run = 1 only checks the schedule and returns the warnings (names against times, overlaps, coverage). Nothing is saved. */
+    if (!empty($body['dry_run'])) {
+        require_once __DIR__ . '/../lib/ride_peak_check.php';
+        ok(array('saved' => false, 'windows' => $clean, 'warnings' => rides_peak_windows_warnings($clean)));
+    }
     try {
         $json = json_encode($clean);
         $pdo->prepare(
