@@ -8,7 +8,8 @@ bad = []
 js = read('js/etel-2fa-settings.js')
 if "function isOpen()" not in js:
     bad.append('etel-2fa-settings.js lost isOpen()')
-if "function open() { if (isOpen()) return;" not in js:
+import re
+if not re.search(r"function open\(mustSetUp\) \{\s*if \(isOpen\(\)\) return;", js):
     bad.append('open() must return at once when the panel is already showing (it reloaded the panel and wiped Step 1/2)')
 if "autoOpen()" not in js or "function autoOpen()" not in js or "autoOpened" not in js:
     bad.append('the automatic open on 2fa_setup_required must go through autoOpen() (once per page load)')

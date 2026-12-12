@@ -13,6 +13,9 @@
     'use strict';
     if (window.Etel2FASettings) return;
     var doc = document, host = null, shadow = null, body = null;
+    /* required = the server said this account MUST set up two-step now (a staff member's first sign-in). Then the panel is a guided
+       3-step set-up that cannot be closed away (the dashboard would only show errors), with Sign out as the way out. */
+    var required = false;
 
     function apiUrl() {
         try { if (typeof ETEL !== 'undefined' && ETEL && ETEL.api) return ETEL.api; } catch (e) {}
@@ -71,7 +74,7 @@
             '<div class="top"><h2>Two-step sign-in</h2><button class="x" aria-label="Close">&#10005;</button></div><div id="body"></div></div></div>';
         doc.body.appendChild(host);
         body = shadow.getElementById('body');
-        shadow.querySelector('.x').onclick = close;
+        shadow.querySelector('.x').onclick = close;   // close() ignores this while the set-up is required
         shadow.querySelector('.bg').addEventListener('click', function (e) { if (e.target === e.currentTarget) close(); });
         doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && host.style.display !== 'none') close(); });
     }
@@ -89,6 +92,21 @@
     }
 
     function render(s) {
+        if (required && s.enabled) {
+            body.innerHTML = '<b class="step">Two-step sign-in is on.</b><p class="sub">You can continue to the dashboard.</p>' +
+                '<div class="row"><button class="b p" id="done">Continue</button></div><div id="msg" class="msg"></div>';
+            $('done').onclick = function () { window.location.reload(); };
+            return;
+        }
+        if (!s.enabled && required) {
+            body.innerHTML = '<p class="warn" style="margin-top:0">Two-step sign-in is <b>required</b> for your account before you can use the dashboard. It takes about a minute.</p>' +
+                '<b class="step">Step 1 of 3. Get an authenticator app</b>' +
+                '<p class="sub" style="margin-top:6px">On your phone, install a free authenticator app: Google Authenticator, Microsoft Authenticator, Authy or Aegis. Then tap Next.</p>' +
+                '<div class="row"><button class="b" id="signout">Sign out</button><button class="b p" id="go">Next</button></div><div id="msg" class="msg"></div>';
+            $('go').onclick = begin;
+            $('signout').onclick = signOut;
+            return;
+        }
         if (!s.enabled) {
             body.innerHTML = '<p class="sub">Add a 6-digit code from your phone on top of your password, so a stolen password alone cannot open your account.</p>' +
                 '<div class="row"><div><b>Status</b><br><span class="chip off">Off</span></div><button class="b p" id="go">Turn on</button></div>' +
@@ -117,11 +135,11 @@
             b.disabled = false;
             if (!ok(r)) return;
             var d = r.data;
-            body.innerHTML = '<b class="step">Step 1. Add it to your authenticator app</b>' +
+            body.innerHTML = '<b class="step">' + (required ? 'Step 2 of 3. Link your phone' : 'Step 1. Add it to your authenticator app') + '</b>' +
                 '<p class="dim" style="margin:0 0 12px">On this phone, tap <b>Open authenticator app</b>. On a computer, choose &ldquo;Enter a setup key&rdquo; in the app and type the key.</p>' +
                 '<div class="secret">' + esc(d.secret) + '</div>' +
                 '<div class="row"><a class="b p" href="' + esc(d.otpauth) + '">Open authenticator app</a><button class="b" id="cp">Copy key</button></div>' +
-                '<b class="step" style="margin-top:18px">Step 2. Type the 6-digit code it shows</b>' +
+                '<b class="step" style="margin-top:18px">' + (required ? 'Type the 6-digit code it shows' : 'Step 2. Type the 6-digit code it shows') + '</b>' +
                 '<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="Verification code">' +
                 '<div class="row"><button class="b" id="cancel">Cancel</button><button class="b p" id="ok">Turn on</button></div><div id="msg" class="msg"></div>';
             $('cp').onclick = function () { try { navigator.clipboard.writeText(d.secret_raw); msg('Key copied.', 'ok'); } catch (e) { msg('Copy it by hand.'); } };
@@ -134,24 +152,35 @@
     }
 
     function showCodes(codes, first) {
-        body.innerHTML = '<b class="step">' + (first ? 'Two-step sign-in is on.' : 'Your new backup codes') + '</b>' +
+        body.innerHTML = '<b class="step">' + (first && required ? 'Step 3 of 3. Save your backup codes' : (first ? 'Two-step sign-in is on.' : 'Your new backup codes')) + '</b>' +
             '<div class="warn">Save these backup codes now. Each works once if you lose your phone. They are not shown again, and any older codes stop working.</div>' +
             '<div class="codes">' + codes.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
             '<div class="row"><button class="b" id="cp">Copy all</button><button class="b p" id="done">I saved them</button></div><div id="msg" class="msg"></div>';
         $('cp').onclick = function () { try { navigator.clipboard.writeText(codes.join('\n')); msg('Copied.', 'ok'); } catch (e) { msg('Copy them by hand.'); } };
-        $('done').onclick = load;
+        $('done').onclick = function () { if (required) window.location.reload(); else load(); };   // required: reload so the dashboard loads again at once
+    }
+
+    /* The way out of the required set-up (for example a phone that is not at hand): forget this sign-in and go to the Admin login page. */
+    function signOut() {
+        ['etel_token', 'etel_user', 'etel_courier', 'etel_service_giver', 'etel_sso'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+        window.location.href = apiUrl().replace(/api\/boot\.php.*$/, '') + 'admin-login.html';
     }
 
     function isOpen() { return !!host && host.style.display === 'block'; }
-    function open() { if (isOpen()) return; build(); host.style.display = 'block'; load(); }   // already showing: never reload it (that wiped Step 1/2 half way)
+    function open(mustSetUp) {
+        if (isOpen()) return;
+        build(); required = mustSetUp === true;
+        shadow.querySelector('.x').style.display = required ? 'none' : '';
+        host.style.display = 'block'; load();
+    }   // already showing: never reload it (that wiped Step 1/2 half way)
     /* The server answers 403 2fa_setup_required to EVERY admin call until two-step is on, and the dashboard makes many (and keeps polling).
        Each one used to call open(), which reloaded the panel back to "Off / Turn on" every few seconds. Now: open it once per page load;
        after that the Two-step sign-in menu item opens it again. */
     var autoOpened = false;
-    function autoOpen() { if (autoOpened || isOpen()) return; autoOpened = true; open(); }
-    function close() { if (host) host.style.display = 'none'; }
+    function autoOpen() { if (autoOpened || isOpen()) return; autoOpened = true; open(true); }
+    function close() { if (required) return; if (host) host.style.display = 'none'; }
 
-    window.Etel2FASettings = { open: open, close: close };
+    window.Etel2FASettings = { open: function () { open(false); }, close: close };
     /* When the server says two-step sign-in is required for admins, open the set-up panel. */
     if (window.fetch && !window.__etel2faFetchWrapped) {
         window.__etel2faFetchWrapped = true;
