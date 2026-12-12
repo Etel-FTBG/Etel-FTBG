@@ -1,0 +1,85 @@
+/* ETEL design tokens - MOCK-UP DRAFT (Phase 2, step 2). Not used by any app yet. */
+@font-face { font-family: 'Outfit'; src: url('fonts/Outfit-Regular.ttf') format('truetype'); font-weight: 300 500; font-display: swap; }
+@font-face { font-family: 'Outfit'; src: url('fonts/Outfit-Bold.ttf') format('truetype'); font-weight: 600 800; font-display: swap; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url('fonts/noto-sans-ethiopic-400.woff2') format('woff2'); font-weight: 300 500; font-display: swap; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url('fonts/noto-sans-ethiopic-700.woff2') format('woff2'); font-weight: 600 800; font-display: swap; }
+
+:root {
+  /* brand */
+  --navy-950: #040B1F; --navy-900: #061230; --navy-800: #0A1D4D; --navy-700: #12337A; --navy-100: #E6EBF5; --navy-50: #F2F5FA;
+  --gold-500: #F6C22B; --gold-600: #E0AC12; --gold-100: #FDF3D3; --gold-ink: #6B4E00;
+  --blue-500: #1F7BFF; --blue-600: #1368E8; --blue-100: #E3EEFF;
+  /* app accents */
+  --acc-ride: #1F7BFF; --acc-delivery: #E0AC12; --acc-pay: #0E9F8E; --acc-taxi: #1E9E55; --acc-gas: #E07B12;
+  /* status */
+  --ok: #12805C; --ok-bg: #E5F5EE; --warn: #9A5A00; --warn-bg: #FEF1DC; --bad: #C0362C; --bad-bg: #FCEAE8; --info: #1368E8; --info-bg: #E3EEFF;
+
+  /* light surfaces (default) */
+  --bg: #F4F6F9; --surface: #FFFFFF; --surface-2: #F8F9FB; --sunken: #EEF1F5;
+  --border: #E2E6EC; --border-strong: #CBD2DC;
+  --text: #0E1524; --text-2: #4A5468; --text-3: #6B7487;
+  --link: var(--blue-600);
+  --nav-bg: var(--navy-900); --nav-text: #C9D3E6; --nav-text-active: #FFFFFF; --nav-hover: rgba(255,255,255,.06); --nav-active: rgba(255,255,255,.10);
+  --primary: var(--gold-500); --primary-hover: var(--gold-600); --on-primary: var(--navy-900);
+  --map-land: #EDEFE9; --map-water: #BFD9F2; --map-road: #FFFFFF; --map-road-2: #DADDD6; --map-park: #D8E8CF; --map-label: #6B7487;
+
+  /* type */
+  --font: 'Outfit', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --font-am: 'Noto Sans Ethiopic', 'Outfit', system-ui, sans-serif;
+  --fs-13: 13px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-24: 24px; --fs-32: 32px;
+  --lh: 1.45; --lh-am: 1.6;
+
+  /* space, radius, shadow, motion */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px;
+  --r-sm: 8px; --r: 12px; --r-lg: 16px; --r-xl: 24px; --r-pill: 999px;
+  --sh-1: 0 1px 2px rgba(14,21,36,.06), 0 1px 1px rgba(14,21,36,.04);
+  --sh-2: 0 4px 12px rgba(14,21,36,.08), 0 1px 3px rgba(14,21,36,.06);
+  --sh-3: 0 16px 40px rgba(14,21,36,.16), 0 4px 10px rgba(14,21,36,.08);
+  --ease: cubic-bezier(.2,.8,.2,1); --t-fast: 150ms; --t: 220ms;
+  --tap: 44px; --tap-main: 56px;
+}
+
+[data-theme="dark"] {
+  --bg: #0D0F14; --surface: #151922; --surface-2: #1A1F2A; --sunken: #10131A;
+  --border: #262D3B; --border-strong: #354055;
+  --text: #EDF1F7; --text-2: #A9B3C6; --text-3: #8C96AA;
+  --link: #6FA8FF;
+  --nav-bg: #0A0F1C; --nav-text: #A9B3C6;
+  --ok: #4CC796; --ok-bg: rgba(76,199,150,.14); --warn: #F2B24C; --warn-bg: rgba(242,178,76,.14); --bad: #F07A70; --bad-bg: rgba(240,122,112,.14); --info: #6FA8FF; --info-bg: rgba(111,168,255,.14);
+  --gold-100: rgba(246,194,43,.14); --gold-ink: #F6C22B; --blue-100: rgba(31,123,255,.16); --navy-50: #141A26; --navy-100: #1C2433;
+  --map-land: #161B24; --map-water: #10273F; --map-road: #2A3242; --map-road-2: #212835; --map-park: #17261C; --map-label: #7F899C;
+  --sh-1: 0 1px 2px rgba(0,0,0,.4); --sh-2: 0 4px 14px rgba(0,0,0,.45); --sh-3: 0 18px 44px rgba(0,0,0,.55);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font); font-size: var(--fs-14); line-height: var(--lh); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+[lang="am"] body, body[lang="am"] { font-family: var(--font-am); line-height: var(--lh-am); }
+.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--gold-100); color: var(--text); }
+:focus-visible { outline: 2px solid var(--blue-500); outline-offset: 2px; border-radius: 6px; }
+.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic.sm { width: 16px; height: 16px; } .ic.lg { width: 24px; height: 24px; }
+
+/* shared components (draft) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: 500 var(--fs-14)/1 var(--font); cursor: pointer; white-space: nowrap; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.btn.big { height: var(--tap-main); border-radius: var(--r); font-size: var(--fs-16); width: 100%; }
+.btn.icon { width: 40px; padding: 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--fs-13); font-weight: 500; white-space: nowrap; background: var(--sunken); color: var(--text-2); }
+.chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; }
+.chip.plain::before { display: none; }
+.chip.ok { background: var(--ok-bg); color: var(--ok); } .chip.warn { background: var(--warn-bg); color: var(--warn); } .chip.bad { background: var(--bad-bg); color: var(--bad); } .chip.info { background: var(--info-bg); color: var(--info); }
+.chip.gold { background: var(--gold-100); color: var(--gold-ink); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); }
+.muted { color: var(--text-2); } .faint { color: var(--text-3); }
+.input { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text-3); font-size: var(--fs-14); }
+.input.big { height: 52px; border-radius: var(--r); font-size: var(--fs-16); }
+.kbd { font-size: 13px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--text-3); line-height: 18px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 13px; background: var(--navy-100); color: var(--navy-700); flex: none; }
+[data-theme="dark"] .avatar { color: #C9D6F2; }

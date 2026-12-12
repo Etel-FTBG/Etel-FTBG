@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETEL apps - mock-up</title>
+<link rel="stylesheet" href="etel-tokens.css">
+<script src="icons.js"></script>
+<script src="map.js"></script>
+<style>
+  body { background: var(--bg); }
+  .btn.big { flex: none; }
+  .ph { width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+  .map { position: absolute; inset: 0; }
+  .float { position: absolute; z-index: 3; }
+  .fab { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); box-shadow: var(--sh-2); display: grid; place-items: center; color: var(--text); border: 0; }
+  .pill { height: 44px; padding: 0 14px 0 6px; border-radius: 22px; background: var(--surface); box-shadow: var(--sh-2); display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .pill img { width: 32px; height: 32px; border-radius: 50%; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(6,18,48,.14); padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 0 auto 2px; }
+  .h1 { font-size: 24px; font-weight: 600; line-height: 1.25; margin: 0; }
+  .h2 { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 0; }
+  .h3 { font-size: 16px; font-weight: 600; margin: 0; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .row .r { margin-left: auto; }
+  .list > div { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--border); }
+  .list > div:last-child { border-bottom: 0; }
+  .li-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--sunken); display: grid; place-items: center; color: var(--text-2); flex: none; }
+  .li-t b { display: block; font-weight: 500; } .li-t small { color: var(--text-3); font-size: 13px; }
+  .veh { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 14px; }
+  .veh.on { border-color: var(--acc-ride); background: color-mix(in srgb, var(--acc-ride) 7%, var(--surface)); }
+  .veh .vi { width: 56px; height: 40px; border-radius: 10px; background: var(--sunken); display: grid; place-items: center; color: var(--text); }
+  .veh b { font-weight: 600; display: block; } .veh small { color: var(--text-3); font-size: 13px; }
+  .veh .pr { font-size: 16px; font-weight: 600; text-align: right; }
+  .veh .pr small { display: block; font-weight: 400; }
+  .route { display: grid; grid-template-columns: 16px 1fr; gap: 4px 12px; align-items: center; }
+  .route .a { width: 10px; height: 10px; border-radius: 50%; border: 3px solid var(--blue-500); justify-self: center; }
+  .route .b { width: 10px; height: 10px; border-radius: 2px; background: var(--navy-900); justify-self: center; }
+  [data-theme="dark"] .route .b { background: var(--gold-500); }
+  .route .ln { width: 2px; height: 14px; background: var(--border-strong); justify-self: center; }
+  .seg2 { display: flex; gap: 8px; }
+  .seg2 span { flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 500; }
+  .seg2 span.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+  .note { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; background: var(--sunken); color: var(--text-2); }
+  .note .ic { flex: none; margin-top: 1px; }
+  .note.warn { background: var(--warn-bg); color: var(--warn); } .note.info { background: var(--info-bg); color: var(--info); } .note.bad { background: var(--bad-bg); color: var(--bad); }
+  .note.warn span, .note.info span, .note.bad span { color: var(--text); }
+  .drv { display: flex; gap: 12px; align-items: center; }
+  .drv .avatar { width: 52px; height: 52px; font-size: 18px; }
+  .plate { display: inline-block; padding: 2px 8px; border-radius: 6px; border: 1.5px solid var(--text); font-weight: 600; font-size: 14px; letter-spacing: .04em; }
+  .pin { display: flex; gap: 8px; }
+  .pin span { width: 44px; height: 52px; border-radius: 12px; background: var(--sunken); display: grid; place-items: center; font-size: 24px; font-weight: 600; }
+  .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .act { height: 64px; border-radius: 14px; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--text); }
+  .sos { height: 44px; border-radius: 22px; background: var(--bad); color: #fff; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px 0 12px; font-weight: 600; box-shadow: var(--sh-2); }
+  .top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; height: 64px; }
+  .top img { width: 36px; height: 36px; border-radius: 10px; }
+  .top .ttl { font-size: 16px; font-weight: 600; flex: 1; line-height: 1.2; }
+  .top .ttl small { display: block; font-size: 13px; color: var(--text-3); font-weight: 400; }
+  .body { padding: 0 16px 24px; display: flex; flex-direction: column; gap: 16px; flex: 1; overflow: hidden; }
+  .navtop { background: var(--nav-bg); color: #fff; }
+  .navtop .ttl small { color: #A9B6D3; }
+  .navtop .fab { background: rgba(255,255,255,.08); color: #fff; box-shadow: none; }
+  .tabs { height: 68px; border-top: 1px solid var(--border); background: var(--surface); display: grid; grid-template-columns: repeat(4, 1fr); flex: none; }
+  .tabs span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; color: var(--text-3); }
+  .tabs span.on { color: var(--text); font-weight: 600; }
+  .big-n { font-size: 32px; font-weight: 600; letter-spacing: -.01em; line-height: 1.1; }
+  .big-n small { font-size: 16px; font-weight: 500; color: var(--text-2); margin-right: 6px; }
+  .gold-u { box-shadow: inset 0 -8px 0 var(--gold-100); }
+  [data-theme="dark"] .gold-u { box-shadow: none; color: var(--gold-500); }
+  .meter { height: 8px; border-radius: 4px; background: var(--sunken); overflow: hidden; }
+  .meter b { display: block; height: 100%; background: #E9A23B; border-radius: 4px; }
+  .stat3 { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border); border-radius: 14px; }
+  .stat3 div { padding: 10px 12px; border-right: 1px solid var(--border); }
+  .stat3 div:last-child { border-right: 0; }
+  .stat3 small { display: block; font-size: 13px; color: var(--text-3); } .stat3 b { font-size: 16px; font-weight: 600; }
+  .ring { width: 64px; height: 64px; position: relative; flex: none; }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 600; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+  .tag.exp { background: var(--bad-bg); color: var(--bad); }
+  .steps { display: flex; gap: 6px; }
+  .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
+  .steps i.on { background: var(--acc-delivery); }
+  .size { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; padding: 12px; border: 1.5px solid var(--border); border-radius: 14px; }
+  .size.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+  .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); }
+  .size.on .radio { border: 7px solid var(--text); }
+  .svc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .svc span { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; text-align: center; line-height: 1.25; }
+  .svc i { width: 64px; height: 56px; border-radius: 16px; background: var(--sunken); display: grid; place-items: center; color: var(--text); }
+  .shop { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; }
+  .shop .lg { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #fff; }
+  .shop b { display: block; font-weight: 600; } .shop small { color: var(--text-3); font-size: 13px; }
+  .active { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 16px; background: var(--navy-900); color: #fff; }
+  .active small { color: #A9B6D3; font-size: 13px; display: block; }
+  .active .li-ic { background: rgba(255,255,255,.1); color: var(--gold-500); }
+  .field label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+  .field .input { color: var(--text); }
+  .or { display: flex; align-items: center; gap: 12px; color: var(--text-3); font-size: 13px; }
+  .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .sk { background: var(--sunken); border-radius: 8px; position: relative; overflow: hidden; }
+  .sk::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-100%); animation: sh 1.4s infinite; }
+  [data-theme="dark"] .sk::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.05), transparent); }
+  @keyframes sh { to { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) { .sk::after { animation: none; } }
+  .offline { display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: var(--navy-900); color: #fff; font-size: 13px; }
+  .lbl { font-size: 13px; color: var(--text-2); font-weight: 500; }
+  .stars { display: flex; gap: 8px; color: var(--gold-500); }
+  .stars .ic { width: 36px; height: 36px; }
+  .stars .ic.f { fill: var(--gold-500); }
+  .tip { display: flex; gap: 8px; }
+  .tip span { flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--border); display: grid; place-items: center; font-weight: 500; }
+  .tip span.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+  .lines > div { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
+  .lines > div span:first-child { color: var(--text-2); }
+  .lines .tot { border-top: 1px solid var(--border); padding-top: 12px; font-size: 16px; font-weight: 600; }
+  .lines .tot span:first-child { color: var(--text); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var q = new URLSearchParams(location.search);
+var S = q.get('s') || 'ride-home', THEME = q.get('theme') || 'light', AM = q.get('lang') === 'am';
+document.documentElement.setAttribute('data-theme', THEME);
+if (AM) { document.documentElement.lang = 'am'; }
+var T = function (en, am) { return AM ? am : en; };
+var M = function (o) { o.am = AM; o.w = 390; o.h = 844; return '<div class="map">' + hawassaMap(o) + '</div>'; };
+var X = {};
+
+X['ride-home'] = function () {
+  return M({ me: [262, 300] }) +
+    '<div class="float" style="top:16px;left:16px;right:16px;display:flex;gap:8px"><span class="pill"><img src="img/ride-icon-192.png" alt="">ETEL Ride</span><span style="flex:1"></span><a class="fab" aria-label="' + T('Menu', 'ምናሌ') + '" title="' + T('Menu', 'ምናሌ') + '">' + I('menu') + '</a></div>' +
+    '<div class="float" style="right:16px;bottom:372px"><a class="fab" aria-label="' + T('My location', 'የእኔ ቦታ') + '" title="' + T('My location', 'የእኔ ቦታ') + '">' + I('locate') + '</a></div>' +
+    '<div class="sheet"><div class="grab"></div><h1 class="h1">' + T('Where to?', 'ወዴት ይሄዳሉ?') + '</h1>' +
+    '<div class="input big" style="background:var(--sunken);border-color:transparent">' + I('search') + T('Search a place in Hawassa', 'በሐዋሳ ቦታ ይፈልጉ') + '</div>' +
+    '<div class="list">' +
+    '<div><span class="li-ic">' + I('home') + '</span><div class="li-t"><b>' + T('Home', 'ቤት') + '</b><small>Tabor, near St. Gabriel</small></div>' + I('right', 'r faint') + '</div>' +
+    '<div><span class="li-ic">' + I('history') + '</span><div class="li-t"><b>' + T('Piassa', 'ፒያሳ') + '</b><small>' + T('Main square · 2.4 km', 'ዋና አደባባይ · 2.4 ኪ.ሜ') + '</small></div>' + I('right', 'r faint') + '</div>' +
+    '<div><span class="li-ic">' + I('history') + '</span><div class="li-t"><b>' + T('Hawassa University', 'ሐዋሳ ዩኒቨርሲቲ') + '</b><small>' + T('Main gate · 4.8 km', 'ዋና በር · 4.8 ኪ.ሜ') + '</small></div>' + I('right', 'r faint') + '</div></div>' +
+    '<div class="row"><span class="chip plain">' + I('bajaj', 'sm') + T('Bajaj from ETB 60', 'ባጃጅ ከ60 ብር') + '</span><span class="chip plain">' + I('calendar', 'sm') + T('Book for later', 'ለኋላ ያስይዙ') + '</span></div></div>';
+};
+X['booking'] = function () {
+  var v = function (on, ic, n, sub, p, eta) { return '<div class="veh' + (on ? ' on' : '') + '"><span class="vi">' + I(ic, 'lg') + '</span><div><b>' + n + '</b><small>' + sub + '</small></div><div class="pr num">ETB ' + p + '<small>' + eta + '</small></div></div>'; };
+  return '<div class="map" style="bottom:auto;height:330px">' + hawassaMap({ w: 390, h: 330, route: 1, am: AM }) + '</div>' +
+    '<div class="float" style="top:16px;left:16px"><a class="fab" aria-label="' + T('Back', 'ተመለስ') + '">' + I('left') + '</a></div>' +
+    '<div class="sheet" style="top:300px"><div class="grab"></div>' +
+    '<div class="route"><span class="a"></span><b style="font-weight:500">' + T('Tabor, near St. Gabriel', 'ታቦር፣ ቅ. ገብርኤል አጠገብ') + '</b><span class="ln"></span><span></span><span class="b"></span><b style="font-weight:500">' + T('Hawassa University', 'ሐዋሳ ዩኒቨርሲቲ') + ' <span class="faint num" style="font-weight:400">· 4.1 km · 14 min</span></b></div>' +
+    v(1, 'bajaj', T('Bajaj', 'ባጃጅ'), T('3 seats · cheapest', '3 መቀመጫ · ርካሽ'), '145', T('3 min away', 'በ3 ደቂቃ')) +
+    v(0, 'car', T('Qute', 'ኪዩት'), T('4 seats · has doors', '4 መቀመጫ · በር ያለው'), '160', T('5 min away', 'በ5 ደቂቃ')) +
+    v(0, 'car', T('Car', 'መኪና'), T('4 seats · air con', '4 መቀመጫ · አየር ማቀዝቀዣ'), '210', T('7 min away', 'በ7 ደቂቃ')) +
+    '<div class="note">' + I('clock', 'sm') + '<span>' + T('Busy hours now: prices are 1.2× until 09:00. The final price can change if the route changes; we warn you first.', 'አሁን የሥራ ሰዓት ነው፤ ዋጋ እስከ 09:00 ×1.2 ነው። መንገዱ ከተቀየረ ዋጋ ሊቀየር ይችላል፤ አስቀድመን እናሳውቅዎታለን።') + '</span></div>' +
+    '<div class="row"><span class="li-ic" style="width:40px;height:40px">' + I('cash') + '</span><div class="li-t"><b>' + T('Cash', 'ጥሬ ገንዘብ') + '</b><small>' + T('Change payment', 'የክፍያ ዘዴ ይቀይሩ') + '</small></div>' + I('right', 'r faint') + '</div>' +
+    '<a class="btn primary big">' + T('Confirm Bajaj · ETB 145', 'ባጃጅ ያረጋግጡ · 145 ብር') + '</a></div>';
+};
+X['trip'] = function () {
+  return M({ route: 1, car: [262, 222] }) +
+    '<div class="float" style="top:16px;left:16px;right:16px;display:flex;gap:8px"><a class="fab" aria-label="' + T('Back', 'ተመለስ') + '">' + I('left') + '</a><span style="flex:1"></span><a class="sos" aria-label="' + T('Safety and SOS', 'ደህንነት እና የአደጋ ጥሪ') + '">' + I('shield', 'sm') + T('Safety', 'ደህንነት') + '</a></div>' +
+    '<div class="sheet"><div class="grab"></div>' +
+    '<div class="row"><div><div class="h2">' + T('Tesfaye is 2 min away', 'ተስፋዬ በ2 ደቂቃ ይደርሳል') + '</div><div class="muted">' + T('Meet at the Tabor main gate', 'በታቦር ዋና በር ይጠብቁ') + '</div></div></div>' +
+    '<div class="drv"><span class="avatar">TM</span><div style="flex:1"><b style="font-weight:600;font-size:16px">Tesfaye M.</b><div class="muted" style="font-size:13px">' + I('star', 'sm') + ' 4.8 · ' + T('Blue Bajaj', 'ሰማያዊ ባጃጅ') + '</div></div><span class="plate num">3-B 45218</span></div>' +
+    '<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--sunken)"><div style="flex:1"><b style="font-weight:600">' + T('Your trip PIN', 'የጉዞ ፒንዎ') + '</b><div class="muted" style="font-size:13px">' + T('Tell it to the driver to start', 'ለመጀመር ለአሽከርካሪው ይንገሩ') + '</div></div><div class="pin num"><span style="background:var(--surface)">4</span><span style="background:var(--surface)">7</span><span style="background:var(--surface)">1</span><span style="background:var(--surface)">9</span></div></div>' +
+    '<div class="acts"><a class="act">' + I('phone') + T('Call', 'ደውል') + '</a><a class="act">' + I('message') + T('Message', 'መልዕክት') + '</a><a class="act">' + I('share') + T('Share trip', 'ጉዞን አጋራ') + '</a></div>' +
+    '<div class="row muted" style="font-size:14px">' + I('cash', 'sm') + T('Cash · ETB 145 quote', 'ጥሬ · 145 ብር ግምት') + '<a class="r" style="color:var(--bad);font-weight:500">' + T('Cancel ride', 'ጉዞ ሰርዝ') + '</a></div></div>';
+};
+X['receipt'] = function () {
+  return '<div class="top"><a class="fab" style="box-shadow:none;background:var(--sunken)" aria-label="' + T('Close', 'ዝጋ') + '">' + I('x') + '</a><div class="ttl" style="text-align:center">' + T('Trip receipt', 'የጉዞ ደረሰኝ') + '</div><a class="fab" style="box-shadow:none;background:var(--sunken)" aria-label="' + T('Share', 'አጋራ') + '">' + I('share') + '</a></div><div class="body" style="gap:12px">' +
+    '<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px"><span style="width:52px;height:52px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center">' + I('check', 'lg') + '</span><div class="muted">' + T('You arrived · 11 Dec, 08:42', 'ደርሰዋል · ታኅሣሥ 2፣ 08:42') + '</div><div class="big-n num"><small>ETB</small><span class="gold-u">152.00</span></div><div class="muted" style="font-size:13px">' + T('Paid in cash to Tesfaye M.', 'ለተስፋዬ መ. በጥሬ ተከፍሏል') + '</div></div>' +
+    '<div class="card" style="padding:12px 16px"><div class="route" style="margin-bottom:8px"><span class="a"></span><span>Tabor <span class="faint num">08:28</span></span><span class="ln"></span><span></span><span class="b"></span><span>Hawassa University <span class="faint num">08:42</span></span></div><div class="lines num">' +
+    '<div><span>' + T('Base fare', 'መነሻ') + '</span><span>60.00</span></div><div><span>' + T('Distance 4.3 km', 'ርቀት 4.3 ኪ.ሜ') + '</span><span>66.65</span></div><div><span>' + T('Busy hours ×1.2', 'የሥራ ሰዓት ×1.2') + '</span><span>25.35</span></div><div class="tot"><span>' + T('Total', 'ጠቅላላ') + '</span><span>152.00</span></div></div>' +
+    '<div class="note info" style="margin-top:8px">' + I('check', 'sm') + '<span>' + T('Quote was ETB 145.00. The final price is ETB 7.00 more because the route was 0.2 km longer.', 'ግምቱ 145.00 ብር ነበር። መንገዱ 0.2 ኪ.ሜ ስለረዘመ 7.00 ብር ጨምሯል።') + '</span></div></div>' +
+    '<div style="text-align:center"><div class="h3" style="margin-bottom:10px">' + T('How was your trip?', 'ጉዞዎ እንዴት ነበር?') + '</div><div class="stars" style="justify-content:center">' + [1, 1, 1, 1, 0].map(function (f) { return '<svg class="ic' + (f ? ' f' : '') + '"><use href="#i-star"/></svg>'; }).join('') + '</div></div>' +
+    '<div><div class="lbl" style="margin-bottom:8px">' + T('Add a tip for Tesfaye (optional)', 'ለተስፋዬ ጉርሻ (አማራጭ)') + '</div><div class="tip num"><span>' + T('No tip', 'የለም') + '</span><span class="on">10</span><span>20</span><span>50</span></div></div>' +
+    '<a class="btn primary big" style="margin-top:auto">' + T('Done', 'ጨርሻለሁ') + '</a><a class="muted" style="text-align:center;font-size:14px">' + T('Report a problem with this trip', 'ስለዚህ ጉዞ ችግር ሪፖርት ያድርጉ') + '</a></div>';
+};
+X['driver-home'] = function () {
+  return '<div class="map" style="bottom:auto;height:520px">' + hawassaMap({ w: 390, h: 520, hex: 1, me: [250, 330], am: AM }) + '</div>' +
+    '<div class="float" style="top:16px;left:16px;right:16px;display:flex;gap:8px;align-items:center"><span class="pill"><img src="img/driver-icon-192.png" alt=""><span>' + T('Offline', 'ከመስመር ውጭ') + '</span></span><span style="flex:1"></span><a class="fab" aria-label="' + T('Menu', 'ምናሌ') + '">' + I('menu') + '</a></div>' +
+    '<div class="float" style="top:72px;left:16px"><span class="chip gold plain" style="height:32px;box-shadow:var(--sh-1)">' + I('flame', 'sm') + T('Busy now: Piassa, Tabor', 'አሁን የሚበዛበት: ፒያሳ፣ ታቦር') + '</span></div>' +
+    '<div class="sheet"><div class="grab"></div>' +
+    '<div class="row"><div><div class="lbl">' + T('Earned today', 'የዛሬ ገቢ') + '</div><div class="big-n num"><small>ETB</small><span class="gold-u">1,240.00</span></div></div><a class="r btn ghost" style="color:var(--link)">' + T('Details', 'ዝርዝር') + I('right', 'sm') + '</a></div>' +
+    '<div class="stat3 num"><div><small>' + T('Trips', 'ጉዞዎች') + '</small><b>9</b></div><div><small>' + T('Online', 'መስመር ላይ') + '</small><b>5 h 10</b></div><div><small>' + T('Rating', 'ደረጃ') + '</small><b>4.8</b></div></div>' +
+    '<div style="padding:12px;border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;gap:8px"><div class="row"><b style="font-weight:600">' + T('Cash commission due', 'ያልተከፈለ ኮሚሽን') + '</b><b class="r num">ETB 410 <span class="faint" style="font-weight:400">/ 500</span></b></div><div class="meter"><b style="width:82%"></b></div><div class="row"><small class="muted" style="font-size:13px;flex:1">' + T('At 500, cash trips pause until you pay.', '500 ሲደርስ የጥሬ ጉዞዎች ይቆማሉ።') + '</small><a class="btn" style="height:36px">' + T('Pay now', 'አሁን ክፈል') + '</a></div></div>' +
+    '<a class="btn primary big">' + I('bolt') + T('Go online', 'መስመር ላይ ግባ') + '</a></div>';
+};
+X['driver-request'] = function () {
+  var c = 2 * Math.PI * 28;
+  return M({ route: 1, me: [310, 300] }) +
+    '<div class="sheet" style="gap:16px"><div class="grab"></div>' +
+    '<div class="row"><div class="ring"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--sunken)" stroke-width="6"/><circle cx="32" cy="32" r="28" fill="none" stroke="var(--acc-ride)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * .4).toFixed(1) + '" transform="rotate(-90 32 32)"/></svg><b class="num">12</b></div><div><div class="lbl">' + T('New ride request · Bajaj', 'አዲስ የጉዞ ጥያቄ · ባጃጅ') + '</div><div class="big-n num"><small>ETB</small><span class="gold-u">145.00</span></div><div class="muted" style="font-size:13px">' + T('Cash · you keep ETB 130.50', 'ጥሬ · ለእርስዎ 130.50 ብር') + '</div></div></div>' +
+    '<div class="stat3 num"><div><small>' + T('To pickup', 'ወደ መነሻ') + '</small><b>0.8 km</b></div><div><small>' + T('Trip', 'ጉዞ') + '</small><b>4.1 km</b></div><div><small>' + T('Time', 'ጊዜ') + '</small><b>14 min</b></div></div>' +
+    '<div class="route"><span class="a"></span><b style="font-weight:500">Tabor, near St. Gabriel</b><span class="ln"></span><span></span><span class="b"></span><b style="font-weight:500">Hawassa University</b></div>' +
+    '<div class="row muted" style="font-size:14px"><span class="avatar" style="width:32px;height:32px;font-size:13px">SB</span>Selam B. · ' + I('star', 'sm') + ' 4.9 · ' + T('41 trips', '41 ጉዞዎች') + '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><a class="btn big" style="width:auto">' + T('Decline', 'አትቀበል') + '</a><a class="btn primary big" style="width:auto">' + T('Accept', 'ተቀበል') + '</a></div></div>';
+};
+X['courier-job'] = function () {
+  return '<div class="top navtop"><img src="img/courier-icon-192.png" alt=""><div class="ttl">' + T('Jobs near you', 'በአቅራቢያ ያሉ ሥራዎች') + '<small>' + T('Online · motorcycle', 'መስመር ላይ · ሞተር ሳይክል') + '</small></div><a class="fab" aria-label="' + T('Refresh', 'አድስ') + '">' + I('refresh') + '</a></div>' +
+    '<div class="body" style="padding-top:16px">' +
+    '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;border-color:var(--text)"><div class="row"><span class="tag exp">' + I('bolt', 'sm') + T('Express', 'ፈጣን') + '</span><span class="muted num" style="font-size:13px">' + T('Ready in 5 min', 'በ5 ደቂቃ ዝግጁ') + '</span><b class="r num" style="font-size:20px"><span class="gold-u">ETB 85.00</span></b></div>' +
+    '<div class="route"><span class="a"></span><div><b style="font-weight:600">Tana Pizza</b><div class="muted" style="font-size:13px">Piassa · ' + T('1.1 km from you', 'ከእርስዎ 1.1 ኪ.ሜ') + '</div></div><span class="ln" style="height:18px"></span><span></span><span class="b"></span><div><b style="font-weight:600">Atote, Block 14</b><div class="muted" style="font-size:13px">' + T('2.3 km trip · customer pays cash ETB 438', '2.3 ኪ.ሜ · ደንበኛ በጥሬ 438 ብር ይከፍላል') + '</div></div></div>' +
+    '<div class="note">' + I('package', 'sm') + '<span>' + T('2 pizzas, 1 drink · keep flat', '2 ፒዛ፣ 1 መጠጥ · ቀጥ አድርገው ይያዙ') + '</span></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><a class="btn big" style="width:auto">' + I('nav') + T('Map', 'ካርታ') + '</a><a class="btn primary big" style="width:auto">' + T('Take this job', 'ይህን ሥራ ውሰድ') + '</a></div></div>' +
+    [[T('Normal', 'መደበኛ'), 'Lewi Market', 'Menaharia', '3.0 km', '70.00'], [T('Normal', 'መደበኛ'), T('Package · small', 'ጥቅል · ትንሽ'), 'Arab Sefer', '4.6 km', '95.00']].map(function (j) {
+      return '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div class="row"><span class="chip plain">' + j[0] + '</span><b class="r num">ETB ' + j[4] + '</b></div><div style="font-weight:500">' + j[1] + ' <span class="faint">→</span> ' + j[2] + '</div><div class="muted num" style="font-size:13px">' + j[3] + '</div></div>';
+    }).join('') + '</div>' +
+    '<nav class="tabs">' + [['package', T('Jobs', 'ሥራዎች'), 1], ['route', T('Active', 'ንቁ')], ['wallet', T('Earnings', 'ገቢ')], ['user', T('Me', 'እኔ')]].map(function (t) { return '<span class="' + (t[2] ? 'on' : '') + '">' + I(t[0]) + t[1] + '</span>'; }).join('') + '</nav>';
+};
+X['customer-home'] = function () {
+  return '<div class="top"><img src="img/icon-192.png" alt=""><div class="ttl">' + T('Deliver to', 'የሚደርስበት') + '<small style="color:var(--text);font-weight:500;font-size:14px">Tabor, St. Gabriel ' + I('down', 'sm') + '</small></div><a class="fab" style="box-shadow:none;border:1px solid var(--border)" aria-label="' + T('Cart', 'ጋሪ') + '">' + I('cart') + '</a></div><div class="body">' +
+    '<div class="input big" style="background:var(--sunken);border-color:transparent">' + I('search') + T('Food, shops, medicine…', 'ምግብ፣ ሱቆች፣ መድኃኒት…') + '</div>' +
+    '<div class="active"><span class="li-ic">' + I('bike') + '</span><div style="flex:1"><b style="font-weight:600">' + T('Your order is on the way', 'ትዕዛዝዎ በመንገድ ላይ ነው') + '</b><small>Tana Pizza · Kebede R. · ' + T('arrives 13:05', '13:05 ይደርሳል') + '</small></div>' + I('right') + '</div>' +
+    '<div class="svc">' + [['food', T('Food', 'ምግብ')], ['cart', T('Market', 'ገበያ')], ['pharmacy', T('Pharmacy', 'ፋርማሲ')], ['package', T('Send a package', 'ጥቅል ይላኩ')]].map(function (s) { return '<span><i>' + I(s[0], 'lg') + '</i>' + s[1] + '</span>'; }).join('') + '</div>' +
+    '<div class="row"><h2 class="h3">' + T('Open near you', 'በአቅራቢያ ክፍት') + '</h2><a class="r" style="color:var(--link);font-size:14px;font-weight:500">' + T('See all', 'ሁሉንም') + '</a></div>' +
+    [['TP', '#B4432F', 'Tana Pizza', T('Pizza, burgers · 25-35 min', 'ፒዛ፣ በርገር · 25-35 ደቂቃ'), '4.7'], ['HC', '#1C2C55', 'Haile Cafe', T('Ethiopian, coffee · 20-30 min', 'የኢትዮጵያ ምግብ፣ ቡና · 20-30 ደቂቃ'), '4.8'], ['LM', '#12805C', 'Lewi Market', T('Groceries · 30-45 min', 'የምግብ ሸቀጥ · 30-45 ደቂቃ'), '4.5']].map(function (s) {
+      return '<div class="shop"><span class="lg" style="background:' + s[1] + '">' + s[0] + '</span><div><b>' + s[2] + '</b><small>' + s[3] + '</small><small style="display:block">' + T('Delivery ETB 40', 'ማድረሻ 40 ብር') + '</small></div><span class="chip plain num">' + I('star', 'sm') + s[4] + '</span></div>';
+    }).join('') + '</div>' +
+    '<nav class="tabs">' + [['home', T('Home', 'መነሻ'), 1], ['receipt', T('Orders', 'ትዕዛዞች')], ['wallet', T('EtelPay', 'ኢትኤል ፔይ')], ['user', T('Me', 'እኔ')]].map(function (t) { return '<span class="' + (t[2] ? 'on' : '') + '">' + I(t[0]) + t[1] + '</span>'; }).join('') + '</nav>';
+};
+X['package-step'] = function () {
+  var sz = function (on, ic, n, d, p) { return '<div class="size' + (on ? ' on' : '') + '"><span class="li-ic" style="width:48px;height:48px">' + I(ic, 'lg') + '</span><div><b style="font-weight:600;display:block">' + n + '</b><small class="muted" style="font-size:13px">' + d + '</small></div><div class="row"><b class="num">ETB ' + p + '</b><span class="radio"></span></div></div>'; };
+  return '<div class="top"><a class="fab" style="box-shadow:none;background:var(--sunken)" aria-label="' + T('Back', 'ተመለስ') + '">' + I('left') + '</a><div class="ttl">' + T('Send a package', 'ጥቅል ይላኩ') + '<small>' + T('Step 2 of 4', 'ደረጃ 2 ከ4') + '</small></div></div><div class="body">' +
+    '<div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i></div>' +
+    '<h1 class="h1">' + T('What are you sending?', 'ምን ይልካሉ?') + '</h1>' +
+    sz(0, 'file', T('Envelope', 'ፖስታ'), T('Papers, keys · up to 1 kg', 'ወረቀት፣ ቁልፍ · እስከ 1 ኪ.ግ'), '60') +
+    sz(1, 'package', T('Small box', 'ትንሽ ሳጥን'), T('Fits on a motorcycle · up to 5 kg', 'በሞተር ሳይክል · እስከ 5 ኪ.ግ'), '90') +
+    sz(0, 'truck', T('Large', 'ትልቅ'), T('Needs a Bajaj · up to 30 kg', 'ባጃጅ ያስፈልጋል · እስከ 30 ኪ.ግ'), '180') +
+    '<div class="field"><label>' + T('Note for the courier (optional)', 'ለመልእክተኛው ማስታወሻ (አማራጭ)') + '</label><div class="input big" style="color:var(--text-3)">' + T('e.g. Fragile, glass inside', 'ለምሳሌ፦ የሚሰበር') + '</div></div>' +
+    '<a class="row" style="color:var(--link);font-weight:500">' + I('camera') + T('Add a photo (helps the courier)', 'ፎቶ ያክሉ') + '</a>' +
+    '<div style="margin-top:auto" class="row"><div><div class="lbl">' + T('Price so far', 'እስካሁን ዋጋ') + '</div><b class="num" style="font-size:20px">ETB 90.00</b></div><a class="btn primary big r" style="width:200px">' + T('Continue', 'ቀጥል') + I('right', 'sm') + '</a></div></div>';
+};
+X['login'] = function () {
+  return '<div class="top" style="justify-content:flex-end"><span class="btn" style="height:36px">' + I('globe', 'sm') + (AM ? 'አማርኛ' : 'English') + I('down', 'sm') + '</span></div><div class="body" style="gap:20px;padding-top:8px">' +
+    '<div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center"><img src="img/icon-192.png" alt="ETEL" style="width:72px;height:72px;border-radius:18px"><h1 class="h1">' + T('Welcome to ETEL', 'እንኳን ወደ ኢትኤል በደህና መጡ') + '</h1><div class="muted">' + T('Delivery and rides in Hawassa', 'በሐዋሳ ማድረስ እና ጉዞ') + '</div></div>' +
+    '<div class="field"><label>' + T('Phone number', 'ስልክ ቁጥር') + '</label><div class="input big"><b style="font-weight:500">+251</b><span style="width:1px;height:24px;background:var(--border)"></span><span class="num">91 123 4567</span></div></div>' +
+    '<div class="field"><label>' + T('Password', 'የይለፍ ቃል') + '</label><div class="input big"><span style="letter-spacing:.2em">••••••••</span><a class="r" style="margin-left:auto;color:var(--text-2)" aria-label="' + T('Show password', 'የይለፍ ቃል አሳይ') + '">' + I('eye') + '</a></div><a style="display:block;margin-top:8px;color:var(--link);font-size:14px;font-weight:500">' + T('Forgot password?', 'የይለፍ ቃል ረሱ?') + '</a></div>' +
+    '<a class="btn primary big">' + T('Sign in', 'ግባ') + '</a>' +
+    '<div class="or">' + T('or', 'ወይም') + '</div>' +
+    '<a class="btn big">' + I('idcard') + T('Continue with EtelID', 'በኢትኤል መታወቂያ ይቀጥሉ') + '</a>' +
+    '<div style="margin-top:auto;text-align:center;font-size:14px" class="muted">' + T('New here?', 'አዲስ ነዎት?') + ' <a style="color:var(--link);font-weight:500">' + T('Create an account', 'መለያ ይፍጠሩ') + '</a></div></div>';
+};
+X['states'] = function () {
+  var sk = '<div class="card" style="padding:14px;display:flex;gap:12px;align-items:center"><div class="sk" style="width:48px;height:48px;border-radius:12px"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="sk" style="height:14px;width:70%"></div><div class="sk" style="height:12px;width:45%"></div></div></div>';
+  return '<div class="offline">' + I('signal', 'sm') + '<span style="flex:1">' + T('No internet. Showing saved data from 08:12.', 'ኢንተርኔት የለም። ከ08:12 የተቀመጠ መረጃ እያሳየን ነው።') + '</span><b>' + T('Retry', 'እንደገና') + '</b></div>' +
+    '<div class="body" style="padding-top:16px"><div class="lbl">' + T('1 · Loading (skeleton, no spinner)', '1 · በመጫን ላይ') + '</div>' + sk + sk +
+    '<div class="lbl">' + T('2 · Empty', '2 · ባዶ') + '</div><div class="card" style="padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px"><span class="li-ic" style="width:48px;height:48px">' + I('receipt', 'lg') + '</span><b style="font-weight:600">' + T('No orders yet', 'እስካሁን ትዕዛዝ የለም') + '</b><span class="muted" style="font-size:14px">' + T('Your food and package orders will show here.', 'የምግብ እና የጥቅል ትዕዛዞችዎ እዚህ ይታያሉ።') + '</span><a class="btn" style="margin-top:4px">' + T('Find a shop', 'ሱቅ ይፈልጉ') + '</a></div>' +
+    '<div class="lbl">' + T('3 · Error', '3 · ስህተት') + '</div><div class="note bad" style="font-size:14px">' + I('alert', 'sm') + '<div><b style="display:block">' + T('Could not load your orders', 'ትዕዛዞችዎን መጫን አልተቻለም') + '</b><span>' + T('Nothing was lost. Check your connection and try again.', 'ምንም አልጠፋም። ግንኙነትዎን ይፈትሹ እና እንደገና ይሞክሩ።') + '</span><div style="margin-top:8px"><a class="btn" style="height:36px">' + I('refresh', 'sm') + T('Try again', 'እንደገና ሞክር') + '</a></div></div></div></div>';
+};
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('root').innerHTML = '<div class="ph">' + X[S]() + '</div>';
+});
+</script>
+</body>
+</html>
