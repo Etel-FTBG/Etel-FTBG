@@ -77,3 +77,77 @@ html body #orders-container > .sgo { background: transparent !important; border:
   html body .user-profile > div:last-child { max-width: 128px; }
 }
 /* ==== end header ==== */
+
+/* Light page surfaces for Dashboard, My Services and Settings: the old text colours are light-on-dark, so flip the variables inside these pages. */
+html body #page-dashboard, html body #page-services, html body #page-settings { --text: #061230; --text-dim: #4A5672; --text-faint: #4A5672; --border: #D5DCEA; --border-light: #D5DCEA; --border-lt: #D5DCEA; --gold-lt: #061230;
+  --sgo-surface: #FFFFFF; --sgo-sunken: #F2F5FA; --sgo-border: #D5DCEA; --sgo-text: #061230; --sgo-text-2: #4A5672; --sgo-gold: #F6C22B; --sgo-gold-ink: #061230;
+  --sgo-ok: #0F7552; --sgo-ok-bg: #E5F5EE; --sgo-warn: #8A5000; --sgo-warn-bg: #FEF1DC; --sgo-bad: #C0362C; --sgo-bad-bg: #FCEAE8; --sgo-info: #0F5FD6; --sgo-info-bg: #E3EEFF; color: var(--text); }
+
+/* ==== dashboard ==== */
+html body #page-dashboard .kpi-card { background: #FFFFFF !important; border: 1px solid #D5DCEA !important; border-radius: 16px !important; box-shadow: none !important; transform: none !important; padding: 18px !important; }
+html body #page-dashboard .kpi-card::before, html body #page-dashboard .kpi-card::after { display: none !important; }
+html body #page-dashboard .kpi-label { font-size: 14px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #4A5672 !important; margin-bottom: 8px !important; }
+html body #page-dashboard .kpi-value { font-size: 30px !important; font-weight: 700 !important; color: #061230 !important; background: none !important; -webkit-text-fill-color: #061230 !important; text-shadow: none !important; }
+html body #page-dashboard .kpi-change { font-size: 14px !important; color: #4A5672 !important; font-weight: 500 !important; opacity: 1 !important; }
+html body #page-dashboard .card { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body #page-dashboard .card::before { display: none !important; }
+html body #page-dashboard .card-header { background: transparent !important; border: 0 !important; padding: 0 0 12px !important; }
+html body #page-dashboard .card-title { font-size: 18px !important; font-weight: 700 !important; color: #061230 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #page-dashboard .btn-small { min-height: 44px !important; font-size: 14px !important; }
+.sgs-new { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; padding: 14px 16px; border-radius: 16px; background: #FEF1DC; border: 1px solid #F2D9A8; color: #8A5000; font-family: 'Outfit', 'Noto Sans Ethiopic', 'Poppins', sans-serif; }
+.sgs-new[hidden] { display: none; }
+.sgs-new-t { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.sgs-new-t b { font-size: 22px; }
+.sgs-new .e-ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sgs-main { min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #F6C22B; color: #061230; font: 700 16px/1.2 inherit; font-family: inherit; cursor: pointer; box-shadow: none; }
+.sgs-main:focus-visible { outline: 3px solid #0F5FD6; outline-offset: 2px; }
+/* ==== end dashboard ==== */
+
+/* ==== services ==== */
+html body #page-services .card { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body #page-services .card::before { display: none !important; }
+html body #page-services .card-header { background: transparent !important; border: 0 !important; padding: 0 0 12px !important; }
+html body #page-services .card-title { font-size: 18px !important; font-weight: 700 !important; color: #061230 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #page-services .card-header .btn { min-height: 44px !important; font-size: 14px !important; font-weight: 600 !important; border-radius: 12px !important; box-shadow: none !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #page-services .card-header .btn-primary { background: #F6C22B !important; color: #061230 !important; border: 0 !important; }
+html body #page-services .card-header .btn-secondary { background: transparent !important; color: #061230 !important; border: 1px solid #D5DCEA !important; }
+html body #services-container, html body #services-container > .sgo { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
+.sgs-search { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; margin: 0 0 12px; border: 1px solid var(--sgo-border); border-radius: 12px; background: var(--sgo-surface); color: var(--sgo-text-2); }
+.sgs-search input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: transparent; color: var(--sgo-text); font: 500 16px/1.2 inherit; font-family: inherit; }
+.sgs-search:focus-within { outline: 3px solid var(--sgo-info); outline-offset: 1px; }
+.sgs-search .e-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sgs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.sgs-item { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 14px; padding: 14px; background: var(--sgo-surface); border: 1px solid var(--sgo-border); border-radius: 16px; color: var(--sgo-text); font-family: 'Outfit', 'Noto Sans Ethiopic', 'Poppins', sans-serif; }
+.sgs-item.hidden { opacity: .78; }
+.sgs-img { width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: var(--sgo-sunken); display: flex; align-items: center; justify-content: center; grid-row: span 2; }
+.sgs-img img { width: 100%; height: 100%; object-fit: cover; }
+.sgs-ph .e-ic { width: 28px; height: 28px; fill: none; stroke: var(--sgo-text-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sgs-info { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sgs-name { font-size: 17px; font-weight: 700; color: var(--sgo-text); overflow-wrap: anywhere; }
+.sgs-info small { color: var(--sgo-text-2); font-size: 14px; text-transform: capitalize; }
+.sgs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.sgs-price { font-size: 17px; font-weight: 700; }
+.sgs-stock { color: var(--sgo-text-2); font-size: 14px; }
+.sgs-side { grid-column: 1 / -1; }
+.sgs-sw { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.sgs-sw input { width: 22px; height: 22px; accent-color: #0F7552; cursor: pointer; }
+.sgs-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+/* ==== end services ==== */
+
+/* ==== settings ==== */
+html body #page-settings .card { background: #FFFFFF !important; border: 1px solid #D5DCEA !important; border-radius: 16px !important; box-shadow: none !important; margin-bottom: 16px !important; color: #061230 !important; }
+html body #page-settings .card::before, html body #page-settings .card::after { display: none !important; }
+html body #page-settings [style*="gradient"] { background: #F2F5FA !important; border-color: #D5DCEA !important; }
+html body #page-settings .card-header { background: transparent !important; border-color: #D5DCEA !important; }
+html body #page-settings .card-title { font-size: 18px !important; font-weight: 700 !important; color: #061230 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #page-settings p[style], html body #page-settings div[style*="font-size:11px"], html body #page-settings span[style*="font-size:11px"] { font-size: 13px !important; color: #4A5672 !important; letter-spacing: 0 !important; }
+html body #page-settings p[style*="uppercase"] { text-transform: none !important; font-weight: 700 !important; color: #061230 !important; font-size: 15px !important; }
+html body #page-settings .field-label { font-size: 14px !important; font-weight: 600 !important; color: #061230 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #page-settings .field-input, html body #page-settings select, html body #page-settings textarea, html body #page-settings input[type="text"], html body #page-settings input[type="tel"], html body #page-settings input[type="time"], html body #page-settings input[type="number"] { min-height: 44px !important; font-size: 16px !important; background: #FFFFFF !important; color: #061230 !important; border: 1px solid #B9C3D9 !important; border-radius: 12px !important; box-shadow: none !important; }
+html body #page-settings .field-input:focus, html body #page-settings select:focus, html body #page-settings textarea:focus { outline: 3px solid #0F5FD6 !important; outline-offset: 1px !important; }
+html body #page-settings .btn { min-height: 44px !important; font-size: 15px !important; font-weight: 600 !important; border-radius: 12px !important; box-shadow: none !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #page-settings .btn-primary { background: #F6C22B !important; color: #061230 !important; border: 0 !important; font-weight: 700 !important; }
+html body #page-settings .btn-secondary, html body #page-settings label.btn { background: transparent !important; color: #061230 !important; border: 1px solid #B9C3D9 !important; }
+html body #page-settings .card-body * { text-shadow: none !important; }
+html body #page-settings [style*="font-size:9"], html body #page-settings [style*="font-size:10"], html body #page-settings [style*="font-size: 10"], html body #page-settings [style*="font-size:11"], html body #page-settings [style*="font-size:12"], html body #page-settings [style*="font-size: 11"], html body #page-settings [style*="font-size: 12"] { font-size: 13px !important; }
+/* ==== end settings ==== */

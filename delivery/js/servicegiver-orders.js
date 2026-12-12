@@ -62,6 +62,7 @@ function drawRecent(orders) {
   }).join('') + '</ul>';
 }
 window.renderAllOrders = drawAll;
+window.SgOrders = { showTab: function (t) { tab = t; drawAll(window._sgOrders || []); } };   // used by the dashboard button (js/servicegiver-screens.js)
 window.renderRecentOrders = drawRecent;
 document.addEventListener('click', function (e) {
   var t = e.target.closest ? e.target.closest('[data-sgo-tab]') : null; if (!t) return;

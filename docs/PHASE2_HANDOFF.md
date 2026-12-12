@@ -22,8 +22,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Payments: Mark as part paid | MERGED #1194 |
 | Admin Shops (service givers) page + side drawer (no picture: same look) | MERGED #1195 |
 | Service Giver app: Orders screen (no picture) | MERGED #1196 |
-| Service Giver app: phone header | draft PR (12 Dec 2026) |
-| **Next: Service Giver app: dashboard tiles, My Services, Settings (one screen per PR)** | not started |
+| Service Giver app: phone header | MERGED #1197 |
+| Service Giver app: dashboard tiles, My Services, Settings (three screens in one PR because Dagi said "at once") | draft PR (12 Dec 2026) |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -192,3 +192,11 @@ give the WHOLE file.
 - Block `/* ==== header (phone) ==== */` at the end of `css/servicegiver-p2.css` (now `?v=2`, sw etel-v378). Up to 900px wide: 44px menu button, logo icon and subtitle hidden, "ETEL Pro" never shrinks, the shop name and the open/closed line stay on one line each and are cut with "..." (13px or more), the avatar is hidden up to 420px. The language button (`#etel-lang-btn`, drawn by etel-langs) no longer covers the logo.
 - HTML ids and `data-act` buttons are unchanged (guard checks them). Desktop header is unchanged.
 - Guard `tests/ci/check_sg_header.py`. Browser test run by hand (38 checks at 360, 390, 430, 820 px, English and Amharic), not in CI.
+
+## Service Giver app - dashboard, My Services, Settings (one PR)
+
+- `js/servicegiver-screens.js?v=1` (new) + blocks `dashboard`, `services`, `settings` in `css/servicegiver-p2.css` (`?v=3`), orders.js `?v=2` (adds `window.SgOrders.showTab`), sw etel-v379. Client only, no API change.
+- Dashboard: flat white tiles (no gradient or glow), a "N new orders waiting" strip with a gold "See new orders" button (opens Orders on the New tab).
+- My Services: `renderServices` is replaced: search box, tabs All / Available / Hidden / Sold out, item cards. Old buttons stay (`toggleItem`, `setSoldOut`, `openEditItemModal`, `deleteItemFromButton`). Item text always goes through `escapeHtml`.
+- Settings: restyle only (white cards, 44px fields and buttons, gold main button, nothing under 13px).
+- Guard `tests/ci/check_sg_screens.py`. Browser test run by hand (34 checks, desktop + phone + Amharic), not in CI. Amharic rows are a DRAFT.

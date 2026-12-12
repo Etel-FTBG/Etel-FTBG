@@ -28,7 +28,7 @@ def read(p):
 html = read('servicegiver.html')
 sw = read('sw.js')
 js = read('js/servicegiver-orders.js')
-css = read('css/servicegiver-p2.css')
+css = re.sub(r'\[style\*="[^"]*"\]', '', read('css/servicegiver-p2.css'))   # attribute selectors that point at old inline styles are not styles
 
 for p in ('js/servicegiver-orders.js', 'css/servicegiver-p2.css'):
     path = os.path.join(root, p)
