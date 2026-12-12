@@ -1,0 +1,47 @@
+/* ETEL Shop - Money (STEP 5). Loaded after servicegiver-menu.css (uses the --sgf-* variables, light and dark).
+   Gold = one thin money line on Earnings (no button on this screen). Green = the active period and the accent of this app.
+   No gradients, no glow, no emoji, no fee. Rules start with "html body:not(#sgf)" and use !important because the old css paints these cards. */
+html body:not(#sgf) #page-payments { max-width: 900px; }
+html body:not(#sgf) #page-payments .page-title { font-size: 26px !important; font-weight: 600 !important; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; background: none !important; }
+html body:not(#sgf) #page-payments .page-subtitle { font-size: 15px !important; color: var(--sgf-text-2) !important; margin-bottom: 18px !important; }
+html body:not(#sgf) #page-payments .card { background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; border-radius: 16px !important; box-shadow: none !important; }
+html body:not(#sgf) #page-payments .card-title { font-size: 17px !important; font-weight: 600 !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) #page-payments #sg-fr-range { display: none !important; }
+
+html body:not(#sgf) .sgy-range { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+html body:not(#sgf) .sgy-range button { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--sgf-border) !important; background: var(--sgf-surface) !important; color: var(--sgf-text) !important; font: 500 14px/1 Outfit, "Noto Sans Ethiopic", sans-serif; cursor: pointer; }
+html body:not(#sgf) .sgy-range button[aria-pressed="true"] { background: var(--sgf-acc-bg) !important; border-color: var(--sgf-acc) !important; color: var(--sgf-acc) !important; font-weight: 600; }
+html body:not(#sgf) .sgy-range button:focus-visible, html body:not(#sgf) .sgy-state button:focus-visible { outline: 2px solid #1F7BFF; outline-offset: 2px; }
+
+html body:not(#sgf) .sgy-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 18px; }
+html body:not(#sgf) .sgy-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: var(--sgf-sunken) !important; border: 1px solid var(--sgf-border) !important; color: var(--sgf-text) !important; min-width: 0; }
+html body:not(#sgf) .sgy-earn { border-top: 3px solid var(--sgf-gold) !important; }
+html body:not(#sgf) .sgy-cl { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgy-cl .e-ic { color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgy-big { font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--sgf-text) !important; overflow-wrap: anywhere; }
+html body:not(#sgf) .sgy-card small { font-size: 13px; color: var(--sgf-text-2) !important; }
+
+html body:not(#sgf) .sgy-h { margin: 4px 0 10px; font-size: 17px; font-weight: 600; color: var(--sgf-text) !important; }
+html body:not(#sgf) .sgy-grp { margin: 0 0 14px; }
+html body:not(#sgf) .sgy-gh { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; color: var(--sgf-text) !important; border-bottom: 1px solid var(--sgf-border); }
+html body:not(#sgf) .sgy-gh span { font-weight: 600; }
+html body:not(#sgf) .sgy-rows { list-style: none; margin: 0; padding: 0; }
+html body:not(#sgf) .sgy-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--sgf-border); }
+html body:not(#sgf) .sgy-rn { font-size: 15px; font-weight: 500; color: var(--sgf-text) !important; }
+html body:not(#sgf) .sgy-rs { flex: 1 1 140px; min-width: 0; font-size: 13px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgy-ra { font-size: 15px; font-weight: 600; color: var(--sgf-text) !important; }
+
+html body:not(#sgf) .sgy-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 16px; text-align: center; font-size: 15px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgy-state span { font-size: 14px; }
+html body:not(#sgf) .sgy-state .e-ic { color: var(--sgf-text-2) !important; width: 28px; height: 28px; }
+html body:not(#sgf) .sgy-state button { min-height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--sgf-border) !important; background: var(--sgf-surface) !important; color: var(--sgf-text) !important; font: 500 14px/1 Outfit, "Noto Sans Ethiopic", sans-serif; cursor: pointer; }
+html body:not(#sgf) .sgy-spin { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--sgf-border); border-top-color: var(--sgf-acc); animation: sgyspin 800ms linear infinite; }
+@keyframes sgyspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html body:not(#sgf) .sgy-spin { animation: none; } }
+
+html body:not(#sgf) .sgy-pay { margin: 0 0 16px; padding: 16px; border-radius: 16px; background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; }
+html body:not(#sgf) .sgy-p { margin: 0 0 12px; font-size: 14px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgy-pay .btn { min-height: 44px; margin-top: 12px; background: var(--sgf-surface) !important; color: var(--sgf-text) !important; border: 1px solid var(--sgf-border) !important; box-shadow: none !important; font-size: 14px; }
+html body:not(#sgf) .sgy-oldpay { display: none !important; }
+
+@media (max-width: 420px) { html body:not(#sgf) .sgy-cards { grid-template-columns: 1fr; } html body:not(#sgf) .sgy-big { font-size: 24px; } }

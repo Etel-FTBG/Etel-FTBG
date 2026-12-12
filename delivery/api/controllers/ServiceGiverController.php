@@ -1943,6 +1943,7 @@ case 'sg_financial_report': {
     }
     if (!$ctx) fail('Service giver profile not found', 404);
 
+    // A cancelled order is not money awaiting payment: it is left out of the unpaid figures (paid money stays as it is).
     $days = isset($_GET['days']) ? trim($_GET['days']) : (isset($body['days']) ? trim($body['days']) : '30');
     $dateFilter = 'o.placed_at >= DATE_SUB(NOW(), INTERVAL ' . (ctype_digit($days) ? intval($days) : 30) . ' DAY)';
     if ($days === 'all') $dateFilter = '1=1';
@@ -1951,8 +1952,8 @@ case 'sg_financial_report': {
         $s = $pdo->prepare("SELECT o.payment_method,
                                     SUM(CASE WHEN o.payment_status='paid' THEN 1 ELSE 0 END) AS paid_count,
                                     SUM(CASE WHEN o.payment_status='paid' THEN o.fare_total ELSE 0 END) AS paid_total,
-                                    SUM(CASE WHEN o.payment_status!='paid' THEN 1 ELSE 0 END) AS unpaid_count,
-                                    SUM(CASE WHEN o.payment_status!='paid' THEN o.fare_total ELSE 0 END) AS unpaid_total
+                                    SUM(CASE WHEN o.payment_status!='paid' AND o.status<>'cancelled' THEN 1 ELSE 0 END) AS unpaid_count,
+                                    SUM(CASE WHEN o.payment_status!='paid' AND o.status<>'cancelled' THEN o.fare_total ELSE 0 END) AS unpaid_total
                              FROM order_assignments oa
                              JOIN orders o ON o.id = oa.order_id
                              WHERE oa.service_giver_id = ? AND $dateFilter
