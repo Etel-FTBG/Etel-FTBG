@@ -2814,3 +2814,28 @@ Road fund	የመንገድ ፈንድ
 Technical inspection	ቴክኒካል ፍተሻ				
 ID checked	መታወቂያ ተረጋግጧል				
 Vehicle photos and plate	የተሽከርካሪ ፎቶ እና ታርጋ				
+Refunds	ተመላሽ ገንዘብ				
+Payouts	ወጪ ክፍያዎች				
+Check your bank or Telebirr SMS before you confirm.	ከማረጋገጥዎ በፊት የባንክዎን ወይም የቴሌብር መልዕክት ያረጋግጡ።				
+A payment can be confirmed only when the amount matches the order total and the reference was never used before.	ክፍያ ሊረጋገጥ የሚችለው መጠኑ ከትዕዛዙ ጠቅላላ ጋር ሲመሳሰል እና ማጣቀሻው ከዚህ በፊት ሳይጠቀም ሲቀር ብቻ ነው።				
+Method	የክፍያ መንገድ				
+Customer says, ETB	ደንበኛው የላከው፣ ብር				
+Order total, ETB	የትዕዛዝ ጠቅላላ፣ ብር				
+Reference	ማጣቀሻ				
+Matches	ይመሳሰላል				
+Amount low	መጠኑ አነስተኛ ነው				
+Ref. used before	ማጣቀሻ ቀድሞ ተጠቅሟል				
+Order already paid	ትዕዛዙ አስቀድሞ ተከፍሏል				
+Nothing to confirm	የሚረጋገጥ ነገር የለም				
+New Telebirr and bank payments will show here.	አዳዲስ የቴሌብር እና የባንክ ክፍያዎች እዚህ ይታያሉ።				
+This payment does not match	ይህ ክፍያ አይመሳሰልም				
+Confirm this payment?	ይህን ክፍያ ያረጋግጣሉ?				
+Order total	የትዕዛዝ ጠቅላላ				
+Customer says sent	ደንበኛው የላከው				
+Missing, ETB	የጎደለ፣ ብር				
+Why are you deciding this? (saved in the history)	ይህን ለምን ወሰኑ? (በታሪክ ውስጥ ይቀመጣል)				
+Reject payment	ክፍያውን ውድቅ አድርግ				
+Confirm payment	ክፍያውን አረጋግጥ				
+This order is already paid	ይህ ትዕዛዝ አስቀድሞ ተከፍሏል				
+The amount is below the order total	መጠኑ ከትዕዛዙ ጠቅላላ በታች ነው				
+Reject it, or ask the customer to pay the rest.	ውድቅ ያድርጉት፣ ወይም ደንበኛው የቀረውን እንዲከፍል ይጠይቁ።				

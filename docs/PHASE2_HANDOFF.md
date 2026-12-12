@@ -16,10 +16,12 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Orders dropdown words follow the language (Amharic) | MERGED #1188 |
 | Orders: New phone order (staff book a package for a caller) | MERGED #1189 |
 | Admin Rides page + side drawer (picture 3) | MERGED #1190 |
-| Admin Drivers page + side drawer (picture 4) | draft PR (12 Dec 2026) |
-| **Next: Admin Payments page (picture 5)** | not started |
+| Admin Drivers page + side drawer (picture 4) | MERGED #1191 |
+| Bell links no longer open blank pages; `tools/zip_needs.py` | MERGED #1192 |
+| Admin Payments page (picture 5) | draft PR (12 Dec 2026) |
+| **Next: Users / Customers (picture not drawn: ask Dagi)** | not started |
 
-Order after that, one draft PR each: Payments / Money (picture 5), Users / Customers, Shops, Settings + Shield,
+Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
 then the rest of the admin pages. Then **Step 2B: the phone apps**, one
 screen per PR (Ride app first), from `docs/phase2-mockups/apps.html`.
 
@@ -151,3 +153,14 @@ give the WHOLE file.
 - Drawer: owed note, This week (trips, earned = fare minus what Etel kept, rating), Ready to drive (ID, licence, vehicle photos and plate, insurance, technical inspection, road fund), History (suspension, top-ups, reminders), footer Send pay reminder / Review and approve, Call, Suspend / Let drive again.
 - NOT built: "Accept rate" (offers are not stored per driver, so the tile shows Rating), "since Oct 2026" uses the account date, the live map stays in More details.
 - `admin-drv.js?v=1`, `admin-drv-dr.js?v=1`, `admin-drv.css?v=1`, `admin-ride-drivers.js?v=4`, sw etel-v373. Guard `tests/ci/check_admin_drivers.py`; smoke `tests/admin_drivers_smoke.py`.
+
+## Payments page (picture 5) - what is built and what is not
+
+- New queue `#payp` on top of `#panel-telebirr` (`js/admin-pay.js`, `css/admin-pay.css`; reuses the `ordp-*` look and the `po-*` dialog frame from the phone-order dialog). The OLD Payments hub (`js/admin-payments-hub.js`, `#pay-hub`) is moved under "More details" and shows for the other four tabs.
+- Server: `admin_payments_page` (read only, `finance.view`) and `admin_payment_reject` (`finance.manage`, reason of 3+ letters, only a payment still pending, writes the reason to `bank_payments.notes` / `telebirr_payments.error_message` and a `payment_reject` line to the staff audit log). Library `api/lib/admin_payments_page.php`.
+- Tab 1 "Payments to confirm": pending Telebirr and bank rows, longest wait first, each with a check: Matches / Amount low / Ref. used before (another verified bank payment or completed Telebirr payment with the same reference, spaces, dashes and case ignored) / Order already paid. A clean row has a gold Confirm; a row that does not match has Review (the dialog with order total, what the customer says, missing, the reference used before, a reason box, Back and Reject payment).
+- Confirm does NOT go through the new controller: it calls the old `admin_confirm_bank_payment` / `admin_confirm_telebirr_payment`, which hold the money rules (`lib/manual_pay_guard.php`). The new controller never marks an order paid (the guard test checks this).
+- Waiting minutes come from the database clock (`TIMESTAMPDIFF`), because PHP and the database can run in different time zones.
+- Tabs 2-5 (Cash to collect ETB x, Refunds, Payouts, Reports) open the old hub on its Cash, Online (Chapa payments with the "paid but cancelled, refund this customer" flag), Payout changes and Overview tabs. Counts: cash to collect = delivered, unpaid, not Chapa; refunds = Chapa paid but the order was cancelled (90 days); payouts = payout-detail change requests waiting.
+- NOT built: **"Mark as part paid"** (in the picture). The orders table has no part-paid state (`payment_status` is unpaid / paid / refunded) and a customer who pays the rest is blocked by the rule that a payment must cover the order total. It needs an owner decision and a migration first. Refunds are still done by hand at Chapa; the Refunds tab only shows the list. The global "search phone, order, ride, person" box in the picture is the frame's search, not changed here.
+- `admin-pay.js?v=1`, `admin-pay.css?v=1`, sw etel-v374. Guard `tests/ci/check_admin_payments.py`; smoke `tests/admin_payments_smoke.py`.
