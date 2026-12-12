@@ -1,0 +1,229 @@
+/* ============================================================
+   ETEL Admin - Orders (Phase 2, picture 2). Drawn by js/admin-ord.js and js/admin-ord-dr.js
+   into #ordp at the top of #panel-orders, and the side drawer #ordp-dr. Tokens from css/etel-tokens.css.
+   Rules start with "html body:not(#af)" to beat the old admin CSS (see admin-frame.css).
+   ============================================================ */
+html body:not(#af) .ordp { font-family: var(--font); color: var(--text); display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+html body:not(#af) .ordp *, html body:not(#af) .ordp *::before, html body:not(#af) .ordp *::after,
+html body:not(#af) .ordp-dr *, html body:not(#af) .ordp-dr *::before, html body:not(#af) .ordp-dr *::after { box-sizing: border-box; }
+html body:not(#af) .ordp .num, html body:not(#af) .ordp-dr .num, html body:not(#af) .ordp-t td, html body:not(#af) .ordp-money { font-variant-numeric: tabular-nums; }
+html body:not(#af) .ordp .e-ic, html body:not(#af) .ordp-dr .e-ic { width: 18px; height: 18px; flex: none; color: inherit; }
+html body:not(#af) #panel-orders.ordp-on { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body:not(#af) .ordp-pill, html body:not(#af) .ordp-t small, html body:not(#af) .ordp-t b, html body:not(#af) .ordp-dr h2, html body:not(#af) .ordp-dr h3,
+html body:not(#af) .ordp-dr .ordp-note b, html body:not(#af) .ordp-main { -webkit-text-fill-color: currentColor !important; background-image: none !important; text-shadow: none !important; }
+
+/* the old admin CSS paints fonts, th, cards and panels: put them back (see the traps in docs/PHASE2_HANDOFF.md) */
+html body:not(#af) .ordp, html body:not(#af) .ordp *, html body:not(#af) .ordp-dr, html body:not(#af) .ordp-dr * { font-family: var(--font) !important; letter-spacing: normal !important; text-transform: none !important; }
+html body:not(#af) #panel-orders.ordp-on { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: none !important; }
+html body:not(#af) .ordp-card, html body:not(#af) .ordp-card *, html body:not(#af) .ordp-dr, html body:not(#af) .ordp-tabs, html body:not(#af) .ordp-tools * { filter: none !important; animation: none !important; text-shadow: none !important; }
+html body:not(#af) .ordp-card { transform: none !important; }
+html body:not(#af) .ordp *, html body:not(#af) .ordp-dr * { transition: none !important; }
+
+/* status tabs */
+html body:not(#af) .ordp-tabs { max-width: 100%; display: flex; gap: 2px; padding: 4px; border-radius: var(--r); background: var(--sunken); overflow-x: auto; max-width: 100%; align-self: flex-start; }
+html body:not(#af) .ordp-tab {
+  flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: transparent; white-space: nowrap; cursor: pointer;
+  font: 500 var(--fs-14)/1 var(--font); transition: background var(--t-fast) var(--ease);
+}
+html body:not(#af) .ordp-tab, html body:not(#af) .ordp-tab span { color: var(--text-2) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .ordp-tab[aria-selected="true"] { background: var(--surface); box-shadow: var(--sh-1); }
+html body:not(#af) .ordp-tab[aria-selected="true"], html body:not(#af) .ordp-tab[aria-selected="true"] span { color: var(--text) !important; font-weight: 600; }
+html body:not(#af) .ordp-tab.hot .num { color: var(--bad) !important; font-weight: 600; }
+html body:not(#af) .ordp-tab:hover { background: var(--surface-2); }
+
+/* tools */
+html body:not(#af) .ordp-tools { display: grid; grid-template-columns: minmax(220px, 1.6fr) minmax(150px, 1fr) minmax(150px, 1fr); gap: 12px; }
+html body:not(#af) .ordp-tools2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html body:not(#af) .ordp-grow { flex: 1 1 auto; }
+html body:not(#af) .ordp-search, html body:not(#af) .ordp-sel {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); color: var(--text-2);
+}
+html body:not(#af) .ordp-search:focus-within, html body:not(#af) .ordp-sel:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+html body:not(#af) .ordp-search input, html body:not(#af) .ordp-sel select {
+  flex: 1 1 auto; min-width: 0; height: 44px; border: 0 !important; outline: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important;
+  font: 500 var(--fs-14)/1 var(--font); color: var(--text) !important; -webkit-text-fill-color: currentColor !important; appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+html body:not(#af) .ordp-search input { cursor: text; font-weight: 400; }
+html body:not(#af) .ordp-search input::placeholder { color: var(--text-3); opacity: 1; }
+html body:not(#af) .ordp-sel select { padding-right: 22px !important; }
+html body:not(#af) .ordp-sel .ordp-caret { position: absolute; right: 12px; pointer-events: none; width: 16px; height: 16px; }
+html body:not(#af) .ordp-sel select option { color: #0E1524; background: #fff; }
+html body:not(#af) .ordp-morebox { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; padding: 12px; border: 1px dashed var(--border-strong); border-radius: var(--r); }
+html body:not(#af) .ordp-morebox .ordp-sel { min-width: 180px; }
+
+/* buttons */
+html body:not(#af) .ordp-btn, html body:not(#af) .ordp-dr .ordp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--r);
+  background: var(--surface); font: 500 var(--fs-14)/1 var(--font); cursor: pointer; text-decoration: none; transition: background var(--t-fast) var(--ease);
+}
+html body:not(#af) .ordp-btn, html body:not(#af) .ordp-btn * { color: var(--text) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .ordp-btn:hover { background: var(--sunken); }
+html body:not(#af) .ordp-btn.quiet { border-color: transparent; background: transparent; }
+html body:not(#af) .ordp-btn.icon { padding: 0; }
+html body:not(#af) .ordp-btn:disabled { opacity: .55; cursor: not-allowed; }
+html body:not(#af) .ordp-btn.main { background: var(--primary); border-color: var(--primary); }
+html body:not(#af) .ordp-btn.main, html body:not(#af) .ordp-btn.main * { color: var(--on-primary) !important; font-weight: 600; }
+html body:not(#af) .ordp-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-pill); background: var(--info-bg); font-size: var(--fs-13); }
+html body:not(#af) .ordp-badge { color: var(--info) !important; }
+html body:not(#af) .ordp-link { border: 0; background: transparent; padding: 0 4px; min-height: 44px; font: 500 var(--fs-14)/1 var(--font); cursor: pointer; color: var(--link) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .ordp-link:hover { text-decoration: underline; }
+html body:not(#af) .ordp-pop { position: relative; display: inline-flex; }
+html body:not(#af) .ordp-popbox, html body:not(#af) .ordp-menu {
+  position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; min-width: 200px; padding: 6px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); box-shadow: var(--sh-2);
+}
+html body:not(#af) .ordp-chk { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; font-size: var(--fs-14); cursor: pointer; border-radius: var(--r-sm); }
+html body:not(#af) .ordp-chk span { color: var(--text) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .ordp-chk input { width: 18px; height: 18px; accent-color: var(--blue-500); }
+
+/* the table */
+html body:not(#af) .ordp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+html body:not(#af) .ordp-tw { overflow-x: auto; }
+html body:not(#af) .ordp-t { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+html body:not(#af) .ordp-t th { text-align: left; padding: 14px 16px; font-size: var(--fs-14) !important; font-weight: 400 !important; color: var(--text-2) !important; -webkit-text-fill-color: currentColor !important; white-space: nowrap; border-bottom: 1px solid var(--border); background: var(--surface) !important; background-image: none !important; }
+html body:not(#af) .ordp-t th.r, html body:not(#af) .ordp-t td.r { text-align: right; }
+html body:not(#af) .ordp-t td { white-space: nowrap; font-size: var(--fs-14) !important; padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text) !important; }
+html body:not(#af) .ordp-t tbody tr { cursor: pointer; transition: background var(--t-fast) var(--ease); }
+html body:not(#af) .ordp-t tbody tr:hover { background: var(--surface-2); }
+html body:not(#af) .ordp-t tbody tr.on { background: var(--info-bg); box-shadow: inset 3px 0 0 var(--blue-500); }
+html body:not(#af) .ordp-t b { display: block; font-weight: 500; color: var(--text) !important; }
+html body:not(#af) .ordp-t small { display: block; font-weight: 400 !important; margin-top: 2px; font-size: var(--fs-13); color: var(--text-2) !important; }
+html body:not(#af) .ordp-t small.ok { color: var(--ok) !important; }
+html body:not(#af) .ordp-t small.warn { color: var(--warn) !important; }
+html body:not(#af) .ordp-t small.info { color: var(--link) !important; }
+html body:not(#af) .ordp-dim { color: var(--text-3) !important; }
+html body:not(#af) .ordp-code { display: block; padding: 0; border: 0; background: transparent; font: 600 var(--fs-14)/1.3 var(--font); color: var(--text) !important; cursor: pointer; text-align: left; min-height: 20px; }
+html body:not(#af) .ordp-sort { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 0; min-height: 44px; font: 400 var(--fs-14)/1 var(--font); color: var(--text-2) !important; cursor: pointer; }
+html body:not(#af) .ordp-sort .e-ic { width: 14px; height: 14px; }
+html body:not(#af) .ordp-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--fs-13); font-weight: 500; white-space: nowrap; }
+html body:not(#af) .ordp-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+html body:not(#af) .ordp-pill.ok { background: var(--ok-bg); color: var(--ok) !important; }
+html body:not(#af) .ordp-pill.warn { background: var(--warn-bg); color: var(--warn) !important; }
+html body:not(#af) .ordp-pill.bad { background: var(--bad-bg); color: var(--bad) !important; }
+html body:not(#af) .ordp-pill.info { background: var(--info-bg); color: var(--info) !important; }
+html body:not(#af) .ordp-pill.muted { background: var(--sunken); color: var(--text-2) !important; }
+html body:not(#af) .ordp-empty { text-align: center; padding: 48px 16px !important; cursor: default; }
+html body:not(#af) .ordp-empty .e-ic { width: 32px; height: 32px; color: var(--text-3); }
+html body:not(#af) .ordp-empty b { margin: 8px 0 4px; font-size: var(--fs-16); }
+html body:not(#af) .ordp-empty span { display: block; color: var(--text-2) !important; margin-bottom: 12px; }
+html body:not(#af) .ordp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; font-size: var(--fs-14); color: var(--text-2); }
+html body:not(#af) .ordp-foot > span { color: var(--text-2) !important; }
+html body:not(#af) .ordp-pager { display: flex; align-items: center; gap: 4px; }
+html body:not(#af) .ordp-pg { min-width: 44px; min-height: 44px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--r); background: transparent; font: 500 var(--fs-14)/1 var(--font); cursor: pointer; color: var(--text) !important; display: inline-grid; place-items: center; }
+html body:not(#af) .ordp-pg:hover { background: var(--sunken); }
+html body:not(#af) .ordp-pg[aria-current="page"] { border-color: var(--border-strong); background: var(--surface); }
+html body:not(#af) .ordp-pg:disabled { opacity: .4; cursor: not-allowed; }
+html body:not(#af) .ordp-gap { color: var(--text-3); padding: 0 4px; }
+html body:not(#af) .ordp-msg { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r); font-size: var(--fs-14); background: var(--warn-bg); }
+html body:not(#af) .ordp-msg span { color: var(--text) !important; }
+html body:not(#af) .ordp-msg.bad { background: var(--bad-bg); }
+html body:not(#af) .ordp-msg .ordp-btn { margin-left: auto; }
+html body:not(#af) .ordp-skels { padding: 16px; display: grid; gap: 12px; }
+html body:not(#af) .ordp-skel { height: 44px; border-radius: var(--r-sm); background: var(--sunken); }
+
+/* More details (the old board, confirmations and issue reports) */
+html body:not(#af) .ordp-more { margin-top: 8px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+html body:not(#af) .ordp-more > summary { list-style: none; cursor: pointer; min-height: 48px; padding: 12px 20px; display: flex; align-items: center; gap: 8px; font: 600 var(--fs-14)/1.4 var(--font); color: var(--text); }
+html body:not(#af) .ordp-more > summary::-webkit-details-marker { display: none; }
+html body:not(#af) .ordp-more > summary .e-ic { width: 18px; height: 18px; transition: transform var(--t-fast) var(--ease); }
+html body:not(#af) .ordp-more[open] > summary .e-ic { transform: rotate(180deg); }
+html body:not(#af) .ordp-more > summary span { font-weight: 400; color: var(--text-2); }
+html body:not(#af) .ordp-more-body { padding: 0 16px 16px; }
+
+/* the side drawer */
+html body:not(#af) .ordp-dr {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 290; width: min(480px, 100vw); display: flex; flex-direction: column;
+  background: var(--surface); color: var(--text); border-left: 1px solid var(--border); box-shadow: var(--sh-3); font-family: var(--font);
+  animation: ordp-in var(--t) var(--ease);
+}
+html body:not(#af) .ordp-dr[hidden] { display: none; }
+@keyframes ordp-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+html body:not(#af).af-wide .ordp-dr { top: var(--af-top, 72px); }
+html body:not(#af) .ordp-dr-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--border); }
+html body:not(#af) .ordp-eyebrow { font-size: var(--fs-14); color: var(--text-2) !important; }
+html body:not(#af) .ordp-dr h2 { margin: 0; font-size: var(--fs-24); font-weight: 600; line-height: 1.25; color: var(--text) !important; }
+html body:not(#af) .ordp-dr h3 { margin: 0 0 8px; font-size: var(--fs-14); font-weight: 400; color: var(--text-2) !important; }
+html body:not(#af) .ordp-x { min-width: 44px; min-height: 44px; border: 0; border-radius: var(--r); background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--text) !important; }
+html body:not(#af) .ordp-x:hover { background: var(--sunken); }
+html body:not(#af) .ordp-dr-b { flex: 1 1 auto; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 20px; }
+html body:not(#af) .ordp-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+html body:not(#af) .ordp-note { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--r); font-size: var(--fs-14); line-height: 1.45; }
+html body:not(#af) .ordp-note > div { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+html body:not(#af) .ordp-note b { font-weight: 600; }
+html body:not(#af) .ordp-note span { color: var(--text) !important; }
+html body:not(#af) .ordp-note.warn { background: var(--warn-bg); }
+html body:not(#af) .ordp-note.warn .e-ic, html body:not(#af) .ordp-note.warn b { color: var(--warn) !important; }
+html body:not(#af) .ordp-note.info { background: var(--info-bg); }
+html body:not(#af) .ordp-note.info .e-ic, html body:not(#af) .ordp-note.info b { color: var(--info) !important; }
+html body:not(#af) .ordp-note .ordp-link { padding: 0; min-height: 32px; }
+html body:not(#af) .ordp-steps { list-style: none; margin: 0; padding: 0; }
+html body:not(#af) .ordp-steps li { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: var(--fs-14); }
+html body:not(#af) .ordp-st { flex: 1 1 auto; color: var(--text) !important; }
+html body:not(#af) .ordp-tm { color: var(--text-2) !important; }
+html body:not(#af) .ordp-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--sunken); border: 2px solid var(--border-strong); }
+html body:not(#af) .ordp-dot .e-ic { width: 14px; height: 14px; }
+html body:not(#af) .ordp-steps .done .ordp-dot { background: var(--ok-bg); border-color: var(--ok-bg); color: var(--ok); }
+html body:not(#af) .ordp-steps .now .ordp-dot { background: var(--info-bg); border-color: var(--blue-500); }
+html body:not(#af) .ordp-steps .bad .ordp-dot { background: var(--bad-bg); border-color: var(--bad-bg); color: var(--bad); }
+html body:not(#af) .ordp-steps .off .ordp-st { color: var(--text-3) !important; }
+html body:not(#af) .ordp-steps li:not(.done):not(.now):not(.bad) .ordp-st { color: var(--text-2) !important; }
+html body:not(#af) .ordp-kv { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px 12px; margin: 0; font-size: var(--fs-14); }
+html body:not(#af) .ordp-kv dt { color: var(--text-2); }
+html body:not(#af) .ordp-kv dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+html body:not(#af) .ordp-money { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; font-size: var(--fs-14); }
+html body:not(#af) .ordp-money td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text) !important; }
+html body:not(#af) .ordp-money td:last-child { text-align: right; }
+html body:not(#af) .ordp-money tr:last-child td { border-bottom: 0; }
+html body:not(#af) .ordp-money tr.tot td { font-weight: 600; background: var(--surface-2); }
+html body:not(#af) .ordp-money tr.tot td:last-child { box-shadow: inset 0 -3px 0 var(--gold-100); }
+html body:not(#af) .ordp-money + .ordp-note { margin-top: 12px; }
+html body:not(#af) .ordp-items, html body:not(#af) .ordp-log { list-style: none; margin: 0; padding: 0; font-size: var(--fs-14); }
+html body:not(#af) .ordp-items li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+html body:not(#af) .ordp-log li { padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text); }
+html body:not(#af) .ordp-log small { display: block; color: var(--text-2); font-size: var(--fs-13); }
+html body:not(#af) .ordp-assign { padding: 12px; border: 1px solid var(--border-strong); border-radius: var(--r); }
+html body:not(#af) .ordp-assign select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); color: var(--text) !important; font: 500 var(--fs-14)/1 var(--font); }
+html body:not(#af) .ordp-row2 { display: flex; gap: 8px; margin-top: 10px; }
+html body:not(#af) .ordp-dr-f { display: flex; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); background: var(--surface); }
+html body:not(#af) .ordp-main {
+  flex: 1 1 auto; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--r); background: var(--primary);
+  font: 600 var(--fs-16)/1 var(--font); color: var(--on-primary) !important; cursor: pointer; transition: background var(--t-fast) var(--ease);
+}
+html body:not(#af) .ordp-main:hover { background: var(--primary-hover); }
+html body:not(#af) .ordp-dr-f .ordp-btn { min-height: 56px; }
+html body:not(#af) .ordp-dr-f .ordp-pop .ordp-menu { top: auto; bottom: calc(100% + 8px); }
+html body:not(#af) .ordp-menu button { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: transparent; text-align: left; font: 500 var(--fs-14)/1 var(--font); cursor: pointer; color: var(--text) !important; white-space: nowrap; }
+html body:not(#af) .ordp-menu button:hover { background: var(--sunken); }
+html body:not(#af) .ordp-menu button.danger { color: var(--bad) !important; }
+
+html body:not(#af) .ordp button:focus-visible, html body:not(#af) .ordp-dr button:focus-visible, html body:not(#af) .ordp-dr a:focus-visible,
+html body:not(#af) .ordp select:focus-visible, html body:not(#af) .ordp-dr select:focus-visible, html body:not(#af) .ordp-more > summary:focus-visible,
+html body:not(#af) .ordp-chk input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* the floating helper buttons would sit on top of the drawer: they come back when it closes */
+html body:not(#af).ordp-dr-open #_diag_fab, html body:not(#af).ordp-dr-open #etel-refresh-btn { display: none !important; }
+
+/* on a wide screen the list makes room for the drawer, like the picture */
+@media (min-width: 1360px) {
+  html body:not(#af).af-wide.ordp-dr-open #panel-orders.ordp-on, html body:not(#af).af-wide.ordp-dr-open #panel-orders.ordp-on + .ordp-more { margin-right: 480px; }
+}
+/* with the drawer open the list is narrow: the courier is in the drawer, so the column steps aside */
+@media (min-width: 769px) and (max-width: 1699px) {
+  html body:not(#af).ordp-dr-open .ordp-t .c-cour { display: none; }
+  html body:not(#af).ordp-dr-open .ordp-t th, html body:not(#af).ordp-dr-open .ordp-t td { padding-left: 12px; padding-right: 12px; }
+}
+@media (max-width: 900px) {
+  html body:not(#af) .ordp-tools { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  html body:not(#af) .ordp-dr { width: 100vw; z-index: 400; top: 0; border-left: 0; }
+  html body:not(#af) .ordp-t th, html body:not(#af) .ordp-t td { padding: 10px 12px; }
+  html body:not(#af) .ordp-foot { justify-content: center; }
+}
+@media (max-width: 560px) {
+  html body:not(#af) .ordp-dr-h, html body:not(#af) .ordp-dr-b, html body:not(#af) .ordp-dr-f { padding-left: 16px; padding-right: 16px; }
+  html body:not(#af) .ordp-kv { grid-template-columns: 96px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body:not(#af) .ordp-dr { animation: none; }
+  html body:not(#af) .ordp-tab, html body:not(#af) .ordp-btn, html body:not(#af) .ordp-main, html body:not(#af) .ordp-t tbody tr, html body:not(#af) .ordp-more > summary .e-ic { transition: none; }
+}

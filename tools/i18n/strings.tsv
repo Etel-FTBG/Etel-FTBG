@@ -423,7 +423,7 @@ Closed		Cufaa	ዕጹው	Xiran
 Delivery from ETB		Geessii ETB irraa	ኣቕርቦት ካብ ETB	Gaarsiin laga bilaabo ETB	
 Your order		Ajaja kee	ትእዛዝካ	Dalabkaaga	
 Order placed		Ajajni kaa'ame	ትእዛዝ ተሰዲዱ	Dalabka waa la gudbiyay	
-Courier assigned		Ergamaan ramadame	ኣብጻሒ ተመዲቡ	Qaade ayaa loo xilsaaray	
+Courier assigned	ተላላኪ ተመድቧል	Ergamaan ramadame	ኣብጻሒ ተመዲቡ	Qaade ayaa loo xilsaaray	
 On the way	በመንገድ ላይ	Karaarra	ኣብ መገዲ	Waddada ku jira	
 Track		Hordofi	ተኸታተል	La soco	
 more		kan biraa	ተወሳኺ	kale	
@@ -449,7 +449,7 @@ Great taste		Mi'aa gaarii	ጥዑም ጣዕሚ	Dhadhan fiican
 Well packed		Gaarii qophaa'e	ጽቡቕ ተዳልዩ	Si fiican loo xiray	
 Friendly courier		Ergamaa michuu	ባህርያዊ ኣብጻሒ	Qaade saaxiibtinimo leh	
 Good value		Gatii gaarii	ጽቡቕ ዋጋ	Qiimo fiican	
-Late		Turte	ደንጉዩ	Daahay	
+Late	የዘገየ	Turte	ደንጉዩ	Daahay	
 Arrived cold		Qabbanaa'ee ga'e	ብርቱዕ ሒዙ በጺሑ	Wuxuu yimid qabow	
 Wrong item		Wanti dogoggoraa	ጌጋ ሸቶ	Alaab khaldan	
 Your points		Qabxii kee	ነጥብታትካ	Dhibcahaaga	
@@ -610,7 +610,7 @@ Delivery journey		Imala geessii	ጉዕዞ ኣቕርቦት	Safarka gaarsiinta
 Finding a courier		Ergamaa barbaadaa jira	ኣብጻሒ ይደልይ ኣሎ	Waxaa la raadinayaa qaade	
 Courier is heading to pick it up		Ergamaan fudhachuuf deemaa jira	ኣብጻሒ ክወስዶ ይኸይድ ኣሎ	Qaadaha ayaa u socda inuu qaado	
 On the way to the recipient		Gara fudhataa karaarra	ናብ ተቐባሊ ኣብ መገዲ	Wadada u socda qaataha	
-Cancelled		Haqame	ተሰሪዙ	La joojiyay	
+Cancelled	ተሰርዟል	Haqame	ተሰሪዙ	La joojiyay	
 Courier accepted		Ergamaan fudhate	ኣብጻሒ ተቐቢሉ	Qaadaha wuu aqbalay	
 Total time		Yeroo waliigalaa	ጠቕላላ ግዜ	Wadarta waqtiga	
 Courier found in		Ergamaan argame keessatti	ኣብጻሒ ዝተረኽበ ኣብ	Qaade la helay muddo	
@@ -629,7 +629,7 @@ Move the map to place the pin		Kaartaa socodsiisi pinii kaa'uuf	ፒን ንምቕ
 Loading the map…		Kaartaa fe'aa jira…	ካርታ ይጽዓን ኣሎ…	Waxaa la raraya khariidadda…	
 The map could not load. Check your connection.		Kaartaan fe'amuu hin dandeenye. Walqunnamtii kee ilaali.	እቲ ካርታ ክጽዓን ኣይተኻኣለን። ርክብካ ርአ።	Khariidadda lama rari karin. Hubi xiriirkaaga.	
 My location		Bakka koo	ቦታይ	Goobtayda	
-Recipient		Fudhataa	ተቐባሊ	Qaataha	
+Recipient	ተቀባይ	Fudhataa	ተቐባሊ	Qaataha	
 Pinned on the map		Kaartaa irratti kaa'ame	ኣብ ካርታ ተቐሚጡ	Lagu dhejiyay khariidadda	
 Documents	ሰነዶች	Sanadoota	ሰነዳት	Dukumeentiyo	
 Clothes		Uffata	ክዳውንቲ	Dhar	
@@ -642,7 +642,7 @@ Best price		Gatii gaarii	ዝሓሸ ዋጋ	Qiimaha ugu fiican
 Delivery speed		Saffisa geessii	ቅልጣፈ ኣቕርቦት	Xawaaraha gaarsiinta	
 Standard		Idilee	መዐቀኒ	Caadi	
 Express		Ariifataa	ቅልጡፍ	Degdeg ah	
-Delivery fee		Kaffaltii geessii	ክፍሊት ኣቕርቦት	Khidmadda gaarsiinta	
+Delivery fee	የማድረሻ ክፍያ	Kaffaltii geessii	ክፍሊት ኣቕርቦት	Khidmadda gaarsiinta	
 Express extra		Dabalataa ariifataa	ተወሳኺ ቅልጡፍ	Dheeraad degdeg ah	
 Telebirr	ቴሌብር	Telebirr	ተሌብር	Telebirr	
 Abyssinia Bank		Baankii Abyssinia	ባንኪ ኣቢሲንያ	Bangiga Abyssinia	
@@ -2663,3 +2663,49 @@ All calm	ሁሉም ሰላም
 Needs you	እርስዎን ይፈልጋል				
 Drivers over the cash limit	ገደብ ያለፉ ሾፌሮች				
 Drivers owe Etel now	ሾፌሮች አሁን ለኢቴል ያለባቸው				
+Search code, name or phone	ኮድ፣ ስም ወይም ስልክ ፈልግ				
+Payment: any	ክፍያ፦ ማንኛውም				
+Payment: cash	ክፍያ፦ ጥሬ ገንዘብ				
+Payment: online	ክፍያ፦ በኢንተርኔት				
+Payment: paid	ክፍያ፦ የተከፈለ				
+Payment: not paid	ክፍያ፦ ያልተከፈለ				
+Payment: to confirm	ክፍያ፦ ለማረጋገጥ				
+More filters	ተጨማሪ ማጣሪያዎች				
+Columns	አምዶች				
+All types	ሁሉም ዓይነት				
+Shop orders	የሱቅ ትዕዛዞች				
+Packages	እሽጎች				
+Any courier	ማንኛውም ተላላኪ				
+Clear all filters	ሁሉንም ማጣሪያ አጽዳ				
+Total, ETB	ጠቅላላ፣ ብር				
+Showing	የሚታየው				
+of	ከ				
+Paid	ተከፍሏል				
+Not paid	አልተከፈለም				
+To confirm	ለማረጋገጥ				
+Refunded	ተመልሷል				
+Waiting for a courier	ተላላኪ በመጠበቅ ላይ				
+Placed by customer	በደንበኛ የተሰጠ				
+Progress	ሂደት				
+Van	ቫን				
+Service fee	የአገልግሎት ክፍያ				
+Cancel fee	የስረዛ ክፍያ				
+Assign a courier	ተላላኪ መድብ				
+Reassign courier	ተላላኪ እንደገና መድብ				
+More actions	ተጨማሪ እርምጃዎች				
+Mark picked up	ተወስዷል ብለህ ምልክት አድርግ				
+Mark on the way	በመንገድ ላይ ነው ብለህ ምልክት አድርግ				
+Mark delivered	ደርሷል ብለህ ምልክት አድርግ				
+Cancel order...	ትዕዛዝ ሰርዝ...				
+Payment to confirm	ክፍያ ለማረጋገጥ				
+Open Payments	ክፍያዎችን ክፈት				
+No orders here	እዚህ ምንም ትዕዛዝ የለም				
+Previous page	ቀዳሚ ገጽ				
+Next page	ቀጣይ ገጽ				
+Old board, confirmations and issue reports	የድሮ ሰሌዳ፣ ማረጋገጫዎች እና የችግር ሪፖርቶች				
+You are offline. These are the last orders we had.	ከመስመር ውጭ ነዎት። እነዚህ የመጨረሻዎቹ ያገኘናቸው ትዕዛዞች ናቸው።				
+Could not load the orders.	ትዕዛዞችን መጫን አልተቻለም።				
+Nothing matches these filters.	ከእነዚህ ማጣሪያዎች ጋር የሚገጥም የለም።				
+Orders will appear as customers place them.	ደንበኞች ሲያዘዙ ትዕዛዞች እዚህ ይታያሉ።				
+Reason	ምክንያት				
+By	በ				
