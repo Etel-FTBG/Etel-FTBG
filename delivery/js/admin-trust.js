@@ -47,6 +47,19 @@ function gpsCard() {
     '<label class="tr-sw"><input type="checkbox" data-tr-gps ' + (g.block_fake ? 'checked' : '') + (S.busy ? ' disabled' : '') + '><span><b>Put a driver offline when a mock location is reported</b><br><span class="tr-note">When ON, a driver whose phone reports a mock location is put offline and cannot go online for ' + esc(g.block_hours) + ' hours (or until you press Clear). Position jumps never block. Only the owner can change this. Off by default: until you turn it on, sightings are only recorded here.</span></span></label></div>' +
     '<div class="tr-card"><h3><span aria-hidden="true">🚩</span>Flagged drivers</h3>' + list + '</div>';
 }
+function debtRow(d) {
+  return '<div class="tr-row"><div class="tr-who">' + av(d.name) + '<div><b>' + esc(d.name || 'Driver') + '</b><br><span class="tr-note">' + esc(d.phone || '') + (d.online ? ' · online' : '') + '</span></div></div>' +
+    '<div><b>ETB ' + esc(Math.round(d.owed)) + '</b> ' + (d.blocked ? '<span class="tr-pill expired">cash trips paused</span>' : '<span class="tr-pill">under the limit</span>') + '</div></div>';
+}
+function debtCard() {
+  var g = S.d.debt; if (!g) return '';
+  var list = g.drivers.length ? g.drivers.map(debtRow).join('') : '<p class="tr-note">No driver owes commission now.</p>';
+  return '<div class="tr-card"><h3><span aria-hidden="true">💰</span>Unpaid commission limit</h3>' +
+    '<p class="tr-note">Etel takes its commission from the driver\'s Etel money on every trip. When the balance goes below zero the driver owes it. Above the limit below, the driver cannot take new <b>cash</b> trips (or street hails) until they top up. Wallet trips still work. Now: <b>' + esc(g.over) + '</b> driver(s) paused.</p>' +
+    '<div class="tr-row"><label for="tr-debt-in"><b>Limit in birr</b> <span class="tr-note">(empty = ' + esc(g.default) + ', 0 = no limit)</span></label>' +
+    '<span><input id="tr-debt-in" type="number" inputmode="numeric" min="0" max="999999" step="1" value="' + esc(g.limit) + '" style="width:110px;font-size:16px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:inherit"' + (S.busy ? ' disabled' : '') + '> ' +
+    '<button type="button" class="tr-hbtn" data-tr-debt-save' + (S.busy ? ' disabled' : '') + ' style="color:inherit;border-color:var(--line)">Save</button></span></div>' + list + '</div>';
+}
 function view() {
   css();
   if (S.err) return '<div class="ak">' + K.empty('!', S.err, '') + '</div>';
@@ -60,7 +73,7 @@ function view() {
     '<div class="tr-card"><h3><span aria-hidden="true">📄</span>Driver documents</h3>' + (d.columns_ready ? '' : '<p class="tr-note">This server does not keep document dates yet (nobody has opened Documents in the driver app), so there is nothing to show.</p>') +
     '<div class="tr-grid"><div class="tr-tile' + (d.expired ? ' hot' : ' ok') + '"><div class="ic" aria-hidden="true">' + (d.expired ? '⛔' : '✅') + '</div><div class="n">' + esc(d.expired) + '</div><div class="l">Drivers with an expired document</div></div><div class="tr-tile"><div class="ic" aria-hidden="true">⏳</div><div class="n">' + esc(d.soon) + '</div><div class="l">Drivers with a document expiring in 14 days</div></div></div>' +
     '<label class="tr-sw"><input type="checkbox" data-tr-block ' + (d.block_expired ? 'checked' : '') + (S.busy ? ' disabled' : '') + '><span><b>Block going online with an expired document</b><br><span class="tr-note">When ON, a driver whose insurance, technical inspection or road fund has expired cannot go online until the renewal is approved. Drivers already online are not switched off. Only the owner can change this. Off by default.</span></span></label></div>' +
-    '<div class="tr-card"><h3><span aria-hidden="true">🔔</span>Who needs to renew</h3>' + list + '</div>' + gpsCard() + '</div>';
+    '<div class="tr-card"><h3><span aria-hidden="true">🔔</span>Who needs to renew</h3>' + list + '</div>' + debtCard() + gpsCard() + '</div>';
 }
 function paint() { var el = root(); if (el) el.innerHTML = view(); }
 function load() {
@@ -99,8 +112,20 @@ function clearOne(id, name) {
     });
   });
 }
+function saveDebt() {
+  var el = document.getElementById('tr-debt-in'); if (!el) return;
+  var v = String(el.value).trim();
+  if (v !== '' && !/^[0-9]{1,6}$/.test(v)) { K.toast('Enter a whole number of birr, for example 500. Use 0 for no limit.', true); return; }
+  S.busy = true; paint();
+  run('admin_hub_settings_save', { settings: { ride_debt_limit: v } }).then(function (r) {
+    S.busy = false;
+    if (!ok(r)) { K.toast(K.failText(r, 'Could not save. Only the owner can change this.'), true); return load(); }
+    K.toast(v === '0' ? 'No limit now: drivers can always take cash trips' : 'Limit saved'); return load();
+  });
+}
 function onClick(e) {
   if (e.target.closest('[data-tr-refresh]')) { load(); return; }
+  if (e.target.closest('[data-tr-debt-save]')) { saveDebt(); return; }
   var c = e.target.closest('[data-tr-clear]'); if (c) clearOne(c.getAttribute('data-tr-clear'), c.getAttribute('data-tr-name'));
 }
 function onChange(e) {

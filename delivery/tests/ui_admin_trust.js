@@ -12,13 +12,13 @@ const drivers = () => [
   for (const mode of [{ n: 'desktop', w: 1360, h: 900, th: 'light' }, { n: 'mobile', w: 390, h: 844, th: 'dark' }]) {
     const ctx = await b.newContext({ viewport: { width: mode.w, height: mode.h }, serviceWorkers: 'block' });
     await ctx.addInitScript(th => { window.ETEL_CAPS = ['*']; try { localStorage.setItem('etel_token', 't'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, name: 'Owner', role: 'admin', phone: '0900000000' })); localStorage.setItem('theme', th); } catch (e) {} }, mode.th);
-    const p = await ctx.newPage(); const errs = []; const saves = []; let block = false; let empty = false; let refuse = ''; let gpsBlock = false; const clears = []; let gpsList = [{ user_id: 1, name: 'Abel Tesfaye', phone: '0911000001', online: 1, mocks: 2, jumps: 1, last_at: '2026-11-20 09:30:00', last_kind: 'mock', last_detail: 'the phone reported a mock location' }, { user_id: 7, name: 'Meron Alemu', phone: '0911000007', online: 0, mocks: 0, jumps: 3, last_at: '2026-11-19 17:00:00', last_kind: 'jump', last_detail: 'moved 3 km in 20 s (540 km/h)' }];
+    const p = await ctx.newPage(); const errs = []; const saves = []; let block = false; let empty = false; let refuse = ''; let gpsBlock = false; let debtLimit = 500; const clears = []; let gpsList = [{ user_id: 1, name: 'Abel Tesfaye', phone: '0911000001', online: 1, mocks: 2, jumps: 1, last_at: '2026-11-20 09:30:00', last_kind: 'mock', last_detail: 'the phone reported a mock location' }, { user_id: 7, name: 'Meron Alemu', phone: '0911000007', online: 0, mocks: 0, jumps: 3, last_at: '2026-11-19 17:00:00', last_kind: 'jump', last_detail: 'moved 3 km in 20 s (540 km/h)' }];
     p.on('pageerror', e => { if (!/admin-home\.js/.test(e.stack || '')) errs.push(e.message); });
     await p.route('**/api/boot.php**', r => {
       let d = {}; try { d = JSON.parse(r.request().postData() || '{}'); } catch (e) {} const a = d.action; let data = {}; let success = true; let message = '';
       if (a === 'admin_get_my_capabilities') data = { capabilities: ['*'], role: 'admin' };
-      else if (a === 'admin_driver_trust') data = { generated_at: '2026-11-20 10:00:00', documents: { block_expired: block, columns_ready: true, drivers: empty ? [] : drivers(), expired: empty ? 0 : 2, soon: empty ? 0 : 1 }, gps: { block_fake: gpsBlock, block_hours: 6, drivers: empty ? [] : gpsList } };
-      else if (a === 'admin_hub_settings_save') { saves.push(d.settings); if (refuse) { success = false; message = refuse; } else { if ('trust_block_expired_docs' in d.settings) block = d.settings.trust_block_expired_docs === '1'; if ('trust_block_fake_gps' in d.settings) gpsBlock = d.settings.trust_block_fake_gps === '1'; data = { saved: true }; } }
+      else if (a === 'admin_driver_trust') data = { generated_at: '2026-11-20 10:00:00', documents: { block_expired: block, columns_ready: true, drivers: empty ? [] : drivers(), expired: empty ? 0 : 2, soon: empty ? 0 : 1 }, gps: { block_fake: gpsBlock, block_hours: 6, drivers: empty ? [] : gpsList }, debt: { limit: debtLimit, default: 500, over: 1, drivers: [{ id: 5, name: 'Hana Girma', phone: '0911000005', online: 1, owed: 640, blocked: true }, { id: 6, name: 'Samuel Kebede', phone: '0911000006', online: 0, owed: 120, blocked: false }] } };
+      else if (a === 'admin_hub_settings_save') { saves.push(d.settings); if (refuse) { success = false; message = refuse; } else { if ('ride_debt_limit' in d.settings) debtLimit = d.settings.ride_debt_limit === '' ? 500 : parseInt(d.settings.ride_debt_limit, 10); if ('trust_block_expired_docs' in d.settings) block = d.settings.trust_block_expired_docs === '1'; if ('trust_block_fake_gps' in d.settings) gpsBlock = d.settings.trust_block_fake_gps === '1'; data = { saved: true }; } }
       else if (a === 'admin_gps_clear') { clears.push(d.driver_user_id); gpsList = gpsList.filter(x => x.user_id !== d.driver_user_id); data = { cleared: 3 }; }
       r.fulfill({ contentType: 'application/json', body: JSON.stringify(success ? { success: true, data } : { success: false, message }) });
     });
@@ -62,6 +62,17 @@ const drivers = () => [
     // empty
     empty = true; await p.click('[data-tr-refresh]'); await p.waitForTimeout(800);
     t(mode.n + ': with nobody to renew: a calm message', /No driver has a document that is expired/.test(await p.innerText('#panel-trust')));
+    // Audit C3: unpaid commission limit card
+    txt = await p.innerText('#panel-trust');
+    t(mode.n + ': the unpaid commission card lists who owes and who is paused', /Unpaid commission limit/.test(txt) && /Hana Girma/.test(txt) && /ETB 640/.test(txt) && /cash trips paused/.test(txt) && /Samuel Kebede/.test(txt) && /under the limit/.test(txt));
+    t(mode.n + ': the limit box shows the current limit', (await p.inputValue('#tr-debt-in')) === '500');
+    saves.length = 0; await p.fill('#tr-debt-in', '800'); await p.click('[data-tr-debt-save]'); await p.waitForTimeout(700);
+    t(mode.n + ': Save sends the new limit', saves.length === 1 && saves[0].ride_debt_limit === '800', JSON.stringify(saves));
+    t(mode.n + ': and the box shows the saved limit', (await p.inputValue('#tr-debt-in')) === '800');
+    saves.length = 0; await p.fill('#tr-debt-in', '12.5'); await p.click('[data-tr-debt-save]'); await p.waitForTimeout(300);
+    t(mode.n + ': a bad value is not sent', saves.length === 0);
+    saves.length = 0; await p.fill('#tr-debt-in', ''); await p.click('[data-tr-debt-save]'); await p.waitForTimeout(700);
+    t(mode.n + ': an empty box sends an empty value (back to the default)', saves.length === 1 && saves[0].ride_debt_limit === '', JSON.stringify(saves));
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); t(mode.n + ': no sideways page scroll', overflow <= 1, String(overflow));
     empty = false; await p.click('[data-tr-refresh]'); await p.waitForTimeout(800);
     await p.screenshot({ path: SHOTS + '/etel-trust-' + mode.n + '.png' });

@@ -683,12 +683,14 @@ case 'driver_counter_offer': {
     $price = isset($body['price']) ? round(floatval($body['price'])) : 0;
     if ($rid <= 0 || $price <= 0) fail('request_id and price are required', 400);
     if (rides_get_active_for_driver($pdo, $u['id'])) fail('Finish your current ride first', 409);
-    $q = $pdo->prepare("SELECT id, passenger_id, status, vehicle_type, rider_offer, fare_estimate, fare_final FROM rides WHERE id=? LIMIT 1");
+    $q = $pdo->prepare("SELECT id, passenger_id, status, vehicle_type, rider_offer, fare_estimate, fare_final, payment_method FROM rides WHERE id=? LIMIT 1");
     $q->execute(array($rid));
     $r = $q->fetch(PDO::FETCH_ASSOC);
     if (!$r || $r['status'] !== 'searching') fail('Ride was already taken or cancelled', 409);
     if (floatval($r['rider_offer']) <= 0) fail('This rider did not ask for price offers', 409);
     if (intval($r['passenger_id']) === intval($u['id'])) fail('You cannot answer your own request', 400);
+    require_once __DIR__ . '/../lib/ride_debt.php';   /* audit C3: no cash counter-offers over the debt limit */
+    etel_ride_debt_gate($pdo, $u['id'], $r['payment_method']);
     rides_ensure_exclusions_table($pdo);
     $ex = $pdo->prepare("SELECT 1 FROM ride_driver_exclusions WHERE ride_id=? AND driver_id=? LIMIT 1");
     $ex->execute(array($rid, $u['id']));
@@ -3473,6 +3475,11 @@ case 'driver_accept_ride': {
     $rid = isset($body['request_id']) ? intval($body['request_id']) : 0;
     if (!$rid) fail('request_id required');
     if (rides_get_active_for_driver($pdo, $u['id'])) fail('Finish your current ride first');
+    /* Audit C3: over the unpaid-commission limit the driver cannot take a CASH trip (lib/ride_debt.php). */
+    require_once __DIR__ . '/../lib/ride_debt.php';
+    $pmq = $pdo->prepare("SELECT payment_method FROM rides WHERE id=? LIMIT 1");
+    $pmq->execute(array($rid));
+    etel_ride_debt_gate($pdo, $u['id'], $pmq->fetchColumn());
     rides_ensure_exclusions_table($pdo);
     rides_offer_price_ensure($pdo);
     $n = $pdo->prepare(
@@ -3499,6 +3506,8 @@ case 'driver_accept_ride': {
 
 case 'driver_hail_customer': {
     rides_require_onboarded($pdo, $u['id']);
+    require_once __DIR__ . '/../lib/ride_debt.php';   /* audit C3: a street hail is paid in cash */
+    etel_ride_debt_gate($pdo, $u['id'], 'cash');
     // A street hail is created in the customer's name without them tapping anything, so
     // cap how many one driver can start per hour (stops spraying phone numbers).
     rate_limit_check($pdo, 'hail:' . $u['id'], 12, 3600, 3600);
