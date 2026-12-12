@@ -75,3 +75,8 @@ html body:not(#sgf) .qr-result.err { background: var(--sgf-sunken) !important; b
 html body:not(#sgf) .sgi-hint { margin: 14px 0 0; font-size: 14px; color: var(--sgf-text-2) !important; }
 
 @media (max-width: 560px) { html body:not(#sgf) .sgi-kpis { grid-template-columns: 1fr; } }
+
+/* the old "3D premium" file draws a glowing gold line over the camera: flat green line, no glow */
+html body:not(#sgf) .sg-scan-line { background: var(--sgf-acc) !important; background-image: none !important; box-shadow: none !important; }
+html body:not(#sgf) #qr-video { box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { html body:not(#sgf) .sg-scan-line { animation: none !important; } }
