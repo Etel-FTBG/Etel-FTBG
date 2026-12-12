@@ -1,0 +1,131 @@
+# Phase 2 redesign: handoff for a new chat (12 Dec 2026)
+
+Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
+"Phase 2" rows near the end of `.claude/skills/etel-delivery-ride-memory/SKILL.md`.
+
+## 1. Where we are
+
+| Step | State |
+|---|---|
+| Foundation (tokens, components, fonts, icons) | MERGED #1173 |
+| Admin frame | MERGED #1174 |
+| Admin frame part 2 (to match the pictures) | MERGED #1175 |
+| Admin Dashboard (picture 1) | MERGED #1177 |
+| Dashboard uses the driver debt limit (C3) | MERGED #1185 |
+| **Next: Admin Orders page + side drawer (picture 2)** | not started |
+
+Order after that, one draft PR each: Rides (picture 3), Drivers (picture 4),
+Payments / Money (picture 5), Users / Customers, Shops, Settings + Shield,
+then the rest of the admin pages. Then **Step 2B: the phone apps**, one
+screen per PR (Ride app first), from `docs/phase2-mockups/apps.html`.
+
+## 2. The approved look
+
+- `docs/phase2-mockups/pic1.webp` ... `pic5.webp`: Dagi's 5 approved pictures
+  (1 Dashboard, 2 Orders with drawer, 3 Rides, 4 Drivers, 5 Payments).
+- `docs/phase2-mockups/admin.html` and `apps.html`: Claude's HTML mock-ups that
+  Dagi approved (open with `python3 -m http.server` in that folder).
+  These are design notes only. They are NOT uploaded to the site.
+
+## 3. Design rules (never break)
+
+- Colours: navy `#061230` menus/headers; gold `#F6C22B` ONLY for the one main
+  action and money highlights; blue `#1F7BFF` maps and links; carbon `#0D0F14`
+  dark mode; status colours only for status.
+- No purple, no glow, no gradients on data, no emoji in the UI.
+- Fonts: Outfit + Noto Sans Ethiopic only. Sizes 13/14/16/20/24/32, nothing
+  under 13px. Tabular numbers for figures.
+- Icons: the one sprite `img/etel-icons.svg#i-NAME` (2px line). Every
+  icon-only button has an aria-label.
+- Touch targets 44px. Motion 150-250ms, off with prefers-reduced-motion.
+- Light by default + true dark; both pass AA contrast.
+- Every state designed: empty, loading (skeleton, aria-busy), error (Try
+  again), offline.
+- Amharic first. NEVER show the "5% fee".
+- Keep: workspaces, Ctrl+K, every action, capability checks, two-step
+  sign-in, the demo rule. Never redraw the logos.
+
+## 4. How a page PR is built (copy the Dashboard pattern)
+
+Files of the Dashboard, to copy from:
+`api/lib/admin_dashboard.php`, `api/controllers/AdminDashboardController.php`
+(route in `api/boot.php`), `js/admin-dash.js`, `css/admin-dash.css`,
+`tests/admin_dashboard_smoke.py`, `tests/ci/check_admin_dash.py`.
+
+1. Test first: a `tests/ci/check_admin_<page>.py` (and a smoke test if the
+   API changes). Show it FAILS on the old code, then passes.
+2. Do not delete old page parts. Build the new view on top; move old parts
+   under a "More details" `<details>` at run time if needed. Every old button
+   and action must still work.
+3. New read-only API actions: own lib + controller, `require_admin($pdo, cap)`,
+   respect `etel_is_ride_only`. Use `etel_table_columns()` to check columns
+   (a prepared `SHOW COLUMNS LIKE ?` fails on this host).
+4. CSS: rules start with `html body:not(#af)` and use `!important` for text
+   colours (old CSS paints spans and h3; dark mode makes h3 gold).
+5. `admin.html`: add the new css after `admin-frame.css`, js after
+   `admin-frame.js`; bump `?v=` of every changed file and the
+   `CACHE_NAME` in `delivery/sw.js` (main is etel-v368 after #1185).
+6. New words: add rows to `tools/i18n/strings.tsv` (6 columns: English, am,
+   om, ti, so, aa), run `python3 tools/i18n/build_langs.py` and
+   `python3 tools/i18n/build_etelid_langs.py`, then
+   `rm -rf tools/i18n/__pycache__`. Amharic is a DRAFT.
+7. Check the page in Playwright at 1440, 1024 and 390 wide, light and dark,
+   English and Amharic. Click every button.
+8. Update the memory skill row, commit, push, open a DRAFT PR, subscribe.
+
+Traps already met:
+- `js/admin-dashboard.js` is an old unrelated EtelAi file. Never overwrite a
+  file without looking first; pick new names (we used `admin-dash.*`).
+- `window.switchPage` is wrapped by many scripts; use `AdminNav.go(page,
+  filter, period)`. `AdminWS.current()` gives the workspace.
+- `AdminKit`: `K.api(action, params)` returns a promise.
+- The DB session time zone is +03:00; tests that insert times must
+  `SET time_zone` to match (see the dashboard smoke test).
+- Driver debt = `-ride_drivers.etel_money_balance` when below zero; limit
+  `app_hub_settings.ride_debt_limit` (`api/lib/ride_debt.php`).
+  `commission_owed` is the OLD idea; do not use it.
+
+## 5. How to test in the cloud box
+
+Run all CI python checks (about 144):
+
+    cd <repo>
+    grep -o "python3 delivery/tests/ci/[a-z_0-9]*\.py[^&|;]*" .github/workflows/ci.yml | sort -u > /tmp/list
+    while read c; do eval "$c" >/dev/null 2>&1 || echo "FAIL $c"; done < /tmp/list
+
+Integration tests with a local database:
+
+    apt-get update && apt-get install -y mariadb-server
+    mysqld_safe &        # dies if the box restarts; start it again
+    # user etel / etel_test_pw on localhost and 127.0.0.1
+    # make delivery/api/.env (gitignored, DELETE before commit and zip):
+    #   DB_HOST=127.0.0.1  DB_NAME=etel_delivery  DB_USER=etel
+    #   DB_PASS=etel_test_pw  TOKEN_SECRET=ci_token_secret_not_real_0123456789abcdef
+    #   ETEL_OS_KEY=ci_os_key  APP_ENV=development
+    #   CRON_DISPATCH_KEY=test_cron_key  UPDATER_PASSWORD=ci_updater_pw
+    cd delivery && FRESH_DB=1 MYSQL_ADMIN_ARGS="-uroot" ./tests/ci/run_integration.sh
+
+PHP server for clicking:
+`cd delivery && PHP_CLI_SERVER_WORKERS=4 php -d auto_prepend_file="$PWD/tests/ci/pay_stub_prepend.php" -S 127.0.0.1:8765 -t .`
+Demo admin login: `0900000000` / `admin1234`.
+
+Cannot be tested here: the live site, LiteSpeed, the live MySQL, a real phone.
+Say so in every PR and message.
+
+## 6. GitHub notes
+
+- GraphQL is blocked. Open a PR with REST:
+  `gh api repos/Etel-FTBG/etel-ftbg/pulls -f title=.. -f head=BRANCH -f base=main -F draft=true -F body=@file`
+- Check runs: `gh api repos/Etel-FTBG/etel-ftbg/commits/SHA/check-runs`
+- After a push, set tracking so the Stop hook is quiet:
+  `git config branch.B.remote origin; git config branch.B.merge refs/heads/B; git fetch origin +refs/heads/B:refs/remotes/origin/B`
+
+## 7. After each merge: the zip
+
+Zip only the changed files, taken from the NEWEST `origin/main` (so shared
+files like `admin.html`, `boot.php`, `sw.js` carry every chat's work).
+Paths relative to public_html (`delivery/...`, `EtelId/...`). Put a
+TEST.txt inside: upload list, order (new PHP files before `boot.php`),
+short click tests for computer and phone, what was not tested, "put back
+the .bak files if something breaks". If `public_html/.htaccess` changes,
+give the WHOLE file.
