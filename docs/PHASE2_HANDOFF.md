@@ -19,8 +19,10 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Admin Drivers page + side drawer (picture 4) | MERGED #1191 |
 | Bell links no longer open blank pages; `tools/zip_needs.py` | MERGED #1192 |
 | Admin Payments page (picture 5) | MERGED #1193 |
-| Payments: Mark as part paid | draft PR (12 Dec 2026) |
-| **Next: Users / Customers (picture not drawn: ask Dagi)** | not started |
+| Payments: Mark as part paid | MERGED #1194 |
+| Admin Shops (service givers) page + side drawer (no picture: same look) | draft PR (12 Dec 2026) |
+| **Next: Service Giver app screens (servicegiver.html), separate PR** | not started |
+| Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
 then the rest of the admin pages. Then **Step 2B: the phone apps**, one
@@ -165,3 +167,12 @@ give the WHOLE file.
 - Tabs 2-5 (Cash to collect ETB x, Refunds, Payouts, Reports) open the old hub on its Cash, Online (Chapa payments with the "paid but cancelled, refund this customer" flag), Payout changes and Overview tabs. Counts: cash to collect = delivered, unpaid, not Chapa; refunds = Chapa paid but the order was cancelled (90 days); payouts = payout-detail change requests waiting.
 - **Mark as part paid** (built after Dagi said yes): `admin_payment_part_paid` (`finance.manage`, reason required). A payment BELOW what is due is counted as received: the payment becomes verified/completed, `orders.paid_amount` grows, the order STAYS unpaid (no new payment_status value). The column `orders.paid_amount DECIMAL(10,2) NOT NULL DEFAULT 0` is added at runtime by `etel_mp_ensure_paid_amount()` (lib/manual_pay_guard.php; also called by the two admin lists and the confirm paths). Rule 1 of the guard now compares a payment with what is STILL DUE (fare_total - paid_amount), so the customer can pay only the rest. Refused: reference used before (that money was already counted), order already paid, amount that covers what is due (use Confirm). Refunds are still done by hand at Chapa; the Refunds tab only shows the list. The global search box in the picture is the frame's search, not changed here.
 - `admin-pay.js?v=1`, `admin-pay.css?v=1`, sw etel-v375 (`admin-pay.js?v=2`). Guard `tests/ci/check_admin_payments.py`; smoke `tests/admin_payments_smoke.py`.
+
+## Shops page (service givers; no picture was drawn, same look as Drivers)
+
+- New list `#shpp` on top of `#panel-servicegivers` (`js/admin-shp.js`, `js/admin-shp-dr.js`, `css/admin-shp.css`, reuse `ordp-*`). Client only, no new PHP: it reads `admin_service_givers_board` (up to 500 shops) and filters, sorts and pages 10 at a time in the browser; the drawer reads `admin_service_giver_detail`.
+- Tabs: All, Waiting approval (hot when above 0), Open now, Closed, Suspended. Search shop, owner, code, zone, or phone (phone only when the search is only digits). Type filter, sort, gold "Register a business" (opens `EtelSgRegister.open()`), Export CSV (the filtered list).
+- Drawer: orders tiles (today, 7 days, 30 days, sales, cancelled, staff), business details, go-live checklist, papers with View / Approve / Send back (reason required, `admin_sg_doc_review`), gold Approve this shop or Let sell again (`admin_verify_service_giver`, asks first), Suspend (`admin_suspend_service_giver`, asks first), Call, "Full profile" opens the old drawer (`etelOpenServiceGiver`) for hand-over, payouts and branding.
+- The old directory (`js/admin-sg-pro.js`) is folded under "More details" inside `#sg-old`; nothing was deleted.
+- `admin-shp.js?v=1`, `admin-shp-dr.js?v=1`, `admin-shp.css?v=1`, sw etel-v376. Guard `tests/ci/check_admin_shops.py`. Browser test run by hand (45 checks), not in CI.
+- Not shown: commission or fee. No money is moved by this page.

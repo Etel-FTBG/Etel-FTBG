@@ -1,0 +1,27 @@
+/* ETEL Admin - Shops page extras (Phase 2). The list and drawer reuse css/admin-ord.css (ordp-*). Only the Shops-specific parts are here. */
+html body:not(#af) #panel-servicegivers.ordp-on { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: none !important; }
+html body:not(#af) .shpp-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+html body:not(#af) .shpp-av { flex: none; width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--gold-100); color: var(--gold-ink) !important; font: 600 var(--fs-14)/1 var(--font); }
+html body:not(#af) .shpp-av.big { width: 52px; height: 52px; font-size: var(--fs-16); }
+html body:not(#af) .shpp-sub { display: block; color: var(--text-2) !important; font-size: var(--fs-14); }
+html body:not(#af) .shpp-star { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; color: var(--warn); }
+html body:not(#af) .shpp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html body:not(#af) .shpp-tiles > div { border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+html body:not(#af) .shpp-tiles span { color: var(--text-2) !important; font-size: var(--fs-14); }
+html body:not(#af) .shpp-tiles b { font-size: var(--fs-24); font-weight: 600; color: var(--text) !important; }
+html body:not(#af) .shpp-dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: var(--fs-14); }
+html body:not(#af) .shpp-dl dt { color: var(--text-2) !important; }
+html body:not(#af) .shpp-dl dd { margin: 0; color: var(--text) !important; overflow-wrap: anywhere; }
+html body:not(#af) .shpp-docs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+html body:not(#af) .shpp-doc { border: 1px solid var(--border); border-radius: var(--r); padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+html body:not(#af) .shpp-doc-t { flex: 1 1 180px; min-width: 0; font-size: var(--fs-14); }
+html body:not(#af) .shpp-doc-w { flex-basis: 100%; color: var(--bad) !important; font-size: var(--fs-14); }
+html body:not(#af) .shpp-doc-a { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+html body:not(#af) .shpp-dr .ordp-btn.danger { color: var(--bad) !important; border-color: var(--bad); }
+html body:not(#af) .shpp-dr .ordp-dr-f { flex-wrap: wrap; }
+html body:not(#af) .shpp a.ordp-btn, html body:not(#af) .shpp-dr a.ordp-btn { text-decoration: none; }
+html body:not(#af) .shpp-dr .ordp-pill .e-ic { width: 14px; height: 14px; margin-right: 4px; }
+@media (max-width: 520px) { html body:not(#af) .shpp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1360px) {
+  html body:not(#af).af-wide.ordp-dr-open #panel-servicegivers.ordp-on, html body:not(#af).af-wide.ordp-dr-open #panel-servicegivers.ordp-on + .ordp-more { margin-right: 480px; }
+}
