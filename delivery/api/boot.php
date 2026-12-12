@@ -247,6 +247,8 @@ if ($action && in_array($action, ETEL_WRITE_ACTIONS, true)) {
 /*  HELPERS  */
 function ok($data = null) {
     $json = json_encode(array('success' => true, 'data' => $data, 'v' => APP_VER));
+    // Demo staff accounts see masked phones/emails and no document pictures (lib/demo_mask.php, set in etel_demo_gate).
+    if (!empty($GLOBALS['ETEL_DEMO_MASK'])) { try { require_once __DIR__ . '/lib/demo_mask.php'; $json = etel_demo_mask_json($json); } catch (Exception $e) { /* send it unchanged */ } }
     // Licence photos, receipts and compliance documents are private: hand out signed, expiring links instead.
     try {
         require_once __DIR__ . '/lib/private_files.php';
@@ -479,6 +481,7 @@ function etel_demo_gate($pdo, $u) {
     try {
         require_once __DIR__ . '/lib/staff_demo.php';
         if (!etel_is_demo($pdo, intval($u['id']))) return;
+        $GLOBALS['ETEL_DEMO_MASK'] = 1;   // ok() masks phones and removes document pictures for this request
         $a = isset($action) ? (string) $action : '';
         if (etel_demo_denied_action($a)) {
             etel_staff_log($pdo, $u, 'demo_refused', 0, $a);
