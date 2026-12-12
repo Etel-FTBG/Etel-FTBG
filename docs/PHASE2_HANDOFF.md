@@ -29,7 +29,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Service Giver app: Home (Open/Closed one tap, checklist, 4 number cards, new orders on top) | merged (#1201) |
 | Service Giver app: Menu / My Services (one gold Add item, real switch, photo, form above the tab bar) | merged (#1202) |
 | Service Giver app: Money (earnings, waiting, cash vs ETEL, payout accounts; no fee shown) | merged (#1203) |
-| Service Giver app: Settings and Staff & Roles (one gold button each, Account and safety last, plain roles and staff lists) | draft PR (12 Dec 2026) |
+| Service Giver app: Settings and Staff & Roles (one gold button each, Account and safety last, plain roles and staff lists) | merged (#1204) |
+| Service Giver app: Reviews, Sales report (Analytics), QR scanner | draft PR (12 Dec 2026) |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -261,3 +262,13 @@ give the WHOLE file.
 - Staff & Roles: ONE gold button: Add Staff. Save Role is quiet. Roles and Staff lists redrawn by `servicegiver-settings.js` with plain words for permissions (no `orders.view` codes), a green Active / grey Deactivated pill, Deactivate in red text, 44px role select. States: loading, empty, error with Try again, offline.
 - All emoji removed from both pages (text, i18n dictionary, papers and location scripts).
 - Test: `tests/ci/check_sg_settings.py` (code) + `ui_sgsettings.js` by hand (1440 and 390, light and dark, Amharic; save profile, create / edit / delete role, add / deactivate / reactivate staff, change role, error, offline, all checked against the database).
+
+## Service Giver Reviews, Sales report, QR scanner (STEP 7)
+
+- Files: `css/servicegiver-insights.css` (new), `js/servicegiver-insights.js` (new), `js/servicegiver-qr.js`, `servicegiver.html`, `js/servicegiver-i18n.js`. No server change.
+- Reviews: redrawn (same `sg_reviews` call): average / reviews / need-a-reply cards, stars as line icons, tags in plain words (no emoji), reply box 44px, Reply and Update reply are quiet buttons (no gold on this screen). States: loading, empty, error with Try again, offline.
+- Sales report: old drawing kept, repainted flat (gold bars = money, green = busiest hour, green period button). Added: offline state, Try again on error, a visible "Best day" line (bar values were tooltip-only), aria-pressed on the period buttons.
+- QR scanner: ONE gold button (Start Camera & Scan). Pickup / Delivery is a pressed-state pair (44px). Messages have no emoji and are translated (`sg_qr_*`). A blocked camera now shows its message in the page, not only in a pop-up. The old "3D premium" gold glow line over the camera is now a flat green line.
+- Note: the sales report "Orders" number counts every order placed in the period, including cancelled ones (the card below it says how many were cancelled). This is how the server has always counted; not changed here.
+- Note: after 21:00 UTC the app database day is already the next day in Ethiopia; tests that seed "today" must use the Ethiopian date (the same reason two old CI smoke tests fail late in the evening).
+- Test: `tests/ci/check_sg_insights.py` (code) + `ui_sginsights.js` by hand (212 checks: 1440 and 390, light and dark, Amharic; reply saved in the database, numbers compared with seeded orders, error, offline, camera blocked).

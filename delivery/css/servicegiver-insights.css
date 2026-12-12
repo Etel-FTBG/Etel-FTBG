@@ -1,0 +1,82 @@
+/* ETEL Shop - Reviews, Sales report and QR scanner (STEP 7). Loaded after servicegiver-settings.css (uses the --sgf-* variables, light and dark).
+   Gold = the one main button (Start Camera & Scan) and money bars. Green = the active period, the busiest hour and the accent of this app.
+   No gradients, no glow, no emoji. Rules start with "html body:not(#sgf)" and use !important because the old css paints these cards. */
+html body:not(#sgf) :is(#page-reviews, #page-analytics, #page-qr-scanner) { max-width: 900px; }
+html body:not(#sgf) :is(#page-reviews, #page-analytics, #page-qr-scanner) .page-title { font-size: 26px !important; font-weight: 600 !important; color: var(--sgf-text) !important; -webkit-text-fill-color: currentColor !important; background: none !important; }
+html body:not(#sgf) :is(#page-reviews, #page-analytics, #page-qr-scanner) .page-subtitle { font-size: 15px !important; color: var(--sgf-text-2) !important; margin-bottom: 18px !important; }
+
+/* shared: states, small buttons */
+html body:not(#sgf) .sgi-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 12px; text-align: center; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgi-state p { margin: 0; font-size: 15px; }
+html body:not(#sgf) .sgi-state .e-ic { width: 28px; height: 28px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgi-spin { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--sgf-border); border-top-color: var(--sgf-acc); animation: sgispin 800ms linear infinite; }
+@keyframes sgispin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html body:not(#sgf) .sgi-spin { animation: none; } }
+html body:not(#sgf) .sgi-retry, html body:not(#sgf) .sgi-q { min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--sgf-border) !important; background: var(--sgf-surface) !important; color: var(--sgf-text) !important; font: 500 14px/1 Outfit, "Noto Sans Ethiopic", sans-serif; cursor: pointer; box-shadow: none !important; }
+html body:not(#sgf) .sgi-retry:focus-visible, html body:not(#sgf) .sgi-q:focus-visible { outline: 2px solid #1F7BFF; outline-offset: 2px; }
+
+/* reviews */
+html body:not(#sgf) .sgi-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+html body:not(#sgf) .sgi-kpi { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; min-width: 0; }
+html body:not(#sgf) .sgi-kpi span { font-size: 14px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgi-kpi b { font-size: 26px; font-weight: 600; color: var(--sgf-text) !important; line-height: 1.2; }
+html body:not(#sgf) .sgi-kpi small { font-size: 13px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgi-stars { display: inline-flex; gap: 2px; color: var(--sgf-text); }
+html body:not(#sgf) .sgi-st { width: 18px; height: 18px; }
+html body:not(#sgf) .sgi-st.on * { fill: currentColor !important; }
+html body:not(#sgf) .sgi-st.off { color: var(--sgf-border) !important; }
+html body:not(#sgf) .sgi-rv { padding: 16px; margin-bottom: 12px; border-radius: 16px; background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) .sgi-rvtop { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+html body:not(#sgf) .sgi-meta { font-size: 13px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgi-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+html body:not(#sgf) .sgi-tag { padding: 4px 12px; border-radius: 14px; font-size: 13px; background: var(--sgf-sunken) !important; border: 1px solid var(--sgf-border) !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) .sgi-cm { margin: 0 0 6px; font-size: 15px; line-height: 1.5; color: var(--sgf-text) !important; overflow-wrap: anywhere; }
+html body:not(#sgf) .sgi-by { margin: 0 0 8px; font-size: 13px; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgi-reply { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--sgf-acc); background: var(--sgf-sunken); border-radius: 0 10px 10px 0; }
+html body:not(#sgf) .sgi-reply b { font-size: 13px; font-weight: 600; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgi-reply p { margin: 2px 0 0; font-size: 14px; color: var(--sgf-text) !important; overflow-wrap: anywhere; }
+html body:not(#sgf) .sgi-form textarea { width: 100%; box-sizing: border-box; min-height: 64px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--sgf-border) !important; background: var(--sgf-sunken) !important; color: var(--sgf-text) !important; font: 15px/1.4 Outfit, "Noto Sans Ethiopic", sans-serif; resize: vertical; }
+html body:not(#sgf) .sgi-form textarea:focus { outline: 2px solid #1F7BFF; outline-offset: 1px; }
+html body:not(#sgf) .sgi-form .sgi-q { margin-top: 8px; }
+
+/* sales report: the old classes, repainted flat */
+html body:not(#sgf) #sr-range { gap: 8px !important; }
+html body:not(#sgf) #sr-range .sr-pill { min-height: 44px; padding: 0 16px; border-radius: 22px; font: 500 14px/1 Outfit, "Noto Sans Ethiopic", sans-serif; background: var(--sgf-surface) !important; color: var(--sgf-text) !important; border: 1px solid var(--sgf-border) !important; }
+html body:not(#sgf) #sr-range .sr-pill.active { background: var(--sgf-acc-bg) !important; color: var(--sgf-acc) !important; border-color: var(--sgf-acc) !important; font-weight: 600; }
+html body:not(#sgf) #sr-range .sr-pill:focus-visible { outline: 2px solid #1F7BFF; outline-offset: 2px; }
+html body:not(#sgf) #page-analytics .sr-kpi, html body:not(#sgf) #page-analytics .sr-card { background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; border-radius: 14px; }
+html body:not(#sgf) #page-analytics .sr-kpi span { font-size: 14px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) #page-analytics .sr-kpi b { font-size: 26px !important; font-weight: 600 !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) #page-analytics .sr-kpi em { font-size: 13px !important; font-weight: 500 !important; }
+html body:not(#sgf) #page-analytics .sr-up { color: var(--sgf-acc) !important; }
+html body:not(#sgf) #page-analytics .sr-down { color: #C0392B !important; }
+html body:not(#sgf) #page-analytics .sr-flat { color: var(--sgf-text-2) !important; }
+html body:not(#sgf) #page-analytics .sr-card h4 { font-size: 16px !important; font-weight: 600 !important; color: var(--sgf-text) !important; }
+html body:not(#sgf) #page-analytics .sr-bar { background: var(--sgf-gold) !important; background-image: none !important; }
+html body:not(#sgf) #page-analytics .sr-bar.peak { background: var(--sgf-acc) !important; background-image: none !important; }
+html body:not(#sgf) #page-analytics .sr-axis { font-size: 13px !important; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) #page-analytics .sr-top { font-size: 15px !important; color: var(--sgf-text) !important; border-color: var(--sgf-border) !important; }
+html body:not(#sgf) #page-analytics .sr-top i { background: var(--sgf-sunken) !important; color: var(--sgf-text) !important; font-size: 13px !important; }
+html body:not(#sgf) #page-analytics .sr-top .q { font-size: 14px !important; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) #page-analytics .sr-card h4 span { font-size: 14px !important; color: var(--sgf-text-2) !important; }
+html body:not(#sgf) .sgi-best { margin: 10px 0 0; font-size: 14px; color: var(--sgf-text-2) !important; }
+
+/* QR scanner */
+html body:not(#sgf) #page-qr-scanner .card { background: var(--sgf-surface) !important; border: 1px solid var(--sgf-border) !important; border-radius: 16px !important; box-shadow: none !important; }
+html body:not(#sgf) .qr-frame { max-width: 420px; margin: 0 auto; }
+html body:not(#sgf) #qr-video { width: 100%; min-height: 240px; border-radius: 14px; border: 1px solid var(--sgf-border) !important; background: var(--sgf-sunken) !important; object-fit: cover; }
+html body:not(#sgf) .sgi-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+html body:not(#sgf) .sgi-seg .btn { min-height: 44px; justify-content: center; font-size: 15px; background: var(--sgf-surface) !important; color: var(--sgf-text) !important; border: 1px solid var(--sgf-border) !important; box-shadow: none !important; }
+html body:not(#sgf) .sgi-seg .btn[aria-pressed="true"] { background: var(--sgf-acc-bg) !important; color: var(--sgf-acc) !important; border-color: var(--sgf-acc) !important; font-weight: 600; }
+html body:not(#sgf) #page-qr-scanner .btn.btn-primary { min-height: 48px; background: var(--sgf-gold) !important; background-image: none !important; color: #0D0F14 !important; border: 0 !important; font-weight: 600 !important; box-shadow: none !important; font-size: 16px !important; }
+html body:not(#sgf) .qr-result { font-size: 15px; border-radius: 12px; padding: 14px 16px; }
+html body:not(#sgf) .qr-result.ok { background: var(--sgf-acc-bg) !important; border: 1px solid var(--sgf-acc) !important; color: var(--sgf-acc) !important; }
+html body:not(#sgf) .qr-result.err { background: var(--sgf-sunken) !important; border: 1px solid #C0392B !important; color: #C0392B !important; }
+html body:not(#sgf) .sgi-hint { margin: 14px 0 0; font-size: 14px; color: var(--sgf-text-2) !important; }
+
+@media (max-width: 560px) { html body:not(#sgf) .sgi-kpis { grid-template-columns: 1fr; } }
+
+/* the old "3D premium" file draws a glowing gold line over the camera: flat green line, no glow */
+html body:not(#sgf) .sg-scan-line { background: var(--sgf-acc) !important; background-image: none !important; box-shadow: none !important; }
+html body:not(#sgf) #qr-video { box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { html body:not(#sgf) .sg-scan-line { animation: none !important; } }
