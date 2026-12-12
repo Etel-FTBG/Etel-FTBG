@@ -12,7 +12,7 @@ var catalog = {};
 function human(key) { return catalog[key] || String(key).replace(/[._]/g, ' '); }
 function state(el, kind, text, act) {
   el.innerHTML = '<div class="sgt-state sgt-' + kind + '" role="' + (kind === 'load' ? 'status' : 'alert') + '">' + (kind === 'load' ? '<span class="sgt-spin" aria-hidden="true"></span>' : ic(kind === 'off' ? 'signal' : (kind === 'empty' ? 'file' : 'alert'))) +
-    '<p>' + esc(text) + '</p>' + (act ? '<button type="button" class="sgt-retry" data-act="' + act + '">' + esc(T('sg_retry', 'Try again')) + '</button>' : '') + '</div>';
+    '<p>' + esc(text) + '</p>' + (act ? '<button type="button" class="sgt-retry" data-sgt-retry="' + act + '">' + esc(T('sg_retry', 'Try again')) + '</button>' : '') + '</div>';
 }
 function fail(el, key, fb, act) { state(el, navigator.onLine === false ? 'off' : 'fail', navigator.onLine === false ? 'You are offline. This loads when you are back online.' : T(key, fb), act); }
 
@@ -66,4 +66,8 @@ window.loadStaff = async function () {
   if (!data) { fail(el, 'sg_d_staff_fail', 'Could not load staff list.', 'loadStaff'); return; }
   window.renderStaffList(data.staff || []);
 };
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-sgt-retry]'); if (!b) return;
+  var f = window[b.getAttribute('data-sgt-retry')]; if (typeof f === 'function') f();
+});
 })();

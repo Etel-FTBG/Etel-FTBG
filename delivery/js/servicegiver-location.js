@@ -21,7 +21,7 @@ function inEthiopia(lat, lng) { return lat >= 3 && lat <= 15.5 && lng >= 32.5 &&
 function say(text, kind) { var m = el('sgl-msg'); if (!m) return; m.textContent = text || ''; m.style.color = kind === 'bad' ? '#c0392b' : '#0a8a4a'; }
 function status(lat, lng) {
   var s = el('sgl-status'); if (!s) return;
-  if (validPair(lat, lng) && !(lat === 0 && lng === 0)) { s.textContent = '📍 ' + lat.toFixed(5) + ', ' + lng.toFixed(5); s.style.color = '#0a8a4a'; }
+  if (validPair(lat, lng) && !(lat === 0 && lng === 0)) { s.textContent = lat.toFixed(5) + ', ' + lng.toFixed(5); s.style.color = '#0a8a4a'; }
   else { s.textContent = T('No location yet. Customers cannot see your shop until you set it.'); s.style.color = '#c0392b'; }
 }
 
@@ -33,10 +33,10 @@ function build() {
     '<p style="font-size:13px;color:var(--text-dim);margin:0 0 10px">' + esc(T('Customers near you only see your shop when it has a pin on the map. Tap the map to drop a pin, drag the pin, type the numbers, or use your phone\'s location.')) + '</p>' +
     '<div id="sgl-status" style="font-weight:700;font-size:13.5px;margin:0 0 8px"></div>' +
     '<div id="sgl-map" style="height:260px;border-radius:12px;background:rgba(128,128,128,.12);overflow:hidden;margin-bottom:10px"></div>' +
-    '<button type="button" id="sgl-gps" class="btn btn-secondary btn-small" style="margin-bottom:10px">📍 ' + esc(T('Use my current location')) + '</button>' +
-    '<div style="display:flex;gap:10px;flex-wrap:wrap"><label style="flex:1;min-width:130px;font-size:12px">' + esc(T('Latitude')) + '<input id="sgl-lat" type="text" inputmode="decimal" autocomplete="off" style="width:100%"></label>' +
-    '<label style="flex:1;min-width:130px;font-size:12px">' + esc(T('Longitude')) + '<input id="sgl-lng" type="text" inputmode="decimal" autocomplete="off" style="width:100%"></label></div>' +
-    '<div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" id="sgl-save" class="btn btn-primary">' + esc(T('Save location')) + '</button><span id="sgl-msg" style="font-size:13px"></span></div></div>';
+    '<button type="button" id="sgl-gps" class="btn btn-secondary btn-small" style="margin-bottom:10px">' + esc(T('Use my current location')) + '</button>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap"><label style="flex:1;min-width:130px;font-size:12px">' + esc(T('Latitude')) + '<input id="sgl-lat" class="field-input" type="text" inputmode="decimal" autocomplete="off" style="width:100%"></label>' +
+    '<label style="flex:1;min-width:130px;font-size:12px">' + esc(T('Longitude')) + '<input id="sgl-lng" class="field-input" type="text" inputmode="decimal" autocomplete="off" style="width:100%"></label></div>' +
+    '<div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" id="sgl-save" class="btn btn-secondary">' + esc(T('Save location')) + '</button><span id="sgl-msg" style="font-size:13px"></span></div></div>';
   anchor.parentNode.insertBefore(card, anchor.nextSibling);
   el('sgl-gps').addEventListener('click', useGps);
   el('sgl-save').addEventListener('click', save);

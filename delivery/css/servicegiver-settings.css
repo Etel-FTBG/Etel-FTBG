@@ -68,3 +68,7 @@ html body:not(#sgf) .sgt-spin { width: 24px; height: 24px; border-radius: 50%; b
 @keyframes sgtspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { html body:not(#sgf) .sgt-spin { animation: none; } }
 @media (max-width: 420px) { html body:not(#sgf) .sgt-sel { width: 100% !important; } html body:not(#sgf) .sgt-acts { width: 100%; } }
+
+/* the ONE gold button of each page: flat gold, no gradient */
+html body:not(#sgf) :is(#page-settings, #page-staff) .btn.btn-primary { background: var(--sgf-gold) !important; background-image: none !important; color: #0D0F14 !important; border: 0 !important; font-weight: 600 !important; }
+html body:not(#sgf) #sg-location-card .field-input { width: 100%; }
