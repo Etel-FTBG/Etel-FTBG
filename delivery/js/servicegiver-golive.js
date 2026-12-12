@@ -15,13 +15,15 @@ function markSeen(id) { try { localStorage.setItem(seenKey(id), '1'); } catch (e
 var GO = { logo: 'settings', cover: 'settings', hours: 'settings', location: 'settings', payout: 'settings', documents: 'settings', menu: 'services' };
 var WHERE = { settings: 'Open Settings', services: 'Open Menu items' };
 
+function ic(n) { return '<svg class="e-ic" aria-hidden="true" width="18" height="18"><use href="img/etel-icons.svg#i-' + n + '"/></svg>'; }
 function ensureCard() {
   if (card) return card;
   var dash = document.getElementById('page-dashboard');
   if (!dash) return null;
   card = document.createElement('div');
   card.id = 'sg-golive-card';
-  card.style.cssText = 'display:none;margin:0 0 18px;padding:18px;border-radius:16px;border:1px solid rgba(212,175,55,.35);background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(212,175,55,.03))';
+  card.className = 'sgh-setup';
+  card.hidden = true;
   var sub = dash.querySelector('.page-subtitle');
   if (sub && sub.nextSibling) dash.insertBefore(card, sub.nextSibling); else dash.appendChild(card);
   return card;
@@ -29,24 +31,28 @@ function ensureCard() {
 
 function paint(d) {
   var el = ensureCard(); if (!el) return;
+  var rd = d.readiness || { items: [], done: 0, total: 0 };
   if (d.status === 'verified') {
-    if (seen(d.sg_id)) { el.style.display = 'none'; return; }
-    el.style.display = 'block';
-    el.innerHTML = '<div style="font-size:22px;font-weight:800;margin-bottom:6px">🎉 Welcome to ETEL — you are live!</div>' +
-      '<p style="margin:0 0 8px;font-size:14px;line-height:1.5"><b>' + esc(d.business_name) + '</b> is now visible to customers and can take orders.</p>' +
-      '<ul style="margin:0 0 12px 18px;padding:0;font-size:13.5px;line-height:1.6"><li>Keep your shop switched to <b>Open</b> while you can take orders.</li><li>Accept new orders quickly: customers and couriers are waiting.</li><li>Mark an item hidden when it runs out.</li></ul>' +
-      '<button type="button" class="btn btn-primary" data-golive-dismiss="' + esc(d.sg_id) + '">Got it</button>';
+    /* the checklist is finished: only the one-time welcome (quiet button, no gold) is left */
+    if (seen(d.sg_id)) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false; el.className = 'sgh-setup sgh-welcome';
+    el.innerHTML = '<div class="sgh-ti">' + ic('check') + '<b>Welcome to ETEL, you are live</b></div>' +
+      '<p><b>' + esc(d.business_name) + '</b> is now visible to customers and can take orders.</p>' +
+      '<ul><li>Keep your shop switched to <b>Open</b> while you can take orders.</li><li>Accept new orders quickly: customers and couriers are waiting.</li><li>Mark an item hidden when it runs out.</li></ul>' +
+      '<button type="button" class="btn btn-secondary" data-golive-dismiss="' + esc(d.sg_id) + '">Got it</button>';
     return;
   }
-  var rd = d.readiness || { items: [], done: 0, total: 0 }, pct = rd.total ? Math.round(rd.done / rd.total * 100) : 0;
-  el.style.display = 'block';
-  el.innerHTML = '<div style="font-size:18px;font-weight:800;margin-bottom:4px">Finish setting up · ' + rd.done + ' of ' + rd.total + '</div>' +
-    '<p style="margin:0 0 10px;font-size:13px;opacity:.85">Your business is not visible to customers yet. When every point below is done, ETEL checks it and switches it on.</p>' +
-    '<div style="height:8px;border-radius:6px;background:rgba(128,128,128,.25);margin-bottom:8px"><div style="height:8px;border-radius:6px;width:' + pct + '%;background:' + (pct >= 100 ? '#2ecc71' : '#D4AF37') + '"></div></div>' +
+  /* nothing to show: no points, or every point is done. Never "0 of 0". */
+  if (!rd.total || rd.total <= 0 || rd.done >= rd.total) { el.hidden = true; el.innerHTML = ''; return; }
+  var pct = Math.round(rd.done / rd.total * 100);
+  el.hidden = false; el.className = 'sgh-setup';
+  el.innerHTML = '<div class="sgh-ti"><b>Finish setting up</b><span class="sgh-n">' + rd.done + ' of ' + rd.total + ' done</span></div>' +
+    '<p>Your business is not visible to customers yet. When every point below is done, ETEL checks it and switches it on.</p>' +
+    '<div class="sgh-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
     rd.items.map(function (it) {
       var to = !it.ok && GO[it.key];
-      return '<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(128,128,128,.2)"><span aria-hidden="true">' + (it.ok ? '✅' : '⬜') + '</span>' +
-        '<div style="flex:1;min-width:0"><b style="font-size:13.5px">' + esc(it.label) + '</b>' + (it.ok ? '' : '<div style="font-size:12px;opacity:.75">' + esc(it.hint) + '</div>') + '</div>' +
+      return '<div class="sgh-pt' + (it.ok ? ' ok' : '') + '"><span class="sgh-pi">' + (it.ok ? ic('check') : ic('dot')) + '</span>' +
+        '<div class="sgh-pb"><b>' + esc(it.label) + '</b>' + (it.ok ? '' : '<small>' + esc(it.hint) + '</small>') + '</div>' +
         (to ? '<button type="button" class="btn btn-secondary btn-small" data-golive-go="' + to + '">' + WHERE[to] + '</button>' : '') + '</div>';
     }).join('');
 }
@@ -65,7 +71,7 @@ function init() {
       if (m) m.click();
     } else if (dis) {
       markSeen(dis.getAttribute('data-golive-dismiss'));
-      if (card) card.style.display = 'none';
+      if (card) { card.hidden = true; }
     } else if (t.closest('.menu-item[data-page="dashboard"]')) setTimeout(load, 50);
   });
   setTimeout(load, 1500);

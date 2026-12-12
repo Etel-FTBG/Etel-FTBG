@@ -25,7 +25,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Service Giver app: phone header | MERGED #1197 |
 | Service Giver app: dashboard tiles, My Services, Settings (three screens in one PR because Dagi said "at once") | MERGED #1198 |
 | Admin polish (one gold button per page in the top bar, Payments reference, tables with the drawer) | merged (#1199) |
-| Service Giver app: frame (ETEL Shop: navy side menu, phone tab bar, tools in the top bar, no floating buttons) | draft PR (12 Dec 2026) |
+| Service Giver app: frame (ETEL Shop: navy side menu, phone tab bar, tools in the top bar, no floating buttons) | merged (#1200) |
+| Service Giver app: Home (Open/Closed one tap, checklist, 4 number cards, new orders on top) | draft PR (12 Dec 2026) |
 | Users / Customers (picture not drawn; Dagi said not now) | later |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -220,3 +221,14 @@ give the WHOLE file.
 - etel-a11y.js removes `aria-current` from items without class `active`, so tabs also get `active`.
 - Test: `tests/ci/check_sg_frame.py` (code) + `ui_sgframe.js` run by hand (116 checks: 1440 and 390, light and dark, English and Amharic).
 - Not done yet (steps 3-7): page bodies, emoji inside page content, Open/Closed in one tap.
+
+## Service Giver Home (STEP 3)
+
+- Files: `js/servicegiver-home.js`, `css/servicegiver-home.css`, `js/servicegiver-golive.js` (checklist and welcome redrawn). No server change.
+- Order on Home: new orders (the ONE gold button), Open/Closed switch, Finish setting up (or the one-time welcome), 4 number cards, recent orders.
+- Open/Closed: `#sgh-sw` (role=switch, 44px) presses the old `toggleSgOnline()`. A shop that follows opening hours gets the old message and nothing flips.
+- Checklist: hidden when every point is done or there are no points (never "0 of 0"). No emoji, buttons are quiet. Welcome button is quiet too.
+- Rating with no reviews shows a dash and "No reviews yet" (the old line with `#kpi-reviews` is only hidden, because servicegiver.js writes into it).
+- Text is written only when its key changes (`data-k`) so the Amharic walker is not fought. Cards follow light and dark through `--sgf-*`.
+- Test: `tests/ci/check_sg_home.py` (code) + `ui_sghome.js` by hand (97 checks, 1440 and 390, light and dark, Amharic).
+- Not done (steps 4-7): the other pages, the sentences inside the welcome card (Amharic draft only for its title), "x of y done" count text is English.
