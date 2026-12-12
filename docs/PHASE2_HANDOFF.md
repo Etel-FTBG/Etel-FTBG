@@ -12,7 +12,9 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Admin frame part 2 (to match the pictures) | MERGED #1175 |
 | Admin Dashboard (picture 1) | MERGED #1177 |
 | Dashboard uses the driver debt limit (C3) | MERGED #1185 |
-| Admin Orders page + side drawer (picture 2) | draft PR (12 Dec 2026) |
+| Admin Orders page + side drawer (picture 2) | MERGED #1187 |
+| Orders dropdown words follow the language (Amharic) | MERGED #1188 |
+| Orders: New phone order (staff book a package for a caller) | draft PR (12 Dec 2026) |
 | **Next: Admin Rides page (picture 3)** | not started |
 
 Order after that, one draft PR each: Rides (picture 3), Drivers (picture 4),

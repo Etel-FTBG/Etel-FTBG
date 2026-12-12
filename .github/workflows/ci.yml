@@ -349,6 +349,7 @@ jobs:
           python3 delivery/tests/ci/check_admin_frame.py
           python3 delivery/tests/ci/check_admin_dash.py
           python3 delivery/tests/ci/check_admin_orders.py
+          python3 delivery/tests/ci/check_admin_phone_order.py
           python3 delivery/tests/ci/check_admin_footer.py
           python3 delivery/tests/ci/check_customer_csp.py
           python3 delivery/tests/ci/check_order_cancel.py

@@ -139,6 +139,7 @@ function tools() {
   var nf = (f.kind !== 'any' ? 1 : 0) + (f.courier !== 'any' ? 1 : 0);
   h += '<div class="ordp-tools2"><button type="button" class="ordp-btn quiet" data-more aria-expanded="' + S.more + '">' + ic('filter') + 'More filters' + (nf ? ' <span class="ordp-badge num">' + nf + '</span>' : '') + '</button>' +
     '<span class="ordp-grow"></span>' +
+    '<button type="button" class="ordp-btn main" data-phone-order>' + ic('phone') + 'New phone order</button>' +
     '<span class="ordp-pop"><button type="button" class="ordp-btn" data-cols aria-expanded="' + !!S.colsOpen + '" aria-haspopup="true">' + ic('columns') + 'Columns</button>' +
     (S.colsOpen ? '<div class="ordp-popbox" role="group" aria-label="Columns">' + [['courier', 'Courier'], ['pay', 'Payment'], ['total', 'Total']].map(function (c) {
       return '<label class="ordp-chk"><input type="checkbox" data-col="' + c[0] + '"' + (S.cols[c[0]] ? ' checked' : '') + '><span>' + c[1] + '</span></label>';
@@ -184,23 +185,24 @@ function table(d) {
 }
 /* The language walker skips <select>, so the option words stay English. Fix: put the same words in a hidden probe the walker does
    translate, then copy the result into each option. English needs nothing. */
-var probeObs = null;
-function trSel(root) {
-  var L = window.EtelLangs;
-  if (probeObs) { probeObs.disconnect(); probeObs = null; }
+var probeObs = {};
+function trSel(root, pid) {
+  var L = window.EtelLangs; pid = pid || 'ordp-probe';
+  if (probeObs[pid]) { probeObs[pid].disconnect(); probeObs[pid] = null; }
   if (!L || !L.get || L.get() === 'en' || !window.MutationObserver) return;
-  var probe = document.getElementById('ordp-probe');
-  if (!probe) { probe = document.createElement('div'); probe.id = 'ordp-probe'; probe.hidden = true; probe.setAttribute('aria-hidden', 'true'); document.body.appendChild(probe); }
+  var probe = document.getElementById(pid);
+  if (!probe) { probe = document.createElement('div'); probe.id = pid; probe.hidden = true; probe.setAttribute('aria-hidden', 'true'); document.body.appendChild(probe); }
   probe.textContent = '';
   var pairs = [];
   Array.prototype.forEach.call(root.querySelectorAll('.ordp-sel select option'), function (o) {
     var sp = document.createElement('span'); sp.textContent = o.textContent; probe.appendChild(sp); pairs.push([o, sp, o.textContent]);
   });
   function apply() { pairs.forEach(function (x) { var t = x[1].textContent; if (t && t !== x[2] && x[0].textContent !== t) x[0].textContent = t; }); }
-  probeObs = new MutationObserver(apply);
-  probeObs.observe(probe, { childList: true, subtree: true, characterData: true });
+  probeObs[pid] = new MutationObserver(apply);
+  probeObs[pid].observe(probe, { childList: true, subtree: true, characterData: true });
   apply();
 }
+P.trSel = trSel;
 function paint(keep) {
   var root = build(); if (!root) return;
   var focusQ = document.activeElement && document.activeElement.id === 'ordp-q', pos = focusQ ? document.activeElement.selectionStart : 0;

@@ -174,5 +174,6 @@ run python3 tests/notifications_smoke.py
 run python3 tests/call_center_book_smoke.py
 run python3 tests/admin_dashboard_smoke.py
 run python3 tests/admin_orders_smoke.py
+run python3 tests/admin_phone_order_smoke.py
 echo; [ $rc = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
 exit $rc

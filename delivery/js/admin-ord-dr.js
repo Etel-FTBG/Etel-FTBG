@@ -68,7 +68,7 @@ function drawer() {
   var d = S.detail, row0 = null;
   if (S.data) S.data.rows.forEach(function (r) { if (r.id === S.openId) row0 = r; });
   var code = d ? d.order.order_code : (row0 ? row0.code : '');
-  var head = '<div class="ordp-dr-h"><div><span class="ordp-eyebrow">' + (d && d.order.kind === 'package' ? 'Package' : 'Order') + '</span><h2 id="ordp-dr-title">' + esc(code || '...') + '</h2></div>' +
+  var head = '<div class="ordp-dr-h"><div><span class="ordp-eyebrow">' + (d && /^\[Phone order\]/.test(d.order.notes || '') ? 'Phone order' : (d && d.order.kind === 'package' ? 'Package' : 'Order')) + '</span><h2 id="ordp-dr-title">' + esc(code || '...') + '</h2></div>' +
     '<button type="button" class="ordp-x" data-close aria-label="Close">' + ic('x') + '</button></div>';
   if (S.derr) { dr.innerHTML = head + '<div class="ordp-dr-b"><div class="ordp-msg bad" role="alert">' + ic('alert') + '<span>' + esc(S.derr) + '</span><button type="button" class="ordp-btn" data-dretry>Try again</button></div></div>'; focusHead(dr); return; }
   if (!d) { dr.innerHTML = head + '<div class="ordp-dr-b" aria-busy="true"><div class="ordp-skel"></div><div class="ordp-skel"></div><div class="ordp-skel"></div></div>'; focusHead(dr); return; }
@@ -89,6 +89,7 @@ function drawer() {
     ['Shop', d.shop ? esc(d.shop.business_name) + (o.from_zone ? ' \u00b7 ' + esc(o.from_zone) : '') : (o.from_zone ? esc(o.from_zone) : '')],
     ['Recipient', o.kind === 'package' && (o.recipient_name || o.recipient_phone) ? esc(o.recipient_name) + (o.recipient_phone ? ' \u00b7 <span class="num">' + esc(mask(o.recipient_phone)) + '</span>' : '') : ''],
     ['Deliver to', esc(o.recipient_address || o.to_zone || '')],
+    ['Notes', esc(String(o.notes || '').replace(/^\[Phone order\]\s*/, ''))],
     ['Courier', hasC ? esc(d.courier.name || 'Courier') + ' \u00b7 ' + esc(d.courier.courier_code) : '<span class="ordp-dim">Not assigned</span>'],
     ['Vehicle', esc(veh)]];
   b += '<section><h3>People</h3>' + kv(ppl) + '</section>';
