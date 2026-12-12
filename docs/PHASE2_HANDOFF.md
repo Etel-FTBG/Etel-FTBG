@@ -18,7 +18,8 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Admin Rides page + side drawer (picture 3) | MERGED #1190 |
 | Admin Drivers page + side drawer (picture 4) | MERGED #1191 |
 | Bell links no longer open blank pages; `tools/zip_needs.py` | MERGED #1192 |
-| Admin Payments page (picture 5) | draft PR (12 Dec 2026) |
+| Admin Payments page (picture 5) | MERGED #1193 |
+| Payments: Mark as part paid | draft PR (12 Dec 2026) |
 | **Next: Users / Customers (picture not drawn: ask Dagi)** | not started |
 
 Order after that, one draft PR each: Users / Customers, Shops, Settings + Shield,
@@ -162,5 +163,5 @@ give the WHOLE file.
 - Confirm does NOT go through the new controller: it calls the old `admin_confirm_bank_payment` / `admin_confirm_telebirr_payment`, which hold the money rules (`lib/manual_pay_guard.php`). The new controller never marks an order paid (the guard test checks this).
 - Waiting minutes come from the database clock (`TIMESTAMPDIFF`), because PHP and the database can run in different time zones.
 - Tabs 2-5 (Cash to collect ETB x, Refunds, Payouts, Reports) open the old hub on its Cash, Online (Chapa payments with the "paid but cancelled, refund this customer" flag), Payout changes and Overview tabs. Counts: cash to collect = delivered, unpaid, not Chapa; refunds = Chapa paid but the order was cancelled (90 days); payouts = payout-detail change requests waiting.
-- NOT built: **"Mark as part paid"** (in the picture). The orders table has no part-paid state (`payment_status` is unpaid / paid / refunded) and a customer who pays the rest is blocked by the rule that a payment must cover the order total. It needs an owner decision and a migration first. Refunds are still done by hand at Chapa; the Refunds tab only shows the list. The global "search phone, order, ride, person" box in the picture is the frame's search, not changed here.
-- `admin-pay.js?v=1`, `admin-pay.css?v=1`, sw etel-v374. Guard `tests/ci/check_admin_payments.py`; smoke `tests/admin_payments_smoke.py`.
+- **Mark as part paid** (built after Dagi said yes): `admin_payment_part_paid` (`finance.manage`, reason required). A payment BELOW what is due is counted as received: the payment becomes verified/completed, `orders.paid_amount` grows, the order STAYS unpaid (no new payment_status value). The column `orders.paid_amount DECIMAL(10,2) NOT NULL DEFAULT 0` is added at runtime by `etel_mp_ensure_paid_amount()` (lib/manual_pay_guard.php; also called by the two admin lists and the confirm paths). Rule 1 of the guard now compares a payment with what is STILL DUE (fare_total - paid_amount), so the customer can pay only the rest. Refused: reference used before (that money was already counted), order already paid, amount that covers what is due (use Confirm). Refunds are still done by hand at Chapa; the Refunds tab only shows the list. The global search box in the picture is the frame's search, not changed here.
+- `admin-pay.js?v=1`, `admin-pay.css?v=1`, sw etel-v375 (`admin-pay.js?v=2`). Guard `tests/ci/check_admin_payments.py`; smoke `tests/admin_payments_smoke.py`.

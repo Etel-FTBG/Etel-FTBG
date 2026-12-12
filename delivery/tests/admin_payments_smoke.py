@@ -2,6 +2,8 @@
 Admin Payments page (admin_payments_page, admin_payment_reject), through the real server and real tables:
 only an admin may read it, the queue holds the Telebirr and bank payments that wait on a person, and every row carries its check
 (amount below the order total, reference used before). Rejecting needs a reason, saves it, and cannot be done twice.
+Part paid: a payment below what is due can be counted as received (the order stays unpaid and the customer owes only the rest); it is refused when
+the reference was used before, when the amount covers what is due, and for an order that is paid.
 The rows this test adds carry the marker PAYPT (order codes) and the reference prefix PAYPT and are removed at the end.
 
 Needs the running API (php -S ... -t .) and a throwaway test database. Skips cleanly without a database.
@@ -54,9 +56,10 @@ def one(q):
 
 
 def cleanup():
-    sql("DELETE FROM bank_payments WHERE reference_no LIKE 'PAYPT%' OR reference_no = '123-PAYPT'")
-    sql("DELETE FROM telebirr_payments WHERE merchant_transaction_id LIKE 'PAYPT%'")
-    sql("DELETE FROM staff_audit_log WHERE action = 'payment_reject' AND detail LIKE '%PAYPT%'")
+    mine = "SELECT id FROM orders WHERE order_code LIKE 'PAYPT-%'"
+    sql("DELETE FROM bank_payments WHERE reference_no LIKE 'PAYPT%' OR order_id IN (" + mine + ")")
+    sql("DELETE FROM telebirr_payments WHERE merchant_transaction_id LIKE 'PAYPT%' OR order_id IN (" + mine + ")")
+    sql("DELETE FROM staff_audit_log WHERE action IN ('payment_reject', 'payment_part_paid') AND detail LIKE '%PAYPT%'")
     sql("DELETE FROM orders WHERE order_code LIKE 'PAYPT-%'")
 
 
@@ -161,6 +164,57 @@ check("rejected payments leave the queue", codes == ["PAYPT-2"], codes)
 # confirming keeps its old, guarded action: a payment below the order total is still refused there
 st, r = call("admin_confirm_bank_payment", {"payment_id": int(b["id"]), "decision": "confirm"}, admin)
 check("confirm (old action) still works for the clean payment", st == 200 and one("SELECT payment_status FROM orders WHERE order_code = 'PAYPT-2'") == "paid", (st, r))
+
+# ---------- part paid ----------
+for a in ("admin_payment_part_paid",):
+    st, r = call(a, {"type": "bank", "id": 1, "reason": "x y z"})
+    check(a + ": nobody signed in is refused", st == 401, (st, r))
+    st, r = call(a, {"type": "bank", "id": 1, "reason": "x y z"}, cust)
+    check(a + ": a customer is refused", st == 403, (st, r))
+o4 = order("PAYPT-4", 800, "unpaid")
+o6 = order("PAYPT-6", 900, "unpaid")
+o7 = order("PAYPT-7", 500, "unpaid")
+o8 = order("PAYPT-8", 800, "unpaid")
+sql("UPDATE orders SET paid_amount = 300 WHERE order_code = 'PAYPT-8'")
+check("part-paid test orders were added", all([o4, o6, o7, o8]))
+sql("INSERT INTO bank_payments " + BP + " VALUES (" + uid + ", " + o4 + ", 'cbe', 300, 'PAYPT-PART1', 'pending', NULL, DATE_SUB(NOW(), INTERVAL 5 MINUTE), NULL)")
+sql("INSERT INTO bank_payments " + BP + " VALUES (" + uid + ", " + o6 + ", 'abysinia', 10, '123 paypt', 'pending', NULL, DATE_SUB(NOW(), INTERVAL 6 MINUTE), NULL)")
+sql("INSERT INTO telebirr_payments " + TP + " VALUES (" + uid + ", " + o7 + ", 200, '0911000001', 'PAYPT-TB-PART', 'pending', DATE_SUB(NOW(), INTERVAL 7 MINUTE), NULL)")
+sql("INSERT INTO bank_payments " + BP + " VALUES (" + uid + ", " + o8 + ", 'cbe', 400, 'PAYPT-LOW8', 'pending', NULL, DATE_SUB(NOW(), INTERVAL 8 MINUTE), NULL)")
+st, r = call("admin_payments_page", {}, admin)
+by = dict((x["order_code"], x) for x in (r.get("data") or {}).get("rows") or [] if x["order_code"].startswith("PAYPT-"))
+p4, p6, p7, p8 = by.get("PAYPT-4", {}), by.get("PAYPT-6", {}), by.get("PAYPT-7", {}), by.get("PAYPT-8", {})
+check("rows say paid so far, still due, and whether part paid is possible", (p4.get("paid"), p4.get("due"), p4.get("missing"), p4.get("can_part")) == (0, 800, 500, 1), p4)
+check("a payment whose reference was used before cannot be part paid", p6.get("can_part") == 0 and "ref_used" in (p6.get("checks") or []), p6)
+check("an order that was part paid before: due is 500, 400 is still low", (p8.get("paid"), p8.get("due"), p8.get("missing"), "amount_low" in (p8.get("checks") or [])) == (300, 500, 100, True), p8)
+check("the rest of an order is compared with what is due: 200 of 500 on a clean order is low", p7.get("can_part") == 1, p7)
+for body, why, code in (({"type": "bank", "id": p4["id"]}, "no reason", 400), ({"type": "bank", "id": p4["id"], "reason": "ok"}, "too short a reason", 400),
+                        ({"type": "cash", "id": 1, "reason": "wrong way"}, "an unknown type", 400)):
+    st, r = call("admin_payment_part_paid", body, admin)
+    check("part paid: " + why + " is " + str(code), st == code, (st, r))
+st, r = call("admin_payment_part_paid", {"type": "bank", "id": p6["id"], "reason": "PAYPT trying a used reference"}, admin)
+check("part paid: a reference used before is 409", st == 409 and "already used" in json.dumps(r), (st, r))
+check("part paid: nothing was counted for it", one("SELECT paid_amount FROM orders WHERE order_code = 'PAYPT-6'") in ("0", "0.00") and one("SELECT status FROM bank_payments WHERE id = " + str(p6["id"])) == "pending")
+st, r = call("admin_payment_part_paid", {"type": "bank", "id": p4["id"], "reason": "PAYPT called the customer: he pays the rest tomorrow"}, admin)
+check("part paid: a bank payment with a reason works", st == 200 and r.get("success") is True and (r.get("data") or {}).get("due") == 500, (st, r))
+check("part paid: payment is verified with the reason", one("SELECT status FROM bank_payments WHERE id = " + str(p4["id"])) == "verified" and "pays the rest" in one("SELECT notes FROM bank_payments WHERE id = " + str(p4["id"])))
+check("part paid: order keeps unpaid, 300 counted", one("SELECT payment_status FROM orders WHERE order_code = 'PAYPT-4'") == "unpaid" and one("SELECT paid_amount FROM orders WHERE order_code = 'PAYPT-4'") in ("300", "300.00"))
+check("part paid: audit line written", one("SELECT COUNT(*) FROM staff_audit_log WHERE action = 'payment_part_paid' AND detail LIKE '%PAYPT called%'") == "1")
+st, r = call("admin_payment_part_paid", {"type": "bank", "id": p4["id"], "reason": "PAYPT again"}, admin)
+check("part paid: twice is 409 and counts once", st == 409 and one("SELECT paid_amount FROM orders WHERE order_code = 'PAYPT-4'") in ("300", "300.00"), (st, r))
+st, r = call("admin_payment_part_paid", {"type": "telebirr", "id": p7["id"], "reason": "PAYPT part by Telebirr"}, admin)
+check("part paid: a Telebirr payment works", st == 200 and one("SELECT status FROM telebirr_payments WHERE id = " + str(p7["id"])) == "completed" and one("SELECT paid_amount FROM orders WHERE order_code = 'PAYPT-7'") in ("200", "200.00"), (st, r))
+# the customer pays the rest: 500 is enough now
+sql("INSERT INTO bank_payments " + BP + " VALUES (" + uid + ", " + o4 + ", 'cbe', 500, 'PAYPT-PART2', 'pending', NULL, DATE_SUB(NOW(), INTERVAL 1 MINUTE), NULL)")
+st, r = call("admin_payments_page", {}, admin)
+rest = [x for x in (r.get("data") or {}).get("rows") or [] if x["reference"] == "PAYPT-PART2"]
+check("the rest (500) of a part paid order is clean", rest and rest[0]["checks"] == [] and rest[0]["due"] == 500 and rest[0]["paid"] == 300, rest)
+st, r = call("admin_payment_part_paid", {"type": "bank", "id": rest[0]["id"], "reason": "PAYPT should be a confirm"}, admin)
+check("part paid: an amount that covers what is due is 400 (use Confirm)", st == 400, (st, r))
+st, r = call("admin_confirm_bank_payment", {"payment_id": rest[0]["id"], "decision": "confirm"}, admin)
+check("confirming the rest (old action) marks the order paid", st == 200 and one("SELECT payment_status FROM orders WHERE order_code = 'PAYPT-4'") == "paid", (st, r))
+st, r = call("admin_confirm_bank_payment", {"payment_id": p8["id"], "decision": "confirm"}, admin)
+check("the old confirm refuses 400 when 500 is still due", st == 400 and "still due" in json.dumps(r), (st, r))
 
 cleanup()
 print("")

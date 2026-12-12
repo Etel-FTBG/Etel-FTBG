@@ -4,7 +4,7 @@ The new queue sits on top of #panel-telebirr; the old Payments hub (js/admin-pay
 Cash, Refunds, Payouts and Reports tabs. It must:
   - be linked in admin.html after the Drivers page (css and js, with ?v) and the service worker cache bumped
   - draw the five tabs, the "check your SMS" note, the check column, the gold Confirm and the Review dialog with a reason box
-  - confirm only through the old guarded actions, and reject only with a reason (never part-paid: that needs a decision first)
+  - confirm only through the old guarded actions; reject and Mark as part paid only with a reason (part paid: server-side rules, order stays unpaid)
   - on the server: the two actions routed in boot.php, finance.view for looking, finance.manage for rejecting, the library only reads
   - follow the design rules: no emoji, no purple, no gradient, no glow; PHP ASCII only, files under 30KB; the smoke test runs in CI
 """
@@ -57,8 +57,8 @@ if pos('js/admin-pay.js?v=') < pos('js/admin-ord.js?v=') or pos('js/admin-pay.js
 if pos('css/admin-pay.css?v=') < pos('css/admin-ord-po.css?v='):
     bad.append('css/admin-pay.css must load after css/admin-ord.css and css/admin-ord-po.css')
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
-if not m or int(m.group(1)) < 374:
-    bad.append('sw.js CACHE_NAME must be etel-v374 or later (Payments page added)')
+if not m or int(m.group(1)) < 375:
+    bad.append('sw.js CACHE_NAME must be etel-v375 or later (Payments page added)')
 
 # ---------- the page ----------
 for need in ("'Payments to confirm'", "'Cash to collect'", "'Refunds'", "'Payouts'", "'Reports'", 'Check your bank or Telebirr SMS before you confirm', 'was never used before',
@@ -69,8 +69,9 @@ for need in ("'Payments to confirm'", "'Cash to collect'", "'Refunds'", "'Payout
         bad.append('js/admin-pay.js is missing: ' + need)
 if 'ordp-btn main' not in js:
     bad.append('"Confirm" must be the gold main button')
-if re.search(r'part paid|part_paid', js, re.I):
-    bad.append('"Mark as part paid" is not built: the orders table has no part-paid state, it needs the owner decision first')
+for need in ('Mark as part paid', 'admin_payment_part_paid', 'data-pay-part', 'can_part', 'Still due'):
+    if need not in js:
+        bad.append('js/admin-pay.js is missing: ' + need)
 if re.search(r'commission|fee_pct|platform_fee', js, re.I):
     bad.append('js/admin-pay.js must not show commission or fee')
 SAFE = re.compile(r"(?:esc|fmt|pill|etb|mask|waitText|whenText)\([^()]*(?:\([^()]*\)[^()]*)*\)")
@@ -84,7 +85,7 @@ for ln in js.split('\n'):
         bad.append('js/admin-pay.js puts ' + m2.group(1) + ' into HTML without esc(): ' + ln.strip()[:80])
 
 # ---------- the server ----------
-for a in ('admin_payments_page', 'admin_payment_reject'):
+for a in ('admin_payments_page', 'admin_payment_reject', 'admin_payment_part_paid'):
     if "case '" + a + "'" not in boot:
         bad.append('api/boot.php does not route ' + a)
     if "case '" + a + "'" not in ctl:
@@ -97,8 +98,15 @@ if 'strlen($reason) < 3' not in ctl or "status='pending'" not in ctl:
     bad.append('a rejection needs a reason and only works on a payment that is still pending')
 if re.search(r"\b(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|REPLACE\s+INTO|ALTER\s+TABLE|DROP\s+TABLE)", lib, re.I):
     bad.append('api/lib/admin_payments_page.php must only read')
-if re.search(r"orders\s+SET|payment_status\s*=\s*'paid'", ctl, re.I):
-    bad.append('the Payments controller must never mark an order paid: confirming stays in the old guarded actions')
+if re.search(r"payment_status\s*=", ctl, re.I) or re.search(r"UPDATE orders SET (?!paid_amount)", ctl):
+    bad.append('the Payments controller must never mark an order paid: it may only add to orders.paid_amount; confirming stays in the old guarded actions')
+for need in ('FOR UPDATE', 'etel_pp_ref_before', 'etel_mp_due', 'strlen($reason) < 3', 'etel_mp_ensure_paid_amount'):
+    if need not in ctl:
+        bad.append('admin_payment_part_paid is missing: ' + need)
+guard = read('api/lib/manual_pay_guard.php')
+for need in ('etel_mp_due', 'paid_amount', 'still due'):
+    if need not in guard:
+        bad.append('api/lib/manual_pay_guard.php must compare a payment with what is still due: ' + need)
 if 'TIMESTAMPDIFF' not in lib:
     bad.append('waiting minutes must be counted by the database clock (PHP and database time zones can differ)')
 

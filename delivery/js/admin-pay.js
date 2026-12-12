@@ -91,7 +91,7 @@ function row(r) {
   return '<tr class="' + (on ? 'on' : '') + '"><td><b>' + esc(r.method) + '</b></td>' +
     '<td><button type="button" class="ordp-code" data-pay="' + esc(r.key) + '" aria-label="Open payment for ' + esc(r.order_code) + '">' + esc(r.order_code) + '</button></td>' +
     '<td>' + esc(r.customer || '-') + '<small class="payp-sub">' + esc(mask(r.phone)) + '</small></td>' +
-    '<td class="r num' + (r.checks.indexOf('amount_low') >= 0 ? ' payp-bad' : '') + '">' + etb(r.says) + '</td><td class="r num">' + etb(r.total) + '</td>' +
+    '<td class="r num' + (r.checks.indexOf('amount_low') >= 0 ? ' payp-bad' : '') + '">' + etb(r.says) + '</td><td class="r num">' + etb(r.total) + (r.paid > 0 ? '<small class="payp-sub">Still due ' + etb(r.due) + '</small>' : '') + '</td>' +
     '<td>' + checkCell(r) + '</td><td class="payp-ref">' + esc(r.reference || '-') + '</td><td class="num">' + waitText(r.waiting_min) + '</td>' +
     '<td class="r">' + (r.ok ? '<button type="button" class="ordp-btn main" data-pay="' + esc(r.key) + '">Confirm</button>' : '<button type="button" class="ordp-btn" data-pay="' + esc(r.key) + '">Review</button>') + '</td></tr>';
 }
@@ -152,7 +152,7 @@ function paintDlg(r) {
   var h = '<div class="po-box payp-box" role="dialog" aria-modal="true" aria-labelledby="payp-title"><div class="po-h"><div><h2 id="payp-title">' + (bad ? 'This payment does not match' : 'Confirm this payment?') + '</h2>' +
     '<p class="payp-sub2">' + esc(r.method) + ' · ' + esc(r.order_code) + (r.customer ? ' · ' + esc(r.customer) : '') + '</p></div>' +
     '<button type="button" class="ordp-btn icon" data-pay-close aria-label="Close">' + ic('x') + '</button></div><div class="po-body"><div class="po-b">' +
-    '<dl class="payp-sum"><div><dt>Order total</dt><dd class="num">' + etb(r.total) + '</dd></div><div><dt>Customer says sent</dt><dd class="num' + (r.checks.indexOf('amount_low') >= 0 ? ' payp-bad' : '') + '">' + etb(r.says) + '</dd></div>' +
+    '<dl class="payp-sum"><div><dt>Order total</dt><dd class="num">' + etb(r.total) + '</dd></div>' + (r.paid > 0 ? '<div><dt>Already received (part paid)</dt><dd class="num">' + etb(r.paid) + '</dd></div><div><dt>Still due</dt><dd class="num">' + etb(r.due) + '</dd></div>' : '') + '<div><dt>Customer says sent</dt><dd class="num' + (r.checks.indexOf('amount_low') >= 0 ? ' payp-bad' : '') + '">' + etb(r.says) + '</dd></div>' +
     (r.missing > 0 ? '<div class="strong"><dt>Missing, ETB</dt><dd class="num payp-bad">' + etb(r.missing) + '</dd></div>' : '') +
     '<div><dt>Reference</dt><dd>' + esc(r.reference || '-') + '</dd></div></dl>';
   if (r.checks.indexOf('ref_used') >= 0 && r.ref_before) {
@@ -160,12 +160,12 @@ function paintDlg(r) {
     h += '<div class="payp-alert" role="alert">' + ic('alert') + '<div><b>Reference "' + esc(r.reference) + '" was already used</b><span>On order ' + esc(rb.order_code || '-') + (rb.at ? ', confirmed ' + esc(whenText(rb.at)) : '') + (rb.who ? ' by ' + esc(rb.who) : '') + '.</span></div></div>';
   }
   if (r.checks.indexOf('order_paid') >= 0) h += '<div class="payp-alert" role="alert">' + ic('alert') + '<div><b>This order is already paid</b><span>Another payment was already taken for it.</span></div></div>';
-  if (r.checks.indexOf('amount_low') >= 0 && r.checks.length === 1) h += '<div class="payp-alert" role="alert">' + ic('alert') + '<div><b>The amount is below the order total</b><span>Reject it, or ask the customer to pay the rest.</span></div></div>';
+  if (r.checks.indexOf('amount_low') >= 0 && r.checks.length === 1) h += '<div class="payp-alert" role="alert">' + ic('alert') + '<div><b>The amount is below what is due</b><span>' + (r.can_part ? 'Mark it as part paid (the order stays unpaid and the customer pays the rest), or reject it.' : 'Reject it, or ask the customer to pay the rest.') + '</span></div></div>';
   if (bad) h += '<div class="po-f"><label for="payp-why">Why are you deciding this? (saved in the history)</label><textarea id="payp-why" class="po-in payp-why" rows="3" maxlength="200" placeholder="Called the customer: they sent only 10 ETB by mistake.">' + esc(why) + '</textarea></div>';
   else h += '<p class="po-note info">' + ic('shield') + '<span>Confirming marks the order as paid. Check the SMS first.</span></p>';
   h += '<p id="payp-err" class="po-note bad" role="alert"' + (S.derr ? '' : ' hidden') + '>' + (S.derr ? ic('alert') + '<span>' + esc(S.derr) + '</span>' : '') + '</p></div></div>' +
     '<div class="payp-foot"><button type="button" class="ordp-btn quiet" data-pay-close>Back</button>' +
-    (bad ? '<button type="button" class="ordp-btn danger" data-pay-reject' + (S.working ? ' disabled' : '') + '>Reject payment</button>' :
+    (bad ? (r.can_part ? '<button type="button" class="ordp-btn" data-pay-part' + (S.working ? ' disabled' : '') + '>Mark as part paid</button>' : '') + '<button type="button" class="ordp-btn danger" data-pay-reject' + (S.working ? ' disabled' : '') + '>Reject payment</button>' :
       '<button type="button" class="ordp-btn main" data-pay-go' + (S.working ? ' disabled' : '') + '>Confirm payment</button>') + '</div></div>';
   d.innerHTML = h; trSel(d, 'payp-dprobe');
 }
@@ -174,6 +174,11 @@ function onDlg(e) {
   if (t === dlgRoot() || t.closest('[data-pay-close]')) { closeDlg(); return; }
   var r = find(S.dlg.key); if (!r || S.working) return;
   if (t.closest('[data-pay-go]')) { decide(r, 'confirm'); return; }
+  if (t.closest('[data-pay-part]')) {
+    var w2 = dlgRoot().querySelector('#payp-why'), why2 = w2 ? w2.value.trim() : '';
+    if (why2.length < 3) { S.derr = 'Please write why you are marking this payment as part paid.'; paintDlg(r); var f2 = dlgRoot().querySelector('#payp-why'); if (f2) f2.focus(); return; }
+    decide(r, 'part', why2); return;
+  }
   if (t.closest('[data-pay-reject]')) {
     var w = dlgRoot().querySelector('#payp-why'), why = w ? w.value.trim() : '';
     if (why.length < 3) { S.derr = 'Please write why you are rejecting this payment.'; paintDlg(r); var f = dlgRoot().querySelector('#payp-why'); if (f) f.focus(); return; }
@@ -182,12 +187,12 @@ function onDlg(e) {
 }
 function decide(r, how, why) {
   S.working = true; S.derr = ''; paintDlg(r);
-  var call = how === 'reject' ? api('admin_payment_reject', { type: r.type, id: r.id, reason: why })
+  var call = how === 'part' ? api('admin_payment_part_paid', { type: r.type, id: r.id, reason: why }) : how === 'reject' ? api('admin_payment_reject', { type: r.type, id: r.id, reason: why })
     : api(r.type === 'bank' ? 'admin_confirm_bank_payment' : 'admin_confirm_telebirr_payment', { payment_id: r.id, decision: 'confirm' });
   call.then(function (a) {
     S.working = false;
     if (a.ok) {
-      toast(how === 'reject' ? 'Payment rejected' : 'Payment confirmed'); S.dlg.from = null; closeDlg(); load(true);
+      toast(how === 'part' ? (a.data && a.data.due != null ? 'Marked as part paid. Still due: ETB ' + etb(a.data.due) : 'Marked as part paid') : how === 'reject' ? 'Payment rejected' : 'Payment confirmed'); S.dlg.from = null; closeDlg(); load(true);
       if (typeof window.loadTelebirrPayments === 'function') window.loadTelebirrPayments();
       return;
     }

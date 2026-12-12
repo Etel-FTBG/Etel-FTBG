@@ -59,8 +59,10 @@ function etel_pp_ref_before($pdo, $type, $id, $ref) {
 function etel_pp_shape($pdo, $type, $r) {
     $total = round(floatval($r['order_total']), 2);
     $says = round(floatval($r['amount']), 2);
+    $paid = round(floatval($r['order_paid']), 2);        // counted earlier by Part paid
+    $due = max(0, round($total - $paid, 2));
     $checks = array();
-    if (etel_mp_too_low($says, $total)) $checks[] = 'amount_low';
+    if (etel_mp_too_low($says, $due)) $checks[] = 'amount_low';
     $before = etel_pp_ref_before($pdo, $type, $r['id'], $r['reference']);
     if ($before) $checks[] = 'ref_used';
     if ($r['order_payment_status'] === 'paid') $checks[] = 'order_paid';
@@ -75,7 +77,10 @@ function etel_pp_shape($pdo, $type, $r) {
         'phone' => (string) $r['customer_phone'],
         'says' => $says,
         'total' => $total,
-        'missing' => $says + 0.005 < $total ? round($total - $says, 2) : 0,
+        'paid' => $paid,
+        'due' => $due,
+        'missing' => $says + 0.005 < $due ? round($due - $says, 2) : 0,
+        'can_part' => (!in_array('ref_used', $checks, true) && !in_array('order_paid', $checks, true) && $says > 0 && $says + 0.005 < $due) ? 1 : 0,
         'reference' => (string) $r['reference'],
         'created_at' => (string) $r['created_at'],
         'waiting_min' => max(0, intval($r['waited'])),   // counted by the database clock, so a server time zone difference cannot skew it
@@ -86,9 +91,10 @@ function etel_pp_shape($pdo, $type, $r) {
 }
 
 function etel_pp_queue($pdo) {
+    etel_mp_ensure_paid_amount($pdo);   // adds orders.paid_amount once (Part paid)
     $out = array();
     $bank = etel_pp_rows($pdo, "SELECT bp.id, bp.order_id, bp.bank, bp.amount, bp.reference_no AS reference, bp.created_at, TIMESTAMPDIFF(MINUTE, bp.created_at, NOW()) AS waited,
-                                       o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status,
+                                       o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status, o.paid_amount AS order_paid,
                                        u.name AS customer_name, u.phone AS customer_phone
                                   FROM bank_payments bp
                                   JOIN orders o ON o.id = bp.order_id
@@ -99,7 +105,7 @@ function etel_pp_queue($pdo) {
         $out[] = etel_pp_shape($pdo, 'bank', $r);
     }
     $tele = etel_pp_rows($pdo, "SELECT tp.id, tp.order_id, tp.amount, tp.merchant_transaction_id AS reference, tp.created_at, TIMESTAMPDIFF(MINUTE, tp.created_at, NOW()) AS waited,
-                                       o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status,
+                                       o.order_code, o.fare_total AS order_total, o.payment_status AS order_payment_status, o.paid_amount AS order_paid,
                                        u.name AS customer_name, u.phone AS customer_phone
                                   FROM telebirr_payments tp
                                   JOIN orders o ON o.id = tp.order_id
