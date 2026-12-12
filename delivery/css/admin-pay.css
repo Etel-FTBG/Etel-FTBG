@@ -7,7 +7,11 @@ html body:not(#af) .payp-note b { display: block; font-size: var(--fs-16); font-
 html body:not(#af) .payp-note span { display: block; font-size: var(--fs-14); color: var(--text) !important; -webkit-text-fill-color: currentColor !important; }
 html body:not(#af) .payp-sub { display: block; color: var(--text-2) !important; font-size: var(--fs-14); -webkit-text-fill-color: currentColor !important; }
 html body:not(#af) .payp-sub2 { margin: 4px 0 0; font-size: var(--fs-14); color: var(--text-2) !important; -webkit-text-fill-color: currentColor !important; }
-html body:not(#af) .payp-ref { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; word-break: break-all; width: 130px; max-width: 130px; }
+html body:not(#af) .payp-ref { font-variant-numeric: tabular-nums; width: 130px; max-width: 130px; }
+/* a long reference is cut with "..."; the full text is in the title (computer) and in the dialog a tap on the row opens (phone) */
+html body:not(#af) .payp-refv { display: block; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body:not(#af) .payp .ordp-t tbody tr[data-pay] { cursor: pointer; }
+html body:not(#af) .payp-sum dd { overflow-wrap: anywhere; min-width: 0; text-align: right; }
 html body:not(#af) .payp-chk { display: flex; flex-wrap: wrap; gap: 6px; max-width: 150px; }
 html body:not(#af) .payp .ordp-t th, html body:not(#af) .payp .ordp-t td { padding-left: 10px; padding-right: 10px; }
 html body:not(#af) .payp-bad { color: var(--bad) !important; -webkit-text-fill-color: currentColor !important; font-weight: 600; }

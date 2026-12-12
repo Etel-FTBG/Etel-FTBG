@@ -356,3 +356,9 @@ html body:not(#af) .aws-tool { min-height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .af-theme { transition: none; } }
 html body:not(#af) .af-theme:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: 2px !important; }
+
+/* the page's own gold button is hidden: the top bar has the one gold copy (js/admin-frame.js, MAIN) */
+html body[data-af-main="orders"] #ordp [data-phone-order],
+html body[data-af-main="rides"] #ridp [data-book],
+html body[data-af-main="ridedrivers"] #drvp [data-add],
+html body[data-af-main="servicegivers"] #shpp [data-add] { display: none !important; }

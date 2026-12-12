@@ -88,12 +88,12 @@ function checkCell(r) {
 }
 function row(r) {
   var on = S.dlg && S.dlg.key === r.key;
-  return '<tr class="' + (on ? 'on' : '') + '"><td><b>' + esc(r.method) + '</b></td>' +
+  return '<tr class="' + (on ? 'on' : '') + '" data-pay="' + esc(r.key) + '"><td><b>' + esc(r.method) + '</b></td>' +
     '<td><button type="button" class="ordp-code" data-pay="' + esc(r.key) + '" aria-label="Open payment for ' + esc(r.order_code) + '">' + esc(r.order_code) + '</button></td>' +
     '<td>' + esc(r.customer || '-') + '<small class="payp-sub">' + esc(mask(r.phone)) + '</small></td>' +
     '<td class="r num' + (r.checks.indexOf('amount_low') >= 0 ? ' payp-bad' : '') + '">' + etb(r.says) + '</td><td class="r num">' + etb(r.total) + (r.paid > 0 ? '<small class="payp-sub">Still due ' + etb(r.due) + '</small>' : '') + '</td>' +
-    '<td>' + checkCell(r) + '</td><td class="payp-ref">' + esc(r.reference || '-') + '</td><td class="num">' + waitText(r.waiting_min) + '</td>' +
-    '<td class="r">' + (r.ok ? '<button type="button" class="ordp-btn main" data-pay="' + esc(r.key) + '">Confirm</button>' : '<button type="button" class="ordp-btn" data-pay="' + esc(r.key) + '">Review</button>') + '</td></tr>';
+    '<td>' + checkCell(r) + '</td><td class="payp-ref"><span class="payp-refv" title="' + esc(r.reference || '') + '">' + esc(r.reference || '-') + '</span></td><td class="num">' + waitText(r.waiting_min) + '</td>' +
+    '<td class="r">' + (r.ok ? '<button type="button" class="ordp-btn" data-pay="' + esc(r.key) + '">Confirm</button>' : '<button type="button" class="ordp-btn" data-pay="' + esc(r.key) + '">Review</button>') + '</td></tr>';
 }
 function table(rows) {
   var h = '<div class="ordp-card"><div class="ordp-tw"><table class="ordp-t"><thead><tr><th scope="col">Method</th><th scope="col">Order</th><th scope="col">Customer</th><th scope="col" class="r">Customer says, ETB</th>' +
