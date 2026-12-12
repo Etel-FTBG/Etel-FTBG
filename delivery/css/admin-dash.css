@@ -1,0 +1,130 @@
+/* ============================================================
+   ETEL Admin - Dashboard (Phase 2, picture 1). Drawn by js/admin-dash.js
+   into #dsh at the top of #panel-dashboard. Tokens from css/etel-tokens.css.
+   Rules start with "html body:not(#af)" to beat the old admin CSS (see admin-frame.css).
+   ============================================================ */
+html body:not(#af) .dsh { font-family: var(--font); color: var(--text); display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+html body:not(#af) .dsh *, html body:not(#af) .dsh *::before, html body:not(#af) .dsh *::after { box-sizing: border-box; }
+html body:not(#af) .dsh .num { font-variant-numeric: tabular-nums; }
+html body:not(#af) .dsh .e-ic { width: 18px; height: 18px; flex: none; color: inherit; }
+
+/* the panel itself is only a frame for the cards */
+html body:not(#af) #panel-dashboard.dsh-on { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body:not(#af) .dsh-pill.ok, html body:not(#af) .dsh-pill.warn, html body:not(#af) .dsh-pill.bad, html body:not(#af) .dsh-pill.info { -webkit-text-fill-color: currentColor !important; }
+
+/* top line: date, updated, filters */
+html body:not(#af) .dsh-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+html body:not(#af) .dsh-date { font-size: var(--fs-20); font-weight: 600; line-height: 1.3; margin: 0; color: var(--text); }
+html body:not(#af) .dsh-sub { font-size: var(--fs-14); color: var(--text-2); margin: 4px 0 0; }
+html body:not(#af) .dsh-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+html body:not(#af) .dsh-seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: var(--r); background: var(--sunken); }
+html body:not(#af) .dsh-seg button {
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-2);
+  font: 500 var(--fs-14)/1 var(--font); cursor: pointer; transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+html body:not(#af) .dsh-seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--sh-1); }
+html body:not(#af) .dsh-period {
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--text);
+  font: 500 var(--fs-14)/1 var(--font); cursor: pointer;
+}
+
+/* number cards */
+html body:not(#af) .dsh-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+html body:not(#af) .dsh-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 20px; min-height: 120px; display: flex; flex-direction: column; gap: 8px; }
+html body:not(#af) .dsh-kpi-h { display: flex; align-items: center; gap: 8px; font-size: var(--fs-14); color: var(--text-2); }
+html body:not(#af) .dsh-kpi-v { font-size: var(--fs-32); font-weight: 600; line-height: 1.1; color: var(--text); }
+html body:not(#af) .dsh-kpi-v small { font-size: var(--fs-14); font-weight: 500; color: var(--text-2); margin: 0 2px; }
+html body:not(#af) .dsh-kpi.money .dsh-kpi-v b { box-shadow: inset 0 -3px 0 var(--gold-100); font-weight: 600; }
+html body:not(#af) .dsh-kpi-d { display: flex; align-items: center; gap: 4px; font-size: var(--fs-13); color: var(--text-3); }
+html body:not(#af) .dsh-kpi-d .up, html body:not(#af) .dsh-kpi-d .down { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; }
+html body:not(#af) .dsh-kpi-d .good, html body:not(#af) .dsh-kpi-d .good * { color: var(--ok) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .dsh-kpi-d .bad, html body:not(#af) .dsh-kpi-d .bad * { color: var(--bad) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .dsh-kpi-d .e-ic { width: 14px; height: 14px; }
+html body:not(#af) .dsh-kpi.skel .dsh-kpi-v { color: var(--text-3); }
+
+/* the two columns */
+html body:not(#af) .dsh-cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+html body:not(#af) .dsh-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+html body:not(#af) .dsh-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+html body:not(#af) .dsh-card-h { display: flex; align-items: center; gap: 8px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+html body:not(#af) .dsh-card-h h3 { font-size: var(--fs-16); font-weight: 600; margin: 0; }
+html body:not(#af) .dsh-card-h h3, html body:not(#af) .dsh-count, html body:not(#af) .dsh-kpi-v, html body:not(#af) .dsh-date, html body:not(#af) .dsh-tx b { color: var(--text) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .dsh-card-h .dsh-link { margin-left: auto; }
+html body:not(#af) .dsh-link {
+  border: 0; background: transparent; color: var(--link); font: 500 var(--fs-14)/1 var(--font); cursor: pointer; padding: 0 4px; min-height: 44px;
+}
+html body:not(#af) .dsh-link { color: var(--link) !important; -webkit-text-fill-color: currentColor !important; }
+html body:not(#af) .dsh-link:hover { text-decoration: underline; }
+html body:not(#af) .dsh-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--fs-13); font-weight: 500; white-space: nowrap; }
+html body:not(#af) .dsh-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+html body:not(#af) .dsh-pill.ok { background: var(--ok-bg); color: var(--ok); }
+html body:not(#af) .dsh-pill.warn { background: var(--warn-bg); color: var(--warn); }
+html body:not(#af) .dsh-pill.bad { background: var(--bad-bg); color: var(--bad); }
+html body:not(#af) .dsh-pill.info { background: var(--info-bg); color: var(--info); }
+html body:not(#af) .dsh-pill.muted { background: var(--sunken); color: var(--text-2); }
+
+/* rows (needs your action, live now, health) */
+html body:not(#af) .dsh-rows { list-style: none; margin: 0; padding: 0; }
+html body:not(#af) .dsh-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--border); min-height: 64px; }
+html body:not(#af) .dsh-row:last-child { border-bottom: 0; }
+html body:not(#af) .dsh-ico { width: 40px; height: 40px; border-radius: var(--r); display: grid; place-items: center; flex: none; background: var(--sunken); color: var(--text-2); }
+html body:not(#af) .dsh-ico.red { background: var(--bad-bg); color: var(--bad); }
+html body:not(#af) .dsh-ico.amber { background: var(--warn-bg); color: var(--warn); }
+html body:not(#af) .dsh-ico.blue { background: var(--info-bg); color: var(--info); }
+html body:not(#af) .dsh-tx { flex: 1 1 auto; min-width: 0; }
+html body:not(#af) .dsh-tx b { display: block; font-size: var(--fs-14); font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body:not(#af) .dsh-tx span { display: block; font-size: var(--fs-13); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body:not(#af) .dsh-count { font-size: var(--fs-20); font-weight: 600; min-width: 32px; text-align: right; color: var(--text); }
+html body:not(#af) .dsh-row.zero .dsh-count { color: var(--text-3); }
+html body:not(#af) .dsh-open {
+  min-height: 44px; min-width: 72px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface);
+  color: var(--text); font: 500 var(--fs-14)/1 var(--font); cursor: pointer; transition: background var(--t-fast) var(--ease);
+}
+html body:not(#af) .dsh-open:hover { background: var(--sunken); }
+html body:not(#af) .dsh-health .dsh-row { min-height: 48px; padding: 8px 20px; }
+html body:not(#af) .dsh-health .dsh-tx b { font-weight: 500; }
+html body:not(#af) .dsh-empty { padding: 24px 20px; font-size: var(--fs-14); color: var(--text-2); }
+html body:not(#af) .dsh-msg { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r); font-size: var(--fs-14); background: var(--warn-bg); color: var(--text); }
+html body:not(#af) .dsh-msg.bad { background: var(--bad-bg); }
+html body:not(#af) .dsh-msg .dsh-open { margin-left: auto; }
+
+/* chart */
+html body:not(#af) .dsh-chart { padding: 16px 20px 20px; }
+html body:not(#af) .dsh-legend { display: flex; gap: 16px; font-size: var(--fs-13); color: var(--text-2); margin-bottom: 8px; }
+html body:not(#af) .dsh-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+html body:not(#af) .dsh-chart svg { display: block; width: 100%; height: 240px; overflow: visible; }
+html body:not(#af) .dsh-chart .gl { stroke: var(--border); stroke-width: 1; }
+html body:not(#af) .dsh-chart .ax { fill: var(--text-3); font: 13px var(--font); }
+html body:not(#af) .dsh .c-trips { fill: var(--navy-900); background: var(--navy-900); }
+html body:not(#af) .dsh .c-orders { fill: var(--gold-500); background: var(--gold-500); }
+html body:not(#af).dark-theme .dsh .c-trips { fill: var(--blue-500); background: var(--blue-500); }
+
+/* the old dashboard parts, kept below */
+html body:not(#af) .dsh-more { margin-top: 8px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+html body:not(#af) .dsh-more > summary {
+  list-style: none; cursor: pointer; min-height: 48px; padding: 12px 20px; display: flex; align-items: center; gap: 8px;
+  font: 600 var(--fs-14)/1.4 var(--font); color: var(--text);
+}
+html body:not(#af) .dsh-more > summary::-webkit-details-marker { display: none; }
+html body:not(#af) .dsh-more > summary .e-ic { transition: transform var(--t-fast) var(--ease); }
+html body:not(#af) .dsh-more[open] > summary .e-ic { transform: rotate(180deg); }
+html body:not(#af) .dsh-more > summary span { font-weight: 400; color: var(--text-2); }
+html body:not(#af) .dsh-more-body { padding: 0 16px 16px; }
+
+html body:not(#af) .dsh button:focus-visible, html body:not(#af) .dsh select:focus-visible, html body:not(#af) .dsh-more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media (max-width: 1200px) {
+  html body:not(#af) .dsh-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body:not(#af) .dsh-cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  html body:not(#af) .dsh-kpis { gap: 8px; }
+  html body:not(#af) .dsh-kpi { padding: 12px; min-height: 104px; }
+  html body:not(#af) .dsh-kpi-v { font-size: var(--fs-24); }
+  html body:not(#af) .dsh-row { padding: 12px 16px; }
+  html body:not(#af) #dsh-action .dsh-tx b, html body:not(#af) #dsh-action .dsh-tx span { white-space: normal; }
+  html body:not(#af) .dsh-open { min-width: 64px; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body:not(#af) .dsh-seg button, html body:not(#af) .dsh-open, html body:not(#af) .dsh-more > summary .e-ic { transition: none; }
+}
