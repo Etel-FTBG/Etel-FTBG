@@ -182,6 +182,25 @@ function table(d) {
   } else h += d.rows.map(row).join('');
   return h + '</tbody></table></div>' + pager(d) + '</div>';
 }
+/* The language walker skips <select>, so the option words stay English. Fix: put the same words in a hidden probe the walker does
+   translate, then copy the result into each option. English needs nothing. */
+var probeObs = null;
+function trSel(root) {
+  var L = window.EtelLangs;
+  if (probeObs) { probeObs.disconnect(); probeObs = null; }
+  if (!L || !L.get || L.get() === 'en' || !window.MutationObserver) return;
+  var probe = document.getElementById('ordp-probe');
+  if (!probe) { probe = document.createElement('div'); probe.id = 'ordp-probe'; probe.hidden = true; probe.setAttribute('aria-hidden', 'true'); document.body.appendChild(probe); }
+  probe.textContent = '';
+  var pairs = [];
+  Array.prototype.forEach.call(root.querySelectorAll('.ordp-sel select option'), function (o) {
+    var sp = document.createElement('span'); sp.textContent = o.textContent; probe.appendChild(sp); pairs.push([o, sp, o.textContent]);
+  });
+  function apply() { pairs.forEach(function (x) { var t = x[1].textContent; if (t && t !== x[2] && x[0].textContent !== t) x[0].textContent = t; }); }
+  probeObs = new MutationObserver(apply);
+  probeObs.observe(probe, { childList: true, subtree: true, characterData: true });
+  apply();
+}
 function paint(keep) {
   var root = build(); if (!root) return;
   var focusQ = document.activeElement && document.activeElement.id === 'ordp-q', pos = focusQ ? document.activeElement.selectionStart : 0;
@@ -196,6 +215,7 @@ function paint(keep) {
     h += table(d);
   }
   root.innerHTML = h;
+  trSel(root);
   if (focusQ) { var q = document.getElementById('ordp-q'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } }
 }
 function load(now, resetView) {
