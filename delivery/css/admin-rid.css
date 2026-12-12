@@ -1,0 +1,17 @@
+/* ETEL Admin - Rides page extras (Phase 2, picture 3). The list and drawer reuse css/admin-ord.css (ordp-*). Only the Rides-specific parts are here. */
+html body:not(#af) #panel-rides.ordp-on { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: none !important; }
+html body:not(#af) .ordp-note.bad { background: var(--bad-bg); }
+html body:not(#af) .ordp-note.bad .e-ic, html body:not(#af) .ordp-note.bad b { color: var(--bad) !important; }
+html body:not(#af) .ridp .ridp-route { max-width: 280px; }
+html body:not(#af) .ridp .ridp-route b, html body:not(#af) .ridp .ridp-route small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body:not(#af) .ridp .ordp-t small.bad { color: var(--bad) !important; }
+html body:not(#af) .ridp .ordp-t small.ok { color: var(--ok) !important; }
+html body:not(#af) .ridp .ordp-t small.muted { color: var(--text-2) !important; }
+html body:not(#af) .ordp-dr a.ordp-main { text-decoration: none; }
+html body:not(#af) .ridp-mi { display: flex; align-items: center; min-height: 44px; padding: 0 16px; color: var(--text) !important; text-decoration: none; font-size: var(--fs-14); }
+@media (min-width: 1360px) {
+  html body:not(#af).af-wide.ordp-dr-open #panel-rides.ordp-on, html body:not(#af).af-wide.ordp-dr-open #panel-rides.ordp-on + .ordp-more { margin-right: 480px; }
+}
+@media (min-width: 769px) and (max-width: 1699px) {
+  html body:not(#af).ordp-dr-open .ridp .ridp-route { max-width: 160px; }
+}
