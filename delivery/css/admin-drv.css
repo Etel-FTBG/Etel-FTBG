@@ -1,0 +1,23 @@
+/* ETEL Admin - Drivers page extras (Phase 2, picture 4). The list and drawer reuse css/admin-ord.css (ordp-*). Only the Drivers-specific parts are here. */
+html body:not(#af) #panel-ridedrivers.ordp-on { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: none !important; }
+html body:not(#af) .drvp-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+html body:not(#af) .drvp-av { flex: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--info-bg); color: var(--info) !important; font: 600 var(--fs-14)/1 var(--font); }
+html body:not(#af) .drvp-av.big { width: 52px; height: 52px; font-size: var(--fs-16); }
+html body:not(#af) .drvp-sub { display: block; color: var(--text-2) !important; font-size: var(--fs-14); }
+html body:not(#af) .drvp-owed { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+html body:not(#af) .drvp-bar { width: 72px; height: 8px; border-radius: 4px; background: var(--sunken); overflow: hidden; flex: none; }
+html body:not(#af) .drvp-bar i { display: block; height: 100%; border-radius: 4px; }
+html body:not(#af) .drvp-bar i.ok { background: var(--ok); }
+html body:not(#af) .drvp-bar i.warn { background: var(--warn); }
+html body:not(#af) .drvp-bar i.bad { background: var(--bad); }
+html body:not(#af) .drvp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html body:not(#af) .drvp-tiles > div { border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+html body:not(#af) .drvp-tiles span { color: var(--text-2) !important; font-size: var(--fs-14); }
+html body:not(#af) .drvp-tiles b { font-size: var(--fs-24); font-weight: 600; color: var(--text) !important; }
+html body:not(#af) .drvp-dr .ordp-btn.danger { color: var(--bad) !important; border-color: var(--bad); }
+html body:not(#af) .drvp-dr .ordp-dr-f { flex-wrap: wrap; }
+html body:not(#af) .drvp-dr a.ordp-btn { text-decoration: none; }
+html body:not(#af) .drvp-dr .ordp-pill .e-ic { width: 14px; height: 14px; margin-right: 4px; }
+@media (min-width: 1360px) {
+  html body:not(#af).af-wide.ordp-dr-open #panel-ridedrivers.ordp-on, html body:not(#af).af-wide.ordp-dr-open #panel-ridedrivers.ordp-on + .ordp-more { margin-right: 480px; }
+}

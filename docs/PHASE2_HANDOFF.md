@@ -15,11 +15,11 @@ Read this, then `.claude/skills/etel-working-method/SKILL.md` and the
 | Admin Orders page + side drawer (picture 2) | MERGED #1187 |
 | Orders dropdown words follow the language (Amharic) | MERGED #1188 |
 | Orders: New phone order (staff book a package for a caller) | MERGED #1189 |
-| Admin Rides page + side drawer (picture 3) | draft PR (12 Dec 2026) |
-| **Next: Admin Drivers page (picture 4)** | not started |
+| Admin Rides page + side drawer (picture 3) | MERGED #1190 |
+| Admin Drivers page + side drawer (picture 4) | draft PR (12 Dec 2026) |
+| **Next: Admin Payments page (picture 5)** | not started |
 
-Order after that, one draft PR each: Drivers (picture 4),
-Payments / Money (picture 5), Users / Customers, Shops, Settings + Shield,
+Order after that, one draft PR each: Payments / Money (picture 5), Users / Customers, Shops, Settings + Shield,
 then the rest of the admin pages. Then **Step 2B: the phone apps**, one
 screen per PR (Ride app first), from `docs/phase2-mockups/apps.html`.
 
@@ -141,3 +141,13 @@ give the WHOLE file.
 - Drawer keeps the old actions with the same server calls: Cancel ride (`admin_cancel_ride`, rides.manage or rides.book for a searching ride) and Complete by hand (`ridesShowManualComplete`).
 - NOT built (picture 3 shows them): gold "Refund the difference" (there is no ride refund feature; needs an owner decision on wallet rules), "Message rider" (no in-app messaging; there is Call rider), the map in the drawer (no map here), "Book a ride" opens the existing Phone dispatch form instead of a new booking dialog.
 - `admin-rid.js?v=1`, `admin-rid-dr.js?v=1`, `admin-rid.css?v=1`, sw etel-v372. Guard `tests/ci/check_admin_rides.py`; smoke `tests/admin_rides_smoke.py`.
+
+## Drivers page (picture 4) - what is built and what is not
+
+- New list `#drvp` on top of `#panel-ridedrivers` (`js/admin-drv.js`, side drawer `js/admin-drv-dr.js`, `css/admin-drv.css`; reuses the `ordp-*` look). The OLD Drivers page (live map, approvals, ID review, Add driver) is folded under "More details": `js/admin-ride-drivers.js` now draws into `#rdv-old` when it exists. The new page presses the old page's own buttons (`data-add`, `data-review`) for Add driver and Review and approve.
+- Server: `admin_drivers_page` and `admin_driver_extra` (read only, `users.view`), `admin_driver_remind` (`users.manage`: a notice plus push to a driver who owes Etel money, once every 6 hours, written to the staff audit log). Files `api/lib/admin_drivers_page.php`, `AdminDriversPageController.php`.
+- Tabs: All, Online (not suspended), Waiting approval (not approved, or ID mismatch), Documents (a paper expired or ending within 14 days, same rule as Driver trust), Over cash limit (owes more than `ride_debt_limit`), Suspended. Trips use the period select (completed rides).
+- "Owed to Etel" is the driver tab (negative Etel money balance) against the owner's limit; no fee percentage is shown.
+- Drawer: owed note, This week (trips, earned = fare minus what Etel kept, rating), Ready to drive (ID, licence, vehicle photos and plate, insurance, technical inspection, road fund), History (suspension, top-ups, reminders), footer Send pay reminder / Review and approve, Call, Suspend / Let drive again.
+- NOT built: "Accept rate" (offers are not stored per driver, so the tile shows Rating), "since Oct 2026" uses the account date, the live map stays in More details.
+- `admin-drv.js?v=1`, `admin-drv-dr.js?v=1`, `admin-drv.css?v=1`, `admin-ride-drivers.js?v=4`, sw etel-v373. Guard `tests/ci/check_admin_drivers.py`; smoke `tests/admin_drivers_smoke.py`.

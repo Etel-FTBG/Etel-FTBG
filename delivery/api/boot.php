@@ -2035,6 +2035,9 @@ switch ($action) {
     case 'admin_rides_page': case 'admin_ride_extra':
         require __DIR__ . '/controllers/AdminRidesPageController.php';
         break;
+    case 'admin_drivers_page': case 'admin_driver_extra': case 'admin_driver_remind':
+        require __DIR__ . '/controllers/AdminDriversPageController.php';
+        break;
     case 'admin_broadcast_preview': case 'admin_broadcast_send': case 'admin_broadcast_list':
         require __DIR__ . '/controllers/BroadcastController.php';
         break;
