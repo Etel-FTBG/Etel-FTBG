@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#D4AF37">
     <title>ETEL Service Giver Pro — Enterprise Dashboard v12.1</title>
     <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
-    <link rel="stylesheet" href="css/servicegiver-p2.css?v=3"><link rel="stylesheet" href="css/servicegiver-frame.css?v=6"><link rel="stylesheet" href="css/servicegiver-home.css?v=1"><link rel="stylesheet" href="css/servicegiver-menu.css?v=1"><link rel="stylesheet" href="css/servicegiver-money.css?v=1">
+    <link rel="stylesheet" href="css/servicegiver-p2.css?v=3"><link rel="stylesheet" href="css/servicegiver-frame.css?v=6"><link rel="stylesheet" href="css/servicegiver-home.css?v=1"><link rel="stylesheet" href="css/servicegiver-menu.css?v=1"><link rel="stylesheet" href="css/servicegiver-money.css?v=1"><link rel="stylesheet" href="css/servicegiver-settings.css?v=2">
     <link rel="apple-touch-icon" href="icons/service-apple-touch-icon.png?v=2">
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script defer src="js/jsQR.js?v=1.4.0"></script>
@@ -658,19 +658,8 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
 
                 <!-- SETTINGS -->
                 <div id="page-settings" style="display: none;">
-                    <div class="page-title" data-i18n="sg_p001">Settings &amp; Configuration</div>
-                    <div class="page-subtitle" data-i18n="sg_p002">Manage your business profile and preferences</div>
-
-                    <div class="card" id="sgf-account-card">
-                        <div class="card-header"><div class="card-title">Account and safety</div></div>
-                        <div class="card-body">
-                            <div class="sgf-acc-list">
-                                <button type="button" class="btn btn-secondary" data-etel-2fa-open><svg class="e-ic" aria-hidden="true" width="18" height="18"><use href="img/etel-icons.svg#i-shield"/></svg><span data-i18n="sg_2fa">Two-step sign-in</span></button>
-                                <button type="button" class="btn btn-secondary" data-etel-display-open><svg class="e-ic" aria-hidden="true" width="18" height="18"><use href="img/etel-icons.svg#i-sliders"/></svg><span data-i18n="sg_display">Display Size</span></button>
-                                <button type="button" class="btn btn-secondary sgf-danger" data-etel-delete-account-open><svg class="e-ic" aria-hidden="true" width="18" height="18"><use href="img/etel-icons.svg#i-x"/></svg><span data-i18n="sg_delete">Delete my account</span></button>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="page-title" data-i18n="sg_p001">Settings</div>
+                    <div class="page-subtitle" data-i18n="sg_p002">Your business, payout accounts and safety</div>
 
                     <div class="card" data-owner-only="1" id="sg-papers-card">
                         <div class="card-body">
@@ -681,11 +670,11 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
                     </div>
 
                     <div class="card" data-owner-only="1" style="overflow:hidden">
-                        <div style="background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.02));padding:24px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-bottom:1px solid rgba(212,175,55,.15)">
+                        <div class="sgt-hero">
                             <div style="position:relative;flex-shrink:0">
                                 <img id="settings-logo-preview" style="width:84px;height:84px;border-radius:18px;object-fit:cover;border:2px solid rgba(212,175,55,.4);background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)" src="" data-fallback="hide">
-                                <div id="settings-logo-fallback" style="width:84px;height:84px;border-radius:18px;background:rgba(212,175,55,.12);border:2px solid rgba(212,175,55,.4);display:flex;align-items:center;justify-content:center;font-size:32px">🏪</div>
-                                <label for="settings-logo-file" style="position:absolute;bottom:-4px;right:-4px;width:30px;height:30px;border-radius:50%;background:#D4AF37;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:2px solid var(--bg-card,#1a1410);box-shadow:0 2px 8px rgba(0,0,0,.4)">📷</label>
+                                <div id="settings-logo-fallback" class="sgt-fallback"><svg class="e-ic" aria-hidden="true" width="20" height="20"><use href="img/etel-icons.svg#i-store"/></svg></div>
+                                <label for="settings-logo-file" class="sgt-cam" aria-label="Change logo"><svg class="e-ic" aria-hidden="true" width="20" height="20"><use href="img/etel-icons.svg#i-camera"/></svg></label>
                                 <input type="file" id="settings-logo-file" accept="image/*" style="display:none" data-act-change="previewSettingsLogo" data-args-change='[{"$":"el"}]'>
                             </div>
                             <div style="min-width:0;flex:1">
@@ -701,12 +690,12 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
                             <div id="settings-cover-box" style="position:relative;height:150px;border-radius:16px;overflow:hidden;border:1.5px dashed rgba(212,175,55,.45);background:rgba(212,175,55,.06);display:flex;align-items:center;justify-content:center">
                                 <img id="settings-cover-preview" alt="" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
                                 <div id="settings-cover-empty" style="text-align:center;color:var(--text-faint,#9A9AAE);font-size:13px;padding:10px">
-                                    <div style="font-size:28px;margin-bottom:4px">🖼️</div>
+                                    <div class="sgt-cover-ic"><svg class="e-ic" aria-hidden="true" width="20" height="20"><use href="img/etel-icons.svg#i-camera"/></svg></div>
                                     <span data-i18n="sg_cover_hint">Add a wide photo of your shop or best dish. Customers see it on your card in the ETEL app.</span>
                                 </div>
                             </div>
                             <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">
-                                <label for="settings-cover-file" class="btn btn-secondary" style="cursor:pointer;margin:0" data-i18n="sg_p004">📷 Choose cover photo</label>
+                                <label for="settings-cover-file" class="btn btn-secondary" style="cursor:pointer;margin:0" data-i18n="sg_p004">Choose cover photo</label>
                                 <input type="file" id="settings-cover-file" accept="image/*" style="display:none" data-act-change="previewSettingsCover" data-args-change='[{"$":"el"}]'>
                                 <button type="button" id="settings-cover-remove" class="btn btn-secondary" style="display:none" data-act="removeSettingsCover" data-i18n="sg_p005">Remove</button>
                                 <span style="font-size:11px;color:var(--text-faint,#9A9AAE)" data-i18n="sg_p006">Best size 1200 × 600 (2:1), JPG or PNG, up to 5 MB. Saved with "Save" below.</span>
@@ -716,11 +705,11 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
                             <p style="font-size:11px;color:var(--text-faint,#9A9AAE);margin:0 0 16px;text-transform:uppercase;letter-spacing:.5px;font-weight:700" data-i18n="sg_p007">Business Information</p>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
                                 <div>
-                                    <label class="field-label" data-i18n="sg_p008">🏷️ Business Name</label>
+                                    <label class="field-label" data-i18n="sg_p008">Business Name</label>
                                     <input type="text" id="settings-business-name" class="field-input" placeholder="Your business name" data-i18n-ph="sg_p009">
                                 </div>
                                 <div>
-                                    <label class="field-label" data-i18n="sg_p010">🗂️ Business Type</label>
+                                    <label class="field-label" data-i18n="sg_p010">Business Type</label>
                                     <select id="settings-business-type" class="field-input">
                                         <option value="restaurant" data-i18n="sg_p011">Restaurant</option>
                                         <option value="pharmacy" data-i18n="sg_p012">Pharmacy</option>
@@ -736,17 +725,17 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
                                 </div>
                             </div>
                             <div style="margin-top: 20px;">
-                                <label class="field-label" data-i18n="sg_p021">📍 Zone / Address</label>
+                                <label class="field-label" data-i18n="sg_p021">Zone / Address</label>
                                 <input type="text" id="settings-zone" class="field-input" placeholder="Your service zone" data-i18n-ph="sg_p022">
                             </div>
                             <p style="font-size:11.5px;color:var(--text-faint,#9A9AAE);margin:14px 0 0;" data-i18n="sg_p023">Square logo images print best on kitchen tickets — tap the camera icon above to change it.</p>
-                            <button class="btn btn-primary" style="margin-top: 22px;" data-act="saveBusinessSettings" data-i18n="sg_p024">💾 Save Changes</button>
+                            <button class="btn btn-primary" style="margin-top: 22px;" data-act="saveBusinessSettings" data-i18n="sg_p024">Save Changes</button>
                         </div>
                     </div>
 
                     <div class="card" data-owner-only="1">
                         <div class="card-header">
-                            <div class="card-title" data-i18n="sg_p025">💰 Payment Details</div>
+                            <div class="card-title" data-i18n="sg_p025">Payment Details</div>
                         </div>
                         <div class="card-body">
                             <p style="font-size:12.5px;color:var(--text-faint,#9A9AAE);margin:0 0 18px" data-i18n="sg_p026">How this business gets paid out. Fill in whichever methods you actually use — you don't need all of them.</p>
@@ -755,7 +744,7 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
 
                             <div style="border:1px solid rgba(46,204,113,.3);border-radius:14px;padding:16px;margin-bottom:14px;background:rgba(46,204,113,.05)">
                                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-                                    <div id="pm-logo-cbe" style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#4fd17a,#1a8a45);box-shadow:0 3px 8px rgba(26,138,69,.4);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;overflow:hidden">🏛️</div>
+                                    <div id="pm-logo-cbe" class="sgt-tile"><svg class="e-ic" aria-hidden="true" width="20" height="20"><use href="img/etel-icons.svg#i-cash"/></svg></div>
                                     <div>
                                         <div style="font-weight:700;font-size:14px" data-i18n="sg_p027">Commercial Bank (CBE)</div>
                                         <div style="font-size:11px;color:#2ecc71;font-weight:600" id="settings-cbe-status">● Active</div>
@@ -765,12 +754,12 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
                                 <input type="text" id="settings-cbe-account-name" class="field-input" placeholder="Name as it appears on the account" data-i18n-ph="sg_p029" style="margin-bottom:10px">
                                 <label class="field-label" data-i18n="sg_p030">Account Number</label>
                                 <input type="text" id="settings-cbe-account" class="field-input" placeholder="e.g. 1000123456789" data-i18n-ph="sg_p031" inputmode="numeric">
-                                <button class="btn btn-primary" style="margin-top: 14px; width: 100%; justify-content:center;" data-act="saveCbeAccount" data-i18n="sg_p032">💾 Save CBE Account</button>
+                                <button class="btn btn-secondary" style="margin-top: 14px; width: 100%; justify-content:center;" data-act="saveCbeAccount" data-i18n="sg_p032">Save CBE Account</button>
                             </div>
 
                             <div style="border:1px solid rgba(52,152,219,.3);border-radius:14px;padding:16px;margin-bottom:14px;background:rgba(52,152,219,.05)">
                                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-                                    <div id="pm-logo-abysinia" style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#5dade2,#1f618d);box-shadow:0 3px 8px rgba(31,97,141,.4);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;overflow:hidden">🏦</div>
+                                    <div id="pm-logo-abysinia" class="sgt-tile"><svg class="e-ic" aria-hidden="true" width="20" height="20"><use href="img/etel-icons.svg#i-store"/></svg></div>
                                     <div>
                                         <div style="font-weight:700;font-size:14px" data-i18n="sg_p033">Abysinia Bank</div>
                                         <div style="font-size:11px;color:#2ecc71;font-weight:600" id="settings-abysinia-status">● Active</div>
@@ -780,12 +769,12 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
                                 <input type="text" id="settings-abysinia-account-name" class="field-input" placeholder="Name as it appears on the account" data-i18n-ph="sg_p029" style="margin-bottom:10px">
                                 <label class="field-label" data-i18n="sg_p030">Account Number</label>
                                 <input type="text" id="settings-abysinia-account" class="field-input" placeholder="e.g. 1000123456789" data-i18n-ph="sg_p031" inputmode="numeric">
-                                <button class="btn btn-primary" style="margin-top: 14px; width: 100%; justify-content:center;" data-act="saveAbysiniaAccount" data-i18n="sg_p034">💾 Save Abysinia Account</button>
+                                <button class="btn btn-secondary" style="margin-top: 14px; width: 100%; justify-content:center;" data-act="saveAbysiniaAccount" data-i18n="sg_p034">Save Abysinia Account</button>
                             </div>
 
                             <div style="border:1px solid rgba(230,126,34,.35);border-radius:14px;padding:16px;margin-bottom:14px;background:rgba(230,126,34,.06)">
                                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-                                    <div id="pm-logo-telebirr" style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#f5a742,#d9670f);box-shadow:0 3px 8px rgba(217,103,15,.4);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;overflow:hidden">📱</div>
+                                    <div id="pm-logo-telebirr" class="sgt-tile"><svg class="e-ic" aria-hidden="true" width="20" height="20"><use href="img/etel-icons.svg#i-signal"/></svg></div>
                                     <div>
                                         <div style="font-weight:700;font-size:14px" data-i18n="sg_p035">Telebirr</div>
                                         <div style="font-size:11px;color:#2ecc71;font-weight:600" id="settings-telebirr-status">● Active</div>
@@ -796,11 +785,11 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
                                 <label class="field-label" data-i18n="sg_p037">Telebirr Phone Number</label>
                                 <input type="tel" id="settings-telebirr-number" class="field-input" placeholder="e.g. 0912345678" data-i18n-ph="sg_p038" inputmode="tel">
                                 <div id="settings-telebirr-err" style="display:none;color:#e74c3c;font-size:11.5px;margin-top:6px"></div>
-                                <button class="btn btn-primary" style="margin-top: 14px; width: 100%; justify-content:center;" data-act="saveTelebirrNumber" data-i18n="sg_p039">💾 Save Telebirr Number</button>
+                                <button class="btn btn-secondary" style="margin-top: 14px; width: 100%; justify-content:center;" data-act="saveTelebirrNumber" data-i18n="sg_p039">Save Telebirr Number</button>
                             </div>
 
                             <div style="border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;text-align:center;opacity:.55;max-width:200px">
-                                <div id="pm-logo-wallet" style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#b98cd6,#6a3f94);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden">👛</div>
+                                <div id="pm-logo-wallet" class="sgt-tile"><svg class="e-ic" aria-hidden="true" width="20" height="20"><use href="img/etel-icons.svg#i-wallet"/></svg></div>
                                 <div style="font-size:12px;font-weight:700" data-i18n="sg_p040">ETel Pay Wallet</div>
                                 <div style="font-size:10px;color:var(--text-faint,#9A9AAE);margin-top:2px" data-i18n="sg_p041">Coming soon</div>
                             </div>
@@ -809,15 +798,26 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
 
                     <div class="card">
                         <div class="card-header">
-                            <div class="card-title" data-i18n="sg_p042">🖨️ Kitchen Printer</div>
+                            <div class="card-title" data-i18n="sg_p042">Kitchen Printer</div>
                         </div>
                         <div class="card-body">
                             <p data-i18n="sg_printer_p" style="font-size: 13px; color: var(--text-faint, #9A9AAE); margin: 0 0 14px;">Connect your Bluetooth kitchen printer once here. After that, "Start Preparing" and "Reprint Kitchen Ticket" print directly to it - branded with your own business name, no third-party app or ads.</p>
                             <div id="printer-status" style="font-size: 13px; font-weight: 700; margin-bottom: 14px; color: var(--text-faint, #9A9AAE);">
                                 ○ Not connected
                             </div>
-                            <button class="btn btn-primary" style="width: 100%; justify-content:center;" data-act="connectPrinterUI" data-i18n="sg_p043">🔗 Connect Printer</button>
+                            <button class="btn btn-secondary" style="width: 100%; justify-content:center;" data-act="connectPrinterUI" data-i18n="sg_p043">Connect Printer</button>
                             <button class="btn" style="margin-top: 10px; width: 100%; justify-content:center; background:none; border:1px solid var(--border-light); color: var(--text-faint, #9A9AAE);" data-act="forgetPrinterUI" data-i18n="sg_p044">Forget Printer</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="sgf-account-card">
+                        <div class="card-header"><div class="card-title">Account and safety</div></div>
+                        <div class="card-body">
+                            <div class="sgf-acc-list">
+                                <button type="button" class="btn btn-secondary" data-etel-2fa-open><svg class="e-ic" aria-hidden="true" width="18" height="18"><use href="img/etel-icons.svg#i-shield"/></svg><span data-i18n="sg_2fa">Two-step sign-in</span></button>
+                                <button type="button" class="btn btn-secondary" data-etel-display-open><svg class="e-ic" aria-hidden="true" width="18" height="18"><use href="img/etel-icons.svg#i-sliders"/></svg><span data-i18n="sg_display">Display Size</span></button>
+                                <button type="button" class="btn btn-secondary sgf-danger" data-etel-delete-account-open><svg class="e-ic" aria-hidden="true" width="18" height="18"><use href="img/etel-icons.svg#i-x"/></svg><span data-i18n="sg_delete">Delete my account</span></button>
+                            </div>
                         </div>
                     </div>
                 </div><!-- /page-settings -->
@@ -828,7 +828,7 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
 
                     <div class="card" data-owner-only="1">
                         <div class="card-header">
-                            <div class="card-title" data-i18n="sg_p047">🎭 Your Roles</div>
+                            <div class="card-title" data-i18n="sg_p047">Your Roles</div>
                         </div>
                         <div class="card-body">
                             <p style="font-size:13px;color:var(--text-faint,#9A9AAE);margin:0 0 14px;">
@@ -843,7 +843,7 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
                                     <input type="text" id="role-name" class="field-input" placeholder="Role name (e.g. Kitchen)" data-i18n-ph="sg_p048" style="max-width:280px">
                                 </div>
                                 <div id="role-cap-checkboxes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:14px"></div>
-                                <button class="btn btn-primary" data-act="saveRoleUI" data-i18n="sg_p049">💾 Save Role</button>
+                                <button class="btn btn-secondary" data-act="saveRoleUI" data-i18n="sg_p049">Save Role</button>
                                 <button class="btn" id="role-cancel-btn" style="display:none;background:none;border:1px solid var(--border-light)" data-act="cancelEditRoleUI" data-i18n="sg_p050">Cancel edit</button>
                                 <div id="role-msg" style="margin-top:10px;font-size:13px;"></div>
                             </div>
@@ -852,7 +852,7 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
 
                     <div class="card" data-owner-only="1">
                         <div class="card-header">
-                            <div class="card-title" data-i18n="sg_p051">👥 Staff</div>
+                            <div class="card-title" data-i18n="sg_p051">Staff</div>
                         </div>
                         <div class="card-body">
                             <p style="font-size:13px;color:var(--text-faint,#9A9AAE);margin:0 0 14px;">
@@ -867,7 +867,7 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
                                 <input type="password" id="staff-password" class="field-input" placeholder="Password (only if new EtelID)" data-i18n-ph="sg_p054">
                                 <select id="staff-role-select" class="field-input"><option value="" data-i18n="sg_p055">No role (view-only defaults)</option></select>
                             </div>
-                            <button class="btn btn-primary" data-act="addCashierUI" data-i18n="sg_p056">➕ Add Staff</button>
+                            <button class="btn btn-primary" data-act="addCashierUI" data-i18n="sg_p056">Add Staff</button>
                             <div id="staff-msg" style="margin-top:10px;font-size:13px;"></div>
                         </div>
                     </div>
@@ -1100,15 +1100,15 @@ body.etel-light .cat-chip.on{background:#f3e3b0;color:#4a3300}
         </div>
     </div>
 
-    <script src="js/servicegiver-i18n.js?v=8"></script>
+    <script src="js/servicegiver-i18n.js?v=9"></script>
     <script src="js/servicegiver-actions.js?v=3"></script>
     <script src="js/servicegiver.js?v=5.3"></script>
     <script src="js/servicegiver-orders.js?v=2"></script><script src="js/servicegiver-screens.js?v=1"></script><script src="js/servicegiver-frame.js?v=2"></script><!-- Phase 2: Dashboard strip and My Services cards --><!-- Phase 2: Orders screen (tabs, one gold button per step) -->
-    <script src="js/servicegiver-papers.js?v=1"></script>
-    <script src="js/servicegiver-location.js?v=1"></script><!-- Settings: Shop location card (drop a pin, type lat/lng, use phone location) -->
+    <script src="js/servicegiver-papers.js?v=2"></script>
+    <script src="js/servicegiver-location.js?v=2"></script><!-- Settings: Shop location card (drop a pin, type lat/lng, use phone location) -->
     <script src="js/servicegiver-extras.js?v=1"></script><!-- Item form: extras as rows (name + price) -->
     <script src="js/servicegiver-golive.js?v=2"></script><!-- Dashboard: finish-setting-up checklist and the one-time welcome --><!-- Papers card in Settings: licence + ID -->
-    <script src="js/servicegiver-home.js?v=1"></script><script src="js/servicegiver-money.js?v=1"></script><!-- Home: Open/Closed switch, order of the cards, rating with no reviews -->
+    <script src="js/servicegiver-home.js?v=1"></script><script src="js/servicegiver-money.js?v=1"></script><script src="js/servicegiver-settings.js?v=1"></script><!-- Home: Open/Closed switch, order of the cards, rating with no reviews -->
     <script src="js/offline-kit.js?v=2"></script>
     <script src="js/servicegiver-offline.js?v=1"></script>
     <script src="js/servicegiver-business.js?v=6"></script>

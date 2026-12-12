@@ -362,6 +362,7 @@ jobs:
           python3 delivery/tests/ci/check_sg_home.py
           python3 delivery/tests/ci/check_sg_menu.py
           python3 delivery/tests/ci/check_sg_money.py
+          python3 delivery/tests/ci/check_sg_settings.py
           python3 delivery/tests/ci/check_notif_links.py
           python3 delivery/tests/ci/check_admin_footer.py
           python3 delivery/tests/ci/check_customer_csp.py
