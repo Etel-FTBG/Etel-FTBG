@@ -20,6 +20,7 @@
 
   /* one accent per app */
   --acc-ride: #1F7BFF; --acc-delivery: #E0AC12; --acc-pay: #0E9F8E; --acc-taxi: #1E9E55; --acc-gas: #E07B12;
+  --acc-shop: #0F7552; --acc-shop-bg: #E5F5EE;   /* Service Giver (ETEL Shop): green; the main button stays gold */
 
   /* status (text colour on its own soft background) */
   --ok: #0F7552; --ok-bg: #E5F5EE;
@@ -61,6 +62,7 @@
   --text: #EDF1F7; --text-2: #A9B3C6; --text-3: #8F99AD;
   --link: #6FA8FF;
   --nav-bg: #0A0F1C; --nav-text: #A9B3C6;
+  --acc-shop: #4CC796; --acc-shop-bg: #18302A;
   --ok: #4CC796; --ok-bg: #18302A; --warn: #F2B24C; --warn-bg: #312A1C; --bad: #F48A80; --bad-bg: #352022; --info: #7DB1FF; --info-bg: #1A2740;
   --gold-100: #2C2715; --gold-ink: #F6C22B; --blue-100: #172743; --navy-50: #141A26; --navy-100: #1C2433;
   --primary: #F6C22B; --primary-hover: #FFD45A; --on-primary: #061230;
