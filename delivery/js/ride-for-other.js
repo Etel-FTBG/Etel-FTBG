@@ -12,10 +12,10 @@ window.__etelRideForOther = true;
 var other = false, nm = '', ph = '';
 var T = {
   en: { me: 'Myself', other: 'Someone else', forx: 'For ', who: 'Who rides?', title: 'Who is riding?', name: 'Name', phone: 'Phone', go: 'Continue',
-        note: 'You pay and keep the receipt. The driver sees this name and phone.', needName: 'Type the name of the person who rides.',
+        note: 'You pay and keep the receipt. Add a phone and they get a text with the driver, the plate and their trip PIN.', needName: 'Type the name of the person who rides.',
         badPhone: 'Check the phone number, or leave it empty.' },
   am: { me: '\u1208\u122B\u1234', other: '\u1208\u120C\u120B \u1230\u12CD', forx: '\u1208 ', who: '\u121B\u1295 \u12ED\u1313\u12DB\u120D?', title: '\u121B\u1295 \u1290\u12CD \u12E8\u121A\u1313\u12D8\u12CD?', name: '\u1235\u121D', phone: '\u1235\u120D\u12AD', go: '\u1240\u1325\u120D',
-        note: '\u12A5\u122D\u1235\u12CE \u12ED\u12A8\u134D\u120B\u1209\u1364 \u12F0\u1228\u1230\u1299\u121D \u1208\u12A5\u122D\u1235\u12CE \u1290\u12CD\u1362 \u123E\u134C\u1229 \u12ED\u1205\u1295 \u1235\u121D\u1293 \u1235\u120D\u12AD \u12EB\u12EB\u120D\u1362', needName: '\u12E8\u1270\u1233\u134B\u122A\u12CD\u1295 \u1235\u121D \u12ED\u133B\u1349\u1362', badPhone: '\u12E8\u1235\u120D\u12AD \u1241\u1325\u1229\u1295 \u12EB\u1228\u130B\u130D\u1321\u1364 \u12C8\u12ED\u121D \u1263\u12F6 \u12ED\u1270\u12C9\u1275\u1362' }
+        note: '\u12A5\u122D\u1235\u12CE \u12ED\u12A8\u134D\u120B\u1209\u1364 \u12F0\u1228\u1230\u1299\u121D \u1208\u12A5\u122D\u1235\u12CE \u1290\u12CD\u1362 \u1235\u120D\u12AD \u12AB\u1235\u1308\u1261\u1363 \u123E\u134C\u1229\u1295\u1363 \u1273\u122D\u130B\u12CD\u1295\u1293 \u12E8\u1309\u12DE \u1352\u1291\u1295 \u1260\u133D\u1211\u134D \u1218\u120D\u12A5\u12AD\u1275 \u12ED\u12F0\u122D\u1230\u12CB\u120D\u1362', needName: '\u12E8\u1270\u1233\u134B\u122A\u12CD\u1295 \u1235\u121D \u12ED\u133B\u1349\u1362', badPhone: '\u12E8\u1235\u120D\u12AD \u1241\u1325\u1229\u1295 \u12EB\u1228\u130B\u130D\u1321\u1364 \u12C8\u12ED\u121D \u1263\u12F6 \u12ED\u1270\u12C9\u1275\u1362' }
 };
 function lang() { try { return localStorage.getItem('etel_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
 function tx(k) { return (T[lang()] || T.en)[k] || T.en[k]; }
