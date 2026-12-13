@@ -322,3 +322,15 @@ Features that are NEW (need server work and their own tests; check first that no
 Keep every feature that exists today (group trip, package, quick zones, promo, schedule, offer price,
 ride for someone else, trip PIN, trusted contacts, share trip, cancel reasons, open meter by km).
 Never show a fee percent to the rider.
+
+## Ride R0: live bugs (draft PR, 13 Dec 2026)
+
+- Why "Addis Ababa" showed in Hawassa: the live service areas include Addis Ababa; a city chosen by hand (manual) was kept for ever and GPS was never asked again. Now a hand-picked city holds 2 hours (`MANUAL_MS` in `js/etel-area.js`), then the real place (GPS) wins. If GPS is refused the saved city stays.
+- City pill: `etel-area.js` is loaded with `data-chip-in=".ride-logo-wrap > div:last-child"`, so the pill sits under the title in the header (13px, 44px tap area) and no longer floats over the language button. The hard-coded "Hawassa - Fast - Safe" subtitle is hidden.
+- Floating buttons: refresh, ETEL apps and help are hidden by `css/ride-r0.css` and are menu rows (`#r0-refresh`, `#r0-apps`, `#r0-theme`, `#r0-help`, wired in `js/ride-r0.js`; they press the real hidden buttons). The staff diagnostics button (`#_diag_fab`, admin accounts only) is hidden on Ride too. The map expand button stays until R1.
+- Header now: logo, city, language, one menu button (the name and the theme button left the header).
+- Fonts: Cormorant Garamond removed from `css/ride-bundle.css` (@import and `--g-fb`). Syne and JetBrains Mono are still imported there: R1 removes them.
+- "More options" (`js/ride-book-simple.js`): blue text (`#0B4FB3` light, `#8DB8FF` dark), 13px sub line.
+- Admin: the "Admin Dashboard" row and its script are removed from the rider menu. No "Etel Admin" button exists in the repo's Ride code; if it still shows on the live site, the live file is old.
+- Not done: Amharic for the new rows is a DRAFT (`ride-i18n.js`); the menu emoji rows stay until R9.
+- Tests: `tests/ci/check_ride_r0.py` (in CI) and `tests/ui_ride_r0.js` (214 checks at 360/390/430, light/dark, English/Amharic; failed 102 times on the old code). `check_sg_polish.py` no longer pins the exact sw cache name.

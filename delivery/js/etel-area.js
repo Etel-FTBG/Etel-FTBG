@@ -10,6 +10,7 @@
   var noChip = script && script.getAttribute('data-chip') === 'off';
   // data-chip-in=".header-info": the page has a top bar with room for the city, so the chip sits INSIDE it (small, under the title) instead of floating over the middle of the top bar, where it hid buttons (Courier's language switch).
   var chipIn = script && script.getAttribute('data-chip-in');
+  var MANUAL_MS = 2 * 60 * 60 * 1000;   // a city the person picked by hand holds for 2 hours; after that the real place (GPS) wins
   var state = { area: null, areas: [], enforced: true, outside: false, nearest: null, ready: false, manual: false };
   var listeners = [];
 
@@ -66,7 +67,7 @@
     return new Promise(function (resolve) {
       var done = function () { state.ready = true; notify(); resolve(state.area); };
       var s = load(KEY);
-      if (!force && s && s.manual && state.area) { getJSON().then(function (d) { applyData(d, false); state.area = byCode(s.code) || state.area; }).catch(function () {}).then(done); return; }
+      if (!force && s && s.manual && state.area && (Date.now() - (s.t || 0)) < MANUAL_MS) { getJSON().then(function (d) { applyData(d, false); state.area = byCode(s.code) || state.area; }).catch(function () {}).then(done); return; }
       if (!navigator.geolocation) { getJSON().then(function (d) { applyData(d, false); }).catch(function () {}).then(done); return; }
       navigator.geolocation.getCurrentPosition(function (p) {
         getJSON('lat=' + p.coords.latitude + '&lng=' + p.coords.longitude).then(function (d) { applyData(d, true); }).catch(function () {}).then(done);
@@ -159,7 +160,7 @@
     if (!host) return;                                              // no such bar on this page (yet): the chip stays where it floats
     if (chip.parentNode !== host) host.appendChild(chip);
     chip.className += ' eta-in';
-    var sub = host.querySelector('.header-subtitle'); if (sub) sub.style.display = 'none';   // the chip takes the line under the title
+    var sub = host.querySelector('.header-subtitle,.ride-header-sub'); if (sub) sub.style.display = 'none';   // the chip takes the line under the title
   }
   var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

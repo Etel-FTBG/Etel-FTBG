@@ -27,7 +27,9 @@ for f in ('tests/admin_rides_smoke.py', 'tests/admin_drivers_smoke.py'):
 if 'tz_from_server' not in rd('tests/etel_test_db.py'): bad.append('etel_test_db.py: tz_from_server missing')
 for a in ('js/servicegiver.js?v=5.4', 'js/servicegiver-screens.js?v=2', 'css/servicegiver-p2.css?v=4', 'css/servicegiver-home.css?v=2', 'js/servicegiver-money.js?v=2'):
     if a not in html: bad.append('servicegiver.html: missing ' + a)
-if "'etel-v388'" not in sw: bad.append('sw.js: CACHE_NAME not etel-v388')
+import re as _re
+_m = _re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
+if not _m or int(_m.group(1)) < 388: bad.append('sw.js: CACHE_NAME older than etel-v388')
 for f in ('js/servicegiver.js', 'js/servicegiver-money.js', 'js/servicegiver-screens.js', 'css/servicegiver-home.css'):
     if len(rd(f).encode()) > 30000 and f not in ('js/servicegiver.js',): bad.append(f + ': over 30KB')
 if bad:
