@@ -410,3 +410,13 @@ Pictures 2, 12 and 11. No server change. Built as a layer on Book step 2; every 
 - The mock has no Google Maps key (route on the map not tested). Amounts stay "ETB" in Amharic on the vehicle rows and the Request button (marked data-no-i18n).
 - Tests: `tests/ci/check_ride_r3.py` (in CI), `tests/ui_ride_r3.js` (1116 checks, 3 widths x light/dark x English/Amharic). All 170 CI python checks pass.
 - Amharic words are a DRAFT for a native speaker.
+
+## Ride R4: No driver near you (draft PR, 13 Dec 2026)
+
+Picture 3. No server change. A layer on Book step 2; the normal step 2 is untouched.
+- New `css/ride-nodriver.css` (v1) and `js/ride-nodriver.js` (v1), after `ride-choose.js`. Sets `html[data-r4="none"]` only when EVERY vehicle chip has `vtype-chip-disabled` (ride.js sets it from `driver_availability`). An empty or failed vehicle list is not "no driver".
+- In that state: warm banner (role=status) "No driver near you right now", the three rows stay (grey, "No driver now", prices stay so the rider can plan), no Request button, no pay line, no "Who rides", no estimate note. "Book for later" (the old `#etel-schedule-btn`) is the one gold 52px button. "Check again" (44px) asks the server now and says "Still no driver near you" or "A driver is online now. Updating the screen...". The app's own 20 s refresh then draws the normal screen.
+- `ride-vehicle-list.js` v9 offers `window.EtelVehicleInfo.check()` (one `ride_get_vehicle_types` call). Reason: `loadVehicleTypeChips` lives inside the minified bundle (`js/releases/ride/v16`) and cannot be called from outside; changing the bundle means a new release.
+- NOT built: "Notify me when a driver is free" (new feature, needs server work and Dagi's go) and "Most drivers start at 6:00" from the picture (the server has no such data; the banner says only what is true).
+- Tests: `tests/ci/check_ride_r4.py` (in CI), `tests/ui_ride_r4.js` (260 checks, 3 widths x light/dark x English/Amharic; fails on old code). R3 1116, R2 492, R1 678, R0 214, early tap 6, light default 19 still pass.
+- Amharic words are a DRAFT for a native speaker.
