@@ -30,7 +30,7 @@ for n, t in (('ride-r0.css', css), ('ride-r0.js', js)):
 need(not re.search(r'gradient|box-shadow:[^;]*rgba\([^)]*,\s*\.[3-9]', css), 'ride-r0.css: no gradient or glow')
 for k in ('Refresh the app', 'ETEL apps', 'Dark or light screen', 'Help and support'):
     need('"%s"' % k in i18n, 'ride-i18n.js: Amharic draft missing for ' + k)
-for f, v in (('ride-r0.css', '?v=2'), ('ride-r0.js', '?v=1'), ('ride-book-simple.js', '?v=4'), ('etel-area.js', '?v=8'), ('ride-bundle.css', '?v=1.5'), ('ride-i18n.js', '?v=14')):
+for f, v in (('ride-r0.css', '?v=2'), ('ride-r0.js', '?v=1'), ('ride-book-simple.js', '?v=5'), ('etel-area.js', '?v=8'), ('ride-bundle.css', '?v=1.5'), ('ride-i18n.js', '?v=15')):
     need(f + v in idx, 'ride/index.html: %s must be %s' % (f, v))
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
 need(m and int(m.group(1)) >= 389, 'sw.js CACHE_NAME must be etel-v389 or newer')

@@ -25,7 +25,7 @@ need('html[data-brand-primary]' in css and '--brand-on-primary' in css, 'ride-co
 need(not re.search(r'gradient\(', css), 'ride-colors.css: no gradient')
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
 need(m and int(m.group(1)) >= 392, 'sw.js CACHE_NAME must be etel-v392 or newer')
-for f, v in (('etel-colors.js', '?v=2'), ('ride-colors.css', '?v=1'), ('ride-frame.css', '?v=2'), ('ride-book-simple.js', '?v=4')):
+for f, v in (('etel-colors.js', '?v=2'), ('ride-colors.css', '?v=1'), ('ride-frame.css', '?v=2'), ('ride-book-simple.js', '?v=5')):
     need(f + v in idx, 'ride/index.html: %s must be %s' % (f, v))
 if bad:
     print('FAIL check_ride_colors'); [print(' - ' + b) for b in bad]; sys.exit(1)

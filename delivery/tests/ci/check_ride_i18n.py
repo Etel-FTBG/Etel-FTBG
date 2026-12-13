@@ -26,10 +26,10 @@ for en, a in pairs:
 
 # the words the add-on scripts draw must be translatable
 keys = {p[0] for p in pairs}
-for needed in ('Book', 'Street Hail', 'Choose vehicle', 'Slide to request ride', 'Estimated Fare', 'Cheapest', 'Fastest', 'No drivers online', 'Where are you going?'):
+for needed in ('Book', 'Street Hail', 'Choose vehicle', 'Slide to request ride', 'Estimated Fare', 'Cheapest', 'Fastest', 'No drivers online', 'No driver now', 'Where are you going?'):
     if needed not in keys:
         bad.append('dictionary is missing "%s"' % needed)
-for s in ('Cheapest', 'Fastest', 'No drivers online'):
+for s in ('Cheapest', 'Fastest', 'No driver now'):
     if s not in read('js/ride-vehicle-list.js'):
         bad.append('ride-vehicle-list.js no longer draws "%s" - dictionary is stale' % s)
 

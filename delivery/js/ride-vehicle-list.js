@@ -16,6 +16,7 @@
     window.__etelVehicleList = true;
 
     var SEATS = { bajaj: 3, qute: 3, moto: 1, car: 4, ev_car: 4, minibus: 12 };
+    var DESC = { qute: 'has doors' };   // one short fact shown next to the seats (picture 2)
     var info = { eta: {}, rates: {}, loaded: 0 };
     var fares = {};      // vehicle type -> fare for fareKey
     var fareKey = '';
@@ -124,25 +125,27 @@
                 c.setAttribute('data-vt-name', name); c.setAttribute('data-vt-base', base);
                 var seats = SEATS[t] || 4;
                 var eta = info.eta[t];
-                var sub = disabled ? 'No drivers online' : (eta != null ? '~' + eta + ' min away' : 'Drivers available');
-                sub += ' · ' + seats + (seats === 1 ? ' seat' : ' seats');
+                // v7 (Phase 2 R3, picture 2): left = name + "3 seats . has doors"; right = price pill + "3 min away" (green)
+                var when = disabled ? 'No driver now' : (eta != null ? eta + ' min away' : 'Drivers available');
+                var sub = seats + (seats === 1 ? ' seat' : ' seats') + (DESC[t] ? ' · ' + DESC[t] : '');
                 var price = fares[t] != null ? money(fares[t]) : (base || '');
                 var tag = (t === cheapest) ? '<span class="vt-tag vt-tag-cheap">Cheapest</span>' : (t === fastest ? '<span class="vt-tag vt-tag-fast">Fastest</span>' : '');
                 // a real 3D picture (js/etel-vehicle-art.js, img/vehicles/*.png) when there is one for this type, else the drawn icon
                 var art = (window.EtelVehicleArt && EtelVehicleArt.ready(t)) ? EtelVehicleArt.html(t, 104, 70) : '';
                 var glyph = art || ((window.EtelUI && EtelUI.vehicleGlyph) ? EtelUI.vehicleGlyph(t, 30) : '');
                 c.classList.toggle('vt-art', !!art);
-                var sig = [t, name, sub, price, tag, disabled ? 1 : 0, art || (glyph ? 'g' : 'n')].join('~');   // the picture's own markup (it names the file), so a type that first borrowed another picture is redrawn when its own arrives
+                var sig = [t, name, sub, when, price, tag, disabled ? 1 : 0, art || (glyph ? 'g' : 'n')].join('~');   // the picture's own markup (it names the file), so a type that first borrowed another picture is redrawn when its own arrives
                 if (c.getAttribute('data-vt-sig') !== sig) {
                     c.innerHTML = '<div class="vt-icon">' + glyph + '</div>' +
                         '<div class="vt-main"><div class="vt-name">' + esc(name) + tag + '</div><div class="vt-eta">' + esc(sub) + '</div></div>' +
-                        '<div class="vt-price">' + esc(price) + '</div>';
+                        '<div class="vt-right"><div class="vt-price" data-no-i18n>' + esc(price) + '</div><div class="vt-when">' + esc(when) + '</div></div>';
                     c.setAttribute('data-vt-sig', sig);
                 }
                 c.setAttribute('role', 'radio');
                 c.setAttribute('aria-checked', c.classList.contains('active') ? 'true' : 'false');
                 c.setAttribute('aria-disabled', disabled ? 'true' : 'false');
-                c.setAttribute('aria-label', name + ', ' + sub + (price ? ', ' + price : ''));
+                c.setAttribute('aria-label', name + ', ' + when + ', ' + sub + (price ? ', ' + price : ''));
+                if (fares[t] != null) { if (c.getAttribute('data-fare') !== String(fares[t])) c.setAttribute('data-fare', fares[t]); } else if (c.hasAttribute('data-fare')) c.removeAttribute('data-fare');   // the real server fare, read by the Request button
                 c.setAttribute('tabindex', disabled ? '-1' : (c.classList.contains('active') ? '0' : '-1'));
             }
             syncMeterRate(); syncFareCard();
