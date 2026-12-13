@@ -366,7 +366,7 @@ Dagi asked that the admin can change the system colours. Plan: C1 server (this P
 - Preview colours need `!important` because admin css forces card backgrounds and text colours.
 - Next: C3, the apps use the colours.
 
-## Brand colours C3: Ride uses the colours (draft PR, 13 Dec 2026)
+## Brand colours C3: Ride uses the colours (merged #1212, 13 Dec 2026)
 
 - `delivery/js/etel-colors.js` (new, shared by every app): draws the saved answer from localStorage at once, fetches `get_brand_colors` (URL from the script's own address: `../api/boot.php`), keeps the new answer, refetches when the tab shows again. If the server is down nothing changes. Only `--names` and `#RRGGBB` values are accepted.
 - Light vars are set on `html:not([data-etel-theme="dark"]):not([data-theme="dark"]):not(.dark-theme)`, dark vars on `html[data-etel-theme="dark"],[data-theme="dark"],.dark-theme`, so a light-only change never leaks into dark.
@@ -375,4 +375,12 @@ Dagi asked that the admin can change the system colours. Plan: C1 server (this P
 - Rule for every new Ride screen (R2+): `var(--brand-accent,#1F7BFF)`, `var(--brand-primary,#F6C22B)`, `var(--brand-on-primary,#061230)`, `var(--brand-good-text,#0F7552)` with the old colour as fallback.
 - Not done: the other apps (Driver, Courier, Customer, Service Giver, Admin) still need the one script line. SOS red, error red, text and page colours stay fixed.
 - Tests: `tests/ci/check_ride_colors.py` (in CI), `tests/ui_ride_colors.js` (17 checks, needs the PHP test server; 9 fail on old code). R0 214/214 and R1 678/678 still pass. `check_ride_r0.py` / `check_ride_r1.py` updated for the new versions and the `var(...)` form.
+
+## Brand colours C4: every app loads the colours (draft PR, 13 Dec 2026)
+
+- `js/etel-colors.js` (v2) is loaded first in the head of Admin, Customer, Service Giver, Driver, Courier and Ride (guard: `tests/ci/check_colors_apps.py`).
+- v2: `html[data-brand-mode="light|dark"]` follows html or body (`data-etel-theme`, `data-theme`, class `dark-theme`) with a MutationObserver. Light vars are on `html[data-brand-mode="light"]`, dark vars on `html[data-brand-mode="dark"]`. This fixes the case of `body.dark-theme` (Courier, Admin) where a light colour could leak into dark.
+- What changes on screen now: Ride (C3) and Admin (it already reads `--primary`, `--blue-500`, `--nav-bg` from `etel-tokens.css`). The other four apps keep their own old colours until their Phase 2 step uses `var(--brand-*, old hex)`.
+- Do not map the old `--gold` variables to the brand colour: gold is also used as text on dark, and the server only checks the button text, not gold text.
+- Tests: `tests/ui_colors_apps.js` (33 checks, real API; 19 fail on old code). `tests/ui_ride_colors.js` still 17/17.
 

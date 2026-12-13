@@ -11,8 +11,25 @@
 'use strict';
 if (window.__etelColors) return;
 var KEY = 'etel_brand_colors_v1', ID = 'etel-colors';
-var LIGHT = 'html:not([data-etel-theme="dark"]):not([data-theme="dark"]):not(.dark-theme)';
-var DARK = 'html[data-etel-theme="dark"],[data-theme="dark"],.dark-theme';
+var LIGHT = 'html[data-brand-mode="light"]', DARK = 'html[data-brand-mode="dark"]';
+/* The page is dark when html or body says so (data-etel-theme, data-theme, or the dark-theme class). html[data-brand-mode] follows it,
+   so a colour saved for light screens can never leak into a dark page, whichever element the app puts its theme on. */
+function isDark() {
+  var h = document.documentElement, b = document.body, bad = function (e) { return !!e && (e.getAttribute('data-etel-theme') === 'dark' || e.getAttribute('data-theme') === 'dark' || (e.classList && e.classList.contains('dark-theme'))); };
+  return bad(h) || bad(b);
+}
+function mode() {
+  var m = isDark() ? 'dark' : 'light', h = document.documentElement;
+  if (h.getAttribute('data-brand-mode') !== m) h.setAttribute('data-brand-mode', m);
+}
+function watch() {
+  mode();
+  if (!window.MutationObserver) return;
+  var o = new MutationObserver(mode), f = { attributes: true, attributeFilter: ['class', 'data-theme', 'data-etel-theme'] };
+  o.observe(document.documentElement, f);
+  var attach = function () { if (document.body) o.observe(document.body, f); };
+  if (document.body) attach(); else document.addEventListener('DOMContentLoaded', function () { attach(); mode(); });
+}
 
 function ok(n, v) { return /^--[a-z0-9-]+$/.test(n) && /^#[0-9A-Fa-f]{6}$/.test(String(v)); }
 function block(sel, vars) {
@@ -48,6 +65,7 @@ function fresh() {
     .catch(function () { /* offline or server down: keep what is on screen */ });
 }
 window.__etelColors = { apply: apply, refresh: fresh };
+watch();
 apply(read());
 fresh();
 document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(); });
