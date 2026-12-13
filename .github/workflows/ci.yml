@@ -220,6 +220,8 @@ jobs:
         run: php delivery/tests/ride_pin_default_unit.php
       - name: Ride for someone else - the text to the person who rides
         run: php delivery/tests/ride_sms_other_test.php
+      - name: Ride - notify me when a driver is free (pure checks)
+        run: php delivery/tests/ride_notify_test.php
       - name: Demo accounts see masked phones and no document pictures
         run: php delivery/tests/demo_mask_unit.php
       - name: Delivery fees by distance (fee maths, split, rounding)
@@ -372,6 +374,7 @@ jobs:
           python3 delivery/tests/ci/check_ride_r2.py
           python3 delivery/tests/ci/check_ride_r3.py
           python3 delivery/tests/ci/check_ride_r4.py
+          python3 delivery/tests/ci/check_ride_notify.py
           python3 delivery/tests/ci/check_ride_sms_other.py
           python3 delivery/tests/ci/check_brand_colors.py
           python3 delivery/tests/ci/check_admin_colours.py

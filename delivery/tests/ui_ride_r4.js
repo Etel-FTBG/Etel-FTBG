@@ -3,7 +3,8 @@
 // At 360x740, 390x844, 430x932, light and dark, English and Amharic, with a mocked API. When EVERY vehicle has no driver online:
 //  1 a warm banner says so (no request the rider cannot get): no Request button, no estimate note, no pay line, no "Who rides"
 //  2 the three vehicle rows stay (grey, "No driver now", prices stay so the rider can plan)
-//  3 "Book for later" is the one gold 52px button; "Check again" asks the server again; a driver coming back restores the normal screen
+//  3 "Notify me when a driver is free" is the one gold 52px button (bell icon); "Book for later" is outlined under it; "Check again" asks the server again; a driver coming back restores the normal screen
+//  3b Notify: no push on the phone / blocked / offline / server error say so and save nothing; OK saves ONE request with the pickup and language, shows "We will tell you" with Cancel; Cancel asks the server to forget it; a waiting request is restored on a new visit
 //  4 only ONE vehicle without a driver = the normal screen; sizes (13px text, 44px buttons, contrast 4.5:1, no sideways scroll)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
@@ -20,7 +21,7 @@ async function open(b0, W, H, theme, lang, o) {
   o = o || {};
   const ctx = await b0.newContext({ viewport: { width: W, height: H }, serviceWorkers: 'block', geolocation: { latitude: 7.0621, longitude: 38.4763 }, permissions: ['geolocation'] });
   await ctx.addInitScript(([lg, th, AR]) => { localStorage.setItem('etel_lang', lg); localStorage.setItem('etel_ride_welcome_v1', '1'); localStorage.setItem('etel_token', 'tk'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, role: 'customer', name: 'Dawit K', phone: '0911000218' })); localStorage.setItem('etel_theme', th); localStorage.setItem('ride_theme', th); localStorage.setItem('etel_area_list_v1', JSON.stringify({ t: Date.now(), enforced: true, areas: [AR] })); }, [lang, theme, AREA]);
-  const p = await ctx.newPage(); const errs = []; const books = []; const calls = []; const st = { bounds: 'ok', types: ['bajaj', 'qute', 'moto', 'car', 'ev_car', 'minibus'], down: o.down || [] };
+  const p = await ctx.newPage(); const errs = []; const books = []; const calls = []; const st = { notifyBodies: [], waiting: !!o.waiting, notifyCode: 200, bounds: 'ok', types: ['bajaj', 'qute', 'moto', 'car', 'ev_car', 'minibus'], down: o.down || [] };
   p.on('pageerror', e => errs.push(e.message));
   await p.route(/fonts\.googleapis|fonts\.gstatic|maps\.googleapis|maps\.gstatic/, r => r.abort());
   await p.route('**/api/**', r => {
@@ -32,6 +33,9 @@ async function open(b0, W, H, theme, lang, o) {
     if (ga === 'ride_estimate_fare') return r.fulfill(J({ fare: FARE[u.searchParams.get('vehicle_type')] || 300 }));
     if (ga === 'ride_offer_bounds') { if (st.bounds === 'fail') return r.abort(); if (st.bounds === 'off') return r.fulfill(J({ enabled: false })); const f = body.fare; return r.fulfill(J({ enabled: true, min: Math.round(f * 0.85 / 10) * 10, max: Math.round(f * 1.15 / 10) * 10 })); }
     if (ga === 'book_ride') { books.push(body); return r.fulfill(J({ request_id: 77 })); }
+    if (ga === 'ride_notify_me') { st.notifyBodies.push(body); if (st.notifyCode === 409) return r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'busy' }) }); st.waiting = true; return r.fulfill(J({ waiting: true, expires_at: '2030-01-01 10:00:00' })); }
+    if (ga === 'ride_notify_cancel') { st.waiting = false; return r.fulfill(J({ waiting: false })); }
+    if (ga === 'ride_notify_status') return r.fulfill(J({ waiting: !!st.waiting }));
     return r.fulfill(J({}));
   });
   await p.goto('http://127.0.0.1:' + srv.address().port + '/delivery/ride/index.html', { waitUntil: 'load' }); await p.waitForTimeout(3200);
@@ -61,7 +65,8 @@ const PAGE = () => {
     smallTargets(root) { const bad = []; root.querySelectorAll('button,input,a[href],[role=radio],[role=button]').forEach(e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); if (!e.getClientRects().length || cs.display === 'none' || cs.visibility === 'hidden' || e.type === 'hidden') return; if (r.height < 43.5 || r.width < 43.5) bad.push((e.id || e.className || e.tagName) + ':' + Math.round(r.width) + 'x' + Math.round(r.height)); }); return bad; }
   };
 };
-const AM4 = { title: 'አሁን በአቅራቢያዎ ሾፌር የለም', again: 'እንደገና ይፈትሹ', later: 'በኋላ ይዘዙ', nodrv: 'አሁን ሾፌር የለም' };
+const EN4 = { nopush: 'This phone cannot get alerts here. Please use Book for later.', blocked: 'Notifications are blocked. Turn them on in your phone settings, then try again.', nfail: 'Could not save. Try again.', offline: 'You are offline. Connect and try again.', busy: 'You already have a trip.' };
+const AM4 = { notify: 'ሾፌር ሲገኝ አሳውቁኝ', waitT: 'ሾፌር ሲገኝ እናሳውቆታለን', cancel: 'ሰርዝ', nopush: 'ይህ ስልክ እዚህ ማሳወቂያ መቀበል አይችልም። እባክዎ በኋላ ይዘዙን ይጠቀሙ።', blocked: 'ማሳወቂያዎች ታግደዋል። በስልክዎ ቅንብር ውስጥ ያብሩና እንደገና ይሞክሩ።', nfail: 'ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።', offline: 'ከመስመር ውጭ ነዎት። ከተገናኙ በኋላ እንደገና ይሞክሩ።', busy: 'አስቀድሞ ጉዞ አለዎት።', title: 'አሁን በአቅራቢያዎ ሾፌር የለም', again: 'እንደገና ይፈትሹ', later: 'በኋላ ይዘዙ', nodrv: 'አሁን ሾፌር የለም' };
 (async () => {
   await new Promise(r => srv.listen(0, r)); const b0 = await chromium.launch();
   for (const [W, H] of [[360, 740], [390, 844], [430, 932]]) for (const theme of ['light', 'dark']) for (const lang of ['en', 'am']) {
@@ -86,10 +91,34 @@ const AM4 = { title: 'አሁን በአቅራቢያዎ ሾፌር የለም', agai
     t(tag + 'rows are grey and cannot be tapped', rows.every(r => /grayscale/.test(r.grey) && r.pe === 'none' && parseFloat(r.op) < 1), JSON.stringify(rows));
     // ---- 3 the one main button
     await p.evaluate(() => { window.__sch = 0; document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#etel-schedule-btn')) { window.__sch++; ev.stopPropagation(); } }, true); });
-    const sb = await R('#etel-schedule-btn'); const gold = await CS('#etel-schedule-btn', 'backgroundColor');
-    t(tag + '"Book for later" shows, 52px, gold, label ok', !!sb && Math.round(sb.height) === 52 && /^rgb\(246, 194, 43\)$/.test(gold || '') && (await TX('#etel-schedule-btn')) === (am ? AM4.later : 'Book for later'), JSON.stringify([sb && sb.height, gold, await TX('#etel-schedule-btn')]));
+    const nb = await R('#r4-notify'); const gold = await CS('#r4-notify', 'backgroundColor');
+    t(tag + '"Notify me when a driver is free" shows, 52px, gold, label ok', !!nb && Math.round(nb.height) === 52 && /^rgb\(246, 194, 43\)$/.test(gold || '') && (await TX('#r4-notify')) === (am ? AM4.notify : 'Notify me when a driver is free'), JSON.stringify([nb && nb.height, gold, await TX('#r4-notify')]));
+    t(tag + 'the notify button has a bell line icon', await p.evaluate(() => !!document.querySelector('#r4-notify svg use[href*="etel-icons.svg#i-bell"]')));
+    const sb = await R('#etel-schedule-btn'); const sbg = await CS('#etel-schedule-btn', 'backgroundColor'); const sbd = await CS('#etel-schedule-btn', 'borderTopWidth');
+    t(tag + '"Book for later" shows, 52px, outlined (not gold), under Notify, label ok', !!sb && Math.round(sb.height) === 52 && !/246, 194, 43/.test(sbg || '') && parseFloat(sbd) >= 1 && nb && sb.top >= nb.bottom - 1 && (await TX('#etel-schedule-btn')) === (am ? AM4.later : 'Book for later'), JSON.stringify([sb && sb.height, sbg, sbd, await TX('#etel-schedule-btn')]));
     await p.click('#etel-schedule-btn'); await p.waitForTimeout(300);
     t(tag + '"Book for later" is a real click on the schedule control', (await p.evaluate(() => window.__sch)) >= 1);
+    // ---- 3b notify flow (the phone's push set-up is replaced by a stub; the real set-up needs a real phone)
+    await p.evaluate(() => { window.EtelNotifyPush = { ensure: () => Promise.resolve(window.__pr || 'ok') }; });
+    const NM = () => TX('#r4-nmsg');
+    for (const [res, key] of [['unsupported', 'nopush'], ['blocked', 'blocked'], ['fail', 'nfail']]) {
+      await p.evaluate(r => { window.__pr = r; }, res); await p.click('#r4-notify'); await p.waitForTimeout(400);
+      t(tag + 'push ' + res + ': says so, saves nothing', (await NM()) === (am ? AM4[key] : EN4[key]) && st.notifyBodies.length === 0 && (await p.getAttribute('#r4-nmsg', 'role')) === 'status', await NM());
+    }
+    await p.evaluate(() => { Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true }); window.__pr = 'ok'; });
+    await p.click('#r4-notify'); await p.waitForTimeout(300);
+    t(tag + 'offline: says so, saves nothing', (await NM()) === (am ? AM4.offline : EN4.offline) && st.notifyBodies.length === 0, await NM());
+    await p.evaluate(() => { delete navigator.onLine; });
+    st.notifyCode = 409; await p.click('#r4-notify'); await p.waitForTimeout(500);
+    t(tag + 'a rider who has a trip: says so, no waiting state', (await NM()) === (am ? AM4.busy : EN4.busy) && !(await R('#r4-wait')), await NM());
+    st.notifyCode = 200; st.notifyBodies.length = 0; await p.click('#r4-notify'); await p.waitForFunction(() => { const w = document.getElementById('r4-wait'); return w && !w.hidden && w.getClientRects().length; }, null, { timeout: 4000 }).catch(() => {});
+    t(tag + 'OK: ONE request saved with the pickup place and the language', st.notifyBodies.length === 1 && Math.abs(st.notifyBodies[0].pickup_lat - 7.0621) < 1e-6 && Math.abs(st.notifyBodies[0].pickup_lng - 38.4763) < 1e-6 && st.notifyBodies[0].lang === lang, JSON.stringify(st.notifyBodies));
+    const wt = await R('#r4-wait');
+    t(tag + '"We will tell you" shows with a check icon, a status role and a Cancel', !!wt && (await TX('#r4-wait .r4-t')) === (am ? AM4.waitT : 'We will tell you when a driver is free') && (await p.getAttribute('#r4-wait', 'role')) === 'status' && (await TX('#r4-cancel')) === (am ? AM4.cancel : 'Cancel') && (await p.evaluate(() => !!document.querySelector('#r4-wait svg use[href*="i-check"]'))), JSON.stringify(wt));
+    t(tag + 'the gold button is gone while waiting; Book for later stays', !(await R('#r4-notify')) && !!(await R('#etel-schedule-btn')));
+    t(tag + 'the waiting card is green text, readable (4.5:1) and Cancel is 44px', await p.evaluate(() => window.__t.contrast(document.querySelector('#r4-wait .r4-t')) >= 4.5 && window.__t.contrast(document.querySelector('#r4-wait .r4-b')) >= 4.5 && window.__t.contrast(document.getElementById('r4-cancel')) >= 4.5 && document.getElementById('r4-cancel').getBoundingClientRect().height >= 44));
+    await p.click('#r4-cancel'); await p.waitForFunction(() => { const b = document.getElementById('r4-notify'); return b && !b.hidden && b.getClientRects().length; }, null, { timeout: 4000 }).catch(() => {});
+    t(tag + 'Cancel: server told, the gold button is back', st.waiting === false && !!(await R('#r4-notify')) && !(await R('#r4-wait')) && calls.includes('ride_notify_cancel'));
     const both = await p.evaluate(() => [window.__t.rect('#etel-schedule-btn'), window.__t.rect('#r4-again')]); const ag = both[1];
     t(tag + '"Check again" shows, 44px+, below the main button', !!ag && ag.height >= 44 && ag.width >= 44 && both[0] && ag.top >= both[0].bottom - 1 && (await TX('#r4-again')) === (am ? AM4.again : 'Check again'), JSON.stringify(both));
     // ---- sizes
@@ -97,8 +126,8 @@ const AM4 = { title: 'አሁን በአቅራቢያዎ ሾፌር የለም', agai
     t(tag + 'no visible text under 13px', small[0].length === 0, JSON.stringify(small[0]));
     t(tag + 'every button 44px+', small[1].length === 0, JSON.stringify(small[1]));
     t(tag + 'no sideways scroll', !small[2]);
-    const cons = await p.evaluate(() => { const T = window.__t; return ['#r4-none .r4-t', '#r4-none .r4-b', '#etel-schedule-btn', '#r4-again', '#vtype-row .vtype-chip .vt-name', '#vtype-row .vtype-chip .vt-when', '#vtype-row .vtype-chip .vt-eta'].map(s => { const e = document.querySelector(s); return e && e.getClientRects().length ? [s, Math.round(T.contrast(e) * 100) / 100] : null; }).filter(Boolean); });
-    t(tag + 'contrast 4.5:1 on the banner, the buttons and the rows', cons.length >= 5 && cons.every(c => c[1] >= 4.5), JSON.stringify(cons));
+    const cons = await p.evaluate(() => { const T = window.__t; return ['#r4-none .r4-t', '#r4-none .r4-b', '#r4-notify', '#etel-schedule-btn', '#r4-again', '#vtype-row .vtype-chip .vt-name', '#vtype-row .vtype-chip .vt-when', '#vtype-row .vtype-chip .vt-eta'].map(s => { const e = document.querySelector(s); return e && e.getClientRects().length ? [s, Math.round(T.contrast(e) * 100) / 100] : null; }).filter(Boolean); });
+    t(tag + 'contrast 4.5:1 on the banner, the buttons and the rows', cons.length >= 6 && cons.every(c => c[1] >= 4.5), JSON.stringify(cons));
     // ---- "Check again" asks the server now and says what it found
     const STILL = am ? 'አሁንም በአቅራቢያዎ ሾፌር የለም።' : 'Still no driver near you.', BACK = am ? 'አሁን ሾፌር በመስመር ላይ አለ።' : 'A driver is online now.';
     let before = calls.filter(c => c === 'ride_get_vehicle_types').length;
@@ -128,6 +157,11 @@ const AM4 = { title: 'አሁን በአቅራቢያዎ ሾፌር የለም', agai
     t(tag + 'Back from the no-driver state returns to step 1 with nothing of R4 left', (await c.p.evaluate(() => document.getElementById('view-book').getAttribute('data-step'))) === '1' && !(await c.p.evaluate(() => document.documentElement.getAttribute('data-r4'))) && !(await c.p.evaluate(() => window.__t.rect('#r4-none'))) && !(await c.p.evaluate(() => window.__t.rect('#r4-again'))));
     await c.p.evaluate(() => document.getElementById('book-continue').click()); await c.p.waitForTimeout(1500);
     t(tag + 'going forward again shows the no-driver state again', (await c.p.evaluate(() => document.documentElement.getAttribute('data-r4'))) === 'none');
+    await c.ctx.close();
+    // a request that is already waiting on the server is shown on a new visit
+    c = await open(b0, 390, 844, 'light', 'en', { down: 'all', waiting: true }); await c.p.evaluate(PAGE); await toStep2(c.p);
+    await c.p.waitForFunction(() => { const w = document.getElementById('r4-wait'); return w && !w.hidden && w.getClientRects().length; }, null, { timeout: 5000 }).catch(() => {});
+    t(tag + 'a request already waiting is restored: "We will tell you" shows, no gold button', !!(await c.p.evaluate(() => window.__t.rect('#r4-wait'))) && !(await c.p.evaluate(() => window.__t.rect('#r4-notify'))));
     await c.ctx.close();
     // a server that does not answer: the normal screen, never a false "no driver"
     c = await open(b0, 390, 844, 'light', 'en', { down: [] }); c.st.types = []; await c.p.evaluate(PAGE); await toStep2(c.p).catch(() => {});

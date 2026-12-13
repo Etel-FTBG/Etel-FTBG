@@ -411,7 +411,7 @@ Pictures 2, 12 and 11. No server change. Built as a layer on Book step 2; every 
 - Tests: `tests/ci/check_ride_r3.py` (in CI), `tests/ui_ride_r3.js` (1116 checks, 3 widths x light/dark x English/Amharic). All 170 CI python checks pass.
 - Amharic words are a DRAFT for a native speaker.
 
-## Ride R4: No driver near you (draft PR, 13 Dec 2026)
+## Ride R4: No driver near you (merged #1217, 13 Dec 2026)
 
 Picture 3. No server change. A layer on Book step 2; the normal step 2 is untouched.
 - New `css/ride-nodriver.css` (v1) and `js/ride-nodriver.js` (v1), after `ride-choose.js`. Sets `html[data-r4="none"]` only when EVERY vehicle chip has `vtype-chip-disabled` (ride.js sets it from `driver_availability`). An empty or failed vehicle list is not "no driver".
@@ -432,3 +432,13 @@ Dagi said "go" to the SMS that picture 11 promises.
 - Ride app: the sheet note in `ride-for-other.js` v3 now says they get a text (Amharic is a draft); sw etel-v396.
 - Not built: an admin screen for `ride_other_sms`; an Amharic text.
 - Tests: `tests/ride_sms_other_test.php` (CI), `tests/ride_sms_other_smoke.py` (in `run_integration.sh`; 2 checks fail on old code), `tests/ci/check_ride_sms_other.py`, `tests/ui_ride_r3.js` (1116). Checked by hand once against a fake SMS service: the text had the PIN and one row said `sent`. Not tested: a real SMS provider.
+
+## Ride: Notify me when a driver is free (draft PR, 13 Dec 2026)
+
+Picture 3, the gold button on the no-driver screen. NEW server feature (Dagi said go).
+- Table `ride_notify_me` (created on first use: user_id, pickup_lat/lng, lang, status open/sent/cancelled/skipped, expires_at = 2 hours, sent_at, push_ok). In the reset wipe list. Code in `api/lib/ride_notify.php` (ASCII; pure parts `etel_ride_notify_near/_radius/_text`).
+- Actions (RideController + boot.php list): `ride_notify_me` (rate limit 12/hour; one open request per rider, a new one replaces the old; 409 if the rider already has a trip), `ride_notify_cancel`, `ride_notify_status`.
+- `driver_go_online` calls `etel_ride_notify_later` AFTER the answer is sent: every open, unexpired request near the driver (pricing rule `ride_notify_radius_km`, default 8 km; a request with no place hears about any driver) is claimed with `UPDATE ... WHERE status='open'` (so ONE push) and gets "A driver is free now" (Amharic if the rider uses Amharic), url /delivery/ride/. A rider who got a trip meanwhile is skipped. Never throws, never slows going online.
+- Ride app: `ride-nodriver.js` v2 / `ride-nodriver.css` v2. Notify = the one gold button (bell icon); "Book for later" is outlined under it. The rider app never subscribed to push before: tap = ask permission, subscribe (`get_vapid_public_key` + `save_push_subscription`), then `ride_notify_me`. Cannot get alerts / blocked / offline / error / busy each say so and save nothing. After saving: green "We will tell you when a driver is free" card with Cancel; restored on a new visit with `ride_notify_status`. The page test replaces `window.EtelNotifyPush.ensure`.
+- Honest limit: nothing arrives unless the live server has VAPID keys (the driver and courier pushes already need them) and the phone allowed notifications. Real push was NOT tested (no real phone or push service here).
+- Tests: `tests/ride_notify_test.php` (CI), `tests/ride_notify_smoke.py` (in `run_integration.sh`; 11 checks fail on old code), `tests/ci/check_ride_notify.py`, `tests/ui_ride_r4.js` (updated). Amharic words are a DRAFT.
