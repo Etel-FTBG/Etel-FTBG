@@ -14,7 +14,7 @@ fo = rd('js/ride-for-other.js'); op = rd('js/ride-offer-price.js'); vl = rd('js/
 need('ride-choose.css?v=1' in idx and idx.find('ride-choose.css') > idx.find('ride-book.css'), 'ride/index.html must load ride-choose.css after ride-book.css')
 need('ride-choose.js?v=3' in idx and idx.find('ride-choose.js') > idx.find('ride-book.js'), 'ride/index.html must load ride-choose.js after ride-book.js')
 need('ride-sheet.js?v=1' in idx and idx.find('ride-sheet.js') < idx.find('ride-offer-price.js'), 'ride-sheet.js must load before ride-offer-price.js')
-for k in ('ride-for-other.js?v=3', 'ride-offer-price.js?v=2', 'ride-vehicle-list.js?v=8', 'ride-i18n.js?v=15'):
+for k in ('ride-for-other.js?v=3', 'ride-offer-price.js?v=2', 'ride-vehicle-list.js?v=9', 'ride-i18n.js?v=15'):
     need(k in idx, 'ride/index.html must load ' + k)
 for k in ('r3-request', 'r3-back', 'r3-route', 'r3-more', 'r3-pay', 'window.bookRide', 'etel:lang', 'MutationObserver', 'data-fare'):
     need(k in js, 'ride-choose.js is missing: ' + k)

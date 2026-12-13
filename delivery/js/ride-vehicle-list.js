@@ -17,7 +17,7 @@
 
     var SEATS = { bajaj: 3, qute: 3, moto: 1, car: 4, ev_car: 4, minibus: 12 };
     var DESC = { qute: 'has doors' };   // one short fact shown next to the seats (picture 2)
-    var info = { eta: {}, rates: {}, loaded: 0 };
+    var info = { eta: {}, rates: {}, avail: null, loaded: 0 };
     var fares = {};      // vehicle type -> fare for fareKey
     var fareKey = '';
     var decorating = false;
@@ -42,10 +42,20 @@
         if (r && r.pickupLatLng && r.pickupLatLng.lat) q = '&pickup_lat=' + encodeURIComponent(r.pickupLatLng.lat) + '&pickup_lng=' + encodeURIComponent(r.pickupLatLng.lng);
         return getJson(apiBase() + '?action=ride_get_vehicle_types' + q).then(function (d) {
             if (!d) return;
-            info.eta = d.eta_min || {}; info.rates = d.rates || {}; info.loaded = Date.now();
+            info.eta = d.eta_min || {}; info.rates = d.rates || {}; info.avail = d.driver_availability || null; info.loaded = Date.now();
             decorate();
         });
     }
+
+    // v8 (Phase 2 R4): "Check again" on the no-driver screen asks now. Resolves with {answered, any}: any = a driver is online for some type.
+    window.EtelVehicleInfo = { check: function () {
+        var before = info.loaded;
+        return loadInfo().then(function () {
+            var a = info.avail, any = false, k;
+            if (a) { for (k in a) { if (Number(a[k]) > 0) any = true; } }
+            return { answered: info.loaded !== before, any: any };
+        });
+    } };
 
     function routeKey() {
         var r = R();
