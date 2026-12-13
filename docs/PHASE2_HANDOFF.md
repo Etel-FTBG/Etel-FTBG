@@ -376,3 +376,16 @@ Dagi asked that the admin can change the system colours. Plan: C1 server (this P
 - Not done: the other apps (Driver, Courier, Customer, Service Giver, Admin) still need the one script line. SOS red, error red, text and page colours stay fixed.
 - Tests: `tests/ci/check_ride_colors.py` (in CI), `tests/ui_ride_colors.js` (17 checks, needs the PHP test server; 9 fail on old code). R0 214/214 and R1 678/678 still pass. `check_ride_r0.py` / `check_ride_r1.py` updated for the new versions and the `var(...)` form.
 
+## Ride R2: Book screen (draft PR, 13 Dec 2026)
+
+Pictures 1 (English) and 5 (Amharic). Built as a layer on the existing Book step 1; every old control stays in the page and still does the work.
+- `css/ride-book.css` (v1) and `js/ride-book.js` (v1), loaded after `ride-book-simple.js`.
+- Title 24px, one address card (pickup = blue ring, Where to? = navy square + search icon, 44px locate button), chips row, quiet "More options", one flat gold button.
+- Chips click the existing controls: Quick zones -> `#qz-toggle-btn`, Group -> `#etel-group-btn`, Package -> the `delivery.etel.et` link, Later -> `#etel-schedule-btn`, Promo code -> `#rp-open`. A chip is hidden when its control does not exist.
+- Pickup as a place name: no server work. `get_area_places` (public, quick zones of the city) is loaded once per city; `window.setPickup` is wrapped; within 400 m of a zone the label "Near <zone>" shows above the address (Amharic name in Amharic). The text in `#pickup-input` is never changed. Typing in the pickup box hides the label.
+- "Who rides?" (`#rfo-box`) is hidden on step 1 and shows on step 2 (picture 2). "More options" stays so Offer your price is still reachable until R3 moves it.
+- Not built: the Home chip of the picture. There is no saved home place today; it would be a new feature (saved places on the phone or in the account). Needs Dagi's go.
+- The mock has no Google Maps key, so tests call `switchRideTab('book')` first (see R1).
+- Tests: `tests/ci/check_ride_r2.py` (in CI), `tests/ui_ride_r2.js` (492 checks). R0 214, R1 678, early tap 6, light default 19, ride colours 17 still pass.
+- Amharic chip words are a DRAFT for a native speaker.
+
