@@ -1,0 +1,46 @@
+/* Ride R2: Book screen look (approved pictures 1 and 5). Colours come from --rf-* (blue follows the admin Ride colour) and --brand-primary for the ONE gold button.
+   Light + dark. 44px targets, 13px minimum, Outfit / Noto Sans Ethiopic only, flat, no effects. */
+html body #view-book #book-step-title{font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:24px !important;font-weight:700 !important;line-height:1.25 !important;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t) !important;margin:6px 0 12px !important;background:none !important;text-shadow:none !important}
+/* the address card */
+html body #view-book .loc-card{background:var(--rf-s) !important;background-image:none !important;border:1px solid var(--rf-b) !important;border-radius:16px !important;box-shadow:none !important;padding:0 !important;margin:0 0 12px !important;overflow:hidden}
+html body #view-book .loc-card .loc-row{display:flex !important;align-items:center;gap:12px;min-height:60px;padding:8px 12px 8px 14px !important;margin:0 !important;position:relative;background:none !important;border:0 !important}
+html body #view-book .loc-card .loc-row + .loc-row{border-top:1px solid var(--rf-b) !important}
+html body #view-book .loc-card .loc-line{display:none !important}
+html body #view-book .loc-card .loc-icon{flex:0 0 22px;width:22px !important;height:22px !important;min-width:22px;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;display:flex;align-items:center;justify-content:center}
+html body #view-book .loc-card .loc-icon svg,html body #view-book .loc-card .loc-icon .ei{display:none !important}
+html body #view-book .loc-card .loc-icon.pickup::before{content:"";width:14px;height:14px;border-radius:50%;border:3px solid var(--rf-blue);background:transparent;box-sizing:border-box;display:block}
+html body #view-book .loc-card .loc-icon.dropoff::before{content:"";width:12px;height:12px;border-radius:2px;background:var(--rf-t);display:block}
+html body #view-book .loc-card .loc-input{flex:1 1 auto;min-width:0;height:44px;background:none !important;border:0 !important;box-shadow:none !important;outline:0;padding:0 !important;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:16px !important;font-weight:500 !important;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t) !important;text-overflow:ellipsis}
+html body #view-book .loc-card .loc-input::placeholder{color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2) !important;opacity:1;font-weight:400}
+html body #view-book .loc-card .loc-input:focus-visible{outline:3px solid var(--rf-blue) !important;outline-offset:2px;border-radius:8px}
+html body #view-book .loc-card .r2-locate{flex:0 0 44px;width:44px !important;height:44px !important;border-radius:50% !important;background:none !important;border:0 !important;color:var(--rf-blueT) !important}
+html body #view-book .loc-card .r2-locate:focus-visible{outline:3px solid var(--rf-blue) !important;outline-offset:1px}
+html body #view-book .loc-card .r2-locate svg{width:22px;height:22px}
+html body #view-book .loc-card .r2-search{flex:0 0 44px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--rf-t);pointer-events:none}
+html body #view-book .loc-card .r2-search svg{width:22px;height:22px;fill:none;stroke:currentColor}
+/* pickup shown as a place name: name on top, the address small under it */
+html body #view-book .loc-card .r2-pick-name{position:absolute;left:48px;right:56px;top:9px;font-family:'Outfit','Noto Sans Ethiopic',sans-serif;font-size:16px;font-weight:700;line-height:1.25;color:var(--rf-t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text}
+html body #view-book .loc-card .loc-row.r2-named{min-height:64px;padding-top:26px !important}
+html body #view-book .loc-card .loc-row.r2-named .loc-input{height:28px;font-size:13px !important;font-weight:400 !important;color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2) !important}
+/* chips */
+html body #view-book .r2-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+html body #view-book .r2-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 12px;border-radius:22px;border:1px solid var(--rf-b);background:var(--rf-s);color:var(--rf-t);font-family:'Outfit','Noto Sans Ethiopic',sans-serif;font-size:14px;font-weight:500;cursor:pointer;box-shadow:none}
+html body #view-book .r2-chip[hidden]{display:none}
+html body #view-book .r2-chip span{font-size:14px !important;font-weight:500 !important;line-height:1.2;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t) !important}
+html body #view-book .r2-chip.on span{color:var(--rf-blueT) !important;-webkit-text-fill-color:var(--rf-blueT) !important}
+html body #view-book .r2-chip svg{width:18px;height:18px;fill:none;stroke:currentColor;color:var(--rf-blueT);flex:0 0 18px}
+html body #view-book .r2-chip.on{border-color:var(--rf-blue);color:var(--rf-blueT)}
+html body #view-book .r2-chip:focus-visible{outline:3px solid var(--rf-blue);outline-offset:2px}
+/* replaced by the chips */
+html body #view-book #qz-toggle-row{display:none !important}
+/* More options: a quiet blue link (offer your price lives behind it until R3) */
+html body #view-book #bk-more{border:0 !important;background:none !important;min-height:44px;padding:0 4px !important;margin:0 0 6px !important;justify-content:flex-start;gap:6px;width:auto}
+html body #view-book #bk-more small{display:none !important}
+html body #view-book #bk-more b{font-size:14px;font-weight:600}
+/* step 1 has no "Who rides?": it belongs to Choose vehicle (step 2) */
+html body #view-book[data-step="1"] #rfo-box{display:none !important}
+/* the ONE main button: flat gold, navy words (follows the admin main colour) */
+html body #view-book #book-continue{background:var(--brand-primary,#F6C22B) !important;background-image:none !important;color:var(--brand-on-primary,#061230) !important;-webkit-text-fill-color:var(--brand-on-primary,#061230) !important;border:0 !important;border-radius:14px !important;box-shadow:none !important;height:52px !important;min-height:52px;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:16px !important;font-weight:700 !important;text-shadow:none !important;margin:4px 0 8px !important}
+html body #view-book #book-continue::before,html body #view-book #book-continue::after{display:none !important}
+html body #view-book #book-continue:focus-visible{outline:3px solid var(--rf-blue);outline-offset:2px}
+html body #view-book > p{font-size:13px !important;color:var(--rf-t2) !important;text-align:left}

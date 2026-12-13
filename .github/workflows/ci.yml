@@ -367,6 +367,7 @@ jobs:
           python3 delivery/tests/ci/check_sg_polish.py
           python3 delivery/tests/ci/check_ride_r0.py
           python3 delivery/tests/ci/check_ride_r1.py
+          python3 delivery/tests/ci/check_ride_r2.py
           python3 delivery/tests/ci/check_brand_colors.py
           python3 delivery/tests/ci/check_admin_colours.py
           python3 delivery/tests/ci/check_ride_colors.py
