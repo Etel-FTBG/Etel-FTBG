@@ -1,0 +1,6 @@
+/* Ride: the colours the admin chose (Phase 2, colours C3). js/etel-colors.js sets the --brand-* variables and the html attributes below,
+   only for colours the admin changed. Nothing here applies on the ETEL colours. */
+html[data-brand-primary] body .ride-book-btn,html[data-brand-primary] body button.btn-primary,html[data-brand-primary] body .ep-btn-gold,html[data-brand-primary] body .g-btn-gold{background:var(--brand-primary) !important;background-image:none !important;color:var(--brand-on-primary) !important;-webkit-text-fill-color:var(--brand-on-primary) !important;border-color:var(--brand-primary) !important;box-shadow:none !important}
+html[data-brand-primary] body .ride-book-btn:hover:not(:disabled),html[data-brand-primary] body button.btn-primary:hover:not(:disabled){background:var(--brand-primary-hover,var(--brand-primary)) !important}
+html[data-brand-primary] body .ride-book-btn::before,html[data-brand-primary] body .ride-book-btn::after,html[data-brand-primary] body button.btn-primary::before,html[data-brand-primary] body button.btn-primary::after{display:none !important}
+html[data-brand-primary] body .ride-book-btn *{color:var(--brand-on-primary) !important;-webkit-text-fill-color:var(--brand-on-primary) !important}

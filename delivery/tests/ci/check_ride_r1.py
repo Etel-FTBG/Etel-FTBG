@@ -12,7 +12,7 @@ idx = rd('ride/index.html'); css = rd('css/ride-frame.css'); js = rd('js/ride-fr
 need('ride-frame.css' in idx and 'ride-frame.js' in idx, 'ride/index.html must load ride-frame.css and ride-frame.js')
 need(idx.index('ride-frame.css') > idx.index('ride-onboarding.css') and idx.index('ride-frame.css') > idx.index('ride-r0.css'), 'ride-frame.css must load after the other ride css')
 need('data-chip-in=".ride-header-user"' in idx, 'the city pill must be placed in .ride-header-user')
-for k in ('.ride-tabs{position:fixed', '#sos-fab{position:fixed', '#ride-map-expand-btn{display:none', '#r1-offline', '--rf-blue:#1F7BFF', '--rf-blue:#4D94FF', 'min-height:44px', 'min(60vh'):
+for k in ('.ride-tabs{position:fixed', '#sos-fab{position:fixed', '#ride-map-expand-btn{display:none', '#r1-offline', '--rf-blue:var(--brand-accent,#1F7BFF)', '--rf-blue:var(--brand-accent,#4D94FF)', 'min-height:44px', 'min(60vh'):
     need(k in css, 'ride-frame.css is missing: ' + k)
 need('#C62828' in css, 'SOS must be red #C62828')
 need('document.body.appendChild(bar)' in js, 'ride-frame.js must move the tab bar to the page')
@@ -27,7 +27,7 @@ for n, t in (('ride-frame.css', css), ('ride-frame.js', js)):
 need(not re.search(r'gradient\(|glow|purple', css), 'ride-frame.css: no gradient, glow or purple')
 need(not re.search(r'#(F6C22B|D4AF37|E5C76B|B88A10)', css, re.I), 'ride-frame.css: no gold in the frame (gold is for the one main button and money)')
 need(not re.search(r'Sora|Syne|JetBrains|Cormorant', css), 'ride-frame.css: Outfit + Noto Sans Ethiopic only')
-for f, v in (('ride-frame.css', '?v=1'), ('ride-frame.js', '?v=1'), ('ride-r0.css', '?v=2')):
+for f, v in (('ride-frame.css', '?v=2'), ('ride-frame.js', '?v=1'), ('ride-r0.css', '?v=2')):
     need(f + v in idx, 'ride/index.html: %s must be %s' % (f, v))
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
 need(m and int(m.group(1)) >= 390, 'sw.js CACHE_NAME must be etel-v390 or newer')
