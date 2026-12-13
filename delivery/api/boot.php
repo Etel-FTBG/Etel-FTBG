@@ -2071,6 +2071,9 @@ switch ($action) {
     case 'get_service_areas': case 'admin_areas_list': case 'admin_area_save': case 'admin_area_delete': case 'admin_areas_settings_save': case 'get_area_places': case 'admin_area_places': case 'admin_area_place_save': case 'admin_area_place_delete':
         require __DIR__ . '/controllers/ServiceAreaController.php';
         break;
+    case 'get_brand_colors': case 'admin_brand_colors_check': case 'admin_brand_colors_save': case 'admin_brand_colors_reset':
+        require __DIR__ . '/controllers/BrandColorsController.php';
+        break;
     case 'get_display_prefs': case 'save_display_prefs':
         require __DIR__ . '/controllers/DisplayPrefsController.php';
         break;
