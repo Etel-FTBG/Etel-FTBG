@@ -1,0 +1,73 @@
+/* ETEL Ride - R1 frame (Phase 2). Loaded after every other ride css.
+   Header: floating pills (logo, city, language, menu) - no bar, the map shows. Bottom tab bar: Book / Street Hail / Active / History.
+   Only SOS floats on the map. Flat surfaces only. Ride colour = blue. Gold = the one main button + money (later steps).
+   Fonts: Outfit + Noto Sans Ethiopic. Nothing under 13px. Light by default + true dark. */
+html{--rf-s:#FFFFFF;--rf-s2:#F2F5FA;--rf-t:#061230;--rf-t2:#4A5573;--rf-b:#E1E6F0;--rf-blue:#1F7BFF;--rf-blueT:#1368E8;--rf-warnBg:#FFF4DB;--rf-warn:#7A4E00;--rf-sh:0 2px 10px rgba(6,18,48,.16);--rf-tab:64px}
+html[data-etel-theme="dark"]{--rf-s:#151922;--rf-s2:#1A1F2A;--rf-t:#EEF1F7;--rf-t2:#A9B1C3;--rf-b:#262C38;--rf-blue:#4D94FF;--rf-blueT:#7DB1FF;--rf-warnBg:#312A1C;--rf-warn:#F2B24C;--rf-sh:0 2px 10px rgba(0,0,0,.5)}
+html body{font-family:'Outfit','Noto Sans Ethiopic',system-ui,sans-serif}
+
+/* ---- map: no veil ---- */
+html body #ride-map::after{display:none !important}
+html body #ride-map-expand-btn{display:none !important}
+
+/* ---- header: floating pills ---- */
+html body .ride-header{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 8px) !important;left:0 !important;right:0 !important;padding:0 12px !important;gap:6px !important;background:none !important;background-image:none !important;border:0 !important;box-shadow:none !important;pointer-events:none;align-items:center;max-width:none !important;margin:0 !important;height:44px}
+html body .ride-header > *{pointer-events:auto}
+html body .ride-header .ride-logo-wrap{display:inline-flex !important;align-items:center;gap:8px;height:44px;padding:0 12px 0 6px;border-radius:22px;background:var(--rf-s) !important;background-image:none !important;border:1px solid var(--rf-b);box-shadow:var(--rf-sh);flex:0 0 auto;min-width:0;margin:0}
+html body .ride-header .ride-logo-box{width:32px !important;height:32px !important;border-radius:50% !important;overflow:hidden;box-shadow:none !important;background:none !important;border:0 !important;padding:0 !important;flex:none}
+html body .ride-header .ride-logo-box img,html body .ride-header .ride-logo-box picture{width:32px;height:32px;object-fit:cover;border-radius:50%;display:block}
+html body .ride-header .ride-logo-wrap > div:last-child{display:block;min-width:0}
+html body .ride-header .ride-header-title{font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:16px !important;font-weight:700 !important;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t) !important;line-height:1.2 !important;letter-spacing:0 !important;text-transform:none !important;white-space:nowrap;background:none !important}
+html body .ride-header .ride-header-sub{display:none !important}
+html body .ride-header .ride-header-user{margin-left:auto !important;display:flex !important;align-items:center;gap:6px !important;flex:0 0 auto}
+html body .ride-header .ride-header-user > a,html body .ride-header .ride-theme-btn,html body #ride-theme-btn{display:none !important}
+/* city pill */
+html body .ride-header .eta-chip,html body .ride-header .eta-chip.eta-in{order:1;position:relative !important;left:auto !important;top:auto !important;right:auto !important;transform:none !important;display:inline-flex !important;align-items:center;gap:4px;height:44px;min-height:44px;margin:0 !important;padding:0 12px 0 8px !important;max-width:132px;border-radius:22px;border:1px solid var(--rf-b) !important;background:var(--rf-s) !important;background-image:none !important;box-shadow:var(--rf-sh) !important;cursor:pointer;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important}
+html body .ride-header .eta-chip span{font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:14px !important;font-weight:600 !important;letter-spacing:0 !important;text-transform:none !important;line-height:1.2;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .ride-header .eta-chip svg{width:16px;height:16px;flex:none}
+html body .ride-header .eta-chip,html body .ride-header .eta-chip *{color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t) !important}
+html body .ride-header .eta-chip svg{color:var(--rf-blue) !important}
+html body .ride-header .eta-chip.warn,html body .ride-header .eta-chip.warn *{color:var(--rf-warn) !important;-webkit-text-fill-color:var(--rf-warn) !important}
+/* language: a round pill with the code only */
+html body .ride-header #etel-lang-btn{all:unset;order:2;box-sizing:border-box;display:inline-flex !important;align-items:center;justify-content:center;gap:0;width:auto;min-width:44px;height:44px;min-height:44px;padding:0 10px !important;border-radius:22px !important;border:1px solid var(--rf-b) !important;background:var(--rf-s) !important;background-image:none !important;box-shadow:var(--rf-sh) !important;cursor:pointer;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:14px !important;font-weight:700 !important;position:static !important}
+html body .ride-header #etel-lang-btn .elg-flag,html body .ride-header #etel-lang-btn i{display:none !important}
+html body .ride-header #etel-lang-btn,html body .ride-header #etel-lang-btn *{color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t) !important;font-size:14px !important;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important}
+html body .ride-header #etel-lang-btn:focus-visible,html body .ride-header .eta-chip:focus-visible,html body .ride-header #r0-menu-btn:focus-visible{outline:3px solid var(--rf-blue) !important;outline-offset:2px}
+/* menu */
+html body .ride-header #r0-menu-btn{order:3;width:44px !important;height:44px !important;min-width:44px;padding:0 !important;border-radius:50% !important;display:inline-flex !important;align-items:center;justify-content:center;background:var(--rf-s) !important;background-image:none !important;border:1px solid var(--rf-b) !important;box-shadow:var(--rf-sh) !important;color:var(--rf-t) !important;cursor:pointer}
+html body .ride-header #r0-menu-btn #user-name{display:none !important}
+html body .ride-header #r0-menu-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:380px){html body .ride-header .ride-header-title{display:none !important}html body .ride-header .ride-logo-wrap{padding:0 6px}}
+
+/* ---- SOS: the only thing that floats on the map ---- */
+html body #sos-fab{position:fixed !important;left:auto !important;right:14px !important;top:calc(env(safe-area-inset-top,0px) + 64px) !important;width:auto !important;min-width:44px;height:44px !important;padding:0 14px !important;border-radius:22px !important;border:0 !important;background:#C62828 !important;background-image:none !important;color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:14px !important;font-weight:700 !important;letter-spacing:0 !important;box-shadow:0 2px 10px rgba(0,0,0,.28) !important;display:inline-flex !important;align-items:center;justify-content:center;gap:6px;z-index:9500}
+html body #sos-fab *{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;font-size:14px !important}
+html body #sos-fab:focus-visible{outline:3px solid #FFFFFF !important;outline-offset:2px;box-shadow:0 0 0 5px #061230 !important}
+
+/* ---- bottom sheet: flat, never more than 60% of the screen, always above the tab bar ---- */
+html body .ride-sheet{bottom:calc(var(--rf-tab) + env(safe-area-inset-bottom,0px)) !important;max-height:min(60vh,calc(100vh - var(--rf-tab) - 140px)) !important;background:var(--rf-s) !important;background-image:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border:0 !important;border-radius:24px 24px 0 0 !important;box-shadow:0 -6px 24px rgba(6,18,48,.14) !important;padding:6px 16px 14px !important;animation:none !important;color:var(--rf-t)}
+html body .ride-sheet::before{background:var(--rf-b) !important;height:4px;width:40px}
+html body .ride-sheet .ride-view{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
+html body .sheet-toggle-btn{min-height:24px !important}
+
+/* ---- bottom tabs ---- */
+html body .ride-tabs{position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:11 !important;display:flex !important;gap:0 !important;margin:0 !important;padding:0 4px env(safe-area-inset-bottom,0px) !important;height:calc(var(--rf-tab) + env(safe-area-inset-bottom,0px));background:var(--rf-s) !important;background-image:none !important;border:0 !important;border-top:1px solid var(--rf-b) !important;border-radius:0 !important;overflow:hidden !important;box-shadow:none !important;order:0 !important}
+html body .ride-tabs .ride-tab{flex:1 1 0 !important;min-width:0 !important;min-height:56px !important;height:var(--rf-tab);position:relative;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:3px !important;padding:6px 2px !important;border:0 !important;border-radius:0 !important;background:none !important;background-image:none !important;box-shadow:none !important;color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2) !important;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:13px !important;font-weight:500 !important;text-shadow:none !important;cursor:pointer;white-space:nowrap}
+html body .ride-tabs .ride-tab *{color:inherit !important;-webkit-text-fill-color:currentColor !important;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:13px !important;font-weight:inherit !important;letter-spacing:0 !important;text-transform:none !important}
+html body .ride-tabs .ride-tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html body .ride-tabs .ride-tab.active{color:var(--rf-blueT) !important;-webkit-text-fill-color:var(--rf-blueT) !important;font-weight:700 !important;box-shadow:none !important;background:none !important}
+html body .ride-tabs .ride-tab.active::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--rf-blue)}
+html body .ride-tabs .ride-tab:focus-visible{outline:3px solid var(--rf-blue) !important;outline-offset:-3px}
+@media (min-width:768px){html body .ride-tabs{left:50% !important;right:auto !important;width:520px;transform:translateX(-50%);border-left:1px solid var(--rf-b) !important;border-right:1px solid var(--rf-b) !important}}
+
+/* ---- offline notice ---- */
+html body #r1-offline{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 116px);z-index:12;padding:10px 14px;border-radius:14px;background:var(--rf-warnBg);color:var(--rf-warn);font-size:14px;font-weight:600;line-height:1.35;box-shadow:var(--rf-sh)}
+html body #r1-offline.show{display:block}
+@media (prefers-reduced-motion:no-preference){html body .ride-tabs .ride-tab{transition:color .15s}}
+
+/* the light theme file paints the header and sheet with its own background and a higher-specificity selector: beat it */
+html[data-etel-theme] body .ride-header{background:none !important;background-image:none !important;box-shadow:none !important;border:0 !important;backdrop-filter:none !important}
+html[data-etel-theme] body .ride-sheet{background:var(--rf-s) !important;background-image:none !important;border:0 !important;box-shadow:0 -6px 24px rgba(6,18,48,.14) !important}
+html[data-etel-theme] body .ride-tabs{background:var(--rf-s) !important;background-image:none !important;border:0 !important;border-top:1px solid var(--rf-b) !important}
+html[data-etel-theme] body .ride-tabs .ride-tab{color:var(--rf-t2) !important}
+html[data-etel-theme] body .ride-tabs .ride-tab.active{color:var(--rf-blueT) !important}

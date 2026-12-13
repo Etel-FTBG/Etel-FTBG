@@ -16,7 +16,7 @@ need('mp-admin-row' not in idx and "admin.html" not in idx, 'the rider page must
 need('Cormorant' not in bun, 'ride-bundle.css must not load or use Cormorant Garamond')
 need("--g-fb:'Cormorant" not in bun and "--g-fb:'Outfit'" in bun, 'ride-bundle.css --g-fb must be Outfit')
 need('#E5C76B' not in bks.split("s.textContent")[1].split("document.head")[0], 'More options must not be pale gold')
-need('data-chip-in=".ride-logo-wrap' in idx, 'etel-area.js must put the city pill inside the ride header')
+need('data-chip-in=".ride-header' in idx, 'etel-area.js must put the city pill inside the ride header')
 need('MANUAL_MS' in area, 'etel-area.js: a hand-picked city must expire (GPS wins after that)')
 for sel in ('#etel-refresh-btn', '#etel-apps-btn', '#etel-help-fab'):
     need(sel in css, 'ride-r0.css must hide ' + sel)
@@ -30,7 +30,7 @@ for n, t in (('ride-r0.css', css), ('ride-r0.js', js)):
 need(not re.search(r'gradient|box-shadow:[^;]*rgba\([^)]*,\s*\.[3-9]', css), 'ride-r0.css: no gradient or glow')
 for k in ('Refresh the app', 'ETEL apps', 'Dark or light screen', 'Help and support'):
     need('"%s"' % k in i18n, 'ride-i18n.js: Amharic draft missing for ' + k)
-for f, v in (('ride-r0.css', '?v=1'), ('ride-r0.js', '?v=1'), ('ride-book-simple.js', '?v=3'), ('etel-area.js', '?v=8'), ('ride-bundle.css', '?v=1.5'), ('ride-i18n.js', '?v=14')):
+for f, v in (('ride-r0.css', '?v=2'), ('ride-r0.js', '?v=1'), ('ride-book-simple.js', '?v=3'), ('etel-area.js', '?v=8'), ('ride-bundle.css', '?v=1.5'), ('ride-i18n.js', '?v=14')):
     need(f + v in idx, 'ride/index.html: %s must be %s' % (f, v))
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
 need(m and int(m.group(1)) >= 389, 'sw.js CACHE_NAME must be etel-v389 or newer')

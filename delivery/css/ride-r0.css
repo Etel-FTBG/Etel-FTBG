@@ -4,30 +4,8 @@
    3 menu rows for those tools: line icons, 44px
    Fonts: Outfit + Noto Sans Ethiopic only. Nothing under 13px. */
 html body #etel-refresh-btn,html body #etel-apps-btn,html body #etel-help-fab,html body #_diag_fab{display:none !important}   /* _diag_fab: staff test button, shown to admin accounts only */
-html body .ride-header .ride-header-sub{display:none !important}
-html body .ride-header .eta-chip.eta-in{position:relative;left:auto;top:auto;right:auto;display:inline-flex;align-items:center;gap:4px;margin:2px 0 0;padding:0 8px 0 4px;min-height:32px;max-width:100%;border:0;border-radius:999px;background:transparent !important;box-shadow:none;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;cursor:pointer}
-html body .ride-header .eta-chip.eta-in::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
-html body .ride-header .eta-chip.eta-in span{font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:13px !important;font-weight:600 !important;letter-spacing:0 !important;text-transform:none !important;line-height:1.2;max-width:120px}
-html body .ride-header .eta-chip.eta-in svg{width:16px;height:16px;color:#1F7BFF !important}
-html body .ride-header .eta-chip.eta-in,html body .ride-header .eta-chip.eta-in *{color:#0B4FB3 !important;-webkit-text-fill-color:#0B4FB3 !important}
-html body .ride-header .eta-chip.eta-in.warn,html body .ride-header .eta-chip.eta-in.warn *{color:#8A4B00 !important;-webkit-text-fill-color:#8A4B00 !important}
-html[data-etel-theme="dark"] body .ride-header .eta-chip.eta-in,html[data-etel-theme="dark"] body .ride-header .eta-chip.eta-in *{color:#8DB8FF !important;-webkit-text-fill-color:#8DB8FF !important}
-html[data-etel-theme="dark"] body .ride-header .eta-chip.eta-in.warn,html[data-etel-theme="dark"] body .ride-header .eta-chip.eta-in.warn *{color:#FFC27A !important;-webkit-text-fill-color:#FFC27A !important}
 html body #view-book .loc-input,html body #view-book input,html body #view-book textarea,html body #view-book select{font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important}
 .mp-row{min-height:44px}
 .mp-row-icon.r0-ic{display:flex;align-items:center;justify-content:center}
 .mp-row-icon.r0-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* header: room for logo + city, theme, language and ONE menu button (the name is no longer written in the header) */
-html body .ride-header{gap:6px !important;padding-left:8px !important;padding-right:8px !important}
-html body .ride-header .ride-header-user{gap:6px !important;flex-shrink:0}
-html body .ride-header .ride-header-user > a{display:none !important}
-html body .ride-header .ride-logo-wrap{min-width:0;flex:1 1 auto}
-html body .ride-header .ride-logo-wrap > div:last-child{min-width:0}
-html body .ride-header .eta-chip.eta-in span{max-width:92px}
-html body .ride-header #r0-menu-btn{width:44px;height:44px;min-width:44px;padding:0 !important;border-radius:50% !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(110,84,20,.08) !important;border:1px solid rgba(110,84,20,.28) !important;color:#1C1A15 !important}
-html[data-etel-theme="dark"] body .ride-header #r0-menu-btn{background:rgba(255,255,255,.08) !important;border-color:rgba(255,255,255,.18) !important;color:#EDEDF5 !important}
-html body .ride-header #r0-menu-btn #user-name{display:none !important}
-html body .ride-header #r0-menu-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html body .ride-header .ride-theme-btn,html body #ride-theme-btn{display:none !important}   /* the theme switch is a menu row now (R0); R1 builds the final header */
-html body .ride-header .ride-logo-wrap > div:last-child{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;overflow:visible;flex:0 1 auto}
-html body .ride-header .eta-chip.eta-in{margin-left:-4px;max-width:none}
