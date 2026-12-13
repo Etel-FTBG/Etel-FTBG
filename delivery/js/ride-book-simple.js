@@ -20,8 +20,8 @@ function css() {
   var s = document.createElement('style'); s.id = 'bks-css';
   s.textContent = '#view-book.bk-collapsed .bk-extra{display:none !important}' +
     '#bk-more{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:10px 0 0;padding:11px 14px;border-radius:12px;border:1px dashed rgba(212,175,55,.5);background:transparent;cursor:pointer;font-family:inherit}' +
-    '#bk-more,#bk-more *{color:#0B4FB3 !important;-webkit-text-fill-color:#0B4FB3 !important}' +
-    'html[data-etel-theme="dark"] #bk-more,html[data-etel-theme="dark"] #bk-more *{color:#8DB8FF !important;-webkit-text-fill-color:#8DB8FF !important}' +
+    '#bk-more,#bk-more *{color:var(--brand-accent-text,#0B4FB3) !important;-webkit-text-fill-color:var(--brand-accent-text,#0B4FB3) !important}' +
+    'html[data-etel-theme="dark"] #bk-more,html[data-etel-theme="dark"] #bk-more *{color:var(--brand-accent-text,#8DB8FF) !important;-webkit-text-fill-color:var(--brand-accent-text,#8DB8FF) !important}' +
     '#bk-more{border-color:rgba(31,123,255,.55) !important;min-height:44px}' +
     '#bk-more b{font-size:14px}#bk-more small{display:block;font-size:13px;font-weight:400}#bk-more .bk-ar{font-size:15px;transition:transform .15s}' +
     '#bk-more[aria-expanded="true"] .bk-ar{transform:rotate(180deg)}';

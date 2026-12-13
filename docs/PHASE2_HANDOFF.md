@@ -357,7 +357,7 @@ Dagi asked that the admin can change the system colours. Plan: C1 server (this P
 - C3 rule: write `var(--brand-accent, #1F7BFF)` with the old hex as fallback, so a failed load looks exactly as today.
 - Tests: `tests/ci/check_brand_colors.py` (in CI), `tests/brand_colors_smoke.py` (in `run_integration.sh`, 24 checks fail on the old code).
 
-## Brand colours C2: admin Colours panel (draft PR, 13 Dec 2026)
+## Brand colours C2: admin Colours panel (merged #1211, 13 Dec 2026)
 
 - `delivery/js/admin-colours.js` (new, v1) adds a Colours block on top of Admin > Branding (host `#brand-colours`, made before `#brand-pro`; wraps `loadBrandingPanel`). Loaded in `admin.html` after `admin-branding-pro.js`.
 - Per slot: label, hint, light + dark colour picker and #RRGGBB box (44px tall). Typing or picking calls `admin_brand_colors_check` after 300 ms; the preview (light and dark mini screens) uses the CSS variables the server returns, so what the admin sees is what the apps get.
@@ -365,4 +365,14 @@ Dagi asked that the admin can change the system colours. Plan: C1 server (this P
 - Tests: `tests/ci/check_admin_colours.py` (in CI), `tests/ui_admin_colours.js` (run by hand, real API + database, needs the two-step rule off; 61 checks at 360/390/430/1280, light and dark).
 - Preview colours need `!important` because admin css forces card backgrounds and text colours.
 - Next: C3, the apps use the colours.
+
+## Brand colours C3: Ride uses the colours (draft PR, 13 Dec 2026)
+
+- `delivery/js/etel-colors.js` (new, shared by every app): draws the saved answer from localStorage at once, fetches `get_brand_colors` (URL from the script's own address: `../api/boot.php`), keeps the new answer, refetches when the tab shows again. If the server is down nothing changes. Only `--names` and `#RRGGBB` values are accepted.
+- Light vars are set on `html:not([data-etel-theme="dark"]):not([data-theme="dark"]):not(.dark-theme)`, dark vars on `html[data-etel-theme="dark"],[data-theme="dark"],.dark-theme`, so a light-only change never leaks into dark.
+- `html[data-brand-primary]` and `html[data-brand-accent]` exist only while that colour is changed. `css/ride-colors.css` uses `data-brand-primary` to recolour the old gold main buttons (`.ride-book-btn`, `button.btn-primary`); on the ETEL colours it does nothing.
+- Ride: `ride-frame.css` (v2) `--rf-blue` / `--rf-blueT` read `--brand-accent` / `--brand-accent-text` with the old hex as fallback; `ride-book-simple.js` (v4) More options link the same way. Script is in the head of `ride/index.html` after `ride-theme.js`.
+- Rule for every new Ride screen (R2+): `var(--brand-accent,#1F7BFF)`, `var(--brand-primary,#F6C22B)`, `var(--brand-on-primary,#061230)`, `var(--brand-good-text,#0F7552)` with the old colour as fallback.
+- Not done: the other apps (Driver, Courier, Customer, Service Giver, Admin) still need the one script line. SOS red, error red, text and page colours stay fixed.
+- Tests: `tests/ci/check_ride_colors.py` (in CI), `tests/ui_ride_colors.js` (17 checks, needs the PHP test server; 9 fail on old code). R0 214/214 and R1 678/678 still pass. `check_ride_r0.py` / `check_ride_r1.py` updated for the new versions and the `var(...)` form.
 
