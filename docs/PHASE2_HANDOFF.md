@@ -345,3 +345,15 @@ Never show a fee percent to the rider.
 - Offline: `#r1-offline` strip under the header (role=status, 14px). Amharic is a DRAFT.
 - Test setup note: the mock has no Google Maps key, so the bundle never opens the Book view; the browser test calls `switchRideTab('book')` first.
 - NOT done: the locate-me map button (R2), Amharic check by a native speaker, Syne / JetBrains Mono imports in `ride-bundle.css` still load (the frame does not use them).
+
+## Brand colours C1: server (draft PR, 13 Dec 2026)
+
+Dagi asked that the admin can change the system colours. Plan: C1 server (this PR), C2 admin Colours panel, C3 apps use the colours.
+- Four slots, each with a light and a dark value: `primary` (main button + money, default gold), `accent` (Ride blue, links, selected), `good` (green), `nav` (navy menus/headers). SOS red, error red, text and page colours are NOT changeable.
+- Stored in `app_hub_settings` as `brand_<slot>_l` / `brand_<slot>_d` (`#RRGGBB`). A value equal to the default is deleted, so an untouched system has no rows.
+- `api/lib/brand_colors.php`: validation + contrast checks (button words 4.5, accent/good fill 3:1 on the screen colour, nav 7:1 with white) and the derived CSS variables. Only slots that differ from the default are sent.
+- Actions (routed in `boot.php`, controller `BrandColorsController.php`): `get_brand_colors` (public; `custom`, `version`, `slots`, `vars.light`, `vars.dark`), `admin_brand_colors_check` (settings.view, saves nothing), `admin_brand_colors_save` and `admin_brand_colors_reset` (settings.manage, staff log).
+- Variables sent: `--brand-primary`, `--brand-primary-hover`, `--brand-on-primary`, `--brand-primary-soft`, `--brand-primary-ink`, `--brand-accent`, `--brand-accent-text`, `--brand-accent-soft`, `--brand-good`, `--brand-good-text`, `--brand-good-soft`, `--brand-nav`, plus the old token names (`--primary`, `--blue-500`, `--ok`, `--nav-bg`, ...).
+- C3 rule: write `var(--brand-accent, #1F7BFF)` with the old hex as fallback, so a failed load looks exactly as today.
+- Tests: `tests/ci/check_brand_colors.py` (in CI), `tests/brand_colors_smoke.py` (in `run_integration.sh`, 24 checks fail on the old code).
+
