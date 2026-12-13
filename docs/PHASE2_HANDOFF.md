@@ -334,3 +334,14 @@ Never show a fee percent to the rider.
 - Admin: the "Admin Dashboard" row and its script are removed from the rider menu. No "Etel Admin" button exists in the repo's Ride code; if it still shows on the live site, the live file is old.
 - Not done: Amharic for the new rows is a DRAFT (`ride-i18n.js`); the menu emoji rows stay until R9.
 - Tests: `tests/ci/check_ride_r0.py` (in CI) and `tests/ui_ride_r0.js` (214 checks at 360/390/430, light/dark, English/Amharic; failed 102 times on the old code). `check_sg_polish.py` no longer pins the exact sw cache name.
+
+## Ride R1: frame (draft PR, 13 Dec 2026)
+
+- New files: `css/ride-frame.css` (loaded after all other ride css, tokens `--rf-*`, light + dark), `js/ride-frame.js`. `ride-r0.css` lost its header rules (now `?v=2`).
+- Header: floating pills, no bar: logo + "ETEL Ride" (title hidden up to 380px wide), city pill (`etel-area.js` now places it in `.ride-header-user`), language code only (the flag and arrow are hidden), menu button `#r0-menu-btn`. All 44px high.
+- Tabs: `.ride-tabs` is moved to `document.body` at run time (the sheet has a transform, and a fixed bar inside it would move with it). Fixed at the bottom, 64px, labels 13px, icons `i-car`, `i-signal`, `i-pin`, `i-history` from `img/etel-icons.svg`. Active = blue (`#1368E8` light, `#7DB1FF` dark) with a 3px blue top bar. From 768px wide the bar is 520px wide and centred like the sheet.
+- SOS: `#sos-fab` is a red `#C62828` pill, 44px, top right under the header. It is the only floating thing. The map expand button is hidden (the sheet fold button stays).
+- Sheet: flat surface, at most 60% of the screen height (`min(60vh, 100vh - 204px)`), `bottom` is the tab bar height, inner view scrolls. The sheet inside (gold gradient buttons, old chips) is NOT redrawn yet: R2 Book.
+- Offline: `#r1-offline` strip under the header (role=status, 14px). Amharic is a DRAFT.
+- Test setup note: the mock has no Google Maps key, so the bundle never opens the Book view; the browser test calls `switchRideTab('book')` first.
+- NOT done: the locate-me map button (R2), Amharic check by a native speaker, Syne / JetBrains Mono imports in `ride-bundle.css` still load (the frame does not use them).
