@@ -191,7 +191,7 @@ const PAGE = () => {
     await p.click('#rfo-box [data-w="other"]'); await p.waitForTimeout(400);
     t(tag + '"Who is riding?" sheet opens with Name focused', (await TX('.es-sheet .es-title')) === (am ? AM.who : 'Who is riding?') && (await p.evaluate(() => document.activeElement && document.activeElement.id)) === 'rfo-name', await TX('.es-sheet .es-title'));
     t(tag + 'name and phone boxes have labels and are 44px+', (await R('#rfo-name')).height >= 29 && (await R('label[for="rfo-name"]')).height >= 43.5 && (await R('label[for="rfo-phone"]')).height >= 43.5);
-    t(tag + 'the note says what the driver sees (no SMS promise)', /driver/i.test(await TX('.es-sheet .es-note')) || am);
+    t(tag + 'the note says they get a text with the driver, plate and PIN', /text.*PIN/i.test(await TX('.es-sheet .es-note')) || am);
     await p.click('#rfo-ok'); await p.waitForTimeout(200);
     t(tag + 'Continue with no name shows an error and stays open', !!(await R('#rfo-err')) && !!(await R('.es-sheet')), await TX('#rfo-err'));
     await p.fill('#rfo-name', 'Almaz Bekele'); await p.fill('#rfo-phone', '123'); await p.click('#rfo-ok'); await p.waitForTimeout(200);

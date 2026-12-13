@@ -789,6 +789,7 @@ case 'ride_counter_accept': {
             'The rider accepted ETB ' . number_format(floatval($c['price']), 0) . '. Head to the pickup.',
             array('action' => 'ride_accepted', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/driver/'));
     } catch (Exception $e) { /* push is best effort */ }
+    try { require_once __DIR__ . '/../lib/ride_sms_other.php'; etel_ride_other_sms_later($pdo, $rid); } catch (Exception $e) { /* the text is best effort */ }
     ok(array('ride_id' => $rid, 'driver_id' => intval($c['driver_id']), 'agreed_fare' => floatval($c['price'])));
     break;
 }
@@ -3500,6 +3501,7 @@ case 'driver_accept_ride': {
             $dn . ' is on the way. Track on map.',
             array('action' => 'ride_accepted', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/'));
     }
+    try { require_once __DIR__ . '/../lib/ride_sms_other.php'; etel_ride_other_sms_later($pdo, $rid); } catch (Exception $e) { /* the text is best effort */ }
     ok($acceptedRide);
     break;
 }

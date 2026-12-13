@@ -397,7 +397,7 @@ Pictures 1 (English) and 5 (Amharic). Built as a layer on the existing Book step
 - Do not map the old `--gold` variables to the brand colour: gold is also used as text on dark, and the server only checks the button text, not gold text.
 - Tests: `tests/ui_colors_apps.js` (33 checks, real API; 19 fail on old code). `tests/ui_ride_colors.js` still 17/17.
 
-## Ride R3: Choose vehicle, Offer your price, Ride for someone else (draft PR, 13 Dec 2026)
+## Ride R3: Choose vehicle, Offer your price, Ride for someone else (merged #1215, 13 Dec 2026)
 
 Pictures 2, 12 and 11. No server change. Built as a layer on Book step 2; every old control stays in the page and still does the work.
 - New: `css/ride-choose.css` (v1), `js/ride-choose.js` (v3), `js/ride-sheet.js` (v1, `window.EtelSheet`).
@@ -420,3 +420,15 @@ Picture 3. No server change. A layer on Book step 2; the normal step 2 is untouc
 - NOT built: "Notify me when a driver is free" (new feature, needs server work and Dagi's go) and "Most drivers start at 6:00" from the picture (the server has no such data; the banner says only what is true).
 - Tests: `tests/ci/check_ride_r4.py` (in CI), `tests/ui_ride_r4.js` (260 checks, 3 widths x light/dark x English/Amharic; fails on old code). R3 1116, R2 492, R1 678, R0 214, early tap 6, light default 19 still pass.
 - Amharic words are a DRAFT for a native speaker.
+## Ride: SMS to the person who rides (merged #1216, 13 Dec 2026)
+
+Dagi said "go" to the SMS that picture 11 promises.
+- Server: `api/lib/ride_sms_other.php`. After a driver accepts (`driver_accept_ride`) or the rider accepts a price offer (`ride_counter_accept`), if the ride has `for_name` AND `for_phone`, ONE text goes to that phone: "ETEL Ride: <booker> booked a ride for you. Driver <first name>, <colour make> <plate>. Your trip PIN is <pin>. Tell it to the driver to start."
+- The PIN is the same one the driver must type (`etel_ride_pin`). It is left out when the trip PIN is off, the trip is PIN-exempt, or it is a street hail.
+- Sent after the answer has gone to the driver (`fastcgi_finish_request` / `litespeed_finish_request`), so a slow SMS service never slows accepting. Best effort: it never throws and never blocks.
+- Table `ride_other_sms` (made on first use): one row per ride (so one text per ride), `phone_hash` (sha1 of the number, no number stored), `status` off / sent / failed. A phone gets at most 3 texts in 24 hours. Nothing is logged with the phone or the text.
+- English ASCII only on purpose: a Unicode (Amharic) text is split into many parts and costs more.
+- With no SMS service set up the status is `off` and the ride works as before. On the live site `SMSET_API_KEY` or `AT_API_KEY` in `api/.env` must be set (the same service that sends login codes).
+- Ride app: the sheet note in `ride-for-other.js` v3 now says they get a text (Amharic is a draft); sw etel-v396.
+- Not built: an admin screen for `ride_other_sms`; an Amharic text.
+- Tests: `tests/ride_sms_other_test.php` (CI), `tests/ride_sms_other_smoke.py` (in `run_integration.sh`; 2 checks fail on old code), `tests/ci/check_ride_sms_other.py`, `tests/ui_ride_r3.js` (1116). Checked by hand once against a fake SMS service: the text had the PIN and one row said `sent`. Not tested: a real SMS provider.
