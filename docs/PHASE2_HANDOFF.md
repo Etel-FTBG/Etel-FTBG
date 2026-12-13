@@ -366,7 +366,7 @@ Dagi asked that the admin can change the system colours. Plan: C1 server (this P
 - Preview colours need `!important` because admin css forces card backgrounds and text colours.
 - Next: C3, the apps use the colours.
 
-## Brand colours C3: Ride uses the colours (draft PR, 13 Dec 2026)
+## Brand colours C3: Ride uses the colours (merged #1212, 13 Dec 2026)
 
 - `delivery/js/etel-colors.js` (new, shared by every app): draws the saved answer from localStorage at once, fetches `get_brand_colors` (URL from the script's own address: `../api/boot.php`), keeps the new answer, refetches when the tab shows again. If the server is down nothing changes. Only `--names` and `#RRGGBB` values are accepted.
 - Light vars are set on `html:not([data-etel-theme="dark"]):not([data-theme="dark"]):not(.dark-theme)`, dark vars on `html[data-etel-theme="dark"],[data-theme="dark"],.dark-theme`, so a light-only change never leaks into dark.
@@ -388,4 +388,12 @@ Pictures 1 (English) and 5 (Amharic). Built as a layer on the existing Book step
 - The mock has no Google Maps key, so tests call `switchRideTab('book')` first (see R1).
 - Tests: `tests/ci/check_ride_r2.py` (in CI), `tests/ui_ride_r2.js` (492 checks). R0 214, R1 678, early tap 6, light default 19, ride colours 17 still pass.
 - Amharic chip words are a DRAFT for a native speaker.
+
+## Brand colours C4: every app loads the colours (draft PR, 13 Dec 2026)
+
+- `js/etel-colors.js` (v2) is loaded first in the head of Admin, Customer, Service Giver, Driver, Courier and Ride (guard: `tests/ci/check_colors_apps.py`).
+- v2: `html[data-brand-mode="light|dark"]` follows html or body (`data-etel-theme`, `data-theme`, class `dark-theme`) with a MutationObserver. Light vars are on `html[data-brand-mode="light"]`, dark vars on `html[data-brand-mode="dark"]`. This fixes the case of `body.dark-theme` (Courier, Admin) where a light colour could leak into dark.
+- What changes on screen now: Ride (C3) and Admin (it already reads `--primary`, `--blue-500`, `--nav-bg` from `etel-tokens.css`). The other four apps keep their own old colours until their Phase 2 step uses `var(--brand-*, old hex)`.
+- Do not map the old `--gold` variables to the brand colour: gold is also used as text on dark, and the server only checks the button text, not gold text.
+- Tests: `tests/ui_colors_apps.js` (33 checks, real API; 19 fail on old code). `tests/ui_ride_colors.js` still 17/17.
 
