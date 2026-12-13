@@ -49,6 +49,23 @@ def run_sql(sql):
     return r.returncode == 0, r.stderr.strip()
 
 
+def query_sql(sql):
+    """Run a SELECT and return its rows as a list of lists of strings (no header). Returns None when it cannot run."""
+    c = _cfg()
+    if not (c["user"] and c["name"]):
+        return None
+    env = dict(os.environ, MYSQL_PWD=c["pass"])
+    try:
+        r = subprocess.run(
+            ["mysql", "-N", "-B", "-h", c["host"], "-u", c["user"], c["name"], "-e", sql],
+            capture_output=True, text=True, env=env, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if r.returncode != 0:
+        return None
+    return [ln.split("\t") for ln in r.stdout.splitlines() if ln.strip()]
+
+
 def onboard_driver(user_id):
     """Mark a ride driver as fully onboarded in the test DB. True on success."""
     uid = int(user_id)
