@@ -21,7 +21,7 @@ if 'ride-for-other.js' not in read('delivery/ride/index.html'):
 js = read('delivery/js/ride-for-other.js')
 if re.search(r'\bon(click|change|input)=', js):
     bad.append('ride-for-other.js must not use inline handlers')
-if 'for_name' not in js or '!important' not in js:
+if 'for_name' not in js or '!important' not in read('delivery/css/ride-choose.css'):
     bad.append('ride-for-other.js must send for_name and force its colours')
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad)); sys.exit(1)

@@ -30,7 +30,7 @@
         'Change': 'ቀይር',
         'Bajaj': 'ባጃጅ', 'Moto': 'ሞተር', 'Car': 'መኪና', 'Minibus': 'ሚኒባስ', 'EV Car': 'የኤሌክትሪክ መኪና', 'EV Bajaj': 'የኤሌክትሪክ ባጃጅ',
         'Cheapest': 'በጣም ርካሽ', 'Fastest': 'በጣም ፈጣን',
-        'No drivers online': 'ሾፌር በመስመር ላይ የለም', 'Drivers available': 'ሾፌሮች አሉ',
+        'No drivers online': 'ሾፌር በመስመር ላይ የለም', 'No driver now': 'አሁን ሾፌር የለም', 'Drivers available': 'ሾፌሮች አሉ',
         'See All Types on Map': 'ሁሉንም ዓይነቶች በካርታ ይመልከቱ',
         'Estimated Fare': 'የተገመተ ዋጋ', 'Peak-hour pricing': 'የትራፊክ ሰዓት ዋጋ',
         'Final fare is based on the actual distance your driver travels, from pickup to drop-off — this is just an estimate.':
@@ -260,6 +260,9 @@
         [/^(\d+(?:\.\d+)?)% off \(most ETB (\d+(?:\.\d+)?)\)$/, '$1% ቅናሽ (እስከ ETB $2)'],
         [/^(\d+(?:\.\d+)?)% off$/, '$1% ቅናሽ'],
         [/^fr ETB (\d+)$/, 'ከ ETB $1'],
+        [/^(\d+) min away$/, '$1 ደቂቃ ይርቃል'],
+        [/^(\d+) seats? · has doors$/, '$1 መቀመጫ · በር አለው'],
+        [/^(\d+) seats?$/, '$1 መቀመጫ'],
         [/^~(\d+) min away · (\d+) seats?$/, '~$1 ደቂቃ ይርቃል · $2 መቀመጫ'],
         [/^No drivers online · (\d+) seats?$/, 'ሾፌር በመስመር ላይ የለም · $1 መቀመጫ'],
         [/^Drivers available · (\d+) seats?$/, 'ሾፌሮች አሉ · $1 መቀመጫ'],

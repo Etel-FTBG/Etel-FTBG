@@ -1,0 +1,152 @@
+/* ETEL Ride R3 - Choose vehicle (Book step 2, picture 2), Offer your price (picture 12), Who is riding? (picture 11).
+   Loaded after ride-book.css. Flat surfaces only. Blue = Ride colour (selected row, links), gold = the one main button + money,
+   green = good news (minutes away). Colours read the admin brand variables with the old colour as fallback. Outfit + Noto Sans Ethiopic.
+   Nothing under 13px. Touch targets 44px. Light + true dark. Every rule that fights the old css has html body + !important. */
+
+/* ---------- top of step 2: header away, round Back button, SOS on the same row ---------- */
+html[data-r3="2"] body .ride-header{display:none !important}
+html[data-r3="2"] body .ride-sheet{max-height:min(68vh,calc(100vh - 150px)) !important}
+html[data-r3="2"] body #sos-fab{top:calc(env(safe-area-inset-top,0px) + 12px) !important}
+#r3-back{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:12;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--rf-b);background:var(--rf-s);color:var(--rf-t);box-shadow:var(--rf-sh);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#r3-back[hidden]{display:none}
+#r3-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#r3-back:focus-visible{outline:3px solid var(--rf-blue);outline-offset:2px}
+
+/* ---------- old pieces that step 2 no longer shows (they stay in the page and keep working) ---------- */
+html body #view-book[data-step="2"] #fare-card,
+html body #view-book[data-step="2"] .slide-book-wrap,
+html body #view-book[data-step="2"] #book-route-summary,
+html body #view-book[data-step="2"] #r2-chips,
+html body #view-book[data-step="2"] #bk-more,
+html body #view-book[data-step="2"] #etel-group-btn,
+html body #view-book[data-step="2"] .book-vehicle-extra,
+html body #view-book[data-step="2"] #driver-map-filter-btn,
+html body #view-book[data-step="2"] #rp-box:not(.r3-has),
+html body #view-book #rop-box{display:none !important}
+html body #view-book[data-step="2"]:not(.r3-pay-open) .pay-row{display:none !important}
+html body #view-book[data-step="2"] .vtype-chip.r3-hide{display:none !important}
+
+/* ---------- route line ---------- */
+html body #view-book .r3-route{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 8px;padding:0 2px;border:0;border-radius:12px;background:none !important;background-image:none !important;color:var(--rf-t) !important;font-family:'Outfit','Noto Sans Ethiopic',sans-serif;text-align:left;cursor:pointer;-webkit-text-fill-color:var(--rf-t)}
+html body #view-book .r3-route .r3-ri{flex:none;display:flex;color:var(--rf-blueT)}
+html body #view-book .r3-route svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html body #view-book .r3-route .r3-rt{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;line-height:1.25}
+html body #view-book .r3-route .r3-rt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #view-book .r3-route .r3-rt svg{width:16px;height:16px;color:var(--rf-t2)}
+html body #view-book .r3-route .r3-rm{flex:none;font-size:14px;font-weight:500;color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2);white-space:nowrap}
+html body #view-book .r3-route:focus-visible{outline:3px solid var(--rf-blue);outline-offset:2px}
+
+/* ---------- Myself | Someone else ---------- */
+html body #view-book[data-step="2"] #rfo-box{display:flex !important;gap:4px;margin:0 0 12px !important;padding:4px !important;border-radius:14px !important;background:var(--rf-s2) !important;background-image:none !important;border:0 !important;box-shadow:none !important}
+html body #view-book #rfo-box .rfo-chip{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;border:1px solid transparent;border-radius:11px;background:transparent !important;background-image:none !important;color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2);font-family:'Outfit','Noto Sans Ethiopic',sans-serif;font-size:15px;font-weight:600;cursor:pointer}
+html body #view-book #rfo-box .rfo-chip.on{background:var(--rf-s) !important;border-color:var(--rf-b);color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t);font-weight:700}
+html body #view-book #rfo-box .rfo-chip span{font-size:15px !important;font-weight:inherit !important;line-height:1.2 !important;letter-spacing:0 !important;text-transform:none !important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #view-book #rfo-box .rfo-chip svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body #view-book #rfo-box .rfo-chip:focus-visible{outline:3px solid var(--rf-blue);outline-offset:1px}
+
+/* ---------- vehicle rows ---------- */
+html body #view-book[data-step="2"] .vtype-row{display:flex !important;flex-direction:column !important;gap:8px !important;padding:0 !important;margin:0 0 2px !important;overflow:visible !important}
+html body #view-book[data-step="2"] .vtype-chip{display:grid !important;grid-template-columns:64px minmax(0,1fr) auto !important;align-items:center !important;column-gap:12px !important;width:auto !important;min-height:64px !important;padding:8px 14px !important;border:1px solid var(--rf-b) !important;border-radius:16px !important;background:var(--rf-s) !important;background-image:none !important;box-shadow:none !important;text-align:left !important;color:var(--rf-t) !important;cursor:pointer;transform:none !important;opacity:1 !important;filter:none !important}
+html body #view-book[data-step="2"] .vtype-chip.active{padding:7px 13px !important;border:2px solid var(--rf-blue) !important;background:var(--brand-accent-soft,#EAF2FF) !important}
+html[data-etel-theme="dark"] body #view-book[data-step="2"] .vtype-chip.active{background:var(--brand-accent-soft,rgba(77,148,255,.14)) !important}
+html body #view-book[data-step="2"] .vtype-chip:focus-visible{outline:3px solid var(--rf-blue);outline-offset:2px}
+html body #view-book[data-step="2"] .vtype-chip .vt-icon{display:flex !important;align-items:center;justify-content:center;width:64px !important;height:46px !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:none !important;color:var(--rf-t2)}
+html body #view-book[data-step="2"] .vtype-chip .vt-icon img{max-width:64px !important;max-height:46px !important;width:auto !important;height:auto !important;object-fit:contain}
+html body #view-book[data-step="2"] .vtype-chip .vt-main{min-width:0}
+html body #view-book[data-step="2"] .vtype-chip .vt-name{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:16px !important;font-weight:700 !important;line-height:1.25;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t);text-shadow:none !important;letter-spacing:0 !important;text-transform:none !important}
+html body #view-book[data-step="2"] .vtype-chip .vt-eta{display:block;margin-top:2px;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:14px !important;font-weight:400;line-height:1.3;color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2)}
+html body #view-book[data-step="2"] .vtype-chip .vt-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0}
+html body #view-book[data-step="2"] .vtype-chip .vt-price{font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:14px !important;font-weight:800 !important;line-height:1.3;letter-spacing:0 !important;text-shadow:none !important;white-space:nowrap;padding:2px 9px;border-radius:8px;background:var(--brand-primary-soft,#FCEFC4) !important;color:#061230 !important;-webkit-text-fill-color:#061230;text-align:right}
+html[data-etel-theme="dark"] body #view-book[data-step="2"] .vtype-chip .vt-price{background:var(--brand-primary-soft,rgba(246,194,43,.18)) !important;color:var(--brand-primary,#F6C22B) !important;-webkit-text-fill-color:var(--brand-primary,#F6C22B)}
+html body #view-book[data-step="2"] .vtype-chip .vt-when{font-family:'Outfit','Noto Sans Ethiopic',sans-serif;font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;color:var(--brand-good-text,#0F7552) !important;-webkit-text-fill-color:var(--brand-good-text,#0F7552) !important}
+html[data-etel-theme="dark"] body #view-book[data-step="2"] .vtype-chip .vt-when{color:var(--brand-good-text,#4CC796) !important;-webkit-text-fill-color:var(--brand-good-text,#4CC796) !important}
+html body #view-book[data-step="2"] .vtype-chip .vt-tag{font-size:13px !important;font-weight:700;letter-spacing:0 !important;text-transform:none !important;line-height:1.3;padding:0 8px;border:0 !important;border-radius:999px;background:var(--brand-good-soft,#E1F4EB) !important;color:var(--brand-good-text,#0F7552) !important;-webkit-text-fill-color:var(--brand-good-text,#0F7552)}
+html[data-etel-theme="dark"] body #view-book[data-step="2"] .vtype-chip .vt-tag{background:var(--brand-good-soft,rgba(76,199,150,.16)) !important;color:var(--brand-good-text,#4CC796) !important;-webkit-text-fill-color:var(--brand-good-text,#4CC796)}
+html body #view-book[data-step="2"] .vtype-chip.vtype-chip-disabled{opacity:.62 !important}
+html body #view-book[data-step="2"] .vtype-chip.vtype-chip-disabled .vt-icon{filter:grayscale(1)}
+html body #view-book[data-step="2"] .vtype-chip.vtype-chip-disabled .vt-when{color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2) !important}
+
+/* ---------- "+ Moto, Minibus, EV Bajaj" ---------- */
+html body #view-book .r3-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:0;padding:0 8px;border:0;background:none !important;color:var(--rf-blueT) !important;-webkit-text-fill-color:var(--rf-blueT);font-family:'Outfit','Noto Sans Ethiopic',sans-serif;font-size:14px;font-weight:600;text-align:center;cursor:pointer}
+html body #view-book .r3-more[hidden]{display:none !important}
+html body #view-book .r3-more:focus-visible{outline:3px solid var(--rf-blue);outline-offset:-3px;border-radius:12px}
+
+/* ---------- Cash . Offer your price     Change ---------- */
+html body #view-book .r3-pay{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;min-height:44px;margin:0 0 2px;padding:0 2px;font-family:'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t)}
+html body #view-book .r3-pay .r3-pi{display:flex;color:var(--rf-t2)}
+html body #view-book .r3-pay svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body #view-book .r3-pay .r3-pm{font-size:16px;font-weight:600;color:var(--rf-t)}
+html body #view-book .r3-pay .r3-dot{color:var(--rf-t2);font-size:16px}
+html body #view-book .r3-pay .r3-link{min-height:44px;min-width:44px;padding:0 4px;border:0;background:none !important;color:var(--rf-blueT) !important;-webkit-text-fill-color:var(--rf-blueT);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+html body #view-book .r3-pay .r3-link.on{color:var(--brand-good-text,#0F7552) !important;-webkit-text-fill-color:var(--brand-good-text,#0F7552);font-weight:700}
+html[data-etel-theme="dark"] body #view-book .r3-pay .r3-link.on{color:var(--brand-good-text,#4CC796) !important;-webkit-text-fill-color:var(--brand-good-text,#4CC796)}
+html body #view-book .r3-pay .r3-chg{margin-left:auto;font-weight:700}
+html body #view-book .r3-pay .r3-link:focus-visible{outline:3px solid var(--rf-blue);outline-offset:1px;border-radius:8px}
+
+/* payment options (open with Change) */
+html body #view-book[data-step="2"].r3-pay-open .pay-row{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;margin:0 0 8px !important;padding:0 !important;border:0 !important;background:none !important;background-image:none !important;box-shadow:none !important}
+html body #view-book[data-step="2"] .pay-opt{display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px !important;padding:8px 4px !important;border:1px solid var(--rf-b) !important;border-radius:14px !important;background:var(--rf-s) !important;background-image:none !important;box-shadow:none !important;color:var(--rf-t) !important;font-size:14px !important}
+html body #view-book[data-step="2"] .pay-opt.selected,html body #view-book[data-step="2"] .pay-opt.active{border:2px solid var(--rf-blue) !important;padding:7px 3px !important;background:var(--brand-accent-soft,#EAF2FF) !important}
+html[data-etel-theme="dark"] body #view-book[data-step="2"] .pay-opt.selected,html[data-etel-theme="dark"] body #view-book[data-step="2"] .pay-opt.active{background:var(--brand-accent-soft,rgba(77,148,255,.14)) !important}
+html body #view-book[data-step="2"] .pay-opt .pol,html body #view-book[data-step="2"] .pay-opt .pay-soon-tag{font-size:13px !important;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t)}
+html body #view-book[data-step="2"] .pay-opt .poi{color:var(--rf-t2) !important}
+
+/* promo that is already applied stays visible as a quiet line */
+html body #view-book[data-step="2"] #rp-box.r3-has{display:block !important;margin:4px 0 !important}
+
+/* later (schedule) button: quiet outlined button under the payment line */
+html body #view-book[data-step="2"] #etel-schedule-btn{display:flex !important;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:4px 0 0 !important;padding:0 12px !important;border:1px solid var(--rf-b) !important;border-radius:14px !important;background:var(--rf-s) !important;background-image:none !important;box-shadow:none !important;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t);font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:15px !important;font-weight:600 !important;cursor:pointer}
+html body #view-book[data-step="2"] #etel-schedule-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body #view-book[data-step="2"] #etel-schedule-btn:focus-visible{outline:3px solid var(--rf-blue);outline-offset:2px}
+
+/* ---------- the note and the one gold button ---------- */
+html body #view-book .r3-note{margin:8px 0 0;font-family:'Outfit','Noto Sans Ethiopic',sans-serif;font-size:13px;line-height:1.4;text-align:center;color:var(--rf-t2)}
+html body #view-book:not([data-step="2"]) .r3-note,html body #view-book:not([data-step="2"]) .r3-bar,html body #view-book:not([data-step="2"]) .r3-route,html body #view-book:not([data-step="2"]) .r3-more,html body #view-book:not([data-step="2"]) .r3-pay{display:none !important}
+html body #view-book .r3-bar{position:sticky;bottom:0;z-index:6;margin:6px -2px 0;padding:8px 2px 6px;background:var(--rf-s)}
+html body #view-book .r3-request{display:flex;align-items:center;justify-content:center;width:100%;height:52px;padding:0 16px;border:0;border-radius:14px;background:var(--brand-primary,#F6C22B) !important;background-image:none !important;box-shadow:none !important;color:var(--brand-on-primary,#061230) !important;-webkit-text-fill-color:var(--brand-on-primary,#061230);font-family:'Outfit','Noto Sans Ethiopic',sans-serif;font-size:16px;font-weight:700;cursor:pointer}
+html body #view-book .r3-request:disabled{opacity:.7;cursor:default}
+html body #view-book .r3-request:focus-visible{outline:3px solid var(--rf-blue);outline-offset:2px}
+
+/* ---------- bottom sheets (Offer your price, Who is riding?) ---------- */
+.es-scrim{position:fixed;inset:0;z-index:2000;background:rgba(6,18,48,.5)}
+html body .es-sheet{position:fixed;left:0;right:0;bottom:0;z-index:2001;max-width:520px;max-height:calc(100vh - 72px);margin:0 auto;overflow-y:auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;border:1px solid var(--rf-b);border-bottom:0;background:var(--rf-s);background-image:none;color:var(--rf-t);box-sizing:border-box;text-align:left}
+html body .es-sheet,html body .es-sheet *{font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;text-transform:none !important;letter-spacing:0 !important;text-shadow:none !important;box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){.es-sheet{animation:es-up .18s ease-out}}
+@keyframes es-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+html body .es-sheet .es-grab{width:36px;height:4px;margin:2px auto 10px;border-radius:2px;background:var(--rf-b)}
+html body .es-sheet .es-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:0;border:0;background:none}
+html body .es-sheet h2.es-title{margin:0;padding:0;font-size:24px !important;font-weight:700 !important;line-height:1.25;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t)}
+html body .es-sheet .es-x{flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0 !important;border-radius:50%;background:var(--rf-s2) !important;background-image:none !important;color:var(--rf-t) !important;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none}
+html body .es-sheet .es-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html body .es-sheet .es-x:focus-visible,html body .es-sheet .es-main:focus-visible,html body .es-sheet .es-link:focus-visible,html body .es-sheet .ofr-pm:focus-visible{outline:3px solid var(--rf-blue);outline-offset:2px}
+html body .es-sheet .es-sub{margin:0 0 12px;font-size:15px !important;line-height:1.4;color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2)}
+html body .es-sheet .es-sub b{color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t);font-weight:600}
+html body .es-sheet .es-status{margin:12px 0;font-size:15px;line-height:1.4;color:var(--rf-t2) !important}
+html body .es-sheet .es-note{display:flex;align-items:flex-start;gap:10px;margin:12px 0;padding:12px;border:0;border-radius:12px;background:var(--brand-accent-soft,#EAF2FF) !important;background-image:none !important;color:var(--rf-t) !important;font-size:14px !important;line-height:1.4}
+html body .es-sheet .es-note span{font-size:14px !important;color:inherit !important;-webkit-text-fill-color:currentColor}
+html body .es-sheet .es-note svg{flex:none;width:20px;height:20px;margin-top:1px;fill:none;stroke:var(--rf-blueT);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body .es-sheet .es-note.es-warn{background:var(--rf-warnBg) !important;color:var(--rf-warn) !important}
+html body .es-sheet .es-note.es-warn svg{stroke:var(--rf-warn)}
+html body .es-sheet .es-note[hidden],html body .es-sheet .es-err[hidden]{display:none}
+html[data-etel-theme="dark"] body .es-sheet .es-note{background:var(--brand-accent-soft,rgba(77,148,255,.14)) !important}
+html[data-etel-theme="dark"] body .es-sheet .es-note.es-warn{background:var(--rf-warnBg) !important}
+html body .es-sheet .es-err{margin:8px 0;font-size:14px;font-weight:600;color:#B3261E !important}
+html[data-etel-theme="dark"] body .es-sheet .es-err{color:#FF8A80 !important}
+html body .es-sheet .es-main{display:flex;align-items:center;justify-content:center;width:100%;height:52px;min-height:52px;margin:8px 0 0;padding:0 16px;border:0 !important;border-radius:14px;background:var(--brand-primary,#F6C22B) !important;background-image:none !important;box-shadow:none !important;color:var(--brand-on-primary,#061230) !important;-webkit-text-fill-color:var(--brand-on-primary,#061230);font-size:16px !important;font-weight:700 !important;cursor:pointer}
+html body .es-sheet .es-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:4px 0 0;padding:0;border:0 !important;background:none !important;color:var(--rf-blueT) !important;-webkit-text-fill-color:var(--rf-blueT);font-size:15px !important;font-weight:600 !important;cursor:pointer}
+html body .es-sheet label.es-field{display:block;margin:0 0 12px;padding:8px 14px;border:1px solid var(--rf-b);border-radius:14px;background:var(--rf-s) !important;background-image:none !important}
+html body .es-sheet label.es-field:focus-within{border-color:var(--rf-blue);box-shadow:0 0 0 1px var(--rf-blue)}
+html body .es-sheet label.es-field > span{display:block;margin:0;font-size:13px !important;font-weight:400 !important;line-height:1.3;color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2)}
+html body .es-sheet label.es-field input:not(#es-z){display:block;width:100%;height:auto;min-height:30px;margin:0;padding:0 !important;border:0 !important;border-radius:0;outline:0;background:none !important;background-image:none !important;box-shadow:none !important;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t);font-size:16px !important;font-weight:600 !important}
+
+/* offer stepper */
+html body .es-sheet .ofr-step{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0 4px}
+html body .es-sheet .ofr-pm{flex:none;width:48px;height:48px;min-height:48px;padding:0;border:1px solid var(--rf-b) !important;border-radius:50%;background:var(--rf-s) !important;background-image:none !important;box-shadow:none !important;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t);font-size:26px !important;font-weight:500 !important;line-height:1;cursor:pointer}
+html body .es-sheet .ofr-pm:disabled{opacity:.4;cursor:default}
+html body .es-sheet .ofr-val{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0;margin:0;padding:0 4px;border:0;background:none}
+html body .es-sheet .ofr-val span{font-size:24px !important;font-weight:700 !important;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t)}
+html body .es-sheet .ofr-val input:not(#es-z){width:5ch;min-width:0;height:auto;min-height:44px;margin:0;padding:0 !important;border:0 !important;border-radius:0;outline:0;background:none !important;background-image:none !important;box-shadow:none !important;color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t);font-size:32px !important;font-weight:800 !important;text-align:left;-moz-appearance:textfield;appearance:textfield}
+html body .es-sheet .ofr-val input::-webkit-outer-spin-button,html body .es-sheet .ofr-val input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+html body .es-sheet .ofr-val:focus-within{border-radius:8px;box-shadow:0 0 0 2px var(--rf-blue)}
+html body .es-sheet .ofr-range{margin:0 0 4px;text-align:center;font-size:14px !important;color:var(--rf-t2) !important;-webkit-text-fill-color:var(--rf-t2)}
+html body .es-sheet .ofr-range b{color:var(--rf-t) !important;-webkit-text-fill-color:var(--rf-t);font-weight:600}

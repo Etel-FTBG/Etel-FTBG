@@ -376,7 +376,7 @@ Dagi asked that the admin can change the system colours. Plan: C1 server (this P
 - Not done: the other apps (Driver, Courier, Customer, Service Giver, Admin) still need the one script line. SOS red, error red, text and page colours stay fixed.
 - Tests: `tests/ci/check_ride_colors.py` (in CI), `tests/ui_ride_colors.js` (17 checks, needs the PHP test server; 9 fail on old code). R0 214/214 and R1 678/678 still pass. `check_ride_r0.py` / `check_ride_r1.py` updated for the new versions and the `var(...)` form.
 
-## Ride R2: Book screen (draft PR, 13 Dec 2026)
+## Ride R2: Book screen (merged #1214, 13 Dec 2026)
 
 Pictures 1 (English) and 5 (Amharic). Built as a layer on the existing Book step 1; every old control stays in the page and still does the work.
 - `css/ride-book.css` (v1) and `js/ride-book.js` (v1), loaded after `ride-book-simple.js`.
@@ -397,3 +397,16 @@ Pictures 1 (English) and 5 (Amharic). Built as a layer on the existing Book step
 - Do not map the old `--gold` variables to the brand colour: gold is also used as text on dark, and the server only checks the button text, not gold text.
 - Tests: `tests/ui_colors_apps.js` (33 checks, real API; 19 fail on old code). `tests/ui_ride_colors.js` still 17/17.
 
+## Ride R3: Choose vehicle, Offer your price, Ride for someone else (draft PR, 13 Dec 2026)
+
+Pictures 2, 12 and 11. No server change. Built as a layer on Book step 2; every old control stays in the page and still does the work.
+- New: `css/ride-choose.css` (v1), `js/ride-choose.js` (v3), `js/ride-sheet.js` (v1, `window.EtelSheet`).
+- Step 2 shows: round Back button, route line (tap = back to step 1), "For me / For someone else", three vehicle rows (Bajaj, Qute, Car) with price, minutes away and tag, a "+ Moto, EV Bajaj, Minibus" link, one pay line (Change opens the old pay options, Offer your price opens the sheet), "Book for later", and one sticky gold Request button.
+- The Request button replaces the slide: a tap calls the same `window.bookRide()`. Two quick taps send one booking (4 s guard). The price on it is the offer, else the real server fare of the chosen vehicle (`data-fare`, set by `ride-vehicle-list.js` v8).
+- Offer your price (`ride-offer-price.js` v2): a sheet with a stepper (step 5), the allowed range from `ride_offer_bounds`, a warning (lower = may take longer), loading, error (Try again) and offline states, and "Use the usual price". `window.EtelOffer` and the `etel:offer` event. The "offers from drivers" part of the searching screen is unchanged (R5).
+- Ride for someone else (`ride-for-other.js` v2): the sheet asks name (required) and phone (7-15 digits). Booking still sends `for_name` and `for_phone`; the driver sees them.
+- NOT built: "Almaz gets an SMS with the driver, the plate and her own trip PIN". The server sends no SMS today (`api/lib/ride_for_other.php` only saves the name and phone). The screen says "You pay and keep the receipt. The driver sees this name and phone." The SMS is a new feature and needs Dagi's go (`api/lib/sms_send.php` exists).
+- What moved out of More options: Offer your price. Old inline boxes (`#rop-box`, the old `#rfo-form`) are no longer drawn; the hand tests `tests/ui_ride_for_other.js` and `tests/ui_ride_book_simple.js` still describe the old inline UI.
+- The mock has no Google Maps key (route on the map not tested). Amounts stay "ETB" in Amharic on the vehicle rows and the Request button (marked data-no-i18n).
+- Tests: `tests/ci/check_ride_r3.py` (in CI), `tests/ui_ride_r3.js` (1116 checks, 3 widths x light/dark x English/Amharic). All 170 CI python checks pass.
+- Amharic words are a DRAFT for a native speaker.
