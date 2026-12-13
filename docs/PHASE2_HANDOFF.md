@@ -346,7 +346,7 @@ Never show a fee percent to the rider.
 - Test setup note: the mock has no Google Maps key, so the bundle never opens the Book view; the browser test calls `switchRideTab('book')` first.
 - NOT done: the locate-me map button (R2), Amharic check by a native speaker, Syne / JetBrains Mono imports in `ride-bundle.css` still load (the frame does not use them).
 
-## Brand colours C1: server (draft PR, 13 Dec 2026)
+## Brand colours C1: server (merged #1210, 13 Dec 2026)
 
 Dagi asked that the admin can change the system colours. Plan: C1 server (this PR), C2 admin Colours panel, C3 apps use the colours.
 - Four slots, each with a light and a dark value: `primary` (main button + money, default gold), `accent` (Ride blue, links, selected), `good` (green), `nav` (navy menus/headers). SOS red, error red, text and page colours are NOT changeable.
@@ -356,4 +356,13 @@ Dagi asked that the admin can change the system colours. Plan: C1 server (this P
 - Variables sent: `--brand-primary`, `--brand-primary-hover`, `--brand-on-primary`, `--brand-primary-soft`, `--brand-primary-ink`, `--brand-accent`, `--brand-accent-text`, `--brand-accent-soft`, `--brand-good`, `--brand-good-text`, `--brand-good-soft`, `--brand-nav`, plus the old token names (`--primary`, `--blue-500`, `--ok`, `--nav-bg`, ...).
 - C3 rule: write `var(--brand-accent, #1F7BFF)` with the old hex as fallback, so a failed load looks exactly as today.
 - Tests: `tests/ci/check_brand_colors.py` (in CI), `tests/brand_colors_smoke.py` (in `run_integration.sh`, 24 checks fail on the old code).
+
+## Brand colours C2: admin Colours panel (draft PR, 13 Dec 2026)
+
+- `delivery/js/admin-colours.js` (new, v1) adds a Colours block on top of Admin > Branding (host `#brand-colours`, made before `#brand-pro`; wraps `loadBrandingPanel`). Loaded in `admin.html` after `admin-branding-pro.js`.
+- Per slot: label, hint, light + dark colour picker and #RRGGBB box (44px tall). Typing or picking calls `admin_brand_colors_check` after 300 ms; the preview (light and dark mini screens) uses the CSS variables the server returns, so what the admin sees is what the apps get.
+- Warnings are the server's plain sentences (role=alert); Save is off while there is a warning or nothing changed. Save and Reset call the server, Reset asks first. Load error shows Try again.
+- Tests: `tests/ci/check_admin_colours.py` (in CI), `tests/ui_admin_colours.js` (run by hand, real API + database, needs the two-step rule off; 61 checks at 360/390/430/1280, light and dark).
+- Preview colours need `!important` because admin css forces card backgrounds and text colours.
+- Next: C3, the apps use the colours.
 
