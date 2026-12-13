@@ -1978,6 +1978,31 @@ case 'driver_get_ride_history': {
 
 /* ========== DRIVER ========== */
 
+case 'ride_notify_me': {
+    /* Phase 2 R5: "Notify me when a driver is free". One open request per rider; the push goes out when a driver goes online near the pickup (api/lib/ride_notify.php). */
+    rate_limit_check($pdo, 'ride_notify:' . $u['id'], 12, 3600, 3600);
+    rate_limit_fail($pdo, 'ride_notify:' . $u['id']);
+    require_once __DIR__ . '/../lib/ride_notify.php';
+    $nr = etel_ride_notify_create($pdo, $u['id'], isset($body['pickup_lat']) ? $body['pickup_lat'] : null, isset($body['pickup_lng']) ? $body['pickup_lng'] : null, isset($body['lang']) ? $body['lang'] : 'en');
+    if (empty($nr['ok'])) fail($nr['error'], 409);
+    ok(array('waiting' => true, 'expires_at' => $nr['expires_at']));
+    break;
+}
+
+case 'ride_notify_cancel': {
+    require_once __DIR__ . '/../lib/ride_notify.php';
+    etel_ride_notify_cancel($pdo, $u['id']);
+    ok(array('waiting' => false));
+    break;
+}
+
+case 'ride_notify_status': {
+    require_once __DIR__ . '/../lib/ride_notify.php';
+    $o = etel_ride_notify_open($pdo, $u['id']);
+    ok(array('waiting' => $o ? true : false, 'expires_at' => $o ? $o['expires_at'] : null));
+    break;
+}
+
 case 'driver_go_online': {
     $lat = isset($body['lat']) ? floatval($body['lat']) : null;
     $lng = isset($body['lng']) ? floatval($body['lng']) : null;
@@ -2021,6 +2046,8 @@ case 'driver_go_online': {
                 ->execute(array($u['id']));
         }
     } catch (Exception $e) { /* shift tracking is additive - never block going online over it */ }
+    /* A rider who tapped "Notify me when a driver is free" hears about this driver (after this answer is sent; never blocks going online). */
+    try { require_once __DIR__ . '/../lib/ride_notify.php'; etel_ride_notify_later($pdo, $lat, $lng); } catch (Exception $e) { /* best effort */ }
     ok(array('online' => true));
     break;
 }

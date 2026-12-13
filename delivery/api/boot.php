@@ -1982,6 +1982,7 @@ switch ($action) {
     case 'admin_get_pending_compliance_requests': case 'admin_approve_compliance_document': case 'admin_reject_compliance_document':
     case 'rate_rider': case 'ride_get_share_link': case 'ride_stop_sharing':
     case 'ride_schedule': case 'ride_get_scheduled': case 'ride_cancel_scheduled':
+    case 'ride_notify_me': case 'ride_notify_cancel': case 'ride_notify_status':
         require __DIR__ . '/controllers/RideController.php';
         break;
     case 'ride_group_chat_list': case 'ride_group_chat_send': case 'ride_group_change_drop': case 'ride_group_rate': case 'ride_group_to_rate':

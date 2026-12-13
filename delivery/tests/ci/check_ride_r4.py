@@ -9,8 +9,8 @@ bad = []
 def need(c, m):
     if not c: bad.append(m)
 idx = rd('ride/index.html'); css = rd('css/ride-nodriver.css'); js = rd('js/ride-nodriver.js'); vl = rd('js/ride-vehicle-list.js'); sw = rd('sw.js')
-need('ride-nodriver.css?v=1' in idx and idx.find('ride-nodriver.css') > idx.find('ride-choose.css'), 'ride/index.html must load ride-nodriver.css after ride-choose.css')
-need('ride-nodriver.js?v=1' in idx and idx.find('ride-nodriver.js') > idx.find('ride-choose.js'), 'ride/index.html must load ride-nodriver.js after ride-choose.js')
+need('ride-nodriver.css?v=2' in idx and idx.find('ride-nodriver.css') > idx.find('ride-choose.css'), 'ride/index.html must load ride-nodriver.css after ride-choose.css')
+need('ride-nodriver.js?v=2' in idx and idx.find('ride-nodriver.js') > idx.find('ride-choose.js'), 'ride/index.html must load ride-nodriver.js after ride-choose.js')
 need('ride-vehicle-list.js?v=9' in idx, 'ride/index.html must load ride-vehicle-list.js?v=9')
 for k in ('vtype-chip-disabled', 'data-r4', 'r4-none', 'r4-again', 'r4-msg', 'EtelVehicleInfo', 'MutationObserver', 'role', 'etel:lang'):
     need(k in js, 'ride-nodriver.js is missing: ' + k)
@@ -25,7 +25,7 @@ need('onclick=' not in js, 'no inline handlers')
 for n, t in (('ride-nodriver.css', css), ('ride-nodriver.js', js)):
     need(len(t.encode()) < 30000, n + ' too big')
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
-need(m and int(m.group(1)) >= 397, 'sw.js CACHE_NAME must be etel-v397 or newer')
+need(m and int(m.group(1)) >= 398, 'sw.js CACHE_NAME must be etel-v398 or newer')
 if bad:
     print('FAIL check_ride_r4'); [print(' -', b) for b in bad]; sys.exit(1)
 print('ok check_ride_r4')
