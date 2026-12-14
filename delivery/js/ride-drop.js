@@ -79,7 +79,7 @@ function render() {
       (placesOk() ? '<label class="r11-field"><span class="r11-fl">' + esc(tx('search')) + '</span><input id="r11-q" class="r11-in" type="search" autocomplete="off" value="' + esc(S.q) + '"></label>' : '<p class="r11-est">' + esc(tx('noSearch')) + '</p>') +
       (S.msg ? '<p class="r11-err" role="alert">' + esc(S.msg) + '</p>' : '') + '<div class="r11-list">' + (list || '<p class="r11-est">' + esc(tx('none')) + '</p>') + '</div>';
   }
-  var key = lang() + '|' + S.st + '|' + S.msg + '|' + S.busy + '|' + (S.pick ? S.pick.a : '') + '|' + (S.prev ? S.prev.new_fare : '') + '|' + S.saveHome + '|' + (S.home ? S.home.a : '') + '|' + S.results.length + '|' + (d.dropoff_address || '') + '|' + recents().length + '|' + placesOk();
+  var key = lang() + '|' + S.st + '|' + S.msg + '|' + S.busy + '|' + (S.pick ? S.pick.a : '') + '|' + (S.prev ? S.prev.new_fare : '') + '|' + S.saveHome + '|' + S.homeMsg + '|' + (S.home ? S.home.a : '') + '|' + S.results.length + '|' + (d.dropoff_address || '') + '|' + recents().length + '|' + placesOk();
   if (h.getAttribute('data-k') === key) return;
   var qv = $('r11-q'), had = qv && document.activeElement === qv; if (qv) S.q = qv.value;
   h.innerHTML = top + '<div class="r11-body">' + b + '</div>'; h.setAttribute('data-k', key);

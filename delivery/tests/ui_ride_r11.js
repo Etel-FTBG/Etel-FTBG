@@ -27,7 +27,7 @@ async function open(b0, W, H, theme, lang, M) {
     localStorage.setItem('etel_lang', lg); localStorage.setItem('etel_ride_welcome_v1', '1'); localStorage.setItem('etel_token', 'tok'); localStorage.setItem('etel_theme', th);
     localStorage.setItem('etel_user', JSON.stringify({ id: 1, role: 'customer', name: 'Dawit K', phone: '+251911000218' }));
     window.__tabs = []; localStorage.setItem('etel_ride_recent', JSON.stringify(o.noRecent ? [] : [{ a: 'Piassa', lat: 7.06, lng: 38.47 }, { a: 'Bus station', lat: 7.09, lng: 38.52 }]));
-    if (o.google) { window.google = { maps: { ControlPosition: { TOP_RIGHT: 1, TOP_LEFT: 2, RIGHT_CENTER: 3, BOTTOM_RIGHT: 4, LEFT_BOTTOM: 5, RIGHT_BOTTOM: 6 }, places: { AutocompleteService: class { getPlacePredictions(q, cb) { setTimeout(() => cb([{ place_id: 'p1', description: 'Hawassa University' }]), 20); } }, PlacesService: class { getDetails(q, cb) { setTimeout(() => cb({ geometry: { location: { lat: () => 7.05, lng: () => 38.5 } } }, 'OK'), 20); } } } } }; }
+    if (o.google) { window.__G = { maps: { ControlPosition: { TOP_RIGHT: 1, TOP_LEFT: 2, RIGHT_CENTER: 3, BOTTOM_RIGHT: 4, LEFT_BOTTOM: 5, RIGHT_BOTTOM: 6 }, places: { AutocompleteService: class { getPlacePredictions(q, cb) { setTimeout(() => cb([{ place_id: 'p1', description: 'Hawassa University' }]), 20); } }, PlacesService: class { getDetails(q, cb) { setTimeout(() => cb({ geometry: { location: { lat: () => 7.05, lng: () => 38.5 } } }, 'OK'), 20); } } } } }; }
     if (o.cam) {   // a fake camera: a real canvas stream whose tracks count stop(), and a fake QR reader
       const cv = document.createElement('canvas'); cv.width = 320; cv.height = 240; const cx = cv.getContext('2d'); setInterval(() => { cx.fillStyle = '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0'); cx.fillRect(0, 0, 320, 240); }, 50);
       navigator.mediaDevices.getUserMedia = async () => { const s = cv.captureStream(15); s.getTracks().forEach(tr => { const st = tr.stop.bind(tr); tr.stop = () => { window.__stops++; st(); }; }); return s; };
@@ -56,7 +56,7 @@ async function open(b0, W, H, theme, lang, M) {
   await p.evaluate(() => { window.__clicks = []; document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('.mp-row,.mp-logout'); if (r) window.__clicks.push(r.id || r.getAttribute('onclick') || r.className); }, true); });
   await p.evaluate(() => {  });
   await p.evaluate(() => { window.RIDE = window.RIDE || {}; RIDE.currentRideId = 501; RIDE.activeRideData = { id: 501, status: 'in_progress', dropoff_address: 'Haile Resort', dropoff_lat: 7.07, dropoff_lng: 38.49, payment_method: 'cash', fare_estimate: 305 }; });
-  if (M.open !== false) await p.evaluate(() => { window.etelChangeDrop(); });
+  if (M.open !== false) await p.evaluate(() => { if (window.__G) window.google = window.__G; window.etelChangeDrop(); });
   await p.waitForTimeout(1200);
   return { ctx, p, errs };
 }
@@ -178,7 +178,7 @@ const PAGE = () => {
     { const M = {}; const { ctx, p } = await mk(M);
       await p.keyboard.press('Escape'); await p.waitForTimeout(200);
       t(tag + 'close: Escape closes', !(await shown(p)) && !(await V(p, '#r11')));
-      await p.evaluate(() => etelChangeDrop()); await p.waitForTimeout(500);
+      await p.evaluate(() => { if (window.__G) window.google = window.__G; etelChangeDrop(); }); await p.waitForTimeout(500);
       await p.click('.r11-back'); await p.waitForTimeout(200);
       t(tag + 'close: the back button closes', !(await shown(p)));
       await ctx.close(); }
