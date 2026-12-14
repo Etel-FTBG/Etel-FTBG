@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ETEL Driver - phase 2 mock-up (draft)</title>
+<style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; background: #DDE3EE; color: #061230; font-variant-numeric: tabular-nums; }
+.board { display: flex; flex-wrap: wrap; row-gap: 40px; width: 2250px; gap: 36px; padding: 40px 40px 28px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.cap { min-height: 86px; font-size: 16px; font-weight: 700; color: #061230; }
+.cap small { display: block; font-weight: 400; font-size: 13px; color: #4A5573; margin-top: 2px; max-width: 390px; line-height: 1.35; }
+.phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #0A1022, 0 18px 40px rgba(6,18,48,.25); }
+
+/* themes */
+.light { --bg:#F2F5FA; --s:#FFFFFF; --s2:#F2F5FA; --t:#061230; --t2:#4A5573; --t3:#6B7591; --b:#E1E6F0; --blue:#1F7BFF; --blueT:#1368E8; --blueBg:#E3EEFF; --ok:#0F7552; --okBg:#E5F5EE; --warn:#8A5A00; --warnBg:#FFF4DB; --bad:#C62828; --badBg:#FDECEC; --gold:#F6C22B; --goldInk:#6B4E00; --navy:#061230;
+  --land:#EEF0EC; --water:#BFD8F2; --road:#FFFFFF; --road2:#E3E6E1; --park:#D6E9CF; --lab:#6B7591; }
+.dark { --bg:#0D0F14; --s:#151922; --s2:#1A1F2A; --t:#EEF1F7; --t2:#A9B1C3; --t3:#8F99AD; --b:#262C38; --blue:#4D94FF; --blueT:#7DB1FF; --blueBg:#172743; --ok:#4CC796; --okBg:#18302A; --warn:#F2B24C; --warnBg:#312A1C; --bad:#F48A80; --badBg:#352022; --gold:#F6C22B; --goldInk:#F6C22B; --navy:#061230;
+  --land:#161B24; --water:#10273F; --road:#2A3242; --road2:#212835; --park:#17261C; --lab:#8F99AD; }
+.phone { background: var(--bg); color: var(--t); }
+.status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 700; color: var(--t); position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 16px; height: 16px; }
+
+/* map */
+.map { position: absolute; left: 0; right: 0; top: 0; }
+.top { position: absolute; top: 52px; left: 12px; right: 12px; display: flex; align-items: center; gap: 6px; z-index: 4; }
+.pill { white-space: nowrap; height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font-weight: 700; font-size: 15px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.pill img { width: 32px; height: 32px; border-radius: 50%; }
+.chip { height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; font-size: 14px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.chip .ic { color: var(--blue); }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--s); color: var(--t); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); flex: none; }
+.sp { flex: 1; }
+.sos { position: absolute; right: 14px; z-index: 4; height: 44px; border-radius: 22px; background: #C62828; color: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-weight: 700; font-size: 14px; box-shadow: 0 2px 10px rgba(198,40,40,.3); }
+.loc { position: absolute; right: 14px; z-index: 4; }
+
+/* sheet */
+.sheet { position: absolute; left: 0; right: 0; bottom: 64px; background: var(--s); border-radius: 24px 24px 0 0; padding: 10px 18px 14px; box-shadow: 0 -6px 24px rgba(6,18,48,.12); z-index: 3; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--b); margin: 0 auto 12px; }
+h2 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--t2); }
+.field { border: 1px solid var(--b); border-radius: 16px; background: var(--s); margin-top: 12px; }
+.frow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 56px; }
+.frow + .frow { border-top: 1px solid var(--b); }
+.dotA { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--blue); flex: none; margin: 0 6px; }
+.dotB { width: 12px; height: 12px; border-radius: 2px; background: var(--t); flex: none; margin: 0 6px; }
+.fmain { flex: 1; min-width: 0; }
+.fmain b { display: block; font-size: 16px; font-weight: 700; }
+.fmain span { display: block; font-size: 13px; color: var(--t3); }
+.ph { font-size: 16px; color: var(--t3); }
+.place { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-height: 56px; }
+.place + .place { border-top: 1px solid var(--b); }
+.pico { width: 44px; height: 44px; border-radius: 12px; background: var(--s2); display: flex; align-items: center; justify-content: center; color: var(--t2); flex: none; }
+.chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tag { height: 36px; border-radius: 18px; border: 1px solid var(--b); background: var(--s); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; color: var(--t); }
+.tag .ic { color: var(--blueT); }
+.more { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--s2); min-height: 48px; font-size: 14px; }
+.more b { font-size: 14px; }
+.more span { color: var(--t2); font-size: 13px; }
+.seg { display: flex; background: var(--s2); border-radius: 12px; padding: 4px; gap: 4px; margin-top: 12px; }
+.seg div { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; color: var(--t2); }
+.seg .on { background: var(--s); color: var(--t); font-weight: 700; box-shadow: 0 1px 3px rgba(6,18,48,.12); border: 1px solid var(--b); }
+.lbl { font-size: 13px; color: var(--t3); margin-top: 12px; }
+.veh { display: flex; align-items: center; gap: 10px; border: 1px solid var(--b); border-radius: 14px; padding: 6px 12px 6px 6px; margin-top: 8px; min-height: 64px; background: var(--s); }
+.veh.sel { border: 2px solid var(--blue); background: var(--blueBg); padding: 5px 11px 5px 5px; }
+.veh img { width: 72px; height: 52px; object-fit: contain; flex: none; }
+.vm { flex: 1; min-width: 0; }
+.vm b { font-size: 16px; display: block; }
+.vm span { font-size: 13px; color: var(--t2); }
+.vp { text-align: right; }
+.vp b { display: block; font-size: 16px; font-weight: 700; }
+.vp span { font-size: 13px; color: var(--ok); }
+.veh.off { opacity: 1; }
+.veh.off img { filter: grayscale(1); opacity: .55; }
+.veh.off .vp span { color: var(--t3); }
+.money { display: inline-block; background: #FDF3D3; color: #6B4E00; border-radius: 8px; padding: 1px 6px; }
+.dark .money { background: #2C2715; color: #F6C22B; }
+.payrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+.payrow .ic { color: var(--t2); }
+.payrow a { margin-left: auto; color: var(--blueT); font-weight: 700; text-decoration: none; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; margin-top: 12px; width: 100%; border: 0; }
+.btn.gold { background: #F6C22B; color: #061230; }
+.btn.quiet { background: var(--s); color: var(--t); border: 1px solid var(--b); }
+.note { display: flex; gap: 10px; padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; margin-top: 12px; }
+.note.info { background: var(--blueBg); color: var(--t); }
+.note.info .ic { color: var(--blueT); }
+.note.warn { background: var(--warnBg); color: var(--t); }
+.note.warn .ic { color: var(--warn); }
+.note b { display: block; }
+
+/* tabs */
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 4; }
+.tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--t3); position: relative; }
+.tabs .on { color: var(--blueT); font-weight: 700; }
+.tabs .on::before { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--blue); }
+
+/* trip */
+.drv { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.av { width: 52px; height: 52px; border-radius: 50%; background: var(--blueBg); color: var(--blueT); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex: none; }
+.plate { margin-left: auto; border: 2px solid var(--t); border-radius: 8px; padding: 4px 8px; font-weight: 700; font-size: 14px; }
+.pin { display: flex; align-items: center; gap: 12px; background: var(--s2); border-radius: 14px; padding: 12px; margin-top: 12px; }
+.pin .d { display: flex; gap: 6px; margin-left: auto; }
+.pin .d span { width: 40px; height: 48px; border-radius: 10px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+.acts { display: flex; gap: 8px; margin-top: 12px; }
+.acts div { flex: 1; height: 56px; border-radius: 14px; border: 1px solid var(--b); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--t2); }
+.foot a { margin-left: auto; color: var(--bad); font-weight: 700; text-decoration: none; }
+.rsum { display:flex; align-items:center; gap:8px; font-size:14px; } .rsum .ic { color: var(--blueT); } .rsum span { margin-left:auto; color: var(--t2); }
+.peek { font-size:13px; color: var(--blueT); text-align:center; margin-top:6px; }
+.bar { height:6px; border-radius:3px; background: var(--s2); margin-top:12px; overflow:hidden; } .bar i { display:block; width:40%; height:100%; background: var(--blue); border-radius:3px; }
+.stars { display:flex; gap:8px; margin-top:6px; } .stars span { width:44px; height:44px; display:flex; align-items:center; justify-content:center; color: var(--b); } .stars span .ic { width:32px; height:32px; } .stars .on { color:#F6C22B; } .stars .on .ic { fill:#F6C22B; }
+.tag.on2 { border:2px solid var(--blue); background: var(--blueBg); font-weight:700; }
+.plain { position:absolute; top:44px; left:0; right:0; bottom:64px; padding:8px 18px; overflow:hidden; }
+.ptop { display:flex; align-items:center; gap:10px; justify-content:space-between; margin:8px 0 12px; } .ptop b { font-size:18px; }
+.card { background: var(--s); border:1px solid var(--b); border-radius:16px; padding:14px; }
+.rrow { display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-bottom:1px solid var(--b); } .rrow.tot { font-size:16px; border:0; } .rrow span { color: var(--t2); } .rrow.tot span { color: var(--t); font-weight:700; }
+.hrow { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--b); min-height:64px; }
+.hrow .fmain span, .place .fmain span { font-size:13px; color: var(--t3); }
+.st.ok { color: var(--ok); } .st.bad { color: var(--bad); } .vp .st { font-size:13px; }
+.inp { border:1px solid var(--b); border-radius:14px; padding:8px 12px; margin-top:10px; min-height:56px; display:flex; flex-direction:column; justify-content:center; } .inp b { font-size:16px; } .inp.tall { min-height:84px; justify-content:flex-start; }
+.offer { display:flex; align-items:center; justify-content:center; gap:22px; margin:16px 0 6px; } .offer b { font-size:32px; } .offer .round { font-size:24px; font-weight:700; }
+.qr { border:2px dashed var(--blue); border-radius:16px; height:170px; margin-top:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color: var(--blueT); } .qr .ic { width:40px; height:40px; } .qr b { color: var(--t); font-size:16px; }
+.or { text-align:center; color: var(--t3); font-size:13px; margin-top:10px; }
+.wal { display:flex; align-items:center; justify-content:space-between; background: var(--s2); border-radius:16px; padding:12px 14px; margin:14px 0 6px; } .wal b { display:block; font-size:20px; }
+.sdot { width: 10px; height: 10px; border-radius: 50%; background: #8F99AD; flex: none; } .sdot.on { background: #0F7552; box-shadow: 0 0 0 3px #E5F5EE; }
+.hot { position: absolute; top: 106px; left: 12px; z-index: 4; height: 36px; border-radius: 18px; background: #FDF3D3; color: #6B4E00; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; font-weight: 700; }
+.earn { display: flex; align-items: flex-end; justify-content: space-between; } .earn b { display: block; font-size: 32px; } .earn a { color: var(--blueT); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 2px; font-size: 14px; }
+.kpis { display: flex; border: 1px solid var(--b); border-radius: 14px; margin-top: 12px; } .kpis div { flex: 1; padding: 8px 12px; } .kpis div + div { border-left: 1px solid var(--b); } .kpis b { display: block; font-size: 18px; }
+.debt { border: 1px solid var(--b); border-radius: 14px; padding: 10px 12px; margin-top: 12px; } .dh { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .dh a { color: var(--blueT); font-weight: 700; text-decoration: none; font-size: 14px; white-space: nowrap; }
+.dbar { height: 8px; border-radius: 4px; background: var(--s2); margin: 8px 0; overflow: hidden; } .dbar i { display: block; height: 100%; background: #E0AC12; border-radius: 4px; }
+.code { display: flex; align-items: center; justify-content: space-between; background: var(--s2); border-radius: 14px; padding: 10px 12px; margin-top: 12px; } .code b { display: block; font-size: 24px; letter-spacing: 3px; }
+.req { display: flex; gap: 14px; align-items: center; } .ring { width: 64px; height: 64px; position: relative; flex: none; } .ring svg { width: 64px; height: 64px; } .ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.req .big { display: block; font-size: 32px; line-height: 1.15; } .offer2 { background: var(--blueBg); color: var(--blueT); border-radius: 6px; padding: 0 6px; font-weight: 700; }
+.av.sm { width: 32px; height: 32px; font-size: 13px; }
+.two { display: flex; gap: 10px; } .two .btn:first-child { flex: 0 0 38%; }
+.nav { position: absolute; top: 52px; left: 12px; right: 12px; z-index: 4; background: var(--navy); color: #fff; border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; min-height: 76px; } .nav > .ic { width: 32px; height: 32px; color: #F6C22B; } .nav b { display: block; font-size: 20px; } .nav span { font-size: 14px; color: #C9D1E3; } .nav div { flex: 1; } .nav .round { background: #1F7BFF; color: #fff; border: 0; }
+.pin2 { display: flex; gap: 10px; justify-content: center; margin: 14px 0 10px; } .pin2 span { width: 56px; height: 64px; border-radius: 12px; border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; } .pin2 .cur { border: 2px solid var(--blue); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .pad span { height: 48px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; border-radius: 10px; background: var(--s2); } .pad span:empty { background: none; }
+.bars { display: flex; gap: 8px; align-items: flex-end; height: 120px; margin-top: 12px; } .bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: flex-end; height: 100%; } .bars i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--blueBg); } .bars i.hi { background: var(--blue); } .bars span { font-size: 13px; color: var(--t3); }
+.st.warn { color: var(--warn); } .place .st { font-size: 13px; font-weight: 700; }
+.note.bad2 { background: var(--badBg); color: var(--t); } .note.bad2 .ic { color: var(--bad); }
+.stars .on svg { fill: #F6C22B; }
+.legend { padding: 0 40px 36px; font-size: 13px; color: #4A5573; max-width: 1900px; line-height: 1.5; }
+.legend b { color: #061230; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; }
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<div class="legend"><b>DRAFT for approval.</b> Colours:<span class="sw" style="background:#1F7BFF"></span>blue = the Ride and Driver colour (route, active tab, links)
+<span class="sw" style="background:#F6C22B"></span>gold = the ONE main button + money
+<span class="sw" style="background:#0F7552"></span>green = Online and good news
+<span class="sw" style="background:#061230"></span>navy = text and base
+<span class="sw" style="background:#C62828"></span>red = SOS and paused only. Font Outfit + Noto Sans Ethiopic only. Amharic text is a draft for a native speaker to check.</div>
+<script>
+var U = '../../../delivery/img/etel-icons.svg#i-';
+function I(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '"><use href="' + U + n + '"/></svg>'; }
+function map(h, route, car, pulse) {
+  var s = '<svg class="map" width="390" height="' + h + '" viewBox="0 0 390 ' + h + '">' +
+    '<rect width="390" height="' + h + '" fill="var(--land)"/>' +
+    '<path d="M0 0 H70 C95 120 60 220 90 330 C110 420 70 520 85 ' + h + ' H0Z" fill="var(--water)"/>' +
+    '<rect x="250" y="110" width="110" height="90" rx="14" fill="var(--park)"/>' +
+    '<g stroke="var(--road2)" stroke-width="5" fill="none"><path d="M100 160 H390 M110 300 H390 M95 440 H390 M150 0 V' + h + ' M215 0 V' + h + ' M330 0 V' + h + '"/></g>' +
+    '<g stroke="var(--road)" stroke-width="12" fill="none" stroke-linecap="round"><path d="M260 -10 V' + (h + 10) + '"/><path d="M90 230 C160 222 300 236 400 228"/></g>' +
+    '<g fill="var(--lab)" font-size="13" font-family="Outfit"><text x="275" y="285">Piassa</text><text x="268" y="96">University</text><text x="12" y="390">Lake Hawassa</text><text x="275" y="420">Tabor</text></g>';
+  if (route) s += '<path d="M150 150 C150 215 170 232 232 238 C262 242 268 300 300 360" stroke="var(--blue)" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="300" cy="360" r="9" fill="var(--s)" stroke="var(--blue)" stroke-width="5"/>' +
+    '<path d="M150 158 c-11-15-16-21-16-29a16 16 0 0 1 32 0c0 8-5 14-16 29z" fill="var(--t)"/><circle cx="150" cy="129" r="6" fill="#F6C22B"/>';
+  else s += '<circle cx="290" cy="330" r="26" fill="var(--blue)" opacity=".18"/><circle cx="290" cy="330" r="9" fill="var(--blue)" stroke="#fff" stroke-width="3"/>';
+  if (pulse) s += '<circle cx="290" cy="330" r="70" fill="var(--blue)" opacity=".10"/><circle cx="290" cy="330" r="40" fill="var(--blue)" opacity=".14"/>' + [[200,250],[340,200],[230,420],[350,420]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="var(--navy)" stroke="#fff" stroke-width="2"/>';}).join('');
+  if (car) s += '<circle cx="245" cy="241" r="20" fill="var(--navy)" stroke="#fff" stroke-width="3"/><path d="M237 247 h16 l-2 -10 h-12z" fill="#F6C22B"/>';
+  return s + '</svg>';
+}
+function topBar(am) {
+  return '<div class="top"><span class="pill"><img src="../img/ride-icon-192.png" alt="">ETEL Ride</span><span class="sp"></span>' +
+    '<span class="chip">' + I('pin', 's') + (am ? 'ሀዋሳ' : 'Hawassa') + '</span>' +
+    '<span class="chip" aria-label="Language">' + (am ? 'አማ' : 'EN') + '</span>' +
+    '<span class="round" aria-label="Menu">' + I('menu') + '</span></div>';
+}
+function tabs(am, on) {
+  var t = am ? [['car', 'ይዘዙ'], ['signal', 'መንገድ ላይ'], ['pin', 'ንቁ'], ['history', 'ታሪክ']] : [['car', 'Book'], ['signal', 'Street Hail'], ['pin', 'Active'], ['history', 'History']];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function status() { return '<div class="status"><span>9:41</span><span>4G &nbsp;80%</span></div>'; }
+
+var SET = new URLSearchParams(location.search).get('set') || '1';
+function mapB(route, car, pulse, hex) { var m = map(844, route, car, pulse); if (hex) m = m.replace('</svg>', hexes() + '</svg>'); return m; }
+function hexes() { function h(x, y) { var p = []; for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i + Math.PI / 6; p.push((x + 26 * Math.cos(a)).toFixed(1) + ',' + (y + 26 * Math.sin(a)).toFixed(1)); } return '<polygon points="' + p.join(' ') + '" fill="#F6C22B" fill-opacity=".28" stroke="#E0AC12" stroke-width="1.5"/>'; }
+  return h(300, 250) + h(345, 275) + h(300, 300) + h(160, 500) + h(205, 525); }
+function dTop(state, am) {
+  var on = state === 'on';
+  return '<div class="top"><span class="pill"><img src="../img/driver-icon-192.png" alt=""><span class="sdot ' + (on ? 'on' : '') + '"></span>' + (on ? (am ? 'መስመር ላይ' : 'Online') : (am ? 'ከመስመር ውጭ' : 'Offline')) + '</span><span class="sp"></span>' +
+    '<span class="chip">' + I('pin', 's') + (am ? 'ሀዋሳ' : 'Hawassa') + '</span><span class="chip" aria-label="Language">' + (am ? 'አማ' : 'EN') + '</span>' +
+    '<span class="round" aria-label="Menu">' + I('menu') + '</span></div>';
+}
+function dTabs(on, am) {
+  var t = am ? [['home', 'ቤት'], ['bolt', 'ቅናሾች'], ['wallet', 'ገንዘብ'], ['message', 'መልእክት'], ['user', 'መገለጫ']] : [['home', 'Home'], ['bolt', 'Offers'], ['wallet', 'Money'], ['message', 'Chats'], ['user', 'Profile']];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function debt(v, lim, am) { var pc = Math.min(100, Math.round(v / lim * 100)); return '<div class="debt"><div class="dh"><b>' + (am ? 'ለኢቴል ያለብዎት' : 'You owe Etel') + '</b><b><span class="money">ETB ' + v + '</span> <span class="sub">/ ' + lim + '</span></b></div><div class="dbar"><i style="width:' + pc + '%"></i></div><div class="dh"><span class="sub">At ETB ' + lim + ', cash trips pause until you pay.</span><a href="#">Pay now</a></div></div>'; }
+var SCR = [];
+if (SET === '1') {
+SCR.push(['1. Home: offline', 'Big map with busy areas. Header: Offline status, city, language, menu (no floating buttons). Earned today, trips, hours, rating. What you owe Etel is always visible. One gold button: Go online.', 'light', function (am) {
+  return status() + mapB(false, false, false, true) + dTop('off', am) + '<span class="hot">' + I('flame', 's') + (am ? 'ስራ የበዛበት፦ ፒያሳ፣ ታቦር' : 'Busy now: Piassa, Tabor') + '</span>' +
+    '<div class="sheet"><div class="grab"></div><div class="earn"><div><span class="sub">' + (am ? 'ዛሬ ያገኙት' : 'Earned today') + '</span><b><span class="money">ETB 1,240</span></b></div><a href="#">' + (am ? 'ዝርዝር' : 'Details') + I('right', 's') + '</a></div>' +
+    '<div class="kpis"><div><span class="sub">' + (am ? 'ጉዞዎች' : 'Trips') + '</span><b>9</b></div><div><span class="sub">' + (am ? 'በመስመር' : 'Online') + '</span><b>5 h 10</b></div><div><span class="sub">' + (am ? 'ደረጃ' : 'Rating') + '</span><b>4.8</b></div></div>' +
+    debt(180, 500, am) + '<button class="btn gold">' + I('bolt') + (am ? 'መስመር ላይ ይግቡ' : 'Go online') + '</button></div>' + dTabs(0, am);
+}]);
+SCR.push(['2. Online: waiting for trips', 'Green Online status. The driver code for Street Hail is one tap away. Go offline is quiet, not a gold button.', 'light', function () {
+  return status() + mapB(false, false, true, true) + dTop('on') + '<span class="hot">' + I('flame', 's') + 'Busy now: Piassa, Tabor</span>' +
+    '<div class="sheet"><div class="grab"></div><h2>Looking for trips</h2><div class="sub">You are online. Requests near you show here.</div>' +
+    '<div class="code"><div><span class="sub">Your driver code (Street Hail)</span><b>3B45</b></div><span class="round" aria-label="Show QR">' + I('grid') + '</span></div>' +
+    '<div class="chips"><span class="tag">' + I('flame', 's') + 'Busy areas</span><span class="tag">' + I('users', 's') + 'Post a group trip</span></div>' +
+    '<button class="btn quiet">' + I('x') + 'Go offline</button></div>' + dTabs(0);
+}]);
+SCR.push(['3. New ride request', 'Big, clear: what you earn, how far to pickup, the trip. 15-second ring. Rider offer shown as a tag; Counter-offer is a link. Decline quiet, Accept gold.', 'light', function () {
+  return status() + mapB(true) + '<div class="sheet"><div class="grab"></div>' +
+    '<div class="req"><div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" stroke="var(--s2)" stroke-width="5" fill="none"/><circle cx="22" cy="22" r="19" stroke="var(--blue)" stroke-width="5" fill="none" stroke-dasharray="119" stroke-dashoffset="40" transform="rotate(-90 22 22)" stroke-linecap="round"/></svg><b>12</b></div>' +
+    '<div><span class="sub">New ride · Bajaj · <span class="offer2">Rider offer</span></span><b class="big"><span class="money">ETB 305</span></b><span class="sub">Cash · you keep ETB 290</span></div></div>' +
+    '<div class="kpis"><div><span class="sub">To pickup</span><b>0.8 km</b></div><div><span class="sub">Trip</span><b>4.1 km</b></div><div><span class="sub">Time</span><b>14 min</b></div></div>' +
+    '<div class="field" style="padding:2px 12px"><div class="frow" style="min-height:44px"><span class="dotA"></span><div class="fmain"><b style="font-size:15px">Near Tecno Campus gate</b></div></div><div class="frow" style="min-height:44px"><span class="dotB"></span><div class="fmain"><b style="font-size:15px">Haile Resort</b></div></div></div>' +
+    '<div class="foot"><span class="av sm">SB</span>Selam B. · ' + I('star', 's') + ' 4.9 · 41 trips<a href="#" style="color:var(--blueT)">Counter-offer</a></div>' +
+    '<div class="two"><button class="btn quiet">Decline</button><button class="btn gold">Accept</button></div></div>';
+}]);
+SCR.push(['4. Going to pickup (dark)', 'True dark for night driving. Next turn in big text, Open in Maps (Google, Waze or the phone map). Call and message the rider. "I have arrived" is the one gold button.', 'dark', function () {
+  return status() + mapB(true, true) + '<div class="nav">' + I('up-right') + '<div><b>Turn right in 200 m</b><span>onto Atote Road</span></div><span class="round" aria-label="Open in Maps">' + I('nav') + '</span></div>' +
+    '<span class="sos" style="top:150px">' + I('shield', 's') + 'SOS</span>' +
+    '<div class="sheet"><div class="grab"></div><h2>Pick up Selam</h2><div class="sub">Near Tecno Campus gate · 0.8 km · 3 min</div>' +
+    '<div class="acts"><div>' + I('phone') + 'Call</div><div>' + I('message') + 'Message</div><div>' + I('x') + 'Cancel</div></div>' +
+    '<button class="btn gold">' + I('check') + 'I have arrived</button></div>';
+}]);
+SCR.push(['5. Start the trip with the PIN', 'The rider tells a 4-digit PIN. Big boxes and a number pad. Waiting time shows (it may earn a waiting charge). Start is gold and works only with the right PIN.', 'light', function () {
+  var k = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  return status() + mapB(true) + '<div class="sheet"><div class="grab"></div><h2>Ask Selam for the trip PIN</h2><div class="sub">' + I('clock', 's') + ' Waiting 2:40 · free until 3:00</div>' +
+    '<div class="pin2"><span>4</span><span>7</span><span class="cur"></span><span></span></div>' +
+    '<div class="pad">' + k.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
+    '<button class="btn gold" style="opacity:.55">Start trip</button></div>';
+}]);
+SCR.push(['6. Home in Amharic (draft words)', 'Same Home screen in Amharic with Noto Sans Ethiopic. A native speaker must check the words.', 'light', function () { return SCR[0][3](true); }]);
+} else {
+SCR.push(['7. On the trip', 'Live meter: time, km, waiting. Drop-off and next turn. End trip is gold. SOS always on the map.', 'light', function () {
+  return status() + mapB(true, true) + '<div class="nav">' + I('up') + '<div><b>Straight 1.2 km</b><span>then left to Haile Resort</span></div><span class="round" aria-label="Open in Maps">' + I('nav') + '</span></div><span class="sos" style="top:150px">' + I('shield', 's') + 'SOS</span>' +
+    '<div class="sheet"><div class="grab"></div><h2>To Haile Resort</h2><div class="sub">Arrive 9:55 · 3.2 km left</div>' +
+    '<div class="kpis"><div><span class="sub">Time</span><b>8:12</b></div><div><span class="sub">Distance</span><b>0.9 km</b></div><div><span class="sub">Price now</span><b><span class="money">305</span></b></div></div>' +
+    '<button class="btn gold">' + I('check') + 'End trip</button></div>';
+}]);
+SCR.push(['8. Collect cash and rate', 'One big number to collect. Tip shows if the rider added one. Stars for the rider. "Cash received" is gold.', 'light', function () {
+  return status() + mapB(true) + '<div class="sheet"><div class="grab"></div><div class="sub">Trip done · 14 min · 4.1 km</div><h2>Collect <span class="money">ETB 325</span> cash</h2>' +
+    '<div class="rrow"><span>Trip</span><b>305.00</b></div><div class="rrow"><span>Tip from Selam</span><b>20.00</b></div><div class="rrow tot"><span>You keep</span><b>310.00</b></div>' +
+    '<div class="lbl">How was Selam?</div><div class="stars">' + [1,2,3,4,5].map(function (i) { return '<span class="on">' + I('star') + '</span>'; }).join('') + '</div>' +
+    '<button class="btn gold">' + I('cash') + 'Cash received</button></div>';
+}]);
+SCR.push(['9. Money', 'Today and this week, a simple 7-day bar, what you keep and tips. What you owe Etel with Pay now. Cash out to Telebirr or bank. No fee percent.', 'light', function () {
+  var d = [40, 65, 30, 80, 55, 90, 70], n = ['M','T','W','T','F','S','S'];
+  return status() + '<div class="plain"><div class="ptop"><b style="font-size:24px">Money</b><span class="sp"></span><span class="tag on2">This week</span></div>' +
+    '<div class="card"><span class="sub">You keep this week</span><h2><span class="money">ETB 6,480</span></h2><span class="sub">52 trips · 38 h online · tips ETB 210</span>' +
+    '<div class="bars">' + d.map(function (h, i) { return '<div><i style="height:' + h + 'px" class="' + (i === 5 ? 'hi' : '') + '"></i><span>' + n[i] + '</span></div>'; }).join('') + '</div></div>' +
+    debt(180, 500) +
+    '<div class="place"><span class="pico">' + I('download') + '</span><div class="fmain"><b style="font-size:15px">Cash out</b><span>ETB 540 ready · Telebirr or bank</span></div>' + I('right') + '</div>' +
+    '<div class="place"><span class="pico">' + I('file') + '</span><div class="fmain"><b style="font-size:15px">Weekly statement</b><span>Every trip, tips and hours</span></div>' + I('right') + '</div>' +
+    '<div class="place"><span class="pico">' + I('flame') + '</span><div class="fmain"><b style="font-size:15px">Fuel log</b><span>Track what you spend</span></div>' + I('right') + '</div></div>' + dTabs(2);
+}]);
+SCR.push(['10. Offers (was "Pull")', 'Special trips that pay more (VIP, special areas) and group trips, in one list with a clear name. Each card: where, how much, how far.', 'light', function () {
+  function o(t, a, b, p, tag) { return '<div class="veh"><span class="pico">' + I(t) + '</span><div class="vm"><b>' + a + '</b><span>' + b + '</span></div><div class="vp"><b><span class="money">ETB ' + p + '</span></b><span>' + tag + '</span></div></div>'; }
+  return status() + '<div class="plain"><div class="ptop"><b style="font-size:24px">Offers</b></div><div class="sub">Trips that pay more, near you now.</div>' +
+    '<div class="lbl">Special trips</div>' + o('star', 'Airport to Haile Resort', 'VIP · 12 km', '650', '2.1 km away') + o('pin', 'Bus station area', 'Special area · +ETB 30', '180', '1.4 km away') +
+    '<div class="lbl">Group trips</div>' + o('users', 'Piassa → Wondo Genet', '3 of 4 seats taken', '400', 'leaves 10:30') +
+    '<div class="note info">' + I('bolt') + '<div>Offers come and go fast. Turn on notifications so you do not miss one.</div></div></div>' + dTabs(1);
+}]);
+SCR.push(['11. Profile and documents', 'Documents with clear status and end dates (warning 30 days before). Vehicle, rating, extra job (deliveries), invite.', 'light', function () {
+  function d(a, b, c) { return '<div class="place"><span class="pico">' + I('file') + '</span><div class="fmain"><b style="font-size:15px">' + a + '</b><span>' + b + '</span></div><span class="st ' + c + '">' + (c === 'ok' ? 'OK' : c === 'warn' ? 'Soon' : 'Missing') + '</span></div>'; }
+  return status() + '<div class="plain"><div class="drv" style="margin-top:4px"><span class="av">TM</span><div><b style="font-size:18px">Tesfaye Mekonnen</b><div class="sub">' + I('star', 's') + ' 4.8 · 312 trips · Verified</div></div></div>' +
+    '<div class="veh" style="margin-top:12px"><img src="../../../delivery/img/vehicles/bajaj.png" alt=""><div class="vm"><b>Bajaj · 3-B 45218</b><span>Blue · 3 seats</span></div></div>' +
+    '<div class="lbl">Documents</div>' + d('Driving licence', 'Ends 3 Jun 2027', 'ok') + d('Insurance', 'Ends in 21 days · renew now', 'warn') + d('Technical inspection', 'Ends 10 Mar 2027', 'ok') + d('Road fund', 'Not added', 'bad') +
+    '<div class="place"><span class="pico">' + I('package') + '</span><div class="fmain"><b style="font-size:15px">Extra job: deliveries</b><span>Earn more with the same vehicle</span></div>' + I('right') + '</div></div>' + dTabs(4);
+}]);
+SCR.push(['12. Over the cash limit', 'When the debt passes the limit, the driver sees why and how to fix it in one place. Online trips that are paid by app still come.', 'light', function () {
+  return status() + mapB(false, false, false, true) + dTop('on') +
+    '<div class="sheet"><div class="grab"></div><div class="note bad2" style="margin-top:0">' + I('alert') + '<div><b>Cash trips are paused</b>You owe Etel ETB 520. The limit is ETB 500. Trips paid by ETEL Pay still come.</div></div>' +
+    debt(520, 500) +
+    '<div class="lbl">Pay with</div><div class="chips"><span class="tag on2">Telebirr</span><span class="tag">CBE</span><span class="tag">Abyssinia</span><span class="tag">ETEL Pay</span></div>' +
+    '<button class="btn gold">Pay ETB 520 now</button></div>' + dTabs(0);
+}]);
+}
+var board = document.getElementById('board');
+var only = null;
+SCR.forEach(function (s, i) {
+  if (only !== null && String(i) !== only) return;
+  var c = document.createElement('div'); c.className = 'col';
+  c.innerHTML = '<div class="cap">' + s[0] + '<small>' + s[1] + '</small></div><div class="phone ' + s[2] + '">' + s[3](false) + '</div>';
+  var ph = c.querySelector('.phone'); if (!ph.querySelector('.tabs')) { var sh = ph.querySelector('.sheet'); if (sh) sh.style.bottom = '0'; var pl = ph.querySelector('.plain'); if (pl) pl.style.bottom = '0'; }
+  board.appendChild(c);
+});
+</script>
+</body>
+</html>
