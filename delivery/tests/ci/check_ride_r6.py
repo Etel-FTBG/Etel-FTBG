@@ -11,7 +11,7 @@ def need(c, m):
 idx = rd('ride/index.html'); css = rd('css/ride-pay.css'); js = rd('js/ride-pay.js'); tip = rd('js/ride-tip.js'); rc = rd('js/ride-receipt.js'); sw = rd('sw.js')
 need('ride-pay.css?v=1' in idx and idx.find('ride-pay.css') > idx.find('ride-trip.css'), 'ride/index.html must load ride-pay.css after ride-trip.css')
 need('ride-pay.js?v=1' in idx and idx.find('ride-pay.js') > idx.find('ride-trip.js'), 'ride/index.html must load ride-pay.js after ride-trip.js')
-need('ride-tip.js?v=3' in idx and 'ride-receipt.js?v=6' in idx, 'ride-tip.js v3 and ride-receipt.js v6 must be linked')
+need('ride-tip.js?v=3' in idx and re.search(r'ride-receipt.js\?v=([6-9]|\d{2})', idx), 'ride-tip.js v3 and ride-receipt.js v6 or newer must be linked')
 for k in ('data-r6', 'confirmPayment', 'openEtelPayWallet', 'showRoutePath', 'setStar', 'submitRating', 'skipRating', 'EtelRideTip', 'role="radiogroup"', 'role="status"', 'etel:lang', 'data-no-i18n'):
     need(k in js or k.replace('"', "'") in js, 'ride-pay.js is missing: ' + k)
 for k in ('html[data-r6', 'min-height:44px', 'var(--brand-primary', 'var(--brand-on-primary', 'var(--brand-accent'):

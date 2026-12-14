@@ -37,7 +37,7 @@ for f, v in (('driver-d0.css', '?v=1'), ('driver-d0.js', '?v=1'), ('driver-debt-
              ('driver-commission-note.js', '?v=2'), ('driver-statement.js', '?v=3'), ('driver-i18n.js', '?v=10'), ('driver-bundle.css', '?v=1.7'), ('etel-driver-premium.css', '?v=20261214')):
     need(f + v in idx, 'driver/index.html: %s must be %s' % (f, v))
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
-need(m and int(m.group(1)) >= 405, 'sw.js CACHE_NAME must be etel-v405 or newer')
+need(m and int(m.group(1)) >= 406, 'sw.js CACHE_NAME must be etel-v406 or newer')
 if bad:
     print('FAIL check_driver_d0'); [print(' -', b) for b in bad]; sys.exit(1)
 print('ok check_driver_d0')

@@ -1930,8 +1930,17 @@ case 'ride_receipt': {
         if (intval($r['driver_id']) === intval($u['id'])) $note = 'The promo discount was paid by Etel. Your earnings are not reduced.';
         else $note = 'The promo discount was paid by Etel.';
     }
+    /* A tip is paid on its own (bank or Chapa, one per trip). It is shown under the total and is NOT part of it. */
+    $tip = null;
+    try {
+        $tq = $pdo->prepare("SELECT amount, status FROM ride_tips WHERE ride_id=? AND status IN ('pending','approved') LIMIT 1");
+        $tq->execute(array($id));
+        $tr = $tq->fetch();
+        if ($tr) $tip = array('etb' => round(floatval($tr['amount']), 2), 'status' => $tr['status']);
+    } catch (Exception $e) { /* no tips table yet = no tip */ }
     ok(array(
         'note'       => $note,
+        'tip'        => $tip,
         'receipt_no' => 'ETEL-R' . str_pad((string) intval($r['id']), 6, '0', STR_PAD_LEFT),
         'ride_id'    => intval($r['id']),
         'rider'      => $r['passenger_name'],
