@@ -10,7 +10,7 @@ def need(c, m):
     if not c: bad.append(m)
 idx = rd('ride/index.html'); css = rd('css/ride-trip.css'); js = rd('js/ride-trip.js'); sw = rd('sw.js')
 need('ride-trip.css?v=1' in idx and idx.find('ride-trip.css') > idx.find('ride-nodriver.css'), 'ride/index.html must load ride-trip.css after ride-nodriver.css')
-need('ride-trip.js?v=1' in idx and idx.find('ride-trip.js') > idx.find('ride-nodriver.js'), 'ride/index.html must load ride-trip.js after ride-nodriver.js')
+need(re.search(r'ride-trip.js\?v=[1-9]', idx) and idx.find('ride-trip.js') > idx.find('ride-nodriver.js'), 'ride/index.html must load ride-trip.js after ride-nodriver.js')
 for k in ('data-r5', 'r5-s', 'r5-a', 'showCancelReasons', 'callDriver', 'RideChat', 'etel-share-trip-btn', 'EtelSafety', 'showRideIssues', 'showRoutePath', 'openDriverModal', 'etel-pin-card', 'MutationObserver', 'etel:lang', 'progressbar', 'role="status"'):
     need(k in js or k.replace('"', "'") in js, 'ride-trip.js is missing: ' + k)
 for k in ('html[data-r5', 'var(--rf-blue', 'var(--rf-t', 'min-height:44px', 'min-height:60px', '#etel-pin-card'):
