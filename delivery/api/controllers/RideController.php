@@ -1868,6 +1868,7 @@ case 'ride_history': {
         "SELECT r.id, r.pickup_address, r.dropoff_address, r.distance_km, r.fare_paid, r.fare_final,
                 r.status, r.rating, r.created_at, r.completed_at, r.assigned_at,
                 r.payment_method, r.open_trip, r.traveled_km,
+                r.pickup_lat, r.pickup_lng, r.dropoff_lat, r.dropoff_lng,
                 d.name AS driver_name, d.phone AS driver_phone,
                 rd.vehicle_type, rd.vehicle_plate, rd.vehicle_color
          FROM rides r

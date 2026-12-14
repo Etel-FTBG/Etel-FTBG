@@ -477,3 +477,9 @@ Pictures 6, 4, 7. No server change. Additive layer: `css/ride-trip.css` (v1) and
 - States: loading (status line + placeholders), empty ("No trips yet" + Book a ride), error (Try again, calls `switchRideTab('history')`), offline note. The state is read from the history request itself (the old messages are translated).
 - Tests: `tests/ci/check_ride_r7.py` (in CI), `tests/ui_ride_r7.js` (292 checks, 3 widths x light/dark x English/Amharic; fails on old code). sw etel-v402.
 
+
+## Ride History coordinates (draft PR, 14 Dec 2026; follow-up of R7)
+- Server change, one file: `api/controllers/RideController.php`, action `ride_history`. The SELECT now also returns `pickup_lat, pickup_lng, dropoff_lat, dropoff_lng` for the rider's own last 30 completed/cancelled trips (NULL if a trip has none). Nothing else changed: a cancelled trip is still fare 0 and `not_charged`; a rider never sees another rider's trips.
+- Why: R7 "Book <drop-off> again" needs the drop-off coordinates. Before, it only worked for places saved on the phone. Now it works for every trip that has coordinates; with NULL coordinates the button stays hidden.
+- No client file changed (`js/ride-history.js` already reads `dropoff_lat` / `dropoff_lng`), so the service-worker cache stays etel-v402.
+- Tests: `tests/ride_history_coords_smoke.py` (runs in `run_integration.sh`; fails on the old code, passes on the new), `tests/ui_ride_r7.js` (2 new checks).

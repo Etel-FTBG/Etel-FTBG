@@ -43,7 +43,7 @@ async function open(b0, W, H, theme, lang, M) {
     const u = new URL(r.request().url()); const ga = u.searchParams.get('action') || body.action;
     if (ga === 'get_service_areas') return r.fulfill(J({ enforced: true, areas: [AREA], current: AREA }));
     if (ga === 'my_active_ride' || ga === 'ride_status') return r.fulfill(J(null));
-    if (ga === 'ride_history') { M.calls.push('history'); if (M.hold) await new Promise(x => setTimeout(x, M.hold)); if (M.fail) return r.abort().catch(() => {}); return r.fulfill(J({ rides: M.empty ? [] : ROWS })).catch(() => {}); }
+    if (ga === 'ride_history') { M.calls.push('history'); if (M.hold) await new Promise(x => setTimeout(x, M.hold)); if (M.fail) return r.abort().catch(() => {}); return r.fulfill(J({ rides: M.empty ? [] : (M.coords ? ROWS.map(x => Object.assign({}, x, { dropoff_lat: '7.0700000', dropoff_lng: '38.4900000' })) : ROWS) })).catch(() => {}); }
     return r.fulfill(J({}));
   });
   await p.goto('http://127.0.0.1:' + srv.address().port + '/delivery/ride/index.html', { waitUntil: 'load' }); await p.waitForTimeout(3000);
@@ -117,6 +117,10 @@ const PAGE = () => {
     if (W === 390 && theme === 'light') {
       { const { ctx, p, errs } = await mk({ noRecent: true });
         t(tag + 'rebook: no known coordinates = no rebook button', (await V(p, '.r7-row')) && !(await V(p, '.r7-again'))); await ctx.close(); }
+      { const { ctx, p, errs } = await mk({ noRecent: true, coords: true });
+        t(tag + 'rebook: the server sends drop-off coordinates = Book again shows without saved places', (await V(p, '.r7-again')) && (lang === 'am' || (await TX(p, '.r7-again')) === 'Book Haile Resort again'));
+        await stubs(p); await p.click('.r7-again'); await p.waitForTimeout(300);
+        t(tag + 'rebook: the drop-off is set from the server coordinates', (await p.evaluate(() => window.__n.dropoff)).join() === '7.07,38.49,Haile Resort'); await ctx.close(); }
       { const { ctx, p, errs } = await mk({ empty: true });
         t(tag + 'empty: "No trips yet" and a Book a ride button', (await TX(p, '.r7-eh')) === (am ? 'እስካሁን ጉዞ የለም' : 'No trips yet') && await V(p, '.r7-btn') && !(await V(p, '.r7-row')));
         await general(p, errs, 'empty'); await p.click('.r7-btn'); await p.waitForTimeout(300); t(tag + 'empty: Book a ride opens Book', await V(p, '#view-book')); await ctx.close(); }
