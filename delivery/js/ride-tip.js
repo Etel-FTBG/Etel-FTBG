@@ -45,7 +45,7 @@
         done();
     }
 
-    function open(rideId) {
+    function open(rideId, pre) {
         if (!token()) return;
         if (!rideId) { shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">Tip after a completed trip.</p>'); return; }
         shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">Loading...</p>');
@@ -57,11 +57,11 @@
                 return;
             }
             if (!d.eligible) { shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">' + esc(d.reason || 'You cannot tip for this trip') + '</p>'); return; }
-            form(rideId, d);
+            form(rideId, d, pre);
         }).catch(function () { shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">Could not load. Try again.</p>'); });
     }
 
-    function form(rideId, d) {
+    function form(rideId, d, pre) {
         var amount = 0, bank = '';
         var chips = (d.presets || [10, 20, 50, 100]).map(function (p) { return '<button type="button" class="tp-chip" data-a="' + p + '">ETB ' + p + '</button>'; }).join('');
         var accs = (d.accounts || []).map(function (a) {
@@ -88,6 +88,11 @@
         document.getElementById('tp-amount').oninput = function () { amount = parseFloat(this.value) || 0; for (var j = 0; j < cs.length; j++) cs[j].className = 'tp-chip'; };
         var cp = o.querySelectorAll('.tp-copy');
         for (i = 0; i < cp.length; i++) cp[i].onclick = function () { bank = this.getAttribute('data-k'); copy(this.getAttribute('data-n'), this); };
+        pre = parseFloat(pre) || 0;
+        if (pre >= 5) {
+            var hit = null; for (i = 0; i < cs.length; i++) { if (parseFloat(cs[i].getAttribute('data-a')) === pre) hit = cs[i]; }
+            if (hit) hit.onclick(); else { amount = pre; document.getElementById('tp-amount').value = pre; }
+        }
         var cb = document.getElementById('tp-chapa');
         if (cb) cb.onclick = function () {
             if (!(amount >= 5)) { note('Choose an amount of at least ETB 5', true); return; }
@@ -142,6 +147,7 @@
         };
         anchor.parentNode.insertBefore(row, anchor);
     }
+    window.EtelRideTip = { open: open };
     function init() { addRatingButton(); addProfileRow(); }
     var mo = new MutationObserver(function () { addRatingButton(); addProfileRow(); });
     function start() { init(); try { mo.observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
