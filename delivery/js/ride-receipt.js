@@ -35,6 +35,7 @@
         (r.lines || []).forEach(function (l) { L.push(l.label + ': ' + money(l.etb)); });
         L.push('Total: ' + money(r.total) + ' (' + r.payment + ')');
         if (r.note) L.push(r.note);
+        if (r.tip) L.push('Tip for the driver: ' + money(r.tip.etb) + ' (not in the total)');
         L.push('', 'Thank you for riding with ETEL.');
         return L.join('\n');
     }
@@ -69,8 +70,8 @@
     function close() { if (host) host.style.display = 'none'; }
     function view(inner) { build(); host.style.display = 'block'; try { shadow.querySelector('.bg').className = 'bg' + (doc.documentElement.getAttribute('data-etel-theme') === 'dark' ? ' dk' : ''); } catch (e) {} shadow.getElementById('body').innerHTML = inner; var x = shadow.getElementById('x'); if (x) x.onclick = close; }
     function am() { try { return localStorage.getItem('etel_lang') === 'am'; } catch (e) { return false; } }
-    var L = { en: { rc: 'Receipt', back: 'Back', share: 'Share', cash: 'Paid in cash to', by: 'Paid by', dl: 'Download PDF', help: 'Help with this trip', copy: 'Copy', total: 'Total, ETB', printer: 'Print on receipt printer', load: 'Loading your receipt…' },
-              am: { rc: 'ደረሰኝ', back: 'ተመለስ', share: 'አጋራ', cash: 'በጥሬ ገንዘብ የተከፈለ ለ', by: 'የተከፈለው በ', dl: 'PDF አውርድ', help: 'ስለዚህ ጉዞ እገዛ', copy: 'ቅዳ', total: 'ጠቅላላ፣ ETB', printer: 'በደረሰኝ አታሚ አትም', load: 'ደረሰኝዎን በመጫን ላይ…' } };
+    var L = { en: { rc: 'Receipt', back: 'Back', share: 'Share', cash: 'Paid in cash to', by: 'Paid by', dl: 'Download PDF', help: 'Help with this trip', tip: 'Tip for the driver', tipWait: 'waiting for Etel to confirm', tipSent: 'sent to the driver', lost: 'I lost something', tipNote: 'Paid on its own. Not part of the total above.', copy: 'Copy', total: 'Total, ETB', printer: 'Print on receipt printer', load: 'Loading your receipt…' },
+              am: { rc: 'ደረሰኝ', back: 'ተመለስ', share: 'አጋራ', cash: 'በጥሬ ገንዘብ የተከፈለ ለ', by: 'የተከፈለው በ', dl: 'PDF አውርድ', help: 'ስለዚህ ጉዞ እገዛ', tip: 'ለሹፌሩ ቲፕ', tipWait: 'ኢቴል እስኪያረጋግጥ በመጠበቅ ላይ', tipSent: 'ለሹፌሩ ተልኳል', lost: 'የጠፋብኝ ነገር አለ', tipNote: 'ራሱን ችሎ የተከፈለ ነው። ከላይ ባለው ጠቅላላ ውስጥ አይካተትም።', copy: 'ቅዳ', total: 'ጠቅላላ፣ ETB', printer: 'በደረሰኝ አታሚ አትም', load: 'ደረሰኝዎን በመጫን ላይ…' } };
     function lx(k) { return (am() ? L.am : L.en)[k]; }
     var SVG = { back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
                 dl: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>', help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5M12 17h.01"/></svg>' };
@@ -79,6 +80,10 @@
     function dmy(s) { if (!s) return ''; try { var d = new Date(String(s).replace(' ', 'T')); if (isNaN(d)) return when(s); return d.toLocaleDateString(am() ? 'am-ET' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + hm(s); } catch (e) { return when(s); } }
     function big(v) { v = parseFloat(v) || 0; return 'ETB ' + (v === Math.round(v) ? String(Math.round(v)) : v.toFixed(2)); }
 
+    function tipRow(r) {
+        if (!r.tip) return '';
+        return '<div class="ln" style="margin-top:8px"><span>' + lx('tip') + ' (' + (r.tip.status === 'approved' ? lx('tipSent') : lx('tipWait')) + ')</span><b>' + (parseFloat(r.tip.etb) || 0).toFixed(2) + '</b></div><div class="dim">' + lx('tipNote') + '</div>';
+    }
     function render(r) {
         current = r;
         var lines = (r.lines || []).map(function (l) { return '<div class="ln"><span>' + esc(l.label) + '</span><b>' + (parseFloat(l.etb) < 0 ? '- ' : '') + Math.abs(parseFloat(l.etb) || 0).toFixed(2) + '</b></div>'; }).join('');
@@ -87,8 +92,9 @@
         view(HEAD() + '<div class="paper"><div class="no">' + esc(dmy(r.completed_at)) + ' · ' + esc(r.receipt_no) + '</div><div class="big">' + big(r.total) + '</div>' +
             '<div class="dim">' + pay + (who ? ' ' + who : '') + '</div>' +
             '<div class="rt"><div class="pt"><span class="dot"></span><span class="n">' + esc(r.pickup || '-') + '</span></div><div class="pt"><span class="sq"></span><span class="n">' + esc(r.dropoff || '-') + '</span><span class="tm">' + esc(hm(r.completed_at)) + '</span></div></div>' +
-            lines + '<div class="tot"><span>' + lx('total') + '</span><span>' + (parseFloat(r.total) || 0).toFixed(2) + '</span></div>' + (r.note ? '<div class="dim" style="margin-top:8px">' + esc(r.note) + '</div>' : '') + '</div>' +
+            lines + '<div class="tot"><span>' + lx('total') + '</span><span>' + (parseFloat(r.total) || 0).toFixed(2) + '</span></div>' + (r.note ? '<div class="dim" style="margin-top:8px">' + esc(r.note) + '</div>' : '') + tipRow(r) + '</div>' +
             '<div class="row"><button class="b" id="print">' + SVG.dl + '<span>' + lx('dl') + '</span></button></div>' +
+            (String(r.status || 'completed') === 'completed' && r.ride_id && typeof window.etelOpenLostItem === 'function' ? '<div class="row"><button class="b" id="lost"><span>' + lx('lost') + '</span></button></div>' : '') +
             '<div class="row"><button class="b" id="help">' + SVG.help + '<span>' + lx('help') + '</span></button></div>' +
             '<div class="row"><button class="b s" id="copy">' + lx('copy') + '</button>' + (window.EtelRidePrinter && window.EtelRidePrinter.isSupported() ? '<button class="b s" id="thermal">' + lx('printer') + '</button>' : '') + '</div>' +
             '<div class="dim" id="msg" role="status" style="min-height:20px;margin-top:8px;text-align:center"></div>');
@@ -98,6 +104,7 @@
             if (navigator.share) { navigator.share({ title: 'ETEL Ride receipt ' + r.receipt_no, text: t }).catch(function () {}); }
             else copy(t, msg);
         };
+        var lb = shadow.getElementById('lost'); if (lb) lb.onclick = function () { close(); try { if (typeof window.etelOpenLostItem === 'function') window.etelOpenLostItem(r.ride_id); } catch (e) {} };
         shadow.getElementById('help').onclick = function () { close(); try { if (typeof window.showRideIssues === 'function') window.showRideIssues(); } catch (e) {} };
         shadow.getElementById('copy').onclick = function () { copy(asText(r), msg); };
         shadow.getElementById('print').onclick = function () { printIt(r); };

@@ -12,11 +12,11 @@ window.__etelRideMenu = true;
 var T = {
   en: { title: 'Menu and account', back: 'Back', rider: 'Rider', pay: 'ETEL Pay', paySub: 'Pay trips from your wallet', wallet: 'Open wallet',
         places: 'Saved places', placesS: 'Home, Work', safety: 'Safety', safetyS: 'Trusted contacts, trip sharing', promo: 'Promo codes', promoS: 'Make a code for riders',
-        invite: 'Invite friends', inviteS: 'Earn ETB with friends', settings: 'Settings', settingsS: 'Language, dark mode, notifications', help: 'Help and support', helpS: 'Ask us a question, report a problem',
+        invite: 'Invite friends', inviteS: 'Earn ETB with friends', settings: 'Settings', settingsS: 'Language, dark mode, notifications', help: 'Help and support', helpS: 'Lost item, report a problem', lost: 'Lost item', lostS: 'Tell your driver you left something', prob: 'Report a problem', probS: 'About a trip or the app', sup: 'Contact support', supS: 'Write to the Etel team',
         more: 'More', moreS: 'History, messages, security, apps', less: 'Show less', logout: 'Log out', trips: 'Trips', spent: 'Spent', rating: 'Rating', off: 'No connection. Some rows need the internet.', loadName: 'Loading your name' },
   am: { title: 'ምናሌና መለያ', back: 'ተመለስ', rider: 'መንገደኛ', pay: 'ኢቴል ክፍያ', paySub: 'ጉዞዎችን ከቦርሳዎ ይክፈሉ', wallet: 'ቦርሳውን ክፈት',
         places: 'የተቀመጡ ቦታዎች', placesS: 'ቤት፣ ሥራ', safety: 'ደህንነት', safetyS: 'የታመኑ ሰዎች፣ ጉዞ ማጋራት', promo: 'የቅናሽ ኮዶች', promoS: 'ለመንገደኞች ኮድ ያዘጋጁ',
-        invite: 'ጓደኞችን ጋብዝ', inviteS: 'ከጓደኞች ጋር ብር ያግኙ', settings: 'ቅንብሮች', settingsS: 'ቋንቋ፣ ጨለማ ገጽታ፣ ማሳወቂያዎች', help: 'እገዛና ድጋፍ', helpS: 'ጥያቄ ይጠይቁ፣ ችግር ያሳውቁ',
+        invite: 'ጓደኞችን ጋብዝ', inviteS: 'ከጓደኞች ጋር ብር ያግኙ', settings: 'ቅንብሮች', settingsS: 'ቋንቋ፣ ጨለማ ገጽታ፣ ማሳወቂያዎች', help: 'እገዛና ድጋፍ', helpS: 'የጠፋ ነገር፣ ችግር ያሳውቁ', lost: 'የጠፋ ነገር', lostS: 'የረሱትን ነገር ለሹፌርዎ ይንገሩ', prob: 'ችግር ያሳውቁ', probS: 'ስለ ጉዞ ወይም መተግበሪያው', sup: 'ድጋፍን ያነጋግሩ', supS: 'ለኢቴል ቡድን ይጻፉ',
         more: 'ተጨማሪ', moreS: 'ታሪክ፣ መልዕክቶች፣ ደህንነት፣ መተግበሪያዎች', less: 'ያነሰ አሳይ', logout: 'ውጣ', trips: 'ጉዞዎች', spent: 'ወጪ', rating: 'ደረጃ', off: 'ግንኙነት የለም። አንዳንድ ረድፎች ኢንተርኔት ይፈልጋሉ።', loadName: 'ስምዎን በመጫን ላይ' }
 };
 /* main rows: icon, text keys, and the OLD row each one presses */
@@ -28,7 +28,7 @@ var MAIN = [
   { id: 'settings', ic: 'sliders', t: 'settings', s: 'settingsS', sel: '[onclick*="openRideSettings"]' },
   { id: 'help', ic: 'help', t: 'help', s: 'helpS', sel: '#r0-help' }
 ];
-var moreOpen = false, lastFocus = null;
+var moreOpen = false, helpOpen = false, lastFocus = null;
 function lang() { try { return localStorage.getItem('etel_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
 function tx(k) { var v = (T[lang()] || T.en)[k]; return v == null ? T.en[k] : v; }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -78,13 +78,19 @@ function card() {
     '<div class="r9-me"><div class="r9-av" aria-hidden="true">' + esc(inits(name)) + '</div><div class="r9-mt"><p class="r9-nm">' + esc(name || tx('rider')) + '</p><p class="r9-ph">' + esc(phone) + '</p>' +
     (stats.length ? '<p class="r9-st">' + stats.map(function (x) { return esc(x[0]) + ' ' + esc(x[1]); }).join(' · ') + '</p>' : '') + '</div></div>' +
     '<div class="r9-pay"><div class="r9-pt"><p class="r9-pl">' + esc(tx('pay')) + '</p><p class="r9-ps">' + esc(tx('paySub')) + '</p></div><a class="r9-wb" href="' + esc(walletUrl()) + '" target="_blank" rel="noopener">' + esc(tx('wallet')) + '</a></div><div class="r9-list">';
-  MAIN.forEach(function (m) { if (find(m.sel)) h += row(m.id, m.ic, tx(m.t), tx(m.s)); });
+  MAIN.forEach(function (m) {
+    if (!find(m.sel)) return;
+    if (m.id === 'help') {
+      h += row('help', m.ic, tx(m.t), tx(m.s), ' aria-expanded="' + helpOpen + '"');
+      if (helpOpen) h += '<div class="r9-sub">' + row('h-lost', 'search', tx('lost'), tx('lostS')) + row('h-prob', 'alert', tx('prob'), tx('probS')) + row('h-sup', 'message', tx('sup'), tx('supS')) + '</div>';
+    } else h += row(m.id, m.ic, tx(m.t), tx(m.s));
+  });
   var more = moreList();
   h += row('more', moreOpen ? 'up' : 'down', moreOpen ? tx('less') : tx('more'), moreOpen ? '' : tx('moreS'), ' aria-expanded="' + moreOpen + '"').replace('r9-rc">' + ic(moreOpen ? 'up' : 'down'), 'r9-rc">' + ic(moreOpen ? 'up' : 'down'));
   h += '</div>';
   if (moreOpen) { h += '<div class="r9-list r9-more">'; more.forEach(function (m) { h += row('o' + m.i, m.ic, m.l, m.s); }); h += '</div>'; }
   h += '<button type="button" class="r9-out" data-a="logout">' + ic('logout') + '<span>' + esc(tx('logout')) + '</span></button>';
-  return { html: h, key: [lang(), name, phone, stats.join('|'), moreOpen, off, MAIN.map(function (m) { return find(m.sel) ? 1 : 0; }).join(''), more.map(function (m) { return m.i + m.l + m.s; }).join('|')].join('~') };
+  return { html: h, key: [lang(), name, phone, stats.join('|'), moreOpen, helpOpen, off, MAIN.map(function (m) { return find(m.sel) ? 1 : 0; }).join(''), more.map(function (m) { return m.i + m.l + m.s; }).join('|')].join('~') };
 }
 function host() {
   var h = $('r9'); if (h) return h;
@@ -100,6 +106,10 @@ function onClick(e) {
   if (a === 'close') { closeIt(); return; }
   if (a === 'logout') { var lo = find('.mp-logout') || document.querySelector('#my-profile-modal .mp-logout'); if (lo) lo.click(); return; }
   if (id === 'more') { moreOpen = !moreOpen; repaint(); return; }
+  if (id === 'help') { helpOpen = !helpOpen; repaint(); return; }
+  if (id === 'h-lost') { closeIt(); window.setTimeout(function () { if (typeof window.etelOpenLostItem === 'function') window.etelOpenLostItem(); }, 60); return; }
+  if (id === 'h-prob') { closeIt(); window.setTimeout(function () { if (typeof window.showRideIssues === 'function') window.showRideIssues(); }, 60); return; }
+  if (id === 'h-sup') { var hp = find('#r0-help'); if (hp) hp.click(); return; }
   var old = null;
   if (id && id.charAt(0) === 'o') { old = oldRows()[parseInt(id.slice(1), 10)]; }
   else { for (var i = 0; i < MAIN.length; i++) { if (MAIN[i].id === id) old = find(MAIN[i].sel); } }
@@ -109,7 +119,7 @@ function closeIt() { try { if (typeof window.closeMyProfile === 'function') wind
 function repaint() { var h = $('r9'); if (h) h.removeAttribute('data-k'); paint(); }
 function paint() {
   var bg = $('my-profile-modal-bg'), open = !!bg && bg.classList.contains('open'), cur = document.documentElement.getAttribute('data-r9');
-  if (!open) { if (cur) { document.documentElement.removeAttribute('data-r9'); moreOpen = false; if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* gone */ } } lastFocus = null; } return; }
+  if (!open) { if (cur) { document.documentElement.removeAttribute('data-r9'); moreOpen = false; helpOpen = false; if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* gone */ } } lastFocus = null; } return; }
   var h = host(); if (!h) return;
   var c = card();
   if (h.getAttribute('data-k') !== c.key) { var had = !!h.querySelector('[data-r9="more"]:focus'); h.innerHTML = c.html; h.setAttribute('data-k', c.key); if (had) { var m = h.querySelector('[data-r9="more"]'); if (m) m.focus(); } }

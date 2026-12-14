@@ -1988,6 +1988,9 @@ switch ($action) {
     case 'driver_hail_code': case 'ride_hail_link':
         require __DIR__ . '/controllers/RideHailController.php';
         break;
+    case 'ride_lost_item':
+        require __DIR__ . '/controllers/RideLostController.php';
+        break;
     case 'ride_group_chat_list': case 'ride_group_chat_send': case 'ride_group_change_drop': case 'ride_group_rate': case 'ride_group_to_rate':
         require __DIR__ . '/controllers/RideGroupRiderController.php';
         break;

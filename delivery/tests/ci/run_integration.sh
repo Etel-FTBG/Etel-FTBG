@@ -127,6 +127,7 @@ run python3 tests/ride_sms_other_smoke.py
 run python3 tests/ride_notify_smoke.py
 run python3 tests/ride_history_coords_smoke.py
 run python3 tests/ride_hail_link_smoke.py
+run python3 tests/ride_lost_item_smoke.py
 run python3 tests/peak_guard_smoke.py
 run python3 tests/request_id_beacon_smoke.py
 run python3 tests/post_deploy_check.py "http://127.0.0.1:$PORT" --prefix "" --allow-degraded

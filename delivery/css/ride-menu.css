@@ -38,3 +38,5 @@ html[data-r9] body #r9 .r9-row:focus-visible,html[data-r9] body #r9 .r9-back:foc
 html[data-r9] body #r9 .r9-more .r9-ri{background:transparent;border:1px solid var(--rf-b,#E1E6F0)}
 html[data-r9] body #r9 .r9-out{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:20px 0 8px;border-radius:24px;border:1.5px solid var(--rf-b,#E1E6F0);background:var(--rf-s,#fff) !important;color:var(--rf-t,#061230);font:700 16px/1.2 'Outfit','Noto Sans Ethiopic',sans-serif}
 html[data-r9] body #r9 .r9-out span{color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230)}
+html[data-r9] body #r9 .r9-sub{margin:0 0 0 22px;padding-left:12px;border-left:2px solid var(--rf-b,#E1E6F0)}
+html[data-r9] body #r9 .r9-sub .r9-row:last-child{border-bottom:0}
