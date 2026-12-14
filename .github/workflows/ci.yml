@@ -376,6 +376,7 @@ jobs:
           python3 delivery/tests/ci/check_ride_r4.py
           python3 delivery/tests/ci/check_ride_notify.py
           python3 delivery/tests/ci/check_ride_r5.py
+          python3 delivery/tests/ci/check_ring_bells.py
           python3 delivery/tests/ci/check_ride_sms_other.py
           python3 delivery/tests/ci/check_brand_colors.py
           python3 delivery/tests/ci/check_admin_colours.py
