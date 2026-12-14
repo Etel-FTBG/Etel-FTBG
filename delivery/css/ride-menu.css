@@ -1,0 +1,40 @@
+/* ETEL Ride R9 (picture 14): Menu and account. Loaded after ride-hail.css. Keyed on html[data-r9] (set by js/ride-menu.js only while the profile sheet is open).
+   Flat: blue = avatar, icons; gold = money chip / main button only (here: none needed); red = only Log out text is NOT red (SOS only), so Log out is plain.
+   Outfit + Noto Sans Ethiopic, nothing under 13px, 44px+ targets. */
+html:not([data-r9]) body #r9{display:none !important}
+html[data-r9] body #my-profile-modal-bg{inset:0 0 var(--r9-tab,var(--rf-tab,64px)) 0 !important;background:var(--rf-s,#fff) !important;align-items:stretch !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html[data-etel-theme="dark"][data-r9] body #my-profile-modal-bg{background:var(--rf-s,#151922) !important}
+html[data-r9] body #my-profile-modal{width:100% !important;max-width:none !important;max-height:none !important;height:100% !important;border-radius:0 !important;border:0 !important;box-shadow:none !important;animation:none !important;background:transparent !important;padding:0 16px 24px !important;overflow-y:auto}
+html[data-r9] body #my-profile-modal > :not(#r9){display:none !important}
+html[data-r9] body #r9{display:block;font-family:'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230)}
+html[data-r9] body #r9 p,html[data-r9] body #r9 h2{margin:0}
+html[data-r9] body #r9 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 24px}
+html[data-r9] body #r9 button{font-family:'Outfit','Noto Sans Ethiopic',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:none !important;backdrop-filter:none !important}
+html[data-r9] body #r9 .r9-top{display:flex;align-items:center;gap:8px;padding:12px 0 4px}
+html[data-r9] body #r9 .r9-back{width:44px;height:44px;border-radius:22px;border:1px solid var(--rf-b,#E1E6F0);background:var(--rf-s,#fff);color:var(--rf-t,#061230);display:inline-flex;align-items:center;justify-content:center;padding:0}
+html[data-r9] body #r9 .r9-h{font:700 20px/1.3 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230)}
+html[data-r9] body #r9 .r9-off{margin:8px 0 0;padding:10px 14px;border-radius:12px;background:var(--rf-warnBg,#FFF4DB);color:var(--rf-warn,#7A4E00);font:500 14px/1.45 'Outfit','Noto Sans Ethiopic',sans-serif}
+html[data-r9] body #r9 .r9-me{display:flex;align-items:center;gap:16px;padding:16px 76px 12px 0}
+html[data-r9] body #r9 .r9-av{width:72px;height:72px;border-radius:50%;flex:0 0 72px;display:flex;align-items:center;justify-content:center;background:var(--rf-blueSoft,#E4EEFF);color:var(--rf-blueT,#1368E8);font:700 24px/1 'Outfit','Noto Sans Ethiopic',sans-serif}
+html[data-etel-theme="dark"][data-r9] body #r9 .r9-av{background:var(--rf-blueSoft,#17294A)}
+html[data-r9] body #r9 .r9-mt{min-width:0}
+html[data-r9] body #r9 .r9-nm{font:700 24px/1.25 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230);overflow-wrap:anywhere}
+html[data-r9] body #r9 .r9-ph{margin-top:2px;font:400 16px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r9] body #r9 .r9-st{margin-top:2px;font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r9] body #r9 .r9-pay{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--rf-s2,#F2F5FA);border:1px solid var(--rf-b,#E1E6F0)}
+html[data-r9] body #r9 .r9-pt{flex:1 1 auto;min-width:0}
+html[data-r9] body #r9 .r9-pl{font:700 16px/1.3 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230)}
+html[data-r9] body #r9 .r9-ps{margin-top:2px;font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r9] body #r9 .r9-wb{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--rf-s,#fff);border:1.5px solid var(--rf-b,#E1E6F0);color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230);font:700 14px/1.2 'Outfit','Noto Sans Ethiopic',sans-serif;text-decoration:none}
+html[data-r9] body #r9 .r9-list{margin-top:8px}
+html[data-r9] body #r9 .r9-row{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 0;border:0;border-bottom:1px solid var(--rf-b,#E1E6F0);background:transparent !important;color:var(--rf-t,#061230);text-align:left}
+html[data-r9] body #r9 .r9-ri{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--rf-s2,#F2F5FA);color:var(--rf-blueT,#1368E8)}
+html[data-r9] body #r9 .r9-rt{flex:1 1 auto;min-width:0;display:block}
+html[data-r9] body #r9 .r9-rl{display:block;font:700 16px/1.3 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230)}
+html[data-r9] body #r9 .r9-rs{display:block;margin-top:2px;font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r9] body #r9 .r9-rs:empty{display:none}
+html[data-r9] body #r9 .r9-rc{flex:0 0 24px;color:var(--rf-t2,#4A5573)}
+html[data-r9] body #r9 .r9-row:focus-visible,html[data-r9] body #r9 .r9-back:focus-visible,html[data-r9] body #r9 .r9-out:focus-visible,html[data-r9] body #r9 .r9-wb:focus-visible{outline:3px solid var(--brand-accent,#1F7BFF);outline-offset:2px}
+html[data-r9] body #r9 .r9-more .r9-ri{background:transparent;border:1px solid var(--rf-b,#E1E6F0)}
+html[data-r9] body #r9 .r9-out{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:20px 0 8px;border-radius:24px;border:1.5px solid var(--rf-b,#E1E6F0);background:var(--rf-s,#fff) !important;color:var(--rf-t,#061230);font:700 16px/1.2 'Outfit','Noto Sans Ethiopic',sans-serif}
+html[data-r9] body #r9 .r9-out span{color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230)}
