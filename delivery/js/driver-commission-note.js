@@ -1,5 +1,5 @@
 /* ETEL Driver - tells the driver what Etel takes from each trip while a launch commission plan applies (additive script,
-   no bundle release). Reads driver_get_commission (api): rate, phase (holiday, step or standard), ends_on and the standard rate.
+   no bundle release). Reads driver_get_commission (api): rate, phase and ends_on. No percent is shown (Dagi, 14 Dec 2026).
    Shown only while the driver pays less than the standard rate, once per day, and can be closed. Fails quietly. */
 (function () {
     'use strict';
@@ -15,11 +15,9 @@
     function today() { return new Date().toISOString().slice(0, 10); }
     function seen() { try { return localStorage.getItem(KEY) === today(); } catch (e) { return false; } }
     function mark() { try { localStorage.setItem(KEY, today()); } catch (e) { /* not saved */ } }
-    function pct(r) { var n = Math.round(parseFloat(r) * 10000) / 100; return String(n); }
     function text(d, am) {
-        var rate = pct(d.rate), std = pct(d.standard_rate);
-        if (am) return 'የማስጀመሪያ ቅናሽ፦ ኢትኤል ከጉዞዎችዎ ' + rate + '% ብቻ ይወስዳል' + (d.ends_on ? ' እስከ ' + d.ends_on : '') + '። ከዚያ በኋላ ' + std + '% ወይም ዝቅተኛ ደረጃ።';
-        return 'Launch offer: Etel takes ' + rate + '% from your trips' + (d.ends_on ? ' until ' + d.ends_on : '') + '. After that the rate goes up to ' + std + '% or a reduced step.';
+        if (am) return 'የማስጀመሪያ ቅናሽ፦ የኢትኤል ድርሻ ለጊዜው ቀንሷል' + (d.ends_on ? ' እስከ ' + d.ends_on : '') + '። የሚቀርልዎትን በገንዘብ ገጽ ይመልከቱ።';
+        return 'Launch offer: your Etel share is lower for now' + (d.ends_on ? ' until ' + d.ends_on : '') + '. Look in Money to see what you keep.';
     }
     function show(d) {
         var am = (document.documentElement.lang || '').toLowerCase().indexOf('am') === 0;

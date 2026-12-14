@@ -1,6 +1,6 @@
 /* ETEL Driver - weekly statement on the Money tab (additive script, no bundle release).
    Shows one week (Monday to Sunday) of the driver's trips from api action driver_get_statement: what riders paid, the promo
-   Etel paid, Etel's 5% commission on each trip, what the driver keeps, tips and hours online. Tap a trip for its own
+   Etel paid, Etel's share of each trip, what the driver keeps, tips and hours online. Tap a trip for its own
    breakdown; the Share button sends the week as text. Text is translated by driver-i18n.js (Amharic). Fails quietly. */
 (function () {
     'use strict';
@@ -46,17 +46,17 @@
             var h = max > 0 ? Math.max(3, Math.round(days[i].you_keep / max * 52)) : 3;
             out += '<div style="flex:1;text-align:center" title="' + esc(day(days[i].date) + ': ' + money(days[i].you_keep)) + '">' +
                 '<div style="height:' + h + 'px;background:' + (days[i].trips ? 'var(--gold,#D4AF37)' : 'rgba(128,128,128,.25)') + ';border-radius:4px"></div>' +
-                '<div style="font-size:10px;opacity:.7;margin-top:3px" data-no-i18n>' + names[i] + '</div></div>';
+                '<div style="font-size:13px;opacity:.7;margin-top:3px" data-no-i18n>' + names[i] + '</div></div>';
         }
         return out + '</div>';
     }
     function tripDetail(t) {
-        return '<div style="font-size:12px;padding:6px 0 2px;line-height:1.7">' +
+        return '<div style="font-size:13px;padding:6px 0 2px;line-height:1.7">' +
             row('Rider paid', money(t.rider_paid)) +
             (t.promo > 0 ? row('Promo paid by Etel', '+ ' + money(t.promo), 'good') : '') +
-            row('Etel commission (5%)', '- ' + money(t.commission)) +
+            row('Etel share', '- ' + money(t.commission)) +
             row('You keep', money(t.you_keep), 'good') +
-            '<div style="font-size:11px;opacity:.7">' + (t.collected_by === 'etel' ? 'Etel collected this fare for you.' : 'You collected this fare in cash.') + '</div></div>';
+            '<div style="font-size:13px;opacity:.7">' + (t.collected_by === 'etel' ? 'Etel collected this fare for you.' : 'You collected this fare in cash.') + '</div></div>';
     }
     function render() {
         var c = card(); if (!c || !DATA) return;
@@ -73,7 +73,7 @@
             '<div style="border-top:1px solid rgba(128,128,128,.25);margin:8px 0 4px"></div>' +
             row('Paid by riders', money(t.rider_paid)) +
             (t.promo > 0 ? row('Promo paid by Etel', '+ ' + money(t.promo), 'good') : '') +
-            row('Etel commission (5%)', '- ' + money(t.commission)) +
+            row('Etel share', '- ' + money(t.commission)) +
             row('Kept from trips', money(t.you_keep)) +
             (d.tips > 0 ? row('Tips from riders', '+ ' + money(d.tips), 'good') : '') +
             row('Collected in cash', money(t.cash_collected)) +
@@ -84,15 +84,15 @@
             for (var i = 0; i < Math.min(trips.length, 40); i++) {
                 var x = trips[i], open = OPEN === x.id;
                 html += '<div data-trip="' + x.id + '" style="padding:8px 0;border-top:1px solid rgba(128,128,128,.18);cursor:pointer">' +
-                    '<div style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><div style="font-size:12px;opacity:.7" data-no-i18n>#' + esc(x.id) + ' &middot; ' + esc(day(String(x.completed_at).slice(0, 10)) + ' ' + String(x.completed_at).slice(11, 16)) + '</div>' +
+                    '<div style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><div style="font-size:13px;opacity:.7" data-no-i18n>#' + esc(x.id) + ' &middot; ' + esc(day(String(x.completed_at).slice(0, 10)) + ' ' + String(x.completed_at).slice(11, 16)) + '</div>' +
                     '<div style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" data-no-i18n>' + esc(x.pickup || '') + ' &rarr; ' + esc(x.dropoff || '') + '</div></div>' +
                     '<div style="white-space:nowrap;font-weight:700" class="money-card-val good">' + esc(money(x.you_keep)) + '</div></div>' + (open ? tripDetail(x) : '') + '</div>';
             }
         } else {
-            html += '<div style="font-size:12px;opacity:.7;padding:8px 0">No trips this week.</div>';
+            html += '<div style="font-size:13px;opacity:.7;padding:8px 0">No trips this week.</div>';
         }
         html += '<button type="button" data-stmt="share" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(212,175,55,.5);background:none;color:inherit;font-weight:700">Share statement</button>' +
-            '<div style="font-size:11px;opacity:.7;margin-top:6px;line-height:1.4">Etel takes 5% of each fare, including the part a promo code paid. Tips are yours in full.</div>';
+            '<div style="font-size:13px;opacity:.7;margin-top:6px;line-height:1.4">Etel share is counted on the full fare, including the part a promo code paid. Tips are yours in full.</div>';
         c.innerHTML = html;
     }
     function text() {
@@ -100,7 +100,7 @@
         var l = ['ETEL Ride - weekly statement', day(d.week_start) + ' - ' + day(d.week_end), '',
             'Trips: ' + t.trips, 'Paid by riders: ' + money(t.rider_paid)];
         if (t.promo > 0) l.push('Promo paid by Etel: ' + money(t.promo));
-        l.push('Etel commission (5%): ' + money(t.commission), 'Kept from trips: ' + money(t.you_keep));
+        l.push('Etel share: ' + money(t.commission), 'Kept from trips: ' + money(t.you_keep));
         if (d.tips > 0) l.push('Tips: ' + money(d.tips));
         l.push('Total you keep: ' + money(d.total_with_tips), 'Online hours: ' + d.online_hours);
         return l.join('\n');

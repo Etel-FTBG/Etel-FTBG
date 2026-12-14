@@ -1,12 +1,16 @@
-/* ETEL Driver - unpaid commission note (audit C3). Own file; the driver bundle is not touched.
- * Asks the server (driver_get_debt) how much the driver owes and what the limit is. Over the limit the driver cannot take
- * cash trips, so a bar at the top says so, with a button that opens the existing top-up. Close to the limit (80%) it warns.
- * Wallet trips are never blocked. Checks again every 2 minutes and when the app comes back to the front.
- * Amharic is a draft text. */
+/* ETEL Driver - "You owe Etel ETB X / limit", ALWAYS visible on Home and Money (Phase 2 D0; before it showed only from 80% of the limit).
+ * Own file; the driver bundle is not touched. Asks the server (driver_get_debt): owed, limit, blocked. Over the limit the driver cannot take
+ * cash trips (wallet trips still work); "Pay now" opens the existing top-up. No fee percent anywhere. A limit of 0 means the rule is off: nothing shows.
+ * Checks again every 2 minutes and when the app comes back to the front. States: loading (dash), ok, warn (80%), blocked, error (Try again).
+ * Amharic is a draft text for a native speaker to check. ASCII-only source (Amharic as escapes is not needed: the dictionary does it). */
 (function () {
   "use strict";
   if (window.__etelDebtNote) return;
   window.__etelDebtNote = true;
+  var LAST = null, FAILED = false, HOSTS = [
+    { id: "etel-debt-note", sel: "#req-sheet", first: true },
+    { id: "etel-debt-note-money", sel: "#page-money .money-page", first: true }
+  ];
 
   function apiUrl() {
     var path = window.location.pathname, marker = "/delivery/", idx = path.indexOf(marker);
@@ -18,66 +22,80 @@
     try { t = window.Auth && Auth.getToken ? Auth.getToken() : (localStorage.getItem("etel_token") || ""); } catch (e) {}
     return t;
   }
-  function am() { var l = ""; try { l = localStorage.getItem("etel_lang") || localStorage.getItem("etel_driver_lang") || ""; } catch (e) {} return l === "am"; }
   function birr(n) { return String(Math.round(Number(n) || 0)); }
+  function tr(s) { return s; } /* the page translator (driver-i18n.js) rewrites the text */
 
-  function text(d) {
-    if (d.blocked) {
-      return am()
-        ? "ከገደቡ በላይ ዕዳ አለብዎት (ብር " + birr(d.owed) + ", ገደብ ብር " + birr(d.limit) + ")። የጥሬ ገንዘብ ጉዞ ለመቀበል ኢE Money ይሙሉ። የዋሌት ጉዞ ይቀጥላል።"
-        : "You owe ETB " + birr(d.owed) + " (limit ETB " + birr(d.limit) + "). Top up your Etel money to take cash trips again. Wallet trips still work.";
-    }
-    return am()
-      ? "ዕዳዎ ብር " + birr(d.owed) + " ደርሷል (ገደብ ብር " + birr(d.limit) + ")። ጥሬ ገንዘብ ጉዞ እንዳይቆም ኢE Money ይሙሉ።"
-      : "You owe ETB " + birr(d.owed) + " (limit ETB " + birr(d.limit) + "). Top up so cash trips do not stop.";
-  }
-
-  function remove() { var o = document.getElementById("etel-debt-note"); if (o && o.parentNode) o.parentNode.removeChild(o); }
-
-  function show(d) {
-    remove();
-    var bar = document.createElement("div");
-    bar.id = "etel-debt-note";
-    bar.setAttribute("role", "status");
-    bar.setAttribute("data-state", d.blocked ? "blocked" : "warn");
-    bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:9000;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;" +
-      "padding:10px 14px;font:600 14px/1.4 Outfit,'Noto Sans Ethiopic',sans-serif;color:#fff;" +
-      "background:" + (d.blocked ? "#B3261E" : "#8A5A00") + ";box-shadow:0 2px 10px rgba(0,0,0,.35)";
-    var msg = document.createElement("span");
-    msg.style.cssText = "flex:1 1 220px";
-    msg.textContent = text(d);
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = am() ? "አሁን ይክፈሉ" : "Pay now";
-    btn.style.cssText = "min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#F6C22B;color:#061230;font:700 15px Outfit,'Noto Sans Ethiopic',sans-serif;cursor:pointer";
-    btn.addEventListener("click", function () {
+  function build(host) {
+    var el = document.createElement("div");
+    el.id = host.id; el.className = "d0-debt"; el.setAttribute("role", "status"); el.hidden = true;
+    el.innerHTML = '<div class="d0-debt-row"><span>You owe Etel</span><span class="d0-debt-amt">ETB <b data-o>-</b> <small>/ <span data-l>-</span></small></span></div>' +
+      '<div class="d0-debt-bar"><i></i></div>' +
+      '<div class="d0-debt-sub"><span data-msg></span><button type="button" class="d0-debt-pay">Pay now</button></div>';
+    el.querySelector(".d0-debt-pay").addEventListener("click", function () {
+      if (FAILED) { check(); return; }
       if (typeof window.openEtelMoneyTopup === "function") { try { window.openEtelMoneyTopup(); return; } catch (e) {} }
       var card = document.querySelector(".etel-money-card");
+      if (typeof window.switchPage === "function") { try { window.switchPage("money"); } catch (e) {} }
       if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
-    bar.appendChild(msg);
-    bar.appendChild(btn);
-    (document.body || document.documentElement).appendChild(bar);
+    return el;
   }
+  function mount() {
+    HOSTS.forEach(function (h) {
+      if (document.getElementById(h.id)) return;
+      var p = document.querySelector(h.sel);
+      if (!p) return;
+      var el = build(h);
+      p.insertBefore(el, p.firstChild);
+      if (LAST || FAILED) paint(el);
+    });
+  }
+  function paint(el) {
+    var d = LAST, state = "ok", msg = "";
+    if (FAILED && !d) { state = "error"; msg = "Could not load. Try again."; }
+    else if (!d) { state = "loading"; msg = ""; }
+    else {
+      state = d.blocked ? "blocked" : (d.owed * 5 >= d.limit * 4 ? "warn" : "ok");
+      msg = d.blocked ? "Cash trips are paused. Pay to take cash trips again. Wallet trips still come."
+        : "At ETB " + birr(d.limit) + ", cash trips pause until you pay.";
+    }
+    el.hidden = !(d || FAILED || state === "loading") || (d && !(d.limit > 0));
+    el.setAttribute("data-state", state);
+    el.querySelector("[data-o]").textContent = d ? birr(d.owed) : "-";
+    el.querySelector("[data-l]").textContent = d ? birr(d.limit) : "-";
+    var pct = d && d.limit > 0 ? Math.min(100, Math.round(d.owed / d.limit * 100)) : 0;
+    el.querySelector(".d0-debt-bar i").style.width = pct + "%";
+    el.querySelector("[data-msg]").textContent = tr(msg);
+    var b = el.querySelector(".d0-debt-pay");
+    b.textContent = tr(state === "error" ? "Try again" : "Pay now");
+    b.hidden = state === "loading" || (state === "ok" && d && d.owed <= 0);
+    el.setAttribute("aria-busy", state === "loading" ? "true" : "false");
+  }
+  function paintAll() { HOSTS.forEach(function (h) { var el = document.getElementById(h.id); if (el) paint(el); }); }
 
   function check() {
-    if (!token()) { remove(); return; }
+    mount();
+    if (!token()) { LAST = null; FAILED = false; HOSTS.forEach(function (h) { var el = document.getElementById(h.id); if (el) el.hidden = true; }); return; }
     fetch(apiUrl(), { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token() },
       body: JSON.stringify({ action: "driver_get_debt" }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var d = j && j.success && j.data;
-        if (!d || !(d.limit > 0)) { remove(); return; }
-        if (d.blocked || d.owed >= d.limit * 0.8) show(d); else remove();
+        if (!d) throw new Error("no data");
+        FAILED = false; LAST = { owed: Number(d.owed) || 0, limit: Number(d.limit) || 0, blocked: !!d.blocked };
+        window.dispatchEvent(new CustomEvent("etel:debt", { detail: LAST }));
+        paintAll();
       })
-      .catch(function () { /* offline: keep what is shown */ });
+      .catch(function () { FAILED = true; paintAll(); }); /* offline: keep what is shown */
   }
 
   function start() {
-    check();
+    mount(); paintAll(); check();
     setInterval(function () { if (!document.hidden) check(); }, 120000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
     window.addEventListener("etel:bundle-ready", function () { setTimeout(check, 500); });
+    window.addEventListener("online", check);
+    window.addEventListener("etel:lang", paintAll);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

@@ -558,3 +558,15 @@ Order, one draft PR each:
 Keep every feature that exists today (announcements, promo note, extra job, decline sync, premium map,
 vehicle pictures, ringtone, beacon ping). Nothing new on the server unless a screen cannot work without it;
 then ask Dagi first.
+
+## Driver D0: live bugs (draft PR, 14 Dec 2026)
+
+- READ THIS: the driver bundle that drivers really run is `js/releases/driver/v27/` (the loader asks `get_patch_info`). Editing `js/driver.js` or `js/driver-bundle.js` changes nothing live. So D0 and later steps use own files that `driver/index.html` loads directly (`css/driver-d0.css`, `js/driver-d0.js`, ...). A bundle release (v28) is only needed if a step cannot work without it: ask Dagi first.
+- `js/driver-d0.js` cleans what the bundle writes at run time: emoji become icons from `img/etel-icons.svg` (map by code point, default `i-dot`), gradients become one flat colour, font sizes under 13px become 13px, Sora/Syne/JetBrains/Cormorant become Outfit, `bajaj` becomes `Bajaj`. It watches the page with a MutationObserver. `window.EtelDriverD0.clean()` runs it by hand.
+- No fee percent: "Etel share" and "You keep" only (Earnings card, weekly statement, commission note, Etel money card text). `driver-fee-label.js` just empties the old span.
+- "You owe Etel ETB X / limit" is always visible on Home (top of `#req-sheet`) and Money (top of `.money-page`), from `driver_get_debt`. D2 and D6 will move it into the final Home and Money layouts.
+- Static CSS in `driver-bundle.css`, `driver.css`, `etel-driver-premium.css` and `driver/index.html` no longer has gradients, sizes under 13px or the three fonts.
+- Dark is the default body in the driver app; light is `body.light-mode`. A colour rule for dark must not use `.dark-theme`.
+- Tests: `tests/ci/check_driver_d0.py`, `tests/ui_driver_d0.js` (run it with `ETEL_ROOT=<old checkout>` to prove it fails on old code), `ui_driver_debt_note.js`, `ui_driver_fee_label.js`.
+- Not tested: a real phone, the live site, the Amharic words (draft). Floating buttons are still there (D1).
+

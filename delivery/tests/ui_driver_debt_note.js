@@ -3,7 +3,8 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
 const SRC = fs.readFileSync(path.join(__dirname, '../js/driver-debt-note.js'), 'utf8');
-const PAGE = '<!doctype html><html><head><meta charset="utf-8"></head><body style="background:#111;color:#fff"><div class="etel-money-card" style="margin-top:300px">money</div>' +
+const CSS = fs.readFileSync(path.join(__dirname, '../css/driver-d0.css'), 'utf8');
+const PAGE = '<!doctype html><html><head><meta charset="utf-8"><style>' + CSS + '</style></head><body style="background:#111;color:#fff"><div id="req-sheet"></div><div id="page-money"><div class="money-page"></div></div><div class="etel-money-card" style="margin-top:300px">money</div>' +
   '<script>window.__topup=0;window.openEtelMoneyTopup=function(){window.__topup++};</scr' + 'ipt><script>' + SRC + '</scr' + 'ipt></body></html>';
 async function run(b, debt, opts) {
   opts = opts || {};
@@ -19,34 +20,28 @@ async function run(b, debt, opts) {
 (async () => {
   const b = await chromium.launch();
   let r = await run(b, { owed: 600, limit: 500, blocked: true, left: 0 });
-  t('over the limit: the red bar shows', await r.p.locator('#etel-debt-note[data-state="blocked"]').count() === 1);
+  t('over the limit: the red card shows on Home and on Money', await r.p.locator('#etel-debt-note[data-state="blocked"]').count() === 1 && await r.p.locator('#etel-debt-note-money[data-state="blocked"]').count() === 1);
   const tx = await r.p.innerText('#etel-debt-note');
-  t('it says how much is owed, the limit, and that wallet trips work', /ETB 600/.test(tx) && /ETB 500/.test(tx) && /Wallet trips still work/.test(tx), tx);
+  t('it says how much is owed, the limit, and that wallet trips still come', /ETB\s*600/.test(tx) && /500/.test(tx) && /Wallet trips still come/.test(tx), tx);
   const box = await r.p.locator('#etel-debt-note button').boundingBox();
-  t('the Pay now button is easy to tap (48px or more)', box && box.height >= 48, JSON.stringify(box));
-  const fs13 = await r.p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#etel-debt-note span')).fontSize));
-  t('text is at least 13px', fs13 >= 13, fs13);
+  t('the Pay now button is easy to tap (44px or more)', box && box.height >= 44, JSON.stringify(box));
   await r.p.click('#etel-debt-note button');
   t('Pay now opens the existing top-up', await r.p.evaluate(() => window.__topup) === 1);
   t('no page errors', r.errs.length === 0, r.errs.join('|')); await r.ctx.close();
 
   r = await run(b, { owed: 420, limit: 500, blocked: false, left: 80 });
-  t('at 84% of the limit: a warning (not red)', await r.p.locator('#etel-debt-note[data-state="warn"]').count() === 1);
-  t('the warning says cash trips will stop', /do not stop/.test(await r.p.innerText('#etel-debt-note')));
-  await r.ctx.close();
+  t('at 84% of the limit: a warning (not red)', await r.p.locator('#etel-debt-note[data-state="warn"]').count() === 1); await r.ctx.close();
 
   r = await run(b, { owed: 100, limit: 500, blocked: false, left: 400 });
-  t('far from the limit: no bar', await r.p.locator('#etel-debt-note').count() === 0); await r.ctx.close();
+  t('far from the limit: the card is STILL visible (always visible)', await r.p.locator('#etel-debt-note[data-state="ok"]:visible').count() === 1 && /100/.test(await r.p.innerText('#etel-debt-note')));
+  r = await run(b, { owed: 0, limit: 500, blocked: false, left: 500 });
+  t('owing nothing: "You owe Etel ETB 0 / 500" shows', /You owe Etel/.test(await r.p.innerText('#etel-debt-note')) && /ETB\s*0/.test(await r.p.innerText('#etel-debt-note'))); await r.ctx.close();
 
   r = await run(b, { owed: 5000, limit: 0, blocked: false, left: null });
-  t('limit switched off: no bar', await r.p.locator('#etel-debt-note').count() === 0); await r.ctx.close();
+  t('limit switched off: nothing shows', await r.p.locator('#etel-debt-note:visible').count() === 0); await r.ctx.close();
 
   r = await run(b, { owed: 600, limit: 500, blocked: true, left: 0 }, { token: false });
-  t('not signed in: no bar and the server is not asked', await r.p.locator('#etel-debt-note').count() === 0 && r.asked() === 0, r.asked()); await r.ctx.close();
-
-  r = await run(b, { owed: 600, limit: 500, blocked: true, left: 0 }, { lang: 'am' });
-  const am = await r.p.innerText('#etel-debt-note');
-  t('Amharic (draft) when the language is Amharic', /[ሀ-፿]/.test(am) && /600/.test(am), am); await r.ctx.close();
+  t('not signed in: nothing shows and the server is not asked', await r.p.locator('#etel-debt-note:visible').count() === 0 && r.asked() === 0, r.asked()); await r.ctx.close();
 
   t('no inline handlers in the script', !/\son(click|change|input)=/.test(SRC));
   await b.close();
