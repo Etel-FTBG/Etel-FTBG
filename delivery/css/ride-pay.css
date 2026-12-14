@@ -1,0 +1,40 @@
+/* ETEL Ride R6 (picture 8): "You arrived: pay and rate". Loaded after ride-trip.css. Keyed on html[data-r6] (set by js/ride-pay.js only while the arrived
+   view is on screen). Flat: gold = the Done button and the money chip only, blue = selected chips, navy text. Outfit + Noto Sans Ethiopic, nothing under 13px, 44px targets. */
+html:not([data-r6]) body .r6{display:none !important}
+html[data-r6] body #view-arrived > .sheet-title{display:none !important}
+html[data-r6] body #arrived-ride-content > :not(.r6-keep){display:none !important}
+html[data-r6] body #arrived-ride-content{padding:0 !important;margin:0 !important}
+html[data-r6] body .r6{display:block;padding:0 0 4px;font-family:'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230)}
+html[data-r6] body .r6-grab{width:40px;height:4px;border-radius:2px;margin:0 auto 12px;background:var(--rf-b,#E1E6F0)}
+html[data-r6] body .r6 p{margin:0}
+html[data-r6] body .r6 .r6-at{font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r6] body .r6 h2.r6-h{margin:4px 0 0;padding:0;font:700 24px/1.35 'Outfit','Noto Sans Ethiopic',sans-serif !important;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230);letter-spacing:0;background:none !important}
+html[data-r6] body .r6 .r6-money{display:inline-block;padding:0 8px;border-radius:8px;background:#FCEBB0;color:#4F3A00;-webkit-text-fill-color:#4F3A00}
+html[data-etel-theme="dark"][data-r6] body .r6 .r6-money{background:#3B2F08;color:#F6C22B;-webkit-text-fill-color:#F6C22B}
+html[data-r6] body .r6 .r6-sub{margin-top:6px;font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r6] body .r6 .r6-surge{display:flex;align-items:center;gap:8px;margin-top:8px;font:500 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-warn,#7A4E00) !important;-webkit-text-fill-color:var(--rf-warn,#7A4E00)}
+html[data-r6] body .r6 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 22px}
+html[data-r6] body .r6 .r6-q{margin-top:16px;font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r6] body .r6 .r6-stars{display:flex;gap:4px;margin:4px 0 0}
+html[data-r6] body .r6 .r6-star{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--rf-t2,#4A5573)}
+html[data-r6] body .r6 .r6-star svg{width:32px;height:32px;flex:0 0 32px;stroke-width:1.8}
+html[data-r6] body .r6 .r6-star.on{color:#B07A00}
+html[data-r6] body .r6 .r6-star.on svg{fill:#F6C22B;stroke:#B07A00}
+html[data-etel-theme="dark"][data-r6] body .r6 .r6-star.on{color:#F6C22B}
+html[data-etel-theme="dark"][data-r6] body .r6 .r6-star.on svg{fill:#F6C22B;stroke:#F6C22B}
+html[data-r6] body .r6 .r6-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+html[data-r6] body .r6 .r6-chip{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--rf-b,#CBD3E3);background:var(--rf-s,#fff);color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230);font:500 14px/1 'Outfit','Noto Sans Ethiopic',sans-serif !important;font-size:14px !important;font-style:normal !important;cursor:pointer;letter-spacing:0 !important;text-transform:none}
+html[data-r6] body .r6 .r6-chip.on{border-color:var(--brand-accent,#1F7BFF);background:var(--rf-blueSoft,#E4EEFF);font-weight:700 !important}
+html[data-etel-theme="dark"][data-r6] body .r6 .r6-chip.on{background:var(--rf-blueSoft,#17294A)}
+html[data-r6] body .r6 .r6-note{margin-top:10px;font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r6] body .r6 .r6-done{display:block;width:100%;min-height:56px;margin:16px 0 0;border:0;border-radius:14px;background:var(--brand-primary,#F6C22B) !important;color:var(--brand-on-primary,#061230) !important;-webkit-text-fill-color:var(--brand-on-primary,#061230);font:700 16px/1 'Outfit','Noto Sans Ethiopic',sans-serif;letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer}
+html[data-r6] body .r6 .r6-done:disabled{opacity:.6;cursor:default}
+html[data-r6] body .r6 .r6-st{min-height:20px;margin-top:8px;text-align:center;font:500 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573)}
+html[data-r6] body .r6 .r6-st.bad{color:var(--rf-bad,#B3261E);-webkit-text-fill-color:var(--rf-bad,#B3261E)}
+html[data-etel-theme="dark"][data-r6] body .r6 .r6-st.bad{color:#FF8A80;-webkit-text-fill-color:#FF8A80}
+html[data-r6] body .r6 .r6-links{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:4px}
+html[data-r6] body .r6 .r6-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--rf-blueT,#1368E8) !important;-webkit-text-fill-color:var(--rf-blueT,#1368E8);font:600 14px/1 'Outfit','Noto Sans Ethiopic',sans-serif;cursor:pointer;letter-spacing:0;text-transform:none}
+html[data-r6] body .r6 .r6-link svg{width:20px;height:20px;flex:0 0 20px}
+/* the fare parts (old breakdown box), quiet */
+html[data-r6] body #arrived-ride-content > .r6-keep{display:block !important;margin:12px 0 0 !important;padding:12px 14px !important;border:0 !important;border-radius:14px !important;background:var(--rf-s2,#F1F4FA) !important;color:var(--rf-t,#061230) !important;font:400 14px/1.5 'Outfit','Noto Sans Ethiopic',sans-serif !important}
+html[data-r6] body #arrived-ride-content > .r6-keep *{font-size:14px !important;font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230)}

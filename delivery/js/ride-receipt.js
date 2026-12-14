@@ -40,18 +40,23 @@
     }
 
     var CSS = ':host{all:initial}*{box-sizing:border-box}' +
-        '.bg{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;font-family:Outfit,system-ui,-apple-system,sans-serif}' +
+        '.bg{position:fixed;inset:0;z-index:2147483000;background:rgba(6,18,48,.55);display:flex;align-items:flex-end;justify-content:center;font-family:Outfit,"Noto Sans Ethiopic",system-ui,-apple-system,sans-serif;--s:#fff;--s2:#F1F4FA;--t:#061230;--t2:#4A5573;--b:#D5DBE8;--blue:#1368E8;--chip:#FCEBB0;--chipT:#4F3A00}' +
+        '.bg.dk{--s:#171B26;--s2:#0D0F14;--t:#F2F5FC;--t2:#B4BDD2;--b:#2C3445;--blue:#6AA6FF;--chip:#3B2F08;--chipT:#F6C22B}' +
         '@media(min-width:560px){.bg{align-items:center}}' +
-        '.card{width:100%;max-width:420px;max-height:90vh;overflow:auto;background:#11131C;color:#F7F5EE;border:1px solid rgba(212,175,55,.35);border-radius:22px 22px 0 0;padding:18px 18px calc(16px + env(safe-area-inset-bottom,0px));line-height:1.5}' +
+        '.card{width:100%;max-width:420px;max-height:94vh;overflow:auto;background:var(--s2);color:var(--t);border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));line-height:1.5}' +
         '@media(min-width:560px){.card{border-radius:22px}}' +
-        '.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}h2{margin:0;font-size:19px;font-weight:800}' +
-        '.x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;color:#C4C6D0;font-size:18px;cursor:pointer}' +
-        '.no{color:#F4D56A;font-weight:700;font-size:13px;letter-spacing:.06em}.dim{color:#9A9AAE;font-size:13px}' +
-        '.sec{padding:10px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}.k{color:#9A9AAE;font-size:11px;text-transform:uppercase;letter-spacing:.06em}' +
-        '.ln{display:flex;justify-content:space-between;padding:3px 0}.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:800;color:#F4D56A;padding-top:8px;border-top:1px solid rgba(212,175,55,.35);margin-top:6px}' +
-        '.row{display:flex;gap:8px;margin-top:14px}' +
-        '.b{flex:1;min-height:46px;padding:0 10px;border-radius:12px;border:1px solid rgba(212,175,55,.45);background:transparent;color:#F7F5EE;font:700 14px Outfit,system-ui,sans-serif;cursor:pointer}' +
-        '.b.p{border:0;background:linear-gradient(135deg,#F4D56A,#C89A24);color:#16120A;font-weight:800}';
+        '.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}h2{margin:0;font-size:16px;font-weight:700;color:var(--t)}' +
+        '.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--s);color:var(--t);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}' +
+        '.no{color:var(--t2);font-size:14px}.dim{color:var(--t2);font-size:14px}' +
+        '.paper{background:var(--s);border:1px solid var(--b);border-radius:18px;padding:14px}' +
+        '.big{display:inline-block;margin:6px 0 2px;padding:0 10px;border-radius:10px;background:var(--chip);color:var(--chipT);font-size:32px;font-weight:700;line-height:1.3}' +
+        '.rt{margin:12px 0 4px;border:1px solid var(--b);border-radius:16px;padding:4px 14px}.rt .pt{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px;font-weight:700;color:var(--t)}.rt .pt+.pt{border-top:1px solid var(--b)}.rt .pt span.n{flex:1;min-width:0}.rt .pt span.tm{font-weight:400;color:var(--t2)}' +
+        '.dot{width:14px;height:14px;border-radius:50%;border:4px solid var(--blue);flex:0 0 14px}.sq{width:12px;height:12px;border-radius:2px;background:var(--t);flex:0 0 12px;margin:0 1px}' +
+        '.ln{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px;color:var(--t2);border-bottom:1px solid var(--b)}.ln b{color:var(--t);font-weight:700;white-space:nowrap}' +
+        '.tot{display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:var(--t);padding-top:12px}' +
+        '.row{display:flex;gap:8px;margin-top:10px}' +
+        '.b{flex:1;min-height:52px;padding:0 12px;border-radius:14px;border:1px solid var(--b);background:var(--s);color:var(--t);font:700 16px Outfit,"Noto Sans Ethiopic",system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}.b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 20px}' +
+        '.b.s{min-height:44px;font-size:14px;font-weight:600;color:var(--blue)}';
     function build() {
         if (host) return;
         host = doc.createElement('div');
@@ -62,24 +67,38 @@
         shadow.querySelector('.bg').addEventListener('click', function (e) { if (e.target === e.currentTarget) close(); });
     }
     function close() { if (host) host.style.display = 'none'; }
-    function view(inner) { build(); host.style.display = 'block'; shadow.getElementById('body').innerHTML = inner; var x = shadow.getElementById('x'); if (x) x.onclick = close; }
-    var HEAD = '<div class="top"><h2 style="display:flex;align-items:center;gap:10px"><img src="' + logoUrl() + '" alt="" style="width:34px;height:34px;border-radius:50%" onerror="this.style.display=\'none\'">Receipt</h2><button class="x" id="x" aria-label="Close">&#10005;</button></div>';
+    function view(inner) { build(); host.style.display = 'block'; try { shadow.querySelector('.bg').className = 'bg' + (doc.documentElement.getAttribute('data-etel-theme') === 'dark' ? ' dk' : ''); } catch (e) {} shadow.getElementById('body').innerHTML = inner; var x = shadow.getElementById('x'); if (x) x.onclick = close; }
+    function am() { try { return localStorage.getItem('etel_lang') === 'am'; } catch (e) { return false; } }
+    var L = { en: { rc: 'Receipt', back: 'Back', share: 'Share', cash: 'Paid in cash to', by: 'Paid by', dl: 'Download PDF', help: 'Help with this trip', copy: 'Copy', total: 'Total, ETB', printer: 'Print on receipt printer', load: 'Loading your receipt…' },
+              am: { rc: 'ደረሰኝ', back: 'ተመለስ', share: 'አጋራ', cash: 'በጥሬ ገንዘብ የተከፈለ ለ', by: 'የተከፈለው በ', dl: 'PDF አውርድ', help: 'ስለዚህ ጉዞ እገዛ', copy: 'ቅዳ', total: 'ጠቅላላ፣ ETB', printer: 'በደረሰኝ አታሚ አትም', load: 'ደረሰኝዎን በመጫን ላይ…' } };
+    function lx(k) { return (am() ? L.am : L.en)[k]; }
+    var SVG = { back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+                dl: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>', help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5M12 17h.01"/></svg>' };
+    function HEAD() { return '<div class="top"><button class="x" id="x" aria-label="' + lx('back') + '">' + SVG.back + '</button><h2>' + lx('rc') + '</h2><button class="x" id="sh2" aria-label="' + lx('share') + '">' + SVG.share + '</button></div>'; }
+    function hm(s) { return s ? String(s).replace('T', ' ').substring(11, 16) : ''; }
+    function dmy(s) { if (!s) return ''; try { var d = new Date(String(s).replace(' ', 'T')); if (isNaN(d)) return when(s); return d.toLocaleDateString(am() ? 'am-ET' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + hm(s); } catch (e) { return when(s); } }
+    function big(v) { v = parseFloat(v) || 0; return 'ETB ' + (v === Math.round(v) ? String(Math.round(v)) : v.toFixed(2)); }
 
     function render(r) {
         current = r;
-        var lines = (r.lines || []).map(function (l) { return '<div class="ln"><span>' + esc(l.label) + '</span><span>' + money(l.etb) + '</span></div>'; }).join('');
-        view(HEAD + '<div class="no">' + esc(r.receipt_no) + '</div><div class="dim">' + esc(when(r.completed_at)) + '</div>' +
-            '<div class="sec"><div class="k">From</div>' + esc(r.pickup || '-') + '<div class="k" style="margin-top:6px">To</div>' + esc(r.dropoff || '-') + '<div class="dim" style="margin-top:4px">' + esc(r.distance_km) + ' km</div></div>' +
-            (r.rider ? '<div class="sec"><div class="k">Rider</div>' + esc(r.rider) + '</div>' : '') + (r.driver ? '<div class="sec"><div class="k">Driver</div>' + esc(r.driver) + (r.plate ? ' &middot; ' + esc(r.plate) : '') + (r.vehicle ? '<div class="dim">' + esc(r.vehicle) + '</div>' : '') + '</div>' : '') +
-            '<div class="sec">' + lines + '<div class="tot"><span>Total</span><span>' + money(r.total) + '</span></div><div class="dim" style="text-align:right">Paid by ' + esc(r.payment) + '</div>' + (r.note ? '<div class="dim" style="margin-top:6px">' + esc(r.note) + '</div>' : '') + '</div>' +
-            '<div class="row"><button class="b" id="copy">Copy</button><button class="b" id="print">Print / PDF</button><button class="b p" id="share">Share</button></div>' +
-            (window.EtelRidePrinter && window.EtelRidePrinter.isSupported() ? '<div class="row"><button class="b" id="thermal">Print on receipt printer</button></div>' : '') + '<div class="dim" id="msg" style="min-height:18px;margin-top:8px;text-align:center"></div>');
+        var lines = (r.lines || []).map(function (l) { return '<div class="ln"><span>' + esc(l.label) + '</span><b>' + (parseFloat(l.etb) < 0 ? '- ' : '') + Math.abs(parseFloat(l.etb) || 0).toFixed(2) + '</b></div>'; }).join('');
+        var who = r.driver ? esc(r.driver) + (r.plate ? ' · ' + esc(r.plate) : '') : '';
+        var pay = String(r.payment || 'cash').toLowerCase() === 'cash' ? lx('cash') : lx('by') + ' ' + esc(r.payment) + (who ? ' →' : '');
+        view(HEAD() + '<div class="paper"><div class="no">' + esc(dmy(r.completed_at)) + ' · ' + esc(r.receipt_no) + '</div><div class="big">' + big(r.total) + '</div>' +
+            '<div class="dim">' + pay + (who ? ' ' + who : '') + '</div>' +
+            '<div class="rt"><div class="pt"><span class="dot"></span><span class="n">' + esc(r.pickup || '-') + '</span></div><div class="pt"><span class="sq"></span><span class="n">' + esc(r.dropoff || '-') + '</span><span class="tm">' + esc(hm(r.completed_at)) + '</span></div></div>' +
+            lines + '<div class="tot"><span>' + lx('total') + '</span><span>' + (parseFloat(r.total) || 0).toFixed(2) + '</span></div>' + (r.note ? '<div class="dim" style="margin-top:8px">' + esc(r.note) + '</div>' : '') + '</div>' +
+            '<div class="row"><button class="b" id="print">' + SVG.dl + '<span>' + lx('dl') + '</span></button></div>' +
+            '<div class="row"><button class="b" id="help">' + SVG.help + '<span>' + lx('help') + '</span></button></div>' +
+            '<div class="row"><button class="b s" id="copy">' + lx('copy') + '</button>' + (window.EtelRidePrinter && window.EtelRidePrinter.isSupported() ? '<button class="b s" id="thermal">' + lx('printer') + '</button>' : '') + '</div>' +
+            '<div class="dim" id="msg" role="status" style="min-height:20px;margin-top:8px;text-align:center"></div>');
         var msg = shadow.getElementById('msg');
-        shadow.getElementById('share').onclick = function () {
+        shadow.getElementById('sh2').onclick = function () {
             var t = asText(r);
             if (navigator.share) { navigator.share({ title: 'ETEL Ride receipt ' + r.receipt_no, text: t }).catch(function () {}); }
             else copy(t, msg);
         };
+        shadow.getElementById('help').onclick = function () { close(); try { if (typeof window.showRideIssues === 'function') window.showRideIssues(); } catch (e) {} };
         shadow.getElementById('copy').onclick = function () { copy(asText(r), msg); };
         shadow.getElementById('print').onclick = function () { printIt(r); };
         var th = shadow.getElementById('thermal');
@@ -150,10 +169,11 @@
     }
 
     function open(id) {
-        view(HEAD + '<p class="dim" style="padding:14px 0">Loading your receipt&hellip;</p>');
+        view(HEAD() + '<p class="dim" role="status" style="padding:14px 0">' + lx('load') + '</p>');
         call('ride_receipt', { id: id }).then(function (d) {
             if (d && d.success && d.data) { render(d.data); return; }
-            view(HEAD + '<p class="dim" style="padding:14px 0">' + esc((d && d.message) || 'Could not load the receipt.') + '</p>');
+            view(HEAD() + '<p class="dim" role="status" style="padding:14px 0">' + esc((d && d.message) || 'Could not load the receipt.') + '</p><div class="row"><button class="b" id="again">' + (am() ? '\u12A5\u1295\u12F0\u1308\u1293 \u12ED\u121E\u12AD\u1229' : 'Try again') + '</button></div>');
+            var ag = shadow.getElementById('again'); if (ag) ag.onclick = function () { open(id); };
         });
     }
 
