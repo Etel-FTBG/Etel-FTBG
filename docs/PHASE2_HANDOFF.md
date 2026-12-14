@@ -469,3 +469,11 @@ Pictures 6, 4, 7. No server change. Additive layer: `css/ride-trip.css` (v1) and
 - NOT built (needs server work and Dagi's go): a Tip row in the receipt and a tip inside the total (the server receipt has no tip), start time of the trip, "Lost item" from the receipt (R10).
 - Tests: `tests/ci/check_ride_r6.py` (in CI), `tests/ui_ride_r6.js` (466 checks, 3 widths x light/dark x English/Amharic; fails on old code). sw etel-v401.
 
+## Ride R7: History (draft PR, 14 Dec 2026; picture 10)
+- No server change. `js/ride-history.js` v1 + `css/ride-history.css` v1 draw ONE flat list in `#view-history` (sets `html[data-r7]`) from `window._rideHistoryCache` (written by the old history code); the old list and title stay in the page, hidden by CSS.
+- Row: "Pickup > Drop" (place names cut at the first comma), date + time in Addis Ababa time (Today / Yesterday / "10 Dec 08:05"), gold price chip with green text (ETB), Done (green) / Cancelled (red). A cancelled trip shows "Not charged" instead of a price (the server already reports it as not charged; the picture shows a price there, which would confuse riders).
+- Filter chip All / Done / Cancelled (radio list, Escape closes). Tap a done trip = the Receipt (`EtelReceipt.open`, R6); tap a cancelled trip = the old detail window (`showRideDetail`). The old detail window for done trips is no longer opened from the list (the receipt has driver, plate, route, fare).
+- "Book <drop-off> again": sets the drop-off with the old `setDropoff` and opens Book (pickup stays "where you are"). Coordinates come from the row (`dropoff_lat` / `dropoff_lng`, if the server ever sends them) or from the places this phone remembers (`etel_ride_recent`); no coordinates = no button. NOT built (server work, needs go): add pickup/drop coordinates to `ride_history` so the button works for every trip, and rebook with the same pickup.
+- States: loading (status line + placeholders), empty ("No trips yet" + Book a ride), error (Try again, calls `switchRideTab('history')`), offline note. The state is read from the history request itself (the old messages are translated).
+- Tests: `tests/ci/check_ride_r7.py` (in CI), `tests/ui_ride_r7.js` (292 checks, 3 widths x light/dark x English/Amharic; fails on old code). sw etel-v402.
+
