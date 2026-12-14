@@ -29,7 +29,7 @@ if "'standard_rate' => 0.05," not in read('api/lib/ride_commission.php'):
     bad.append('ride_commission.php standard rate changed: update rides_commission_rate() in lib/ride_statement.php to match')
 if "isset($r['commission_rate'])" not in lib:
     bad.append('ride_statement.php must show the commission rate stored on each trip')
-for text in ('Weekly statement', 'Etel commission (5%)', 'Share statement'):
+for text in ('Weekly statement', 'Etel share', 'Share statement'):
     if "'" + text + "'" not in read('js/driver-i18n.js'):
         bad.append('driver-i18n.js needs the Amharic entry for ' + text)
 

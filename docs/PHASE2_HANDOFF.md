@@ -559,6 +559,17 @@ Keep every feature that exists today (announcements, promo note, extra job, decl
 vehicle pictures, ringtone, beacon ping). Nothing new on the server unless a screen cannot work without it;
 then ask Dagi first.
 
+## Driver D0: live bugs (draft PR, 14 Dec 2026)
+
+- READ THIS: the driver bundle that drivers really run is `js/releases/driver/v27/` (the loader asks `get_patch_info`). Editing `js/driver.js` or `js/driver-bundle.js` changes nothing live. So D0 and later steps use own files that `driver/index.html` loads directly (`css/driver-d0.css`, `js/driver-d0.js`, ...). A bundle release (v28) is only needed if a step cannot work without it: ask Dagi first.
+- `js/driver-d0.js` cleans what the bundle writes at run time: emoji become icons from `img/etel-icons.svg` (map by code point, default `i-dot`), gradients become one flat colour, font sizes under 13px become 13px, Sora/Syne/JetBrains/Cormorant become Outfit, `bajaj` becomes `Bajaj`. It watches the page with a MutationObserver. `window.EtelDriverD0.clean()` runs it by hand.
+- No fee percent: "Etel share" and "You keep" only (Earnings card, weekly statement, commission note, Etel money card text). `driver-fee-label.js` just empties the old span.
+- "You owe Etel ETB X / limit" is always visible on Home (top of `#req-sheet`) and Money (top of `.money-page`), from `driver_get_debt`. D2 and D6 will move it into the final Home and Money layouts.
+- Static CSS in `driver-bundle.css`, `driver.css`, `etel-driver-premium.css` and `driver/index.html` no longer has gradients, sizes under 13px or the three fonts.
+- Dark is the default body in the driver app; light is `body.light-mode`. A colour rule for dark must not use `.dark-theme`.
+- Tests: `tests/ci/check_driver_d0.py`, `tests/ui_driver_d0.js` (run it with `ETEL_ROOT=<old checkout>` to prove it fails on old code), `ui_driver_debt_note.js`, `ui_driver_fee_label.js`.
+- Not tested: a real phone, the live site, the Amharic words (draft). Floating buttons are still there (D1).
+
 ## Ride R10: I lost something + a tip row in the receipt (draft PR, 14 Dec 2026; picture 15)
 - Server (new, 1 file + 1 route + 1 small edit): `api/controllers/RideLostController.php` (routed in `api/boot.php`), action `ride_lost_item {ride_id, kind, note?}`. Only the rider of a COMPLETED trip that ended in the last 7 days; kind is phone / bag / wallet / keys / other; note up to 300 letters; one report per trip (`ride_lost_items`, created on first use, unique ride_id); 10 tries a day. It saves the report AND sends the driver a normal trip message ("Lost item: Phone. <note> Please reply here if you found it.") plus a push, so the driver answers in the trip chat that already exists and the rider reads the answer in Messages. Refusals carry `reason`: `not_completed`, `too_old`, `already_sent`.
 - `ride_receipt` now also returns `tip: {etb, status}` (pending or approved only; rejected = none; from `ride_tips`). It is NOT added to the total.

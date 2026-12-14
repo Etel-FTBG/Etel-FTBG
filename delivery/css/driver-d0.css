@@ -1,0 +1,24 @@
+/* ETEL Driver D0 (Phase 2 live bugs). Loaded LAST. Outfit + Noto Sans Ethiopic only, flat text, small icons, debt card. */
+html body, html body *:not(#d0x):not(svg):not(path):not(use) { font-family: 'Outfit', 'Noto Sans Ethiopic', system-ui, sans-serif !important; text-shadow: none !important; }
+html body [data-no-i18n], html body .money-card-val, html body .earn-val, html body #etel-money-bal { font-variant-numeric: tabular-nums; }
+html body svg.d0-ic { width: 1.15em; height: 1.15em; min-width: 16px; min-height: 16px; vertical-align: -0.2em; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+html body button > svg.d0-ic:only-child { margin-right: 0; }
+
+/* "You owe Etel ETB X / limit": always visible on Home and Money */
+html body .d0-debt { display: block; margin: 10px 16px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(128,128,128,.35); background: var(--card, rgba(128,128,128,.08)); color: inherit; font-size: 14px; line-height: 1.4; }
+html body .d0-debt-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 16px; }
+html body .d0-debt-amt { font-size: 16px; font-variant-numeric: tabular-nums; padding: 1px 8px; border-radius: 8px; background: var(--brand-primary, #F6C22B); color: #061230 !important; -webkit-text-fill-color: #061230; white-space: nowrap; }
+html body .d0-debt-amt small { font-size: 13px; font-weight: 600; }
+html body .d0-debt-bar { height: 6px; border-radius: 4px; background: rgba(128,128,128,.28); margin: 8px 0; overflow: hidden; }
+html body .d0-debt-bar i { display: block; height: 100%; width: 0; background: var(--brand-primary, #F6C22B); }
+html body .d0-debt-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; opacity: .9; }
+html body .d0-debt-pay { min-height: 44px; padding: 0 14px; border: 0; background: none; color: #8DB8FF !important; -webkit-text-fill-color: #8DB8FF; font-weight: 700; font-size: 14px; cursor: pointer; }
+html body.light-mode .d0-debt-pay, html[data-brand-mode="light"] body.light-mode .d0-debt-pay { color: #0B4FB3 !important; -webkit-text-fill-color: #0B4FB3; }
+html body .d0-debt[data-state="blocked"] { border-color: #C62828; background: rgba(198,40,40,.10); }
+html body .d0-debt[data-state="blocked"] .d0-debt-bar i { background: #C62828; }
+html body .d0-debt[data-state="warn"] .d0-debt-bar i { background: #B26A00; }
+html body .d0-debt[data-state="error"] .d0-debt-amt { background: transparent; border: 1px solid rgba(128,128,128,.5); color: inherit !important; -webkit-text-fill-color: currentColor; }
+
+/* the language button: 14px, 44px tall (it was 12.5px / 36px) */
+html body .drv-lang-btn, html body #drv-lang-btn, html body #etel-lang-btn { font-size: 14px !important; min-height: 44px !important; min-width: 44px !important; }
+html body .d0-debt[hidden], html body .d0-debt-pay[hidden] { display: none !important; }
