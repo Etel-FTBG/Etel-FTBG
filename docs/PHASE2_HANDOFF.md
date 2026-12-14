@@ -494,6 +494,15 @@ Pictures 6, 4, 7. No server change. Additive layer: `css/ride-trip.css` (v1) and
 - NOT built (needs Dagi's go): printed driver stickers from Admin; Admin list of driver codes; a way to change a code. Amharic text is a DRAFT.
 - Tests: `tests/ride_hail_link_smoke.py` (21 checks, fails on old code), `tests/ui_ride_r8.js`, `tests/ui_driver_hail_code.js` (96), `tests/ci/check_ride_r8.py` (in CI). sw etel-v403.
 
+## Ride R9: Menu and account (draft PR, 14 Dec 2026; picture 14)
+- Screen only. NO server change, NO bundle change. New `js/ride-menu.js` v1 + `css/ride-menu.css` v1 (html[data-r9], set only while the profile sheet `#my-profile-modal-bg` is open). The old sheet stays in the page and is hidden by CSS; every new row presses the OLD row, so no old function changed.
+- Picture 14: back button + title, avatar with initials, name, masked phone (0911 ... 218), small trips / spent / rating line (only parts above zero), ETEL Pay line, then six flat rows with line icons: Saved places, Safety, Promo codes (only when the app has built that row), Invite friends, Settings, Help and support, then "More" and Log out.
+- "More" (collapsed, `aria-expanded`) lists EVERY other old row, so no feature is lost: History, Favorite routes, Messages, Two-step sign-in, Payment security, Receipt printer, Display size, Tip your driver, Become a driver, Refresh, ETEL apps, Dark or light screen, Download the app, Fix app not updating.
+- NOT as the picture: the picture shows an ETEL Pay balance chip. The rider app has no balance call (the balance needs the Etel Pay PIN), so the line shows "Open wallet" instead of an invented number. Needs Dagi's go if a balance is wanted.
+- The Help row sub text does not mention Lost item yet; R10 (Lost item) will add it.
+- Tests: `tests/ui_ride_r9.js` (360/390/430, light and dark, EN and AM), `tests/ci/check_ride_r9.py` (in CI). sw etel-v404. Amharic text is a DRAFT.
+
+
 ## Driver app (delivery/driver): APPROVED look, build plan (14 Dec 2026)
 
 Pictures (approved by Dagi): `docs/phase2-mockups/driver-1.webp` (screens 1-6) and `driver-2.webp`
