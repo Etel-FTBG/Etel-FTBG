@@ -9,8 +9,8 @@ bad = []
 def need(c, m):
     if not c: bad.append(m)
 idx = rd('ride/index.html'); sw = rd('sw.js'); css = rd('css/ride-menu.css'); js = rd('js/ride-menu.js')
-need('ride-menu.css?v=1' in idx and idx.find('ride-menu.css') > idx.find('ride-hail.css'), 'ride/index.html must load ride-menu.css after ride-hail.css')
-need('ride-menu.js?v=1' in idx and idx.find('ride-menu.js') > idx.find('ride-hail.js'), 'ride/index.html must load ride-menu.js after ride-hail.js')
+need('ride-menu.css?v=2' in idx and idx.find('ride-menu.css') > idx.find('ride-hail.css'), 'ride/index.html must load ride-menu.css after ride-hail.css')
+need('ride-menu.js?v=2' in idx and idx.find('ride-menu.js') > idx.find('ride-hail.js'), 'ride/index.html must load ride-menu.js after ride-hail.js')
 for k in ('data-r9', 'closeMyProfile', 'openRideAddresses', 'data-etel-safety-open', 'rp-profile-row', 'openRideReferral', 'openRideSettings', 'r0-help', 'etel:lang', 'aria-expanded', 'data-no-i18n', 'Escape', '.mp-logout'):
     need(k in js, 'ride-menu.js is missing: ' + k)
 for k in ('html[data-r9', 'min-height:44px', 'var(--brand-accent', 'my-profile-modal'):
