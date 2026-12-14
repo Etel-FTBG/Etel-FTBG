@@ -502,3 +502,59 @@ Pictures 6, 4, 7. No server change. Additive layer: `css/ride-trip.css` (v1) and
 - The Help row sub text does not mention Lost item yet; R10 (Lost item) will add it.
 - Tests: `tests/ui_ride_r9.js` (360/390/430, light and dark, EN and AM), `tests/ci/check_ride_r9.py` (in CI). sw etel-v404. Amharic text is a DRAFT.
 
+
+## Driver app (delivery/driver): APPROVED look, build plan (14 Dec 2026)
+
+Pictures (approved by Dagi): `docs/phase2-mockups/driver-1.webp` (screens 1-6) and `driver-2.webp`
+(screens 7-12). Source: `docs/phase2-mockups/driver/index.html` (`?set=1` or `?set=2`; serve the repo
+root with `python3 -m http.server`). Design notes only, never uploaded.
+
+Colours: blue = map route, active tab, links (same as Ride); gold = the ONE main button + money; green =
+Online; red = SOS and "cash trips paused" only. Font Outfit + Noto Sans Ethiopic only.
+
+Screens: 1 Home offline (big map with busy-area hexagons, Earned today, Trips / Online / Rating, "You owe
+Etel" bar, gold Go online), 2 Online waiting (green Online, driver code card, Busy areas and Post a group
+trip chips, quiet Go offline), 3 New ride request (countdown ring, fare, "you keep", Rider offer tag,
+Counter-offer link, To pickup / Trip / Time, rider name + rating, Decline / gold Accept), 4 Going to
+pickup (dark; next-turn banner, Open in Maps, Call / Message / Cancel, gold I have arrived), 5 Start with
+the trip PIN (4 boxes, number pad, waiting time), 6 Home in Amharic, 7 On the trip (meter, End trip),
+8 Collect cash + rate rider, 9 Money (week bars, debt, Cash out, Weekly statement, Fuel log),
+10 Offers (was "Pull": special trips + group trips), 11 Profile + documents (end dates, Soon / Missing),
+12 Over the cash limit.
+
+Problems seen in the current app (local test, 14 Dec 2026; fix first, PR D0):
+- 6-7 floating buttons (grid, SOS, 2 gold, moon, expand) overlap each other and cover "Post a trip on my way".
+- Fonts Sora, Syne, JetBrains Mono besides Outfit; 6-7 emoji; 8 gradients; 17 texts under 13px.
+- The debt is hidden: a driver who owes ETB 180 sees "ETB 0 available". `js/driver-debt-note.js` shows
+  a bar only from 80% of the limit. The new look shows "You owe Etel ETB X / limit" ALWAYS on Home and Money
+  (same server action `driver_get_debt`, helpers in `api/lib/ride_debt.php`).
+- The fee percent is shown: Earnings lists "Platform fee (5%)" and "Net earnings (95%)", and the weekly
+  statement says "Etel's 5% commission" (`driver-fee-label.js`, `driver-statement.js`, `driver-i18n.js`,
+  `driver/index.html`). Dagi's decision 14 Dec 2026: NO percent anywhere in the driver app; show
+  "You keep ETB X" and "You owe Etel ETB X" only.
+- City pill "HAWASSA" crowds the title and the EN button; offline / online state is small; the group-trip
+  card shows on Home while offline; "Pull" tab name unclear; Profile shows "bajaj" lowercase and emoji icons.
+
+Order, one draft PR each:
+- D0 bugs: fees without percent, debt always visible, fonts, emoji, gradients, text >= 13px, vehicle name case.
+- D1 frame: header pills (logo + status dot, city, language, menu), tabs Home / Offers / Money / Chats /
+  Profile ("Pull" renamed Offers), floating buttons moved into the menu (refresh, ETEL apps, dark/light,
+  map expand), SOS floats only during a trip, offline notice.
+- D2 Home offline + online (1, 2, 6): busy areas from `driver_get_demand`, driver code from
+  `driver-hail-code.js`, group trip from `driver-group.js` (chip, not a card).
+- D3 New request (3): keep the existing timer and `driver-counter.js` counter-offer; Decline / Accept.
+- D4 To pickup + trip PIN (4, 5): `driver-nav-choice.js` for Open in Maps; PIN pad only when the
+  `ride_pin_required` rule is on; waiting time from `driver-meter-fix.js` / `driver-waiting.js`.
+- D5 On the trip + collect cash + rate (7, 8): `driver-tips.js`, `driver-rate-rider.js`,
+  `driver-trip-breakdown.js` (no percent).
+- D6 Money (9): `driver_get_kpi_summary`, `driver_get_earnings_for_date`, cash out, top up, statement, fuel log.
+- D7 Offers (10): `driver-pull.js` (`driver_get_pull_requests`) + group trips in one list.
+- D8 Profile + documents (11): compliance status and end dates (warn 30 days before, only if the end date
+  is stored; otherwise show OK / Missing only), vehicle pictures, extra job, referral.
+- D9 Over the cash limit (12): the existing gate (`etel_ride_debt_gate`); pay with the existing top-up
+  ways. ETEL Pay trips still come.
+- D10 not drawn, same look: Street Hail QR full view, Chats, waiting for approval / Fix my documents, menu.
+
+Keep every feature that exists today (announcements, promo note, extra job, decline sync, premium map,
+vehicle pictures, ringtone, beacon ping). Nothing new on the server unless a screen cannot work without it;
+then ask Dagi first.
