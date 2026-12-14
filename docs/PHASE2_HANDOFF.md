@@ -453,3 +453,11 @@ Pictures 6, 4, 7. No server change. Additive layer: `css/ride-trip.css` (v1) and
 - Every button calls the function the old button called (`callDriver`, `RideChat.open`, the Share button `#etel-share-trip-btn`, `EtelSafety`, `showRideIssues`, `showRoutePath`, `showCancelReasons`, `openDriverModal`). Wait box, fare breakdown, offline note and the battery tip stay (restyled, no emoji).
 - NOT built (needs server work and Dagi's go): "Change drop-off" and the warning "if the route changes the price" of picture 7 (single rides have no change-drop action; only group trips do). The map parts of the pictures (driver dots while asking, route line, driver pin) were NOT touched: the page has no Google Maps key here, so they could not be checked.
 - Tests: `tests/ci/check_ride_r5.py` (in CI), `tests/ui_ride_r5.js` (768 checks, 3 widths x light/dark x English/Amharic; fails on old code). R4 405, R3 1116, R2 492, R1 678, R0 214, early tap 6, light default 19 still pass. Amharic words are a DRAFT.
+
+## Ringtone for Driver and Courier requests (draft PR, 14 Dec 2026)
+- Dagi chose tone 3 "Hawassa Lake Bells" (4 soft bell notes, Tizita-style) for BOTH the Driver and the Courier new-request ring.
+- `js/etel-ring-bells.js` (v1, no server change) is loaded before `release-loader.js` in `driver/index.html` and `courier/index.html`. It replaces only the ring SOUND: oscillators started from `_playRingBurst` (driver) or `_playCourierRingBurst` (courier) are muted and one bell melody is played on the same AudioContext. All other sounds are untouched. The release bundles were NOT changed (no new release).
+- Switch back to the old beeps on one phone: `localStorage.setItem('etel_ring_tone','classic')`.
+- Limits: Web Audio rings only while the app is open in the foreground (same as before). A setting in Admin to pick tones was NOT built. The sound was never heard here (no ears): please listen on a real phone.
+- Tests: `tests/ci/check_ring_bells.py` (in CI), `tests/ui_ring_bells.js` (17 checks; fails on old code). sw etel-v400.
+
