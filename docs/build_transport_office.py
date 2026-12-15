@@ -76,8 +76,45 @@ def amharic(out):
     R.letterhead(b.doc, 'Hawassa_Transport_Request_Am', 'Transport Office Request (Amharic)')
     b.doc.save(out)
 
+def _fonts(b, am):
+    from docx.oxml.ns import qn
+    if not am: return
+    for p in b.doc.paragraphs:
+        for r in p.runs:
+            r.font.name = 'Nyala'
+            rf = r._r.get_or_add_rPr().rFonts
+            for k in ('w:ascii', 'w:hAnsi', 'w:cs', 'w:eastAsia'):
+                rf.set(qn(k), 'Nyala')
+
+def madeya(out, am):
+    """Etel Madeya (fuel queue system): request for recognition and cooperation, Hawassa Trade and Market Development Office.
+    Text follows the founder's own letter; the English is a faithful rendering of it."""
+    b = C.B()
+    if am:
+        L = [('ቀን፡ ………………………………', 0), ('ለሀዋሳ ከተማ አስተዳደር ንግድና ገበያ ልማት መምሪያ', 0), ('ሀዋሳ፤', 0),
+         ('ጉዳዩ፡- የስራ ትብብር እንዲደረግ ስለመጠየቅ', 1),
+         ('አመልካች እኔ ዳግማዊ ዲቃሶ አይዲኮ ስሆን የማመለክተውም ጉዳይ እንደሚከተለው ይሆናል፤-', 0),
+         ('እንደሚታወቀው የነዳጅ ስርጭትና ቁጥጥር ስራ ምርት ለተጠቃሚው የህብረተሰብ ክፍል በፍትሐዊነት ለማድረስ እንዲሁም በመንግስት ከፍተኛ ገንዘብ ድጎማ የሚቀርበው ይህ ሀብት እንዳይበዘበዝ መንግስታችን ልዩ ትኩረት በመስጠት የራሱን ባለሙያዎች በየማደያዎቹ በመመደብ የቁጥጥር ስራውን እያከናወነ መሆኑ ይታወቃል፡፡ ይሁን እንጂ ካለው የምርት አቅርቦት ማነስም ሆነ ከሚታዬው የዓለም የዘርፉ ተግዳሮት የተነሳ እንዲሁም ከግለሰቦች ስግብግብ ባህርይ በየማደያው ምርቶችን ለማዳረስ የወረፋ ማስከበር ስራው በተለምዶ ሲሰራ እጅግ አሰልቺና ለማጭበርበር በሚያመች መልኩ ሲከናወን ይታያል፡፡ በመሆኑም ይህንን ችግር የሚቀርፍ፤ የተጠቃሚዎችን ወረፋ ጠብቆ የመቅዳት ስራ ዲጅታል በሆነ መንገድ በመመዝገብ፤ የቀዱ ዳግም ለመቅዳት የሚመጡ አጭበርባሪዎች በቀላሉ ለመለየት፤ አላስፈላጊ ሰልፎችንና ወከባዎችን ለመከላከል የሚያስችል እና ስራውን የሚያቀል ለቁጥጥር የሚያመች የስራውን ሪፖርት ለሚፈልገው መንግስት አካል በቀላሉ የተጠቃለለ የስራ ሪፖርት ማቅረብ የሚያስችል ዲጂታል ሶፍትዌር ያበለጸግሁ እና ይህንንም ሶፍትዌር ላለፉት ሶስት ሳምንታት በተለያዩ ማደያ ከእናንተ ባለሙያዎች ጋር በትብብር የሙከራ ስራዎችን አከናውነን ውጤታማ ስራ መሰራቱን የተረዳን ስለሆነ በቀጣይም ይህንን ችግር ለመፍታት በሙሉ አቅም ለመስራት እንዲያስችለን ከመ/ቤታችሁ በኩል እውቅናና የስራ ትብብር እንዲደረግልን ስል በትህትና አመለክታለሁ፡፡', 0),
+         ('ከሰላምታ ጋር!', 0), ('ዳግማዊ ዲቃሶ አይዲኮ', 1), ('ስልክ፡ 0924445206 / 0966734664', 0), ('ፊርማና ማህተም፡ ________________', 0)]
+    else:
+        L = [('Date: ___/___/____', 0), ('To: Hawassa City Administration, Trade and Market Development Office', 0), ('Hawassa', 0),
+         ('Subject: Request for cooperation and formal recognition', 1),
+         ('I, Dagmawi Dikasso Aydiko, the applicant, submit the following matter for your consideration:', 0),
+         ('It is well known that the government places special emphasis on the distribution and regulation of petroleum products to ensure they reach the public equitably. Because this resource is heavily subsidized by the state, the government has assigned its own personnel to fuel stations to oversee operations and prevent exploitation. However, because of limited product supply, global challenges in the sector, and the greed of certain individuals, the traditional way of managing queues at fuel stations has become inefficient, tedious and open to fraud.', 0),
+         ('A solution is therefore needed that digitizes queue management and refueling, so that people who try to refuel more than once can be identified easily, unnecessary queues and disruptions are prevented, oversight is easier, and a complete work report can be given to the relevant government authority. I have developed a digital software system for this purpose. Over the past three weeks we have carried out pilot tests of the system at several service stations in cooperation with your technical staff, and the results were successful.', 0),
+         ('Given these results, I respectfully request your office\'s formal recognition and cooperation, so that we can work at full capacity to resolve these problems.', 0),
+         ('Yours faithfully,', 0), ('Dagmawi Dikasso Aydiko', 1), ('Phone: 0924445206 / 0966734664   |   Email: Dagmawidikasso16@gmail.com', 0), ('Signature and stamp: ________________', 0)]
+    for t, bold in L:
+        b.par(t, bold=bool(bold), after=6)
+    _fonts(b, am)
+    R.VERSION = VER
+    R.letterhead(b.doc, 'Madeya_Request_' + ('Am' if am else 'En'), 'Etel Madeya Request')
+    b.doc.save(out)
+
 if __name__ == '__main__':
     d = sys.argv[1] if len(sys.argv) > 1 else '/tmp/transport'
     os.makedirs(d, exist_ok=True)
     build(os.path.join(d, 'Hawassa_Transport_Office_Request_Etel_Ride.docx'))
     amharic(os.path.join(d, 'Hawassa_Transport_Office_Request_Etel_Ride_Amharic.docx'))
+    madeya(os.path.join(d, 'Madeya_Request_Trade_Office_English.docx'), False)
+    madeya(os.path.join(d, 'Madeya_Request_Trade_Office_Amharic.docx'), True)
