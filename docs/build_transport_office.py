@@ -51,7 +51,33 @@ def build(out):
     R.letterhead(b.doc, 'Hawassa_Transport_Request', 'Transport Office Request')
     b.doc.save(out)
 
+
+def amharic(out):
+    """Short one-page Amharic version, in the same plain style as the Etel Madeya letter."""
+    from docx.oxml.ns import qn
+    b = C.B()
+    L = [
+     ('ቀን፡ ………………………………', 0), ('ለሀዋሳ ከተማ አስተዳደር ትራንስፖርትና ሎጂስቲክስ መምሪያ [የመ/ቤቱን ትክክለኛ ስም ያረጋግጡ]', 0), ('ሀዋሳ፤', 0),
+     ('ጉዳዩ፡- የእውቅናና የስራ ትብብር እንዲደረግ ስለመጠየቅ', 1),
+     ('አመልካች እኔ ዳግማዊ ዲቃሶ አይዲኮ ስሆን የማመለክተውም ጉዳይ እንደሚከተለው ይሆናል፤-', 0),
+     ('እንደሚታወቀው በከተማችን የሰዎችና የእቃ ማመላለሻ አገልግሎት በአብዛኛው በስልክ ጥሪና በአካል በመነጋገር የሚከናወን ሲሆን፤ ዋጋው በቦታው ላይ የሚደራደርበት፣ ደረሰኝና የጉዞ መዝገብ የሌለው፣ ተጠቃሚው አሽከርካሪውን ከመሳፈሩ በፊት የማያውቅበት፣ እንዲሁም አሽከርካሪዎችና ተላላኪዎች የስራና የገቢ መዝገብ የሌላቸው ሆኖ ይታያል፡፡ ይህንን ችግር የሚቀርፍ፤ የጉዞ ዋጋ ከጉዞው በፊት የሚታይበት፣ የጉዞ ፒን፣ የአደጋ ጊዜ ጥሪ (SOS) እና ደረሰኝ ያለው፣ የአሽከርካሪዎችንና የተሸከርካሪዎችን መረጃ የሚይዝ፣ ለሚመለከተው የመንግስት አካል የተጠቃለለ ሪፖርት ማቅረብ የሚያስችል፣ በአማርኛ፣ በአፋን ኦሮሞና በእንግሊዝኛ የሚሰራ “ኢትኤል ዴሊቨሪ እና ራይድ” የተባለ ዲጂታል የእቃ ማድረሻና የትራንስፖርት መተግበሪያ በሀዋሳ አበልጽጌያለሁ፡፡', 0),
+     ('የፌደራል ትራንስፖርት ሚኒስቴርም የዚህ አገልግሎት ፈቃድና ቁጥጥር የሲዳማ ክልልና የሀዋሳ ከተማ አስተዳደር ስልጣን መሆኑን ስለገለጸልን ወደ መ/ቤታችሁ መጥተናል፡፡ ስለሆነም በህጉ መሰረት ለመስራት እንዲያስችለን፡- (1) አገልግሎቱ ሊያገኝ የሚገባው የፈቃድ አይነትና የሚቀርቡ ሰነዶች እንዲገለጽልን፤ (2) የሚመዘገቡ አሽከርካሪዎችንና ተሸከርካሪዎችን ማረጋገጥ የምንችልበት አሰራር እንዲመቻች፤ (3) የታሪፍና የመጫኛ/ማውረጃ ቦታዎች አቅጣጫ እንዲሰጠን፤ (4) ለመጀመሪያዎቹ ወራት በጋራ የሙከራ ስራ እንድንሰራ እንዲፈቀድልን፤ (5) ለኢትዮጵያ ልማት ባንክ ለምናቀርበው የፋይናንስ ጥያቄ የድጋፍ ደብዳቤ እንዲሰጠን በትህትና አመለክታለሁ፡፡', 0),
+     ('ከሰላምታ ጋር!', 0), ('ዳግማዊ ዲቃሶ አይዲኮ', 1), ('ስልክ፡ 0924445206 / 0966734664', 0), ('ፊርማና ማህተም፡ ________________', 0),
+    ]
+    for t, bold in L:
+        b.par(t, bold=bool(bold), after=6)
+    for p in b.doc.paragraphs:
+        for r in p.runs:
+            r.font.name = 'Nyala'
+            rf = r._r.get_or_add_rPr().rFonts
+            for k in ('w:ascii', 'w:hAnsi', 'w:cs', 'w:eastAsia'):
+                rf.set(qn(k), 'Nyala')
+    R.VERSION = VER
+    R.letterhead(b.doc, 'Hawassa_Transport_Request_Am', 'Transport Office Request (Amharic)')
+    b.doc.save(out)
+
 if __name__ == '__main__':
     d = sys.argv[1] if len(sys.argv) > 1 else '/tmp/transport'
     os.makedirs(d, exist_ok=True)
     build(os.path.join(d, 'Hawassa_Transport_Office_Request_Etel_Ride.docx'))
+    amharic(os.path.join(d, 'Hawassa_Transport_Office_Request_Etel_Ride_Amharic.docx'))
