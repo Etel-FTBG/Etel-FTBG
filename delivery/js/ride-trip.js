@@ -9,10 +9,10 @@
 if (window.__etelRideTrip) return;
 window.__etelRideTrip = true;
 var T = {
-  en: { find: 'Finding your driver', findV: 'Finding your {v}', ask: 'Asking drivers near you', tipT: 'Safety tip', cancelNo: 'Cancel, no fee', cancel: 'Cancel ride', cash: 'Cash', wallet: 'EtelPay', quote: 'quote',
+  en: { find: 'Finding your driver', findV: 'Finding your {v}', ask: 'Asking drivers near you', tipT: 'Safety tip', cancelNo: 'Cancel, no fee', cancel: 'Cancel ride', cash: 'Cash', wallet: 'EtelPay', quote: 'quote', drop: 'Change drop-off',
         away: '{n} is about {m} min away', here: '{n} is here', onway: '{n} is on the way', meet: 'Meet at {p}', pin: 'Trip PIN', pinSub: 'Tell the driver', call: 'Call', msg: 'Message', share: 'Share trip', safety: 'Safety',
         arriving: 'Arriving at {t}', ontrip: 'On the trip', left: '{d} \u00B7 ~{m} min \u00B7 ~{k} km left', open: 'Open trip \u00B7 {k} km so far', issue: 'Report a problem', route: 'Route so far', rate: 'New', peak: 'Peak price', driver: 'Your driver', timeE: 'elapsed' },
-  am: { find: 'ሾፌር በመፈለግ ላይ', findV: '{v} በመፈለግ ላይ', ask: 'በአቅራቢያዎ ያሉ ሾፌሮችን በመጠየቅ ላይ', tipT: 'የደህንነት ምክር', cancelNo: 'ያለ ክፍያ ሰርዝ', cancel: 'ጉዞውን ሰርዝ', cash: 'ጥሬ ገንዘብ', wallet: 'ኢቴል ፔይ', quote: 'ግምት',
+  am: { find: 'ሾፌር በመፈለግ ላይ', findV: '{v} በመፈለግ ላይ', ask: 'በአቅራቢያዎ ያሉ ሾፌሮችን በመጠየቅ ላይ', tipT: 'የደህንነት ምክር', cancelNo: 'ያለ ክፍያ ሰርዝ', cancel: 'ጉዞውን ሰርዝ', cash: 'ጥሬ ገንዘብ', wallet: 'ኢቴል ፔይ', drop: 'መድረሻ ቀይር', quote: 'ግምት',
         away: '{n} ወደ {m} ደቂቃ ይቀረዋል', here: '{n} እዚህ ደርሷል', onway: '{n} በመንገድ ላይ ነው', meet: 'የመገናኛ ቦታ፦ {p}', pin: 'የጉዞ ፒን', pinSub: 'ለሾፌሩ ይንገሩ', call: 'ደውል', msg: 'መልዕክት', share: 'ጉዞን አጋራ', safety: 'ደህንነት',
         arriving: 'የሚደርሱት በ{t}', ontrip: 'በጉዞ ላይ', left: '{d} \u00B7 ~{m} ደቂቃ \u00B7 ~{k} ኪ.ሜ ቀርቷል', open: 'ክፍት ጉዞ \u00B7 እስካሁን {k} ኪ.ሜ', issue: 'ችግር ሪፖርት አድርግ', route: 'እስካሁን የሄዱበት መንገድ', rate: 'አዲስ', peak: 'የፍላጎት ዋጋ', driver: 'ሾፌርዎ', timeE: '' }
 };
@@ -102,6 +102,7 @@ function buildActive() {
       else if (a === 'share') { var s = $('etel-share-trip-btn'); if (s) s.click(); else call('shareCurrentTrip'); }
       else if (a === 'safety') { try { if (window.EtelSafety) EtelSafety.open(); } catch (x) { /* none */ } }
       else if (a === 'issue') call('showRideIssues');
+      else if (a === 'drop') { try { if (typeof window.etelChangeDrop === 'function') window.etelChangeDrop(); } catch (x) { /* screen missing */ } }
       else if (a === 'cancel') call('showCancelReasons');
       else if (a === 'route') { try { showRoutePath(RIDE.currentRideId); } catch (x) { /* none */ } }
       else if (a === 'driver') call('openDriverModal');
@@ -141,9 +142,11 @@ function paintActive(md) {
   setH($('r5-abtns'), md + lang(), trip ? btn('share', 'share', tx('share')) + btn('safety', 'shield', tx('safety')) + btn('msg', 'message', tx('msg')) : btn('call', 'phone', tx('call')) + btn('msg', 'message', tx('msg')) + btn('share', 'share', tx('share')));
   var fare = money(d.fare_estimate != null ? d.fare_estimate : (d.fare != null ? d.fare : d.fare_final)), pm = payLabel(d.payment_method);
   setH($('r5-apay'), pm + fare + md + lang() + (d.surge_applied == 1 ? 'p' : ''), ic('cash') + '<span>' + esc(pm) + '</span>' + (fare ? '<em class="r5-chip">' + esc(fare) + '</em>' : '') + (trip && fare ? '<span class="r5-q">' + esc(tx('quote')) + '</span>' : '') + (d.surge_applied == 1 ? '<span class="r5-peak">' + esc(tx('peak')) + '</span>' : ''));
-  setH($('r5-aside'), md + lang(), trip ? '<button type="button" class="r5-link" data-r5="issue">' + esc(tx('issue')) + '</button>' : '<button type="button" class="r5-cancel" data-r5="cancel">' + esc(tx('cancel')) + '</button>');
+  var canDrop = !open && String(d.payment_method || 'cash').toLowerCase() === 'cash' && !(num(d.rider_offer) > 0) && typeof window.etelChangeDrop === 'function';
+  var dropBtn = canDrop ? '<button type="button" class="r5-link r5-drop" data-r5="drop">' + esc(tx('drop')) + '</button>' : '';
+  setH($('r5-aside'), md + lang() + canDrop, trip ? (dropBtn || '<button type="button" class="r5-link" data-r5="issue">' + esc(tx('issue')) + '</button>') : '<button type="button" class="r5-cancel" data-r5="cancel">' + esc(tx('cancel')) + '</button>');
   var bat = !!document.querySelector('#view-active button[onclick*="_showBatteryTipModal"]');
-  setH($('r5-amore'), md + lang(), (trip ? '<button type="button" class="r5-link" data-r5="cancel">' + esc(tx('cancel')) + '</button>' : '<button type="button" class="r5-link" data-r5="issue">' + esc(tx('issue')) + '</button>') + '<button type="button" class="r5-link" data-r5="route">' + esc(tx('route')) + '</button>');
+  setH($('r5-amore'), md + lang() + canDrop, (trip ? '<button type="button" class="r5-link" data-r5="cancel">' + esc(tx('cancel')) + '</button>' + (dropBtn ? '<button type="button" class="r5-link" data-r5="issue">' + esc(tx('issue')) + '</button>' : '') : '<button type="button" class="r5-link" data-r5="issue">' + esc(tx('issue')) + '</button>' + dropBtn) + '<button type="button" class="r5-link" data-r5="route">' + esc(tx('route')) + '</button>');
 }
 
 function paint() {

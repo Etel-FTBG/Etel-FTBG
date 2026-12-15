@@ -17,8 +17,8 @@ const BASE = { id: 77, pickup_address: 'Hawassa University Tecno Campus', dropof
 const DRV = { driver_name: 'Tesfaye Mulatu', driver_phone: '0911223344', vehicle_plate: '3-B 45218', vehicle_color: 'Blue', vehicle_make: 'Bajaj', driver_rating: 4.8, driver_lat: 7.065, driver_lng: 38.48 };
 const RIDES = { searching: Object.assign({}, BASE, { status: 'searching' }), accepted: Object.assign({}, BASE, DRV, { status: 'accepted' }), trip: Object.assign({}, BASE, DRV, { status: 'in_progress' }),
   open: Object.assign({}, BASE, DRV, { status: 'in_progress', open_trip: 1, dropoff_address: '', dropoff_lat: null, dropoff_lng: null, traveled_km: 1.8 }), none: null };
-const EN = { find: 'Finding your Bajaj', tip: 'Safety tip', cancelNo: 'Cancel, no fee', cancel: 'Cancel ride', call: 'Call', msg: 'Message', share: 'Share trip', safety: 'Safety', pin: 'Trip PIN', issue: 'Report a problem', route: 'Route so far', ontrip: 'On the trip' };
-const AMW = { find: 'ባጃጅ በመፈለግ ላይ', tip: 'የደህንነት ምክር', cancelNo: 'ያለ ክፍያ ሰርዝ', cancel: 'ጉዞውን ሰርዝ', call: 'ደውል', msg: 'መልዕክት', share: 'ጉዞን አጋራ', safety: 'ደህንነት', pin: 'የጉዞ ፒን', issue: 'ችግር ሪፖርት አድርግ', route: 'እስካሁን የሄዱበት መንገድ', ontrip: 'በጉዞ ላይ' };
+const EN = { find: 'Finding your Bajaj', tip: 'Safety tip', cancelNo: 'Cancel, no fee', cancel: 'Cancel ride', call: 'Call', msg: 'Message', share: 'Share trip', safety: 'Safety', pin: 'Trip PIN', issue: 'Report a problem', drop: 'Change drop-off', route: 'Route so far', ontrip: 'On the trip' };
+const AMW = { find: 'ባጃጅ በመፈለግ ላይ', tip: 'የደህንነት ምክር', cancelNo: 'ያለ ክፍያ ሰርዝ', cancel: 'ጉዞውን ሰርዝ', call: 'ደውል', msg: 'መልዕክት', share: 'ጉዞን አጋራ', safety: 'ደህንነት', pin: 'የጉዞ ፒን', issue: 'ችግር ሪፖርት አድርግ', drop: 'መድረሻ ቀይር', route: 'እስካሁን የሄዱበት መንገድ', ontrip: 'በጉዞ ላይ' };
 
 async function open(b0, W, H, theme, lang, key) {
   const ctx = await b0.newContext({ viewport: { width: W, height: H }, serviceWorkers: 'block', geolocation: { latitude: 7.0621, longitude: 38.4763 }, permissions: ['geolocation'] });
@@ -132,7 +132,8 @@ const SEL_OLD_SEARCH = ['#searching-title', '#view-searching .arriving-sub', '#v
       t(tag + key + ': buttons Share trip / Safety / Message', bt.join('|') === [L.share, L.safety, L.msg].join('|'), JSON.stringify(bt));
       await p.click('#r5-abtns [data-r5=safety]'); await p.click('#r5-abtns [data-r5=msg]'); await p.waitForTimeout(150);
       t(tag + key + ': Safety opens the safety panel, Message opens the chat', (await p.evaluate(() => window.__n.safety)) === 1 && Array.isArray(await p.evaluate(() => window.__n.chat)));
-      t(tag + key + ': "Report a problem" on the right, Cancel ride and Route so far below', (await TX(p, '#r5-aside .r5-link')) === L.issue && (await TX(p, '#r5-amore')).indexOf(L.cancel) >= 0 && (await TX(p, '#r5-amore')).indexOf(L.route) >= 0);
+      t(tag + key + ': ' + (key === 'trip' ? '"Change drop-off" on the right, Cancel, Report a problem and Route so far below' : '"Report a problem" on the right (open trip: no drop-off change), Cancel ride and Route so far below'), (await TX(p, '#r5-aside .r5-link')) === (key === 'trip' ? L.drop : L.issue) && (await TX(p, '#r5-amore')).indexOf(L.cancel) >= 0 && (await TX(p, '#r5-amore')).indexOf(L.route) >= 0 && (key !== 'trip' || (await TX(p, '#r5-amore')).indexOf(L.issue) >= 0));
+      if (key === 'trip') { await p.click('#r5-aside [data-r5=drop]'); await p.waitForTimeout(300); t(tag + 'trip: "Change drop-off" opens the R11 screen', (await p.evaluate(() => document.documentElement.getAttribute('data-r11'))) !== null && await V(p, '#r11')); await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
       t(tag + key + ': the cash line says quote', (await TX(p, '#r5-apay .r5-q')) !== null && await V(p, '#r5-apay .r5-q'));
       if (key === 'trip') { const cn = await p.evaluate(() => { const T = window.__t; return ['#r5-ah', '#r5-as', '.r5-b span', '#r5-apay', '#r5-aside .r5-link', '#r5-amore .r5-link'].map(s => [s, T.contrast(document.querySelector(s))]); }); t(tag + 'trip: contrast 4.5:1', cn.every(c => c[1] >= 4.5), JSON.stringify(cn)); }
       await general(p, errs, key); await ctx.close(); }

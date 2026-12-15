@@ -1,0 +1,51 @@
+/* ETEL Ride R11 (picture 7): Change drop-off, price warning, Home place. Loaded after ride-lost.css. Keyed on html[data-r11] (set by js/ride-lost.js only while the screen is open).
+   Flat: blue = picked chip and the info box; gold = the one main button; green = the Sent note; red = only the error line.
+   Outfit + Noto Sans Ethiopic, nothing under 13px, 44px targets. */
+html:not([data-r11]) body #r11{display:none !important}
+html[data-r11] body #r11{position:fixed;z-index:100;left:0;right:0;top:0;bottom:var(--r11-tab,var(--rf-tab,64px));overflow-y:auto;padding:0 16px 24px;background:var(--rf-s2,#F2F5FA);font-family:'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230)}
+html[data-r11] body #r11 p,html[data-r11] body #r11 h2{margin:0}
+html[data-r11] body #r11 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 24px}
+html[data-r11] body #r11 button,html[data-r11] body #r11 textarea,html[data-r11] body #r11 span{font-family:'Outfit','Noto Sans Ethiopic',sans-serif !important;text-transform:none !important;letter-spacing:0 !important;filter:none !important;backdrop-filter:none !important;-webkit-tap-highlight-color:transparent}
+html[data-r11] body #r11 .r11-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 8px}
+html[data-r11] body #r11 .r11-back{width:44px;height:44px;border-radius:22px;border:1px solid var(--rf-b,#E1E6F0);background:var(--rf-s,#fff);color:var(--rf-t,#061230);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+html[data-r11] body #r11 .r11-sp{width:44px;flex:0 0 44px}
+html[data-r11] body #r11 .r11-h{flex:1;text-align:center;font:700 20px/1.3 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230)}
+html[data-r11] body #r11 .r11-q{margin:16px 0 0;font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r11] body #r11 .r11-field{position:relative;display:block;margin:14px 0 0;border-radius:16px;border:1.5px solid var(--rf-b,#E1E6F0);background:var(--rf-s,#fff);overflow:hidden}
+html[data-r11] body #r11 .r11-fl{position:absolute;z-index:1;left:16px;top:6px;pointer-events:none;font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573);-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r11] body #r11 .r11-in{display:block;width:100%;min-height:60px;margin:0;padding:26px 16px 6px !important;border:0 !important;border-radius:0 !important;outline:0;resize:none;background:transparent !important;box-shadow:none !important;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230);font:400 16px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif}
+html[data-r11] body #r11 .r11-in::placeholder{color:var(--rf-t2,#4A5573);opacity:.8;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r11] body #r11 .r11-field:focus-within{border-color:var(--brand-accent,#1F7BFF);box-shadow:0 0 0 3px rgba(31,123,255,.25)}
+html[data-r11] body #r11 .r11-err{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--rf-warnBg,#FFF4DB);color:var(--rf-bad,#B3261E) !important;-webkit-text-fill-color:var(--rf-bad,#B3261E);font:500 14px/1.45 'Outfit','Noto Sans Ethiopic',sans-serif}
+html[data-etel-theme="dark"][data-r11] body #r11 .r11-err{background:#2A1B1B;color:#FF8A80 !important;-webkit-text-fill-color:#FF8A80}
+html[data-r11] body #r11 .r11-note{margin-top:24px;text-align:center;font:400 16px/1.45 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r11] body #r11 .r11-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:16px;background:var(--brand-primary,#F6C22B) !important;color:var(--brand-on-primary,#061230) !important;-webkit-text-fill-color:var(--brand-on-primary,#061230);box-shadow:none !important;transform:none !important;font:700 16px/1.2 'Outfit','Noto Sans Ethiopic',sans-serif;cursor:pointer}
+html[data-r11] body #r11 .r11-btn:disabled{opacity:.6;cursor:default}
+html[data-r11] body #r11 .r11-btn2{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;border:1.5px solid var(--rf-b,#E1E6F0);border-radius:16px;background:var(--rf-s,#fff) !important;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230);box-shadow:none !important;transform:none !important;font:700 16px/1.2 'Outfit','Noto Sans Ethiopic',sans-serif;cursor:pointer}
+html[data-r11] body #r11 .r11-ok{display:block;margin-top:24px;padding:20px 16px;border-radius:16px;background:var(--rf-s,#fff);border:1px solid var(--rf-b,#E1E6F0);text-align:center}
+html[data-r11] body #r11 .r11-oi{display:inline-flex;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;background:var(--rf-s2,#F2F5FA);color:var(--brand-good-text,#0F7552)}
+html[data-r11] body #r11 .r11-oh{margin-top:10px;font:700 20px/1.3 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--brand-good-text,#0F7552) !important;-webkit-text-fill-color:var(--brand-good-text,#0F7552)}
+html[data-etel-theme="dark"][data-r11] body #r11 .r11-oh{color:#4CC796 !important;-webkit-text-fill-color:#4CC796}
+html[data-etel-theme="dark"][data-r11] body #r11 .r11-oi{color:#4CC796}
+html[data-r11] body #r11 .r11-os{margin-top:6px;font:400 14px/1.45 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r11] body #r11 button:focus-visible{outline:3px solid var(--brand-accent,#1F7BFF);outline-offset:2px}
+html[data-r11] body #r11 .r11-card{margin-top:8px;padding:12px 14px;border-radius:16px;background:var(--rf-s,#fff);border:1px solid var(--rf-b,#E1E6F0)}
+html[data-r11] body #r11 .r11-cl{font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r11] body #r11 .r11-cn{font:700 16px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230);overflow-wrap:anywhere}
+html[data-r11] body #r11 .r11-list{margin-top:10px}
+html[data-r11] body #r11 .r11-pl{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border:0;border-bottom:1px solid var(--rf-b,#E1E6F0);background:transparent !important;text-align:left;cursor:pointer}
+html[data-r11] body #r11 .r11-pi{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--rf-s,#fff);border:1px solid var(--rf-b,#E1E6F0);color:var(--rf-blueT,#1368E8)}
+html[data-r11] body #r11 .r11-pt{display:block;min-width:0;flex:1}
+html[data-r11] body #r11 .r11-p1{display:block;font:700 16px/1.35 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230);overflow-wrap:anywhere}
+html[data-r11] body #r11 .r11-p2{display:block;margin-top:2px;font:400 14px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r11] body #r11 .r11-est{margin-top:12px;font:400 14px/1.45 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t2,#4A5573) !important;-webkit-text-fill-color:var(--rf-t2,#4A5573)}
+html[data-r11] body #r11 .r11-warn{display:flex;align-items:flex-start;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--rf-warnBg,#FFF4DB);color:var(--rf-warn,#7A4E00)}
+html[data-r11] body #r11 .r11-wi{display:inline-flex;color:var(--rf-warn,#7A4E00)}
+html[data-r11] body #r11 .r11-wt{display:block;font:400 16px/1.45 'Outfit','Noto Sans Ethiopic',sans-serif}
+html[data-r11] body #r11 .r11-wt b{display:block;font-weight:700;color:var(--rf-warn,#7A4E00) !important;-webkit-text-fill-color:var(--rf-warn,#7A4E00)}
+html[data-r11] body #r11 .r11-wp,html[data-r11] body #r11 .r11-wn{display:block;color:var(--rf-warn,#7A4E00) !important;-webkit-text-fill-color:var(--rf-warn,#7A4E00)}
+html[data-r11] body #r11 .r11-wn{font-weight:700}
+html[data-r11] body #r11 .r11-chk{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:12px;cursor:pointer;font:400 16px/1.35 'Outfit','Noto Sans Ethiopic',sans-serif;color:var(--rf-t,#061230)}
+html[data-r11] body #r11 .r11-chk input{width:24px;height:24px;flex:0 0 24px;accent-color:var(--brand-accent,#1F7BFF)}
+html[data-r11] body #r11 .r11-chk span{color:var(--rf-t,#061230) !important;-webkit-text-fill-color:var(--rf-t,#061230);font:400 16px/1.35 'Outfit','Noto Sans Ethiopic',sans-serif !important;text-transform:none !important;letter-spacing:0 !important}
+
