@@ -27,7 +27,7 @@ for n, t in (('driver-frame.css', css), ('driver-frame.js', js)):
     need(len(t.encode()) < 30000, n + ' too big')
     need(not re.search(r'font-size:\s*(\d|1[0-2])(\.\d+)?px', t), n + ': nothing under 13px')
 need(not re.search(r'gradient|glow', css), 'driver-frame.css: no gradient or glow')
-need('driver-frame.css?v=1' in idx and 'driver-frame.js?v=1' in idx and 'driver-pull.js?v=2' in idx and 'driver-i18n.js?v=11' in idx, 'driver/index.html: ?v= of the changed files')
+need('driver-frame.css?v=2' in idx and 'driver-frame.js?v=1' in idx and 'driver-pull.js?v=2' in idx and 'driver-i18n.js?v=11' in idx, 'driver/index.html: ?v= of the changed files')
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
 need(m and int(m.group(1)) >= 407, 'sw.js CACHE_NAME must be etel-v407 or newer')
 if bad:

@@ -27,9 +27,10 @@
 
   function tabs() {
     var bar = document.querySelector('.driver-bottom-nav'); if (!bar) return;
+    var have = [].map.call(bar.querySelectorAll('.nav-tab'), function (e) { return e.getAttribute('data-page'); }).join(), want = ORDER.filter(function (p) { return bar.querySelector('.nav-tab[data-page="' + p + '"]'); }).join();
+    if (have !== want) ORDER.forEach(function (p) { var e = bar.querySelector('.nav-tab[data-page="' + p + '"]'); if (e) bar.appendChild(e); });   /* only when the order is wrong (moving nodes fires the observer) */
     ORDER.forEach(function (p) {
       var b = bar.querySelector('.nav-tab[data-page="' + p + '"]'); if (!b) return;
-      bar.appendChild(b);   /* appending in order = the final order */
       var nl = b.querySelector('.nl'); if (nl && nl.textContent !== NAME[p] && nl.getAttribute('data-d1') !== NAME[p]) { nl.textContent = NAME[p]; nl.setAttribute('data-d1', NAME[p]); }
       b.setAttribute('aria-label', NAME[p]);
       var ni = b.querySelector('.ni'); if (ni && ni.getAttribute('data-d1') !== ICON[p]) { ni.innerHTML = ic(ICON[p]); ni.setAttribute('data-d1', ICON[p]); }
