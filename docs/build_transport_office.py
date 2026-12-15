@@ -1,0 +1,57 @@
+# Builds the request letter and support sheet for the Hawassa City Transport and Logistics Office
+# (Etel Delivery and Ride). Anything Etel must supply is in [square brackets]; no figure is invented.
+# Run from this folder:  python3 build_transport_office.py OUT_DIR   (needs python-docx, Pillow)
+import os, sys
+import build_company_docs as C
+import build_ride_v13 as R
+
+VER = '1.0'
+SUB = 'Etel Delivery and Ride'
+
+def build(out):
+    b = C.B()
+    b.par('Date: ___/___/____          Ref: [reference]', after=8)
+    for ln in ['To: Hawassa City Administration, Transport and Logistics Office [confirm exact office name]',
+               'Hawassa, Sidama Region',
+               'Subject: Request for recognition and support for Etel Delivery and Ride, a local ride and delivery platform']:
+        b.par(ln, bold=(ln.startswith('Subject')), after=2)
+    b.par('', after=4)
+    for t in ['Dear Sir or Madam,',
+              'I, Dagmawi Dikasso Aydiko, founder of Etel Family Technology and Business Group in Hawassa, introduce Etel Delivery and Ride, a platform built in Hawassa for parcel delivery and ride-hailing. Customers see the fare before the trip; every trip has a PIN, an SOS button and a receipt; drivers and couriers see their own earnings; and the office can be given clear records. The apps work in Amharic, Afan Oromo and English.',
+              'The Federal Ministry of Transport advised us that licensing and supervision of this service in Hawassa belong to the Sidama Region and Hawassa City, not to the federal level. We therefore come to your office first, because we want to start the right way and work under your rules.',
+              'We respectfully request: (1) written guidance on the permit or licence category our platform needs and the papers to submit; (2) a way to verify the licences and vehicles of the drivers who join us; (3) guidance on approved tariffs and on pick-up points; (4) a pilot arrangement with your office for the first months; and (5) a letter of support, which we also need for our application to the Development Bank of Ethiopia. The details are on the attached sheet.',
+              'We would be glad to demonstrate the system to your team and to answer any question. Please tell us a convenient time and the contact person.',
+              'Yours faithfully,']:
+        b.par(t, after=5)
+    b.par('Dagmawi Dikasso Aydiko', bold=True, after=1)
+    b.par('Phone: 0924445206 / 0966734664   |   Email: Dagmawidikasso16@gmail.com', after=3)
+    b.par('Signature and stamp: ________________', after=3)
+    b.par('Attachments: support request sheet; business licence; TIN certificate; ID copy; short system description or demo link.', 9.5, italic=True)
+    b.page_break()
+
+    b.h1('Support Request Sheet')
+    b.body('What we ask of the Hawassa City Transport and Logistics Office, and what we give in return.')
+    b.table(['What we ask', 'Why it helps', 'Our commitment'], [
+        ['1. Written guidance on the permit or licence category for a ride and delivery platform, and the papers needed', 'We operate lawfully from day one', 'We submit every paper requested and follow the rules'],
+        ['2. A way to check each driver\'s licence, vehicle ownership and route permit (or a stated list of papers we should check)', 'Only registered vehicles and licensed drivers join', 'We accept a driver only after these checks; we give the office the list on request'],
+        ['3. Guidance on approved tariffs by vehicle type (motorbike, bajaj, qute, car, minibus)', 'Fares stay fair and within city rules', 'Fares are shown before the trip and follow approved tariffs'],
+        ['4. Agreed pick-up and drop-off points, and permission to meet drivers at stations or terminals [confirm]', 'Less congestion and fewer disputes at stations', 'We keep to the points and instructions you set'],
+        ['5. A pilot arrangement for the first months in agreed zones, with a focal person', 'Tests the service under supervision before wider launch', 'Monthly report to your office: trips, vehicle types, complaints and safety incidents (no private customer data)'],
+        ['6. Joint driver training on road safety and customer care [if you run it]', 'Safer service and better trained drivers', 'We bring the drivers, the venue support and the training material'],
+        ['7. A letter of support for our funding application and other funders', 'Funders need to see local government backing', 'We share progress with your office']],
+        [2.6, 1.9, 2.0])
+    b.h2('What the platform gives the city')
+    for t in ['Trip records and receipts, so rides and deliveries are traceable.',
+              'Safety features: trip PIN, SOS button, driver and vehicle details shown before the trip.',
+              'Earnings records for drivers and couriers, and new work for local people.',
+              'Local ownership and support in Hawassa, with data kept under Etel\'s own control.']:
+        b.bullet(t, '•')
+    b.note('Before sending: confirm the exact office name, the right desk, and whether the Sidama Region Transport Bureau must also be copied. Do not promise dates or numbers the office has not agreed.')
+    R.VERSION = VER
+    R.letterhead(b.doc, 'Hawassa_Transport_Request', 'Transport Office Request')
+    b.doc.save(out)
+
+if __name__ == '__main__':
+    d = sys.argv[1] if len(sys.argv) > 1 else '/tmp/transport'
+    os.makedirs(d, exist_ok=True)
+    build(os.path.join(d, 'Hawassa_Transport_Office_Request_Etel_Ride.docx'))
