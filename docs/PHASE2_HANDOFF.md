@@ -587,3 +587,15 @@ then ask Dagi first.
 - Honest limits: the picker does not send a road distance, so the preview price uses the straight line (shown as an estimate). The final charge still follows the real meter with the usual quote limit. Not tested: real Google Places, real push, a real phone, the live site. Amharic is a DRAFT.
 - Tests: `tests/ride_change_dropoff_smoke.py` (prefixes 937/938), `tests/ui_ride_r11.js`, `tests/ci/check_ride_r11.py` (in CI); `tests/ui_ride_r5.js` updated (the trip card shows Change drop-off on the right; Report a problem moved under it). sw etel-v406.
 - Next: printed driver stickers from Admin.
+
+## Driver D1: frame (draft PR, 15 Dec 2026)
+
+- Own files again (the release bundle is frozen): `css/driver-frame.css`, `js/driver-frame.js`. Phones only (under 900px); wide screens keep the side menu.
+- Header pills: status (logo + dot + Offline/Online), city, language code, power-off (online only), menu. No bar. Only ONE language button shows (`#etel-lang-btn`); the old EN/AM toggle `#drv-lang-btn` is hidden (its job is done by the language sheet).
+- Tabs: Home / Offers / Money / Chats / Profile. "Pull" is now "Offers" (`driver-pull.js` v2). The `data-page` values did not change, so `switchPage('requests'|'money'|...)` still works.
+- Menu rows press the real buttons, which are only hidden by CSS: refresh, ETEL apps, theme, map expand, battery tip, help, Exit.
+- SOS floats only during a trip (`DRV.activeRide`). If a later step knows the trip state better, set `html[data-d1-trip="1"]` from there.
+- Do not move nodes in a MutationObserver callback without checking first (an endless loop made the page hang in the test).
+- Tests: `tests/ci/check_driver_d1.py`, `tests/ui_driver_d1.js` (run with `ETEL_ROOT=<old checkout>` to see it fail on old code).
+- Not tested: a real phone, the live site. Amharic words are a DRAFT.
+
