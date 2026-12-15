@@ -1,0 +1,34 @@
+/* ETEL Driver D2 - Home sheet, offline and online (Phase 2, pictures 1, 2, 6). Loaded after driver-frame.css. Phones only.
+   Gold = the ONE main button (Go online) + the money amount. Blue = links. Flat surfaces, Outfit, nothing under 13px.
+   Dark is the default body of the driver app; light is body.light-mode. Colours reuse the D1 tokens (--df-*). */
+html body{--d2-gold:var(--brand-primary,#F6C22B);--d2-goldT:#16120A;--d2-amtBg:#3A3118;--d2-amtT:#FFD35A;--d2-link:#8DB8FF}
+html body.light-mode{--d2-amtBg:#FFF1C7;--d2-amtT:#4A3300;--d2-link:#0B4FB3}
+@media (max-width:899px){
+html body #d2-home{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
+html body #d2-home[data-state="busy"]{display:none}
+html body #d2-home[data-state="offline"] .d2-on, html body #d2-home[data-state="online"] .d2-off{display:none!important}
+html body #d2-home .d2-lbl{font-size:14px;font-weight:500;color:var(--df-t2)}
+html body #d2-home .d2-row{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+html body #d2-home .d2-link{min-height:44px;min-width:44px;padding:0 4px;border:0;background:none;color:var(--d2-link);font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+html body #d2-home .d2-amt{display:inline-block;align-self:flex-start;padding:2px 12px;border-radius:10px;background:var(--d2-amtBg);color:var(--d2-amtT);font:700 32px/1.25 Outfit,system-ui,sans-serif;letter-spacing:0}
+html body #d2-home .d2-stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--df-b);border-radius:14px;background:var(--df-s)}
+html body #d2-home .d2-cell{display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-width:0}
+html body #d2-home .d2-cell+.d2-cell{border-left:1px solid var(--df-b)}
+html body #d2-home .d2-cell b{font:700 20px Outfit,system-ui,sans-serif;color:var(--df-t)}
+html body #d2-home:not(#d2x) .d2-h{margin:0;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;font-size:24px!important;font-weight:700!important;line-height:1.25!important;color:var(--df-t)}
+html body #d2-home .d2-sub{margin:4px 0 0;font-size:14px;color:var(--df-t2)}
+html body #d2-home .d2-chips{display:flex;flex-wrap:wrap;gap:8px}
+html body #d2-home .d2-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--df-b);background:var(--df-s);color:var(--df-t);font:500 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+html body #d2-home .d2-ic{flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body #d2-home .d2-main{min-height:52px;border:0;border-radius:14px;background:var(--d2-gold);color:var(--d2-goldT);font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+html body #d2-home .d2-main:disabled{opacity:.7;cursor:progress}
+html body #d2-home .d2-ghost{min-height:52px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);color:var(--df-t);font:600 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+html body #d2-home button:focus-visible{outline:3px solid var(--df-blue);outline-offset:2px}
+html body #d2-home .d2-slot-hc:empty, html body #d2-home .d2-slot-debt:empty{display:none}
+html body #d2-home #etel-debt-note{margin:0}
+/* the old controls this replaces on phones */
+html body #slide-online-wrap, html body #goal-section .stats-strip, html body #etel-demand-chip{display:none!important}
+html body #requests-list>.empty-state{display:none!important}
+html body #dgp:not(.d2-open):not(.d2-keep){display:none}
+html body #hc-card{margin:0}
+}

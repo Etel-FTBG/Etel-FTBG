@@ -599,3 +599,13 @@ then ask Dagi first.
 - Tests: `tests/ci/check_driver_d1.py`, `tests/ui_driver_d1.js` (run with `ETEL_ROOT=<old checkout>` to see it fail on old code).
 - Not tested: a real phone, the live site. Amharic words are a DRAFT.
 
+## Driver D2: Home, offline and online (draft PR, 15 Dec 2026; pictures 1, 2, 6)
+
+- Own files: `css/driver-home.css`, `js/driver-home.js`. Phones only. No server change.
+- Offline: Earned today with the gold amount, Details, Trips / Online / Rating, the "You owe Etel" card, ONE gold button "Go online".
+- Online: "Looking for trips", driver code, chips "Busy areas" and "Post a group trip", quiet "Go offline" (no gold button).
+- While a request or a trip is open the block hides (D3 and D4/D5 take over).
+- The debt card and the driver code card are moved into Home. The old slide control, stats strip, demand chip and the old empty box are hidden on phones.
+- Not done: the "Busy now: Piassa, Tabor" pill. The demand API gives no area names, so that needs a new server feature (ask Dagi first). The Online hours cell shows "-" until the Money page has loaded its numbers.
+- Tests: `tests/ci/check_driver_d2.py`, `tests/ui_driver_d2.js` (run with `ETEL_ROOT=<old checkout>` to see it fail on old code).
+- Not tested: a real phone, the live site. Amharic words are a DRAFT. In Amharic the app writes "ETB" as the Amharic word for birr (existing behaviour; the picture keeps ETB).
