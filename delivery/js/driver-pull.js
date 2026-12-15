@@ -9,11 +9,11 @@
 (function () {
 'use strict';
 var T = {
-  en: { tab: 'Pull', title: 'Pull trips', sub: 'Trips others near the rider did not take, and special offers.', offers: 'Special offers', far: 'Waiting far from you',
+  en: { tab: 'Offers', title: 'Pull trips', sub: 'Trips others near the rider did not take, and special offers.', offers: 'Special offers', far: 'Waiting far from you',
     none: 'Nothing to pull right now. This tab fills when a trip waits for a driver or a special offer comes in.', accept: 'Take this trip', from: 'From you', pick: 'Pickup', drop: 'Drop-off', trip: 'Trip', fare: 'Fare', waited: 'Waiting',
     min: 'min', km: 'km', refresh: 'Refresh', nopos: 'Turn on your location and go online to see trips near you.', err: 'Could not load. Pull to refresh.', taken: 'That trip was already taken.', sec: 's',
     offerNote: 'Offered at once to every driver nearby.', farNote: 'Nearer drivers did not take it yet.' },
-  am: { tab: 'ጎትት', title: 'ጉዞዎችን ጎትት', sub: 'ከደንበኛው አጠገብ ያሉ ሹፌሮች ያልወሰዷቸው ጉዞዎችና ልዩ ቅናሾች።', offers: 'ልዩ ቅናሾች', far: 'ከእርስዎ ርቀው የሚጠብቁ',
+  am: { tab: 'ቅናሾች', title: 'ጉዞዎችን ጎትት', sub: 'ከደንበኛው አጠገብ ያሉ ሹፌሮች ያልወሰዷቸው ጉዞዎችና ልዩ ቅናሾች።', offers: 'ልዩ ቅናሾች', far: 'ከእርስዎ ርቀው የሚጠብቁ',
     none: 'አሁን የሚጎተት የለም። ጉዞ ሲጠብቅ ወይም ልዩ ቅናሽ ሲመጣ ይሞላል።', accept: 'ይህን ጉዞ ውሰድ', from: 'ከእርስዎ', pick: 'መነሻ', drop: 'መድረሻ', trip: 'ጉዞ', fare: 'ክፍያ', waited: 'የጠበቀው',
     min: 'ደቂቃ', km: 'ኪሜ', refresh: 'አድስ', nopos: 'አካባቢዎን አብርተው መስመር ላይ ይግቡ።', err: 'መጫን አልተቻለም።', taken: 'ይህ ጉዞ ተወስዷል።', sec: 'ሰ', offerNote: 'ለአቅራቢያ ሹፌሮች ሁሉ በአንድ ጊዜ ይታያል።', farNote: 'የቀረቡ ሹፌሮች ገና አልወሰዱትም።' }
 };

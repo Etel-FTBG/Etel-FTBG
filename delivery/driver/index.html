@@ -870,7 +870,7 @@ body.light-mode .ei.ei-svg{color:#7A7466}
 <script src="../js/etel-display-settings.js?v=1.5" data-fab="off" defer></script>
 <script src="../js/etel-2fa-settings.js?v=1" defer></script>
 <script src="../js/etel-account-deletion.js?v=1" defer></script>
-<script src="../js/etel-area.js?v=7"></script>
+<script src="../js/etel-area.js?v=8" data-chip-in=".drv-topbar"></script>
 <script src="../js/etel-refresh.js?v=1" defer></script>
 <script src="../js/ride-pin.js?v=2" defer></script>
 <script src="../js/ride-receipt.js?v=5" defer></script>
@@ -997,11 +997,11 @@ body.light-mode [style*="color:#D4AF37"],body.light-mode [style*="color:#FFD700"
   </div>
   <div class="sidebar-nav">
     <div class="sidebar-section-label">Menu</div>
-    <button class="sidebar-item nav-tab active" data-page="requests" onclick="switchPage('requests')" title="Requests">
-      <span class="si-icon-box"><span class="si-icon">▶</span></span><span class="si-label">Requests</span>
+    <button class="sidebar-item nav-tab active" data-page="requests" onclick="switchPage('requests')" title="Home">
+      <span class="si-icon-box"><span class="si-icon">▶</span></span><span class="si-label">Home</span>
     </button>
-    <button class="sidebar-item nav-tab" data-page="money" onclick="switchPage('money')" title="Earnings">
-      <span class="si-icon-box"><span class="si-icon">💳</span></span><span class="si-label">Earnings</span>
+    <button class="sidebar-item nav-tab" data-page="money" onclick="switchPage('money')" title="Money">
+      <span class="si-icon-box"><span class="si-icon">💳</span></span><span class="si-label">Money</span>
     </button>
     <button class="sidebar-item nav-tab" data-page="chats" onclick="switchPage('chats')" title="Chats">
       <span class="si-icon-box"><span class="si-icon">💬</span></span><span class="si-label">Chats</span>
@@ -1575,10 +1575,10 @@ body.light-mode [style*="color:#D4AF37"],body.light-mode [style*="color:#FFD700"
 <!-- BOTTOM NAV -->
 <nav class="driver-bottom-nav">
   <button class="nav-tab active" data-page="requests" onclick="switchPage('requests')">
-    <span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span><span class="nl" data-i18n="nav_requests">Requests</span>
+    <span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span><span class="nl" data-i18n="nav_requests">Home</span>
   </button>
   <button class="nav-tab" data-page="money" onclick="switchPage('money')">
-    <span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></span><span class="nl" data-i18n="nav_money">Earnings</span>
+    <span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></span><span class="nl" data-i18n="nav_money">Money</span>
   </button>
   <button class="nav-tab" data-page="chats" onclick="switchPage('chats')">
     <span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 7 0 0 1-11.7 6.4L4 19.5l1.2-3.6A8 7 0 1 1 20 12z"/></svg></span><span class="nl" data-i18n="nav_chats">Chats</span>
@@ -1846,7 +1846,7 @@ body.light-mode [style*="color:#D4AF37"],body.light-mode [style*="color:#FFD700"
 <script src="../js/driver-decline-sync.js?v=1" defer></script>
 <script src="../js/driver-tips.js?v=1" defer></script>
 <link rel="stylesheet" href="../css/driver-hail-code.css?v=1"><script src="../js/driver-hail-code.js?v=1" defer></script>
-<script src="../js/driver-statement.js?v=3" defer></script><script src="../js/driver-extra-job.js?v=3" defer></script><script src="../js/driver-pull.js?v=1" defer></script><script src="../js/group-ui.js?v=2" defer></script><script src="../js/driver-group.js?v=8" defer></script><script src="../js/group-sos.js?v=1" defer></script><script src="../js/driver-waiting.js?v=2" defer></script><script src="../js/driver-fix.js?v=2" defer></script>
+<script src="../js/driver-statement.js?v=3" defer></script><script src="../js/driver-extra-job.js?v=3" defer></script><script src="../js/driver-pull.js?v=2" defer></script><script src="../js/group-ui.js?v=2" defer></script><script src="../js/driver-group.js?v=8" defer></script><script src="../js/group-sos.js?v=1" defer></script><script src="../js/driver-waiting.js?v=2" defer></script><script src="../js/driver-fix.js?v=2" defer></script>
 <script src="../js/driver-counter.js?v=1" defer></script>
 <script src="../js/driver-nav-choice.js?v=1" defer></script>
 <script src="../js/driver-trip-breakdown.js?v=1" defer></script><!-- driver sees the itemized fare during the trip -->
@@ -1861,8 +1861,9 @@ body.light-mode [style*="color:#D4AF37"],body.light-mode [style*="color:#FFD700"
 <link rel="stylesheet" href="../css/ride-promo.css?v=3">
 <link rel="stylesheet" href="../css/ride-offer-price.css?v=3">
 <script src="../js/etel-dom-i18n.js?v=1" defer></script>
-<script src="../js/driver-i18n.js?v=10" defer></script>
-<link rel="stylesheet" href="../css/driver-d0.css?v=1"><script src="../js/driver-d0.js?v=1" defer></script><!-- D0: no emoji, Outfit only, 13px minimum, no gradients, debt always visible -->
+<script src="../js/driver-i18n.js?v=11" defer></script>
+<link rel="stylesheet" href="../css/driver-d0.css?v=1"><script src="../js/driver-d0.js?v=1" defer></script>
+<link rel="stylesheet" href="../css/driver-frame.css?v=1"><script src="../js/driver-frame.js?v=1" defer></script><!-- D1: header pills, tabs Home / Offers / Money / Chats / Profile, menu, SOS only on a trip --><!-- D0: no emoji, Outfit only, 13px minimum, no gradients, debt always visible -->
 <script src="../js/apk-download-badge.js?v=2" data-role="driver"></script>
 <script src="../js/investor-nav-check.js"></script>
 <script src="../js/etel-help-fab.js?v=2" data-app="driver" defer></script>

@@ -22,7 +22,7 @@
         'Street Hail — link a customer': 'የመንገድ ጥሪ — ደንበኛ ያገናኙ',
         "Today's Earnings": 'የዛሬ ገቢ', 'Available to cash out': 'ገንዘብ ለማውጣት የሚገኝ', 'Total earned — all trips': 'ጠቅላላ ገቢ — ሁሉም ጉዞዎች',
         'Your Performance': 'አፈጻጸምዎ', 'Today': 'ዛሬ', 'This Week': 'በዚህ ሳምንት', 'This Month': 'በዚህ ወር', 'NET ETB': 'የተጣራ ብር', 'PER HOUR': 'በሰዓት',
-        'Completed rides': 'የተጠናቀቁ ጉዞዎች', 'Gross fares': 'ጠቅላላ ዋጋ', 'Could not load. Try again.': 'መጫን አልተቻለም። እንደገና ይሞክሩ።', 'Try again': 'እንደገና ይሞክሩ', 'Cash trips are paused. Pay to take cash trips again. Wallet trips still come.': 'የጥሬ ገንዘብ ጉዞዎች ቆመዋል። እንደገና ለመቀበል ይክፈሉ። የዋሌት ጉዞዎች ይቀጥላሉ።', 'Etel share': 'የኢትኤል ድርሻ', 'You keep': 'የሚቀርልዎት', 'You owe Etel': 'ለኢትኤል ያለብዎት', 'Pay now': 'አሁን ይክፈሉ',
+        'Completed rides': 'የተጠናቀቁ ጉዞዎች', 'Gross fares': 'ጠቅላላ ዋጋ', 'Could not load. Try again.': 'መጫን አልተቻለም። እንደገና ይሞክሩ።', 'Try again': 'እንደገና ይሞክሩ', 'Cash trips are paused. Pay to take cash trips again. Wallet trips still come.': 'የጥሬ ገንዘብ ጉዞዎች ቆመዋል። እንደገና ለመቀበል ይክፈሉ። የዋሌት ጉዞዎች ይቀጥላሉ።', 'Home': 'ቤት', 'Offers': 'ቅናሾች', 'Money': 'ገንዘብ', 'Refresh the app': 'መተግበሪያውን አድስ', 'ETEL apps': 'የኢትኤል መተግበሪያዎች', 'Dark or light screen': 'ጨለማ ወይም ብርሃን ማያ', 'Full map': 'ሙሉ ካርታ', 'Battery tip': 'የባትሪ ምክር', 'Help and support': 'እርዳታ', 'Etel share': 'የኢትኤል ድርሻ', 'You keep': 'የሚቀርልዎት', 'You owe Etel': 'ለኢትኤል ያለብዎት', 'Pay now': 'አሁን ይክፈሉ',
         'Distance driven': 'የተነዳ ርቀት', 'Online time': 'በመስመር ላይ የቆየ ጊዜ', 'Fuel cost': 'የነዳጅ ወጪ', 'Net after fuel': 'ከነዳጅ በኋላ የተጣራ',
         'Fuel Management': 'የነዳጅ አስተዳደር', 'Log a Fill-up': 'ነዳጅ መሙላት ይመዝግቡ', 'Save Fill-up': 'መሙላቱን አስቀምጥ',
         'Payout': 'ክፍያ', 'Service partner': 'የአገልግሎት አጋር',

@@ -1,0 +1,75 @@
+/* ETEL Driver D1 - the frame (Phase 2). Loaded after driver-d0.css. Phones only (under 900px; wider screens keep the side menu).
+   Header = floating pills: logo + status, city, language code, (power-off while online), menu. No bar, the map shows.
+   Bottom tabs: Home / Offers / Money / Chats / Profile. Only SOS floats, and only during a trip. Everything else is in the menu.
+   Blue = active tab and links. Gold = the one main button (later steps). Flat surfaces only.
+   Dark is the default body of the driver app; light is body.light-mode. */
+html body{--df-s:#151922;--df-s2:#1A1F2A;--df-t:#EEF1F7;--df-t2:#A9B1C3;--df-b:#2A3140;--df-blue:var(--brand-accent,#4D94FF);--df-blueT:var(--brand-accent-text,#7DB1FF);--df-warnBg:#312A1C;--df-warn:#F6C22B;--df-sh:0 2px 10px rgba(0,0,0,.45);--df-tab:64px}
+html body.light-mode{--df-s:#FFFFFF;--df-s2:#F2F5FA;--df-t:#061230;--df-t2:#4A5573;--df-b:#E1E6F0;--df-blue:var(--brand-accent,#1F7BFF);--df-blueT:var(--brand-accent-text,#1368E8);--df-warnBg:#FFF4DB;--df-warn:#7A4E00;--df-sh:0 2px 10px rgba(6,18,48,.14)}
+
+@media (max-width:899px){
+/* ---- only SOS floats, and only during a trip; everything else is a menu row ---- */
+html body #etel-refresh-btn, html body #etel-apps-btn, html body #etel-help-fab, html body #drv-map-expand-btn, html body #theme-toggle-btn,
+html body #battery-tip-help-btn, html body .topbar-sidebar-btn, html body ._diag_fab, html body #_diag_fab { display: none !important; }
+html:not([data-d1-trip="1"]) body #sos-fab, html:not([data-d1-trip="1"]) body #sos-sent-badge { display: none !important; }
+html[data-d1-trip="1"] body #sos-fab { position: fixed !important; left: auto !important; right: 14px !important; top: calc(env(safe-area-inset-top, 0px) + 64px) !important; width: auto !important; min-width: 44px; height: 44px !important; padding: 0 14px !important; border-radius: 22px !important; background: #C62828 !important; background-image: none !important; border: 0 !important; box-shadow: none !important; display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; }
+html[data-d1-trip="1"] body #sos-fab, html[data-d1-trip="1"] body #sos-fab * { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; font-size: 14px !important; font-weight: 700 !important; }
+html body #sos-fab:focus-visible { outline: 3px solid #FFFFFF !important; outline-offset: 2px; box-shadow: 0 0 0 5px #061230 !important; }
+
+/* ---- header: floating pills ---- */
+html body .drv-topbar { position: fixed !important; top: calc(env(safe-area-inset-top, 0px) + 8px) !important; left: 0 !important; right: 0 !important; height: auto !important; padding: 0 12px !important; gap: 6px !important; background: none !important; background-image: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; display: flex !important; align-items: center; flex-wrap: nowrap !important; pointer-events: none; z-index: 40; }
+html body .drv-topbar > * { pointer-events: auto; }
+html body .drv-topbar #d1-status { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 6px; border-radius: 22px; background: var(--df-s); border: 1px solid var(--df-b); box-shadow: var(--df-sh); min-width: 0; flex: 0 1 auto; }
+html body .drv-topbar #d1-status .drv-logo-box { width: 32px !important; height: 32px !important; border-radius: 50% !important; overflow: hidden; flex: none !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body .drv-topbar #d1-status .drv-logo-box img { width: 32px; height: 32px; object-fit: cover; border-radius: 50%; display: block; }
+html body .drv-topbar #d1-status .drv-titleblock { flex: 0 1 auto !important; min-width: 0 !important; }
+html body .drv-topbar #d1-status .drv-title, html body .drv-topbar #d1-status .drv-gps-quality { display: none !important; }
+html body .drv-topbar #d1-status .drv-status-line { display: flex; align-items: center; gap: 6px; margin: 0; }
+html body .drv-topbar #d1-status .drv-subtitle, html body .drv-topbar #d1-status #status-text { font-size: 16px !important; font-weight: 700 !important; color: var(--df-t) !important; -webkit-text-fill-color: var(--df-t) !important; opacity: 1 !important; white-space: nowrap; }
+html body .drv-topbar #d1-status .drv-status-dot { width: 10px !important; height: 10px !important; border-radius: 50% !important; flex: none; box-shadow: none !important; background: #8791A7; }
+html body .drv-topbar #d1-status .drv-status-dot.online, html body .drv-topbar #d1-status .drv-status-dot.active { background: #1E9B4A !important; }
+html body .drv-topbar .drv-online-pill { display: none !important; }
+/* city pill (etel-area.js) */
+html body .drv-topbar .eta-chip, html body .drv-topbar .eta-chip.eta-in { order: 1; position: relative !important; left: auto !important; top: auto !important; right: auto !important; transform: none !important; margin: 0 0 0 auto !important; display: inline-flex !important; align-items: center; gap: 6px; height: 44px !important; min-height: 44px; max-width: 42vw; padding: 0 12px !important; border-radius: 22px !important; background: var(--df-s) !important; background-image: none !important; border: 1px solid var(--df-b) !important; box-shadow: var(--df-sh) !important; backdrop-filter: none !important; }
+html body .drv-topbar .eta-chip span { font-size: 14px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body .drv-topbar .eta-chip, html body .drv-topbar .eta-chip * { color: var(--df-t) !important; -webkit-text-fill-color: var(--df-t) !important; }
+html body .drv-topbar .eta-chip svg { width: 16px; height: 16px; flex: none; color: var(--df-blue) !important; }
+html body .drv-topbar .eta-chip.warn, html body .drv-topbar .eta-chip.warn * { color: var(--df-warn) !important; -webkit-text-fill-color: var(--df-warn) !important; }
+/* language: a round pill with the code only */
+html body .drv-topbar #drv-lang-btn, html body .drv-topbar #etel-lang-btn { order: 2; position: static !important; display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px !important; width: auto !important; height: 44px !important; min-height: 44px !important; padding: 0 12px !important; margin: 0 !important; border-radius: 22px !important; background: var(--df-s) !important; background-image: none !important; border: 1px solid var(--df-b) !important; box-shadow: var(--df-sh) !important; font-size: 14px !important; font-weight: 700 !important; }
+html body .drv-topbar #drv-lang-btn, html body .drv-topbar #drv-lang-btn *, html body .drv-topbar #etel-lang-btn, html body .drv-topbar #etel-lang-btn * { color: var(--df-t) !important; -webkit-text-fill-color: var(--df-t) !important; }
+html body .drv-topbar #etel-lang-btn .elg-flag, html body .drv-topbar #etel-lang-btn i { display: none !important; }
+/* power-off (only while online) and menu */
+html body .drv-topbar .drv-poweroff-btn { order: 3; width: 44px !important; height: 44px !important; min-width: 44px; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; background: var(--df-s) !important; background-image: none !important; border: 1px solid var(--df-b) !important; box-shadow: var(--df-sh) !important; color: #C62828 !important; -webkit-text-fill-color: currentColor; align-items: center; justify-content: center; }
+html body .drv-topbar #d1-menu-btn { order: 4; width: 44px; height: 44px; min-width: 44px; padding: 0; border-radius: 50%; background: var(--df-s); border: 1px solid var(--df-b); box-shadow: var(--df-sh); color: var(--df-t); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+html body .drv-topbar #d1-menu-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html body .drv-topbar button:focus-visible, html body .drv-topbar .eta-chip:focus-visible { outline: 3px solid var(--df-blue) !important; outline-offset: 2px; }
+@media (max-width: 380px) { html body .drv-topbar #d1-status { padding-right: 10px; } html body .drv-topbar .eta-chip { padding: 0 8px !important; } html body .drv-topbar .eta-chip svg { display: none; } }
+
+/* ---- bottom tabs: Home / Offers / Money / Chats / Profile ---- */
+html body .driver-bottom-nav { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 60 !important; display: flex !important; gap: 0 !important; margin: 0 !important; padding: 0 4px env(safe-area-inset-bottom, 0px) !important; height: calc(var(--df-tab) + env(safe-area-inset-bottom, 0px)) !important; background: var(--df-s) !important; background-image: none !important; border: 0 !important; border-top: 1px solid var(--df-b) !important; box-shadow: none !important; backdrop-filter: none !important; }
+html body .driver-bottom-nav .nav-tab { flex: 1 1 0 !important; min-width: 0 !important; min-height: 56px !important; height: var(--df-tab); position: relative; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; padding: 4px 2px !important; border: 0 !important; background: none !important; background-image: none !important; box-shadow: none !important; color: var(--df-t2) !important; -webkit-text-fill-color: var(--df-t2) !important; font-weight: 500 !important; cursor: pointer; }
+html body .driver-bottom-nav .nav-tab *, html body .driver-bottom-nav .nav-tab .ni, html body .driver-bottom-nav .nav-tab .nl { color: inherit !important; -webkit-text-fill-color: currentColor !important; font-size: 13px !important; font-weight: inherit !important; filter: none !important; line-height: 1.2; }
+html body .driver-bottom-nav .nav-tab svg { width: 22px !important; height: 22px !important; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+html body .driver-bottom-nav .nav-tab.active { color: var(--df-blueT) !important; -webkit-text-fill-color: var(--df-blueT) !important; font-weight: 700 !important; }
+html body .driver-bottom-nav .nav-tab.active::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px; background: var(--df-blue); }
+html body .driver-bottom-nav .nav-tab:focus-visible { outline: 3px solid var(--df-blue) !important; outline-offset: -3px; }
+html body .driver-bottom-nav .nav-tab .pl-bd { position: absolute; top: 4px; margin-left: 16px; font-size: 13px !important; }
+
+/* ---- offline strip ---- */
+html body #d1-offline { display: none; position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 60px); z-index: 45; padding: 10px 14px; border-radius: 14px; background: var(--df-warnBg); color: var(--df-warn); -webkit-text-fill-color: var(--df-warn); font-size: 14px; font-weight: 600; line-height: 1.4; border: 1px solid var(--df-b); }
+html body #d1-offline.show { display: block; }
+
+/* ---- menu panel ---- */
+html body #d1-scrim { display: none; position: fixed; inset: 0; z-index: 9400; background: rgba(6,18,48,.5); }
+html body #d1-scrim.open { display: block; }
+html body #d1-menu { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9401; max-height: 85vh; overflow-y: auto; padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--df-s); color: var(--df-t); border: 1px solid var(--df-b); border-bottom: 0; }
+html body #d1-menu.open { display: block; }
+html body #d1-menu .d1-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--df-b); margin: 4px auto 8px; }
+html body #d1-menu h2 { margin: 4px 8px 8px; font-size: 20px; font-weight: 700; color: var(--df-t) !important; -webkit-text-fill-color: var(--df-t) !important; }
+html body #d1-menu .d1-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 10px; border: 0; border-radius: 12px; background: none !important; background-image: none !important; color: var(--df-t) !important; -webkit-text-fill-color: var(--df-t) !important; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+html body #d1-menu .d1-row:hover, html body #d1-menu .d1-row:focus-visible { background: var(--df-s2) !important; outline: 0; }
+html body #d1-menu .d1-row:focus-visible { box-shadow: 0 0 0 3px var(--df-blue); }
+html body #d1-menu .d1-row svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; color: var(--df-blueT); }
+html body #d1-menu .d1-row.d1-exit, html body #d1-menu .d1-row.d1-exit svg { color: #C62828 !important; -webkit-text-fill-color: #C62828 !important; }
+html body #d1-menu .d1-row[hidden] { display: none !important; }
+}
