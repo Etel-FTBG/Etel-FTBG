@@ -31,7 +31,7 @@
   function clock(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s - 60 * Math.floor(s / 60))).slice(-2); }
   function build() {
     var sheet = $('req-sheet'); if (!sheet || $('d4-trip')) return;
-    root = document.createElement('section'); root.id = 'd4-trip'; root.setAttribute('data-no-i18n', ''); root.hidden = true;
+    root = document.createElement('section'); root.id = 'd4-trip'; root.hidden = true;
     sheet.insertBefore(root, sheet.firstChild);
     root.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);

@@ -13,7 +13,7 @@
   var root, busyGo = 0;
   function build() {
     var sheet = $('req-sheet'); if (!sheet || $('d2-home')) return;
-    root = document.createElement('section'); root.id = 'd2-home'; root.setAttribute('data-state', 'offline'); root.setAttribute('data-no-i18n', '');
+    root = document.createElement('section'); root.id = 'd2-home'; root.setAttribute('data-state', 'offline');
     root.innerHTML =
       '<div class="d2-off d2-earn"><div class="d2-row"><span class="d2-lbl" data-k="earned"></span><button type="button" class="d2-link" data-a="details"><span data-k="details"></span> &rsaquo;</button></div>' +
       '<div class="d2-amt" id="d2-amt">ETB 0</div></div>' +

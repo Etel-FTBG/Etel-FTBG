@@ -1,0 +1,39 @@
+/* ETEL Driver D5 - On the trip and collect the fare (Phase 2, pictures 7 and 8). Loaded after driver-trip.css. Phones only.
+   Gold = the ONE main button (End trip) and the money. Blue = links. Flat surfaces, Outfit, nothing under 13px, 44px touch targets.
+   Dark is the default body of the driver app; light is body.light-mode. The old active-ride card stays in the page, hidden. */
+html body{--d5-link:#8DB8FF;--d5-gold:var(--brand-primary,#F6C22B);--d5-goldT:#F6C22B}
+html body.light-mode{--d5-link:#0B4FB3;--d5-goldT:#7A5A00}
+@media (max-width:899px){
+html body #d5-trip{display:flex;flex-direction:column;gap:12px;padding:20px 0 8px;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
+html body #d5-trip[hidden]{display:none!important}
+html[data-d5] body #active-ride-container, html[data-d5] body #dn-panel, html[data-d5] body #goal-section{display:none!important}
+html body #d5-trip:not(#d5x) .d5-h{margin:0;font:700 24px/1.25 Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--df-t)!important;opacity:1!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body #d5-trip .d5-sub{margin:0;font-size:14px;color:var(--df-t2)}
+html body #d5-trip .d5-ic{flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body #d5-trip .d5-money{color:var(--d5-goldT);font-weight:800}
+html body #d5-trip .d5-kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--df-b);border-radius:14px;background:var(--df-s)}
+html body #d5-trip .d5-kpis>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-width:0}
+html body #d5-trip .d5-kpis span{font-size:13px;color:var(--df-t2)}
+html body #d5-trip .d5-kpis b{font-size:20px;font-weight:700;color:var(--df-t)}
+html body #d5-trip .d5-kpis b.d5-money{color:var(--d5-goldT)}
+html body #d5-trip .d5-wait{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);padding:8px 8px 8px 12px}
+html body #d5-trip .d5-wait[data-on="1"]{border-color:var(--d5-goldT)}
+html body #d5-trip .d5-wait>div{display:flex;flex-direction:column;min-width:0}
+html body #d5-trip .d5-wait span{font-size:13px;color:var(--df-t2)}
+html body #d5-trip .d5-wait b{font-size:14px;font-weight:600;color:var(--df-t)}
+html body #d5-trip .d5-links{display:flex;flex-wrap:wrap;gap:0 12px}
+html body #d5-trip .d5-link{min-height:44px;padding:0 4px;border:0;background:none;color:var(--d5-link);font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+html body #d5-trip .d5-det{border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);padding:8px 12px;font-size:14px;color:var(--df-t)}
+html body #d5-trip .d5-det *{font-size:14px!important;color:var(--df-t)!important;background:none!important}
+html body #d5-trip .d5-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+html body #d5-trip .d5-sec{min-height:56px;min-width:44px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);color:var(--df-t);font:500 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;cursor:pointer;padding:0 10px}
+html body #d5-trip .d5-sec[aria-disabled="true"]{opacity:.5;cursor:default}
+html body #d5-trip .d5-wbtn{min-height:44px;flex-direction:row;gap:6px}
+html body #d5-trip .d5-main{min-height:52px;border:0;border-radius:14px;background:var(--d5-gold);color:#16120A;font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;position:sticky;bottom:8px;box-shadow:0 0 0 8px var(--d5-sheet,transparent)}
+html body #d5-trip .d5-rows{border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);padding:4px 12px}
+html body #d5-trip .d5-row{display:flex;justify-content:space-between;padding:10px 0;font-size:16px;color:var(--df-t)}
+html body #d5-trip .d5-row+.d5-row{border-top:1px solid var(--df-b)}
+html body #d5-trip .d5-tot b{color:var(--d5-goldT);font-weight:800}
+html body #d5-trip .d5-note{margin:0;font-size:14px;color:var(--df-t2)}
+html body #d5-trip button:focus-visible, html body #d5-trip a:focus-visible{outline:3px solid var(--df-blue);outline-offset:2px}
+}

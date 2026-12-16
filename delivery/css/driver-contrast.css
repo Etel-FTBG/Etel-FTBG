@@ -1,0 +1,12 @@
+/* ETEL Driver - light-theme contrast fixes (Phase 2, found by an automatic check of every driver page in light mode: text against its real background,
+   AA = 4.5 : 1, large text 3 : 1). Loaded last. Only colours change. Dark mode is not touched. */
+html body.light-mode #d2-home:not(#d2x) .d2-h,
+html body.light-mode #page-pull:not(#d2x) .pl-top h2,
+html body.light-mode #page-pull:not(#d2x) h2{color:#061230!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;background:none!important;opacity:1!important}
+html body.light-mode .profile-verified-badge:not(#d2x){color:#0B5D42!important;-webkit-text-fill-color:currentColor!important}
+html body.light-mode .invite-btn:not(#d2x){color:#5C4200!important;-webkit-text-fill-color:currentColor!important}
+html body.light-mode .driver-toast.err:not(#d2x), html body .driver-toast.err:not(#d2x){color:#FFFFFF!important}
+html body.light-mode .d0-debt-amt:not(#d2x) small, html body.light-mode .d0-debt-amt:not(#d2x) small *{color:#2A2000!important;-webkit-text-fill-color:currentColor!important}
+html body .drv-note-bar:not(#d2x), html body .drv-note-bar:not(#d2x) *{color:#FFFFFF!important;-webkit-text-fill-color:currentColor!important}
+html body .drv-note-bar:not(#d2x) button{color:#F6C22B!important}
+html body .date-pip.today:not(#d2x), html body .news-new-badge:not(#d2x), html body #prof-avatar.profile-avatar:not(#d2x){color:#16120A!important;-webkit-text-fill-color:currentColor!important}

@@ -22,7 +22,7 @@
     function show(d) {
         var am = (document.documentElement.lang || '').toLowerCase().indexOf('am') === 0;
         var el = document.createElement('div');
-        el.setAttribute('role', 'status');
+        el.setAttribute('role', 'status'); el.className = 'drv-note-bar';
         el.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:99998;background:#0b1a3d;color:#fff;border:1px solid #f6c22b;border-radius:14px;padding:10px 38px 10px 14px;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.35)';
         el.textContent = text(d, am);
         var x = document.createElement('button');
