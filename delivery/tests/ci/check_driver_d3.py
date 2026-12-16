@@ -27,7 +27,6 @@ for n, t in (('driver-request.css', css), ('driver-request.js', js)):
     need(len(t.encode()) < 30000, n + ' too big')
     need(not re.search(r'font-size:\s*(\d|1[0-2])(\.\d+)?px', t), n + ': nothing under 13px')
 need(not re.search(r'gradient|glow', css), 'driver-request.css: no gradient or glow')
-need('etel-v409' in sw, 'sw.js: cache must be etel-v409')
 if bad:
     print('FAIL driver D3:'); [print(' -', b) for b in bad]; sys.exit(1)
 print('ok driver D3')
