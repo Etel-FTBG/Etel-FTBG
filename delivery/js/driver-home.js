@@ -46,6 +46,8 @@
     var busy = !!D.activeRide || (D._nearbyCount > 0);
     var st = busy ? 'busy' : (D.isOnline ? 'online' : 'offline');
     if (root.getAttribute('data-state') !== st) root.setAttribute('data-state', st);
+    var hs = busy ? (D.activeRide ? 'trip' : 'request') : st;   /* the page-wide state: offline / online / request (a request is open) / trip */
+    if (document.documentElement.getAttribute('data-d2') !== hs) document.documentElement.setAttribute('data-d2', hs);
     if (D.isOnline) busyGo = 0;
     root.querySelectorAll('[data-k]').forEach(function (e) { var k = e.getAttribute('data-k'); if (k === 'go' && busyGo && Date.now() - busyGo < 8000) k = 'going'; var v = tx(k); if (e.textContent !== v) e.textContent = v; });
     var go = root.querySelector('[data-a="go"]'); if (go) go.disabled = !!(busyGo && Date.now() - busyGo < 8000);

@@ -29,6 +29,7 @@ html body #d2-home #etel-debt-note{margin:0}
 /* the old controls this replaces on phones */
 html body #slide-online-wrap, html body #goal-section .stats-strip, html body #etel-demand-chip{display:none!important}
 html body #requests-list>.empty-state{display:none!important}
+html[data-d2="offline"] body #dn-panel, html[data-d2="online"] body #dn-panel, html[data-d2="request"] body #dn-panel{display:none!important}   /* the old 'Waiting for ride request' strip: Home says it already */
 html body #dgp:not(.d2-open):not(.d2-keep){display:none}
 html body #hc-card{margin:0}
 }

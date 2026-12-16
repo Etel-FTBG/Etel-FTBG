@@ -1,0 +1,44 @@
+/* ETEL Driver D3 - the New ride request card (Phase 2, picture 3). Loaded after driver-home.css. Phones only.
+   The fare is gold, Accept is the ONE gold button, the ring and links are blue. Flat surfaces, Outfit, nothing under 13px.
+   Dark is the default body of the driver app; light is body.light-mode. The old pieces of the card stay in the page, hidden (other scripts look for them). */
+html body{--d3-amtBg:#3A3118;--d3-amtT:#FFD35A;--d3-link:#8DB8FF;--d3-ring:#6FA8FF}
+html body.light-mode{--d3-amtBg:#FFF1C7;--d3-amtT:#4A3300;--d3-link:#0B4FB3;--d3-ring:#1F7BFF}
+@media (max-width:899px){
+html body #requests-list .req-card.d3-ok{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;border:1px solid var(--df-b);background:var(--df-s);color:var(--df-t);font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;margin:0 0 12px;box-shadow:none;overflow:visible}   /* visible: the old card was overflow:hidden, which would trap the sticky buttons */
+html body #requests-list .req-card.d3-ok .d3-old{display:none!important}
+html body #requests-list .req-card.d3-ok .dgp-tag{order:0;margin:0!important}
+html body #requests-list .req-card.d3-ok .d3-main{order:1;display:flex;flex-direction:column;gap:12px}
+html body #requests-list .req-card.d3-ok .drc-bar{order:2;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html body #requests-list .req-card.d3-ok .d3-actions{order:3;display:grid;grid-template-columns:1fr 1.4fr;gap:10px;position:sticky;bottom:8px;z-index:2;background:var(--df-s);padding-top:8px}   /* Accept and Decline stay on screen above the tab bar, even when the card is taller than the sheet */
+html body #requests-list .req-card.d3-ok .d3-head{display:flex;align-items:center;gap:14px}
+html body #requests-list .req-card.d3-ok .d3-ring{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center}
+html body #requests-list .req-card.d3-ok .d3-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+html body #requests-list .req-card.d3-ok .d3-rt{fill:none;stroke:var(--df-b);stroke-width:4}
+html body #requests-list .req-card.d3-ok .d3-rp{fill:none;stroke:var(--d3-ring);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+html body #requests-list .req-card.d3-ok .d3-sec{position:relative;font:700 20px Outfit,system-ui,sans-serif;color:var(--df-t)}
+html body #requests-list .req-card.d3-ok .d3-fare{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+html body #requests-list .req-card.d3-ok .d3-lbl{font-size:14px;font-weight:500;color:var(--df-t2)}
+html body #requests-list .req-card.d3-ok .d3-amt{padding:0 10px;border-radius:10px;background:var(--d3-amtBg);color:var(--d3-amtT);font:700 32px/1.25 Outfit,system-ui,sans-serif}
+html body #requests-list .req-card.d3-ok .d3-keep{font-size:14px;color:var(--df-t2)}
+html body #requests-list .req-card.d3-ok .d3-keep[hidden]{display:none}
+html body #requests-list .req-card.d3-ok .d3-tiles{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--df-b);border-radius:14px;background:var(--df-s2)}
+html body #requests-list .req-card.d3-ok .d3-tile{display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-width:0}
+html body #requests-list .req-card.d3-ok .d3-tile+.d3-tile{border-left:1px solid var(--df-b)}
+html body #requests-list .req-card.d3-ok .d3-tile b{font:700 16px Outfit,system-ui,sans-serif;color:var(--df-t)}
+html body #requests-list .req-card.d3-ok .d3-route{display:flex;flex-direction:column;border:1px solid var(--df-b);border-radius:14px;padding:4px 12px}
+html body #requests-list .req-card.d3-ok .d3-stop{display:flex;align-items:center;gap:12px;min-height:44px;font:500 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
+html body #requests-list .req-card.d3-ok .d3-stop+.d3-stop{border-top:1px solid var(--df-b)}
+html body #requests-list .req-card.d3-ok .d3-stop span{min-width:0;overflow-wrap:anywhere}
+html body #requests-list .req-card.d3-ok .d3-dot{flex:none;width:12px;height:12px;box-sizing:border-box}
+html body #requests-list .req-card.d3-ok .d3-dot.a{border-radius:50%;border:3px solid var(--d3-ring)}
+html body #requests-list .req-card.d3-ok .d3-dot.b{background:var(--df-t)}
+html body #requests-list .req-card.d3-ok .d3-rider{display:flex;align-items:center;gap:10px;font:500 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
+html body #requests-list .req-card.d3-ok .d3-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--df-s2);border:1px solid var(--df-b);font:700 13px Outfit,system-ui,sans-serif;color:var(--df-t)}
+html body #requests-list .req-card.d3-ok .drc-tag{font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--d3-link)!important;background:none!important;border:0!important;padding:0!important}
+html body #requests-list .req-card.d3-ok .drc-mine{font-size:14px!important;color:var(--df-t2)!important}
+html body #requests-list .req-card.d3-ok .drc-btn{min-height:44px;padding:0 4px!important;border:0!important;background:none!important;color:var(--d3-link)!important;font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;margin-left:auto;cursor:pointer}
+html body #requests-list .req-card.d3-ok .d3-dec{min-height:52px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);color:var(--df-t);font:600 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #requests-list .req-card.d3-ok .d3-acc{min-height:52px;border:0;border-radius:14px;background:var(--brand-primary,#F6C22B);color:#16120A;font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #requests-list .req-card.d3-ok .d3-acc:disabled{opacity:.7;cursor:progress}
+html body #requests-list .req-card.d3-ok button:focus-visible{outline:3px solid var(--df-blue);outline-offset:2px}
+}
