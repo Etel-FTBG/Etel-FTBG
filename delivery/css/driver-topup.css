@@ -1,0 +1,38 @@
+/* ETEL Driver - Top up (Phase 2, Money). Styles the top-up chooser and its forms inside the driver modal (#drv-modal-box.tw-on).
+   Dark is the default body; light is body.light-mode. Gold = the ONE main button + money. Flat, Outfit, nothing under 13px, 44px touch targets.
+   The old modal is always dark brown with a gold fade: with .tw-on it follows the theme instead (this is the light-theme contrast fix for the Top Up modal). */
+html body{--tw-bg:#101826;--tw-s:#18233A;--tw-b:#2E3C58;--tw-t:#F2F5FB;--tw-t2:#B4BFD3;--tw-link:#8DB8FF;--tw-gold:var(--brand-primary,#F6C22B);--tw-onGold:#16120A;--tw-bad:#FF9C9C}
+html body.light-mode{--tw-bg:#FFFFFF;--tw-s:#F3F5F9;--tw-b:#CBD3E1;--tw-t:#0B1220;--tw-t2:#44506A;--tw-link:#0B4FB3;--tw-bad:#A3121F}
+html body #drv-modal-box.tw-on{background:var(--tw-bg)!important;color:var(--tw-t)!important;border:1px solid var(--tw-b)!important;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif}
+html body #drv-modal-box.tw-on #drv-modal-title{color:var(--tw-t)!important;font-size:20px;font-weight:700;-webkit-text-fill-color:currentColor!important}
+html body #drv-modal-box.tw-on #drv-modal-close{background:var(--tw-s)!important;color:var(--tw-t)!important;width:44px;height:44px;font-size:16px}
+html body #drv-modal-box.tw-on #drv-modal-body{color:var(--tw-t)!important;font-size:14px;line-height:1.5}
+html body #drv-modal-box .tw-wrap{display:flex;flex-direction:column;gap:12px}
+html body #drv-modal-box .tw-ic{flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body #drv-modal-box .tw-lead{margin:0;font-size:16px;font-weight:600;color:var(--tw-t)}
+html body #drv-modal-box .tw-note{margin:0;font-size:14px;color:var(--tw-t2);white-space:pre-wrap}
+html body #drv-modal-box .tw-h{margin:0;font-size:20px;font-weight:700;color:var(--tw-t)}
+html body #drv-modal-box .tw-row{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;padding:10px 14px;border:1px solid var(--tw-b);border-radius:14px;background:var(--tw-s);color:var(--tw-t);font:inherit;text-align:start;cursor:pointer}
+html body #drv-modal-box .tw-row:hover,html body #drv-modal-box .tw-row:focus-visible{border-color:var(--tw-link);outline:none}
+html body #drv-modal-box .tw-rt{flex:1;display:flex;flex-direction:column;min-width:0}
+html body #drv-modal-box .tw-rt b{font-size:16px;font-weight:600;color:var(--tw-t)}
+html body #drv-modal-box .tw-rt small{font-size:14px;color:var(--tw-t2)}
+html body #drv-modal-box .tw-back{align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--tw-link);font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer;padding:0}
+html body #drv-modal-box .tw-l{display:block;font-size:13px;font-weight:600;color:var(--tw-t2);margin-bottom:4px}
+html body #drv-modal-box .tw-in{width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:1px solid var(--tw-b);border-radius:12px;background:var(--tw-s);color:var(--tw-t);font:500 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif}
+html body #drv-modal-box .tw-in:focus{outline:2px solid var(--tw-link);outline-offset:1px}
+html body #drv-modal-box .tw-copy{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--tw-b);border-radius:14px;background:var(--tw-s)}
+html body #drv-modal-box .tw-copy small{display:block;font-size:13px;color:var(--tw-t2)}
+html body #drv-modal-box .tw-copy b{font-size:20px;font-weight:700;letter-spacing:.04em;color:var(--tw-t);word-break:break-all}
+html body #drv-modal-box .tw-photo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;border:1px dashed var(--tw-link);border-radius:12px;background:none;color:var(--tw-link);font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #drv-modal-box .tw-photo.has{border-style:solid}
+html body #drv-modal-box .tw-btn{min-height:48px;padding:0 18px;border-radius:14px;font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer;border:1px solid transparent}
+html body #drv-modal-box .tw-btn.tw-gold{background:var(--tw-gold);color:var(--tw-onGold);width:100%}
+html body #drv-modal-box .tw-btn.tw-ghost{background:none;border-color:var(--tw-b);color:var(--tw-link);min-height:44px;font-size:14px;font-weight:600}
+html body #drv-modal-box .tw-btn:disabled{opacity:.6;cursor:default}
+html body #drv-modal-box .tw-msg{margin:0;font-size:14px;font-weight:600;color:var(--tw-t2)}
+html body #drv-modal-box .tw-msg.bad{color:var(--tw-bad)}
+html body #drv-modal-box [hidden]{display:none!important}
+/* the old modal CSS colours h3 and label pale gold (#drv-modal-body ...): beat it with the id chain, in both themes */
+html body #drv-modal-box.tw-on #drv-modal-body .tw-h{color:var(--tw-t)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body #drv-modal-box.tw-on #drv-modal-body label.tw-l, html body #drv-modal-box.tw-on #drv-modal-body span.tw-l{color:var(--tw-t2)!important;-webkit-text-fill-color:currentColor!important;text-transform:none!important;letter-spacing:0!important}

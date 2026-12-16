@@ -1994,6 +1994,9 @@ switch ($action) {
     case 'ride_change_dropoff':
         require __DIR__ . '/controllers/RideChangeDropController.php';
         break;
+    case 'driver_topup_ways': case 'driver_topup_chapa_init': case 'driver_topup_cash_request': case 'admin_topup_ways_get': case 'admin_topup_ways_save':
+        require __DIR__ . '/controllers/DriverTopupWaysController.php';
+        break;
     case 'ride_group_chat_list': case 'ride_group_chat_send': case 'ride_group_change_drop': case 'ride_group_rate': case 'ride_group_to_rate':
         require __DIR__ . '/controllers/RideGroupRiderController.php';
         break;

@@ -650,3 +650,12 @@ then ask Dagi first.
 - Light contrast: an automatic check (`tests/ui_driver_contrast.js`) found weak text in light mode (Looking for trips, Pull trips title, verified badge, Invite, the "/ 500" part of the debt pill, the error toast, the launch bar) and, in dark, white text on gold (date pip, New badge, avatar). All fixed in `css/driver-contrast.css`. Rider and Admin apps are next (one PR each).
 - Next: driver top-up ways (Etel Pay, Chapa, bank transfer, cash at an office or agent; admin chooses which the driver sees), then the map pin screen for rider and driver.
 - Amharic and the other languages are DRAFTS. Not tested: a real phone, the live site.
+
+## Driver top-up ways (draft PR, 16 Dec 2026)
+- You asked: all four ways, and the admin controls them. Done: Admin, Ride Payments page, new card "Top-up ways for drivers" (on or off, plus a short text for each).
+- Ways: Etel Pay, Card or mobile money (Chapa), Bank transfer, Cash at an Etel office or agent. The driver sees only the ways that are on.
+- Chapa is added to the driver balance at once, after Chapa confirms the exact amount. Etel Pay, bank and cash wait for the admin to approve (Ride Payments, Top-ups).
+- A way can be "on" but still hidden from drivers: Chapa needs its secret key, Bank needs an active bank account, Cash needs the office text. The card tells the admin why.
+- Defaults before anyone saves: Etel Pay on, Bank on, Chapa off, Cash off. Nothing changes for drivers until the admin acts.
+- Not tested: live Chapa, a real phone. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+- Next: the map pin screen (search box, move the map under a fixed pin) for rider and driver; then light-theme contrast for Rider and Admin.

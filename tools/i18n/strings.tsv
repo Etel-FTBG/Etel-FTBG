@@ -2962,3 +2962,26 @@ cash	በጥሬ ገንዘብ	qarshii harkaa	ጥረ ገንዘብ	lacag caddaan ah
 To {t}	ወደ {t}	Gara {t}	ናብ {t}	U socda {t}	
 Waiting for {t} to pay	ክፍያ ከ{t} በመጠበቅ ላይ	{t} akka kaffaltu eegaa jira	ክፍሊት ካብ {t} ይጽበ ኣሎ	Waxaa la sugayaa {t} inuu bixiyo	
 {t} confirms the payment in the Etel app. This screen closes by itself.	ክፍያውን {t} በኢትኤል መተግበሪያ ያረጋግጣል። ይህ ገጽ በራሱ ይዘጋል።	{t} kaffaltii appii Etel keessatti mirkaneessa. Fuulli kun ofumaan cufama.	{t} ነቲ ክፍሊት ኣብ ኣፕ ኢትኤል የረጋግጾ። እዚ ገጽባዕሉ ይዕጾ።	{t} wuxuu lacagta ku xaqiijinayaa app-ka Etel. Bogga ayaa isagu xirmaya.	
+Choose how to pay	እንዴት መክፈል እንደሚፈልጉ ይምረጡ	Akkamitti akka kaffaltan filadhaa	ብኸመይ ክትኸፍሉ ከም እትደልዩ ምረጹ	Dooro sida aad u bixinayso	
+No top-up ways are open now. Ask the Etel office.	አሁን የተከፈተ የመሙያ መንገድ የለም። የኢትኤል ቢሮን ይጠይቁ።	Amma karaan itti guutan hin banamne. Waajjira Etel gaafadhaa.	ሕጂ ዝተኸፍተ መገዲ መመላእታ የለን። ንቤት ጽሕፈት ኢትኤል ሕተቱ።	Hadda ma jiro hab lagu buuxiyo. La xiriir xafiiska Etel.	
+Etel Pay	ኢትኤል ፔይ	Etel Pay	ኢትኤል ፔይ	Etel Pay	
+Send from your Etel Pay wallet	ከኢትኤል ፔይ ዋሌትዎ ይላኩ	Waalet Etel Pay keessanii ergaa	ካብ ዋሌት ኢትኤል ፔይ ልኣኩ	Ka dir wallet-kaaga Etel Pay	
+Card or mobile money	ካርድ ወይም ሞባይል ገንዘብ	Kaardii ykn maallaqa bilbilaa	ካርድ ወይ ሞባይል ገንዘብ	Kaarka ama lacagta moobilka	
+Pay now with Chapa	አሁን በቻፓ ይክፈሉ	Amma Chapa'n kaffalaa	ሕጂ ብቻፓ ክፈሉ	Hadda ku bixi Chapa	
+Send to our account and add the receipt	ወደ ሂሳባችን ይላኩና ደረሰኙን ያያይዙ	Lakkoofsa keenyatti ergaatii ragaa itti dabalaa	ናብ ሒሳብና ልኣኩን ደረሰኝ ኣተሓሕዙን	U dir akoonkeena oo ku dar rasiidka	
+Cash at an Etel office or agent	በኢትኤል ቢሮ ወይም ወኪል በጥሬ ገንዘብ	Qarshii waajjira Etel ykn bakka bu'aa biratti	ብጥረ ገንዘብ ኣብ ቤት ጽሕፈት ወይ ወኪል ኢትኤል	Lacag caddaan ah xafiiska ama wakiilka Etel	
+Pay cash and the office adds it	በጥሬ ይክፈሉ፣ ቢሮው ይጨምራል	Qarshiin kaffalaa, waajjirri dabala	ብጥረ ገንዘብ ክፈሉ፣ ቤት ጽሕፈት የውስኾ	Bixi lacag caddaan ah, xafiisku wuu ku darayaa	
+Etel Pay reference	የኢትኤል ፔይ ማጣቀሻ ቁጥር	Lakkoofsa wabii Etel Pay	ቁጽሪ መወከሲ ኢትኤል ፔይ	Tixraaca Etel Pay	
+Receipt photo	የደረሰኝ ፎቶ	Suuraa ragaa kaffaltii	ስእሊ ደረሰኝ	Sawirka rasiidka	
+Receipt photo (needed)	የደረሰኝ ፎቶ (ያስፈልጋል)	Suuraa ragaa kaffaltii (barbaachisaa)	ስእሊ ደረሰኝ (የድሊ)	Sawirka rasiidka (loo baahan yahay)	
+Photo added. Tap to change.	ፎቶ ተጨምሯል። ለመቀየር ይንኩ።	Suuraan dabalameera. Jijjiiruuf tuqaa.	ስእሊ ተወሲኹ። ንምቕያር ንኽዑ።	Sawirka waa lagu daray. Taabo si aad u beddesho.	
+Send request	ጥያቄ ላክ	Gaaffii ergi	ሕቶ ልኣኽ	Dir codsiga	
+Send the money to this Etel Pay number	ገንዘቡን ወደዚህ የኢትኤል ፔይ ቁጥር ይላኩ	Maallaqa lakkoofsa Etel Pay kanatti ergaa	ነቲ ገንዘብ ናብዚ ቁጽሪ ኢትኤል ፔይ ልኣኽዎ	Lacagta u dir lambarkan Etel Pay	
+Send to one of these accounts	ከእነዚህ አካውንቶች ወደ አንዱ ይላኩ	Lakkoofsota kana keessaa tokkotti ergaa	ካብዚ ኣካውንትታት ናብ ሓደ ልኣኹ	U dir mid ka mid ah akoonadan	
+Type the amount first.	መጀመሪያ መጠኑን ይጻፉ።	Dura hammaa barreessaa.	መጀመሪያ መጠን ጽሓፉ።	Marka hore qor qadarka.	
+Type the Etel Pay reference.	የኢትኤል ፔይ ማጣቀሻ ቁጥር ይጻፉ።	Lakkoofsa wabii Etel Pay barreessaa.	ቁጽሪ መወከሲ ኢትኤል ፔይ ጽሓፉ።	Qor tixraaca Etel Pay.	
+Add the receipt photo.	የደረሰኝ ፎቶ ይጨምሩ።	Suuraa ragaa kaffaltii dabalaa.	ስእሊ ደረሰኝ ወስኹ።	Ku dar sawirka rasiidka.	
+Please wait...	እባክዎ ይጠብቁ...	Maaloo eegaa...	በጃኹም ተጸበዩ...	Fadlan sug...	
+Your request is saved. The office checks it and adds it to your balance.	ጥያቄዎ ተቀምጧል። ቢሮው አይቶ ወደ ሂሳብዎ ይጨምራል።	Gaaffiin keessan kuufameera. Waajjirri ilaalee herrega keessanitti dabala.	ሕቶኹም ተዓቂቡ። ቤት ጽሕፈት ርእዩ ናብ ሒሳብኩም የውስኾ።	Codsigaaga waa la keydiyay. Xafiisku wuu eegayaa wuuna ku darayaa hadhaagaaga.	
+Payment received. Your balance is updated.	ክፍያ ደርሷል። ሂሳብዎ ተሞልቷል።	Kaffaltiin simatameera. Herregni keessan haaromfameera.	ክፍሊት በጺሑ። ሒሳብኩም ተሓዲሱ።	Lacagta waa la helay. Hadhaagaaga waa la cusboonaysiiyay.	
+We could not confirm the payment yet. Check again in a minute.	ክፍያውን ገና ማረጋገጥ አልቻልንም። ከአንድ ደቂቃ በኋላ ይመልከቱ።	Kaffaltii amma mirkaneessuu hin dandeenye. Daqiiqaa tokko booda ilaalaa.	ነቲ ክፍሊት ገና ከነረጋግጾ ኣይከኣልናን። ድሕሪ ሓንቲ ደቒቕ ዳግም ርኣዩ።	Weli ma xaqiijin karno lacag-bixinta. Dib eeg daqiiqad kadib.	

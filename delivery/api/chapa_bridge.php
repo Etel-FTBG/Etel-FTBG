@@ -153,6 +153,19 @@ function chapa_settle($pdo, $txRef) {
                 // credit the driver as a platform-collected (non-cash) fare.
                 rides_complete_and_pay($pdo, $target, $ride['driver_id'], (float)$p['amount'], 'chapa', substr($txRef, 0, 40));
             }
+        } elseif ($p['kind'] === 'topup') {
+            // A driver top-up of the Etel Money balance. Chapa confirmed the exact amount with THIS server's own record, so it is credited at once.
+            // The tx_ref column is UNIQUE: a second run cannot add a second row, and the claim above already stops a second credit.
+            rides_add_missing_cols($pdo, 'ride_drivers', array('etel_money_balance' => "etel_money_balance DECIMAL(12,2) DEFAULT 0"));   // DDL first: it would end the transaction
+            $pdo->beginTransaction();
+            try {
+                $pdo->prepare("INSERT INTO driver_etel_money_topups (user_id, amount, tx_ref, source, status, approved_at) VALUES (?, ?, ?, 'chapa', 'approved', NOW())")
+                    ->execute(array((int)$p['user_id'], (float)$p['amount'], substr($txRef, 0, 40)));
+                $up = $pdo->prepare("UPDATE ride_drivers SET etel_money_balance = etel_money_balance + ? WHERE user_id=?");
+                $up->execute(array((float)$p['amount'], (int)$p['user_id']));
+                if ($up->rowCount() < 1) throw new Exception('driver row not found for top-up ' . $txRef);
+                $pdo->commit();
+            } catch (Exception $te) { $pdo->rollBack(); throw $te; }
         } elseif ($p['kind'] === 'tip') {
             require_once __DIR__ . '/lib/ride_tip.php';
             rides_tip_settle_chapa($pdo, $target, (int)$p['user_id'], (float)$p['amount'], $txRef);
