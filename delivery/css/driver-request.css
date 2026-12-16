@@ -4,12 +4,12 @@
 html body{--d3-amtBg:#3A3118;--d3-amtT:#FFD35A;--d3-link:#8DB8FF;--d3-ring:#6FA8FF}
 html body.light-mode{--d3-amtBg:#FFF1C7;--d3-amtT:#4A3300;--d3-link:#0B4FB3;--d3-ring:#1F7BFF}
 @media (max-width:899px){
-html body #requests-list .req-card.d3-ok{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;border:1px solid var(--df-b);background:var(--df-s);color:var(--df-t);font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;margin:0 0 12px;box-shadow:none}
+html body #requests-list .req-card.d3-ok{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;border:1px solid var(--df-b);background:var(--df-s);color:var(--df-t);font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;margin:0 0 12px;box-shadow:none;overflow:visible}   /* visible: the old card was overflow:hidden, which would trap the sticky buttons */
 html body #requests-list .req-card.d3-ok .d3-old{display:none!important}
 html body #requests-list .req-card.d3-ok .dgp-tag{order:0;margin:0!important}
 html body #requests-list .req-card.d3-ok .d3-main{order:1;display:flex;flex-direction:column;gap:12px}
 html body #requests-list .req-card.d3-ok .drc-bar{order:2;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:0!important;padding:0!important;border:0!important;background:none!important}
-html body #requests-list .req-card.d3-ok .d3-actions{order:3;display:grid;grid-template-columns:1fr 1.4fr;gap:10px;position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 8px);z-index:2;background:var(--df-s);padding-top:8px}   /* Accept and Decline stay on screen above the tab bar, even when the card is taller than the sheet */
+html body #requests-list .req-card.d3-ok .d3-actions{order:3;display:grid;grid-template-columns:1fr 1.4fr;gap:10px;position:sticky;bottom:8px;z-index:2;background:var(--df-s);padding-top:8px}   /* Accept and Decline stay on screen above the tab bar, even when the card is taller than the sheet */
 html body #requests-list .req-card.d3-ok .d3-head{display:flex;align-items:center;gap:14px}
 html body #requests-list .req-card.d3-ok .d3-ring{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center}
 html body #requests-list .req-card.d3-ok .d3-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
