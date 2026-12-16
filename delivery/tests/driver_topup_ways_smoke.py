@@ -160,6 +160,7 @@ def settle(ref, paid):
 
 
 etel_test_db.run_sql("CREATE TABLE IF NOT EXISTS chapa_payments (id INT UNSIGNED NOT NULL AUTO_INCREMENT, tx_ref VARCHAR(60) NOT NULL, kind VARCHAR(10) NOT NULL, target_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, amount DECIMAL(12,2) NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'pending', created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, completed_at DATETIME NULL, PRIMARY KEY (id), UNIQUE KEY uk_tx_ref (tx_ref)) ENGINE=InnoDB")
+etel_test_db.run_sql("ALTER TABLE ride_drivers ADD COLUMN IF NOT EXISTS etel_money_balance DECIMAL(12,2) DEFAULT 0")   # a fresh database gets it on the first money move
 etel_test_db.run_sql("UPDATE ride_drivers SET etel_money_balance=0 WHERE user_id=%d" % int(did))
 bad, good = "EDU-%d-BAD%s" % (int(did), TAIL), "EDU-%d-OK%s" % (int(did), TAIL)
 for ref in (bad, good):
