@@ -627,3 +627,9 @@ then ask Dagi first.
 - Not built (needs your go, server work): "free until 3:00" waiting rule, turn-by-turn banner, night map.
 - Amharic text is a DRAFT until a native speaker checks it.
 - Not tested: a real phone, the live site, a real PIN from the live server.
+
+## Driver language fix (draft PR, 16 Dec 2026)
+- Problem: picking Oromo, Tigrinya or Somali showed English on the new driver screens. The picker worked; the new texts (tabs, Go online, request card, To pickup, PIN screen) were not in the dictionary table, so they stayed English.
+- Fix: 29 new rows in `tools/i18n/strings.tsv` (English, Amharic, Oromo, Tigrinya, Somali), rebuilt with `build_langs.py` and `build_etelid_langs.py`. Names use `{t}` ("Pick up {t}"). sw `etel-v411`.
+- Oromo, Tigrinya and Somali are BETA drafts until a native speaker checks them. Afar is still coming soon.
+- Not translated yet: later screens (D5 and on) will add their own rows.
