@@ -619,3 +619,11 @@ then ask Dagi first.
 - Tests: `tests/ci/check_driver_d3.py`, `tests/ui_driver_d3.js` (run with `ETEL_ROOT=<old checkout>` to see it fail on old code).
 - Not tested: a real phone, the live site. Amharic words are a DRAFT.
 
+
+## Driver D4: To pickup and the trip PIN (draft PR, 16 Dec 2026; pictures 4 and 5)
+- New `css/driver-trip.css` + `js/driver-trip.js`. No server change. Old pickup card is hidden, not deleted.
+- Pickup: first name, place, km and min, Open in Maps, Call, Message, Cancel, one gold "I have arrived".
+- PIN screen: 4 boxes, number pad, waiting clock, gold "Start trip" (sends `driver_start_ride` with the PIN). Wrong PIN clears the boxes. "Start without it" uses the old start path.
+- Not built (needs your go, server work): "free until 3:00" waiting rule, turn-by-turn banner, night map.
+- Amharic text is a DRAFT until a native speaker checks it.
+- Not tested: a real phone, the live site, a real PIN from the live server.
