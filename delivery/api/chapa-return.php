@@ -18,7 +18,7 @@ if (!defined('APP_VER')) define('APP_VER', 'chapa'); // satisfies the lib/ direc
 require_once __DIR__ . '/chapa_bridge.php';
 
 $ref  = isset($_GET['tx_ref']) ? trim($_GET['tx_ref']) : '';
-$kind = (isset($_GET['kind']) && $_GET['kind'] === 'order') ? 'order' : ((isset($_GET['kind']) && $_GET['kind'] === 'tip') ? 'tip' : 'ride');
+$kind = (isset($_GET['kind']) && $_GET['kind'] === 'order') ? 'order' : ((isset($_GET['kind']) && $_GET['kind'] === 'tip') ? 'tip' : ((isset($_GET['kind']) && $_GET['kind'] === 'topup') ? 'topup' : 'ride'));
 $result = 'unknown';
 if ($ref !== '' && chapa_enabled()) {
     try {
@@ -34,6 +34,6 @@ if ($ref !== '' && chapa_enabled()) {
         error_log('[Delivery-Chapa] return: ' . $e->getMessage());
     }
 }
-$page = $kind === 'order' ? 'customer.html' : 'ride/index.html';
+$page = $kind === 'order' ? 'customer.html' : ($kind === 'topup' ? 'driver/index.html' : 'ride/index.html');
 header('Location: ' . chapa_base_url() . '/' . $page . '?chapa=' . rawurlencode($result) . '&tx_ref=' . rawurlencode($ref));
 exit;

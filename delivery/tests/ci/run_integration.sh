@@ -73,6 +73,7 @@ run python3 tests/courier_choose_order_smoke.py
 run python3 tests/express_first_smoke.py
 run python3 tests/three_wheeler_split_smoke.py
 run python3 tests/driver_courier_smoke.py
+run python3 tests/driver_topup_ways_smoke.py
 run python3 tests/ride_pull_smoke.py
 run python3 tests/ride_group_smoke.py
 run python3 tests/courier_vehicle_column_smoke.py

@@ -17,7 +17,7 @@ if not plan:
 
 # Set up by the business, or operational history: the reset must leave these alone.
 KEEP = set('''
-admin_2fa admin_document_versions admin_documents api_perf_minute app_canary_testers app_release_channels audit_settings bank_accounts
+admin_2fa admin_document_versions driver_topup_ways admin_documents api_perf_minute app_canary_testers app_release_channels audit_settings bank_accounts
 business_hires_plan business_plan_notes courier_offer_settings delivery_tiers delivery_zones driver_announcements driver_goal_tiers
 equb_groups equb_packages equity_investors equity_profit_distribution_items equity_profit_distributions equity_round_settings etel_heartbeat fa_audit_log fa_settings fa_sms_templates sup_canned sup_settings
 geocode_cache growth_goal_assumptions integration_changes integration_custom integration_settings item_extras items launch_checklist_state menu_catalog
