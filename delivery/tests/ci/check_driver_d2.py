@@ -11,7 +11,7 @@ def need(c, m):
 idx = rd('driver/index.html'); css = rd('css/driver-home.css'); js = rd('js/driver-home.js'); sw = rd('sw.js')
 need('driver-home.css' in idx and 'driver-home.js' in idx, 'driver/index.html must load driver-home.css and driver-home.js')
 need(idx.index('driver-home.css') > idx.index('driver-frame.css'), 'driver-home.css must load after driver-frame.css')
-need('driver-home.css?v=3' in idx and 'driver-home.js?v=3' in idx, 'driver/index.html: ?v= of the new files')
+need('driver-home.css?v=3' in idx and 'driver-home.js?v=4' in idx, 'driver/index.html: ?v= of the new files')
 need('max-width:899px' in css, 'driver-home.css: phones only')
 for sel in ('#slide-online-wrap', '.stats-strip', '#etel-demand-chip'):
     need(sel in css, 'driver-home.css must hide the old ' + sel)

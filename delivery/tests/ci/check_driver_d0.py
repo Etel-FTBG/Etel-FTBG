@@ -34,7 +34,7 @@ for n, t in (('driver-d0.css', css), ('driver-d0.js', js), ('driver-debt-note.js
 need(not re.search(r'gradient|glow', css), 'driver-d0.css: no gradient or glow')
 need('onclick=' not in js and 'onclick=' not in debt, 'no inline handlers in the new scripts')
 for f, v in (('driver-d0.css', '?v=1'), ('driver-d0.js', '?v=1'), ('driver-debt-note.js', '?v=2'), ('driver-fee-label.js', '?v=2'),
-             ('driver-commission-note.js', '?v=2'), ('driver-statement.js', '?v=3'), ('driver-bundle.css', '?v=1.7'), ('etel-driver-premium.css', '?v=20261214')):
+             ('driver-commission-note.js', '?v=3'), ('driver-statement.js', '?v=3'), ('driver-bundle.css', '?v=1.7'), ('etel-driver-premium.css', '?v=20261214')):
     need(f + v in idx, 'driver/index.html: %s must be %s' % (f, v))
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
 need(m and int(m.group(1)) >= 406, 'sw.js CACHE_NAME must be etel-v406 or newer')

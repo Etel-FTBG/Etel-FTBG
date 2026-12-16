@@ -2948,3 +2948,17 @@ No PIN for this trip? Start without it	ለዚህ ጉዞ ፒን የለም? ያለ
 Could not start the trip. Try again.	ጉዞውን መጀመር አልተቻለም። እንደገና ይሞክሩ።	Imala eegaluu hin dandeenye. Irra deebi'ii yaali.	ጉዕዞ ምጅማር ኣይተኻኣለን። ደጊምካ ፈትን።	Safarka lama bilaabi karin. Mar kale isku day.	
 Pick up {t}	{t}ን ውሰድ	{t} fudhadhu	ንተሳፋሪ {t} ተቐበሎ	Qaad {t}	
 Ask {t} for the trip PIN	የጉዞ ፒኑን ከ{t} ይጠይቁ	PIN imalaa {t} irraa gaafadhu	PIN ናይ ጉዕዞ ካብ {t} ሕተት	Weydii {t} PIN-ka safarka	
+Price now	አሁን ዋጋ	Gatii amma	ዋጋ ሕጂ	Qiimaha hadda	
+Waiting for rider	ተሳፋሪን መጠበቅ	Imaltuu eegaa	ተሳፋሪ ምጽባይ	Rakaabka sugitaan	
+Start waiting	መጠበቅ ጀምር	Eeguu eegali	ምጽባይ ጀምር	Bilow sugitaanka	
+Stop waiting	መጠበቅ አቁም	Eeguu dhaabi	ምጽባይ ኣቁም	Jooji sugitaanka	
+Fare details	የክፍያ ዝርዝር	Bal'ina kaffaltii	ዝርዝር ክፍሊት	Faahfaahinta lacagta	
+Route so far	እስካሁን መንገድ	Karaa hanga ammaatti	ክሳብ ሕጂ መገዲ	Waddada ilaa hadda	
+End trip	ጉዞ ጨርስ	Imala xumuri	ጉዕዞ ዛዝም	Dhammee safarka	
+your drop-off	መድረሻዎ	bakka itti ba'umsaa keessan	ናይ ምብጻሕ ቦታኹም	meesha aad ku dhammaynayso	
+Trip done	ጉዞ ተጠናቋል	Imalli xumurameera	ጉዕዞ ተወዲኡ	Safarku wuu dhamaaday	
+Collect	ተቀበል	Funaani	ተቐበል	Qaado	
+cash	በጥሬ ገንዘብ	qarshii harkaa	ጥረ ገንዘብ	lacag caddaan ah	
+To {t}	ወደ {t}	Gara {t}	ናብ {t}	U socda {t}	
+Waiting for {t} to pay	ክፍያ ከ{t} በመጠበቅ ላይ	{t} akka kaffaltu eegaa jira	ክፍሊት ካብ {t} ይጽበ ኣሎ	Waxaa la sugayaa {t} inuu bixiyo	
+{t} confirms the payment in the Etel app. This screen closes by itself.	ክፍያውን {t} በኢትኤል መተግበሪያ ያረጋግጣል። ይህ ገጽ በራሱ ይዘጋል።	{t} kaffaltii appii Etel keessatti mirkaneessa. Fuulli kun ofumaan cufama.	{t} ነቲ ክፍሊት ኣብ ኣፕ ኢትኤል የረጋግጾ። እዚ ገጽባዕሉ ይዕጾ።	{t} wuxuu lacagta ku xaqiijinayaa app-ka Etel. Bogga ayaa isagu xirmaya.	

@@ -640,3 +640,13 @@ then ask Dagi first.
 - SMS is not asked: Google Play restricts it and ETEL does not read SMS. Tell me if you need it for a feature.
 - JavaScript only: reaches phones by the over-the-air update (preview channel) on the next app start. No new APK.
 - Not tested: a real phone or the Expo build.
+
+## Driver D5: On the trip and collect the fare, plus light contrast and a language fix (draft PR, 16 Dec 2026; pictures 7 and 8)
+- New `css/driver-ontrip.css` + `js/driver-ontrip.js`. No server change. The old trip card is hidden, not deleted (the bundle keeps the meter, waiting clock and breakdown in it).
+- On the trip: "To <place>", Time, Distance, Price now (gold), waiting row, fare details, route so far, Open in Maps, Call, Message, Cancel, one gold "End trip".
+- Billed: "Collect ETB x cash" (or "Waiting for <name> to pay"), the trip price and "You keep". No percent anywhere.
+- NOT built: the gold "Cash received" button of picture 8. The server has no driver step for it: the rider confirms the payment. Needs your go if you want a driver step (server work).
+- Language fix: my earlier Home and pickup sheets blocked the Oromo, Tigrinya and Somali translator, so they stayed English. Fixed. 14 new rows in the dictionary table.
+- Light contrast: an automatic check (`tests/ui_driver_contrast.js`) found weak text in light mode (Looking for trips, Pull trips title, verified badge, Invite, the "/ 500" part of the debt pill, the error toast, the launch bar) and, in dark, white text on gold (date pip, New badge, avatar). All fixed in `css/driver-contrast.css`. Rider and Admin apps are next (one PR each).
+- Next: driver top-up ways (Etel Pay, Chapa, bank transfer, cash at an office or agent; admin chooses which the driver sees), then the map pin screen for rider and driver.
+- Amharic and the other languages are DRAFTS. Not tested: a real phone, the live site.

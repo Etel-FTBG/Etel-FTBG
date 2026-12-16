@@ -11,7 +11,7 @@ def need(c, m):
 idx = rd('driver/index.html'); css = rd('css/driver-trip.css'); js = rd('js/driver-trip.js')
 need('driver-trip.css' in idx and 'driver-trip.js' in idx, 'driver/index.html must load driver-trip.css and driver-trip.js')
 need(idx.index('driver-trip.css') > idx.index('driver-request.css'), 'driver-trip.css must load after driver-request.css')
-need('driver-trip.css?v=6' in idx and 'driver-trip.js?v=1' in idx, 'driver/index.html: ?v= of the new files')
+need('driver-trip.css?v=6' in idx and 'driver-trip.js?v=2' in idx, 'driver/index.html: ?v= of the new files')
 need('max-width:899px' in css, 'driver-trip.css: phones only')
 for k in ('I have arrived', 'Start trip', 'Open in Maps', 'Call', 'Message', 'Cancel'):
     need("'%s'" % k in js or '"%s"' % k in js, 'driver-trip.js: text missing: ' + k)
