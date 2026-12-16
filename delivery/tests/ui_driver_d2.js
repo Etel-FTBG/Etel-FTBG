@@ -63,6 +63,15 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     t(tag + 'offline: all text 13px+ (' + (off && off.small.join()) + ')', off && off.small.length === 0);
     t(tag + 'offline: buttons are 44px+ (' + JSON.stringify(off && off.targets) + ')', off && off.targets.length >= 2 && off.targets.every(x => x[1] >= 44 && x[2] >= 44));
     if (am) t(tag + 'Amharic draft: the button and label are Amharic', off && /[ሀ-፿]/.test(off.go || '') && /[ሀ-፿]/.test(off.earned || ''), JSON.stringify(off && [off.go, off.earned]));
+    // the header pills must take a real tap (a pill can look fine and still sit under the map)
+    const hit = await p.evaluate(() => ['#d1-status', '.drv-topbar .eta-chip', '#etel-lang-btn', '#d1-menu-btn'].map(sl => { const e = document.querySelector(sl); if (!e) return [sl, false]; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [sl, !!t && (t === e || e.contains(t))]; }));
+    t(tag + 'every header pill gets the tap (' + hit.filter(x => !x[1]).map(x => x[0]).join() + ')', hit.every(x => x[1]), JSON.stringify(hit));
+    t(tag + 'the old "Waiting for ride request" strip is hidden on Home', await p.evaluate(() => { const e = document.getElementById('dn-panel'); return !e || e.offsetParent === null; }));
+    await p.click('#etel-lang-btn', { timeout: 2500 }).catch(() => {}); await p.waitForTimeout(500);
+    const ls = await p.evaluate(() => { const s = document.getElementById('etel-lang-sheet') || document.querySelector('[id*="lang-sheet"],[class*="lang-sheet"]'); return !!s && s.getBoundingClientRect().height > 100 && getComputedStyle(s).visibility !== 'hidden' && getComputedStyle(s).display !== 'none'; });
+    t(tag + 'tapping the language button opens the language list', ls);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    await p.evaluate(() => { const s = document.getElementById('etel-lang-sheet'); if (s) { const c = s.querySelector('button[aria-label*="lose"],.elg-close,[data-close]'); if (c) c.click(); } });
     // the buttons
     await p.click('#d2-home [data-a="go"]'); await p.waitForTimeout(150);
     const c1 = await p.evaluate(() => ({ calls: window.__calls.slice(), dis: document.querySelector('#d2-home [data-a="go"]').disabled }));

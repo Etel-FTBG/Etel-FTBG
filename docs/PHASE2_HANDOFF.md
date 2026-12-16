@@ -609,3 +609,13 @@ then ask Dagi first.
 - Not done: the "Busy now: Piassa, Tabor" pill. The demand API gives no area names, so that needs a new server feature (ask Dagi first). The Online hours cell shows "-" until the Money page has loaded its numbers.
 - Tests: `tests/ci/check_driver_d2.py`, `tests/ui_driver_d2.js` (run with `ETEL_ROOT=<old checkout>` to see it fail on old code).
 - Not tested: a real phone, the live site. Amharic words are a DRAFT. In Amharic the app writes "ETB" as the Amharic word for birr (existing behaviour; the picture keeps ETB).
+
+## Driver D2 fixes + D3: New ride request (draft PR, 16 Dec 2026; picture 3)
+
+- Fixes found on a real phone: (1) the EN button did nothing: the old `all:unset` rule gave `#etel-lang-btn` `pointer-events:none`, so taps hit the map. Fixed in `driver-frame.css` v3; the test now taps every header pill (`elementFromPoint`) and opens the language list. (2) The old "Waiting for ride request" strip is hidden on Home and while a request is open (`html[data-d2]`).
+- D3 own files: `css/driver-request.css`, `js/driver-request.js`. Phones only. No server change.
+- Card: ring with seconds, gold fare, "You keep ETB x", To pickup / Trip / Time (estimate, shown with ~), route, rider, Decline, ONE gold Accept (sticky above the tab bar). Counter-offer and group tag keep working (their bars stay inside the card).
+- Not drawn: rider rating / trips and the Cash label (not in the nearby list), and a real trip time. Both need a server change: ask Dagi.
+- Tests: `tests/ci/check_driver_d3.py`, `tests/ui_driver_d3.js` (run with `ETEL_ROOT=<old checkout>` to see it fail on old code).
+- Not tested: a real phone, the live site. Amharic words are a DRAFT.
+
