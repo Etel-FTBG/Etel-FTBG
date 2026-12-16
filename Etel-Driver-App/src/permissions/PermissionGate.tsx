@@ -11,7 +11,7 @@ import { useHubConfig } from '../hub/appConfig';
 
 // ETEL cannot do its job without these, so the app stays on this page until every one that THIS account needs is allowed: a driver, courier
 // or service giver must allow everything (camera, location all the time, notifications, display over other apps, no battery limits,
-// auto-start); everyone else only location and notifications. It re-checks each time the person comes back from the phone's Settings
+// auto-start); so must every other account. It re-checks each time the person comes back from the phone's Settings
 // (so a permission taken away later brings this page back), and goes away by itself once nothing is missing.
 // The owner can switch this off, or limit it to admins, in Admin > ETEL app > Features ("Force the phone permissions").
 export default function PermissionGate({ children }: { children: React.ReactNode }) {

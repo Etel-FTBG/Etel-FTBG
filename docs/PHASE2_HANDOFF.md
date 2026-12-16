@@ -633,3 +633,10 @@ then ask Dagi first.
 - Fix: 29 new rows in `tools/i18n/strings.tsv` (English, Amharic, Oromo, Tigrinya, Somali), rebuilt with `build_langs.py` and `build_etelid_langs.py`. Names use `{t}` ("Pick up {t}"). sw `etel-v411`.
 - Oromo, Tigrinya and Somali are BETA drafts until a native speaker checks them. Afar is still coming soon.
 - Not translated yet: later screens (D5 and on) will add their own rows.
+
+## App shell: language and permissions (draft PR, 16 Dec 2026)
+- Language: in the APK the language button of the web page did nothing. The shell wrote English into the page at every load. Now only a change made in the shell itself is written. The web picker (Oromo, Tigrinya, Somali, Amharic) now stays.
+- Permissions: the "Allow what ETEL needs" page now asks everyone for all of: camera, location, location all the time, notifications, display over other apps, no battery limits, auto-start. The owner can still switch it off in Admin > ETEL app > Features.
+- SMS is not asked: Google Play restricts it and ETEL does not read SMS. Tell me if you need it for a feature.
+- JavaScript only: reaches phones by the over-the-air update (preview channel) on the next app start. No new APK.
+- Not tested: a real phone or the Expo build.

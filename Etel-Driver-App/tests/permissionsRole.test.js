@@ -9,7 +9,7 @@ let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fai
 const keys = (r) => P.requiredFor(r).join(',');
 t('driver must allow everything', keys('driver') === 'camera,location,locationAlways,notifications,overlay,battery,autostart', keys('driver'));
 t('courier and service giver: the same', keys('courier') === keys('driver') && keys('service_giver') === keys('driver'));
-t('customer, admin and signed out: only location and notifications', keys('customer') === 'location,notifications' && keys('admin') === 'location,notifications' && keys(undefined) === 'location,notifications');
+t('customer, admin and signed out must allow everything too (camera, location, location all the time, notifications, overlay, battery, auto-start)', keys('customer') === keys('driver') && keys('admin') === keys('driver') && keys(undefined) === keys('driver'));
 t('every required key has a title and a reason', ['driver', 'customer'].every((r) => P.permsFor(r).length === P.requiredFor(r).length && P.permsFor(r).every((p) => p.title && p.why)));
 t('battery and auto-start are in the list of permissions', P.PERMS.some((p) => p.key === 'battery') && P.PERMS.some((p) => p.key === 'autostart'));
 console.log('PASSED: ' + pass + ' FAILED: ' + fails.length); fails.forEach((f) => console.log(' - ' + f)); process.exit(fails.length ? 1 : 0);

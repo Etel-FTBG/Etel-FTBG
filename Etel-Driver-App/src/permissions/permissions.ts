@@ -20,14 +20,12 @@ export const PERMS: { key: PermKey; icon: string; title: string; why: string }[]
   { key: 'autostart', icon: 'power', title: 'Auto-start and background activity', why: 'Some phones (Tecno, Infinix, Xiaomi, Huawei, Oppo) have a separate switch in Settings > Apps > ETEL. Turn it on, then tap Done here.' },
 ];
 
-// What each kind of account must allow. Someone who only books rides or orders needs less than someone who drives, delivers or serves
-// customers and must be reached in the background. Signed out (before login) asks only for what every account needs.
+// Every account must allow everything ETEL can use (the owner asked for this: no half-allowed app). The list is the same for a rider, a customer,
+// a driver, a courier, a service giver and an admin, signed in or not. The owner can still switch the gate off in Admin > ETEL app > Features.
 export type PermRole = 'customer' | 'driver' | 'courier' | 'service_giver' | 'admin' | undefined;
-const EVERYONE: PermKey[] = ['location', 'notifications'];
-const WORKING: PermKey[] = ['camera', 'location', 'locationAlways', 'notifications', 'overlay', 'battery', 'autostart'];
-export function requiredFor(role: PermRole): PermKey[] {
-  if (role === 'driver' || role === 'courier' || role === 'service_giver') return WORKING;
-  return EVERYONE;
+const ALL: PermKey[] = ['camera', 'location', 'locationAlways', 'notifications', 'overlay', 'battery', 'autostart'];
+export function requiredFor(_role?: PermRole): PermKey[] {
+  return ALL;
 }
 export function permsFor(role: PermRole) {
   const need = requiredFor(role);

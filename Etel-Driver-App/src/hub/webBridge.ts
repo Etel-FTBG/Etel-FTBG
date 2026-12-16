@@ -3,7 +3,9 @@
 //  - when the user goes online or offline in the web Driver app (so the shell keeps running in the background).
 // Language and theme chosen in the shell are written into the web app's own storage before it loads.
 export function prefsJs(lang: 'en' | 'am', mode: 'dark' | 'light'): string {
-  return `(function(){try{localStorage.setItem('etel_lang','${lang}');localStorage.setItem('etel_driver_lang','${lang}');localStorage.setItem('etel_ride_theme','${mode}');}catch(e){}})();true;`;
+  // The shell's language is written into the web app only when the shell's choice CHANGED (the marker etel_shell_lang). Otherwise a language chosen
+  // inside the web app (Oromo, Tigrinya, Somali, ...) was overwritten with English at every page load, so the web picker did nothing in the app.
+  return `(function(){try{var l='${lang}',s=localStorage.getItem('etel_shell_lang');if(s!==l||!localStorage.getItem('etel_lang')){localStorage.setItem('etel_lang',l);localStorage.setItem('etel_driver_lang',l);localStorage.setItem('etel_shell_lang',l);}localStorage.setItem('etel_ride_theme','${mode}');}catch(e){}})();true;`;
 }
 
 export const BRIDGE_JS = `
