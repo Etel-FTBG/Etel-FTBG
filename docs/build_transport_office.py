@@ -87,22 +87,26 @@ def _fonts(b, am):
                 rf.set(qn(k), 'Nyala')
 
 def madeya(out, am):
-    """Etel Madeya (fuel queue system): request for recognition and cooperation, Hawassa Trade and Market Development Office.
-    Text follows the founder's own letter; the English is a faithful rendering of it."""
+    """Etel Madeya (fuel queue system): positive request for recognition and cooperation,
+    Hawassa Trade and Market Development Office. Features named here exist in EtelMadeya/."""
     b = C.B()
     if am:
         L = [('ቀን፡ ………………………………', 0), ('ለሀዋሳ ከተማ አስተዳደር ንግድና ገበያ ልማት መምሪያ', 0), ('ሀዋሳ፤', 0),
-         ('ጉዳዩ፡- የስራ ትብብር እንዲደረግ ስለመጠየቅ', 1),
+         ('ጉዳዩ፡- የዲጂታል ወረፋ ስርዓቱ ውጤታማ መሆኑን ተከትሎ እውቅናና የስራ ትብብር እንዲደረግ ስለመጠየቅ', 1),
          ('አመልካች እኔ ዳግማዊ ዲቃሶ አይዲኮ ስሆን የማመለክተውም ጉዳይ እንደሚከተለው ይሆናል፤-', 0),
-         ('እንደሚታወቀው የነዳጅ ስርጭትና ቁጥጥር ስራ ምርት ለተጠቃሚው የህብረተሰብ ክፍል በፍትሐዊነት ለማድረስ እንዲሁም በመንግስት ከፍተኛ ገንዘብ ድጎማ የሚቀርበው ይህ ሀብት እንዳይበዘበዝ መንግስታችን ልዩ ትኩረት በመስጠት የራሱን ባለሙያዎች በየማደያዎቹ በመመደብ የቁጥጥር ስራውን እያከናወነ መሆኑ ይታወቃል፡፡ ይሁን እንጂ ካለው የምርት አቅርቦት ማነስም ሆነ ከሚታዬው የዓለም የዘርፉ ተግዳሮት የተነሳ እንዲሁም ከግለሰቦች ስግብግብ ባህርይ በየማደያው ምርቶችን ለማዳረስ የወረፋ ማስከበር ስራው በተለምዶ ሲሰራ እጅግ አሰልቺና ለማጭበርበር በሚያመች መልኩ ሲከናወን ይታያል፡፡ በመሆኑም ይህንን ችግር የሚቀርፍ፤ የተጠቃሚዎችን ወረፋ ጠብቆ የመቅዳት ስራ ዲጅታል በሆነ መንገድ በመመዝገብ፤ የቀዱ ዳግም ለመቅዳት የሚመጡ አጭበርባሪዎች በቀላሉ ለመለየት፤ አላስፈላጊ ሰልፎችንና ወከባዎችን ለመከላከል የሚያስችል እና ስራውን የሚያቀል ለቁጥጥር የሚያመች የስራውን ሪፖርት ለሚፈልገው መንግስት አካል በቀላሉ የተጠቃለለ የስራ ሪፖርት ማቅረብ የሚያስችል ዲጂታል ሶፍትዌር ያበለጸግሁ እና ይህንንም ሶፍትዌር ላለፉት ሶስት ሳምንታት በተለያዩ ማደያ ከእናንተ ባለሙያዎች ጋር በትብብር የሙከራ ስራዎችን አከናውነን ውጤታማ ስራ መሰራቱን የተረዳን ስለሆነ በቀጣይም ይህንን ችግር ለመፍታት በሙሉ አቅም ለመስራት እንዲያስችለን ከመ/ቤታችሁ በኩል እውቅናና የስራ ትብብር እንዲደረግልን ስል በትህትና አመለክታለሁ፡፡', 0),
+         ('መንግስት የነዳጅ ስርጭትና ቁጥጥር ስራ ምርቱ ለህብረተሰቡ በፍትሐዊነት እንዲደርስና በከፍተኛ ድጎማ የሚቀርበው ይህ ሀብት በአግባቡ ስራ ላይ እንዲውል ልዩ ትኩረት ሰጥቶ ባለሙያዎቹን በየማደያው መድቦ እያከናወነ ያለውን ስራ በከፍተኛ አክብሮት እናደንቃለን፡፡ ይህንኑ የመንግስት ጥረት ለመደገፍ እንዲቻል “ኢትኤል ማደያ” የተባለ ዲጂታል የወረፋ አስተዳደር ሶፍትዌር በሀዋሳ አበልጽጌያለሁ፡፡', 0),
+         ('ሶፍትዌሩ ተጠቃሚዎች በተሽከርካሪ ታርጋ ቁጥር ተመዝግበው ወረፋቸውን በቅደም ተከተል እንዲጠብቁ፣ የቀዳ ተሽከርካሪ ዳግም ለመቅዳት ሲመጣ በቀላሉ እንዲለይ፣ አላስፈላጊ ሰልፍና ወከባ እንዲቀንስ ያደርጋል፡፡ እንዲሁም የማደያ ባለሙያዎችን የእለት ስራ በማቅለል፣ የተጠቃለለ የስራ ሪፖርት ለሚመለከተው የመንግስት አካል በቀላሉ እንዲቀርብ ያስችላል፡፡', 0),
+         ('ይህንን ሶፍትዌር ላለፉት ሶስት ሳምንታት በተለያዩ ማደያዎች ከእናንተ ባለሙያዎች ጋር በትብብር የሙከራ ስራ አከናውነን፤ ስርዓቱ የወረፋ አስተዳደሩን ችግር በመፍታት ረገድ ውጤታማ መሆኑን በጋራ አረጋግጠናል፡፡ ለዚህ መልካም ትብብር የመምሪያውን ባለሙያዎች እናመሰግናለን፡፡', 0),
+         ('በመሆኑም ይህንን የተሳካ ውጤት ለማስቀጠልና ከመንግስት ጋር ተቀራርበን ለመስራት እንዲያስችለን፡- (1) ስርዓቱ በመ/ቤታችሁ እውቅና እንዲያገኝ፤ (2) በሌሎች ማደያዎች ላይም በእናንተ አቅጣጫና ቁጥጥር ስር እንዲስፋፋ፤ (3) ከባለሙያዎቻችሁ ጋር የሚቀጥል የጋራ የስራና የሪፖርት አሰራር እንዲኖር፤ (4) የሙከራውን ውጤት የሚገልጽ የድጋፍ ደብዳቤ እንዲሰጠን በትህትና አመለክታለሁ፡፡ ስርዓቱን በእናንተ አስተያየትና መመሪያ መሰረት ለማሻሻል ሙሉ ዝግጁነት አለን፡፡', 0),
          ('ከሰላምታ ጋር!', 0), ('ዳግማዊ ዲቃሶ አይዲኮ', 1), ('ስልክ፡ 0924445206 / 0966734664', 0), ('ፊርማና ማህተም፡ ________________', 0)]
     else:
         L = [('Date: ___/___/____', 0), ('To: Hawassa City Administration, Trade and Market Development Office', 0), ('Hawassa', 0),
-         ('Subject: Request for cooperation and formal recognition', 1),
+         ('Subject: Request for recognition and cooperation, following the successful pilot of the digital fuel queue system', 1),
          ('I, Dagmawi Dikasso Aydiko, the applicant, submit the following matter for your consideration:', 0),
-         ('It is well known that the government places special emphasis on the distribution and regulation of petroleum products to ensure they reach the public equitably. Because this resource is heavily subsidized by the state, the government has assigned its own personnel to fuel stations to oversee operations and prevent exploitation. However, because of limited product supply, global challenges in the sector, and the greed of certain individuals, the traditional way of managing queues at fuel stations has become inefficient, tedious and open to fraud.', 0),
-         ('A solution is therefore needed that digitizes queue management and refueling, so that people who try to refuel more than once can be identified easily, unnecessary queues and disruptions are prevented, oversight is easier, and a complete work report can be given to the relevant government authority. I have developed a digital software system for this purpose. Over the past three weeks we have carried out pilot tests of the system at several service stations in cooperation with your technical staff, and the results were successful.', 0),
-         ('Given these results, I respectfully request your office\'s formal recognition and cooperation, so that we can work at full capacity to resolve these problems.', 0),
+         ('We deeply respect the work the government is doing to make fuel reach the public fairly and to make sure this heavily subsidized resource is used properly, including placing its own staff at every fuel station. To support that effort, I have developed Etel Madeya, a digital queue management system for fuel stations, in Hawassa.', 0),
+         ('With the system, vehicles are registered by plate number and wait their turn in order; a vehicle that has already refueled is easy to identify if it comes back; unnecessary queues and disruption are reduced; the daily work of station staff becomes easier; and a complete summary report can be given to the relevant government authority with little effort.', 0),
+         ('Over the past three weeks we piloted the system at several service stations together with your technical staff. Together we saw that it works well and solves the queue problems. We thank your staff for their good cooperation.', 0),
+         ('To continue this success and to work closely with the government, I respectfully request: (1) formal recognition of the system by your office; (2) permission to extend it to other fuel stations under your guidance and supervision; (3) a continuing joint working and reporting arrangement with your staff; and (4) a letter of support describing the pilot results. We are fully ready to improve the system according to your feedback and instructions.', 0),
          ('Yours faithfully,', 0), ('Dagmawi Dikasso Aydiko', 1), ('Phone: 0924445206 / 0966734664   |   Email: Dagmawidikasso16@gmail.com', 0), ('Signature and stamp: ________________', 0)]
     for t, bold in L:
         b.par(t, bold=bool(bold), after=6)
