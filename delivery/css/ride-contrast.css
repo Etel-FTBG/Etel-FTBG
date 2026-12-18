@@ -1,0 +1,33 @@
+/* ETEL Ride: light-theme colour contrast (AA 4.5 : 1). In light, the pop-ups for issues, addresses, favourites, support, settings, referral and messages
+   were still dark boxes with dark text; the sheet arrow and the unpicked rating stars were too faint. Flat colours, no gradients.
+   Dark: only the unpicked rating stars (too faint). */
+html[data-etel-theme="light"] #ride-issues-modal,
+html[data-etel-theme="light"] #ride-addresses-modal,
+html[data-etel-theme="light"] #ride-address-form-modal,
+html[data-etel-theme="light"] #ride-referral-modal,
+html[data-etel-theme="light"] #ride-settings-modal,
+html[data-etel-theme="light"] #ride-favorites-modal,
+html[data-etel-theme="light"] #ride-favorite-form-modal,
+html[data-etel-theme="light"] #ride-messages-modal,
+html[data-etel-theme="light"] #ride-support-form-modal{background:#FFFFFF!important;background-image:none!important;color:#0B1220!important;border-color:#CBD3E1!important}
+html[data-etel-theme="light"] #ride-issues-modal-bg,
+html[data-etel-theme="light"] #ride-addresses-modal-bg,
+html[data-etel-theme="light"] #ride-address-form-modal-bg,
+html[data-etel-theme="light"] #ride-referral-modal-bg,
+html[data-etel-theme="light"] #ride-settings-modal-bg,
+html[data-etel-theme="light"] #ride-favorites-modal-bg,
+html[data-etel-theme="light"] #ride-favorite-form-modal-bg,
+html[data-etel-theme="light"] #ride-messages-modal-bg,
+html[data-etel-theme="light"] #ride-support-form-modal-bg{background:rgba(11,18,32,.5)!important}
+html[data-etel-theme="light"] :is(#ride-issues-modal,#ride-addresses-modal,#ride-address-form-modal,#ride-referral-modal,#ride-settings-modal,#ride-favorites-modal,#ride-favorite-form-modal,#ride-messages-modal,#ride-support-form-modal) :is(.modal-name,h1,h2,h3,b,strong){color:#0B1220!important}
+html[data-etel-theme="light"] :is(#ride-issues-modal,#ride-addresses-modal,#ride-address-form-modal,#ride-referral-modal,#ride-settings-modal,#ride-favorites-modal,#ride-favorite-form-modal,#ride-messages-modal,#ride-support-form-modal) :is(p,label,span,small,div,.ride-form-label){color:#44506A}
+html[data-etel-theme="light"] :is(#ride-issues-modal,#ride-addresses-modal,#ride-address-form-modal,#ride-referral-modal,#ride-settings-modal,#ride-favorites-modal,#ride-favorite-form-modal,#ride-messages-modal,#ride-support-form-modal) :is(input,textarea,select){background:#FFFFFF!important;color:#0B1220!important;border:1px solid #8A95AA!important}
+html[data-etel-theme="light"] :is(#ride-issues-modal,#ride-addresses-modal,#ride-address-form-modal,#ride-referral-modal,#ride-settings-modal,#ride-favorites-modal,#ride-favorite-form-modal,#ride-messages-modal,#ride-support-form-modal) :is(input,textarea)::placeholder{color:#5A6680;opacity:1}
+html[data-etel-theme="light"] .ride-issue-cat-btn{background:#FFFFFF!important;color:#0B1220!important;border:1px solid #CBD3E1!important}
+html[data-etel-theme="light"] .ride-issue-cat-btn.selected,html[data-etel-theme="light"] .ride-issue-cat-btn.active{border-color:#0B4FB3!important;color:#0B4FB3!important}
+html[data-etel-theme="light"] .star-btn{color:#6B7488!important}
+html[data-etel-theme="light"] .star-btn.active{color:#8A5A00!important}
+html[data-etel-theme="dark"] .star-btn{color:#8A93A8!important}
+html[data-etel-theme="dark"] .star-btn.active{color:#F6C22B!important}
+/* white text on the old light-blue gradient was 3 : 1; a flat deeper blue is 6 : 1 (both themes) */
+html body #ride-issue-submit-btn{background:#1F5FD1!important;background-image:none!important;color:#FFFFFF!important}

@@ -667,3 +667,10 @@ then ask Dagi first.
 - Buttons: satellite view, my location, close. Outside the area we serve, Confirm is off and a line says so.
 - No server change. Not tested: real Google Maps (the test uses a mock), a real phone. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next: light-theme contrast for Rider, then Admin; then D6 Money.
+
+## Rider light-theme contrast (draft PR, 18 Dec 2026)
+- You said some colours are hard to see in the light theme. Rider part done (Driver was done before; Admin is next).
+- Found and fixed: the pop-ups Report an Issue, My addresses, Add address, Invite friends, Settings, Favourite routes, Add favourite route, Messages and Contact support stayed dark boxes in light, with dark text. Now they are white with dark text and clear input borders.
+- Also: unpicked rating stars were too faint (light and dark), and white text on the blue Submit Report button was too weak. Now flat deeper blue.
+- An automatic check (`tests/ui_ride_contrast.js`) looks at every Rider screen and pop-up in light and dark. It found 12 problems before and none after.
+- Not covered: the share page, the live map, a real phone. Next: Admin light contrast, then D6 Money.
