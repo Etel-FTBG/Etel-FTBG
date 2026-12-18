@@ -392,6 +392,7 @@ jobs:
           python3 delivery/tests/ci/check_ride_contrast.py
           python3 delivery/tests/ci/check_admin_contrast.py
           python3 delivery/tests/ci/check_driver_money.py
+          python3 delivery/tests/ci/check_host_login.py
           python3 delivery/tests/ci/check_ride_r10.py
           python3 delivery/tests/ci/check_ride_r11.py
           python3 delivery/tests/ci/check_ride_sms_other.py

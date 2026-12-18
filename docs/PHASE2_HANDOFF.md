@@ -689,3 +689,8 @@ then ask Dagi first.
 - No fee percent. No server change.
 - Not tested: a real phone, real money data. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next: D7 Offers.
+
+## Driver sign-in 404 on ride.etel.et (19 Dec 2026)
+- A signed-out driver on `ride.etel.et/driver/` saw 404 at `/driver/login.html`. Cause: the released driver bundle builds the sign-in address from the page address; without `/delivery/` it stays in `/driver/`.
+- Fix: new small pages `delivery/driver/login.html` and `delivery/courier/login.html`. They send the person to the real `login.html` and keep `redirect` and `role`. After sign in the driver returns to `ride.etel.et/driver/`.
+- No bundle, `.htaccess` or server change. Not tested on the live LiteSpeed rules.
