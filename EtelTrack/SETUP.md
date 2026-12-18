@@ -1,22 +1,22 @@
 # Etel Track - setup on cPanel (about 10 minutes)
 
-Etel Track is a vehicle tracking control room for government fleets. It lives in its own folder, `EtelTrack/`, and does not touch any other Etel system.
+Etel Track is a vehicle tracking control room for government fleets. It runs on its own address (for example `https://track.etel.et/`, on server B) with its own database, and does not touch any other Etel system. It also works in a folder such as `ethelmarket.com/EtelTrack/`: all its links are relative.
 
 ## 1. Make the database
 cPanel > MySQL Databases: make a database, a user, give the user ALL privileges. Write down the names and the password.
 
 ## 2. Upload the files
-Upload the contents of this folder to `public_html/EtelTrack/` (keep the folder structure). Do NOT upload `tests/` or `tools/`.
+Make the subdomain (cPanel > Domains) with its own document root, turn on the free SSL certificate (AutoSSL), then upload the contents of this folder into that document root (keep the folder structure). Do NOT upload `tests/` or `tools/`.
 
 ## 3. Make api/config.php
 Copy `api/config.sample.php` to `api/config.php` and fill in the database name, user and password. Set `TRK_SETUP_KEY` to a long random text (12+ characters). Never share `config.php`.
 
 ## 4. Create the first admin
-Open `https://YOUR-SITE/EtelTrack/setup.html`. Enter the setup key, your name, email and a password (10+ characters). This creates the tables and the first national admin. It works only once.
+Open `https://track.etel.et/setup.html`. Enter the setup key, your name, email and a password (10+ characters). This creates the tables and the first national admin. It works only once.
 **Then delete `setup.html` from the server.**
 
 ## 5. Sign in and prepare
-Open `https://YOUR-SITE/EtelTrack/`. Under **Team** add agencies (for example Traffic Police, Health Bureau) and people. A person tied to one agency sees only that agency's vehicles. Under **Vehicles** add each vehicle: you get a tracker code and a key for the tracker. To show the system before real trackers exist, press **Start demo fleet** (12 simulated vehicles; one button removes them).
+Open `https://track.etel.et/`. Under **Team** add agencies (for example Traffic Police, Health Bureau) and people. A person tied to one agency sees only that agency's vehicles. Under **Vehicles** add each vehicle: you get a tracker code and a key for the tracker. To show the system before real trackers exist, press **Start demo fleet** (12 simulated vehicles; one button removes them).
 
 ## Roles
 - **Viewer**: map, replay, reports.

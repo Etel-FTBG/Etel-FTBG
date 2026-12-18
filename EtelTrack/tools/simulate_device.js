@@ -1,5 +1,5 @@
 // Pretend to be a vehicle tracker. Use it to test the server before the real hardware is ready.
-//   node EtelTrack/tools/simulate_device.js https://your-site/EtelTrack TRK-00001 SECRETKEY [seconds-between-points]
+//   node EtelTrack/tools/simulate_device.js https://track.etel.et TRK-00001 SECRETKEY [seconds-between-points]
 // It drives a small loop around Hawassa and sends one GPS point each interval (default 5 s).
 const base = (process.argv[2] || '').replace(/\/$/, ''), id = process.argv[3], key = process.argv[4];
 const every = Math.max(1, parseInt(process.argv[5] || '5', 10)) * 1000;

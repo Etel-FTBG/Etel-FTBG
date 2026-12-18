@@ -12,7 +12,7 @@
                 SIM800L cannot do modern HTTPS: it needs plain HTTP (see DEVICE_API.md).
 
   What it does: every few seconds, if the GPS has a fix, send one point to
-  https://YOUR-SITE/EtelTrack/api/device.php . If there is no network, points are kept in memory
+  https://track.etel.et/api/device.php . If there is no network, points are kept in memory
   (last 60) and sent together later as one batch.
 */
 
@@ -23,9 +23,9 @@
 
 // ---------- SETTINGS: change these ----------
 const char APN[]        = "internet";                 // Ethio telecom APN: check with your SIM
-const char HOST[]       = "ethelmarket.com";          // your server
+const char HOST[]       = "track.etel.et";            // your server
 const int  PORT         = 443;                        // 443 = HTTPS, 80 = plain HTTP
-const char PATH[]       = "/EtelTrack/api/device.php";
+const char PATH[]       = "/api/device.php";
 const char DEVICE_ID[]  = "TRK-00001";                // from the Vehicles page
 const char DEVICE_KEY[] = "PASTE_THE_24_CHARACTER_KEY";
 const int  SEND_MOVING_SEC = 15;                      // while driving

@@ -95,6 +95,20 @@ If your MCP client only supports stdio servers, bridge it with
 }
 ```
 
+## A second server (server B: Etel Track)
+
+The `_query` tools read the database on the SAME machine, so server A's MCP cannot see another host's database. Put a copy of this folder on server B (for example `https://track.etel.et/mcp/`) and set in its `.env`:
+
+    MCP_SHARED_KEY=<a NEW long random key, not the one of server A>
+    MCP_SYSTEMS=track
+    TRACK_BASE_URL=https://track.etel.et
+    DB_HOST=localhost
+    TRACK_DB_NAME=<the Etel Track database>
+    TRACK_DB_USER=<a SELECT-only MySQL user>
+    TRACK_DB_PASS=<its password>
+
+With `MCP_SYSTEMS=track` that copy exposes only `track_query` and `system_health`. Add it in claude.ai as a second custom connector with the URL `https://track.etel.et/mcp/index.php` and its own key. Server A keeps working unchanged (when `MCP_SYSTEMS` is empty it lists the same seven systems as before).
+
 ## Example queries
 
 ```

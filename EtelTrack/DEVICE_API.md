@@ -4,7 +4,7 @@ For the person building the tracker (Arduino / ESP32 / GSM module). The tracker 
 
 ## Address
 
-    https://YOUR-SITE/EtelTrack/api/device.php
+    https://track.etel.et/api/device.php
 
 Each vehicle has a **tracker code** (like `TRK-00001`) and a **secret key** (24 letters/numbers). The admin makes them on the Vehicles page. The key is shown once. Keep it secret: anyone with it can send fake positions for that vehicle.
 
@@ -54,10 +54,10 @@ Use HTTPS. SIM7600, A7670, ESP32 and most modern modems can do it. A SIM800L can
 
 ## Test without hardware
 
-    node EtelTrack/tools/simulate_device.js https://YOUR-SITE/EtelTrack TRK-00001 SECRET 5
+    node EtelTrack/tools/simulate_device.js https://track.etel.et TRK-00001 SECRET 5
 
 or open this in a browser (it should answer `OK,...`):
 
-    https://YOUR-SITE/EtelTrack/api/device.php?id=TRK-00001&key=SECRET&lat=7.0621&lng=38.4763
+    https://track.etel.et/api/device.php?id=TRK-00001&key=SECRET&lat=7.0621&lng=38.4763
 
 An example sketch is in `device/etel_track_tracker.ino` (not yet tested on real hardware).
