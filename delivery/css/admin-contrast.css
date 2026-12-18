@@ -1,0 +1,16 @@
+/* ETEL Admin: colour contrast (AA 4.5 : 1). Admin is light by default; dark is body.dark-theme.
+   Found by tests/ui_admin_contrast.js: pale text on the gold buttons, faint file-updater tabs and quick buttons, the white-on-purple avatars,
+   the red diagnostics badge, the blue note on Telebirr. Flat colours, no gradients. Loaded last. */
+html body:not(#a1):not(#a2):not(#a3) .btn.btn-primary,html body:not(#a1):not(#a2):not(#a3) .btn-primary,html body:not(#a1):not(#a2):not(#a3) .modal-submit,html body:not(#a1):not(#a2):not(#a3) .act-gold{color:#1A1206!important;-webkit-text-fill-color:#1A1206!important}
+html body:not(.dark-theme) .upd-tab{color:#44506A!important}
+html body:not(.dark-theme) .upd-tab.upd-tab-active{color:#1A1206!important}
+html body:not(.dark-theme) .upd-qbtn{color:#2F3A52!important;border-color:#8A95AA!important}
+html body .ak-av{color:#FFFFFF!important;background:#6A3A9E!important;background-image:none!important}
+html body #_diag_badge{background:#B3261E!important;color:#FFFFFF!important}
+html body:not(.dark-theme):not(#a1):not(#a2):not(#a3) .payp-note b,html body:not(.dark-theme):not(#a1):not(#a2):not(#a3) .payp-note span{color:#0B4FB3!important;-webkit-text-fill-color:#0B4FB3!important}
+/* the main button was a gold-to-dark-brown gradient: no single text colour reads on all of it. Flat brand gold with dark text (11 : 1). */
+html body:not(#a1):not(#a2):not(#a3) .btn.btn-primary,html body:not(#a1):not(#a2):not(#a3) .btn-primary{background:#F6C22B!important;background-image:none!important}
+/* dark text that sits on a gold badge was turned pale by the dark theme (the Equity "E" badge) */
+html body:not(#a1):not(#a2):not(#a3) [style*="color:#100b02"]{color:#100B02!important;-webkit-text-fill-color:#100B02!important}
+/* light grey text written inline by the admin scripts (#888 is 3.5 : 1 and #999 2.8 : 1 on white): one readable grey, light theme only */
+html body:not(.dark-theme):not(#a1):not(#a2):not(#a3) :is([style*="color:#888"],[style*="color: #888"],[style*="color:#999"],[style*="color: #999"],[style*="color:#aaa"],[style*="color: #aaa"],[style*="color:#9a9a9a"],[style*="color:#8a8a94"]){color:#5A6680!important;-webkit-text-fill-color:#5A6680!important}

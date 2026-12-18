@@ -674,3 +674,10 @@ then ask Dagi first.
 - Also: unpicked rating stars were too faint (light and dark), and white text on the blue Submit Report button was too weak. Now flat deeper blue.
 - An automatic check (`tests/ui_ride_contrast.js`) looks at every Rider screen and pop-up in light and dark. It found 12 problems before and none after.
 - Not covered: the share page, the live map, a real phone. Next: Admin light contrast, then D6 Money.
+
+## Admin colour contrast (draft PR, 18 Dec 2026)
+- This finishes your light-theme contrast request: Driver, then Rider, now Admin.
+- Fixed: the main gold button (pale text on a gold-to-brown gradient) is now flat gold with dark text; File Updater tabs and quick buttons; the Equity badge letter in dark; the numbered avatars; the red diagnostics badge; the Telebirr note; grey text that Admin scripts write into tables and notes.
+- An automatic check (`tests/ui_admin_contrast.js`) looks at all 48 Admin pages, hidden parts and pop-ups, in light and dark. Old code: 25 problems. Now: 0.
+- Not covered: table rows filled from real data (the check uses an empty test API), a real phone or screen. If you still see a hard-to-read colour, send me a screenshot and the page name.
+- Next: D6 Money (driver app).
