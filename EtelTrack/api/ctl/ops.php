@@ -1,0 +1,125 @@
+<?php
+// ============================================================
+// ETEL TRACK - alerts, zones (geofences), demo fleet
+// ============================================================
+
+require_once __DIR__ . '/../lib/demo.php';
+
+function act_alerts_list($u) {
+    $sc = trk_scope_sql($u, 'v.agency_id');
+    $where = array($sc[0]); $args = $sc[1];
+    if (arg('status', 'open') === 'open') { $where[] = 'a.ack_ts = 0'; }
+    $type = clean_str(arg('type', ''), 20);
+    if ($type !== '') { $where[] = 'a.type = ?'; $args[] = $type; }
+    $vid = (int)arg('vehicle_id', 0);
+    if ($vid > 0) { $where[] = 'a.vehicle_id = ?'; $args[] = $vid; }
+    $lim = max(1, min(300, (int)arg('limit', 100)));
+    $rows = q_all('SELECT a.id, a.vehicle_id, a.type, a.severity, a.message, a.lat, a.lng, a.ts, a.ack_by, a.ack_ts, v.plate, v.label
+        FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE ' . implode(' AND ', $where) . ' ORDER BY a.ts DESC, a.id DESC LIMIT ' . $lim, $args);
+    ok(array('alerts' => $rows));
+}
+
+function act_alert_ack($u) {
+    $u = trk_user('officer');
+    $sc = trk_scope_sql($u, 'v.agency_id');
+    $id = (int)arg('id', 0);
+    if ($id > 0) {
+        $a = q_one('SELECT a.id FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE a.id = ? AND ' . $sc[0],
+            array_merge(array($id), $sc[1]));
+        if (!$a) { fail('Alert not found', 404); }
+        q('UPDATE trk_alerts SET ack_ts = ?, ack_by = ? WHERE id = ? AND ack_ts = 0', array(time(), $u['name'], $id));
+        trk_audit($u, 'alert_ack', 'Alert ' . $id);
+        ok(true);
+    }
+    // all open alerts in my scope
+    $ids = q_all('SELECT a.id FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE a.ack_ts = 0 AND ' . $sc[0], $sc[1]);
+    foreach ($ids as $r) { q('UPDATE trk_alerts SET ack_ts = ?, ack_by = ? WHERE id = ?', array(time(), $u['name'], (int)$r['id'])); }
+    trk_audit($u, 'alert_ack_all', count($ids) . ' alerts');
+    ok(array('count' => count($ids)));
+}
+
+function act_geo_list($u) {
+    $sc = trk_scope_sql($u, 'agency_id');
+    $rows = q_all('SELECT * FROM trk_geofences WHERE (' . $sc[0] . ' OR agency_id = 0) ORDER BY name', $sc[1]);
+    $out = array();
+    foreach ($rows as $g) {
+        $out[] = array('id' => (int)$g['id'], 'agency_id' => (int)$g['agency_id'], 'name' => $g['name'], 'shape' => $g['shape'],
+            'data' => json_decode($g['data'], true), 'rule' => $g['rule'], 'active' => (int)$g['active'], 'is_demo' => (int)$g['is_demo']);
+    }
+    ok(array('zones' => $out));
+}
+
+function act_geo_save($u) {
+    $u = trk_user('officer');
+    $id = (int)arg('id', 0);
+    $name = clean_str(arg('name', ''), 120);
+    if ($name === '') { fail('Give the zone a name'); }
+    $shape = arg('shape', 'circle') === 'polygon' ? 'polygon' : 'circle';
+    $rule = (string)arg('rule', 'both');
+    if (!in_array($rule, array('enter', 'exit', 'both'))) { $rule = 'both'; }
+    $d = arg('data', array());
+    if (is_string($d)) { $d = json_decode($d, true); }
+    if (!is_array($d)) { fail('Zone shape is missing'); }
+    if ($shape === 'circle') {
+        $lat = isset($d['lat']) ? (float)$d['lat'] : 0; $lng = isset($d['lng']) ? (float)$d['lng'] : 0;
+        $r = isset($d['r']) ? (float)$d['r'] : 0;
+        if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180 || $r < 20 || $r > 100000) { fail('Circle needs a centre and a radius of 20 m to 100 km'); }
+        $data = array('lat' => $lat, 'lng' => $lng, 'r' => $r);
+    } else {
+        $pts = array();
+        $src = isset($d['points']) && is_array($d['points']) ? $d['points'] : array();
+        foreach ($src as $p) {
+            if (!is_array($p) || count($p) < 2) { continue; }
+            $la = (float)$p[0]; $lo = (float)$p[1];
+            if ($la < -90 || $la > 90 || $lo < -180 || $lo > 180) { continue; }
+            $pts[] = array($la, $lo);
+        }
+        if (count($pts) < 3 || count($pts) > 80) { fail('A polygon needs 3 to 80 corners'); }
+        $data = array('points' => $pts);
+    }
+    $agency = (int)arg('agency_id', 0);
+    if ((int)$u['agency_id'] !== 0) { $agency = (int)$u['agency_id']; }
+    $active = arg('active', 1) ? 1 : 0;
+    if ($id > 0) {
+        $g = q_one('SELECT * FROM trk_geofences WHERE id = ?', array($id));
+        if (!$g || ((int)$u['agency_id'] !== 0 && (int)$g['agency_id'] !== (int)$u['agency_id'])) { fail('Zone not found', 404); }
+        q('UPDATE trk_geofences SET agency_id=?, name=?, shape=?, data=?, rule=?, active=? WHERE id=?',
+            array($agency, $name, $shape, json_encode($data), $rule, $active, $id));
+        q('DELETE FROM trk_gf_state WHERE geofence_id = ?', array($id));
+        trk_audit($u, 'zone_edit', $name);
+        ok(array('id' => $id));
+    }
+    q('INSERT INTO trk_geofences (agency_id, name, shape, data, rule, active, created) VALUES (?,?,?,?,?,?,?)',
+        array($agency, $name, $shape, json_encode($data), $rule, $active, time()));
+    $nid = q_id();
+    trk_audit($u, 'zone_add', $name);
+    ok(array('id' => $nid));
+}
+
+function act_geo_delete($u) {
+    $u = trk_user('officer');
+    $id = (int)arg('id', 0);
+    $g = q_one('SELECT * FROM trk_geofences WHERE id = ?', array($id));
+    if (!$g || ((int)$u['agency_id'] !== 0 && (int)$g['agency_id'] !== (int)$u['agency_id'])) { fail('Zone not found', 404); }
+    q('DELETE FROM trk_gf_state WHERE geofence_id = ?', array($id));
+    q('DELETE FROM trk_geofences WHERE id = ?', array($id));
+    trk_audit($u, 'zone_delete', $g['name']);
+    ok(true);
+}
+
+function act_demo_start($u) {
+    $u = trk_user('admin');
+    if ((int)$u['agency_id'] !== 0) { fail('Only a national admin can start the demo', 403); }
+    $n = trk_demo_start();
+    if ($n === 0) { fail('The demo fleet is already running'); }
+    trk_audit($u, 'demo_start', $n . ' demo vehicles');
+    ok(array('vehicles' => $n));
+}
+
+function act_demo_stop($u) {
+    $u = trk_user('admin');
+    if ((int)$u['agency_id'] !== 0) { fail('Only a national admin can stop the demo', 403); }
+    $n = trk_demo_stop();
+    trk_audit($u, 'demo_stop', $n . ' demo vehicles removed');
+    ok(array('removed' => $n));
+}

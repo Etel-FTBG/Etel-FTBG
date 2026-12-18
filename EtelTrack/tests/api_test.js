@@ -1,0 +1,174 @@
+// EtelTrack API test. Starts its own PHP server with a throw-away SQLite file.
+// Run:  node EtelTrack/tests/api_test.js            (SQLite, default)
+//       TRK_DRIVER=mysql TRK_DB_HOST=127.0.0.1 TRK_DB_PORT=3399 TRK_DB_NAME=trk TRK_DB_USER=trk TRK_DB_PASS=... node ...   (MySQL, needs an EMPTY database)
+const { spawn } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path');
+const root = path.join(__dirname, '..');
+const dbFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'trk-')), 't.sqlite');
+const PORT = 8099, BASE = 'http://127.0.0.1:' + PORT;
+const KEY = 'test-setup-key-123456';
+let fails = 0, passes = 0;
+function check(name, cond, extra) {
+  if (cond) { passes++; console.log('  ok   ' + name); }
+  else { fails++; console.log('  FAIL ' + name + (extra ? '  -> ' + JSON.stringify(extra) : '')); }
+}
+async function api(action, data, token) {
+  const r = await fetch(BASE + '/api/boot.php?action=' + action, {
+    method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'X-Track-Token': token } : {}),
+    body: JSON.stringify(data || {})
+  });
+  const j = await r.json(); j._status = r.status; return j;
+}
+async function dev(q) { const r = await fetch(BASE + '/api/device.php?' + q); return { status: r.status, text: await r.text() }; }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], {
+    env: Object.assign({}, process.env, process.env.TRK_DRIVER === 'mysql' ? { TRK_SETUP_KEY: KEY } : { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY }), stdio: 'ignore'
+  });
+  try {
+    for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
+
+    console.log('Setup and sign in');
+    let r = await api('setup_status');
+    check('setup_status before setup', r.success && r.data.tables_ready === false, r);
+    r = await api('setup', { key: 'wrong-key-wrong-key', name: 'A', email: 'a@x.et', password: 'longpassword1' });
+    check('setup refuses a wrong key', r._status === 403, r);
+    r = await api('setup', { key: KEY, name: 'National Admin', email: 'admin@x.et', password: 'short' });
+    check('setup refuses a short password', !r.success, r);
+    r = await api('setup', { key: KEY, name: 'National Admin', email: 'admin@x.et', password: 'long-password-1' });
+    check('setup creates first admin', r.success, r);
+    r = await api('setup', { key: KEY, name: 'Again', email: 'b@x.et', password: 'long-password-1' });
+    check('setup cannot run twice', r._status === 409, r);
+    r = await api('fleet_live');
+    check('live needs sign-in (401)', r._status === 401, r);
+    r = await api('login', { email: 'admin@x.et', password: 'wrong-password-x' });
+    check('wrong password refused', r._status === 401, r);
+    r = await api('login', { email: 'admin@x.et', password: 'long-password-1' });
+    check('login works', r.success && /^[a-f0-9]{64}$/.test(r.data.token), r);
+    const T = r.data.token;
+
+    console.log('Demo and vehicles');
+    r = await api('demo_start', {}, T);
+    check('demo starts with 12 vehicles', r.success && r.data.vehicles === 12, r);
+    r = await api('demo_start', {}, T);
+    check('demo cannot start twice', !r.success, r);
+    r = await api('fleet_live', {}, T);
+    check('live lists 12 vehicles', r.success && r.data.vehicles.length === 12, r.data && r.data.summary);
+    check('summary counts add up', r.success && r.data.summary.total === 12);
+    const veh = r.data.vehicles[0];
+    check('vehicle has position and status', veh.lat > 6.9 && veh.lat < 7.2 && veh.status === 'moving', veh);
+    r = await api('history', { id: veh.id, from: Math.floor(Date.now() / 1000) - 3600 }, T);
+    check('history returns points and distance', r.success && r.data.points.length > 100 && r.data.stats.distance_km > 5, r.data && r.data.stats);
+    r = await api('report', {}, T);
+    check('report has a row per vehicle', r.success && r.data.rows.length === 12 && r.data.totals.distance_km > 20, r.data && r.data.totals);
+    r = await api('alerts_list', { status: 'open' }, T);
+    check('demo alerts exist', r.success && r.data.alerts.length >= 3, r);
+    r = await api('demo_stop', {}, T);
+    check('demo stops and removes vehicles', r.success && r.data.removed === 12, r);
+
+    console.log('Real device flow');
+    r = await api('vehicle_save', { plate: 'et-12345', label: 'Test car', vtype: 'car', speed_limit: 60 }, T);
+    check('vehicle created with a one-time key', r.success && /^TRK-\d{5}$/.test(r.data.device_code) && r.data.device_key.length === 24, r);
+    const vid = r.data.id, code = r.data.device_code, key = r.data.device_key;
+    r = await api('vehicle_save', { plate: 'ET-12345' }, T);
+    check('duplicate plate refused', !r.success, r);
+    let d = await dev('id=' + code + '&key=wrong&lat=7.06&lng=38.47');
+    check('device with wrong key gets 403', d.status === 403 && d.text.indexOf('ERR') === 0, d);
+    d = await dev('id=' + code + '&key=' + key + '&lat=0&lng=0');
+    check('no-fix point (0,0) is refused', d.status === 422, d);
+    d = await dev('id=' + code + '&key=' + key + '&lat=7.0600&lng=38.4700&spd=20&ign=1&bat=80');
+    check('good point accepted, server time returned', d.status === 200 && /^OK,\d+$/.test(d.text), d);
+    r = await api('fleet_live', {}, T);
+    let v = r.data.vehicles.find(x => x.id === vid);
+    check('vehicle shows moving at the sent spot', v && v.status === 'moving' && Math.abs(v.lat - 7.06) < 1e-6 && v.bat === 80, v);
+
+    console.log('Rules');
+    await sleep(1100);
+    d = await dev('id=' + code + '&key=' + key + '&lat=7.0601&lng=38.4701&spd=95&ign=1&bat=10&sos=1');
+    check('speeding point accepted', d.status === 200, d);
+    r = await api('alerts_list', { status: 'open', vehicle_id: vid }, T);
+    const types = r.data.alerts.map(a => a.type).sort().join(',');
+    check('speed, battery and sos alerts raised', types === 'battery,sos,speed', types);
+    await sleep(1100);
+    await dev('id=' + code + '&key=' + key + '&lat=7.0602&lng=38.4702&spd=99&ign=1&bat=10&sos=1');
+    r = await api('alerts_list', { status: 'open', vehicle_id: vid }, T);
+    check('repeat speeding does not flood (debounced)', r.data.alerts.length === 3, r.data.alerts.length);
+
+    r = await api('geo_save', { name: 'Test zone', shape: 'circle', data: { lat: 7.0700, lng: 38.4800, r: 500 }, rule: 'both' }, T);
+    check('circle zone saved', r.success, r);
+    const gid = r.data.id;
+    r = await api('geo_save', { name: 'Bad', shape: 'polygon', data: { points: [[1, 1], [2, 2]] } }, T);
+    check('polygon with 2 corners refused', !r.success, r);
+    await sleep(1100);
+    await dev('id=' + code + '&key=' + key + '&lat=7.0603&lng=38.4703&spd=10&ign=1');   // outside: first state, silent
+    await sleep(1100);
+    await dev('id=' + code + '&key=' + key + '&lat=7.0700&lng=38.4800&spd=10&ign=1');   // inside: enter
+    await sleep(1100);
+    await dev('id=' + code + '&key=' + key + '&lat=7.0900&lng=38.4800&spd=10&ign=1');   // outside: exit
+    r = await api('alerts_list', { status: 'all', vehicle_id: vid, type: 'geo_enter' }, T);
+    check('enter alert raised', r.data.alerts.length === 1, r.data.alerts);
+    r = await api('alerts_list', { status: 'all', vehicle_id: vid, type: 'geo_exit' }, T);
+    check('exit alert raised', r.data.alerts.length === 1, r.data.alerts);
+
+    console.log('Batch of saved points');
+    const now = Math.floor(Date.now() / 1000);
+    const pts = [now - 400, now - 380, now - 360].map((t, i) => ({ ts: t, lat: 7.05 + i * 0.001, lng: 38.47, spd: 30 }));
+    let br = await fetch(BASE + '/api/device.php?fmt=json', { method: 'POST', body: JSON.stringify({ id: code, key: key, points: pts }) });
+    let bj = await br.json();
+    check('batch accepted', bj.success === true, bj);
+    r = await api('history', { id: vid, from: now - 500, to: now + 60 }, T);
+    check('batch points are in the history', r.data.points.filter(p => p[0] <= now - 360).length === 3, r.data.points.length);
+
+    console.log('Roles and scope');
+    r = await api('agency_save', { name: 'Test Police Unit' }, T);
+    const agId = r.data.id;
+    r = await api('agency_save', { name: 'Test Health Unit' }, T);
+    const ag2 = r.data.id;
+    r = await api('vehicle_save', { plate: 'HB-1', agency_id: ag2 }, T);
+    const hbVeh = r.data.id;
+    r = await api('user_save', { name: 'Viewer One', email: 'viewer@x.et', role: 'viewer', agency_id: agId, password: 'viewer-pass-123' }, T);
+    check('viewer created', r.success, r);
+    r = await api('user_save', { name: 'Officer One', email: 'officer@x.et', role: 'officer', agency_id: agId, password: 'officer-pass-123' }, T);
+    const officerId = r.data.id;
+    r = await api('login', { email: 'viewer@x.et', password: 'viewer-pass-123' });
+    const VT = r.data.token;
+    r = await api('vehicle_save', { plate: 'NOPE-1' }, VT);
+    check('viewer cannot add vehicles (403)', r._status === 403, r);
+    r = await api('alert_ack', { id: 1 }, VT);
+    check('viewer cannot acknowledge alerts (403)', r._status === 403, r);
+    r = await api('users_list', {}, VT);
+    check('viewer cannot list users (403)', r._status === 403, r);
+    r = await api('fleet_live', {}, VT);
+    check('agency viewer sees none of the national vehicles', r.success && r.data.vehicles.length === 0, r.data.vehicles.length);
+    r = await api('vehicle_get', { id: hbVeh }, VT);
+    check('agency viewer cannot open another agency vehicle (404)', r._status === 404, r);
+    r = await api('login', { email: 'officer@x.et', password: 'officer-pass-123' });
+    const OT = r.data.token;
+    r = await api('geo_save', { name: 'Police zone', shape: 'circle', data: { lat: 7.0, lng: 38.4, r: 300 } }, OT);
+    check('officer can add a zone for own agency', r.success, r);
+    r = await api('geo_delete', { id: gid }, OT);
+    check('officer cannot delete a national zone (404)', r._status === 404, r);
+    r = await api('audit_list', {}, T);
+    check('audit log records actions', r.success && r.data.rows.length > 10, r.data && r.data.rows.length);
+    r = await api('user_save', { id: 1, name: 'National Admin', email: 'admin@x.et', role: 'viewer', agency_id: 0 }, T);
+    check('last national admin cannot be demoted', !r.success, r);
+    r = await api('user_delete', { id: officerId }, T);
+    check('user can be deleted', r.success, r);
+    r = await api('fleet_live', {}, OT);
+    check('deleted user session is dead (401)', r._status === 401, r);
+
+    console.log('Sign-out and brute force');
+    r = await api('logout', {}, T);
+    r = await api('fleet_live', {}, T);
+    check('token dead after logout', r._status === 401, r);
+    let blocked = false;
+    for (let i = 0; i < 12; i++) { r = await api('login', { email: 'admin@x.et', password: 'bad-guess-' + i }); if (r._status === 429) { blocked = true; break; } }
+    check('too many wrong passwords are blocked (429)', blocked);
+    r = await fetch(BASE + '/api/boot.php?action=nonsense');
+    check('unknown action 404', r.status === 404);
+  } catch (e) { fails++; console.log('ERROR ' + e.stack); }
+  srv.kill();
+  console.log('\n' + passes + ' passed, ' + fails + ' failed');
+  process.exit(fails ? 1 : 0);
+})();

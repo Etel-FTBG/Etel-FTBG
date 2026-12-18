@@ -1,0 +1,10 @@
+# Etel Track - basic hardening (Apache on cPanel)
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "DENY"
+  Header set Referrer-Policy "no-referrer"
+</IfModule>
+<FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm|ino|md)$">
+  Require all denied
+</FilesMatch>

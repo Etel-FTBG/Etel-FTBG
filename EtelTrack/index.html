@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B1F3A">
+<title>Etel Track - Vehicle Control Room</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D4AF37'/%3E%3Cpath d='M16 6l7 18-7-4-7 4z' fill='%230B1F3A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1">
+<link rel="stylesheet" href="css/track.css?v=1">
+</head>
+<body>
+<div id="toasts" aria-live="polite"></div>
+
+<!-- Sign in -->
+<section id="login" class="hidden">
+  <div class="login-art">
+    <div class="brand"><span class="brand-mark" id="lg-mark"></span> ETEL TRACK</div>
+    <div>
+      <h1>Every government vehicle, <em>one control room.</em></h1>
+      <p>Live position, speed, route history and instant alerts for the whole fleet. Built for ministries, city administrations and public services.</p>
+    </div>
+    <div class="login-feats">
+      <div><b>Live</b>Positions every few seconds</div>
+      <div><b>Zones</b>Alerts when a vehicle crosses a border</div>
+      <div><b>Replay</b>Any trip, any day, second by second</div>
+      <div><b>Audit</b>Every action is recorded</div>
+    </div>
+  </div>
+  <div class="login-form">
+    <form class="login-box" id="login-form" autocomplete="on">
+      <h2 data-i="Sign in">Sign in</h2>
+      <p class="muted pad-b">Authorized staff only. All sign-ins are recorded.</p>
+      <label class="field"><span data-i="Email">Email</span><input type="email" id="lg-email" autocomplete="username" required></label>
+      <label class="field"><span data-i="Password">Password</span><input type="password" id="lg-pass" autocomplete="current-password" required></label>
+      <div class="err" id="lg-err" role="alert"></div>
+      <button class="btn gold" style="width:100%;justify-content:center;padding:12px" type="submit" id="lg-btn"><span data-i="Sign in">Sign in</span></button>
+      <div class="row between" style="margin-top:14px">
+        <button type="button" class="btn ghost sm" id="lg-lang"></button>
+        <a class="muted" href="setup.html" id="lg-setup" style="font-size:12px">First-time setup</a>
+      </div>
+      <p class="gov-note">By Etel Family Technology and Business Group. Vehicle tracking system, version 1.0.</p>
+    </form>
+  </div>
+</section>
+
+<!-- Application -->
+<div id="app" class="hidden">
+  <nav class="side" id="side" aria-label="Main"></nav>
+  <div class="main">
+    <header class="top">
+      <h2 id="page-title"></h2><span class="sp"></span>
+      <button class="icon-btn" id="btn-lang" title="Language">&#x1F310;</button>
+      <button class="icon-btn" id="btn-theme" title="Theme"></button>
+      <button class="me" id="btn-me" aria-label="My account"><span class="avatar" id="me-av"></span><div><b id="me-name"></b><small id="me-role"></small></div></button>
+    </header>
+    <div class="demo-bar hidden" id="demo-bar">DEMO FLEET: these vehicles are simulated. Remove them under Vehicles when real trackers are installed.</div>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js?v=1"></script>
+<script src="js/core.js?v=1"></script>
+<script src="js/map.js?v=1"></script>
+<script src="js/view-live.js?v=1"></script>
+<script src="js/view-alerts.js?v=1"></script>
+<script src="js/view-zones.js?v=1"></script>
+<script src="js/view-replay.js?v=1"></script>
+<script src="js/view-reports.js?v=1"></script>
+<script src="js/view-admin.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>

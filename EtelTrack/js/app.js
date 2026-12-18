@@ -1,0 +1,157 @@
+/* ETEL TRACK - app shell: sign in, menu, pages (hash router), live refresh */
+(function () {
+  var TRK = window.TRK, $ = TRK.$, t = TRK.t;
+  var NAV = [
+    { id: 'live', label: 'Live map', icon: 'live', role: 'viewer' },
+    { id: 'alerts', label: 'Alerts', icon: 'bell', role: 'viewer', badge: true },
+    { id: 'zones', label: 'Zones', icon: 'zone', role: 'viewer' },
+    { id: 'replay', label: 'Replay', icon: 'replay', role: 'viewer' },
+    { id: 'reports', label: 'Reports', icon: 'chart', role: 'viewer' },
+    { sep: 'Manage', role: 'admin' },
+    { id: 'vehicles', label: 'Vehicles', icon: 'truck', role: 'admin' },
+    { id: 'team', label: 'Team', icon: 'users', role: 'admin' },
+    { id: 'audit', label: 'Audit log', icon: 'list', role: 'admin', national: true }
+  ];
+  var pollTimer = null, lastAlert = null, polling = false;
+  TRK.fleet = null;
+
+  function show(id) { ['login', 'app'].forEach(function (x) { $('#' + x).classList.toggle('hidden', x !== id); }); }
+
+  /* ---------- sign in ---------- */
+  function showLogin(msg) {
+    TRK.token = null; TRK.user = null; sessionStorage.removeItem('trk_token');
+    clearInterval(pollTimer); if (TRK.cur && TRK.cur.unmount) { TRK.cur.unmount(); } TRK.cur = null;
+    show('login');
+    $('#lg-err').textContent = msg || '';
+    $('#lg-mark').innerHTML = TRK.icon('live');
+    $('#lg-lang').textContent = TRK.lang() === 'am' ? 'English' : 'አማርኛ';
+    TRK.api('setup_status').then(function (r) {
+      var need = r.success && (!r.data.tables_ready || !r.data.has_users);
+      $('#lg-setup').style.display = need ? '' : 'none';
+    });
+  }
+  TRK.signedOut = showLogin;
+
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('#lg-btn'); b.disabled = true; $('#lg-err').textContent = '';
+    TRK.api('login', { email: $('#lg-email').value, password: $('#lg-pass').value }).then(function (r) {
+      b.disabled = false;
+      if (!r.success) { $('#lg-err').textContent = r.message || 'Could not sign in'; return; }
+      $('#lg-pass').value = '';
+      TRK.token = r.data.token; sessionStorage.setItem('trk_token', TRK.token);
+      TRK.user = r.data.user;
+      start();
+    });
+  });
+  $('#lg-lang').onclick = function () { TRK.setLang(TRK.lang() === 'am' ? 'en' : 'am'); };
+  $('#btn-lang').onclick = function () { TRK.setLang(TRK.lang() === 'am' ? 'en' : 'am'); };
+  $('#btn-theme').onclick = TRK.toggleTheme;
+  TRK.onTheme = themeIcon;
+  function themeIcon() { $('#btn-theme').innerHTML = TRK.icon(TRK.theme() === 'light' ? 'moon' : 'sun'); }
+
+  /* ---------- shell ---------- */
+  function buildNav() {
+    var h = '<div class="brand"><span class="brand-mark">' + TRK.icon('live') + '</span> ETEL TRACK</div>';
+    NAV.forEach(function (n) {
+      if (!TRK.can(n.role)) { return; }
+      if (n.national && TRK.user.agency_id !== 0) { return; }
+      if (n.sep) { h += '<div class="nav-h">' + t(n.sep) + '</div>'; return; }
+      h += '<a class="nav-i" href="#/' + n.id + '" data-nav="' + n.id + '">' + TRK.icon(n.icon) + '<span class="t">' + t(n.label) + '</span>' +
+        (n.badge ? '<span class="badge hidden" id="bd-' + n.id + '"></span>' : '') + '</a>';
+    });
+    h += '<span class="nav-sp"></span><button class="nav-i" id="nav-out">' + TRK.icon('out') + '<span class="t">' + t('Sign out') + '</span></button>';
+    $('#side').innerHTML = h;
+    $('#nav-out').onclick = function () { TRK.api('logout').then(function () { showLogin(''); }); };
+  }
+
+  function start() {
+    show('app');
+    var u = TRK.user;
+    $('#me-av').textContent = (u.name || '?').charAt(0).toUpperCase();
+    $('#me-name').textContent = u.name; $('#me-role').textContent = u.role;
+    themeIcon(); buildNav();
+    $('#btn-me').onclick = accountDialog;
+    lastAlert = null; TRK.fleet = null;
+    poll(true);
+    clearInterval(pollTimer); pollTimer = setInterval(function () { if (!document.hidden) { poll(false); } }, 5000);
+    route();
+  }
+
+  function accountDialog() {
+    var u = TRK.user;
+    var m = TRK.modal('My account',
+      '<p><b>' + TRK.esc(u.name) + '</b><br><span class="muted">' + TRK.esc(u.email) + ' &middot; ' + TRK.esc(u.role) + '</span></p>' +
+      '<h3 style="margin:18px 0 10px;font-size:15px">Change password</h3>' +
+      '<label class="field"><span>Old password</span><input type="password" id="pw-old" autocomplete="current-password"></label>' +
+      '<label class="field"><span>New password (10+ characters)</span><input type="password" id="pw-new" autocomplete="new-password"></label>' +
+      '<div class="err" id="pw-err"></div><div class="row end gap"><button class="btn ghost" data-close2>Close</button><button class="btn" id="pw-go">Change password</button></div>');
+    $('[data-close2]', m).onclick = TRK.closeModal;
+    $('#pw-go', m).onclick = function () {
+      TRK.api('password_change', { old: $('#pw-old').value, 'new': $('#pw-new').value }).then(function (r) {
+        if (!r.success) { $('#pw-err').textContent = r.message; return; }
+        TRK.closeModal(); TRK.toast('Password changed. Other devices were signed out.', 'good');
+      });
+    };
+  }
+
+  /* ---------- live refresh (every 5 seconds) ---------- */
+  function poll(first) {
+    if (polling || !TRK.token) { return; }
+    polling = true;
+    TRK.api('fleet_live').then(function (r) {
+      polling = false;
+      if (!r.success) { return; }
+      TRK.fleet = r.data;
+      $('#demo-bar').classList.toggle('hidden', !r.data.demo);
+      var bd = $('#bd-alerts');
+      if (bd) { bd.textContent = r.data.open_alerts > 99 ? '99+' : r.data.open_alerts; bd.classList.toggle('hidden', !r.data.open_alerts); }
+      if (lastAlert !== null && r.data.latest_alert_id > lastAlert) { announceAlerts(lastAlert); }
+      lastAlert = r.data.latest_alert_id;
+      if (TRK.cur && TRK.cur.onFleet) { TRK.cur.onFleet(r.data); }
+    });
+  }
+  TRK.refreshFleet = function () { polling = false; poll(false); };
+
+  function announceAlerts(since) {
+    TRK.api('alerts_list', { status: 'open', limit: 5 }).then(function (r) {
+      if (!r.success) { return; }
+      r.data.alerts.filter(function (a) { return a.id > since; }).reverse().forEach(function (a) {
+        TRK.toast((a.severity === 'critical' ? 'EMERGENCY: ' : '') + a.message, a.severity === 'critical' ? 'crit' : '');
+        if (a.severity === 'critical') { TRK.beep(); }
+      });
+    });
+  }
+
+  /* ---------- pages ---------- */
+  function parse() {
+    var h = location.hash.replace(/^#\/?/, '') || 'live', q = {};
+    var i = h.indexOf('?');
+    if (i >= 0) { h.slice(i + 1).split('&').forEach(function (p) { var kv = p.split('='); q[kv[0]] = decodeURIComponent(kv[1] || ''); }); h = h.slice(0, i); }
+    return { id: h, q: q };
+  }
+  function route() {
+    if (!TRK.user) { return; }
+    var p = parse(), v = TRK.views[p.id];
+    var allowed = v && TRK.can(v.role || 'viewer') && !(v.national && TRK.user.agency_id !== 0);
+    if (!allowed) { location.hash = '#/live'; return; }
+    if (TRK.cur && TRK.cur.unmount) { TRK.cur.unmount(); }
+    TRK.cur = v; TRK.curId = p.id;
+    $('#page-title').textContent = t(v.title);
+    document.title = t(v.title) + ' - Etel Track';
+    TRK.$$('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === p.id); });
+    var el = $('#view'); el.innerHTML = '';
+    v.mount(el, p.q);
+    if (TRK.fleet && v.onFleet) { v.onFleet(TRK.fleet); }
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- boot: keep the session in this tab only ---------- */
+  var saved = sessionStorage.getItem('trk_token');
+  if (saved) {
+    TRK.token = saved;
+    TRK.api('me').then(function (r) {
+      if (r.success) { TRK.user = r.data; start(); } else { showLogin(''); }
+    });
+  } else { showLogin(''); }
+})();

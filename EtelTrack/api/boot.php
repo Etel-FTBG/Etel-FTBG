@@ -1,0 +1,39 @@
+<?php
+// ============================================================
+// ETEL TRACK - API entrypoint. ?action=NAME routes to one function.
+// Same pattern as Delivery and Taxi: ok() / fail() are the only answers.
+// Every action needs a signed-in user, except the few marked "open".
+// ============================================================
+
+require_once __DIR__ . '/lib/core.php';
+trk_headers_json();
+
+$trkOpen = array('login' => 'auth', 'setup' => 'auth', 'setup_status' => 'auth');
+$trkAuth = array(
+    'logout' => 'auth', 'me' => 'auth', 'password_change' => 'admin',
+    'fleet_live' => 'fleet', 'vehicle_get' => 'fleet', 'vehicle_save' => 'fleet', 'vehicle_rekey' => 'fleet',
+    'vehicle_delete' => 'fleet', 'history' => 'fleet', 'report' => 'fleet',
+    'alerts_list' => 'ops', 'alert_ack' => 'ops', 'geo_list' => 'ops', 'geo_save' => 'ops', 'geo_delete' => 'ops',
+    'demo_start' => 'ops', 'demo_stop' => 'ops',
+    'agencies_list' => 'admin', 'agency_save' => 'admin', 'users_list' => 'admin', 'user_save' => 'admin',
+    'user_delete' => 'admin', 'audit_list' => 'admin'
+);
+
+$action = isset($_GET['action']) ? preg_replace('/[^a-z_]/', '', $_GET['action']) : '';
+if ($action === 'ping') { ok(array('app' => 'EtelTrack')); }
+
+if (isset($trkOpen[$action])) { $file = $trkOpen[$action]; $user = null; }
+elseif (isset($trkAuth[$action])) { $file = $trkAuth[$action]; $user = null; }
+else { fail('Unknown action', 404); }
+
+try {
+    require_once __DIR__ . '/ctl/' . $file . '.php';
+    // Order matters: password_change lives in admin.php, which needs auth.php for trk_password_ok
+    if ($file === 'admin') { require_once __DIR__ . '/ctl/auth.php'; }
+    if (!isset($trkOpen[$action])) { $user = trk_user('viewer'); }
+    $fn = 'act_' . $action;
+    $fn($user);
+    fail('Nothing returned', 500);
+} catch (Exception $e) {
+    fail_ex($e, 'Server error. Try again.', 500);
+}
