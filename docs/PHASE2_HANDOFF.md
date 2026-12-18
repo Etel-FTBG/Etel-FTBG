@@ -681,3 +681,11 @@ then ask Dagi first.
 - An automatic check (`tests/ui_admin_contrast.js`) looks at all 48 Admin pages, hidden parts and pop-ups, in light and dark. Old code: 25 problems. Now: 0.
 - Not covered: table rows filled from real data (the check uses an empty test API), a real phone or screen. If you still see a hard-to-read colour, send me a screenshot and the page name.
 - Next: D6 Money (driver app).
+
+## Driver D6 Money (draft PR, 18 Dec 2026; picture 9)
+- New top of the Money tab: "You keep this week" (amount, trips, online hours, tips) with a 7-day bar chart; today's bar is gold. Under it, "You owe Etel ETB X / limit" with Pay now (same as before).
+- Five rows: Cash out, Weekly statement, Fuel log, Etel balance (top up), Your performance. Tap a row and the old card opens under it (one at a time). Nothing was removed: payout, top-up ways, fuel log, weekly statement and performance all still work. Trip history is still at the bottom.
+- Cash out goes to your Etel Pay wallet (the picture said Telebirr or bank; the server does not do that, so the row says "ready for your Etel Pay wallet").
+- No fee percent. No server change.
+- Not tested: a real phone, real money data. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+- Next: D7 Offers.

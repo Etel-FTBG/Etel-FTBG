@@ -1,0 +1,40 @@
+/* ETEL Driver D6 - the Money tab (Phase 2, picture 9). Loaded after driver-home.css. Phones only.
+   Gold = the money amount (and today's bar). Blue = links and the row arrows. Flat surfaces, Outfit, nothing under 13px, 44px+ targets.
+   Dark is the default body of the driver app; light is body.light-mode. Reuses the D1 tokens (--df-*). */
+html body{--d6-amtBg:#3A3118;--d6-amtT:#FFD35A;--d6-bar:#3B5C9A;--d6-hi:var(--brand-primary,#F6C22B);--d6-link:#8DB8FF}
+html body.light-mode{--d6-amtBg:#FFF1C7;--d6-amtT:#4A3300;--d6-bar:#8FB0E8;--d6-hi:#B37A00;--d6-link:#0B4FB3}
+@media (max-width:899px){
+html body #d6-money{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
+html body #d6-money .d6-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+html body #d6-money:not(#d6x) .d6-h{margin:0;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;font-size:24px!important;font-weight:700!important;line-height:1.25!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important}
+html body #d6-money .d6-tag{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--df-b);background:var(--df-s);color:var(--df-t2);font-size:14px;font-weight:500}
+html body #d6-money .d6-hero{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--df-b);border-radius:16px;background:var(--df-s)}
+html body #d6-money .d6-lbl{font-size:14px;font-weight:500;color:var(--df-t2)}
+html body #d6-money .d6-amt{display:inline-block;align-self:flex-start;padding:2px 12px;border-radius:10px;background:var(--d6-amtBg);color:var(--d6-amtT);font:700 32px/1.25 Outfit,system-ui,sans-serif;letter-spacing:0}
+html body #d6-money .d6-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--df-b);margin-top:4px}
+html body #d6-money .d6-cell{display:flex;flex-direction:column;gap:2px;padding:10px 8px 0 0;min-width:0}
+html body #d6-money .d6-cell+.d6-cell{padding-left:12px;border-left:1px solid var(--df-b)}
+html body #d6-money .d6-cell b{font:700 20px Outfit,system-ui,sans-serif;color:var(--df-t);overflow-wrap:anywhere}
+html body #d6-money .d6-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:116px;padding-top:8px}
+html body #d6-money .d6-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+html body #d6-money .d6-bar i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--d6-bar)}
+html body #d6-money .d6-bar.hi i{background:var(--d6-hi)}
+html body #d6-money .d6-bar span{font-size:13px;font-weight:600;color:var(--df-t2)}
+html body #d6-money .d6-msg{font-size:14px;color:var(--df-t2)}
+html body #d6-money .d6-link{min-height:44px;min-width:44px;padding:0 6px;border:0;background:none;color:var(--d6-link);font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #d6-money .d6-rows{display:flex;flex-direction:column;gap:8px}
+html body #d6-money .d6-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 14px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);color:var(--df-t);text-align:start;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #d6-money .d6-row.open{border-color:var(--d6-link)}
+html body #d6-money .d6-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--df-s2);color:var(--d6-link)}
+html body #d6-money .d6-main{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+html body #d6-money .d6-main b{font-size:16px;font-weight:600;color:var(--df-t)}
+html body #d6-money .d6-sub{font-size:14px;color:var(--df-t2)}
+html body #d6-money .d6-ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body #d6-money .d6-go{color:var(--d6-link);transition:transform .15s}
+html body #d6-money .d6-row.open .d6-go{transform:rotate(90deg)}
+html body #d6-money .d6-row:focus-visible,html body #d6-money .d6-link:focus-visible{outline:2px solid var(--d6-link);outline-offset:2px}
+html body #d6-money .d6-slot-debt:empty{display:none}
+html body #page-money .d6-old{display:none!important}
+html body #page-money .d6-hide:not(.d6-show){display:none!important}
+}
+@media (max-width:899px) and (prefers-reduced-motion:reduce){html body #d6-money .d6-go{transition:none}}
