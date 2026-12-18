@@ -1,0 +1,145 @@
+// EtelTrack browser test (headless Chromium). Map tiles are blocked (no internet in tests).
+// Run: node EtelTrack/tests/ui_test.js [screenshotDir]
+const { spawn } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path');
+const { chromium } = require('playwright');
+const root = path.join(__dirname, '..');
+const shots = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'trk-shots-'));
+fs.mkdirSync(shots, { recursive: true });
+const dbFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'trk-')), 'u.sqlite');
+const PORT = 8098, BASE = 'http://127.0.0.1:' + PORT, KEY = 'ui-setup-key-123456';
+let fails = 0, passes = 0;
+function check(n, c, x) { if (c) { passes++; console.log('  ok   ' + n); } else { fails++; console.log('  FAIL ' + n + (x ? ' -> ' + JSON.stringify(x) : '')); } }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], { env: Object.assign({}, process.env, { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY }), stdio: 'ignore' });
+  for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
+  const browser = await chromium.launch();
+  const errors = [];
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 860 }, serviceWorkers: 'block', deviceScaleFactor: 1 });
+    await ctx.route(/tile\.openstreetmap|arcgisonline/, r => r.abort());
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED|net::/.test(m.text())) { errors.push('console: ' + m.text()); } });
+
+    console.log('Setup page');
+    await page.goto(BASE + '/setup.html');
+    await page.fill('#key', KEY); await page.fill('#name', 'Hawassa Admin'); await page.fill('#email', 'admin@hawassa.gov.et'); await page.fill('#pass', 'a-long-password-1');
+    await page.click('#go'); await page.waitForSelector('#done:not(.hidden)', { timeout: 5000 });
+    check('setup page creates the admin', true);
+
+    console.log('Login');
+    await page.goto(BASE + '/index.html');
+    await page.waitForSelector('#login:not(.hidden)');
+    await page.screenshot({ path: shots + '/01-login.png' });
+    await page.fill('#lg-email', 'admin@hawassa.gov.et'); await page.fill('#lg-pass', 'wrong-pass-123');
+    await page.click('#lg-btn'); await page.waitForFunction(() => document.getElementById('lg-err').textContent.length > 0);
+    check('wrong password shows a message', /not correct/.test(await page.textContent('#lg-err')));
+    await page.fill('#lg-pass', 'a-long-password-1'); await page.click('#lg-btn');
+    await page.waitForSelector('#app:not(.hidden)');
+    check('signed in, app visible', await page.isVisible('#side'));
+    check('light theme is the default', (await page.getAttribute('html', 'data-theme')) === 'light');
+
+    console.log('Vehicles and demo');
+    await page.click('[data-nav=vehicles]'); await page.waitForSelector('#vh-dstart');
+    await page.screenshot({ path: shots + '/02-vehicles-empty.png' });
+    await page.click('#vh-dstart'); await page.waitForSelector('#vh-dstop', { timeout: 8000 });
+    check('demo fleet started, 12 rows', (await page.$$eval('#vh-tbl tbody tr', r => r.length)) === 12);
+    check('demo banner is shown', await page.isVisible('#demo-bar'));
+
+    console.log('Live map');
+    await page.click('[data-nav=live]'); await page.waitForSelector('.vrow');
+    await sleep(900);
+    check('12 vehicles in the list', (await page.$$eval('.vrow', r => r.length)) === 12);
+    check('12 markers on the map', (await page.$$eval('.vm', r => r.length)) === 12);
+    check('KPI strip shows totals', /12/.test(await page.textContent('#lv-kpis')));
+    await page.screenshot({ path: shots + '/03-live.png' });
+    await page.click('.vrow >> nth=0'); await page.waitForSelector('#lv-drawer:not(.hidden)'); await page.waitForFunction(() => /km/.test(document.getElementById('lv-drawer').textContent) && !/\.\.\./.test(document.getElementById('lv-drawer').querySelector('.stats4').textContent));
+    check('vehicle drawer shows details', /Replay/.test(await page.textContent('#lv-drawer')));
+    await sleep(700);
+    await page.screenshot({ path: shots + '/04-live-vehicle.png' });
+    await page.fill('#lv-q', 'ambulance'); await sleep(200);
+    check('search filters the list', (await page.$$eval('.vrow', r => r.length)) === 2);
+    await page.fill('#lv-q', '');
+    await page.click('#lv-chips [data-f=moving]');
+    check('status chip filters', (await page.$$eval('.vrow', r => r.length)) > 0);
+
+    console.log('Alerts');
+    await page.click('[data-nav=alerts]'); await page.waitForSelector('.al-row');
+    check('alerts listed', (await page.$$eval('.al-row', r => r.length)) >= 3);
+    await page.screenshot({ path: shots + '/05-alerts.png' });
+    const before = await page.$$eval('.al-row', r => r.length);
+    await page.click('[data-ack] >> nth=0'); await sleep(600);
+    check('acknowledging removes it from Open', (await page.$$eval('.al-row', r => r.length)) === before - 1);
+
+    console.log('Replay');
+    await page.goto(BASE + '/index.html#/replay?id=1'); await page.waitForSelector('#rp-v');
+    await page.waitForFunction(() => document.getElementById('rp-v').value !== '', null, { timeout: 5000 });
+    await page.waitForSelector('#rp-bar:not(.hidden)', { timeout: 8000 });
+    check('replay loaded a route', /km/.test(await page.textContent('#rp-stats')));
+    await page.click('#rp-play'); await sleep(900);
+    const t1 = await page.textContent('#rp-t'); await sleep(900); const t2 = await page.textContent('#rp-t');
+    check('playback moves forward', t1 !== t2, [t1, t2]);
+    await page.click('#rp-play');
+    await page.screenshot({ path: shots + '/06-replay.png' });
+
+    console.log('Zones');
+    await page.click('[data-nav=zones]'); await page.waitForSelector('#zn-c');
+    check('demo zones are listed', (await page.$$eval('#zn-panel .card', r => r.length)) === 2);
+    await page.click('#zn-c');
+    await page.click('#zn-map', { position: { x: 600, y: 300 } });
+    await page.fill('#zd-name', 'UI test zone'); await page.click('#zd-save');
+    await page.waitForFunction(() => document.querySelectorAll('#zn-panel .card').length === 3, null, { timeout: 5000 });
+    check('a new circle zone can be drawn and saved', true);
+    await page.screenshot({ path: shots + '/07-zones.png' });
+
+    console.log('Reports');
+    await page.click('[data-nav=reports]'); await page.waitForSelector('#rp-tbl table', { timeout: 10000 });
+    check('report table has 12 rows', (await page.$$eval('#rp-tbl tbody tr', r => r.length)) === 12);
+    const dl = page.waitForEvent('download');
+    await page.click('#rp-csv'); const d = await dl;
+    const csvText = fs.readFileSync(await d.path(), 'utf8');
+    check('CSV downloads with 13 lines', csvText.trim().split(/\r?\n/).length === 13, csvText.split('\n').length);
+    await page.screenshot({ path: shots + '/08-reports.png' });
+
+    console.log('Team, audit, add vehicle');
+    await page.click('[data-nav=team]'); await page.waitForSelector('#tm-tbl table');
+    await page.screenshot({ path: shots + '/09-team.png' });
+    await page.click('[data-nav=audit]'); await page.waitForSelector('#au-tbl table');
+    check('audit log has rows', (await page.$$eval('#au-tbl tbody tr', r => r.length)) > 3);
+    await page.click('[data-nav=vehicles]'); await page.waitForSelector('#vh-add');
+    await page.click('#vh-add'); await page.fill('#vf-plate', 'et-4455'); await page.fill('#vf-label', 'Test pickup');
+    await page.click('#vf-save'); await page.waitForSelector('.keybox');
+    const keys = await page.$$eval('.keybox span', s => s.map(x => x.textContent));
+    check('new vehicle shows tracker code and one-time key', /^TRK-\d{5}$/.test(keys[0]) && /^[a-f0-9]{24}$/.test(keys[1]), keys);
+    await page.screenshot({ path: shots + '/10-vehicle-key.png' });
+    await page.click('[data-close2]');
+
+    console.log('Dark theme, Amharic, mobile');
+    await page.click('#btn-theme'); await page.click('[data-nav=live]'); await page.waitForSelector('.vrow'); await sleep(600);
+    check('dark theme switches', (await page.getAttribute('html', 'data-theme')) === 'dark');
+    await page.screenshot({ path: shots + '/11-live-dark.png' });
+    await page.click('#btn-theme');
+    await page.setViewportSize({ width: 390, height: 780 }); await sleep(500);
+    await page.screenshot({ path: shots + '/12-mobile-live.png' });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+    check('no sideways scroll on a phone', !overflow);
+    await page.setViewportSize({ width: 1440, height: 860 });
+    await page.evaluate(() => localStorage.setItem('trk_lang', 'am')); await page.reload(); await page.waitForSelector('.nav-i'); await sleep(500);
+    check('Amharic menu shows', /ቀጥታ ካርታ/.test(await page.textContent('#side')));
+    await page.screenshot({ path: shots + '/13-amharic.png' });
+    await page.evaluate(() => localStorage.setItem('trk_lang', 'en')); await page.reload(); await page.waitForSelector('.nav-i');
+
+    console.log('Sign out');
+    await page.click('#nav-out'); await page.waitForSelector('#login:not(.hidden)');
+    check('sign out returns to login', true);
+    await page.goto(BASE + '/index.html'); await page.waitForSelector('#login:not(.hidden)');
+    check('no session after sign out and reload', true);
+    check('no page errors', errors.length === 0, errors);
+  } catch (e) { fails++; console.log('ERROR ' + e.stack); if (errors.length) { console.log(errors); } }
+  await browser.close(); srv.kill();
+  console.log('\n' + passes + ' passed, ' + fails + ' failed. Screenshots: ' + shots);
+  process.exit(fails ? 1 : 0);
+})();

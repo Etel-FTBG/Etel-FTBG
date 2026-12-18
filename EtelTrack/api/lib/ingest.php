@@ -1,0 +1,93 @@
+<?php
+// ============================================================
+// ETEL TRACK - take in one GPS point and run the alert rules
+// Used by the device endpoint (device.php) and by the demo fleet.
+// ============================================================
+
+require_once __DIR__ . '/geo.php';
+
+function trk_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
+    q('INSERT INTO trk_alerts (vehicle_id, type, severity, message, lat, lng, ts) VALUES (?,?,?,?,?,?,?)',
+        array((int)$vid, $type, $sev, clean_str($msg, 250), (float)$lat, (float)$lng, (int)$ts));
+}
+
+// $p keys: ts, lat, lng, spd, hdg, ign, bat, sos. Returns 'ok', 'bad' or 'old'.
+function trk_ingest($v, $p) {
+    $now = time();
+    $lat = (float)$p['lat']; $lng = (float)$p['lng'];
+    if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) { return 'bad'; }
+    if (abs($lat) < 0.0001 && abs($lng) < 0.0001) { return 'bad'; }   // GPS had no fix
+    $ts = isset($p['ts']) ? (int)$p['ts'] : $now;
+    if ($ts <= 0 || $ts > $now + 120) { $ts = $now; }
+    $spd = max(0.0, min(300.0, (float)(isset($p['spd']) ? $p['spd'] : 0)));
+    $hdg = ((int)(isset($p['hdg']) ? $p['hdg'] : 0)) % 360; if ($hdg < 0) { $hdg += 360; }
+    $ign = isset($p['ign']) && $p['ign'] !== '' ? ((int)$p['ign'] ? 1 : 0) : ($spd >= 3 ? 1 : (int)$v['last_ign']);
+    $bat = isset($p['bat']) && $p['bat'] !== '' ? max(-1, min(100, (int)$p['bat'])) : -1;
+    $sos = !empty($p['sos']) ? 1 : 0;
+
+    // Same second twice: ignore (a device that resends the same point)
+    $dup = q_val('SELECT COUNT(*) FROM trk_positions WHERE vehicle_id = ? AND ts = ?', array((int)$v['id'], $ts));
+    if ((int)$dup > 0) { return 'old'; }
+
+    q('INSERT INTO trk_positions (vehicle_id, ts, lat, lng, speed, heading, ign, bat) VALUES (?,?,?,?,?,?,?,?)',
+        array((int)$v['id'], $ts, $lat, $lng, round($spd, 1), $hdg, $ign, $bat));
+
+    if ($ts < (int)$v['last_ts']) { return 'ok'; }   // late, buffered point: kept for history only
+
+    q('UPDATE trk_vehicles SET last_lat=?, last_lng=?, last_speed=?, last_heading=?, last_ign=?, last_bat=?,
+        last_ts=?, last_server_ts=? WHERE id=?',
+        array($lat, $lng, round($spd, 1), $hdg, $ign, $bat, $ts, $now, (int)$v['id']));
+
+    $name = $v['plate'];
+    // Back online after an offline alert
+    if ((int)$v['offline_alerted'] === 1) {
+        q('UPDATE trk_vehicles SET offline_alerted = 0 WHERE id = ?', array((int)$v['id']));
+        trk_alert($v['id'], 'online', 'info', $name . ' is back online', $lat, $lng, $ts);
+    }
+    // Speed
+    $limit = (int)$v['speed_limit'];
+    if ($limit > 0 && $spd > $limit && $now - (int)$v['speed_alert_ts'] > 300) {
+        q('UPDATE trk_vehicles SET speed_alert_ts = ? WHERE id = ?', array($now, (int)$v['id']));
+        trk_alert($v['id'], 'speed', 'warning', $name . ' at ' . round($spd) . ' km/h (limit ' . $limit . ')', $lat, $lng, $ts);
+    }
+    // Emergency button
+    if ($sos && $now - (int)$v['sos_alert_ts'] > 60) {
+        q('UPDATE trk_vehicles SET sos_alert_ts = ? WHERE id = ?', array($now, (int)$v['id']));
+        trk_alert($v['id'], 'sos', 'critical', $name . ': EMERGENCY button pressed', $lat, $lng, $ts);
+    }
+    // Low battery of the tracker
+    if ($bat >= 0 && $bat <= 15 && $now - (int)$v['bat_alert_ts'] > 3600) {
+        q('UPDATE trk_vehicles SET bat_alert_ts = ? WHERE id = ?', array($now, (int)$v['id']));
+        trk_alert($v['id'], 'battery', 'warning', $name . ': tracker battery ' . $bat . '%', $lat, $lng, $ts);
+    }
+    // Geofences: alert only when the vehicle crosses the border
+    $gfs = q_all('SELECT * FROM trk_geofences WHERE active = 1 AND (agency_id = 0 OR agency_id = ?)', array((int)$v['agency_id']));
+    foreach ($gfs as $g) {
+        $in = trk_inside($lat, $lng, $g) ? 1 : 0;
+        $st = q_one('SELECT inside FROM trk_gf_state WHERE vehicle_id = ? AND geofence_id = ?', array((int)$v['id'], (int)$g['id']));
+        if (!$st) {
+            q('INSERT INTO trk_gf_state (vehicle_id, geofence_id, inside) VALUES (?,?,?)', array((int)$v['id'], (int)$g['id'], $in));
+            continue;
+        }
+        if ((int)$st['inside'] === $in) { continue; }
+        q('UPDATE trk_gf_state SET inside = ? WHERE vehicle_id = ? AND geofence_id = ?', array($in, (int)$v['id'], (int)$g['id']));
+        if ($in === 1 && ($g['rule'] === 'enter' || $g['rule'] === 'both')) {
+            trk_alert($v['id'], 'geo_enter', 'warning', $name . ' entered zone: ' . $g['name'], $lat, $lng, $ts);
+        }
+        if ($in === 0 && ($g['rule'] === 'exit' || $g['rule'] === 'both')) {
+            trk_alert($v['id'], 'geo_exit', 'warning', $name . ' left zone: ' . $g['name'], $lat, $lng, $ts);
+        }
+    }
+    return 'ok';
+}
+
+// Raise one "offline" alert for each vehicle that went quiet. Cheap; called on every live refresh.
+function trk_check_offline() {
+    $limit = time() - TRK_OFFLINE_SEC;
+    $rows = q_all('SELECT * FROM trk_vehicles WHERE active = 1 AND last_ts > 0 AND last_ts < ? AND offline_alerted = 0', array($limit));
+    foreach ($rows as $v) {
+        q('UPDATE trk_vehicles SET offline_alerted = 1 WHERE id = ?', array((int)$v['id']));
+        trk_alert($v['id'], 'offline', 'warning', $v['plate'] . ' stopped reporting (last seen ' . date('H:i', (int)$v['last_ts']) . ')',
+            $v['last_lat'], $v['last_lng'], time());
+    }
+}

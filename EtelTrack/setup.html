@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Etel Track - First-time setup</title>
+<link rel="stylesheet" href="css/track.css?v=1">
+</head>
+<body>
+<div id="toasts"></div>
+<main style="min-height:100%;display:grid;place-items:center;padding:24px">
+  <form class="card" id="f" style="width:min(460px,100%);padding:28px" autocomplete="off">
+    <div class="brand" style="color:var(--ink);margin-bottom:14px"><span class="brand-mark" style="color:#1A1200">&#9679;</span> ETEL TRACK</div>
+    <h2 style="margin-bottom:6px">First-time setup</h2>
+    <p class="muted pad-b">This creates the database tables and the first national admin. It works only once.</p>
+    <label class="field"><span>Setup key (from api/config.php)</span><input id="key" type="password" required></label>
+    <label class="field"><span>Your name</span><input id="name" required></label>
+    <label class="field"><span>Email</span><input id="email" type="email" required></label>
+    <label class="field"><span>Password (10+ characters)</span><input id="pass" type="password" minlength="10" required autocomplete="new-password"></label>
+    <div class="err" id="err" role="alert"></div>
+    <div class="warnbox hidden" id="done"><b>Done.</b> Now delete <code>setup.html</code> from the server, then <a href="index.html">sign in</a>.</div>
+    <button class="btn gold" style="width:100%;justify-content:center;padding:12px" id="go">Create admin</button>
+  </form>
+</main>
+<script>
+function g(i) { return document.getElementById(i); }
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var b = document.getElementById('go'); b.disabled = true;
+  fetch('api/boot.php?action=setup', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: g('key').value, name: g('name').value, email: g('email').value, password: g('pass').value }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      b.disabled = false;
+      if (!j.success) { g('err').textContent = j.message || 'Failed'; return; }
+      g('err').textContent = ''; g('done').classList.remove('hidden'); b.classList.add('hidden');
+    }).catch(function () { b.disabled = false; g('err').textContent = 'No connection to the server'; });
+});
+</script>
+</body>
+</html>
