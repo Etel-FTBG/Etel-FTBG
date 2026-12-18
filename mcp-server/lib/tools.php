@@ -5,7 +5,12 @@
  */
 
 function mcp_public_systems() {
-    return array('etelid', 'etelgroup', 'etelpay', 'delivery', 'eteltaxi', 'etelgebeya', 'etelmadeya');
+    $all = array('etelid', 'etelgroup', 'etelpay', 'delivery', 'eteltaxi', 'etelgebeya', 'etelmadeya', 'track');
+    if (MCP_SYSTEMS === '') {
+        return array_values(array_diff($all, array('track')));   // server A: unchanged list
+    }
+    $want = array_map('trim', explode(',', strtolower(MCP_SYSTEMS)));
+    return array_values(array_intersect($all, $want));
 }
 
 function mcp_tool_list() {
@@ -40,6 +45,10 @@ function mcp_tool_list() {
         );
     }
 
+    if (MCP_SYSTEMS !== '' && !in_array('etelid', mcp_public_systems(), true)) {
+        return array_merge($tools, array(mcp_health_tool()));
+    }
+
     $tools[] = array(
         'name' => 'etelid_check_role',
         'description' => 'Check whether an EtelID member holds a company role, via EtelID Service API check_role. '
@@ -66,7 +75,13 @@ function mcp_tool_list() {
         ),
     );
 
-    $tools[] = array(
+    $tools[] = mcp_health_tool();
+
+    return $tools;
+}
+
+function mcp_health_tool() {
+    return array(
         'name' => 'system_health',
         'description' => 'HTTP health check across one or all Etel Group systems (reachability + response time only, no auth).',
         'inputSchema' => array(
@@ -79,8 +94,6 @@ function mcp_tool_list() {
             ),
         ),
     );
-
-    return $tools;
 }
 
 function mcp_tool_call($name, $arguments) {
@@ -132,7 +145,12 @@ function mcp_system_health($which) {
         'eteltaxi' => 'https://ethelmarket.com/EtelTaxi/',
         'etelgebeya' => 'https://ethelmarket.com/EtelGebeya/',
         'etelmadeya' => 'https://ethelmarket.com/Etel-Madeya/',
+        'track' => MCP_TRACK_BASE_URL . '/api/boot.php?action=ping',
     );
+    if (MCP_SYSTEMS !== '') {
+        $keep = mcp_public_systems();
+        foreach (array_keys($urls) as $k) { if (!in_array($k, $keep, true)) { unset($urls[$k]); } }
+    }
 
     $targets = ($which === 'all' || !$which) ? array_keys($urls) : array($which);
     $results = array();
