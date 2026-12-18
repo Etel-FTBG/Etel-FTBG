@@ -83,7 +83,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
       const tg = [...h.querySelectorAll('button')].filter(vis).map(e => { const r = e.getBoundingClientRect(); return [e.getAttribute('data-a'), Math.round(r.height)]; });
       return { state: h.getAttribute('data-state'), head: vis(q('.d2-h')) && q('.d2-h').textContent, hfs: parseFloat(getComputedStyle(q('.d2-h')).fontSize), chips: [...h.querySelectorAll('.d2-chip')].filter(vis).map(e => e.textContent.trim()), gooff: vis(q('[data-a="gooff"]')), go: vis(q('[data-a="go"]')), earn: vis(q('.d2-earn')), debt: vis(document.getElementById('etel-debt-note')), gold: gold.length, small, tg, slide: vis(document.getElementById('slide-online-wrap')), empty: vis(document.querySelector('#requests-list>.empty-state')) }; });
     t(tag + 'online: "Looking for trips" at 24px', on.state === 'online' && on.head && on.hfs === 24 && (am ? /[ሀ-፿]/.test(on.head) : on.head === 'Looking for trips'), JSON.stringify([on.state, on.head, on.hfs]));
-    t(tag + 'online: chips Busy areas and Post a group trip (not cards)', on.chips.length === 2, JSON.stringify(on.chips));
+    t(tag + 'online: chips Busy areas and Post a group trip (not cards); the pin screen adds its own Find a place chip', on.chips.filter(c => ['Busy areas', 'Post a group trip'].indexOf(c) >= 0).length === 2 && on.chips.length <= 3, JSON.stringify(on.chips));
     t(tag + 'online: Go offline is there, Go online and Earned today are not', on.gooff && !on.go && !on.earn, JSON.stringify([on.gooff, on.go, on.earn]));
     t(tag + 'online: "You owe Etel" stays visible', on.debt);
     t(tag + 'online: no gold button (going offline is quiet)', on.gold === 0, on.gold);

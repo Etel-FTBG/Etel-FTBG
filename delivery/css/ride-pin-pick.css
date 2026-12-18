@@ -1,0 +1,5 @@
+/* ETEL Ride: the 44px "Choose on map" button inside the pickup / drop-off rows. Blue = link colour. Flat. */
+html body .loc-row .rpp-btn{flex:none;width:44px;height:44px;margin-inline-start:4px;border-radius:12px;border:1px solid #CBD3E1;background:#FFFFFF;color:#0B4FB3;display:grid;place-items:center;padding:0;cursor:pointer}
+html[data-etel-theme="dark"] body .loc-row .rpp-btn{border-color:#2E3C58;background:#101826;color:#8DB8FF}
+html body .loc-row .rpp-btn:focus-visible{outline:2px solid #0B4FB3;outline-offset:2px}
+html body .loc-row .rpp-ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
