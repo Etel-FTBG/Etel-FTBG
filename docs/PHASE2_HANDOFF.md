@@ -659,3 +659,11 @@ then ask Dagi first.
 - Defaults before anyone saves: Etel Pay on, Bank on, Chapa off, Cash off. Nothing changes for drivers until the admin acts.
 - Not tested: live Chapa, a real phone. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next: the map pin screen (search box, move the map under a fixed pin) for rider and driver; then light-theme contrast for Rider and Admin.
+
+## Map pin screen for rider and driver (draft PR, 18 Dec 2026)
+- You asked: a map like the real Google Map to find a place and drop a pin. Done: one shared screen, a search box on top and the map moving under a fixed pin. The address shows under the pin and follows the map.
+- Rider: a new round "Choose on map" button next to the pickup box and the drop-off box. Confirm fills the box and the fare works as before.
+- Driver: the driver app had no place search. I added a "Find a place" chip on the Home sheet (when online). "Navigate here" opens the driver's normal maps choice. This is how I read your ask. Tell me if you wanted something else.
+- Buttons: satellite view, my location, close. Outside the area we serve, Confirm is off and a line says so.
+- No server change. Not tested: real Google Maps (the test uses a mock), a real phone. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+- Next: light-theme contrast for Rider, then Admin; then D6 Money.

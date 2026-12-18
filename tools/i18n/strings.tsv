@@ -2985,3 +2985,13 @@ Please wait...	እባክዎ ይጠብቁ...	Maaloo eegaa...	በጃኹም ተጸ�
 Your request is saved. The office checks it and adds it to your balance.	ጥያቄዎ ተቀምጧል። ቢሮው አይቶ ወደ ሂሳብዎ ይጨምራል።	Gaaffiin keessan kuufameera. Waajjirri ilaalee herrega keessanitti dabala.	ሕቶኹም ተዓቂቡ። ቤት ጽሕፈት ርእዩ ናብ ሒሳብኩም የውስኾ።	Codsigaaga waa la keydiyay. Xafiisku wuu eegayaa wuuna ku darayaa hadhaagaaga.	
 Payment received. Your balance is updated.	ክፍያ ደርሷል። ሂሳብዎ ተሞልቷል።	Kaffaltiin simatameera. Herregni keessan haaromfameera.	ክፍሊት በጺሑ። ሒሳብኩም ተሓዲሱ።	Lacagta waa la helay. Hadhaagaaga waa la cusboonaysiiyay.	
 We could not confirm the payment yet. Check again in a minute.	ክፍያውን ገና ማረጋገጥ አልቻልንም። ከአንድ ደቂቃ በኋላ ይመልከቱ።	Kaffaltii amma mirkaneessuu hin dandeenye. Daqiiqaa tokko booda ilaalaa.	ነቲ ክፍሊት ገና ከነረጋግጾ ኣይከኣልናን። ድሕሪ ሓንቲ ደቒቕ ዳግም ርኣዩ።	Weli ma xaqiijin karno lacag-bixinta. Dib eeg daqiiqad kadib.	
+Search a place	ቦታ ፈልግ	Iddoo barbaadi	ቦታ ድለይ	Raadi meel	
+Finding the address...	አድራሻ በመፈለግ ላይ...	Teessoo barbaaduu jira...	ኣድራሻ ይደሊ ኣሎ...	Cinwaanka ayaa la raadinayaa...	
+Map view	የካርታ እይታ	Mul'ata kaartaa	ርእይቶ ካርታ	Muuqaalka khariidadda	
+Satellite view	የሳተላይት እይታ	Mul'ata saatalaayitii	ርእይቶ ሳተላይት	Muuqaalka dayax-gacmeedka	
+This place is outside the area we serve.	ይህ ቦታ ከምናገለግልበት አካባቢ ውጭ ነው።	Iddoon kun naannoo nuti tajaajillu ala jira.	እዚ ቦታ ካብቲ ንግልግሎ ዘለና ከባቢ ወጻኢ እዩ።	Meeshan waxay ka baxsan tahay aagga aan ka shaqayno.	
+The map is not ready. Check your connection.	ካርታው ዝግጁ አይደለም። ግንኙነትዎን ያረጋግጡ።	Kaartaan hin qophoofne. Walqunnamtii kee ilaali.	ካርታ ዝግጁ ኣይኮነን። ርክብካ ርአ።	Khariidaddu ma diyaarsana. Hubi xiriirkaaga.	
+Could not get your location. Allow location and try again.	አካባቢዎን ማግኘት አልተቻለም። አካባቢን ፍቀዱና እንደገና ይሞክሩ።	Bakka kee argachuu hin dandeenye. Eyyami, deebi'ii yaali.	ቦታኻ ክረክብ ኣይከኣልን። ፍቐድ እሞ ደጊምካ ፈትን።	Goobtaada lama helin. Oggolow oo mar kale isku day.	
+No place found	ምንም ቦታ አልተገኘም	Iddoon hin argamne	ቦታ ኣይተረኽበን	Meel lama helin	
+Navigate here	ወደ እዚህ ይምሩ	As deemi	ናብዚ ምርሑ	Halkan u gudub	
+Find a place	ቦታ ፈልግ	Iddoo barbaadi	ቦታ ድለይ	Raadi meel	
