@@ -709,3 +709,65 @@ then ask Dagi first.
 - `driver-pull.js` v3 only gained the `etel:pull` event and `EtelPullRefresh`; nothing else changed. No server change, no fee percent.
 - Not tested: a real phone, real offers, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next: D8 Profile + documents.
+
+## Courier app (delivery/courier): APPROVED look, build plan (19 Dec 2026)
+
+Pictures (approved by Dagi): `docs/phase2-mockups/courier-1.webp` (screens 1-6) and `courier-2.webp`
+(screens 7-12). Source: `docs/phase2-mockups/courier/index.html` (`?set=1` or `?set=2`; serve the repo
+root with `python3 -m http.server`). Design notes only, never uploaded.
+
+Same look as the Driver app (couriers often use the same ETEL Driver phone app): blue = route, active tab,
+links; gold = the ONE main button + money; green = Online and Delivered; red = problems only.
+Font Outfit + Noto Sans Ethiopic only.
+
+Screens: 1 Home offline (big map, busy areas, Earned today + daily goal bar, Deliveries / Online / Streak,
+gold Go online), 2 Jobs near you (shop orders and packages in one list, filter chips), 3 New job offer
+(ring, you earn, To shop / Delivery / Time, both places, Skip / gold Accept, NO confirm() popup),
+4 Going to the shop (dark, steps strip Pick up / On the way / Delivered, gold I am at the shop),
+5 Pick up: big QR + "Ask the shop to confirm in their app" + waiting state, 6 Home in Amharic,
+7 Going to the customer (Collect cash ETB X when cash, gold I am at the door), 8 Package hand-over with the
+recipient PIN, 9 Delivered (pay + tip + cash you now owe Etel, optional photo proof, gold Next job),
+10 Money (week bars, Cash you owe Etel card, weekly statement, fuel log), 11 History with the no-signal
+saved list, 12 Waiting for approval + Fix my documents.
+Tabs: Jobs / Active / Money / History / Profile.
+
+Problems seen in the current app (local test, 14 Dec 2026; fix first, PR K0):
+- 4 floating buttons (refresh, help, chat, headset) cover the earnings card; the page footer repeats Refresh
+  jobs / Earnings / Job sound / Help / Theme.
+- Header crowded: EN button cut at the left edge; title, HAWASSA, car icon, LIVE, moon and account in one row.
+- No bottom tab bar: Jobs / Active / History sit in the middle of a long page under the map and the earnings
+  card (a "Hide earnings" button exists only to make room).
+- Fonts Syne, Sora, JetBrains Mono; 9 emoji; 10 gradients; 17 texts under 13px; the page is mostly gold.
+- Accept opens the browser `confirm()` popup.
+
+NEW feature (Dagi 19 Dec 2026): couriers hand the cash of cash orders to Etel, so the courier must SEE it.
+- The rule already exists for admin: `etel_courier_cash_report()` in `api/lib/money_ledger.php`:
+  holding = cash collected on delivered cash orders - the courier's own pay and tips - handovers that staff
+  recorded (`courier_cash_remittances`, admin `etel_cash_remit_record`).
+- Add a read-only courier action (e.g. `courier_get_cash_held`) that returns ONLY the logged-in courier's row
+  (cash_orders, collected, own_earnings, handed_over, holding, last_handover). Never another courier's data.
+- Show "Cash you owe Etel ETB X" on Money (screen 10) and on Delivered for cash orders (screen 9).
+  "How to pay" explains: hand it to the Etel office, staff record it. No limit or blocking: that would need
+  Dagi's decision first.
+
+Courier app code is baked into versioned bundles (`js/releases/courier/vN`): restyle with separate additive
+files (`css/courier-*.css`, `js/courier-*.js`) loaded on BOTH `courier/index.html` and
+`courier/courier-index.html`; `check_releases.py` guards source/bundle match.
+
+Order, one draft PR each:
+- K0 bugs: fonts, emoji, gradients, text >= 13px, no confirm() on Accept.
+- K1 frame: header pills, tab bar Jobs / Active / Money / History / Profile, floating buttons and the footer
+  moved into the menu, map full screen with a sheet, offline notice.
+- K2 Home + Jobs (1, 2, 6): daily goal from `courier-home.js`, busy areas from `courier-demand.js`, job
+  cards from `courier-job-nav.js` (`courier_job_geo`).
+- K3 Job offer (3): `courier_accept_offer` / `courier_decline_offer`, the existing ring.
+- K4 To the shop + pickup QR (4, 5): steps strip, QR and "request pickup confirmation" that exist today.
+- K5 To the customer + package PIN + Delivered (7, 8, 9): `courier-packages.js`, `courier-package-proof.js`.
+- K6 Cash you owe Etel: server action + its integration test, then the card on 9 and 10.
+- K7 Money (10): `courier_get_kpi_summary`, `courier-statement.js`, fuel log.
+- K8 History + no signal (11): `courier-offline.js` saved list.
+- K9 Waiting for approval + documents (12): `courier-approval.js`, `courier-docs.js`.
+- K10 not drawn, same look: Profile, menu, chat with the customer.
+
+Keep every feature that exists today (sound and ring, job mute, map toggle, vehicle marker, location report,
+traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show the food total as courier pay.
