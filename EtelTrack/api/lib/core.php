@@ -23,6 +23,12 @@ if (!defined('TRK_TG_TOKEN')) { define('TRK_TG_TOKEN', getenv('TRK_TG_TOKEN') ? 
 if (!defined('TRK_TG_BASE') && getenv('TRK_TG_BASE')) { define('TRK_TG_BASE', getenv('TRK_TG_BASE')); }
 if (!defined('TRK_MAIL_FROM')) { define('TRK_MAIL_FROM', getenv('TRK_MAIL_FROM') ? getenv('TRK_MAIL_FROM') : 'Etel Track <noreply@etel.et>'); }
 if (!defined('TRK_MAIL_FILE') && getenv('TRK_MAIL_FILE')) { define('TRK_MAIL_FILE', getenv('TRK_MAIL_FILE')); }
+if (!defined('TRK_SMTP_HOST')) { define('TRK_SMTP_HOST', getenv('TRK_SMTP_HOST') ? getenv('TRK_SMTP_HOST') : ''); }
+if (!defined('TRK_SMTP_PORT')) { define('TRK_SMTP_PORT', getenv('TRK_SMTP_PORT') ? (int)getenv('TRK_SMTP_PORT') : 465); }
+if (!defined('TRK_SMTP_USER')) { define('TRK_SMTP_USER', getenv('TRK_SMTP_USER') ? getenv('TRK_SMTP_USER') : ''); }
+if (!defined('TRK_SMTP_PASS')) { define('TRK_SMTP_PASS', getenv('TRK_SMTP_PASS') ? getenv('TRK_SMTP_PASS') : ''); }
+if (!defined('TRK_SMTP_SECURE')) { define('TRK_SMTP_SECURE', getenv('TRK_SMTP_SECURE') ? getenv('TRK_SMTP_SECURE') : 'ssl'); }
+if (!defined('TRK_SMTP_NOVERIFY')) { define('TRK_SMTP_NOVERIFY', getenv('TRK_SMTP_NOVERIFY') ? true : false); }
 if (!defined('TRK_CRON_KEY')) { define('TRK_CRON_KEY', getenv('TRK_CRON_KEY') ? getenv('TRK_CRON_KEY') : ''); }
 if (!defined('TRK_OFFLINE_SEC')) { define('TRK_OFFLINE_SEC', 300); }
 if (!defined('TRK_SESSION_SEC')) { define('TRK_SESSION_SEC', 43200); }

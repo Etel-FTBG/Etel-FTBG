@@ -27,5 +27,12 @@ define('TRK_ETELID_KEY', '');
 define('TRK_TG_TOKEN', '');
 // The "From" of alert and report emails. Use an address on your own domain.
 define('TRK_MAIL_FROM', 'Etel Track <noreply@etel.et>');
+// Email through your own mailbox (recommended; mail goes to the inbox far more often than plain server mail).
+// Make a mailbox in cPanel > Email Accounts (for example alerts@etel.et) and fill these in. Leave TRK_SMTP_HOST empty to use plain server mail.
+define('TRK_SMTP_HOST', '');              // cPanel > Email Accounts > Connect Devices > "Outgoing Server" (for example mail.etel.et)
+define('TRK_SMTP_PORT', 465);             // 465 with 'ssl', or 587 with 'tls'
+define('TRK_SMTP_SECURE', 'ssl');         // 'ssl', 'tls' (STARTTLS), or 'none' (only for localhost)
+define('TRK_SMTP_USER', '');              // the full mailbox address, for example alerts@etel.et
+define('TRK_SMTP_PASS', '');              // the mailbox password
 // Only for the web address of the cron worker (api/cron.php?key=...). 24+ random characters, or leave empty to allow the command line only.
 define('TRK_CRON_KEY', '');

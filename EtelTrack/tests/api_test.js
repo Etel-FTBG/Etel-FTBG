@@ -414,6 +414,62 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     r = await api('user_delete', { id: (await api('users_list', {}, T)).data.users.filter(x => x.email === 'health@x.et')[0].id }, T);
     check('a person can be deleted after using notifications', r.success, r);
 
+    console.log('Email through our own mailbox (SMTP)');
+    // A tiny pretend mail server (plain, localhost only). It accepts one login and keeps what it receives.
+    const got = { msgs: [], auth: [] };
+    const net = require('net');
+    const onSock = (sock) => {
+      let mode = 'cmd', user = null, buf = '', data = '', from = '', rcpt = '';
+      sock.write('220 mock ESMTP\r\n');
+      sock.on('data', (chunk) => {
+        buf += chunk.toString('latin1');
+        let i;
+        while ((i = buf.indexOf('\r\n')) >= 0) {
+          const line = buf.slice(0, i); buf = buf.slice(i + 2);
+          if (mode === 'data') { if (line === '.') { got.msgs.push({ from, rcpt, data }); mode = 'cmd'; sock.write('250 queued\r\n'); } else { data += line + '\r\n'; } continue; }
+          if (mode === 'user') { user = Buffer.from(line, 'base64').toString(); mode = 'pass'; sock.write('334 UGFzc3dvcmQ6\r\n'); continue; }
+          if (mode === 'pass') { const pw = Buffer.from(line, 'base64').toString(); mode = 'cmd'; got.auth.push([user, pw]); sock.write(user === 'alerts@etel.test' && pw === 'mailbox-pass-1' ? '235 ok\r\n' : '535 5.7.8 bad credentials\r\n'); continue; }
+          const c = line.toUpperCase();
+          if (c.startsWith('EHLO')) { sock.write('250-mock\r\n250 AUTH LOGIN\r\n'); }
+          else if (c === 'AUTH LOGIN') { mode = 'user'; sock.write('334 VXNlcm5hbWU6\r\n'); }
+          else if (c.startsWith('MAIL FROM:')) { from = line.slice(10); sock.write('250 ok\r\n'); }
+          else if (c.startsWith('RCPT TO:')) { rcpt = line.slice(8); sock.write('250 ok\r\n'); }
+          else if (c === 'DATA') { mode = 'data'; data = ''; sock.write('354 go\r\n'); }
+          else if (c === 'QUIT') { sock.write('221 bye\r\n'); sock.end(); }
+          else { sock.write('250 ok\r\n'); }
+        }
+      });
+    };
+    const smtp = net.createServer(onSock);
+    await new Promise(res => smtp.listen(8107, '127.0.0.1', res));
+    const smtpEnv = (pw) => ({ TRK_SMTP_HOST: '127.0.0.1', TRK_SMTP_PORT: '8107', TRK_SMTP_SECURE: 'none', TRK_SMTP_USER: 'alerts@etel.test', TRK_SMTP_PASS: pw, TRK_TG_TOKEN: 'test-tg-token-0123456789', TRK_TG_BASE: 'http://127.0.0.1:8105/bot/' });
+    const srvS = spawn('php', ['-S', '127.0.0.1:8103', '-t', root], { env: Object.assign({}, baseEnv, smtpEnv('mailbox-pass-1')), stdio: 'ignore' });
+    const srvB = spawn('php', ['-S', '127.0.0.1:8108', '-t', root], { env: Object.assign({}, baseEnv, smtpEnv('wrong-pass')), stdio: 'ignore' });
+    await sleep(900);
+    const apiAt = async (port, action, data, token) => (await (await fetch('http://127.0.0.1:' + port + '/api/boot.php?action=' + action, { method: 'POST', headers: { 'X-Track-Token': token }, body: JSON.stringify(data || {}) })).json());
+    r = await apiAt(8103, 'notify_get', {}, T);
+    check('page says mails come from the mailbox', r.success && r.data.mail_smtp === true && r.data.mail_from === 'alerts@etel.test', r.data);
+    r = await apiAt(8103, 'report_mail_me', {}, T);
+    check('report mail goes through the mailbox (SMTP)', r.success && got.msgs.length === 1, r);
+    const gm = got.msgs[0] || { data: '', from: '', rcpt: '' };
+    check('logged in with the mailbox user and password', got.auth.length >= 1 && got.auth[0][0] === 'alerts@etel.test' && got.auth[0][1] === 'mailbox-pass-1', got.auth);
+    check('sender is the mailbox, recipient is the person', /alerts@etel\.test/.test(gm.from) && /admin@x\.et/.test(gm.rcpt), [gm.from, gm.rcpt]);
+    check('message has From, To, Date, Message-ID, Subject and a PDF', /^From: Etel Track <alerts@etel\.test>/m.test(gm.data) && /^Date: /m.test(gm.data) && /^Message-ID: <[a-f0-9]+@etel\.test>/m.test(gm.data) && /^Subject: =\?UTF-8\?B\?/m.test(gm.data) && /application\/pdf/.test(gm.data) && /filename="etel-track-report-/.test(gm.data), gm.data.slice(0, 400));
+    r = await apiAt(8108, 'report_mail_me', {}, T);
+    check('wrong mailbox password: clear error, no password in it', !r.success && /SMTP: 535/.test(r.message) && !/wrong-pass/.test(JSON.stringify(r)), r);
+    // The real-world way: SSL on port 465 (self-made certificate, so verification is switched off for this test only)
+    const tlsMod = require('tls'), cdir = path.dirname(dbFile);
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', path.join(cdir, 'k.pem'), '-out', path.join(cdir, 'c.pem')], { stdio: 'ignore' });
+    const smtpTls = tlsMod.createServer({ key: fs.readFileSync(path.join(cdir, 'k.pem')), cert: fs.readFileSync(path.join(cdir, 'c.pem')) }, onSock);
+    await new Promise(res => smtpTls.listen(8109, '127.0.0.1', res));
+    const srvT = spawn('php', ['-S', '127.0.0.1:8110', '-t', root], { env: Object.assign({}, baseEnv, smtpEnv('mailbox-pass-1'), { TRK_SMTP_PORT: '8109', TRK_SMTP_SECURE: 'ssl', TRK_SMTP_NOVERIFY: '1' }), stdio: 'ignore' });
+    await sleep(900);
+    r = await apiAt(8110, 'notify_test', {}, T);
+    check('SSL (port 465 style) mailbox login and send works', got.msgs.length === 2, [r, got.msgs.length]);
+    r = await apiAt(8110, 'report_mail_me', {}, T);
+    srvT.kill(); smtpTls.close();
+    srvS.kill(); srvB.kill(); smtp.close();
+
     console.log('Sign-out and brute force');
     r = await api('logout', {}, T);
     r = await api('fleet_live', {}, T);

@@ -77,7 +77,21 @@ How it works: an alert is written to a waiting list. A small worker, `api/cron.p
 
 Use the PHP path cPanel shows next to the box if it is different. Without this job alerts are queued but never sent.
 
-**2. Email.** Nothing to set up. In `api/config.php` you may set `TRK_MAIL_FROM` (for example `'Etel Track <noreply@etel.et>'`). Use an address on your own domain. If mails do not arrive, check the spam folder and ask the host about SPF/DKIM for the domain.
+**2. Email, from your own mailbox (recommended).** Plain server mail often lands in spam or never arrives. A real mailbox on your domain is much better.
+- cPanel > **Email Accounts** > Create. Example `alerts@etel.et`, a strong password (keep it private, never in chat).
+- Next to the new mailbox press **Connect Devices**. Under "Mail Client Manual Settings" copy the **Outgoing Server** name and the **SSL port (465)**.
+- In `api/config.php` add:
+
+      define('TRK_SMTP_HOST', 'mail.etel.et');
+      define('TRK_SMTP_PORT', 465);
+      define('TRK_SMTP_SECURE', 'ssl');
+      define('TRK_SMTP_USER', 'alerts@etel.et');
+      define('TRK_SMTP_PASS', 'THE-MAILBOX-PASSWORD');
+
+- Notifications now shows "Emails are sent from alerts@etel.et". Press **Send test message**.
+- If the test says `SMTP: cannot connect` or a certificate error, try the server's own host name from the Connect Devices box instead of `mail.etel.et`, or ask the host. As a last resort add `define('TRK_SMTP_NOVERIFY', true);` (it skips the certificate name check; it is safe only when the host is the same server).
+- Also check **Email Deliverability** in cPanel. It should show SPF and DKIM as valid for the domain (press Repair if not).
+- Without these lines Etel Track falls back to plain server mail (`TRK_MAIL_FROM`).
 
 **3. Telegram.** In Telegram open **@BotFather**, send `/newbot`, choose a name, and copy the token it gives you. In `api/config.php` add:
 

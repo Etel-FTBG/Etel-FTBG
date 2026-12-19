@@ -47,6 +47,70 @@ function trk_tg_send($chat, $text) {
     return array(false, clean_str('Telegram: ' . $d, 150));
 }
 
+// The address mails come from: the mailbox when SMTP is on (servers reject other senders), else TRK_MAIL_FROM.
+function trk_mail_from() {
+    if (trk_smtp_on() && filter_var(TRK_SMTP_USER, FILTER_VALIDATE_EMAIL)) { return 'Etel Track <' . TRK_SMTP_USER . '>'; }
+    return trim(TRK_MAIL_FROM);
+}
+function trk_mail_from_addr() {
+    $f = trk_mail_from();
+    return preg_match('/<([^>]+)>/', $f, $m) ? $m[1] : $f;
+}
+
+function trk_smtp_on() { return TRK_SMTP_HOST !== '' && TRK_SMTP_USER !== '' && TRK_SMTP_PASS !== ''; }
+
+// One SMTP reply (handles multi-line "250-..." answers). Returns array(code, text).
+function trk_smtp_read($fp) {
+    $code = 0; $text = '';
+    for ($i = 0; $i < 40; $i++) {
+        $l = fgets($fp, 1024);
+        if ($l === false) { break; }
+        $text = trim($l);
+        $code = (int)substr($l, 0, 3);
+        if (strlen($l) < 4 || $l[3] !== '-') { break; }
+    }
+    return array($code, $text);
+}
+function trk_smtp_cmd($fp, $cmd, $want) {
+    if ($cmd !== null) { fwrite($fp, $cmd . "\r\n"); }
+    $r = trk_smtp_read($fp);
+    return in_array($r[0], (array)$want, true) ? array(true, $r[1]) : array(false, $r[1]);
+}
+
+// Send one finished message through the mailbox. $data = full message (headers + body, CRLF). The password never goes into an error text.
+function trk_smtp_send($to, $data) {
+    $secure = TRK_SMTP_SECURE;
+    $local = (TRK_SMTP_HOST === '127.0.0.1' || TRK_SMTP_HOST === 'localhost');
+    if ($secure === 'none' && !$local) { return array(false, 'SMTP: plain connection is allowed only to localhost'); }
+    $opts = array('ssl' => array('verify_peer' => !TRK_SMTP_NOVERIFY, 'verify_peer_name' => !TRK_SMTP_NOVERIFY, 'SNI_enabled' => true));
+    $ctx = stream_context_create($opts);
+    $fp = @stream_socket_client(($secure === 'ssl' ? 'ssl://' : 'tcp://') . TRK_SMTP_HOST . ':' . (int)TRK_SMTP_PORT, $en, $es, 10, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$fp) { return array(false, 'SMTP: cannot connect to ' . TRK_SMTP_HOST . ' (' . clean_str($es, 80) . ')'); }
+    stream_set_timeout($fp, 15);
+    $fail = function ($r) use ($fp) { @fwrite($fp, "QUIT\r\n"); @fclose($fp); return array(false, clean_str('SMTP: ' . $r, 150)); };
+    $r = trk_smtp_cmd($fp, null, 220); if (!$r[0]) { return $fail($r[1]); }
+    $name = 'track.etel.et';
+    $r = trk_smtp_cmd($fp, 'EHLO ' . $name, 250); if (!$r[0]) { return $fail($r[1]); }
+    if ($secure === 'tls') {
+        $r = trk_smtp_cmd($fp, 'STARTTLS', 220); if (!$r[0]) { return $fail($r[1]); }
+        if (!@stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) { return $fail('could not start TLS'); }
+        $r = trk_smtp_cmd($fp, 'EHLO ' . $name, 250); if (!$r[0]) { return $fail($r[1]); }
+    }
+    $r = trk_smtp_cmd($fp, 'AUTH LOGIN', 334); if (!$r[0]) { return $fail($r[1]); }
+    $r = trk_smtp_cmd($fp, base64_encode(TRK_SMTP_USER), 334); if (!$r[0]) { return $fail($r[1]); }
+    $r = trk_smtp_cmd($fp, base64_encode(TRK_SMTP_PASS), 235); if (!$r[0]) { return $fail($r[1]); }
+    $r = trk_smtp_cmd($fp, 'MAIL FROM:<' . trk_mail_from_addr() . '>', 250); if (!$r[0]) { return $fail($r[1]); }
+    $r = trk_smtp_cmd($fp, 'RCPT TO:<' . $to . '>', array(250, 251)); if (!$r[0]) { return $fail($r[1]); }
+    $r = trk_smtp_cmd($fp, 'DATA', 354); if (!$r[0]) { return $fail($r[1]); }
+    $data = preg_replace('/\r\n|\r|\n/', "\r\n", $data);
+    $data = preg_replace('/^\./m', '..', $data);
+    fwrite($fp, $data . "\r\n.\r\n");
+    $r = trk_smtp_read($fp);
+    if ($r[0] !== 250) { return $fail($r[1]); }
+    @fwrite($fp, "QUIT\r\n"); @fclose($fp);
+    return array(true, '');
+}
+
 // ---- Email. $att = array(name, bytes) or null. In tests TRK_MAIL_FILE collects mails instead of sending them. ----
 function trk_hdr($s) { return trim(str_replace(array("\r", "\n"), ' ', (string)$s)); }
 
@@ -58,7 +122,7 @@ function trk_mail_send($to, $subject, $body, $att) {
         return array(true, '');
     }
     $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-    $h = 'From: ' . trk_hdr(TRK_MAIL_FROM) . "\r\nMIME-Version: 1.0\r\n";
+    $h = "MIME-Version: 1.0\r\n";
     if ($att) {
         $b = 'trk' . md5(uniqid('', true));
         $h .= 'Content-Type: multipart/mixed; boundary="' . $b . "\"\r\n";
@@ -69,7 +133,12 @@ function trk_mail_send($to, $subject, $body, $att) {
         $h .= "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n";
         $msg = chunk_split(base64_encode($body));
     }
-    $ok = @mail($to, $subj, $msg, $h);
+    $from = trk_hdr(trk_mail_from());
+    if (trk_smtp_on()) {
+        $head = 'From: ' . $from . "\r\nTo: <" . $to . ">\r\nSubject: " . $subj . "\r\nDate: " . date('r') . "\r\nMessage-ID: <" . md5(uniqid('', true)) . '@' . preg_replace('/[^a-z0-9.-]/i', '', substr(strrchr(trk_mail_from_addr(), '@'), 1)) . ">\r\n" . $h;
+        return trk_smtp_send($to, $head . "\r\n" . $msg);
+    }
+    $ok = @mail($to, $subj, $msg, 'From: ' . $from . "\r\n" . $h);
     return $ok ? array(true, '') : array(false, 'The server could not send the email');
 }
 
