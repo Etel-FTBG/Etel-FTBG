@@ -700,3 +700,12 @@ then ask Dagi first.
 - Fix: those styles now work at every width, and on wide screens the block is centred at 640px. The old desktop rail, header and map are not changed.
 - Still old (not part of this fix): a sideways scrollbar at desktop width, and the rail labels clipped on a short window.
 - Not tested: the real Windows app. Test: `tests/ui_driver_desktop.js`.
+
+## D7 Offers (19 Dec 2026, picture 10)
+- The Offers tab (was the Pull page) is one clear list: Special trips (VIP and special areas), Waiting far from you, Group trips. Each row: where to where, what it pays, how far. The old Pull list is still there but hidden.
+- Tap a row: a sheet with every detail (pickup, drop-off, trip km, how far from you, how long it waited, passenger, staff note) and the one gold button "Take this trip" (the normal accept). Escape, Close and a tap outside close it.
+- Group trips shows your own posted group trip (seats taken, leaves at, total fare). With none, a row "Post a group trip". Both open the group box on Home.
+- Empty, error (Try again), no location and "taken by someone else" all have their own text.
+- `driver-pull.js` v3 only gained the `etel:pull` event and `EtelPullRefresh`; nothing else changed. No server change, no fee percent.
+- Not tested: a real phone, real offers, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+- Next: D8 Profile + documents.

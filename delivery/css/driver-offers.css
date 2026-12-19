@@ -1,0 +1,54 @@
+/* ETEL Driver D7 - the Offers tab (Phase 2, picture 10). Loaded after driver-money.css.
+   Gold = the fare amounts and the ONE main button ("Take this trip"). Blue = icons and links. Flat surfaces, Outfit, nothing under 13px, 44px+ targets.
+   Dark is the default body of the driver app; light is body.light-mode. Reuses the D1 tokens (--df-*). */
+html body{--d7-amtBg:#3A3118;--d7-amtT:#FFD35A;--d7-link:#8DB8FF;--d7-gold:var(--brand-primary,#F6C22B);--d7-goldT:#16120A}
+html body.light-mode{--d7-amtBg:#FFF1C7;--d7-amtT:#4A3300;--d7-link:#0B4FB3}
+@media screen{
+html body #page-pull .d7-old{display:none!important}
+html body #d7-offers{display:flex;flex-direction:column;gap:12px;padding:80px 14px 96px;max-width:640px;margin:0 auto;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
+html body #d7-offers .d7-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+html body #d7-offers:not(#d7x) .d7-h{margin:0;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;font-size:24px!important;font-weight:700!important;line-height:1.25!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important;text-shadow:none!important;background:none!important}
+html body #d7-offers .d7-subt{margin:-4px 0 0;font-size:14px;color:var(--df-t2)}
+html body #d7-offers:not(#d7x) .d7-h3{margin:8px 0 0;font:600 14px/1.3 Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;letter-spacing:0;text-transform:none;color:var(--df-t2)!important;-webkit-text-fill-color:var(--df-t2)!important;opacity:1}
+html body #d7-offers .d7-list{display:flex;flex-direction:column;gap:8px}
+html body #d7-offers .d7-ref{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--df-b);background:var(--df-s);color:var(--d7-link);cursor:pointer}
+html body #d7-offers .d7-row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:10px 14px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);color:var(--df-t);text-align:start;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #d7-offers .d7-row:hover{border-color:var(--d7-link)}
+html body #d7-offers .d7-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--df-s2);color:var(--d7-link)}
+html body #d7-offers .d7-main{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+html body #d7-offers .d7-t{font-size:16px;font-weight:600;color:var(--df-t);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body #d7-offers .d7-sub{font-size:14px;color:var(--df-t2)}
+html body #d7-offers .d7-end{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;max-width:42%}
+html body #d7-offers .d7-far{font-size:13px;color:var(--df-t2);white-space:nowrap}
+html body .d7-fare{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--d7-amtBg);color:var(--d7-amtT);font:700 16px/1.4 Outfit,system-ui,sans-serif;white-space:nowrap}
+html body .d7-fare.big{font-size:32px;padding:2px 12px;border-radius:10px}
+html body #d7-offers .d7-go{color:var(--d7-link);display:grid;place-items:center}
+html body #d7-offers .d7-ic,html body #d7-sheet .d7-ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body #d7-offers .d7-msg,html body #d7-offers .d7-empty{display:flex;align-items:center;gap:8px;padding:14px;border:1px dashed var(--df-b);border-radius:14px;font-size:14px;color:var(--df-t2)}
+html body #d7-offers .d7-empty{flex-direction:column;align-items:flex-start;gap:4px}
+html body #d7-offers .d7-empty b{font-size:16px;font-weight:600;color:var(--df-t)}
+html body #d7-offers .d7-link{min-height:44px;min-width:44px;padding:0 6px;border:0;background:none;color:var(--d7-link);font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #d7-offers .d7-info{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;background:var(--df-s2);color:var(--df-t2);font-size:14px;line-height:1.4}
+html body #d7-offers .d7-info .d7-ic{color:var(--d7-link)}
+html body #d7-offers .d7-row:focus-visible,html body #d7-offers .d7-ref:focus-visible,html body #d7-offers .d7-link:focus-visible,html body #d7-sheet button:focus-visible{outline:2px solid var(--d7-link);outline-offset:2px}
+html body #d7-scrim{position:fixed;inset:0;z-index:100300;background:rgba(6,18,48,.55);opacity:0;pointer-events:none;transition:opacity .15s}
+html body #d7-scrim.open{opacity:1;pointer-events:auto}
+html body #d7-sheet{position:fixed;left:0;right:0;bottom:0;z-index:100310;max-height:88vh;overflow:auto;box-sizing:border-box;padding:8px 16px 20px;border-radius:20px 20px 0 0;background:var(--df-s);color:var(--df-t);border:1px solid var(--df-b);font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s;display:flex;flex-direction:column;gap:10px;outline:0}
+html body #d7-sheet.open{transform:none;visibility:visible}
+html body #d7-sheet .d7-grip{align-self:center;width:40px;height:4px;border-radius:2px;background:var(--df-b)}
+html body #d7-sheet .d7-sh-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body #d7-sheet:not(#d7x) .d7-sh-h{margin:0;font:600 20px/1.3 Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important;text-shadow:none!important;background:none!important}
+html body #d7-sheet .d7-x{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--df-b);background:var(--df-s);color:var(--df-t);cursor:pointer}
+html body #d7-sheet .d7-sh-fare{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+html body #d7-sheet .d7-lbl{font-size:14px;color:var(--df-t2)}
+html body #d7-sheet .d7-note{margin:0;font-size:14px;color:var(--df-t2)}
+html body #d7-sheet .d7-dl{margin:0;display:flex;flex-direction:column;border-top:1px solid var(--df-b)}
+html body #d7-sheet .d7-dl>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--df-b)}
+html body #d7-sheet dt{font-size:14px;color:var(--df-t2);flex:none}
+html body #d7-sheet dd{margin:0;font-size:16px;font-weight:600;text-align:end;overflow-wrap:anywhere;color:var(--df-t)}
+html body #d7-sheet .d7-msgline{min-height:0;font-size:14px;color:var(--df-t2)}
+html body #d7-sheet .d7-take{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--d7-gold);color:var(--d7-goldT);font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #d7-sheet .d7-take[disabled]{opacity:.5;cursor:default}
+}
+@media screen and (prefers-reduced-motion:reduce){html body #d7-sheet,html body #d7-scrim{transition:none}}
+@media (min-width:900px){html body #d7-offers{padding-top:16px}html body #d7-sheet{left:50%;right:auto;width:560px;transform:translate(-50%,110%)}html body #d7-sheet.open{transform:translate(-50%,0)}}
