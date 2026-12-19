@@ -40,6 +40,7 @@
           '<td class="mono">' + esc(v.device_code) + (v.is_demo ? ' <span class="pill">demo</span>' : '') + '</td>' +
           '<td><span class="pill"><span class="dot" style="--c:' + TRK.STATUS[v.status].color + '"></span>' + t(TRK.STATUS[v.status].label) + '</span><br><small class="muted">' + (v.last_ts ? TRK.ago(v.last_ts) : '') + '</small></td>' +
           '<td class="r">' + (v.speed_limit || '-') + '</td><td class="row gap end">' +
+          '<a class="icon-btn" href="#/vehicle?id=' + v.id + '" title="Profile" aria-label="Profile">' + TRK.icon('user') + '</a>' +
           (v.is_demo ? '' : '<button class="icon-btn" data-e="' + v.id + '" aria-label="Edit">' + TRK.icon('edit') + '</button><button class="icon-btn" data-k="' + v.id + '" title="New tracker key" aria-label="New key">' + TRK.icon('key') + '</button><button class="icon-btn" data-d="' + v.id + '" aria-label="Delete">' + TRK.icon('trash') + '</button>') + '</td></tr>';
       });
       $('#vh-tbl').innerHTML = V.rows.length ? h + '</tbody></table>' : '<div class="empty">' + TRK.icon('truck') + '<div>No vehicles yet. Add the first one, or start the demo fleet.</div></div>';

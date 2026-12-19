@@ -66,6 +66,8 @@ function act_vehicle_save($u) {
 
     if ($id > 0) {
         $v = trk_load_vehicle($u, $id);
+        // A vehicle with a profile driver keeps that driver's name and phone
+        if (isset($v['driver_id']) && (int)$v['driver_id'] > 0) { $drv = $v['driver_name']; $phone = $v['phone']; }
         q('UPDATE trk_vehicles SET agency_id=?, plate=?, label=?, vtype=?, driver_name=?, phone=?, speed_limit=?, active=? WHERE id=?',
             array($agency, $plate, $label, $vt, $drv, $phone, $limit, $active, $id));
         trk_audit($u, 'vehicle_edit', $plate);
@@ -103,6 +105,7 @@ function act_vehicle_delete($u) {
     q('DELETE FROM trk_positions WHERE vehicle_id = ?', array($i));
     q('DELETE FROM trk_alerts WHERE vehicle_id = ?', array($i));
     q('DELETE FROM trk_gf_state WHERE vehicle_id = ?', array($i));
+    try { q("DELETE FROM trk_documents WHERE owner_type = 'vehicle' AND owner_id = ?", array($i)); } catch (Exception $e) { }
     q('DELETE FROM trk_vehicles WHERE id = ?', array($i));
     trk_audit($u, 'vehicle_delete', $v['plate']);
     ok(true);

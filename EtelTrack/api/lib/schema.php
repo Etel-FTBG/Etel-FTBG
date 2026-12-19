@@ -55,12 +55,38 @@ function trk_migrate() {
     $t[] = "CREATE TABLE IF NOT EXISTS trk_attempts (
         id $id, k VARCHAR(120) NOT NULL, ts INT NOT NULL)$eng";
 
+    // Profiles (Phase 1): drivers, documents. Photos are small data-URLs (resized in the browser).
+    $blob = $sqlite ? 'TEXT' : 'MEDIUMTEXT';
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_drivers (
+        id $id, agency_id INT NOT NULL DEFAULT 0, name VARCHAR(120) NOT NULL, phone VARCHAR(30) NOT NULL DEFAULT '',
+        etel_id VARCHAR(40) NOT NULL DEFAULT '', national_id VARCHAR(40) NOT NULL DEFAULT '',
+        license_no VARCHAR(40) NOT NULL DEFAULT '', license_class VARCHAR(20) NOT NULL DEFAULT '', license_expiry INT NOT NULL DEFAULT 0,
+        emergency_name VARCHAR(120) NOT NULL DEFAULT '', emergency_phone VARCHAR(30) NOT NULL DEFAULT '',
+        address VARCHAR(160) NOT NULL DEFAULT '', notes VARCHAR(400) NOT NULL DEFAULT '', photo $blob NULL,
+        active TINYINT NOT NULL DEFAULT 1, is_demo TINYINT NOT NULL DEFAULT 0, created INT NOT NULL DEFAULT 0)$eng";
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_documents (
+        id $id, owner_type VARCHAR(10) NOT NULL, owner_id INT NOT NULL, doc_type VARCHAR(30) NOT NULL,
+        number VARCHAR(60) NOT NULL DEFAULT '', issued INT NOT NULL DEFAULT 0, expiry INT NOT NULL DEFAULT 0,
+        note VARCHAR(200) NOT NULL DEFAULT '', created INT NOT NULL DEFAULT 0)$eng";
+
     foreach ($t as $sql) { $pdo->exec($sql); }
+
+    // New columns on vehicles (MySQL has no IF NOT EXISTS for columns, so ignore "already there").
+    $cols = array(
+        'driver_id INT NOT NULL DEFAULT 0', "make VARCHAR(40) NOT NULL DEFAULT ''", "model VARCHAR(40) NOT NULL DEFAULT ''",
+        'year INT NOT NULL DEFAULT 0', "color VARCHAR(30) NOT NULL DEFAULT ''", "vin VARCHAR(30) NOT NULL DEFAULT ''",
+        "fuel VARCHAR(12) NOT NULL DEFAULT ''", 'seats INT NOT NULL DEFAULT 0', "photo $blob NULL"
+    );
+    foreach ($cols as $c) {
+        try { $pdo->exec('ALTER TABLE trk_vehicles ADD COLUMN ' . $c); } catch (Exception $e) { }
+    }
 
     // Indexes: MySQL has no IF NOT EXISTS, so ignore "already there".
     $idx = array(
         array('trk_positions', 'ix_pos_vt', 'vehicle_id, ts'),
         array('trk_alerts', 'ix_alert_ts', 'ts'),
+        array('trk_documents', 'ix_doc_o', 'owner_type, owner_id'),
+        array('trk_drivers', 'ix_drv_ag', 'agency_id'),
         array('trk_alerts', 'ix_alert_v', 'vehicle_id, ts'),
         array('trk_audit', 'ix_audit_ts', 'ts'),
         array('trk_attempts', 'ix_att_k', 'k, ts'),
@@ -71,4 +97,17 @@ function trk_migrate() {
         try { $pdo->exec('CREATE INDEX ' . $i[1] . ' ON ' . $i[0] . ' (' . $i[2] . ')'); } catch (Exception $e) { }
     }
     return true;
+}
+
+// Called before any profile action. Old installs (made before Phase 1) get the new tables and columns once.
+function trk_ensure_profile() {
+    static $done = false;
+    if ($done) { return; }
+    $done = true;
+    try {
+        q_val('SELECT COUNT(*) FROM trk_drivers');
+        q_val('SELECT driver_id FROM trk_vehicles LIMIT 1');
+    } catch (Exception $e) {
+        trk_migrate();
+    }
 }

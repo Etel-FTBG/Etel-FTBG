@@ -7,6 +7,7 @@
 // ============================================================
 
 require_once __DIR__ . '/ingest.php';
+require_once __DIR__ . '/schema.php';
 
 function trk_demo_defs() {
     // plate, label, type, agency index, centre lat, centre lng, radius lat, radius lng, rotation, speed km/h, phase
@@ -69,7 +70,52 @@ function trk_demo_running() {
     return (int)q_val('SELECT COUNT(*) FROM trk_vehicles WHERE is_demo = 1') > 0;
 }
 
+// 12 demo drivers (one per demo vehicle) with licences and papers. Some papers end soon or are late, on purpose.
+function trk_demo_profiles() {
+    $people = array(
+        array('Abebe Kebede', 'Class B'), array('Tigist Alemu', 'Class B'), array('Dawit Tesfaye', 'Class B'),
+        array('Selam Bekele', 'Class C'), array('Yonas Girma', 'Class C'), array('Meron Haile', 'Class D'),
+        array('Bereket Assefa', 'Class D'), array('Hana Mulugeta', 'Class E'), array('Samuel Tadesse', 'Class E'),
+        array('Lidya Worku', 'Class B'), array('Henok Desta', 'Class B'), array('Eden Negash', 'Class A')
+    );
+    $cars = array(
+        array('Toyota', 'Land Cruiser', 2019, 'White'), array('Toyota', 'Hilux', 2020, 'White'), array('Suzuki', 'Dzire', 2021, 'Silver'),
+        array('Toyota', 'HiAce Ambulance', 2018, 'White'), array('Nissan', 'Patrol Ambulance', 2017, 'White'),
+        array('Higer', 'KLQ6129', 2020, 'Blue'), array('Higer', 'KLQ6129', 2020, 'Blue'),
+        array('Isuzu', 'FVR Tanker', 2016, 'Green'), array('Isuzu', 'NPR Compactor', 2018, 'Green'),
+        array('Toyota', 'Corolla', 2022, 'Grey'), array('Toyota', 'Corolla', 2022, 'Black'), array('Bajaj', 'Boxer 150', 2023, 'Red')
+    );
+    $now = time(); $day = 86400;
+    $vs = q_all('SELECT id, agency_id, plate FROM trk_vehicles WHERE is_demo = 1 ORDER BY id');
+    foreach ($vs as $i => $v) {
+        if (!isset($people[$i])) { continue; }
+        // licence: most are fine, one ends soon, one is late
+        $lic = $now + (400 + $i * 37) * $day;
+        if ($i === 4) { $lic = $now + 18 * $day; }
+        if ($i === 8) { $lic = $now - 12 * $day; }
+        q('INSERT INTO trk_drivers (agency_id, name, phone, etel_id, national_id, license_no, license_class, license_expiry,
+            emergency_name, emergency_phone, address, notes, active, is_demo, created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,1,?)',
+            array((int)$v['agency_id'], $people[$i][0], '+25191' . sprintf('%07d', 2300100 + $i * 137), 'ET-DEMO-' . sprintf('%04d', $i + 1),
+                'FAN-DEMO-' . sprintf('%04d', $i + 1), 'HW-' . (410200 + $i * 17), $people[$i][1], $lic, 'Family contact',
+                '+25192' . sprintf('%07d', 1100200 + $i * 91), 'Hawassa', 'Demo driver. Not a real person.', $now));
+        $did = q_id();
+        $c = $cars[$i];
+        q('UPDATE trk_vehicles SET driver_id = ?, driver_name = ?, phone = ?, make = ?, model = ?, year = ?, color = ?, vin = ?, fuel = ?, seats = ? WHERE id = ?',
+            array($did, $people[$i][0], '+25191' . sprintf('%07d', 2300100 + $i * 137), $c[0], $c[1], $c[2], $c[3],
+                'DEMOVIN' . sprintf('%08d', 55000 + $i), $i === 11 ? 'petrol' : 'diesel', $i === 11 ? 2 : ($i === 5 || $i === 6 ? 45 : 5), (int)$v['id']));
+        $ins = 'INSERT INTO trk_documents (owner_type, owner_id, doc_type, number, issued, expiry, note, created) VALUES (?,?,?,?,?,?,?,?)';
+        $ins_exp = $now + (200 + $i * 11) * $day;
+        if ($i === 2) { $ins_exp = $now + 9 * $day; }
+        if ($i === 6) { $ins_exp = $now - 5 * $day; }
+        q($ins, array('vehicle', (int)$v['id'], 'insurance', 'INS-' . (7000 + $i), $ins_exp - 365 * $day, $ins_exp, 'Demo', $now));
+        q($ins, array('vehicle', (int)$v['id'], 'registration', 'REG-' . (3000 + $i), $now - 700 * $day, $now + (500 + $i) * $day, 'Demo', $now));
+        q($ins, array('vehicle', (int)$v['id'], 'inspection', 'INSP-' . (900 + $i), $now - 100 * $day, $now + (265 - $i * 3) * $day, 'Demo', $now));
+        q($ins, array('driver', $did, 'medical', 'MED-' . (100 + $i), $now - 150 * $day, $now + (215 + $i) * $day, 'Demo', $now));
+    }
+}
+
 function trk_demo_start() {
+    trk_ensure_profile();
     if (trk_demo_running()) { return 0; }
     $now = time();
     $names = array('Hawassa City Administration', 'Traffic Police', 'Health Bureau', 'Water and Sanitation');
@@ -97,6 +143,7 @@ function trk_demo_start() {
         array('Lakeside protected area', 'polygon', json_encode(array('points' => array(
             array(7.0480, 38.4650), array(7.0480, 38.4760), array(7.0390, 38.4760), array(7.0390, 38.4650)))), 'both', $now));
     $pdo->commit();
+    trk_demo_profiles();
 
     // Fill the last 90 minutes of history (one point every 20 seconds)
     $vs = q_all('SELECT * FROM trk_vehicles WHERE is_demo = 1 ORDER BY id');
@@ -122,6 +169,10 @@ function trk_demo_start() {
 }
 
 function trk_demo_stop() {
+    trk_ensure_profile();
+    q("DELETE FROM trk_documents WHERE owner_type = 'vehicle' AND owner_id IN (SELECT id FROM trk_vehicles WHERE is_demo = 1)");
+    q("DELETE FROM trk_documents WHERE owner_type = 'driver' AND owner_id IN (SELECT id FROM trk_drivers WHERE is_demo = 1)");
+    q('DELETE FROM trk_drivers WHERE is_demo = 1');
     $ids = q_all('SELECT id FROM trk_vehicles WHERE is_demo = 1');
     foreach ($ids as $r) {
         $i = (int)$r['id'];

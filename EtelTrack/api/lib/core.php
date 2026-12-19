@@ -177,6 +177,7 @@ function trk_public_vehicle($v) {
     return array(
         'id' => (int)$v['id'], 'agency_id' => (int)$v['agency_id'], 'plate' => $v['plate'], 'label' => $v['label'],
         'vtype' => $v['vtype'], 'driver_name' => $v['driver_name'], 'phone' => $v['phone'],
+        'driver_id' => isset($v['driver_id']) ? (int)$v['driver_id'] : 0,
         'device_code' => $v['device_code'], 'speed_limit' => (int)$v['speed_limit'],
         'active' => (int)$v['active'], 'is_demo' => (int)$v['is_demo'],
         'lat' => $v['last_ts'] ? (float)$v['last_lat'] : null, 'lng' => $v['last_ts'] ? (float)$v['last_lng'] : null,

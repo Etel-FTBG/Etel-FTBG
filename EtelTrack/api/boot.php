@@ -16,7 +16,10 @@ $trkAuth = array(
     'alerts_list' => 'ops', 'alert_ack' => 'ops', 'geo_list' => 'ops', 'geo_save' => 'ops', 'geo_delete' => 'ops',
     'demo_start' => 'ops', 'demo_stop' => 'ops',
     'agencies_list' => 'admin', 'agency_save' => 'admin', 'users_list' => 'admin', 'user_save' => 'admin',
-    'user_delete' => 'admin', 'audit_list' => 'admin'
+    'user_delete' => 'admin', 'audit_list' => 'admin',
+    'drivers_list' => 'profile', 'driver_get' => 'profile', 'driver_save' => 'profile', 'driver_delete' => 'profile',
+    'vehicle_profile' => 'profile', 'vehicle_profile_save' => 'profile', 'doc_save' => 'profile', 'doc_delete' => 'profile',
+    'docs_due' => 'profile'
 );
 
 $action = isset($_GET['action']) ? preg_replace('/[^a-z_]/', '', $_GET['action']) : '';

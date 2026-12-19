@@ -114,5 +114,5 @@
     };
   }
 
-  TRK.views.zones = { title: 'Zones', role: 'viewer', mount: mount, unmount: function () { if (S && S.mp) { S.mp.map.remove(); } S = null; } };
+  TRK.views.zones = { title: 'Zones', role: 'viewer', mount: mount, unmount: function () { if (S && S.mp) { S.mp.destroy(); } S = null; } };
 })();

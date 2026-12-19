@@ -14,7 +14,7 @@
     'Cancel': 'ተው', 'Delete': 'ሰርዝ', 'Edit': 'አስተካክል', 'Add vehicle': 'ተሽከርካሪ ጨምር', 'Load': 'አሳይ',
     'Export CSV': 'CSV አውጣ', 'Print': 'አትም', 'Today': 'ዛሬ', 'Yesterday': 'ትናንት', 'Last 7 days': 'ያለፉት 7 ቀናት',
     'Fit all': 'ሁሉንም አሳይ', 'Follow': 'ተከተል', 'Plate': 'ሰሌዳ', 'Agency': 'መስሪያ ቤት', 'Role': 'ሚና', 'Name': 'ስም',
-    'Stops': 'ማቆሚያዎች', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት'
+    'Stops': 'ማቆሚያዎች', 'Drivers': 'ሹፌሮች', 'Add driver': 'ሹፌር ጨምር', 'Documents': 'ሰነዶች', 'Profile': 'መገለጫ', 'Licence': 'መንጃ ፈቃድ', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት'
   };
   var lang = localStorage.getItem('trk_lang') || 'en';
   TRK.t = function (s) { return (lang === 'am' && AM[s]) ? AM[s] : s; };

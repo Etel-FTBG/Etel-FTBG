@@ -7,6 +7,7 @@
     { id: 'zones', label: 'Zones', icon: 'zone', role: 'viewer' },
     { id: 'replay', label: 'Replay', icon: 'replay', role: 'viewer' },
     { id: 'reports', label: 'Reports', icon: 'chart', role: 'viewer' },
+    { id: 'drivers', label: 'Drivers', icon: 'user', role: 'viewer' },
     { sep: 'Manage', role: 'admin' },
     { id: 'vehicles', label: 'Vehicles', icon: 'truck', role: 'admin' },
     { id: 'team', label: 'Team', icon: 'users', role: 'admin' },
@@ -139,7 +140,7 @@
     TRK.cur = v; TRK.curId = p.id;
     $('#page-title').textContent = t(v.title);
     document.title = t(v.title) + ' - Etel Track';
-    TRK.$$('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === p.id); });
+    TRK.$$('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === (v.nav || p.id)); });
     var el = $('#view'); el.innerHTML = '';
     v.mount(el, p.q);
     if (TRK.fleet && v.onFleet) { v.onFleet(TRK.fleet); }
