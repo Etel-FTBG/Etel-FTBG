@@ -49,6 +49,7 @@
     var d = S.d, sev = d.min_sev;
     var h = '<div class="grid2">' + tgCard(d) +
       '<div class="card pad"><h3>Email</h3>' +
+      '<p class="muted"><small>Emails are sent from <b>' + esc(d.mail_from) + '</b>' + (d.mail_smtp ? '' : ' by plain server mail. This often lands in spam. An administrator can set up a mailbox (see SETUP).') + '</small></p>' +
       (d.email ? '<p class="muted">' + esc(d.email) + '</p>' : '<p class="muted">Your account has no email address. Ask an administrator to add one in Team.</p>') +
       '<label class="row gap pad-b"><input type="checkbox" id="nt-mail"' + (d.mail_on ? ' checked' : '') + (d.email ? '' : ' disabled') + '> Send alerts to my email</label>' +
       '<label class="row gap pad-b"><input type="checkbox" id="nt-rep"' + (d.report_on ? ' checked' : '') + (d.email ? '' : ' disabled') + '> Email me the weekly PDF report (Monday morning)</label></div></div>' +

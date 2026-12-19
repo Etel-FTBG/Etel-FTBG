@@ -19,7 +19,7 @@ function act_notify_get($u) {
     $n = trk_notify_row($u['id']);
     $recent = q_all('SELECT channel, subject, body, ts, sent_ts, tries, err FROM trk_outbox WHERE user_id = ? ORDER BY id DESC LIMIT 8', array((int)$u['id']));
     foreach ($recent as $k => $r) { $recent[$k]['body'] = clean_str($r['body'], 120); }
-    ok(array('email' => trk_real_email($u['email']) ? $u['email'] : '', 'telegram_server' => trk_tg_enabled(),
+    ok(array('email' => trk_real_email($u['email']) ? $u['email'] : '', 'telegram_server' => trk_tg_enabled(), 'mail_from' => trk_mail_from_addr(), 'mail_smtp' => trk_smtp_on(),
         'tg_linked' => $n['tg_chat'] !== '', 'mail_on' => (int)$n['mail_on'], 'tg_on' => (int)$n['tg_on'], 'min_sev' => $n['min_sev'],
         'report_on' => (int)$n['report_on'], 'recent' => $recent));
 }
