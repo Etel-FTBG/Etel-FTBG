@@ -771,3 +771,12 @@ Order, one draft PR each:
 
 Keep every feature that exists today (sound and ring, job mute, map toggle, vehicle marker, location report,
 traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show the food total as courier pay.
+
+### Courier K0 (live bugs, DRAFT PR 19 Dec 2026)
+
+- No server change. Files: `css/courier-k0.css`, `js/courier-k0.js` (copy of the Driver D0 cleaner plus the Accept rule), loaded last on both courier pages.
+- Fixed: Syne / Sora / JetBrains / Cormorant gone, emoji become icons, gradients flat, nothing under 13px, no browser popup on Accept.
+- Other popups stay (go offline, logout, delete fuel log, override status, pickup/delivery confirmation requests).
+- Tests: `tests/ci/check_courier_k0.py` (CI), `tests/ui_courier_k0.js` (by hand). Amharic is unchanged in K0.
+- Next: K1 frame (header pills, tab bar, floating buttons and footer into the menu).
+
