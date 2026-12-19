@@ -69,6 +69,17 @@ function trk_migrate() {
         number VARCHAR(60) NOT NULL DEFAULT '', issued INT NOT NULL DEFAULT 0, expiry INT NOT NULL DEFAULT 0,
         note VARCHAR(200) NOT NULL DEFAULT '', created INT NOT NULL DEFAULT 0)$eng";
 
+    // Notifications (Phase 3): what each person wants to receive, and the queue of messages to send.
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_notify (
+        user_id INT NOT NULL PRIMARY KEY, mail_on TINYINT NOT NULL DEFAULT 0, tg_on TINYINT NOT NULL DEFAULT 0,
+        min_sev VARCHAR(10) NOT NULL DEFAULT 'warning', report_on TINYINT NOT NULL DEFAULT 0,
+        tg_chat VARCHAR(40) NOT NULL DEFAULT '', tg_code VARCHAR(20) NOT NULL DEFAULT '', tg_code_ts INT NOT NULL DEFAULT 0,
+        last_report INT NOT NULL DEFAULT 0)$eng";
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_outbox (
+        id $id, user_id INT NOT NULL, channel VARCHAR(10) NOT NULL, dest VARCHAR(190) NOT NULL,
+        subject VARCHAR(190) NOT NULL DEFAULT '', body TEXT NOT NULL, ts INT NOT NULL,
+        tries INT NOT NULL DEFAULT 0, sent_ts INT NOT NULL DEFAULT 0, err VARCHAR(160) NOT NULL DEFAULT '')$eng";
+
     foreach ($t as $sql) { $pdo->exec($sql); }
 
     // New columns on vehicles (MySQL has no IF NOT EXISTS for columns, so ignore "already there").
@@ -93,7 +104,9 @@ function trk_migrate() {
         array('trk_audit', 'ix_audit_ts', 'ts'),
         array('trk_attempts', 'ix_att_k', 'k, ts'),
         array('trk_vehicles', 'ix_veh_ag', 'agency_id'),
-        array('trk_sessions', 'ix_sess_u', 'user_id')
+        array('trk_sessions', 'ix_sess_u', 'user_id'),
+        array('trk_outbox', 'ix_out_q', 'sent_ts, tries'),
+        array('trk_outbox', 'ix_out_u', 'user_id, ts')
     );
     foreach ($idx as $i) {
         try { $pdo->exec('CREATE INDEX ' . $i[1] . ' ON ' . $i[0] . ' (' . $i[2] . ')'); } catch (Exception $e) { }
@@ -110,6 +123,8 @@ function trk_ensure_profile() {
         q_val('SELECT COUNT(*) FROM trk_drivers');
         q_val('SELECT driver_id FROM trk_vehicles LIMIT 1');
         q_val('SELECT etel_id FROM trk_users LIMIT 1');
+        q_val('SELECT COUNT(*) FROM trk_outbox');
+        q_val('SELECT COUNT(*) FROM trk_notify');
     } catch (Exception $e) {
         trk_migrate();
     }

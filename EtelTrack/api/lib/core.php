@@ -19,6 +19,11 @@ if (!defined('TRK_SQLITE')) { define('TRK_SQLITE', getenv('TRK_SQLITE') ? getenv
 if (!defined('TRK_SETUP_KEY')) { define('TRK_SETUP_KEY', getenv('TRK_SETUP_KEY') ? getenv('TRK_SETUP_KEY') : ''); }
 if (!defined('TRK_ETELID_KEY')) { define('TRK_ETELID_KEY', getenv('TRK_ETELID_KEY') ? getenv('TRK_ETELID_KEY') : ''); }
 if (!defined('TRK_ETELID_BASE') && getenv('TRK_ETELID_BASE')) { define('TRK_ETELID_BASE', getenv('TRK_ETELID_BASE')); }
+if (!defined('TRK_TG_TOKEN')) { define('TRK_TG_TOKEN', getenv('TRK_TG_TOKEN') ? getenv('TRK_TG_TOKEN') : ''); }
+if (!defined('TRK_TG_BASE') && getenv('TRK_TG_BASE')) { define('TRK_TG_BASE', getenv('TRK_TG_BASE')); }
+if (!defined('TRK_MAIL_FROM')) { define('TRK_MAIL_FROM', getenv('TRK_MAIL_FROM') ? getenv('TRK_MAIL_FROM') : 'Etel Track <noreply@etel.et>'); }
+if (!defined('TRK_MAIL_FILE') && getenv('TRK_MAIL_FILE')) { define('TRK_MAIL_FILE', getenv('TRK_MAIL_FILE')); }
+if (!defined('TRK_CRON_KEY')) { define('TRK_CRON_KEY', getenv('TRK_CRON_KEY') ? getenv('TRK_CRON_KEY') : ''); }
 if (!defined('TRK_OFFLINE_SEC')) { define('TRK_OFFLINE_SEC', 300); }
 if (!defined('TRK_SESSION_SEC')) { define('TRK_SESSION_SEC', 43200); }
 

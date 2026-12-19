@@ -8,6 +8,7 @@
     { id: 'replay', label: 'Replay', icon: 'replay', role: 'viewer' },
     { id: 'reports', label: 'Reports', icon: 'chart', role: 'viewer' },
     { id: 'drivers', label: 'Drivers', icon: 'user', role: 'viewer' },
+    { id: 'notify', label: 'Notifications', icon: 'phone', role: 'viewer' },
     { sep: 'Manage', role: 'admin' },
     { id: 'vehicles', label: 'Vehicles', icon: 'truck', role: 'admin' },
     { id: 'team', label: 'Team', icon: 'users', role: 'admin' },
