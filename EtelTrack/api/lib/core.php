@@ -17,6 +17,8 @@ if (!defined('TRK_DB_USER')) { define('TRK_DB_USER', getenv('TRK_DB_USER') ? get
 if (!defined('TRK_DB_PASS')) { define('TRK_DB_PASS', getenv('TRK_DB_PASS') ? getenv('TRK_DB_PASS') : ''); }
 if (!defined('TRK_SQLITE')) { define('TRK_SQLITE', getenv('TRK_SQLITE') ? getenv('TRK_SQLITE') : (__DIR__ . '/../data/track.sqlite')); }
 if (!defined('TRK_SETUP_KEY')) { define('TRK_SETUP_KEY', getenv('TRK_SETUP_KEY') ? getenv('TRK_SETUP_KEY') : ''); }
+if (!defined('TRK_ETELID_KEY')) { define('TRK_ETELID_KEY', getenv('TRK_ETELID_KEY') ? getenv('TRK_ETELID_KEY') : ''); }
+if (!defined('TRK_ETELID_BASE') && getenv('TRK_ETELID_BASE')) { define('TRK_ETELID_BASE', getenv('TRK_ETELID_BASE')); }
 if (!defined('TRK_OFFLINE_SEC')) { define('TRK_OFFLINE_SEC', 300); }
 if (!defined('TRK_SESSION_SEC')) { define('TRK_SESSION_SEC', 43200); }
 
