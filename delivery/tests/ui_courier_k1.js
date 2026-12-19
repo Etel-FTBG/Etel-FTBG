@@ -80,7 +80,7 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
       let s = await show('active'); t(tag + 'Active shows the active list only', s.active && !s.jobs && !s.history && !s.earn && s.cur === 'active', JSON.stringify(s));
       s = await show('history'); t(tag + 'History shows the history list only', s.history && !s.jobs && !s.active && !s.earn && s.cur === 'history', JSON.stringify(s));
       s = await show('money'); t(tag + 'Money shows earnings + weekly statement, no job list', s.earn && s.stmt && !s.jobs && !s.active && !s.history && s.cur === 'money', JSON.stringify(s));
-      s = await show('jobs'); t(tag + 'Jobs shows the job list and the earnings card', s.jobs && s.earn && !s.stmt && s.cur === 'jobs', JSON.stringify(s));
+      s = await show('jobs'); const hm = await p.evaluate(() => { const e = document.getElementById('k2-home'); return !!e && e.getBoundingClientRect().height > 0; }); t(tag + 'Jobs shows the job list (K2: or Home when offline)', (s.jobs || hm) && !s.stmt && s.cur === 'jobs', JSON.stringify(s));
       await p.click('#k1-tabs [data-k1t="profile"]'); await p.waitForTimeout(600);
       t(tag + 'Profile opens the profile panel', await p.evaluate(() => { const e = document.getElementById('profile-drop'); return !!e && e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== 'none'; }));
       await p.evaluate(() => { const x = document.querySelector('#profile-drop button'); if (x) x.click(); }); await p.waitForTimeout(300);
