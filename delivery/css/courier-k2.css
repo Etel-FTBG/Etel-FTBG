@@ -1,0 +1,74 @@
+/* ETEL Courier K2 - Home and Jobs (Phase 2). Loaded after courier-frame.css. Phones only (under 900px).
+   Gold = the ONE main button (Go online) and money. Blue = the goal bar, links and the chosen chip. Flat surfaces only. Colours come from courier-frame.css (--kf-*). */
+html body { --k2-money-bg:#2C2715; --k2-money-t:#F6C22B; --k2-gold:var(--brand-primary,#F6C22B); --k2-goldT:#061230; --k2-blueBg:#16294D; --k2-gbar:#2A3140; }
+html body.etel-light { --k2-money-bg:#FDF3D3; --k2-money-t:#6B4E00; --k2-blueBg:#E8F1FF; --k2-gbar:#E1E6F0; }
+html body #k2-home, html body #k2-head { display: none; }
+
+@media (max-width: 899px) {
+/* what shows where: offline on Jobs = Home; online on Jobs = the job list; the old goal card moves to Money */
+html[data-k2][data-k1="jobs"]:not([data-k1-online="1"]) body #k2-home { display: block; }
+html[data-k2][data-k1="jobs"]:not([data-k1-online="1"]) body .sidebar #jobs { display: none !important; }
+html[data-k2][data-k1="jobs"] body .sidebar .earn-card { display: none !important; }
+html[data-k2][data-k1="jobs"][data-k1-online="1"] body #k2-head { display: block; }
+html[data-k2] body .sidebar .filter-section { display: none !important; }
+html[data-k2] body .sidebar > #c-slide-online-wrap { display: none !important; }
+
+/* ---- Home ---- */
+html[data-k2] body #k2-home { padding: 4px 6px 4px; }
+html[data-k2] body #k2-home .k2-earn { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+html[data-k2] body #k2-home .k2-earn b { display: block; font-size: 32px; line-height: 1.25; margin-top: 2px; }
+html[data-k2] body .k2-sub, html[data-k2] body .k2-sub * { color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; font-size: 14px !important; font-weight: 400 !important; }
+html[data-k2] body .k2-money { display: inline-block; background: var(--k2-money-bg); border-radius: 8px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+html[data-k2] body .k2-money, html[data-k2] body #k2-home .k2-earn b .k2-money { color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; font-weight: 700; }
+html[data-k2] body .k2-link, html[data-k2] body .k2-gold, html[data-k2] body .k2-job, html[data-k2] body .k2-job * , html[data-k2] body #k2-home *, html[data-k2] body #k2-head * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k2] body .k2-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; background: none !important; background-image: none !important; font-size: 14px; font-weight: 700; cursor: pointer; }
+html[data-k2] body .k2-link, html[data-k2] body .k2-link span { color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; font-size: 14px !important; }
+html[data-k2] body .k2-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-k2] body .k2-link:focus-visible, html[data-k2] body .k2-chip:focus-visible, html[data-k2] body .k2-job:focus-visible, html[data-k2] body .k2-gold:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+html[data-k2] body .k2-bar { height: 8px; border-radius: 4px; background: var(--k2-gbar); margin: 8px 0 4px; overflow: hidden; }
+html[data-k2] body .k2-bar i { display: block; height: 100%; width: 0; background: var(--kf-blue); border-radius: 4px; transition: width .4s; }
+html[data-k2] body .k2-kpis { display: flex; border: 1px solid var(--kf-b); border-radius: 14px; margin-top: 12px; }
+html[data-k2] body .k2-kpis > div { flex: 1; min-width: 0; padding: 8px 12px; }
+html[data-k2] body .k2-kpis > div + div { border-left: 1px solid var(--kf-b); }
+html[data-k2] body .k2-kpis b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+html[data-k2] body .k2-kpis b, html[data-k2] body #k2-head h2 { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k2] body #k2-home[data-state="loading"] .k2-kpis b, html[data-k2] body #k2-home[data-state="loading"] #k2-amt { opacity: .55; }
+html[data-k2] body .k2-err { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--kf-warnBg); font-size: 14px; }
+html[data-k2] body .k2-err span { color: var(--kf-warn) !important; -webkit-text-fill-color: var(--kf-warn) !important; font-size: 14px !important; font-weight: 600; }
+html[data-k2] body .k2-err[hidden] { display: none !important; }
+html[data-k2] body .k2-gold { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--k2-gold) !important; background-image: none !important; font-size: 16px; font-weight: 700; cursor: pointer; }
+html[data-k2] body .k2-gold, html[data-k2] body .k2-gold span { color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; font-size: 16px !important; }
+html[data-k2] body .k2-gold svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-k2] body .k2-gold:disabled { opacity: .6; cursor: default; }
+
+/* ---- Jobs near you ---- */
+html[data-k2] body #k2-head { padding: 0 6px; }
+html[data-k2] body #k2-head .k2-row { display: flex; align-items: center; }
+html[data-k2] body #k2-head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+html[data-k2] body #k2-head .k2-sp { flex: 1; }
+html[data-k2] body .k2-chips { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; margin: 4px 0 6px; padding-bottom: 2px; }
+html[data-k2] body .k2-chip { flex: none; min-height: 44px; padding: 0 12px; text-transform: none !important; letter-spacing: 0 !important; white-space: nowrap; border-radius: 22px; border: 1px solid var(--kf-b); background: var(--kf-s) !important; background-image: none !important; font-size: 14px; cursor: pointer; }
+html[data-k2] body .k2-chip, html[data-k2] body .k2-chip:not(#k2x) { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 14px !important; }
+html[data-k2] body .k2-chip[aria-pressed="true"] { border: 2px solid var(--kf-blue); background: var(--k2-blueBg) !important; font-weight: 700; }
+html[data-k2] body .k2-none { margin: 6px 0; font-size: 14px; }
+html[data-k2] body .k2-none, html[data-k2] body .k2-none:not(#k2x) { color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k2] body #jobs-content { display: flex !important; flex-direction: column; padding: 0 6px !important; }
+html[data-k2] body .k2-item[hidden] { display: none !important; }
+html[data-k2] body .k2-job { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 4px; border: 0; border-top: 1px solid var(--kf-b); background: none !important; background-image: none !important; text-align: left; cursor: pointer; }
+html[data-k2] body .k2-ico { width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--kf-s2); }
+html[data-k2] body .k2-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-k2] body .k2-ico, html[data-k2] body .k2-ico svg { color: var(--kf-blueT) !important; }
+html[data-k2] body .k2-vm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+html[data-k2] body .k2-vm b { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-k2] body .k2-vm span { font-size: 14px; }
+html[data-k2] body .k2-vm b, html[data-k2] body .k2-vm b:not(#k2x) { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k2] body .k2-vm span, html[data-k2] body .k2-vp > span:not(#k2x) { color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; font-size: 14px !important; }
+html[data-k2] body .k2-vp { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+html[data-k2] body .k2-vp .k2-money { font-size: 14px; }
+/* the old card (Accept / Skip / Mute / Navigate) opens under the row */
+html[data-k2] body .k2-item > .job-card { display: none !important; margin: 0 0 8px !important; }
+html[data-k2] body .k2-item.open > .job-card { display: block !important; }
+}
+@media (max-width:899px){
+html[data-k2] .k2-job:hover,html[data-k2] .k2-job:active,html[data-k2] .k2-job:focus{transform:none !important;box-shadow:none !important;filter:none !important}
+}

@@ -12,7 +12,7 @@ def need(c, m):
 css, js, sw = rd('css/courier-frame.css'), rd('js/courier-frame.js'), rd('sw.js')
 for page in ('courier/index.html', 'courier/courier-index.html'):
     t = rd(page)
-    need('courier-frame.css?v=1' in t and 'courier-frame.js?v=1' in t, page + ' must load courier-frame.css and courier-frame.js')
+    need('courier-frame.css?v=1' in t and 'courier-frame.js?v=2' in t, page + ' must load courier-frame.css and courier-frame.js')
     need(t.index('courier-k0.js') < t.index('courier-frame.js'), page + ': courier-frame must load after courier-k0')
 for s in ('#etel-refresh-btn', '#etel-help-fab', '#eoc-fab', '#etel-sound-chip', '#cf-footer', '.cmt-bar', '#ect-bar'):
     need(s in css, 'courier-frame.css must hide ' + s)

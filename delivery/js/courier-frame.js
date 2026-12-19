@@ -37,7 +37,7 @@
     'Driver mode': '\u12e8\u1239\u134c\u122d \u1201\u1290\u1273',
     'Help and support': '\u12a5\u122d\u12f3\u1273 \u12a5\u1293 \u12f5\u130b\u134d',
     'Refresh the app': '\u1218\u1270\u130d\u1260\u122a\u12eb\u12cd\u1295 \u12a0\u12f5\u1235',
-    'Log out': '\u12cd\u1323',
+    'Go offline': '\u12a8\u1218\u1235\u1218\u122d \u12ed\u12cd\u1321', 'Log out': '\u12cd\u1323',
     'No internet. New jobs will come when you are back online.': '\u12a2\u1295\u1270\u122d\u1294\u1275 \u12e8\u1208\u121d\u1362 \u1218\u1235\u1218\u122d \u120b\u12ed \u1232\u1308\u1261 \u12a0\u12f2\u1235 \u1235\u122b\u12ce\u127d \u12ed\u1218\u1323\u1209\u1362'
   };
   function lang() { try { return (localStorage.getItem('etel_lang') || 'en').indexOf('am') === 0 ? 'am' : 'en'; } catch (e) { return 'en'; } }
@@ -125,6 +125,7 @@
   var ROWS = [
     ['k1-r-jobs', 'refresh', 'Refresh jobs', function () { press(q('#cf-footer .action-bar .btn-primary')); }, '#cf-footer .action-bar .btn-primary'],
     ['k1-r-earn', 'wallet', 'Earnings', function () { go('money'); }, null],
+    ['k1-r-off', 'x', 'Go offline', function () { if (typeof window.courierGoOffline === 'function') window.courierGoOffline(); }, null],
     ['k1-r-sound', 'bell', 'Job sound', function () { press($('cf-sound')); }, '#cf-sound'],
     ['k1-r-map', 'pin', 'Hide map', function () { press($('cmt-btn')); }, '#cmt-btn'],
     ['k1-r-full', 'locate', 'Full map', function () { press($('courier-map-expand-btn')); }, '#courier-map-expand-btn'],
@@ -163,6 +164,7 @@
     buildMenu(); lastFocus = document.activeElement;
     ROWS.forEach(function (r) { var el = $(r[0]); if (el && r[4]) el.hidden = !q(r[4]); });
     var ch = $('k1-r-chats'); if (ch) ch.hidden = !window.EtelOrderChat;
+    var of = $('k1-r-off'); if (of) of.hidden = !online();   /* Go offline asks first (the old question) */
     var sc = $('etel-sound-chip'), ss = q('#k1-r-sound span');
     if (sc && ss) { ss.removeAttribute('data-k1-l'); var off = /off/i.test(sc.textContent || ''); ss.textContent = T('Job sound') + ' (' + T(off ? 'off' : 'on') + ')'; }
     rowText('k1-r-map', '#cmt-btn', 'map'); rowText('k1-r-hearn', '#ect-btn', 'earnings');

@@ -789,3 +789,12 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k1.py` (CI), `tests/ui_courier_k1.js` (by hand).
 - Next: K2 Home + Jobs (screens 1, 2, 6).
 
+### Courier K2 (Home + Jobs, DRAFT PR 19 Dec 2026)
+
+- No server change. Files: `css/courier-k2.css`, `js/courier-k2.js` (both courier pages, after courier-frame). `courier-frame.js` is now `?v=2` (Go offline row in the menu).
+- Offline: Home with Earned today, goal bar, Deliveries, Online hours, Streak and one gold Go online button. Numbers use `courier_earnings_summary` and `courier_get_kpi_summary`; the last numbers are saved for a bad connection and a Try again box shows when they fail.
+- Online: "N jobs near you", Refresh, chips, one row per job. The row shows the delivery fee only (never the order total). Tap a row to open the old card.
+- Not built: the "Busy now" chip (the demand API has no area names). K3 replaces the opened card with the offer sheet.
+- Tests: `tests/ci/check_courier_k2.py` (CI), `tests/ui_courier_k2.js` (by hand).
+- Next: K3 Job offer.
+
