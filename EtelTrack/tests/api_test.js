@@ -352,7 +352,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     check('settings saved', r.success, r);
     // a second person in another agency who wants email
     r = await api('user_save', { name: 'Health Officer', email: 'health@x.et', role: 'officer', agency_id: ag2, password: 'health-pass-1234' }, T);
-    const HO = (await api('login', { email: 'health@x.et', password: 'health-pass-1234' })).data.token;
+    let HO = (await api('login', { email: 'health@x.et', password: 'health-pass-1234' })).data.token;
     r = await api('notify_save', { mail_on: 1, tg_on: 0, min_sev: 'all' }, HO);
     check('another person saves email alerts', r.success, r);
     // a real alert from a device
@@ -469,6 +469,108 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     r = await apiAt(8110, 'report_mail_me', {}, T);
     srvT.kill(); smtpTls.close();
     srvS.kill(); srvB.kill(); smtp.close();
+
+    console.log('Phase 4: trips, driver score, service reminders');
+    const dayStart = (() => { const d = new Date(); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000) - 0; })();
+    const nowS = Math.floor(Date.now() / 1000);
+    const cronEnv = Object.assign({}, baseEnv, tgEnv, { TRK_CRON_FORCE: '1' });
+    const runCron2 = () => execFileSync('php', [path.join(root, 'api', 'cron.php')], { env: cronEnv }).toString();
+    async function sendPoints(code, key, pts) {
+      for (let i = 0; i < pts.length; i += 100) {
+        const j = await (await fetch(BASE + '/api/device.php?fmt=json', { method: 'POST', body: JSON.stringify({ id: code, key: key, points: pts.slice(i, i + 100) }) })).json();
+        if (!j.success) { return false; }
+      }
+      return true;
+    }
+    r = await api('vehicle_save', { plate: 'CARE-1', agency_id: agId, speed_limit: 50 }, T);
+    const cVid = r.data.id, cCode = r.data.device_code, cKey = r.data.device_key;
+    r = await api('driver_save', { name: 'Care Driver', agency_id: agId, vehicle_id: cVid }, T);
+    const cDrv = r.data.id;
+    r = await api('geo_save', { name: 'Care Depot', shape: 'circle', data: { lat: 7.05, lng: 38.47, r: 300 }, rule: 'both' }, T);
+    check('Phase 4 setup (vehicle, driver, zone)', cVid > 0 && cDrv > 0 && r.success, r);
+    if (nowS - dayStart < 3000) {
+      console.log('  skip trips and score checks (it is within 50 minutes after midnight; the data would cross two days)');
+    } else {
+      const t0 = nowS - 2300, pts = [];
+      const lat = (i) => 7.05 + i * 0.0005;
+      for (let i = 0; i < 240; i++) {       // trip A: 20 minutes
+        let spd = 40; if (i >= 60 && i < 72) { spd = 75; } if (i === 100) { spd = 60; } if (i === 101) { spd = 10; } if (i === 150) { spd = 20; } if (i === 151) { spd = 65; }
+        pts.push({ ts: t0 + i * 5, lat: lat(i), lng: 38.47, spd: spd, ign: 1 });
+      }
+      for (let i = 0; i < 120; i++) { pts.push({ ts: t0 + (240 + i) * 5, lat: lat(239), lng: 38.47, spd: 0, ign: 0 }); }   // 10 minutes standing
+      for (let i = 0; i < 60; i++) { pts.push({ ts: t0 + (360 + i) * 5, lat: lat(239 + i), lng: 38.47, spd: 40, ign: 1 }); }   // trip B: 5 minutes
+      check('driving points accepted', await sendPoints(cCode, cKey, pts));
+      r = await api('maint_list', { vehicle_id: cVid }, T);
+      check('odometer adds up the driven distance', r.success && Math.abs(r.data.odo_km - 16.6) <= 1, r.data);
+      r = await api('trips_list', { vehicle_id: cVid, days: 1 }, T);
+      check('two trips found (the 10 minute stop splits them)', r.success && r.data.trips.length === 2, r.data.trips && r.data.trips.map(x => [x.start_ts - t0, x.km]));
+      const tA = r.data.trips[1], tB = r.data.trips[0];
+      check('trip A: start time, distance, duration, top speed', tA.start_ts === t0 && Math.abs(tA.km - 13.3) < 0.6 && Math.abs(tA.dur - 1195) < 30 && tA.max_speed === 75, tA);
+      check('trip A starts in the Depot zone', tA.start_zone === 'Care Depot' && tA.end_zone === '', [tA.start_zone, tA.end_zone]);
+      check('trip B is the later, shorter one', tB.start_ts > tA.end_ts && tB.km > 2.5 && tB.km < 4, tB);
+      r = await api('score_get', { vehicle_id: cVid, days: 7 }, T);
+      const sc = r.data.score;
+      check('score: distance, one harsh brake, one harsh acceleration', r.success && Math.abs(sc.km - 16.6) < 1 && sc.brakes === 1 && sc.accels === 1, sc);
+      check('score: speeding time is counted and the grade is poor', sc.over_pct > 3 && sc.score >= 40 && sc.score <= 65 && sc.grade === 'poor', sc);
+      r = await api('score_get', { driver_id: cDrv, days: 7 }, T);
+      check('the driver gets the same score as the vehicle', r.success && r.data.score.score === sc.score && r.data.score.km === sc.km, r);
+      r = await api('scores_list', {}, T);
+      check('scores list has the driver and is complete', r.success && r.data.scores[cDrv] && r.data.scores[cDrv].score === sc.score && r.data.complete === true, r);
+    }
+    // yesterday's driving, posted late (history only), is found by the score and by the cron job
+    r = await api('vehicle_save', { plate: 'CARE-2', agency_id: agId, speed_limit: 80 }, T);
+    const c2 = r.data;
+    const ptsY = []; for (let i = 0; i < 90; i++) { ptsY.push({ ts: dayStart - 43200 + i * 10, lat: 7.1 + i * 0.0008, lng: 38.5, spd: 60, ign: 1 }); }
+    check('yesterday points accepted', await sendPoints(c2.device_code, c2.device_key, ptsY));
+    out = runCron2();
+    r = await api('score_get', { vehicle_id: c2.id, days: 7 }, T);
+    check('yesterday counts for the score (about 7.6 km, a good driver)', r.success && Math.abs(r.data.score.km - 7.7) < 1 && r.data.score.grade === 'good', r.data.score);
+    // permissions
+    r = await api('user_save', { name: 'Care Health', email: 'carehealth@x.et', role: 'officer', agency_id: ag2, password: 'care-health-pass-1' }, T);
+    HO = (await api('login', { email: 'carehealth@x.et', password: 'care-health-pass-1' })).data.token;
+    r = await api('score_get', { vehicle_id: cVid }, HO);
+    check('another agency cannot see the score (404)', r._status === 404, r);
+    r = await api('trips_list', { vehicle_id: cVid }, HO);
+    check('another agency cannot see the trips (404)', r._status === 404, r);
+    // service reminders
+    r = await api('maint_save', { vehicle_id: cVid, title: 'Oil change', every_km: 5000, every_days: 180 }, T);
+    const mOil = r.data.id;
+    r = await api('maint_save', { vehicle_id: cVid, title: 'Brakes', every_km: 5000, last_odo: -6000 }, T);
+    const mBr = r.data.id;
+    r = await api('maint_save', { vehicle_id: cVid, title: 'Tyres', every_km: 100 }, T);
+    r = await api('maint_save', { vehicle_id: cVid, title: 'Nothing' }, T);
+    check('a reminder needs an interval', !r.success, r);
+    r = await api('maint_list', { vehicle_id: cVid }, T);
+    const st = {}; r.data.items.forEach(x => { st[x.title] = x; });
+    check('oil is ok, brakes are due, tyres are coming up', st['Oil change'].status === 'ok' && st['Brakes'].status === 'due' && st['Tyres'].status === 'soon', r.data.items.map(x => [x.title, x.status, x.left_km]));
+    check('days left are counted too', st['Oil change'].left_days === 180 || st['Oil change'].left_days === 179, st['Oil change']);
+    r = await api('maint_due', {}, T);
+    check('the due list has brakes first, then tyres', r.success && r.data.due.length >= 2 && r.data.due[0].title === 'Brakes', r.data.due);
+    out = runCron2();
+    r = await api('alerts_list', { status: 'open', type: 'maint' }, T);
+    check('cron raises one alert for brakes and one for tyres', r.success && r.data.alerts.filter(a => /Brakes is due/.test(a.message)).length === 1 && r.data.alerts.filter(a => /Tyres is coming up/.test(a.message)).length === 1, r.data.alerts.map(a => a.message));
+    runCron2();
+    r = await api('alerts_list', { status: 'open', type: 'maint' }, T);
+    check('a second run does not repeat the alerts', r.data.alerts.filter(a => /Brakes is due/.test(a.message)).length === 1, r.data.alerts.length);
+    r = await api('maint_done', { id: mBr }, T);
+    r = await api('maint_list', { vehicle_id: cVid }, T);
+    check('marking brakes done starts counting again', r.data.items.filter(x => x.title === 'Brakes')[0].status === 'ok', r.data.items);
+    r = await api('odo_set', { vehicle_id: cVid, km: 45000 }, T);
+    r = await api('maint_list', { vehicle_id: cVid }, T);
+    check('odometer set to the dashboard reading; reminders keep their progress', r.data.odo_km === 45000 && r.data.items.filter(x => x.title === 'Oil change')[0].status === 'ok' && r.data.items.filter(x => x.title === 'Tyres')[0].status === 'soon', r.data);
+    r = await api('maint_save', { id: mOil, vehicle_id: cVid, title: 'Oil change', every_km: 5000, every_days: 180, note: 'Use 5W-30' }, T);
+    check('a reminder can be edited', r.success, r);
+    r = await api('maint_list', { vehicle_id: cVid }, HO);
+    check('another agency cannot see service reminders (404)', r._status === 404, r);
+    r = await api('maint_delete', { id: mBr }, T);
+    check('a reminder can be deleted', r.success, r);
+    // papers: an expiring paper raises one alert
+    r = await api('doc_save', { owner_type: 'vehicle', owner_id: cVid, doc_type: 'insurance', number: 'CI-1', issued: nowS - 86400, expiry: nowS + 5 * 86400 }, T);
+    runCron2(); runCron2();
+    r = await api('alerts_list', { status: 'open', type: 'paper' }, T);
+    check('an expiring paper raises exactly one alert', r.success && r.data.alerts.filter(a => /CARE-1: Insurance expires in/.test(a.message)).length === 1, r.data.alerts.map(a => a.message));
+    r = await api('maint_save', { vehicle_id: cVid, title: 'X', every_km: 5 }, { x: 1 });
+    check('no token: refused', r._status === 401 || !r.success);
 
     console.log('Sign-out and brute force');
     r = await api('logout', {}, T);

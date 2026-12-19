@@ -148,15 +148,16 @@
       '<dt>Fuel, seats</dt><dd>' + esc((v.fuel || '-') + ' / ' + (v.seats || '-')) + '</dd><dt>Speed limit</dt><dd>' + (v.speed_limit || '-') + ' km/h</dd>' +
       '<dt>Tracker code</dt><dd class="mono">' + esc(v.device_code) + '</dd><dt>' + t('Last update') + '</dt><dd>' + (v.last_ts ? TRK.ago(v.last_ts) : 'never') + '</dd>' +
       '<dt>' + t('Battery') + '</dt><dd>' + (v.bat >= 0 ? v.bat + '%' : '-') + '</dd><dt>Engine</dt><dd>' + (v.last_ts ? (v.ign ? 'On' : 'Off') : '-') + '</dd></dl></div>' +
-      P.docsCard('vehicle', v.id, d.docs) + '</div><div class="col">' +
+      P.docsCard('vehicle', v.id, d.docs) + '<div id="care-maint"></div></div><div class="col">' +
       '<div class="card pad"><h3>' + t('Driver') + '</h3>' + (drv
         ? '<div class="who">' + P.photo(drv.photo, drv.name, 'md') + '<div style="flex:1"><b style="font-size:16px">' + esc(drv.name) + '</b><div class="muted">' + esc(drv.phone || '') + (drv.etel_id ? ' &middot; ' + esc(drv.etel_id) : '') + '</div>' +
           '<div style="margin-top:6px">Licence ' + P.st(drv.license_status) + (drv.license_expiry ? ' <small class="muted">' + P.dateStr(drv.license_expiry) + '</small>' : '') + '</div></div>' +
           '<a class="btn sm" href="#/driver?id=' + drv.id + '">' + t('Profile') + '</a></div>'
         : '<div class="muted">No driver is assigned.' + (TRK.can('admin') ? ' Use Edit to choose one.' : '') + '</div>') + '</div>' +
-      P.statsCard(d.stats, '') + P.alertsCard(d.alerts) + '</div></div></div>';
+      P.statsCard(d.stats, '') + '<div id="care-score"></div><div id="care-trips"></div>' + P.alertsCard(d.alerts) + '</div></div></div>';
     S.el.innerHTML = h;
     P.wireDocs(S.el, 'vehicle', v.id, d.docs, load);
+    if (TRK.care) { TRK.care.maint($('#care-maint'), v.id, v.plate); TRK.care.score($('#care-score'), { vehicle_id: v.id }); TRK.care.trips($('#care-trips'), v.id); }
     var e = $('#vp-edit'); if (e) { e.onclick = editForm; }
   }
 

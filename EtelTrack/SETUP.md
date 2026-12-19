@@ -104,3 +104,12 @@ Never paste the token in chat. If it ever leaks, send `/revoke` to BotFather and
 **5. Who gets what.** A person gets alerts only for vehicles they may see: a national person gets all, an agency person only their agency's.
 
 **6. Upgrading an older install.** Upload the files. The new tables are made automatically the first time someone opens Notifications or the cron job runs.
+
+## Trips, service reminders and driving score (Phase 4)
+
+Nothing to set up. Upload the files and press Ctrl+F5. The new tables and columns are created by themselves the first time someone opens a vehicle or driver profile.
+
+- **Service reminders** (oil, tyres, inspection...) are checked by the same cron job as Phase 3, every 10 minutes. A reminder that is coming up or due raises an alert, and goes to Telegram and email like other alerts. Expiring papers (14 days before) also raise one alert.
+- **Odometer** is counted from GPS distance. Use the Set button on the vehicle profile to type the real dashboard reading.
+- **Driving score** is worked out from GPS speed: time over the limit, and harsh braking or acceleration estimated from speed change between points. It needs 5 km of driving. For best results the tracker should send a point every 5 to 10 seconds. A real accelerometer gives better results (later).
+- **Trips** start when the vehicle moves and end after 5 minutes standing still. The Replay button opens that trip on the map.
