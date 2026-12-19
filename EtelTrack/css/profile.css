@@ -36,3 +36,8 @@
 .attn .doc-row .nm a, .row-link a, .who a { color: var(--ink); text-decoration: none; }
 .attn .doc-row .nm a:hover { color: var(--blue); text-decoration: underline; }
 .kv a, .doc-row a { color: var(--blue); } [data-theme="dark"] .kv a, [data-theme="dark"] .doc-row a { color: var(--gold); }
+
+/* Notifications page (Phase 3): space between the cards */
+#nt-body > .card, #nt-body > .grid2 { margin-bottom: 16px; }
+#nt-body h3 { margin: 0 0 10px; font-size: 15px; }
+#nt-body .card.tbl-wrap > h3 { padding: 16px 16px 0; }

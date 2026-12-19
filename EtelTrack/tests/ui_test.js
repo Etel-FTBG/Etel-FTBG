@@ -14,7 +14,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
   const mock = spawn('php', ['-S', '127.0.0.1:8104', path.join(__dirname, 'mock_etelid.php')], { stdio: 'ignore' });
+  const tg = spawn('php', ['-S', '127.0.0.1:8105', path.join(__dirname, 'mock_telegram.php')], { stdio: 'ignore' });
+  const mailFile = path.join(path.dirname(dbFile), 'mail.jsonl');
   const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], { env: Object.assign({}, process.env, { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY,
+    TRK_TG_TOKEN: 'test-tg-token-0123456789', TRK_TG_BASE: 'http://127.0.0.1:8105/bot/', TRK_MAIL_FILE: mailFile,
     TRK_ETELID_KEY: 'test-etelid-key-0123456789abcd', TRK_ETELID_BASE: 'http://127.0.0.1:8104/service/' }), stdio: 'ignore' });
   for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
   const browser = await chromium.launch();
@@ -118,7 +121,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     check('driver profile opens with name and licence', /Meron Haile/.test(await page.textContent('.prof-head h1')) && (await page.textContent('.prof-grid')).indexOf('HW-') >= 0);
     check('driver profile shows the vehicle and 7-day stats', (await page.textContent('.prof-grid')).indexOf('Last 7 days') >= 0 && (await page.$$('a[href^="#/vehicle?id="]')).length >= 1);
     await page.screenshot({ path: shots + '/08c-driver-profile.png' });
-    await page.click('.prof-head a[href^="#/vehicle?id="]'); await page.waitForSelector('.prof-head h1');
+    await page.click('.prof-head a[href^="#/vehicle?id="]');
+    await page.waitForFunction(() => /DEMO-/.test((document.querySelector('.prof-head h1') || {}).textContent || ''));   // wait for the NEW page, not the old one
     check('vehicle profile opens from the driver', /DEMO-/.test(await page.textContent('.prof-head h1')) && (await page.$$('.doc-row')).length >= 3);
     await page.screenshot({ path: shots + '/08d-vehicle-profile.png' });
     await page.click('#dc-add'); await page.selectOption('#df-type', 'road_tax');
@@ -191,9 +195,46 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await page.fill('#lg-code', '123456'); await page.click('#lg-btn');
     await page.waitForSelector('#app:not(.hidden)', { timeout: 8000 });
     check('two-step: the right code signs in', /Beza Lemma/.test(await page.textContent('#me-name')));
+
+    console.log('Notifications and PDF');
+    await page.goto(BASE + '/index.html#/notify');
+    await page.waitForSelector('#nt-save');
+    check('a person without an email cannot switch email on', await page.isDisabled('#nt-mail'));
+    check('the page says why', /no email address/.test(await page.textContent('#nt-body')));
+    await page.click('#nav-out'); await page.waitForSelector('#login:not(.hidden)');
+    await page.waitForSelector('#lg-mode:not(.hidden)'); await page.click('#lg-mode');
+    await page.fill('#lg-email', 'admin@hawassa.gov.et'); await page.fill('#lg-pass', 'a-long-password-1'); await page.click('#lg-btn');
+    await page.waitForSelector('#app:not(.hidden)', { timeout: 8000 });
+    await fetch('http://127.0.0.1:8105/_reset');
+    await page.goto(BASE + '/index.html#/notify');
+    await page.waitForSelector('#nt-link');
+    check('Notifications is in the menu', /Notifications/.test(await page.textContent('nav, #nav, .nav') || ''));
+    await page.screenshot({ path: shots + '/16-notify.png' });
+    await page.click('#nt-link');
+    await page.waitForSelector('#nt-chk');
+    const code = (await page.textContent('#nt-body b[style]')).trim();
+    check('a connect code is shown', /^[A-F0-9]{8}$/.test(code), code);
+    await page.screenshot({ path: shots + '/17-notify-code.png' });
+    await page.click('#nt-chk'); await page.waitForFunction(() => /did not see/.test(document.getElementById('nt-err').textContent));
+    check('before the message is sent it says so, kindly', true);
+    await fetch('http://127.0.0.1:8105/_push?chat=4242&text=' + code);
+    await page.click('#nt-chk'); await page.waitForSelector('#nt-unlink');
+    check('Telegram shows connected', /Connected/.test(await page.textContent('#nt-body')));
+    await page.check('#nt-mail');
+    await page.click('#nt-test');
+    await page.waitForFunction(() => /Test sent/.test(document.getElementById('nt-msg').textContent), null, { timeout: 8000 });
+    check('test message: sent', true);
+    await page.waitForSelector('#nt-body table.tbl');
+    check('the list shows the messages as sent', (await page.$$eval('#nt-body table.tbl .pill', els => els.filter(e => e.textContent === 'sent').length)) >= 2);
+    await page.screenshot({ path: shots + '/18-notify-done.png' });
+    const [dl3] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.click('#nt-pdf')]);
+    check('PDF downloads from Notifications', /\.pdf$/.test(dl3.suggestedFilename()), dl3.suggestedFilename());
+    await page.goto(BASE + '/index.html#/reports'); await page.waitForSelector('#rp-pdf');
+    const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.click('#rp-pdf')]);
+    check('PDF downloads from Reports', /\.pdf$/.test(dl2.suggestedFilename()), dl2.suggestedFilename());
     check('no page errors', errors.length === 0, errors);
   } catch (e) { fails++; console.log('ERROR ' + e.stack); if (errors.length) { console.log(errors); } }
-  await browser.close(); srv.kill(); mock.kill();
+  await browser.close(); srv.kill(); mock.kill(); tg.kill();
   console.log('\n' + passes + ' passed, ' + fails + ' failed. Screenshots: ' + shots);
   process.exit(fails ? 1 : 0);
 })();

@@ -9,6 +9,8 @@ require_once __DIR__ . '/geo.php';
 function trk_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
     q('INSERT INTO trk_alerts (vehicle_id, type, severity, message, lat, lng, ts) VALUES (?,?,?,?,?,?,?)',
         array((int)$vid, $type, $sev, clean_str($msg, 250), (float)$lat, (float)$lng, (int)$ts));
+    // Tell people by Telegram / email. Never lets a sending problem break the GPS intake.
+    try { require_once __DIR__ . '/notify.php'; trk_notify_alert($vid, $type, $sev, $msg, $lat, $lng, $ts); } catch (Exception $e) { }
 }
 
 // $p keys: ts, lat, lng, spd, hdg, ign, bat, sos. Returns 'ok', 'bad' or 'old'.

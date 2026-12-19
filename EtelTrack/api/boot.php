@@ -19,7 +19,9 @@ $trkAuth = array(
     'user_delete' => 'admin', 'audit_list' => 'admin',
     'drivers_list' => 'profile', 'driver_get' => 'profile', 'driver_save' => 'profile', 'driver_delete' => 'profile',
     'vehicle_profile' => 'profile', 'vehicle_profile_save' => 'profile', 'doc_save' => 'profile', 'doc_delete' => 'profile',
-    'docs_due' => 'profile', 'etelid_lookup' => 'admin'
+    'docs_due' => 'profile', 'etelid_lookup' => 'admin',
+    'notify_get' => 'notify', 'notify_save' => 'notify', 'notify_tg_link' => 'notify', 'notify_tg_check' => 'notify',
+    'notify_tg_unlink' => 'notify', 'notify_test' => 'notify', 'report_pdf' => 'notify', 'report_mail_me' => 'notify'
 );
 
 $action = isset($_GET['action']) ? preg_replace('/[^a-z_]/', '', $_GET['action']) : '';

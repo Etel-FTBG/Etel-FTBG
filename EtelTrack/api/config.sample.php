@@ -21,3 +21,11 @@ define('TRK_KEEP_DAYS', 90);
 // Sign in with EtelID (optional). A long random key (24+ characters) made for Etel Track ONLY.
 // The same key goes into EtelID's wp-config.php (ETELID_SERVICE_KEYS), see SETUP.md. Leave empty to switch EtelID sign-in off.
 define('TRK_ETELID_KEY', '');
+
+// Alerts to people (Phase 3), all optional.
+// Telegram: make a bot with @BotFather, paste its token here. Leave empty to switch Telegram off.
+define('TRK_TG_TOKEN', '');
+// The "From" of alert and report emails. Use an address on your own domain.
+define('TRK_MAIL_FROM', 'Etel Track <noreply@etel.et>');
+// Only for the web address of the cron worker (api/cron.php?key=...). 24+ random characters, or leave empty to allow the command line only.
+define('TRK_CRON_KEY', '');

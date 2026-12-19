@@ -64,3 +64,29 @@ The `scopes` mean this key can only check a sign-in and look an EtelID up. It ca
 **5. Test.** On the sign-in page press **Sign in with EtelID**. If the button is missing, `TRK_ETELID_KEY` is empty or shorter than 24 characters.
 
 If EtelID says the key is not valid, check that both keys are exactly the same and that server B can reach `https://ethelmarket.com` (cPanel hosts sometimes block outgoing calls; ask the host).
+
+## Alerts to people and PDF reports (Phase 3)
+
+Every alert (speeding, emergency button, zone, offline, low battery, back online) can be sent to a person by **Telegram** and/or **email**. A PDF fleet report can be downloaded, emailed on request, or emailed every Monday morning.
+
+How it works: an alert is written to a waiting list. A small worker, `api/cron.php`, sends the waiting list every minute. It also raises the "stopped reporting" alert when nobody has the map open.
+
+**1. Cron job (needed for everything below).** cPanel > Cron Jobs > "Once Per Minute" and add this command (change `etelet` and the folder to yours):
+
+    /usr/local/bin/php /home/etelet/track.etel.et/api/cron.php
+
+Use the PHP path cPanel shows next to the box if it is different. Without this job alerts are queued but never sent.
+
+**2. Email.** Nothing to set up. In `api/config.php` you may set `TRK_MAIL_FROM` (for example `'Etel Track <noreply@etel.et>'`). Use an address on your own domain. If mails do not arrive, check the spam folder and ask the host about SPF/DKIM for the domain.
+
+**3. Telegram.** In Telegram open **@BotFather**, send `/newbot`, choose a name, and copy the token it gives you. In `api/config.php` add:
+
+    define('TRK_TG_TOKEN', 'THE-TOKEN-FROM-BOTFATHER');
+
+Never paste the token in chat. If it ever leaks, send `/revoke` to BotFather and make a new one. Server B must be able to reach `https://api.telegram.org`.
+
+**4. Each person.** Sign in, open **Notifications** in the menu. For Telegram press **Connect Telegram**, send the code to the bot, press **I sent it**. Tick what you want, choose which alerts, press **Save**, then **Send test message**. A person with only an EtelID (no email) needs an administrator to add an email in Team before email works.
+
+**5. Who gets what.** A person gets alerts only for vehicles they may see: a national person gets all, an agency person only their agency's.
+
+**6. Upgrading an older install.** Upload the files. The new tables are made automatically the first time someone opens Notifications or the cron job runs.

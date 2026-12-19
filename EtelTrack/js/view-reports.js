@@ -7,9 +7,10 @@
     S = { sort: 'distance_km', dir: -1, data: null };
     el.innerHTML = '<div class="page"><div class="page-h"><h1>' + t('Reports') + '</h1>' +
       '<div class="row gap no-print"><div class="seg" id="rp-pre"><button data-p="0" class="on">' + t('Today') + '</button><button data-p="1">' + t('Yesterday') + '</button><button data-p="7">' + t('Last 7 days') + '</button><button data-p="30">Last 30 days</button></div>' +
-      '<button class="btn ghost" id="rp-csv">' + TRK.icon('download') + ' ' + t('Export CSV') + '</button><button class="btn ghost" id="rp-print">' + t('Print') + '</button></div></div>' +
+      '<button class="btn ghost" id="rp-csv">' + TRK.icon('download') + ' ' + t('Export CSV') + '</button><button class="btn ghost" id="rp-pdf">PDF</button><button class="btn ghost" id="rp-print">' + t('Print') + '</button></div></div>' +
       '<p class="muted" id="rp-range"></p><div class="cards3" id="rp-cards"></div><div class="card tbl-wrap" id="rp-tbl"></div></div>';
     TRK.$$('#rp-pre button').forEach(function (b) { b.onclick = function () { TRK.$$('#rp-pre button').forEach(function (x) { x.classList.toggle('on', x === b); }); run(parseInt(b.getAttribute('data-p'), 10)); }; });
+    $('#rp-pdf').onclick = function () { if (S.data) { TRK.pdfDownload(S.data.from, S.data.to); } };
     $('#rp-csv').onclick = csv; $('#rp-print').onclick = function () { window.print(); };
     run(0);
   }

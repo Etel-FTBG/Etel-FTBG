@@ -102,6 +102,7 @@ function act_user_delete($u) {
     if ((int)$t['agency_id'] === 0 && $t['role'] === 'admin' && trk_other_super_admins($id) === 0) { fail('This is the last national admin.'); }
     q('DELETE FROM trk_sessions WHERE user_id = ?', array($id));
     q('DELETE FROM trk_users WHERE id = ?', array($id));
+    try { q('DELETE FROM trk_notify WHERE user_id = ?', array($id)); q('DELETE FROM trk_outbox WHERE user_id = ?', array($id)); } catch (Exception $e) { }
     trk_audit($u, 'user_delete', $t['email']);
     ok(true);
 }
