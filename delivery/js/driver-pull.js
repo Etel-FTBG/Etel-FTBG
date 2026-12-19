@@ -94,8 +94,9 @@ function badge(d) {
 }
 function refresh() {
   if (busy) return; busy = true;
-  api(function (d) { busy = false; last = d; badge(d); if (open() || d === null && open()) paint(d); });
+  api(function (d) { busy = false; last = d; window.__etelPull = d; window.__etelPullSet = true; try { window.dispatchEvent(new CustomEvent('etel:pull', { detail: d })); } catch (e) { /* old browser */ } badge(d); if (open() || d === null && open()) paint(d); });
 }
+window.EtelPullRefresh = function () { refresh(); };   /* the Offers screen (driver-offers.js) asks for a fresh list */
 function loop() { clearTimeout(timer); timer = setTimeout(function () { if (!document.hidden) refresh(); loop(); }, open() ? POLL_OPEN : POLL_IDLE); }
 
 function build() {
