@@ -3,7 +3,7 @@
    Dark is the default body of the driver app; light is body.light-mode. The old active-ride card stays in the page, hidden. */
 html body{--d4-link:#8DB8FF;--d4-err:#FF8A80}
 html body.light-mode{--d4-link:#0B4FB3;--d4-err:#B3261E}
-@media (max-width:899px){
+@media screen{
 html body #d4-trip{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
 html body #d4-trip[hidden]{display:none!important}
 html[data-d4] body #active-ride-container, html[data-d4] body #dn-panel{display:none!important}   /* the old card and the old nav strip: the new sheet says the same things */
@@ -47,3 +47,4 @@ html body #d4-trip:not(#d4x) .d4-h{color:var(--df-t)!important;opacity:1!importa
 html body #d4-trip .d4-key:hover, html body #d4-trip .d4-key:focus, html body #d4-trip .d4-key{box-shadow:none!important;filter:none!important;transform:none!important}
 html body #d4-trip .d4-key:hover{background:var(--df-s2)!important}
 }
+@media (min-width:900px){html body #d4-trip{width:100%;max-width:640px;margin-left:auto;margin-right:auto}}

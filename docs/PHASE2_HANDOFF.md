@@ -694,3 +694,9 @@ then ask Dagi first.
 - A signed-out driver on `ride.etel.et/driver/` saw 404 at `/driver/login.html`. Cause: the released driver bundle builds the sign-in address from the page address; without `/delivery/` it stays in `/driver/`.
 - Fix: new small pages `delivery/driver/login.html` and `delivery/courier/login.html`. They send the person to the real `login.html` and keep `redirect` and `role`. After sign in the driver returns to `ride.etel.et/driver/`.
 - No bundle, `.htaccess` or server change. Not tested on the live LiteSpeed rules.
+
+## Driver redesign on a desktop screen (19 Dec 2026)
+- On a desktop browser or the Windows app the new Home block showed as bare text. The Home, Money, request, trip and on-trip styles were phones-only, but the page code builds the blocks at every width.
+- Fix: those styles now work at every width, and on wide screens the block is centred at 640px. The old desktop rail, header and map are not changed.
+- Still old (not part of this fix): a sideways scrollbar at desktop width, and the rail labels clipped on a short window.
+- Not tested: the real Windows app. Test: `tests/ui_driver_desktop.js`.

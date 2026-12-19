@@ -3,7 +3,7 @@
    Dark is the default body of the driver app; light is body.light-mode. The old active-ride card stays in the page, hidden. */
 html body{--d5-link:#8DB8FF;--d5-gold:var(--brand-primary,#F6C22B);--d5-goldT:#F6C22B}
 html body.light-mode{--d5-link:#0B4FB3;--d5-goldT:#7A5A00}
-@media (max-width:899px){
+@media screen{
 html body #d5-trip{display:flex;flex-direction:column;gap:12px;padding:20px 0 8px;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
 html body #d5-trip[hidden]{display:none!important}
 html[data-d5] body #active-ride-container, html[data-d5] body #dn-panel, html[data-d5] body #goal-section{display:none!important}
@@ -37,3 +37,4 @@ html body #d5-trip .d5-tot b{color:var(--d5-goldT);font-weight:800}
 html body #d5-trip .d5-note{margin:0;font-size:14px;color:var(--df-t2)}
 html body #d5-trip button:focus-visible, html body #d5-trip a:focus-visible{outline:3px solid var(--df-blue);outline-offset:2px}
 }
+@media (min-width:900px){html body #d5-trip{width:100%;max-width:640px;margin-left:auto;margin-right:auto}}

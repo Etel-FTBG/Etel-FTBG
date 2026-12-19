@@ -3,7 +3,7 @@
    Dark is the default body of the driver app; light is body.light-mode. Colours reuse the D1 tokens (--df-*). */
 html body{--d2-gold:var(--brand-primary,#F6C22B);--d2-goldT:#16120A;--d2-amtBg:#3A3118;--d2-amtT:#FFD35A;--d2-link:#8DB8FF}
 html body.light-mode{--d2-amtBg:#FFF1C7;--d2-amtT:#4A3300;--d2-link:#0B4FB3}
-@media (max-width:899px){
+@media screen{
 html body #d2-home{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
 html body #d2-home[data-state="busy"]{display:none}
 html body #d2-home[data-state="offline"] .d2-on, html body #d2-home[data-state="online"] .d2-off{display:none!important}
@@ -33,3 +33,4 @@ html[data-d2="offline"] body #dn-panel, html[data-d2="online"] body #dn-panel, h
 html body #dgp:not(.d2-open):not(.d2-keep){display:none}
 html body #hc-card{margin:0}
 }
+@media (min-width:900px){html body #d2-home{width:100%;max-width:640px;margin-left:auto;margin-right:auto}}

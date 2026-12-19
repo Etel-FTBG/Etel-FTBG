@@ -11,8 +11,8 @@ def need(c, m):
 idx = rd('driver/index.html'); css = rd('css/driver-request.css'); js = rd('js/driver-request.js'); sw = rd('sw.js')
 need('driver-request.css' in idx and 'driver-request.js' in idx, 'driver/index.html must load driver-request.css and driver-request.js')
 need(idx.index('driver-request.css') > idx.index('driver-home.css'), 'driver-request.css must load after driver-home.css')
-need('driver-request.css?v=2' in idx and 'driver-request.js?v=1' in idx, 'driver/index.html: ?v= of the new files')
-need('max-width:899px' in css, 'driver-request.css: phones only')
+need('driver-request.css?v=3' in idx and 'driver-request.js?v=1' in idx, 'driver/index.html: ?v= of the new files')
+need('max-width:899px' not in css and 'min-width:900px' in css, 'driver-request.css: styled at every width, centred on wide screens')
 for k in ('New ride', 'To pickup', 'Trip', 'Time', 'You keep', 'Decline', 'Accept'):
     need("'%s'" % k in js, 'driver-request.js: text missing: ' + k)
 need('\\u' in js, 'driver-request.js: Amharic draft (as \\u escapes) missing')
