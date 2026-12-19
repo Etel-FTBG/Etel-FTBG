@@ -3,7 +3,7 @@
    Dark is the default body of the driver app; light is body.light-mode. Reuses the D1 tokens (--df-*). */
 html body{--d6-amtBg:#3A3118;--d6-amtT:#FFD35A;--d6-bar:#3B5C9A;--d6-hi:var(--brand-primary,#F6C22B);--d6-link:#8DB8FF}
 html body.light-mode{--d6-amtBg:#FFF1C7;--d6-amtT:#4A3300;--d6-bar:#8FB0E8;--d6-hi:#B37A00;--d6-link:#0B4FB3}
-@media (max-width:899px){
+@media screen{
 html body #d6-money{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
 html body #d6-money .d6-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 html body #d6-money:not(#d6x) .d6-h{margin:0;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;font-size:24px!important;font-weight:700!important;line-height:1.25!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important}
@@ -37,4 +37,5 @@ html body #d6-money .d6-slot-debt:empty{display:none}
 html body #page-money .d6-old{display:none!important}
 html body #page-money .d6-hide:not(.d6-show){display:none!important}
 }
-@media (max-width:899px) and (prefers-reduced-motion:reduce){html body #d6-money .d6-go{transition:none}}
+@media screen and (prefers-reduced-motion:reduce){html body #d6-money .d6-go{transition:none}}
+@media (min-width:900px){html body #d6-money{width:100%;max-width:640px;margin-left:auto;margin-right:auto}}

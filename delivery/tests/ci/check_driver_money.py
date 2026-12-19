@@ -9,7 +9,7 @@ bad = []
 def need(c, m):
     if not c: bad.append(m)
 js = rd('js/driver-money.js'); css = rd('css/driver-money.css'); idx = rd('driver/index.html'); sw = rd('sw.js')
-need('driver-money.css?v=1' in idx and 'driver-money.js?v=1' in idx, 'driver/index.html must load driver-money.css and driver-money.js (pins ?v=1)')
+need('driver-money.css?v=2' in idx and 'driver-money.js?v=1' in idx, 'driver/index.html must load driver-money.css and driver-money.js (pins css ?v=2, js ?v=1)')
 need(idx.index('driver-money.css') < idx.index('driver-contrast.css'), 'driver-money.css must load before driver-contrast.css')
 for k in ('driver_get_statement', 'openCashoutModal', 'etel-debt-note-money', 'drv-stmt-card', 'fuel-management-card', 'kpi-dashboard-card', 'etel-money-card', 'd6-hide', 'aria-expanded', 'role="img"'):
     need(k in js, 'driver-money.js must use ' + k)
