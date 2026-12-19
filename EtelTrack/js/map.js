@@ -25,7 +25,9 @@
       set(cur);
       function zl() { el.classList.toggle('zl', m.getZoom() >= 14); }
       m.on('zoomend', zl); zl();
-      return { map: m, setLayer: set, toggleLayer: function () { set(cur === 'map' ? 'sat' : 'map'); } };
+      return { map: m, setLayer: set, toggleLayer: function () { set(cur === 'map' ? 'sat' : 'map'); },
+        // Leaving a page while the map is still zooming made Leaflet fail in a timer. Stop the animation first.
+        destroy: function () { try { m.stop(); m._animatingZoom = false; m.remove(); } catch (e) { } } };
     },
     icon: function (v, selected) {
       var st = TRK.STATUS[v.status] || TRK.STATUS.never;

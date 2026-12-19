@@ -23,7 +23,7 @@
       r.data.zones.filter(function (z) { return z.active; }).forEach(function (z) { TRK.map.drawZone(z, S.zlayer); });
     });
   }
-  function unmount() { if (S && S.mp) { S.mp.map.remove(); } S = null; }
+  function unmount() { if (S && S.mp) { S.mp.destroy(); } S = null; }
 
   function fitAll() {
     var pts = (S.data ? S.data.vehicles : []).filter(function (v) { return v.lat !== null; }).map(function (v) { return [v.lat, v.lng]; });
@@ -135,7 +135,7 @@
       '<div class="stat"><small>Engine</small><b>' + (v.ign ? 'On' : 'Off') + '</b></div>' +
       '<div class="stat"><small>Today ' + t('Distance').toLowerCase() + '</small><b>' + (td ? TRK.num(td.distance_km, 1) + ' km' : '...') + '</b></div>' +
       '<div class="stat"><small>Today ' + t('Max speed').toLowerCase() + '</small><b>' + (td ? Math.round(td.max_speed) + ' km/h' : '...') + '</b></div></div>' +
-      '<div class="row gap" style="flex-wrap:wrap"><a class="btn sm" href="#/replay?id=' + v.id + '">' + TRK.icon('replay') + ' ' + t('Replay') + '</a>' +
+      '<div class="row gap" style="flex-wrap:wrap"><a class="btn sm gold" href="#/vehicle?id=' + v.id + '">' + TRK.icon('user') + ' ' + t('Profile') + '</a><a class="btn sm" href="#/replay?id=' + v.id + '">' + TRK.icon('replay') + ' ' + t('Replay') + '</a>' +
       '<button class="btn sm ghost" id="dr-follow">' + TRK.icon('target') + ' ' + t('Follow') + (S.follow ? ': on' : '') + '</button></div>' +
       (d && d.alerts.length ? '<h4 style="margin:16px 0 4px">Recent alerts</h4>' + d.alerts.slice(0, 4).map(function (a) {
         return '<div class="mini-al"><span class="sev ' + a.severity + '" style="width:26px;height:26px">' + TRK.icon((TRK.ALERT[a.type] || {}).icon || 'bell', '') + '</span><div>' + esc(a.message) + '<small>' + TRK.dt(a.ts) + '</small></div></div>';

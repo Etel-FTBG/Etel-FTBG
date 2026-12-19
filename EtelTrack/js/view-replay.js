@@ -30,7 +30,7 @@
     $('#rp-seek').oninput = function () { S.i = parseInt(this.value, 10); showAt(S.i); };
     TRK.$$('#rp-spd button').forEach(function (b) { b.onclick = function () { S.speed = parseInt(b.getAttribute('data-x'), 10); TRK.$$('#rp-spd button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
   }
-  function unmount() { if (S) { clearInterval(S.timer); if (S.mp) { S.mp.map.remove(); } } S = null; }
+  function unmount() { if (S) { clearInterval(S.timer); if (S.mp) { S.mp.destroy(); } } S = null; }
 
   function fillVehicles() {
     var d = TRK.fleet;

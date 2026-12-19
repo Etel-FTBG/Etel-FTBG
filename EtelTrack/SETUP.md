@@ -34,3 +34,9 @@ Open `https://track.etel.et/`. Under **Team** add agencies (for example Traffic 
 ## Tests (developers)
     node EtelTrack/tests/api_test.js     # server rules, roles, device flow (needs php)
     node EtelTrack/tests/ui_test.js      # browser test with screenshots (needs playwright)
+
+## Upgrading to Phase 1 (driver and vehicle profiles)
+
+Upload the changed files over the old ones (keep your `api/config.php`). Nothing else to do: the first time someone opens Drivers or a profile, the new tables and columns are made by themselves. Hard refresh the page (Ctrl+F5).
+
+The demo fleet made before this upgrade has no drivers. To get demo drivers: Vehicles, Remove demo fleet, then Start demo fleet.

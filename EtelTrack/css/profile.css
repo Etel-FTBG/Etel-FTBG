@@ -1,0 +1,38 @@
+/* ETEL TRACK - profile pages (vehicle, driver) and papers with expiry */
+.prof-head { display: flex; gap: 20px; align-items: center; padding: 20px; margin-bottom: 16px; flex-wrap: wrap;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; border-radius: var(--radius); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.prof-head::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(212,175,55,.35), transparent 70%); pointer-events: none; }
+.prof-head h1 { font-size: 26px; letter-spacing: .02em; margin: 0; color: #fff; }
+.prof-head .sub { color: #C9D3E6; font-size: 14px; margin-top: 2px; }
+.prof-head .info { flex: 1; min-width: 220px; position: relative; z-index: 1; }
+.prof-head .acts { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
+.prof-head .pill { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.22); color: #fff; }
+.prof-head .btn.ghost { color: #fff; border-color: rgba(255,255,255,.35); }
+.prof-ph { width: 112px; height: 112px; border-radius: 18px; flex: none; object-fit: cover; border: 3px solid var(--gold); background: var(--navy-2); display: grid; place-items: center; color: var(--gold); font-size: 40px; font-weight: 700; overflow: hidden; position: relative; z-index: 1; }
+.prof-ph.sm { width: 44px; height: 44px; border-radius: 12px; border-width: 2px; font-size: 17px; }
+.prof-ph.md { width: 64px; height: 64px; border-radius: 14px; border-width: 2px; font-size: 24px; }
+.prof-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
+.prof-grid .col { display: grid; gap: 16px; min-width: 0; }
+.card.pad { padding: 18px; }
+.card.pad h3 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kv { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; font-size: 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; word-break: break-word; }
+.doc-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.doc-row:first-of-type { border-top: 0; }
+.doc-row .nm { flex: 1; min-width: 150px; } .doc-row .nm small { display: block; color: var(--muted); font-weight: 400; }
+.doc-row b { text-transform: capitalize; }
+.st { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.st.ok { --c: var(--green); } .st.soon { --c: var(--amber); } .st.expired { --c: var(--red); } .st.none { --c: var(--muted); }
+.prof-head .st { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.3); }
+.prof-head .st::before { background: var(--c); }
+.attn { border-left: 4px solid var(--amber); }
+.attn .doc-row .nm a { font-weight: 700; }
+.who { display: flex; gap: 12px; align-items: center; }
+.who .prof-ph { border-color: var(--gold); }
+.ph-pick { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.row-link { cursor: pointer; } .row-link:hover td { background: var(--panel-2); }
+@media (max-width: 900px) { .prof-grid { grid-template-columns: 1fr; } .kv { grid-template-columns: 110px 1fr; } .prof-ph { width: 84px; height: 84px; font-size: 30px; } }
+.attn .doc-row .nm a, .row-link a, .who a { color: var(--ink); text-decoration: none; }
+.attn .doc-row .nm a:hover { color: var(--blue); text-decoration: underline; }
+.kv a, .doc-row a { color: var(--blue); } [data-theme="dark"] .kv a, [data-theme="dark"] .doc-row a { color: var(--gold); }
