@@ -780,3 +780,12 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k0.py` (CI), `tests/ui_courier_k0.js` (by hand). Amharic is unchanged in K0.
 - Next: K1 frame (header pills, tab bar, floating buttons and footer into the menu).
 
+### Courier K1 (frame, DRAFT PR 19 Dec 2026)
+
+- No server change. Files: `css/courier-frame.css`, `js/courier-frame.js`, loaded after K0 on both courier pages. Phones only (under 900px).
+- Header pills (status, city, EN, menu), full-screen map, one sheet, bottom tabs Jobs / Active / Money / History / Profile.
+- Floating refresh, help, chat and job-sound buttons, the page footer, and the Hide map / Hide earnings bars are now rows in the menu. Each row presses the real old button, so no feature is lost.
+- The slide-to-go-online moved into the sheet. K2 turns it into the gold Go online button.
+- Tests: `tests/ci/check_courier_k1.py` (CI), `tests/ui_courier_k1.js` (by hand).
+- Next: K2 Home + Jobs (screens 1, 2, 6).
+
