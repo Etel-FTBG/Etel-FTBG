@@ -41,3 +41,22 @@
 #nt-body > .card, #nt-body > .grid2 { margin-bottom: 16px; }
 #nt-body h3 { margin: 0 0 10px; font-size: 15px; }
 #nt-body .card.tbl-wrap > h3 { padding: 16px 16px 0; }
+
+/* Fleet care (Phase 4): score ring, daily bars, trips, service reminders */
+.score-row { display: flex; gap: 18px; align-items: center; }
+.ring { --p: 0; --c: #8A94A6; width: 96px; height: 96px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0); position: relative; }
+.ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--panel, #fff); }
+.ring b { position: relative; font-size: 30px; font-variant-numeric: tabular-nums; }
+.grade { font-weight: 700; font-size: 15px; }
+.bars { display: flex; gap: 4px; align-items: flex-end; height: 54px; margin-top: 12px; }
+.bars .bar { flex: 1; height: 100%; display: flex; align-items: flex-end; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.bars .bar i { display: block; width: 100%; border-radius: 4px 4px 0 0; }
+.pill.sc { background: var(--c); color: #fff; font-weight: 700; border-color: transparent; }
+.seg.sm { float: right; } .seg.sm button { padding: 3px 9px; font-size: 12px; }
+.trip { display: grid; grid-template-columns: 90px 1fr auto auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.trip:first-child { border-top: 0; }
+.trip small { display: block; color: var(--muted); font-size: 12px; }
+.trip .rt { min-width: 0; }
+.odo { margin: 2px 0 10px; }
+@media (max-width: 560px) { .trip { grid-template-columns: 1fr auto; } .trip .km { text-align: right; } .score-row { flex-direction: column; align-items: flex-start; } }

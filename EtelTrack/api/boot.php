@@ -21,7 +21,8 @@ $trkAuth = array(
     'vehicle_profile' => 'profile', 'vehicle_profile_save' => 'profile', 'doc_save' => 'profile', 'doc_delete' => 'profile',
     'docs_due' => 'profile', 'etelid_lookup' => 'admin',
     'notify_get' => 'notify', 'notify_save' => 'notify', 'notify_tg_link' => 'notify', 'notify_tg_check' => 'notify',
-    'notify_tg_unlink' => 'notify', 'notify_test' => 'notify', 'report_pdf' => 'notify', 'report_mail_me' => 'notify'
+    'notify_tg_unlink' => 'notify', 'trips_list' => 'care', 'score_get' => 'care', 'scores_list' => 'care', 'maint_list' => 'care',
+    'maint_save' => 'care', 'maint_done' => 'care', 'maint_delete' => 'care', 'odo_set' => 'care', 'maint_due' => 'care', 'notify_test' => 'notify', 'report_pdf' => 'notify', 'report_mail_me' => 'notify'
 );
 
 $action = isset($_GET['action']) ? preg_replace('/[^a-z_]/', '', $_GET['action']) : '';

@@ -40,6 +40,15 @@ function trk_ingest($v, $p) {
         last_ts=?, last_server_ts=? WHERE id=?',
         array($lat, $lng, round($spd, 1), $hdg, $ign, $bat, $ts, $now, (int)$v['id']));
 
+    // Odometer: add the distance since the last point, unless the gap is long or the jump is not believable (GPS glitch)
+    if ((int)$v['last_ts'] > 0 && isset($v['odo_km'])) {
+        $dtp = $ts - (int)$v['last_ts'];
+        $km = trk_hav((float)$v['last_lat'], (float)$v['last_lng'], $lat, $lng);
+        if ($dtp > 0 && $dtp <= 900 && $km > 0.003 && $km / ($dtp / 3600.0) <= 250) {
+            q('UPDATE trk_vehicles SET odo_km = odo_km + ? WHERE id = ?', array(round($km, 4), (int)$v['id']));
+        }
+    }
+
     $name = $v['plate'];
     // Back online after an offline alert
     if ((int)$v['offline_alerted'] === 1) {

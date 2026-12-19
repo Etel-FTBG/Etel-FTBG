@@ -84,7 +84,8 @@
   TRK.ALERT = {
     speed: { label: 'Speeding', icon: 'gauge' }, sos: { label: 'Emergency', icon: 'sos' }, offline: { label: 'Offline', icon: 'off' },
     online: { label: 'Back online', icon: 'on' }, battery: { label: 'Low battery', icon: 'battery' },
-    geo_enter: { label: 'Entered zone', icon: 'zone' }, geo_exit: { label: 'Left zone', icon: 'zone' }
+    geo_enter: { label: 'Entered zone', icon: 'zone' }, geo_exit: { label: 'Left zone', icon: 'zone' },
+    maint: { label: 'Service', icon: 'list' }, paper: { label: 'Paper', icon: 'shield' }
   };
 
   /* ---------- icons (24px line icons) ---------- */

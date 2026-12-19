@@ -17,10 +17,14 @@ require_once __DIR__ . '/lib/schema.php';
 require_once __DIR__ . '/lib/ingest.php';
 require_once __DIR__ . '/lib/notify.php';
 require_once __DIR__ . '/lib/report.php';
+require_once __DIR__ . '/lib/care.php';
 
 try {
     trk_ensure_profile();
     trk_check_offline();
+    // Service and paper reminders (every 10 minutes) and yesterday's driving numbers (a few vehicles per run)
+    if ((int)date('i') % 10 === 0 || getenv('TRK_CRON_FORCE')) { $nr = trk_reminders_run(); if ($nr > 0) { echo 'reminders raised: ' . $nr . "\n"; } }
+    trk_daily_finalize(25);
     $r = trk_outbox_run(60, 0);
     echo 'queue: sent ' . $r['sent'] . ', failed ' . $r['failed'] . "\n";
 
