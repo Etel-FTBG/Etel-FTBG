@@ -383,6 +383,7 @@ jobs:
           python3 delivery/tests/ci/check_ride_r9.py
           python3 delivery/tests/ci/check_driver_d0.py
           python3 delivery/tests/ci/check_courier_k0.py
+          python3 delivery/tests/ci/check_courier_k1.py
           python3 delivery/tests/ci/check_driver_d1.py
           python3 delivery/tests/ci/check_driver_d2.py
           python3 delivery/tests/ci/check_driver_d3.py
