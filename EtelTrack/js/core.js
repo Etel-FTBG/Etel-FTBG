@@ -14,7 +14,7 @@
     'Cancel': 'ተው', 'Delete': 'ሰርዝ', 'Edit': 'አስተካክል', 'Add vehicle': 'ተሽከርካሪ ጨምር', 'Load': 'አሳይ',
     'Export CSV': 'CSV አውጣ', 'Print': 'አትም', 'Today': 'ዛሬ', 'Yesterday': 'ትናንት', 'Last 7 days': 'ያለፉት 7 ቀናት',
     'Fit all': 'ሁሉንም አሳይ', 'Follow': 'ተከተል', 'Plate': 'ሰሌዳ', 'Agency': 'መስሪያ ቤት', 'Role': 'ሚና', 'Name': 'ስም',
-    'Stops': 'ማቆሚያዎች', 'Drivers': 'ሹፌሮች', 'Add driver': 'ሹፌር ጨምር', 'Documents': 'ሰነዶች', 'Profile': 'መገለጫ', 'Licence': 'መንጃ ፈቃድ', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት'
+    'Stops': 'ማቆሚያዎች', 'Drivers': 'ሹፌሮች', 'Add driver': 'ሹፌር ጨምር', 'Documents': 'ሰነዶች', 'Profile': 'መገለጫ', 'Licence': 'መንጃ ፈቃድ', 'Sign in with EtelID': 'በኢተል መታወቂያ ግባ', 'Sign in with email': 'በኢሜይል ግባ', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት'
   };
   var lang = localStorage.getItem('trk_lang') || 'en';
   TRK.t = function (s) { return (lang === 'am' && AM[s]) ? AM[s] : s; };
@@ -133,7 +133,7 @@
           .then(function (j) { j._status = r.status; return j; });
       })
       .then(function (j) {
-        if (j._status === 401 && action !== 'login' && TRK.token) { TRK.signedOut('Your session ended. Please sign in again.'); }
+        if (j._status === 401 && action !== 'login' && action !== 'login_etelid' && TRK.token) { TRK.signedOut('Your session ended. Please sign in again.'); }
         return j;
       })
       .catch(function () { return { success: false, message: 'No connection to the server', _status: 0 }; });

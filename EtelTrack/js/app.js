@@ -29,17 +29,39 @@
     TRK.api('setup_status').then(function (r) {
       var need = r.success && (!r.data.tables_ready || !r.data.has_users);
       $('#lg-setup').style.display = need ? '' : 'none';
+      etelidOn = !!(r.success && r.data.etelid);
+      setMode(etelidOn && localStorage.getItem('trk_mode') === 'etelid' ? 'etelid' : 'email');
     });
   }
   TRK.signedOut = showLogin;
 
+  /* Two ways in: email + password, or EtelID (checked by EtelID itself; shown only when the server has it set up) */
+  var mode = 'email', etelidOn = false;
+  function setMode(m) {
+    mode = m;
+    var id = $('#lg-email');
+    $('#lg-id-label').textContent = m === 'etelid' ? 'EtelID, phone or FIN' : t('Email');
+    id.type = m === 'etelid' ? 'text' : 'email'; id.autocomplete = 'username';
+    $('#lg-code-box').classList.add('hidden'); $('#lg-code').value = ''; $('#lg-err').textContent = '';
+    $('#lg-mode').textContent = t(m === 'etelid' ? 'Sign in with email' : 'Sign in with EtelID');
+    $('#lg-mode').classList.toggle('hidden', !etelidOn);
+    try { localStorage.setItem('trk_mode', m); } catch (e) { }
+  }
+  $('#lg-mode').onclick = function () { setMode(mode === 'etelid' ? 'email' : 'etelid'); };
+
   $('#login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var b = $('#lg-btn'); b.disabled = true; $('#lg-err').textContent = '';
-    TRK.api('login', { email: $('#lg-email').value, password: $('#lg-pass').value }).then(function (r) {
+    var call = mode === 'etelid'
+      ? TRK.api('login_etelid', { identifier: $('#lg-email').value, password: $('#lg-pass').value, totp_code: $('#lg-code').value })
+      : TRK.api('login', { email: $('#lg-email').value, password: $('#lg-pass').value });
+    call.then(function (r) {
       b.disabled = false;
-      if (!r.success) { $('#lg-err').textContent = r.message || 'Could not sign in'; return; }
-      $('#lg-pass').value = '';
+      if (!r.success) {
+        if (r.requires_2fa) { $('#lg-code-box').classList.remove('hidden'); $('#lg-code').focus(); }
+        $('#lg-err').textContent = r.message || 'Could not sign in'; return;
+      }
+      $('#lg-pass').value = ''; $('#lg-code').value = '';
       TRK.token = r.data.token; sessionStorage.setItem('trk_token', TRK.token);
       TRK.user = r.data.user;
       start();
@@ -74,6 +96,8 @@
     themeIcon(); buildNav();
     $('#btn-me').onclick = accountDialog;
     lastAlert = null; TRK.fleet = null;
+    TRK.etelid = false;
+    if (TRK.can('admin')) { TRK.api('setup_status').then(function (r) { TRK.etelid = !!(r.success && r.data.etelid); }); }
     poll(true);
     clearInterval(pollTimer); pollTimer = setInterval(function () { if (!document.hidden) { poll(false); } }, 5000);
     route();

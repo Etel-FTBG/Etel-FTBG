@@ -17,3 +17,7 @@ define('TRK_OFFLINE_SEC', 300);
 
 // Days of route history to keep. Older GPS points are deleted automatically (minimum 7).
 define('TRK_KEEP_DAYS', 90);
+
+// Sign in with EtelID (optional). A long random key (24+ characters) made for Etel Track ONLY.
+// The same key goes into EtelID's wp-config.php (ETELID_SERVICE_KEYS), see SETUP.md. Leave empty to switch EtelID sign-in off.
+define('TRK_ETELID_KEY', '');

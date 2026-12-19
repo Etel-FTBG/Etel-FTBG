@@ -40,3 +40,27 @@ Open `https://track.etel.et/`. Under **Team** add agencies (for example Traffic 
 Upload the changed files over the old ones (keep your `api/config.php`). Nothing else to do: the first time someone opens Drivers or a profile, the new tables and columns are made by themselves. Hard refresh the page (Ctrl+F5).
 
 The demo fleet made before this upgrade has no drivers. To get demo drivers: Vehicles, Remove demo fleet, then Start demo fleet.
+
+## Sign in with EtelID (Phase 2)
+
+EtelID stays on server A. Etel Track on server B asks EtelID "is this EtelID and password right?" and EtelID answers. The password is never stored in Etel Track. A person can enter only if an administrator linked their EtelID in Team (deny by default).
+
+**1. Make a key for Etel Track only.** In the browser console (F12) run the same snippet as for the setup key, with 40 characters, and keep the result private. Never paste it in chat.
+
+**2. EtelID side (server A, File Manager).** Edit `public_html/EtelId/wp-config.php`. Look for a line `define('ETELID_SERVICE_KEYS'`.
+- If it exists, add one more entry inside the list.
+- If it does not exist, add this above the line `That's all, stop editing!`:
+
+    define('ETELID_SERVICE_KEYS', '[{"app":"track","key":"YOUR-KEY","scopes":["authenticate","resolve"]}]');
+
+The `scopes` mean this key can only check a sign-in and look an EtelID up. It cannot change anything in EtelID. Optional: add `"ips":["<server B IP>"]` so the key works only from server B.
+
+**3. Etel Track side (server B).** In `api/config.php` add:
+
+    define('TRK_ETELID_KEY', 'YOUR-KEY');
+
+**4. Link people.** Team > Add person (or Edit): type the EtelID, press **Check**, choose the role and agency, Save. An EtelID-only person needs no email or password.
+
+**5. Test.** On the sign-in page press **Sign in with EtelID**. If the button is missing, `TRK_ETELID_KEY` is empty or shorter than 24 characters.
+
+If EtelID says the key is not valid, check that both keys are exactly the same and that server B can reach `https://ethelmarket.com` (cPanel hosts sometimes block outgoing calls; ask the host).

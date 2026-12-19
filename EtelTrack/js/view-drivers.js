@@ -98,7 +98,8 @@
       var m = TRK.modal(d ? 'Edit driver' : t('Add driver'), '<div id="df-ph"></div><div class="grid2">' +
         '<label class="field"><span>' + t('Name') + '</span><input id="dd-name" maxlength="120" value="' + esc(d ? d.name : '') + '"></label>' +
         '<label class="field"><span>Phone</span><input id="dd-phone" maxlength="30" value="' + esc(d ? d.phone : '') + '" placeholder="+2519..."></label>' +
-        '<label class="field"><span>EtelID</span><input id="dd-etel" maxlength="40" value="' + esc(d ? d.etel_id : '') + '" placeholder="same ID as in Delivery and Ride"></label>' +
+        '<label class="field"><span>EtelID</span><div class="row gap"><input id="dd-etel" maxlength="40" value="' + esc(d ? d.etel_id : '') + '" placeholder="same ID as in Delivery and Ride" style="flex:1">' +
+        (TRK.etelid ? '<button type="button" class="btn ghost sm" id="dd-chk">Check</button>' : '') + '</div><small class="muted" id="dd-etel-res"></small></label>' +
         '<label class="field"><span>National ID (Fayda)</span><input id="dd-nid" maxlength="40" value="' + esc(d ? d.national_id : '') + '"></label>' +
         '<label class="field"><span>Licence number</span><input id="dd-lno" maxlength="40" value="' + esc(d ? d.license_no : '') + '"></label>' +
         '<label class="field"><span>Licence class</span><input id="dd-lcl" maxlength="20" value="' + esc(d ? d.license_class : '') + '" placeholder="Class B"></label>' +
@@ -110,6 +111,19 @@
         '<label class="field"><span>Emergency phone</span><input id="dd-ep" maxlength="30" value="' + esc(d ? d.emergency_phone : '') + '"></label></div>' +
         '<label class="field"><span>Notes</span><input id="dd-notes" maxlength="400" value="' + esc(d ? d.notes : '') + '"></label>' +
         '<div class="err" id="dd-err"></div><div class="row end gap"><button class="btn ghost" data-close2>' + t('Cancel') + '</button><button class="btn" id="dd-save">' + t('Save') + '</button></div>', { cls: 'wide' });
+      var chk = $('#dd-chk', m);
+      if (chk) { chk.onclick = function () {
+        var v = $('#dd-etel').value.trim(), out = $('#dd-etel-res');
+        if (!v) { out.textContent = 'Type an EtelID first'; return; }
+        out.textContent = 'Checking...';
+        TRK.api('etelid_lookup', { identifier: v }).then(function (r) {
+          if (!r.success) { out.textContent = r.message; return; }
+          $('#dd-etel').value = r.data.etel_id;
+          if (!$('#dd-name').value.trim()) { $('#dd-name').value = r.data.full_name; }
+          if (!$('#dd-phone').value.trim()) { $('#dd-phone').value = r.data.phone; }
+          out.textContent = 'Found: ' + r.data.full_name + ' (' + r.data.status + ')';
+        });
+      }; }
       $('#df-ph', m).appendChild(pk.el);
       $('[data-close2]', m).onclick = TRK.closeModal;
       $('#dd-save', m).onclick = function () {

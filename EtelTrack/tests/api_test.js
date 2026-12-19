@@ -23,8 +23,11 @@ async function dev(q) { const r = await fetch(BASE + '/api/device.php?' + q); re
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
+  const EKEY = 'test-etelid-key-0123456789abcd';
+  const baseEnv = Object.assign({}, process.env, process.env.TRK_DRIVER === 'mysql' ? { TRK_SETUP_KEY: KEY } : { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY });
+  const mock = spawn('php', ['-S', '127.0.0.1:8100', path.join(__dirname, 'mock_etelid.php')], { stdio: 'ignore' });
   const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], {
-    env: Object.assign({}, process.env, process.env.TRK_DRIVER === 'mysql' ? { TRK_SETUP_KEY: KEY } : { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY }), stdio: 'ignore'
+    env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: EKEY, TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/' }), stdio: 'ignore'
   });
   try {
     for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
@@ -239,6 +242,78 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     r = await api('docs_due', {}, T);
     check('and their papers are gone from the due list', r.success && r.data.due.every(x => x.owner.indexOf('DEMO-') !== 0), r.data);
 
+    console.log('Phase 2: sign in with EtelID');
+    r = await api('setup_status');
+    check('setup_status says EtelID is on', r.success && r.data.etelid === true, r);
+    r = await api('user_save', { name: 'Abel Officer', etel_id: 'et-100', role: 'officer', agency_id: agId }, T);
+    check('person added by EtelID only (no email, no password)', r.success, r);
+    const eoId = r.data.id;
+    r = await api('users_list', {}, T);
+    check('team list shows the EtelID in capitals', r.data.users.some(x => x.id === eoId && x.etel_id === 'ET-100'), r.data.users);
+    r = await api('user_save', { name: 'Copy', etel_id: 'ET-100', role: 'viewer', agency_id: agId }, T);
+    check('same EtelID cannot be linked twice', !r.success, r);
+    r = await api('user_save', { name: 'Odd', etel_id: 'no spaces!', role: 'viewer' }, T);
+    check('bad EtelID text is refused', !r.success, r);
+    r = await api('user_save', { name: 'Nobody', role: 'viewer' }, T);
+    check('a person needs an email or an EtelID', !r.success, r);
+    r = await api('login', { email: 'et-100@etelid.invalid', password: 'good-pass-123' });
+    check('EtelID-only person cannot sign in by password', r._status === 401, r);
+    r = await api('login_etelid', { identifier: 'ET-100', password: 'wrong-wrong-1' });
+    check('wrong EtelID password: generic 401', r._status === 401 && r.message === 'EtelID or password is not correct', r);
+    r = await api('login_etelid', { identifier: 'ET-999', password: 'good-pass-123' });
+    check('unknown EtelID: the same generic 401', r._status === 401 && r.message === 'EtelID or password is not correct', r);
+    r = await api('login_etelid', { identifier: 'ET-100', password: '' });
+    check('empty password refused', !r.success, r);
+    r = await api('login_etelid', { identifier: 'ET-100', password: 'good-pass-123' });
+    check('EtelID sign-in works for a linked person', r.success && /^[a-f0-9]{64}$/.test(r.data.token) && r.data.user.role === 'officer' && r.data.user.agency_id === agId, r);
+    const ET = r.data.token;
+    r = await api('me', {}, ET);
+    check('EtelID session can be used (me)', r.success && r.data.role === 'officer', r);
+    r = await api('vehicle_save', { plate: 'NOPE-2' }, ET);
+    check('EtelID officer keeps officer limits (403)', r._status === 403, r);
+    r = await api('login_etelid', { identifier: '+251911000100', password: 'good-pass-123' });
+    check('phone number works as the identifier', r.success && r.data.user.id === eoId, r);
+    r = await api('login_etelid', { identifier: 'ET-400', password: 'good-pass-123' });
+    check('valid EtelID with no Etel Track access is refused (403)', r._status === 403 && /no access/.test(r.message), r);
+    r = await api('user_save', { name: 'Caleb', etel_id: 'ET-300', role: 'viewer', agency_id: agId }, T);
+    r = await api('login_etelid', { identifier: 'ET-300', password: 'good-pass-123' });
+    check('suspended EtelID message is passed on (403)', r._status === 403 && /suspended/.test(r.message), r);
+    r = await api('user_save', { name: 'Beza', etel_id: 'ET-200', role: 'viewer', agency_id: agId }, T);
+    r = await api('login_etelid', { identifier: 'ET-200', password: 'good-pass-123' });
+    check('two-step: asks for the code', r._status === 401 && r.requires_2fa === true, r);
+    r = await api('login_etelid', { identifier: 'ET-200', password: 'good-pass-123', totp_code: '000000' });
+    check('two-step: wrong code asks again', r._status === 401 && r.requires_2fa === true, r);
+    r = await api('login_etelid', { identifier: 'ET-200', password: 'good-pass-123', totp_code: '123456' });
+    check('two-step: right code signs in', r.success && r.data.user.role === 'viewer', r);
+    r = await api('etelid_lookup', { identifier: 'ET-100' }, T);
+    check('lookup returns only four fields', r.success && r.data.full_name === 'Abel Tesfaye' && Object.keys(r.data).sort().join() === 'etel_id,full_name,phone,status', r);
+    r = await api('etelid_lookup', { identifier: 'ET-999' }, T);
+    check('lookup: unknown EtelID is 404', r._status === 404, r);
+    r = await api('etelid_lookup', { identifier: 'ET-100' }, ET);
+    check('officer cannot use lookup (403)', r._status === 403, r);
+    r = await api('user_save', { id: eoId, name: 'Abel Officer', etel_id: 'ET-100', role: 'officer', agency_id: agId, active: 0 }, T);
+    check('person can be switched off', r.success, r);
+    r = await api('login_etelid', { identifier: 'ET-100', password: 'good-pass-123' });
+    check('a switched-off person cannot sign in with EtelID (403)', r._status === 403, r);
+    r = await api('audit_list', {}, T);
+    check('audit log records EtelID sign-ins and denials', r.data.rows.some(x => x.detail === 'Signed in with EtelID') && r.data.rows.some(x => x.action === 'login_denied'), r.data.rows.slice(0, 5));
+    // a second server without the key: EtelID must be off
+    const srv2 = spawn('php', ['-S', '127.0.0.1:8101', '-t', root], { env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: '' }), stdio: 'ignore' });
+    await sleep(700);
+    const j2 = await (await fetch('http://127.0.0.1:8101/api/boot.php?action=setup_status', { method: 'POST', body: '{}' })).json();
+    check('without a key EtelID is off', j2.success && j2.data.etelid === false, j2);
+    const r3 = await fetch('http://127.0.0.1:8101/api/boot.php?action=login_etelid', { method: 'POST', body: JSON.stringify({ identifier: 'ET-100', password: 'good-pass-123' }) });
+    check('without a key EtelID sign-in is refused (503)', r3.status === 503, r3.status);
+    srv2.kill();
+    // a wrong key at the EtelID side: the sign-in must fail closed, not let anyone in
+    const srv3 = spawn('php', ['-S', '127.0.0.1:8102', '-t', root], { env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: 'a-wrong-key-a-wrong-key-1234', TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/' }), stdio: 'ignore' });
+    await sleep(700);
+    await api('user_save', { id: eoId, name: 'Abel Officer', etel_id: 'ET-100', role: 'officer', agency_id: agId, active: 1 }, T);
+    const r4 = await fetch('http://127.0.0.1:8102/api/boot.php?action=login_etelid', { method: 'POST', body: JSON.stringify({ identifier: 'ET-100', password: 'good-pass-123' }) });
+    const j4 = await r4.json();
+    check('a wrong service key never signs anyone in', !j4.success && !(j4.data && j4.data.token), j4);
+    srv3.kill();
+
     console.log('Sign-out and brute force');
     r = await api('logout', {}, T);
     r = await api('fleet_live', {}, T);
@@ -249,7 +324,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     r = await fetch(BASE + '/api/boot.php?action=nonsense');
     check('unknown action 404', r.status === 404);
   } catch (e) { fails++; console.log('ERROR ' + e.stack); }
-  srv.kill();
+  srv.kill(); mock.kill();
   console.log('\n' + passes + ' passed, ' + fails + ' failed');
   process.exit(fails ? 1 : 0);
 })();

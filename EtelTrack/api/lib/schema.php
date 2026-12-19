@@ -80,6 +80,8 @@ function trk_migrate() {
     foreach ($cols as $c) {
         try { $pdo->exec('ALTER TABLE trk_vehicles ADD COLUMN ' . $c); } catch (Exception $e) { }
     }
+    // Phase 2: the EtelID a person signs in with
+    try { $pdo->exec("ALTER TABLE trk_users ADD COLUMN etel_id VARCHAR(40) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
 
     // Indexes: MySQL has no IF NOT EXISTS, so ignore "already there".
     $idx = array(
@@ -107,6 +109,7 @@ function trk_ensure_profile() {
     try {
         q_val('SELECT COUNT(*) FROM trk_drivers');
         q_val('SELECT driver_id FROM trk_vehicles LIMIT 1');
+        q_val('SELECT etel_id FROM trk_users LIMIT 1');
     } catch (Exception $e) {
         trk_migrate();
     }

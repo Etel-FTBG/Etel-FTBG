@@ -13,7 +13,9 @@ function check(n, c, x) { if (c) { passes++; console.log('  ok   ' + n); } else 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], { env: Object.assign({}, process.env, { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY }), stdio: 'ignore' });
+  const mock = spawn('php', ['-S', '127.0.0.1:8104', path.join(__dirname, 'mock_etelid.php')], { stdio: 'ignore' });
+  const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], { env: Object.assign({}, process.env, { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY,
+    TRK_ETELID_KEY: 'test-etelid-key-0123456789abcd', TRK_ETELID_BASE: 'http://127.0.0.1:8104/service/' }), stdio: 'ignore' });
   for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
   const browser = await chromium.launch();
   const errors = [];
@@ -161,9 +163,37 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     check('sign out returns to login', true);
     await page.goto(BASE + '/index.html'); await page.waitForSelector('#login:not(.hidden)');
     check('no session after sign out and reload', true);
+
+    console.log('Sign in with EtelID');
+    const adm = await (await fetch(BASE + '/api/boot.php?action=login', { method: 'POST', body: JSON.stringify({ email: 'admin@hawassa.gov.et', password: 'a-long-password-1' }) })).json();
+    const post = (a, d) => fetch(BASE + '/api/boot.php?action=' + a, { method: 'POST', headers: { 'X-Track-Token': adm.data.token }, body: JSON.stringify(d) }).then(r => r.json());
+    await post('user_save', { name: 'Abel Tesfaye', etel_id: 'ET-100', role: 'officer', agency_id: 0 });
+    await post('user_save', { name: 'Beza Lemma', etel_id: 'ET-200', role: 'viewer', agency_id: 0 });
+    await page.goto(BASE + '/index.html'); await page.waitForSelector('#login:not(.hidden)');
+    await page.waitForSelector('#lg-mode:not(.hidden)');
+    check('EtelID button shows when the server has it', /EtelID/.test(await page.textContent('#lg-mode')));
+    await page.click('#lg-mode');
+    check('the field changes to EtelID, phone or FIN', /EtelID, phone/.test(await page.textContent('#lg-id-label')) && (await page.getAttribute('#lg-email', 'type')) === 'text');
+    await page.screenshot({ path: shots + '/14-login-etelid.png' });
+    await page.fill('#lg-email', 'ET-100'); await page.fill('#lg-pass', 'bad-password-1'); await page.click('#lg-btn');
+    await page.waitForFunction(() => document.getElementById('lg-err').textContent.length > 0);
+    check('wrong EtelID password shows one clear message', /EtelID or password is not correct/.test(await page.textContent('#lg-err')));
+    await page.fill('#lg-pass', 'good-pass-123'); await page.click('#lg-btn');
+    await page.waitForSelector('#app:not(.hidden)', { timeout: 8000 });
+    check('EtelID sign-in opens the app as the linked person', /Abel Tesfaye/.test(await page.textContent('#me-name')) && /officer/.test(await page.textContent('#me-role')));
+    await page.screenshot({ path: shots + '/15-etelid-in.png' });
+    await page.click('#nav-out'); await page.waitForSelector('#login:not(.hidden)');
+    await page.waitForSelector('#lg-mode:not(.hidden)');
+    check('the page remembers EtelID mode', /EtelID, phone/.test(await page.textContent('#lg-id-label')));
+    await page.fill('#lg-email', 'ET-200'); await page.fill('#lg-pass', 'good-pass-123'); await page.click('#lg-btn');
+    await page.waitForSelector('#lg-code-box:not(.hidden)', { timeout: 5000 });
+    check('two-step: the code box appears', true);
+    await page.fill('#lg-code', '123456'); await page.click('#lg-btn');
+    await page.waitForSelector('#app:not(.hidden)', { timeout: 8000 });
+    check('two-step: the right code signs in', /Beza Lemma/.test(await page.textContent('#me-name')));
     check('no page errors', errors.length === 0, errors);
   } catch (e) { fails++; console.log('ERROR ' + e.stack); if (errors.length) { console.log(errors); } }
-  await browser.close(); srv.kill();
+  await browser.close(); srv.kill(); mock.kill();
   console.log('\n' + passes + ' passed, ' + fails + ' failed. Screenshots: ' + shots);
   process.exit(fails ? 1 : 0);
 })();
