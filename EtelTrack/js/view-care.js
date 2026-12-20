@@ -34,7 +34,7 @@
         return '<div class="bar" title="' + String(d.day).replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3') + ': ' + (d.score === null ? 'not enough driving' : d.score) + ' (' + d.km + ' km)"><i style="height:' + h + '%;background:' + c + '"></i></div>';
       }).join('');
       host.innerHTML = '<div class="card pad"><h3>Driving score<span class="seg sm" id="sc-days"><button data-d="7"' + (days === 7 ? ' class="on"' : '') + '>7 days</button><button data-d="30"' + (days === 30 ? ' class="on"' : '') + '>30 days</button></span></h3>' +
-        '<div class="score-row"><div class="ring" style="--p:' + (has ? s.score : 0) + ';--c:' + col + '"><b>' + (has ? s.score : '-') + '</b></div>' +
+        '<div class="score-row"><div class="score-ring" style="--p:' + (has ? s.score : 0) + ';--c:' + col + '"><b>' + (has ? s.score : '-') + '</b></div>' +
         '<div style="flex:1;min-width:0"><div class="grade" style="color:' + col + '">' + t(GRADE[s.grade]) + '</div>' +
         '<div class="stats4"><div class="stat"><small>' + t('Distance') + '</small><b>' + TRK.num(s.km, 1) + ' km</b></div>' +
         '<div class="stat"><small>Over the limit</small><b>' + s.over_pct + '%</b></div>' +

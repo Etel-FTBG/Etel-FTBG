@@ -84,7 +84,7 @@
       L.circleMarker([al.lat, al.lng], { radius: 7, color: '#fff', weight: 2, fillColor: al.severity === 'critical' ? '#D6372E' : '#E39B1B', fillOpacity: 1 }).bindTooltip(esc(al.message) + ' (' + TRK.hm(al.ts) + ')').addTo(S.route);
     });
     S.mp.map.fitBounds(pts.map(function (p) { return [p[1], p[2]]; }), { padding: [60, 60] });
-    S.cursor = L.marker([a[1], a[2]], { icon: TRK.map.icon({ status: 'moving', heading: a[4], plate: S.data.vehicle.plate }, true), zIndexOffset: 2000 }).addTo(S.route);
+    S.cursor = L.marker([a[1], a[2]], { icon: TRK.map.icon({ status: 'moving', heading: a[4], plate: S.data.vehicle.plate, vtype: S.data.vehicle.vtype }, true), zIndexOffset: 2000 }).addTo(S.route);
     var seek = $('#rp-seek'); seek.max = pts.length - 1; seek.value = 0;
     $('#rp-bar').classList.remove('hidden');
     if (S.at) { var k = 0; while (k < pts.length - 1 && pts[k][0] < S.at) { k++; } S.i = k; S.at = 0; seek.value = k; }
@@ -94,7 +94,7 @@
   function showAt(i) {
     var p = S.pts[i]; if (!p || !S.cursor) { return; }
     S.cursor.setLatLng([p[1], p[2]]);
-    S.cursor.setIcon(TRK.map.icon({ status: p[3] >= 3 ? 'moving' : 'idle', heading: p[4], plate: S.data.vehicle.plate }, true));
+    S.cursor.setIcon(TRK.map.icon({ status: p[3] >= 3 ? 'moving' : 'idle', heading: p[4], plate: S.data.vehicle.plate, vtype: S.data.vehicle.vtype }, true));
     $('#rp-t').textContent = TRK.dt(p[0]).slice(5) + ':' + TRK.pad(new Date(p[0] * 1000).getSeconds());
     $('#rp-s').textContent = Math.round(p[3]) + ' km/h';
     $('#rp-seek').value = i;

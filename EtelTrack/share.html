@@ -25,8 +25,10 @@ h1{margin:0;font-size:22px}.sub{color:#5E6C84;font-size:14px}
 .grid small{display:block;color:#5E6C84;font-size:12px}.grid b{font-size:18px;font-variant-numeric:tabular-nums}
 .note{color:#5E6C84;font-size:12px;margin-top:10px}
 #msg{white-space:pre-line;display:none;flex:1;align-items:center;justify-content:center;text-align:center;padding:32px;font-size:18px;line-height:1.5}
-.vm{width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center}
-.vm svg{width:18px;height:18px;fill:#fff;transform:rotate(var(--rot,0deg))}
+.vm{position:relative;width:64px;height:64px}
+.vm .veh{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot,0deg));filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.vm .pulse{position:absolute;inset:9px;border-radius:50%;border:2px solid var(--c);opacity:.5;animation:pl 1.8s infinite}
+@keyframes pl{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.6);opacity:0}}
 </style>
 </head>
 <body>
@@ -40,6 +42,7 @@ h1{margin:0;font-size:22px}.sub{color:#5E6C84;font-size:14px}
   <div class="note">Shared with you by Etel Track. The position updates by itself every 10 seconds.</div>
 </div>
 <script src="vendor/leaflet/leaflet.js?v=1"></script>
+<script src="js/vehicle-icons.js?v=2"></script>
 <script>
 (function () {
   var tok = (location.search.match(/[?&]t=([a-f0-9]{32})/) || [])[1] || '';
@@ -59,7 +62,7 @@ h1{margin:0;font-size:22px}.sub{color:#5E6C84;font-size:14px}
     $('exp').textContent = 'link ends in ' + left(d.expires);
     if (d.lat === null) { return; }
     var ll = [d.lat, d.lng];
-    var icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="vm" style="--c:' + (COL[d.status] || COL.never) + ';--rot:' + d.heading + 'deg"><svg viewBox="0 0 24 24"><path d="M12 2l7 19-7-4-7 4z"/></svg></div>' });
+    var icon = L.divIcon({ className: '', iconSize: [64, 64], iconAnchor: [32, 32], html: '<div class="vm" style="--c:' + (COL[d.status] || COL.never) + ';--rot:' + d.heading + 'deg">' + (d.status === 'moving' ? '<span class="pulse"></span>' : '') + '<div class="veh">' + TRK_VEH.svg(d.vtype) + '</div></div>' });
     if (!marker) { marker = L.marker(ll, { icon: icon }).addTo(map); } else { marker.setLatLng(ll); marker.setIcon(icon); }
     if (line) { map.removeLayer(line); }
     if (d.trail && d.trail.length > 1) { line = L.polyline(d.trail, { color: '#1F56D6', weight: 4, opacity: .7 }).addTo(map); }

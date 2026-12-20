@@ -39,7 +39,7 @@ try {
     $step = max(1, (int)ceil(count($rows) / 150));
     $trail = array();
     for ($i = 0; $i < count($rows); $i += $step) { $trail[] = array((float)$rows[$i]['lat'], (float)$rows[$i]['lng']); }
-    sh_out(true, array('plate' => $v['plate'], 'label' => $v['label'], 'status' => trk_vehicle_status($v),
+    sh_out(true, array('plate' => $v['plate'], 'label' => $v['label'], 'vtype' => $v['vtype'], 'status' => trk_vehicle_status($v),
         'lat' => (int)$v['last_ts'] ? (float)$v['last_lat'] : null, 'lng' => (int)$v['last_ts'] ? (float)$v['last_lng'] : null,
         'speed' => (float)$v['last_speed'], 'heading' => (int)$v['last_heading'], 'last_ts' => (int)$v['last_ts'],
         'expires' => (int)$s['expires'], 'now' => $now, 'trail' => $trail));

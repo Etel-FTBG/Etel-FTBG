@@ -44,10 +44,10 @@
 
 /* Fleet care (Phase 4): score ring, daily bars, trips, service reminders */
 .score-row { display: flex; gap: 18px; align-items: center; }
-.ring { --p: 0; --c: #8A94A6; width: 96px; height: 96px; flex: none; border-radius: 50%; display: grid; place-items: center;
+.score-ring { position: relative; --p: 0; --c: #8A94A6; width: 96px; height: 96px; flex: none; border-radius: 50%; display: grid; place-items: center;
   background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0); position: relative; }
-.ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--panel, #fff); }
-.ring b { position: relative; font-size: 30px; font-variant-numeric: tabular-nums; }
+.score-ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--panel, #fff); }
+.score-ring b { position: relative; font-size: 30px; font-variant-numeric: tabular-nums; }
 .grade { font-weight: 700; font-size: 15px; }
 .bars { display: flex; gap: 4px; align-items: flex-end; height: 54px; margin-top: 12px; }
 .bars .bar { flex: 1; height: 100%; display: flex; align-items: flex-end; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
