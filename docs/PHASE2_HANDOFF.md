@@ -808,3 +808,89 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k3.py` (CI), `tests/ui_courier_k3.js` (by hand).
 - Next: K4 To the shop + pickup QR.
 
+
+## Customer Delivery app (delivery/customer.html): APPROVED Premium look, build plan (20 Dec 2026)
+
+Dagi approved **Premium v2** on 20 Dec 2026. Accent colour is **GOLD** (Dagi: "my primary color is gold").
+Ride, Driver and Courier stay blue.
+
+Pictures:
+- `docs/phase2-mockups/customer-premium.webp`: the APPROVED look (P1 Home light, P2 Home dark, P3 Shop,
+  P4 Item, P5 Track, P6 Loading). Source `docs/phase2-mockups/customer/premium.html`.
+- `docs/phase2-mockups/customer-1.webp` + `customer-2.webp`: the v1 gold set (12 screens). Use them for the
+  screens v2 does not draw (Checkout, Delivered rate + tip, Orders, Send a package, Profile, Nothing open +
+  no signal, Amharic Home), with the v2 photo style added. Source `docs/phase2-mockups/customer/index.html`
+  (`?set=1` or `?set=2`).
+- Serve the repo root with `python3 -m http.server`. Design notes only, never uploaded.
+- `docs/phase2-mockups/customer/p/*.jpg` are SAMPLE photos from Unsplash (see `p/CREDITS.txt`). Never ship
+  them. Real shops upload their own.
+
+Colours (light / dark):
+- Gold fill `#F6C22B` = the ONE main button + money (cart bar, Add, Place order, points).
+- Lines, rings, route, selected box `#B8860B` / `#F6C22B`. Link and active-tab text `#8A6100` (5.5:1, AA) /
+  `#F6C22B`. Tint `#FDF3D3` / `#2C2715`.
+- Green = open, delivered, savings. Navy `#061230` text, Carbon `#0D0F14` dark mode. Red = errors and
+  cancelled only.
+- Outfit + Noto Sans Ethiopic only. Sizes 13/14/16/20/24/32, nothing under 13px. No emoji, no gradients
+  (one dark photo shade for text on the hero photo is fine), icons from `img/etel-icons.svg`, 44px targets.
+
+What makes it Premium (keep all of it):
+- Photo-first: hero card (rotating, local: ጾም fasting days, lunch under ETB 200, coffee, rain), round photo
+  categories, "Order again" photo row, big photo shop cards (rating, time, delivery price, "Free delivery
+  over ETB X" tag only when a real promo exists).
+- Shop: cover photo + logo, one info line, "Popular" photo cards with one-tap +, menu rows with photos,
+  gold cart bar with count and total.
+- Item: full photo, "Often ordered with" (one-tap add), extras, stepper, gold "Add · ETB X".
+- Track: big arrival time on the map, what is happening in words with the shop photo, courier photo,
+  call / chat, "You will earn N points", scan the courier QR at the door.
+- Dark mode gold on black. Grey loading shapes (no "Loading..." text). Saved photos show at once next visit.
+- When a shop or item has NO photo: fall back to the clean v1 look (initials tile / fork icon), never a
+  broken image or a coloured gradient.
+
+Live data (read-only check, 20 Dec 2026): 2 shops, both have `logo_url` and `cover_url`; 62 of 64 items
+have `image_url`. So the photo look works on day one.
+
+Problems seen in the current app (local test, 20 Dec 2026; fix first, PR C0):
+- Home is about 5,200px tall: every item of every shop is listed on Home.
+- 169 gradients, 27 emoji, 172 texts under 13px; fonts Syne, Cormorant Garamond, Courier New, Arial.
+- The Hawassa pill covers the page title, the EN button, the shop name and the order number.
+- Floating buttons (refresh, help, apps) cover content; a website footer inside the app.
+- "Set up ETEL Delivery" popup over everything on first open.
+- Gold everywhere; 3-4 stacked buttons per order; gradient placeholder pictures.
+- Payments says "ETE Pay ... pending government approval". OPEN QUESTION for Dagi: show only
+  "Coming soon"? Do not change this text until Dagi answers.
+
+Rules for building:
+- `customer.html` has an ENFORCED CSP with NO inline scripts (`check_customer_csp.py`): every new script is
+  a file. Images only from `'self'`, ethelmarket.com, etel.et (see the `img-src` list): never hotlink photos
+  from other sites.
+- Restyle with separate additive files (`css/customer-*.css`, `js/customer-*.js`) loaded last; keep
+  `js/customer-bundle.js` and `js/releases/customer/v1` in step if a bundle changes (`check_releases.py`).
+- Photos: use the existing fields (`items.image_url`, `service_givers.logo_url` / `cover_url`), `loading="lazy"`,
+  fixed width and height so nothing jumps, a small size for lists.
+- Amharic and other language text is a DRAFT until a native speaker checks it.
+- Never show a fee percent.
+
+Order, one draft PR each:
+- C0 bugs: fonts, emoji, gradients, text >= 13px, the Hawassa pill overlap, the setup popup only once and
+  never over a sheet.
+- C1 frame: header (Deliver to + cart + menu), search, bottom tabs Home / Orders / Favorites / Messages /
+  Profile, floating buttons and footer moved into the menu, live order strip on top when there is one.
+- C2 Home (P1, P2, P6): hero card, photo categories (`switchCategory`), Order again (from past orders),
+  Popular near you photo cards, loading shapes, dark mode. Home must NOT list every item.
+- C3 Shop (P3): `openShopDetail`, cover + logo, Popular row, menu with photos, gold cart bar (`toggleCart`).
+- C4 Item (P4): `openItemDetail`, extras, "Often ordered with" (items often in the same order; empty = hide).
+- C5 Checkout (v1 picture 4): address, schedule (`scheduleOrderFromCart`), promo, points, pay with Chapa /
+  telebirr / bank (`handleCheckout`, `placeOrder*`), ONE gold Place order.
+- C6 Track (P5): `openTrackOrder`, `customer-live-map.js`, `customer-courier-card.js`, steps, points line,
+  courier QR (`openCourierQRScanner`), help (`openOrderIssue`).
+- C7 Delivered + rate + tip (v1 picture 7): `openRating`, `openTipCustom`.
+- C8 Orders + Favorites (v1 picture 8): one main action per order, others in a "..." menu.
+- C9 Send a package (v1 picture 9): keep every `customer-package*.js` feature (waybill, contacts, proof,
+  history, PIN).
+- C10 Profile, menu, Messages, Payments, no signal / nothing open (v1 pictures 11, 12): addresses,
+  referrals, 2FA, account deletion, language, points (`openPointsSheet`).
+
+Keep every feature that exists today (sound, chat, QR, idle logout, APK badge, EtelPay 2FA/session, apps
+menu, a11y and contrast guard). One later idea, NOT in this plan without Dagi's go: an ETEL Plus
+free-delivery plan.
