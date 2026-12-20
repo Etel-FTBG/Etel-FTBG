@@ -111,10 +111,9 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
       await p.click('#k2-refresh'); await p.waitForTimeout(900);
       t(tag + 'Refresh asks for jobs again', r.calls.filter(x => x === 'courier_get_available_orders').length > n0);
       // open row -> old card -> Accept without a browser dialog
-      await p.click('.k2-job >> nth=0'); await p.waitForTimeout(300);
-      const openCard = await p.evaluate(() => { const c = document.querySelector('.k2-item.open > .job-card'); return !!c && c.getBoundingClientRect().height > 0; });
-      t(tag + 'tapping a row opens the old card', openCard);
-      await p.click('.k2-item.open .btn-primary'); await p.waitForTimeout(800);
+      await p.click('.k2-job >> nth=0'); await p.waitForTimeout(400);
+      t(tag + 'tapping a row opens the offer sheet (K3)', await p.evaluate(() => { const e = document.getElementById('k3-sheet'); return !!e && !e.hidden; }));
+      await p.click('#k3-acc'); await p.waitForTimeout(800);
       t(tag + 'Accept sends courier_accept_order and shows no browser dialog', r.calls.includes('courier_accept_order') && r.dialogs() === 0, 'dialogs=' + r.dialogs());
       const cs2 = await p.evaluate(`(${CONTRAST.toString()})(['#k2-title','#k2-refresh','.k2-job b','.k2-money'])`) || [];
       t(tag + 'jobs text contrast 4.5:1', cs2.length && cs2.every(x => x[1] >= 4.5), JSON.stringify(cs2.filter(x => x[1] < 4.5)));
