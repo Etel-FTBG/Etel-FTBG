@@ -1,0 +1,44 @@
+/* Customer app C7 (Delivered + rate). Loads late. A calm Delivered page (flat green check, plain words, ONE gold button) and a rating sheet with big stars,
+   44px tag chips and a sticky gold Submit. No gradients, no glow, nothing under 13px. */
+#view-order-delivered.c7-page { --c7-line: rgba(6,18,48,.12); background: var(--c0-bg, #F7F5EE) !important; }
+body.dark-theme #view-order-delivered.c7-page { --c7-line: rgba(242,244,248,.16); background: #0D0F14 !important; }
+#view-order-delivered .c7-wrap { width: 100%; max-width: 420px; padding-top: 8vh !important; }
+#view-order-delivered .c7-check { width: 88px !important; height: 88px !important; border-radius: 50% !important; background: #178A4A !important; border: 0 !important; box-shadow: none !important; color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px !important; }
+#view-order-delivered .c7-check .c7-i { width: 44px; height: 44px; stroke-width: 3; }
+.c7-i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#view-order-delivered .c7-title { font-size: 24px !important; font-weight: 700 !important; color: var(--c0-text) !important; margin-bottom: 6px !important; }
+#view-order-delivered .c7-sub { font-size: 14px !important; color: var(--c0-muted) !important; margin-bottom: 24px !important; }
+#view-order-delivered .c7-sum { background: var(--c0-surface) !important; border: 1px solid var(--c7-line) !important; border-radius: 16px !important; padding: 8px 16px !important; box-shadow: none !important; margin-bottom: 20px !important; }
+#view-order-delivered .c7-row { display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 14px; border-bottom: 1px solid var(--c7-line); color: var(--c0-text); }
+#view-order-delivered .c7-row:last-child { border-bottom: 0; }
+#view-order-delivered .c7-row .c7-i { color: #8A6100; } body.dark-theme #view-order-delivered .c7-row .c7-i { color: #F6C22B; }
+#view-order-delivered .c7-lab { flex: 1; text-align: left; color: var(--c0-muted); font-size: 14px; }
+#view-order-delivered .c7-val { font-weight: 700; font-size: 14px; color: var(--c0-text); }
+#view-order-delivered .c7-sec { width: 100%; min-height: 52px; padding: 0 12px !important; margin-bottom: 10px !important; border-radius: 14px !important; background: transparent !important; border: 1.5px solid #B8860B !important; color: #8A6100 !important; font-size: 16px !important; font-weight: 600 !important; }
+body.dark-theme #view-order-delivered .c7-sec { border-color: #F6C22B !important; color: #F6C22B !important; }
+#view-order-delivered .c7-main { width: 100%; min-height: 52px; padding: 0 12px !important; border: 0 !important; border-radius: 14px !important; background: #F6C22B !important; background-image: none !important; color: #061230 !important; font-size: 16px !important; font-weight: 700 !important; box-shadow: none !important; }
+#view-order-delivered .c7-x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; background: var(--c0-surface); border: 1px solid var(--c7-line); color: var(--c0-text); }
+
+/* rating sheet */
+#modal.c7-rate { padding: 0 !important; align-items: flex-end !important; justify-content: center !important; --c7-line: rgba(6,18,48,.12); }
+body.dark-theme #modal.c7-rate { --c7-line: rgba(242,244,248,.16); }
+#modal.c7-rate .modal-bg { background: rgba(6,18,48,.5) !important; backdrop-filter: none !important; }
+#modal.c7-rate .modal-box { width: 100% !important; max-width: 560px !important; max-height: 92vh !important; border-radius: 24px 24px 0 0 !important; border: 0 !important; background: var(--c0-surface) !important; background-image: none !important; color: var(--c0-text) !important; box-shadow: none !important; padding: 20px 16px 0 !important; }
+#modal.c7-rate .c7-h { margin: 0 56px 16px 0 !important; font-size: 20px !important; font-weight: 700; color: var(--c0-text) !important; }
+#modal.c7-rate .c7-x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; background: var(--c0-surface) !important; border: 1px solid var(--c7-line) !important; color: var(--c0-text) !important; }
+#modal.c7-rate .modal-box > div { font-size: 14px !important; }
+#modal.c7-rate .modal-box > div:first-of-type, #modal.c7-rate .modal-box > div[style*="space-between"] { min-height: 56px; margin-bottom: 8px !important; }
+#modal.c7-rate .modal-box span[style*="font-weight:700"] { font-size: 14px !important; color: var(--c0-text) !important; }
+#modal.c7-rate .modal-box span[style*="opacity:.5"], #modal.c7-rate .modal-box span[style*="opacity: 0.5"] { font-size: 13px !important; color: var(--c0-muted) !important; opacity: 1 !important; }
+#modal.c7-rate .rate-stars { gap: 0 !important; }
+#modal.c7-rate .rate-stars [data-n] { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; opacity: 1 !important; color: var(--c0-muted); cursor: pointer; }
+#modal.c7-rate .rate-stars [data-n] .c7-i { width: 30px; height: 30px; fill: none; }
+#modal.c7-rate .rate-stars [data-n].c7-on { color: #B8860B; }
+#modal.c7-rate .rate-stars [data-n].c7-on .c7-i { fill: currentColor; }
+body.dark-theme #modal.c7-rate .rate-stars [data-n].c7-on { color: #F6C22B; }
+#modal.c7-rate .rate-tag { min-height: 44px; padding: 0 14px !important; font-size: 14px !important; font-weight: 600 !important; border-radius: 999px !important; border: 1.5px solid var(--c7-line) !important; background: var(--c0-surface) !important; color: var(--c0-text) !important; }
+#modal.c7-rate .rate-tag.c7-on { background: var(--c0-tint) !important; border-color: #B8860B !important; color: #8A6100 !important; }
+body.dark-theme #modal.c7-rate .rate-tag.c7-on { border-color: #F6C22B !important; color: #F6C22B !important; }
+#modal.c7-rate #rating-comment { min-height: 88px !important; font-size: 14px !important; border: 1.5px solid var(--c7-line) !important; border-radius: 12px !important; background: var(--c0-surface) !important; color: var(--c0-text) !important; padding: 12px !important; }
+#modal.c7-rate .c7-foot { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--c0-surface); border-top: 1px solid var(--c7-line); }
+#modal.c7-rate .c7-submit { width: 100%; min-height: 52px; border: 0 !important; border-radius: 14px !important; background: #F6C22B !important; background-image: none !important; color: #061230 !important; font-size: 16px !important; font-weight: 700 !important; box-shadow: none !important; }
