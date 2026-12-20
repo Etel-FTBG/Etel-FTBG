@@ -72,3 +72,5 @@ body.dark-theme .c5-on .c5-radio { border-color: #F6C22B; } body.dark-theme .c5-
 #cart-overlay#cart-overlay .c5-items > div, #cart-overlay#cart-overlay .c5-items div { background: transparent !important; }
 #cart-overlay#cart-overlay .c5-addr > div[style*="dashed"], #cart-overlay#cart-overlay .c5-addr > div:has(#co-photo-file) { margin-top: 10px !important; }
 #cart-overlay#cart-overlay .c5-addr { display: flex; flex-direction: column; gap: 8px; }
+#cart-overlay#cart-overlay #c5-msg { display: none; margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid #C0392B; background: transparent; color: #B3261E; font-size: 14px; font-weight: 600; }
+body.dark-theme #cart-overlay#cart-overlay #c5-msg { color: #FF8A80; border-color: #FF8A80; }

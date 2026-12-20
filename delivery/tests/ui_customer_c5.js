@@ -75,8 +75,10 @@ const num = s => parseFloat(String(s).replace(/[^\d.]/g, '')) || 0;
     t(tag + ' promo: a discount line of -50 and the total drops by exactly 50', d2 === -50 && Math.abs((tot - t2) - 50) < 0.02, JSON.stringify(after));
     // empty form: the button still validates and places no order
     const before = p.__calls.filter(c => c === 'customer_create_order').length;
-    await p.evaluate(() => document.getElementById('checkout-btn').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => { document.querySelector('#cart-overlay .cart-drawer').scrollTop = 99999; document.getElementById('checkout-btn').click(); }); await p.waitForTimeout(400);
     const msg = await p.evaluate(() => { const e = document.getElementById('co-msg'); return e ? { vis: getComputedStyle(e).display !== 'none', txt: e.innerText } : null; });
+    const seen = await p.evaluate(() => { const e = document.getElementById('c5-msg'), a = document.getElementById('co-address'); const inV = x => { if (!x) return false; const r = x.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }; return { msg: inV(e) && /address/i.test(e.innerText), field: inV(a), alert: !!e && e.getAttribute('role') === 'alert' }; });
+    t(tag + ' empty form: the message is seen at the button and the missing field is brought into view', seen.msg && seen.field && seen.alert, JSON.stringify(seen));
     t(tag + ' Place order with an empty form still shows the message and orders nothing', !!msg && msg.vis && p.__calls.filter(c => c === 'customer_create_order').length === before, JSON.stringify(msg));
     const rules = await p.evaluate(s => { let small = 0, grad = 0; document.querySelectorAll(s + ' *').forEach(e => { const cs = getComputedStyle(e); if (e.getBoundingClientRect().width > 0 && [].some.call(e.childNodes, n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 12.99) small++; if (/gradient/.test(cs.backgroundImage)) grad++; }); return { small, grad, font: getComputedStyle(document.querySelector(s + ' .cart-title')).fontFamily }; }, W);
     t(tag + ' no text under 13px, no gradient', rules.small === 0 && rules.grad === 0, JSON.stringify(rules));
