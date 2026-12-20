@@ -356,7 +356,7 @@ async function doEtelIdLogin() {
       res = await api(action, eidBody);
     }
     if (btn) { btn.disabled = false; btn.textContent = siBtnLabel('signin_btn', 'Sign in'); }
-    if (!res.success) { showAlert(res.message || 'EtelID authentication failed.'); return; }
+    if (!res.success) { siShowProblem(res); return; }
     Auth.save(res.data);
     var u  = Auth.getUser();
     var ur = u ? u.role : null;
@@ -396,7 +396,7 @@ async function doEtelIdLogin() {
     setTimeout(function() { location.href = ((ur === 'admin' && _role === 'customer') ? 'admin.html' : (safeRedirectTarget() || target)); }, 600);
   } catch(err) {
     if (btn) { btn.disabled = false; btn.textContent = siBtnLabel('signin_btn', 'Sign in'); }
-    showAlert('Server connection error. Please try again.');
+    siShowProblem({ success: false, message: 'Cannot reach server: ' + (err && err.message || '') });
   }
 }
 
