@@ -22,8 +22,9 @@ for tab in ('tab-courier.png', 'tab-service.png'):
     j = t.find('</button>', i)
     if 'del-rtab-mark' in t[i:j]:
         bad.append(tab + ' button should have no mark')
-if '.del-rtab-mark' not in t or '#D4AF37' not in t[t.find('.del-rtab-mark'):t.find('.del-rtab-mark') + 400]:
-    bad.append('the .del-rtab-mark style (gold dot) is missing')
+css = open(os.path.join(root, 'delivery', 'css', 'signin.css'), encoding='utf-8', errors='replace').read()   # G0: the page styles moved out of login.html
+if '.del-rtab-mark' not in css or '#F6C22B' not in css[css.find('.del-rtab-mark'):css.find('.del-rtab-mark') + 400]:
+    bad.append('the .del-rtab-mark style (gold dot #F6C22B) is missing from css/signin.css')
 if bad:
     print('FAIL check_login_role_marks:')
     for b in bad:

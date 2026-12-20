@@ -24,7 +24,8 @@ const PAGES = [
   { name: 'login page', url: '/delivery/login.html', card: '.del-auth-card', darkChoice: true,
     text: ['.del-auth-title', '.del-auth-subtitle', '.del-auth-org', '.del-af-label', '#inp-phone', '.del-forgot-link', '.del-hero-box > div', '.del-hero-box > p', '.del-auth-ghost', '.del-auth-foot'],
     views: [{ run: "switchMode('register')", text: ['#fv-register [data-i18n="get_etelid_first_title"]', '#fv-register [data-i18n="one_id_all_services"]'] }] },
-  { name: 'admin login', url: '/delivery/admin-login.html', card: '.del-auth-card', darkChoice: true, extraLight: ['.del-auth-right'],
+  { name: 'admin login', url: '/delivery/admin-login.html', card: '.del-auth-card', darkChoice: true,   // G0: the page behind the card is flat navy by design (the light card sits on it), so .del-auth-right is no longer checked as light
+    
     text: ['.del-auth-title', '.del-auth-subtitle', '.del-af-label', '#inp-phone', '.del-auth-foot'] },
   { name: 'privacy page', url: '/delivery/privacy.html', card: 'body', text: ['.hero-title', '.section-title', '.section-body li', '.contact-box p'] },
   { name: 'terms page', url: '/delivery/terms.html', card: 'body', text: ['.hero-title', '.section-title', '.section-body li', '.contact-box p'] },
