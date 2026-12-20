@@ -179,3 +179,17 @@ body.dark-theme .si-link{color:#F6C22B}
 .si-secure-item{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .si-ic.si-ok{color:var(--si-ok)}
 #si-secure .del-help-link{font-size:13px}
+
+/* ===== G2: problems said clearly (screen L5) ===== */
+.si-errt{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:14px;line-height:1.45;color:var(--si-bad-text)}
+.si-errt[hidden]{display:none}
+.si-errt .si-ic{width:18px;height:18px;margin-top:2px;color:var(--si-bad)}
+body.dark-theme .si-errt .si-ic{color:#FFB4AB}
+.del-af-input.si-err,.del-af-input.si-err:focus{border-color:var(--si-bad);outline:2px solid var(--si-bad);outline-offset:0}
+.del-falert{display:none}
+.del-falert.on{display:block}
+.del-falert.err,.del-falert.warn,.del-falert.ok{display:none}
+.del-falert.on.err,.del-falert.on.warn,.del-falert.on.ok{display:flex;align-items:flex-start;gap:8px}
+.del-falert .si-ic{width:18px;height:18px;margin-top:2px}
+.del-falert.warn{background:var(--si-tint);border:1px solid var(--si-line);color:var(--si-text)}
+.del-falert.warn .si-ic{color:var(--si-ink)}
