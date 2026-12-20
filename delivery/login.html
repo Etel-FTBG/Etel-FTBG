@@ -86,7 +86,7 @@
 <script>/* G0: no floating buttons on the sign-in page (moon, Help); Help is a link in the footer */window.ETEL_NO_THEME_FAB=true;window.ETEL_NO_HELP_FAB=true;</script>
 
 
-<link rel="stylesheet" href="css/signin.css?v=4">
+<link rel="stylesheet" href="css/signin.css?v=5">
 <script src="js/etel-display-settings.js?v=1.5" data-fab="off" defer></script>
 <script src="js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </head>
@@ -166,6 +166,13 @@
           </p>
         </div>
 
+        <!-- G4: WHICH APP? Only shown when one account has more than one app (js/signin-apps.js) -->
+        <div class="del-fview" id="fv-apps">
+          <div class="si-apps" id="si-apps-list" role="radiogroup" aria-labelledby="del-card-title"></div>
+          <label class="si-remember" for="si-remember"><input type="checkbox" id="si-remember" checked><span data-i18n="remember_choice">Remember my choice</span></label>
+          <button class="del-auth-submit" id="si-apps-go" type="button">Open</button>
+        </div>
+
         <!-- REGISTER view -->
                 <div class="del-fview" id="fv-register">
           <!-- EtelId Registration Gate -->
@@ -215,9 +222,10 @@
 <script src="js/login.js?v=4.4"></script>
 <script src="js/etel-2fa.js?v=1"></script>
 
-<script src="js/signin-i18n.js?v=3"></script>
+<script src="js/signin-i18n.js?v=4"></script>
 <script src="js/signin-problems.js?v=1"></script>
-<script src="js/signin-core.js?v=4"></script>
+<script src="js/signin-core.js?v=5"></script>
+<script src="js/signin-apps.js?v=1"></script>
 <script src="js/signin-legacy.js?v=2"></script>
 <script src="js/signin-field.js?v=1"></script>
 <script src="js/signin-init.js?v=2"></script>
