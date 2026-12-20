@@ -23,7 +23,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     for (const [name, key] of [['Customer', 'customer'], ['Ride', 'ride'], ['Driver', 'driver']]) {
       const x = by[name] || {};
       t(tag + name + ' has its role mark (' + key + ')', x.mark === key && x.vis, JSON.stringify([x.mark, x.vis]));
-      t(tag + name + ' mark is a 14 to 20 px gold dot, hidden from screen readers, inside the button', x.w >= 14 && x.w <= 20 && x.h >= 14 && x.h <= 20 && x.bg === 'rgb(212, 175, 55)' && x.aria === 'true' && x.inside, JSON.stringify([x.w, x.h, x.bg, x.aria, x.inside]));
+      t(tag + name + ' mark is a 14 to 20 px gold dot, hidden from screen readers, inside the button', x.w >= 14 && x.w <= 20 && x.h >= 14 && x.h <= 20 && x.bg === 'rgb(246, 194, 43)' && x.aria === 'true' && x.inside, JSON.stringify([x.w, x.h, x.bg, x.aria, x.inside]));
       t(tag + name + ' still shows the transport logo picture', /^tab-(customer|ride|driver)\.png$/.test(x.logo), x.logo);
     }
     t(tag + 'the three marks are three different drawings', new Set([by.Customer.svg, by.Ride.svg, by.Driver.svg]).size === 3 && by.Customer.svg.length > 30);

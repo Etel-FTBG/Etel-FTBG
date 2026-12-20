@@ -42,8 +42,7 @@
     var b = document.getElementById('del-etelid-btn');
     if (!b || document.getElementById('del-sso-btn')) return;
     var x = document.createElement('button');
-    x.type = 'button'; x.id = 'del-sso-btn'; x.className = 'del-auth-etelid'; x.style.width = '100%'; x.style.marginBottom = '4px';
-    x.style.background = 'transparent'; x.style.border = '1px solid rgba(212,175,55,.6)';
+    x.type = 'button'; x.id = 'del-sso-btn'; x.className = 'del-auth-sso';
     x.textContent = 'Continue with EtelID (no password here)';
     x.onclick = go;
     b.parentNode.insertBefore(x, b.nextSibling);
