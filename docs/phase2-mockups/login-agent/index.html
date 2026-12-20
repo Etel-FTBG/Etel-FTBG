@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ETEL Sign-in and Agent app - mock-up (draft)</title>
+<style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; background: #DDE3EE; color: #061230; font-variant-numeric: tabular-nums; }
+.board { display: flex; flex-wrap: wrap; row-gap: 40px; width: 2250px; gap: 36px; padding: 40px 40px 28px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.cap { min-height: 86px; font-size: 16px; font-weight: 700; color: #061230; }
+.cap small { display: block; font-weight: 400; font-size: 13px; color: #4A5573; margin-top: 2px; max-width: 390px; line-height: 1.35; }
+.phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #0A1022, 0 18px 40px rgba(6,18,48,.25); }
+
+/* themes */
+.light { --bg:#F2F5FA; --s:#FFFFFF; --s2:#F2F5FA; --t:#061230; --t2:#4A5573; --t3:#6B7591; --b:#E1E6F0; --blue:#B8860B; --blueT:#1368E8; --blueBg:#E3EEFF; --ok:#0F7552; --okBg:#E5F5EE; --warn:#8A5A00; --warnBg:#FFF4DB; --bad:#C62828; --badBg:#FDECEC; --gold:#F6C22B; --goldInk:#6B4E00; --navy:#061230;
+  --land:#EEF0EC; --water:#BFD8F2; --road:#FFFFFF; --road2:#E3E6E1; --park:#D6E9CF; --lab:#6B7591; }
+.dark { --bg:#0D0F14; --s:#151922; --s2:#1A1F2A; --t:#EEF1F7; --t2:#A9B1C3; --t3:#8F99AD; --b:#262C38; --blue:#4D94FF; --blueT:#7DB1FF; --blueBg:#172743; --ok:#4CC796; --okBg:#18302A; --warn:#F2B24C; --warnBg:#312A1C; --bad:#F48A80; --badBg:#352022; --gold:#F6C22B; --goldInk:#F6C22B; --navy:#061230;
+  --land:#161B24; --water:#10273F; --road:#2A3242; --road2:#212835; --park:#17261C; --lab:#8F99AD; }
+.phone { background: var(--bg); color: var(--t); }
+.status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 700; color: var(--t); position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 16px; height: 16px; }
+
+/* map */
+.map { position: absolute; left: 0; right: 0; top: 0; }
+.top { position: absolute; top: 52px; left: 12px; right: 12px; display: flex; align-items: center; gap: 6px; z-index: 4; }
+.pill { white-space: nowrap; height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font-weight: 700; font-size: 15px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.pill img { width: 32px; height: 32px; border-radius: 50%; }
+.chip { height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; font-size: 14px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.chip .ic { color: var(--blue); }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--s); color: var(--t); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); flex: none; }
+.sp { flex: 1; }
+.sos { position: absolute; right: 14px; z-index: 4; height: 44px; border-radius: 22px; background: #C62828; color: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-weight: 700; font-size: 14px; box-shadow: 0 2px 10px rgba(198,40,40,.3); }
+.loc { position: absolute; right: 14px; z-index: 4; }
+
+/* sheet */
+.sheet { position: absolute; left: 0; right: 0; bottom: 64px; background: var(--s); border-radius: 24px 24px 0 0; padding: 10px 18px 14px; box-shadow: 0 -6px 24px rgba(6,18,48,.12); z-index: 3; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--b); margin: 0 auto 12px; }
+h2 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--t2); }
+.field { border: 1px solid var(--b); border-radius: 16px; background: var(--s); margin-top: 12px; }
+.frow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 56px; }
+.frow + .frow { border-top: 1px solid var(--b); }
+.dotA { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--blue); flex: none; margin: 0 6px; }
+.dotB { width: 12px; height: 12px; border-radius: 2px; background: var(--t); flex: none; margin: 0 6px; }
+.fmain { flex: 1; min-width: 0; }
+.fmain b { display: block; font-size: 16px; font-weight: 700; }
+.fmain span { display: block; font-size: 13px; color: var(--t3); }
+.ph { font-size: 16px; color: var(--t3); }
+.place { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-height: 56px; }
+.place + .place { border-top: 1px solid var(--b); }
+.pico { width: 44px; height: 44px; border-radius: 12px; background: var(--s2); display: flex; align-items: center; justify-content: center; color: var(--t2); flex: none; }
+.chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tag { height: 36px; border-radius: 18px; border: 1px solid var(--b); background: var(--s); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; color: var(--t); }
+.tag .ic { color: var(--blueT); }
+.more { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--s2); min-height: 48px; font-size: 14px; }
+.more b { font-size: 14px; }
+.more span { color: var(--t2); font-size: 13px; }
+.seg { display: flex; background: var(--s2); border-radius: 12px; padding: 4px; gap: 4px; margin-top: 12px; }
+.seg div { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; color: var(--t2); }
+.seg .on { background: var(--s); color: var(--t); font-weight: 700; box-shadow: 0 1px 3px rgba(6,18,48,.12); border: 1px solid var(--b); }
+.lbl { font-size: 13px; color: var(--t3); margin-top: 12px; }
+.veh { display: flex; align-items: center; gap: 10px; border: 1px solid var(--b); border-radius: 14px; padding: 6px 12px 6px 6px; margin-top: 8px; min-height: 64px; background: var(--s); }
+.veh.sel { border: 2px solid var(--blue); background: var(--blueBg); padding: 5px 11px 5px 5px; }
+.veh img { width: 72px; height: 52px; object-fit: contain; flex: none; }
+.vm { flex: 1; min-width: 0; }
+.vm b { font-size: 16px; display: block; }
+.vm span { font-size: 13px; color: var(--t2); }
+.vp { text-align: right; }
+.vp b { display: block; font-size: 16px; font-weight: 700; }
+.vp span { font-size: 13px; color: var(--ok); }
+.veh.off { opacity: 1; }
+.veh.off img { filter: grayscale(1); opacity: .55; }
+.veh.off .vp span { color: var(--t3); }
+.money { display: inline-block; background: #FDF3D3; color: #6B4E00; border-radius: 8px; padding: 1px 6px; }
+.dark .money { background: #2C2715; color: #F6C22B; }
+.payrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+.payrow .ic { color: var(--t2); }
+.payrow a { margin-left: auto; color: var(--blueT); font-weight: 700; text-decoration: none; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; margin-top: 12px; width: 100%; border: 0; }
+.btn.gold { background: #F6C22B; color: #061230; }
+.btn.quiet { background: var(--s); color: var(--t); border: 1px solid var(--b); }
+.note { display: flex; gap: 10px; padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; margin-top: 12px; }
+.note.info { background: var(--blueBg); color: var(--t); }
+.note.info .ic { color: var(--blueT); }
+.note.warn { background: var(--warnBg); color: var(--t); }
+.note.warn .ic { color: var(--warn); }
+.note b { display: block; }
+
+/* tabs */
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 4; }
+.tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--t3); position: relative; }
+.tabs .on { color: var(--blueT); font-weight: 700; }
+.tabs .on::before { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--blue); }
+
+/* trip */
+.drv { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.av { width: 52px; height: 52px; border-radius: 50%; background: var(--blueBg); color: var(--blueT); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex: none; }
+.plate { margin-left: auto; border: 2px solid var(--t); border-radius: 8px; padding: 4px 8px; font-weight: 700; font-size: 14px; }
+.pin { display: flex; align-items: center; gap: 12px; background: var(--s2); border-radius: 14px; padding: 12px; margin-top: 12px; }
+.pin .d { display: flex; gap: 6px; margin-left: auto; }
+.pin .d span { width: 40px; height: 48px; border-radius: 10px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+.acts { display: flex; gap: 8px; margin-top: 12px; }
+.acts div { flex: 1; height: 56px; border-radius: 14px; border: 1px solid var(--b); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--t2); }
+.foot a { margin-left: auto; color: var(--bad); font-weight: 700; text-decoration: none; }
+.rsum { display:flex; align-items:center; gap:8px; font-size:14px; } .rsum .ic { color: var(--blueT); } .rsum span { margin-left:auto; color: var(--t2); }
+.peek { font-size:13px; color: var(--blueT); text-align:center; margin-top:6px; }
+.bar { height:6px; border-radius:3px; background: var(--s2); margin-top:12px; overflow:hidden; } .bar i { display:block; width:40%; height:100%; background: var(--blue); border-radius:3px; }
+.stars { display:flex; gap:8px; margin-top:6px; } .stars span { width:44px; height:44px; display:flex; align-items:center; justify-content:center; color: var(--b); } .stars span .ic { width:32px; height:32px; } .stars .on { color:#F6C22B; } .stars .on .ic { fill:#F6C22B; }
+.tag.on2 { border:2px solid var(--blue); background: var(--blueBg); font-weight:700; }
+.plain { position:absolute; top:44px; left:0; right:0; bottom:64px; padding:8px 18px; overflow:hidden; }
+.ptop { display:flex; align-items:center; gap:10px; justify-content:space-between; margin:8px 0 12px; } .ptop b { font-size:18px; }
+.card { background: var(--s); border:1px solid var(--b); border-radius:16px; padding:14px; }
+.rrow { display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-bottom:1px solid var(--b); } .rrow.tot { font-size:16px; border:0; } .rrow span { color: var(--t2); } .rrow.tot span { color: var(--t); font-weight:700; }
+.hrow { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--b); min-height:64px; }
+.hrow .fmain span, .place .fmain span { font-size:13px; color: var(--t3); }
+.st.ok { color: var(--ok); } .st.bad { color: var(--bad); } .vp .st { font-size:13px; }
+.inp { border:1px solid var(--b); border-radius:14px; padding:8px 12px; margin-top:10px; min-height:56px; display:flex; flex-direction:column; justify-content:center; } .inp b { font-size:16px; } .inp.tall { min-height:84px; justify-content:flex-start; }
+.offer { display:flex; align-items:center; justify-content:center; gap:22px; margin:16px 0 6px; } .offer b { font-size:32px; } .offer .round { font-size:24px; font-weight:700; }
+.qr { border:2px dashed var(--blue); border-radius:16px; height:170px; margin-top:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color: var(--blueT); } .qr .ic { width:40px; height:40px; } .qr b { color: var(--t); font-size:16px; }
+.or { text-align:center; color: var(--t3); font-size:13px; margin-top:10px; }
+.wal { display:flex; align-items:center; justify-content:space-between; background: var(--s2); border-radius:16px; padding:12px 14px; margin:14px 0 6px; } .wal b { display:block; font-size:20px; }
+.sdot { width: 10px; height: 10px; border-radius: 50%; background: #8F99AD; flex: none; } .sdot.on { background: #0F7552; box-shadow: 0 0 0 3px #E5F5EE; }
+.hot { position: absolute; top: 106px; left: 12px; z-index: 4; height: 36px; border-radius: 18px; background: #FDF3D3; color: #6B4E00; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; font-weight: 700; }
+.earn { display: flex; align-items: flex-end; justify-content: space-between; } .earn b { display: block; font-size: 32px; } .earn a { color: var(--blueT); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 2px; font-size: 14px; }
+.kpis { display: flex; border: 1px solid var(--b); border-radius: 14px; margin-top: 12px; } .kpis div { flex: 1; padding: 8px 12px; } .kpis div + div { border-left: 1px solid var(--b); } .kpis b { display: block; font-size: 18px; }
+.debt { border: 1px solid var(--b); border-radius: 14px; padding: 10px 12px; margin-top: 12px; } .dh { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .dh a { color: var(--blueT); font-weight: 700; text-decoration: none; font-size: 14px; white-space: nowrap; }
+.dbar { height: 8px; border-radius: 4px; background: var(--s2); margin: 8px 0; overflow: hidden; } .dbar i { display: block; height: 100%; background: #E0AC12; border-radius: 4px; }
+.code { display: flex; align-items: center; justify-content: space-between; background: var(--s2); border-radius: 14px; padding: 10px 12px; margin-top: 12px; } .code b { display: block; font-size: 24px; letter-spacing: 3px; }
+.req { display: flex; gap: 14px; align-items: center; } .ring { width: 64px; height: 64px; position: relative; flex: none; } .ring svg { width: 64px; height: 64px; } .ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.req .big { display: block; font-size: 32px; line-height: 1.15; } .offer2 { background: var(--blueBg); color: var(--blueT); border-radius: 6px; padding: 0 6px; font-weight: 700; }
+.av.sm { width: 32px; height: 32px; font-size: 13px; }
+.two { display: flex; gap: 10px; } .two .btn:first-child { flex: 0 0 38%; }
+.nav { position: absolute; top: 52px; left: 12px; right: 12px; z-index: 4; background: var(--navy); color: #fff; border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; min-height: 76px; } .nav > .ic { width: 32px; height: 32px; color: #F6C22B; } .nav b { display: block; font-size: 20px; } .nav span { font-size: 14px; color: #C9D1E3; } .nav div { flex: 1; } .nav .round { background: #B8860B; color: #fff; border: 0; }
+.pin2 { display: flex; gap: 10px; justify-content: center; margin: 14px 0 10px; } .pin2 span { width: 56px; height: 64px; border-radius: 12px; border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; } .pin2 .cur { border: 2px solid var(--blue); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .pad span { height: 48px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; border-radius: 10px; background: var(--s2); } .pad span:empty { background: none; }
+.bars { display: flex; gap: 8px; align-items: flex-end; height: 120px; margin-top: 12px; } .bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: flex-end; height: 100%; } .bars i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--blueBg); } .bars i.hi { background: var(--blue); } .bars span { font-size: 13px; color: var(--t3); }
+.st.warn { color: var(--warn); } .place .st { font-size: 13px; font-weight: 700; }
+.note.bad2 { background: var(--badBg); color: var(--t); } .note.bad2 .ic { color: var(--bad); }
+.stars .on svg { fill: #F6C22B; }
+.gbar { height: 8px; border-radius: 4px; background: var(--s2); margin: 8px 0 4px; overflow: hidden; } .gbar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
+.gh { display: flex; justify-content: space-between; align-items: center; }
+.steps { display: flex; gap: 6px; margin: 2px 0 10px; } .steps div { flex: 1; } .steps i { display: block; height: 6px; border-radius: 3px; background: var(--s2); } .steps .done i { background: #0F7552; } .steps .now i { background: var(--blue); } .steps span { font-size: 13px; color: var(--t3); } .steps .now span { color: var(--t); font-weight: 700; }
+.row2 { display: flex; align-items: center; } .lnk { color: var(--blueT); font-weight: 700; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; } .center2 { display: flex; justify-content: center; }
+.qr { width: 200px; height: 200px; margin: 10px auto; display: block; } .card.center, .plain.center { text-align: center; }
+.okc { width: 72px; height: 72px; border-radius: 50%; background: #E5F5EE; color: #0F7552; display: flex; align-items: center; justify-content: center; margin: 24px auto 8px; } .okc .ic { width: 36px; height: 36px; }
+.money2 { font-size: 15px; white-space: nowrap; } .st.bad { color: var(--bad); }
+.note.warn2 { background: #FDF3D3; color: #3D2E00; } .note.warn2 .ic { color: #8A6100; }
+.chead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; } .chead img { width: 40px; height: 40px; border-radius: 12px; } .dto { flex: 1; min-width: 0; } .dto b { display: flex; align-items: center; gap: 2px; font-size: 15px; white-space: nowrap; overflow: hidden; } .dto .sub { display: block; font-size: 13px; }
+.round { position: relative; } .round em { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--blue); color: #fff; font: 700 13px/18px Outfit; font-style: normal; text-align: center; }
+.srch { display: flex; align-items: center; gap: 8px; height: 48px; border-radius: 14px; background: var(--s2); padding: 0 14px; color: var(--t3); font-size: 15px; }
+.live { display: flex; align-items: center; gap: 10px; border: 1px solid var(--b); border-left: 4px solid var(--blue); border-radius: 14px; padding: 10px 12px; margin-top: 12px; background: var(--s); } .vm { flex: 1; min-width: 0; } .vm b { display: block; font-size: 15px; } .vm span { display: block; font-size: 13px; color: var(--t2); }
+.svc { display: flex; gap: 8px; margin: 14px 0 6px; } .svc span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; } .svc i { width: 64px; height: 64px; border-radius: 18px; background: var(--s2); display: flex; align-items: center; justify-content: center; color: var(--blueT); } .svc .ic { width: 28px; height: 28px; }
+.h3 { font-size: 18px; } .shoprow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--b); } .lgo { width: 52px; height: 52px; border-radius: 14px; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 16px; flex: none; } .lgo.big2 { width: 64px; height: 64px; font-size: 20px; }
+.rate { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 700; } .st2 { font-size: 13px; color: var(--t2); white-space: nowrap; }
+.offer { display: flex; align-items: center; gap: 10px; border-radius: 14px; background: var(--blueBg); padding: 10px 12px; margin-top: 12px; }
+.plain.nb { bottom: 0; } .cover { height: 120px; margin: 0 -18px; background: #E9ECF2; display: flex; align-items: flex-start; gap: 8px; padding: 10px 18px; } .dark .cover { background: #1A1F2B; }
+.shead { display: flex; gap: 12px; align-items: center; margin-top: -26px; } .shead .lgo { border: 3px solid var(--s); } .okt { color: #0F7552; font-weight: 700; font-size: 14px; }
+.segs { display: flex; border-bottom: 1px solid var(--b); margin: 12px 0 8px; } .segs span { flex: 1; text-align: center; padding: 12px 0; font-weight: 700; color: var(--t2); font-size: 15px; } .segs .on { color: var(--blueT); box-shadow: inset 0 -3px 0 var(--blue); }
+.itrow { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--b); } .itrow .pr { margin-top: 4px; } .ph { width: 88px; height: 80px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: rgba(6,18,48,.35); position: relative; flex: none; } .ph .ic { width: 30px; height: 30px; }
+.ph .add, .ph .q { position: absolute; right: -6px; bottom: -6px; width: 36px; height: 36px; border-radius: 50%; background: var(--s); border: 1px solid var(--b); color: var(--blueT); display: flex; align-items: center; justify-content: center; font-weight: 700; } .ph .q { background: var(--blue); color: #fff; border: 0; }
+.cartbar { position: absolute; left: 18px; right: 18px; bottom: 16px; height: 52px; border-radius: 14px; background: #F6C22B; color: #061230; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 15px; }
+.opt { display: flex; align-items: center; gap: 10px; border: 1px solid var(--b); border-radius: 14px; padding: 8px 12px; margin-top: 8px; } .opt.on { border: 2px solid var(--blue); } .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--b2, #B8C0CF); flex: none; } .opt.on .radio { border: 6px solid var(--blue); } .pr2 { font-size: 15px; white-space: nowrap; }
+.good { color: #0F7552; } .sheet.nb2 { bottom: 0; } .drv { display: flex; align-items: center; gap: 10px; margin: 8px 0; } .drv .vm b { font-size: 15px; }
+.card.left { text-align: left; } .card .stars { margin: 6px 0 10px; }
+.ord { border-bottom: 1px solid var(--b); padding: 10px 0; } .ord .lnk { min-height: 36px; } .st3 { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 8px; } .st3.ok { background: #E5F5EE; color: #0F7552; } .st3.bad { background: var(--badBg); color: var(--bad); }
+.bar4 { display: flex; gap: 6px; margin: 8px 0 12px; } .bar4 i { flex: 1; height: 6px; border-radius: 3px; background: var(--s2); } .bar4 i.on { background: var(--blue); } .bottom { position: absolute; left: 18px; right: 18px; bottom: 16px; }
+.dim { background: rgba(6,18,48,.45); top: 0; } .sheet.tall { top: 150px; } .ph.big3 { width: 100%; height: 150px; margin-bottom: 10px; }
+.exr { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--b); font-size: 15px; } .cb { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #B8C0CF; display: flex; align-items: center; justify-content: center; } .cb.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.stepper { display: flex; align-items: center; gap: 14px; border: 1px solid var(--b); border-radius: 14px; height: 48px; padding: 0 12px; } .stepper b { font-size: 18px; }
+.empty { text-align: center; padding: 18px 8px 6px; } .bigi { width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; display: flex !important; align-items: center; justify-content: center; }
+.ptop { justify-content: flex-start !important; gap: 12px; }
+.chips { flex-wrap: nowrap !important; overflow: hidden; } .chips .tag { flex: none; }
+.stars .on .ic, .stars .on svg { fill: #F6C22B; color: #C99A0E; }
+.center > .sub { margin-bottom: 12px; }
+.bigi .ic { width: 32px; height: 32px; } .bigi { background: var(--s2); color: var(--blueT); }
+/* Customer Delivery accent = GOLD (Dagi 20 Dec 2026). Fills #F6C22B, lines/rings #B8860B (3:1), text #8A6100 (AA 5.5:1). */
+.light { --blue:#B8860B; --blueT:#8A6100; --blueBg:#FDF3D3; }
+.dark { --blue:#F6C22B; --blueT:#F6C22B; --blueBg:#2C2715; }
+.tabs .on::before { background: #F6C22B; } .segs .on { box-shadow: inset 0 -3px 0 #F6C22B; }
+.ph .q, .round em { background: #F6C22B !important; color: #061230 !important; }
+.live { border-left-color: #F6C22B !important; }
+.pv .h3 { font-size: 18px; } .sec { margin: 14px 0 8px; }
+.hero { position: relative; height: 168px; border-radius: 20px; overflow: hidden; margin-top: 12px; } .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hl { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(6,18,48,.78); border-radius: 14px; padding: 10px 12px; color: #fff; } .hl b { display: block; font-size: 18px; } .hl span { font-size: 13px; color: #DDE3EF; } .hl .gl { color: #F6C22B; font-weight: 700; letter-spacing: 1px; }
+.dots { position: absolute; top: 12px; right: 14px; display: flex; gap: 4px; } .dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.6); } .dots i.on { width: 18px; background: #F6C22B; }
+.cats { display: flex; justify-content: space-between; margin-top: 14px; } .cats span { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; width: 62px; } .cats img, .sk.circ { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; display: block; }
+.hs { display: flex; gap: 10px; overflow: hidden; margin-right: -18px; }
+.again { flex: none; width: 132px; } .again img { width: 132px; height: 88px; border-radius: 14px; object-fit: cover; display: block; } .again b { display: block; font-size: 14px; margin-top: 6px; } .again span { font-size: 13px; color: var(--t2); }
+.pcard { position: relative; border-radius: 18px; overflow: hidden; background: var(--s); border: 1px solid var(--b); } .pimg { width: 100%; height: 132px; object-fit: cover; display: block; } .pbody { padding: 10px 12px; } .pbody b { font-size: 16px; }
+.ptag { position: absolute; top: 10px; left: 10px; background: #F6C22B; color: #061230; font-weight: 700; font-size: 13px; border-radius: 8px; padding: 3px 8px; } .pfav { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.92); color: #061230; display: flex; align-items: center; justify-content: center; }
+.pmeta { display: flex; gap: 14px; margin-top: 4px; font-size: 13px; color: var(--t2); } .pmeta span { display: inline-flex; align-items: center; gap: 4px; }
+.cover2 { position: relative; height: 190px; margin: -8px -18px 0; } .cover2 img { width: 100%; height: 100%; object-fit: cover; display: block; } .cbar { position: absolute; top: 10px; left: 18px; right: 18px; display: flex; gap: 8px; } .cbar .round { background: rgba(255,255,255,.95); color: #061230; }
+.shead2 { display: flex; gap: 12px; align-items: flex-end; margin-top: -30px; position: relative; } .slogo { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; border: 4px solid var(--s); }
+.chips2 { display: flex; gap: 10px; font-size: 13px; color: var(--t2); } .chips2 span { display: inline-flex; align-items: center; gap: 3px; }
+.pop { flex: none; width: 124px; position: relative; } .pop img { width: 124px; height: 96px; border-radius: 14px; object-fit: cover; display: block; } .pop b { display: block; font-size: 14px; margin-top: 6px; } .pr3 { font-size: 13px; color: var(--t2); }
+.padd { position: absolute; top: 60px; right: 6px; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #061230; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(6,18,48,.2); }
+.ph.phot { overflow: visible; background: none; } .ph.phot img { width: 88px; height: 80px; border-radius: 12px; object-fit: cover; display: block; }
+.cartbar .cnt { width: 26px; height: 26px; border-radius: 50%; background: #061230; color: #F6C22B; display: flex; align-items: center; justify-content: center; font-weight: 700; } .cartbar { gap: 10px; } .cartbar b:last-child { margin-left: auto; }
+.ibig { position: relative; height: 250px; margin: -8px -18px 0; } .ibig img { width: 100%; height: 100%; object-fit: cover; display: block; } .ix { position: absolute; top: 10px; right: 18px; background: rgba(255,255,255,.95); color: #061230; }
+.with { display: flex; gap: 8px; } .with span { flex: 1; display: flex; align-items: center; gap: 8px; border: 1px solid var(--b); border-radius: 12px; padding: 6px; font-size: 13px; } .with img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; } .with b { margin-left: auto; }
+.etapill { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: #061230; color: #fff; border-radius: 24px; padding: 8px 18px; display: flex; align-items: baseline; gap: 8px; z-index: 4; } .etapill b { font-size: 24px; color: #F6C22B; } .etapill span { font-size: 14px; }
+.now { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; } .now img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+.av.photo { overflow: hidden; padding: 0; } .av.photo img { width: 100%; height: 100%; object-fit: cover; }
+.pts { display: flex; align-items: center; gap: 8px; background: var(--blueBg); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin: 8px 0; }
+.sk { display: block; background: linear-gradient(90deg, var(--s2), var(--b), var(--s2)); border-radius: 12px; } .sk.hero2 { height: 168px; margin-top: 12px; border-radius: 20px; } .sk.ln { height: 14px; margin: 14px 0 8px; } .sk.ln.s { width: 44px; height: 12px; margin: 0; } .sk.ln.w { width: 50%; } .sk.card2 { flex: none; width: 132px; height: 110px; } .sk.big4 { height: 170px; border-radius: 18px; }
+.dark .pcard { border-color: #262C38; } .dark .hl { background: rgba(13,15,20,.82); border: 1px solid #3A3220; }
+.shead2 { align-items: flex-start !important; } .shead2 > div { padding-top: 36px; }
+.sk { background: #DCE2EC !important; } .dark .sk { background: #262C38 !important; }
+.legend { padding: 0 40px 36px; font-size: 13px; color: #4A5573; max-width: 1900px; line-height: 1.5; }
+.legend b { color: #061230; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; }
+</style>
+<script>
+var U = '../../../delivery/img/etel-icons.svg#i-';
+function I(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '"><use href="' + U + n + '"/></svg>'; }
+function map(h, route, car, pulse) {
+  var s = '<svg class="map" width="390" height="' + h + '" viewBox="0 0 390 ' + h + '">' +
+    '<rect width="390" height="' + h + '" fill="var(--land)"/>' +
+    '<path d="M0 0 H70 C95 120 60 220 90 330 C110 420 70 520 85 ' + h + ' H0Z" fill="var(--water)"/>' +
+    '<rect x="250" y="110" width="110" height="90" rx="14" fill="var(--park)"/>' +
+    '<g stroke="var(--road2)" stroke-width="5" fill="none"><path d="M100 160 H390 M110 300 H390 M95 440 H390 M150 0 V' + h + ' M215 0 V' + h + ' M330 0 V' + h + '"/></g>' +
+    '<g stroke="var(--road)" stroke-width="12" fill="none" stroke-linecap="round"><path d="M260 -10 V' + (h + 10) + '"/><path d="M90 230 C160 222 300 236 400 228"/></g>' +
+    '<g fill="var(--lab)" font-size="13" font-family="Outfit"><text x="275" y="285">Piassa</text><text x="268" y="96">University</text><text x="12" y="390">Lake Hawassa</text><text x="275" y="420">Tabor</text></g>';
+  if (route) s += '<path d="M150 150 C150 215 170 232 232 238 C262 242 268 300 300 360" stroke="var(--blue)" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="300" cy="360" r="9" fill="var(--s)" stroke="var(--blue)" stroke-width="5"/>' +
+    '<path d="M150 158 c-11-15-16-21-16-29a16 16 0 0 1 32 0c0 8-5 14-16 29z" fill="var(--t)"/><circle cx="150" cy="129" r="6" fill="#F6C22B"/>';
+  else s += '<circle cx="290" cy="330" r="26" fill="var(--blue)" opacity=".18"/><circle cx="290" cy="330" r="9" fill="var(--blue)" stroke="#fff" stroke-width="3"/>';
+  if (pulse) s += '<circle cx="290" cy="330" r="70" fill="var(--blue)" opacity=".10"/><circle cx="290" cy="330" r="40" fill="var(--blue)" opacity=".14"/>' + [[200,250],[340,200],[230,420],[350,420]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="var(--navy)" stroke="#fff" stroke-width="2"/>';}).join('');
+  if (car) s += '<circle cx="245" cy="241" r="20" fill="var(--navy)" stroke="#fff" stroke-width="3"/><path d="M237 247 h16 l-2 -10 h-12z" fill="#F6C22B"/>';
+  return s + '</svg>';
+}
+function topBar(am) {
+  return '<div class="top"><span class="pill"><img src="../img/ride-icon-192.png" alt="">ETEL Ride</span><span class="sp"></span>' +
+    '<span class="chip">' + I('pin', 's') + (am ? 'ሀዋሳ' : 'Hawassa') + '</span>' +
+    '<span class="chip" aria-label="Language">' + (am ? 'አማ' : 'EN') + '</span>' +
+    '<span class="round" aria-label="Menu">' + I('menu') + '</span></div>';
+}
+function tabs(am, on) {
+  var t = am ? [['car', 'ይዘዙ'], ['signal', 'መንገድ ላይ'], ['pin', 'ንቁ'], ['history', 'ታሪክ']] : [['car', 'Book'], ['signal', 'Street Hail'], ['pin', 'Active'], ['history', 'History']];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function status() { return '<div class="status"><span>9:41</span><span>4G &nbsp;80%</span></div>'; }
+
+var SET = new URLSearchParams(location.search).get('set') || '1';
+function mapB(route, car, pulse, hex) { var m = map(844, route, car, pulse); if (hex) m = m.replace('</svg>', hexes() + '</svg>'); return m; }
+function hexes() { function h(x, y) { var p = []; for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i + Math.PI / 6; p.push((x + 26 * Math.cos(a)).toFixed(1) + ',' + (y + 26 * Math.sin(a)).toFixed(1)); } return '<polygon points="' + p.join(' ') + '" fill="#F6C22B" fill-opacity=".28" stroke="#E0AC12" stroke-width="1.5"/>'; }
+  return h(300, 250) + h(345, 275) + h(300, 300) + h(160, 500) + h(205, 525); }
+function dTop(state, am) {
+  var on = state === 'on';
+  return '<div class="top"><span class="pill"><img src="../img/driver-icon-192.png" alt=""><span class="sdot ' + (on ? 'on' : '') + '"></span>' + (on ? (am ? 'መስመር ላይ' : 'Online') : (am ? 'ከመስመር ውጭ' : 'Offline')) + '</span><span class="sp"></span>' +
+    '<span class="chip">' + I('pin', 's') + (am ? 'ሀዋሳ' : 'Hawassa') + '</span><span class="chip" aria-label="Language">' + (am ? 'አማ' : 'EN') + '</span>' +
+    '<span class="round" aria-label="Menu">' + I('menu') + '</span></div>';
+}
+function dTabs(on, am) {
+  var t = am ? [['home', 'ቤት'], ['bolt', 'ቅናሾች'], ['wallet', 'ገንዘብ'], ['message', 'መልእክት'], ['user', 'መገለጫ']] : [['home', 'Home'], ['bolt', 'Offers'], ['wallet', 'Money'], ['message', 'Chats'], ['user', 'Profile']];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function debt(v, lim, am) { var pc = Math.min(100, Math.round(v / lim * 100)); return '<div class="debt"><div class="dh"><b>' + (am ? 'ለኢቴል ያለብዎት' : 'You owe Etel') + '</b><b><span class="money">ETB ' + v + '</span> <span class="sub">/ ' + lim + '</span></b></div><div class="dbar"><i style="width:' + pc + '%"></i></div><div class="dh"><span class="sub">At ETB ' + lim + ', cash trips pause until you pay.</span><a href="#">Pay now</a></div></div>'; }
+var SCR = [];
+function steps(n) { var l = ['Confirmed', 'Preparing', 'On the way', 'Delivered']; return '<div class="steps">' + l.map(function (x, i) { return '<div class="' + (i < n + 1 ? 'done' : i === n + 1 ? 'now' : '') + '"><i></i><span>' + x + '</span></div>'; }).join('') + '</div>'; }
+function T(en, am, A) { return A ? am : en; }
+function cHead(A) { return '<div class="chead"><img src="../img/icon-192.png" alt=""><div class="dto"><span class="sub">' + T('Deliver to', 'የሚደርስበት', A) + '</span><b>' + T('Tabor, near St. Gabriel', 'ታቦር፣ ቅዱስ ገብርኤል አጠገብ', A) + ' ' + I('down', 's') + '</b></div><span class="round" aria-label="Cart">' + I('cart') + '<em>2</em></span><span class="round" aria-label="Menu">' + I('menu') + '</span></div>'; }
+function kTabs(on, A) {
+  var t = [['home', T('Home', 'መነሻ', A)], ['receipt', T('Orders', 'ትዕዛዞች', A)], ['star', T('Favorites', 'ተወዳጆች', A)], ['message', T('Messages', 'መልእክቶች', A)], ['user', T('Profile', 'መገለጫ', A)]];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function shop(ini, col, name, info, eta, fee, rate, closed, A) {
+  return '<div class="shoprow"><span class="lgo" style="background:' + col + '">' + ini + '</span><div class="vm"><b>' + name + '</b><span>' + info + '</span><span>' + I('clock', 's') + ' ' + eta + ' · ' + T('Delivery', 'ማድረሻ', A) + ' ETB ' + fee + '</span></div>' + (closed ? '<span class="st2">' + T('Opens 8:00', '8:00 ይከፈታል', A) + '</span>' : '<span class="rate">' + I('star', 's') + rate + '</span>') + '</div>';
+}
+function item(col, name, desc, price, qty) {
+  return '<div class="itrow"><div class="vm"><b>' + name + '</b><span>' + desc + '</span><b class="pr">ETB ' + price + '</b></div><div class="ph" style="background:' + col + '">' + I('food') + (qty ? '<span class="q">' + qty + '</span>' : '<span class="add" aria-label="Add">' + I('plus') + '</span>') + '</div></div>';
+}
+function P(n) { return 'p/' + n + '.jpg'; }
+function img(n, cls) { return '<img class="' + (cls || '') + '" src="' + P(n) + '" alt="">'; }
+function pcard(n, name, info, eta, fee, rate, tag) { return '<div class="pcard">' + img(n, 'pimg') + (tag ? '<span class="ptag">' + tag + '</span>' : '') + '<span class="pfav">' + I('star', 's') + '</span><div class="pbody"><div class="row2"><b>' + name + '</b><span class="sp"></span><span class="rate">' + I('star', 's') + rate + '</span></div><span class="sub">' + info + '</span><div class="pmeta"><span>' + I('clock', 's') + eta + '</span><span>' + I('bike', 's') + 'ETB ' + fee + '</span></div></div></div>'; }
+function again(n, name, what) { return '<div class="again">' + img(n) + '<b>' + name + '</b><span>' + what + '</span></div>'; }
+function coll(n, t, sub) { return '<div class="coll">' + img(n) + '<div class="cl"><b>' + t + '</b><span>' + sub + '</span></div></div>'; }
+</script>
+<style>
+/* ---- Sign-in (one look for every ETEL app) ---- */
+.lg { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.lhero { background: #061230; color: #fff; padding: 56px 24px 64px; position: relative; }
+.lhero .lt { display: flex; align-items: center; gap: 8px; }
+.lhero .lang { margin-left: auto; height: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,.28); color: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-size: 14px; font-weight: 700; }
+.lhero .lang .ic { width: 16px; height: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { width: 44px; height: 44px; border-radius: 50%; }
+.brand b { font-size: 20px; letter-spacing: .5px; }
+.brand span { display: block; font-size: 13px; color: #C9D2E6; font-weight: 400; letter-spacing: 0; }
+.lhero h1 { font-size: 32px; line-height: 1.15; font-weight: 700; margin-top: 28px; }
+.lhero h1 em { font-style: normal; color: #F6C22B; }
+.lhero p { font-size: 16px; color: #C9D2E6; margin-top: 8px; }
+.role { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(246,194,43,.16); color: #F6C22B; font-size: 13px; font-weight: 700; margin-top: 18px; }
+.role .ic { width: 16px; height: 16px; }
+.lcard { background: var(--s); margin-top: -36px; border-radius: 28px 28px 0 0; padding: 24px 22px 18px; flex: 1; position: relative; }
+.lab { font-size: 14px; font-weight: 700; color: var(--t); margin-top: 16px; display: block; }
+.lab:first-child { margin-top: 0; }
+.xin { height: 56px; border: 1.5px solid var(--b); border-radius: 14px; display: flex; align-items: center; gap: 10px; padding: 0 14px; margin-top: 8px; font-size: 16px; color: var(--t); background: var(--s); }
+.xin .xph { color: var(--t3); white-space: nowrap; }
+.xin > .ic { position: static; flex: none; width: 20px; height: 20px; margin: 0; }
+.xin.on { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(184,134,11,.18); }
+.dark .xin.on { box-shadow: 0 0 0 3px rgba(246,194,43,.18); }
+.xin.err { border-color: #C62828; }
+.dark .xin.err { border-color: #F48A80; }
+.cc { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding-right: 10px; border-right: 1px solid var(--b); height: 28px; }
+.flag { width: 22px; height: 15px; border-radius: 3px; overflow: hidden; display: inline-flex; flex-direction: column; }
+.flag i { flex: 1; } .flag i:nth-child(1) { background: #078930; } .flag i:nth-child(2) { background: #FCDD09; } .flag i:nth-child(3) { background: #DA121A; }
+.xin .eye { margin-left: auto; color: var(--t2); }
+.rowx { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 14px; }
+.lnk { color: var(--blueT); font-weight: 700; font-size: 14px; }
+.chk { display: inline-flex; align-items: center; gap: 8px; color: var(--t); }
+.chk i { width: 22px; height: 22px; border-radius: 6px; background: var(--blue); display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+.dark .chk i { color: #061230; }
+.chk i .ic { width: 14px; height: 14px; stroke-width: 3; }
+.xor { display: flex; align-items: center; gap: 12px; color: var(--t3); font-size: 13px; margin: 16px 0 0; }
+.xor::before, .xor::after { content: ""; flex: 1; height: 1px; background: var(--b); }
+.lfoot { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 14px; color: var(--t2); }
+.trust { display: flex; justify-content: center; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--t3); }
+.trust span { display: inline-flex; align-items: center; gap: 4px; }
+.trust .ic { width: 14px; height: 14px; color: var(--ok); }
+.otp { display: flex; gap: 8px; margin-top: 14px; }
+.otp b { flex: 1; height: 60px; border: 1.5px solid var(--b); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+.otp b.on { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(184,134,11,.18); }
+.note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; font-size: 14px; margin-top: 14px; }
+.note .ic { flex: none; margin-top: 1px; }
+.note.bad { background: var(--badBg); color: var(--bad); }
+.note.warn { background: var(--warnBg); color: var(--warn); }
+.note.ok { background: var(--okBg); color: var(--ok); }
+.note.info { background: var(--blueBg); color: var(--t); } .note.info .ic { color: var(--blueT); }
+.errt { color: var(--bad); font-size: 13px; margin-top: 6px; display: flex; gap: 6px; align-items: center; }
+.errt .ic { width: 14px; height: 14px; }
+.apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.app { border: 1.5px solid var(--b); border-radius: 18px; padding: 14px; min-height: 118px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.app.on { border-color: var(--blue); background: var(--blueBg); }
+.app img { width: 44px; height: 44px; border-radius: 12px; }
+.app .ai { width: 44px; height: 44px; border-radius: 12px; background: #061230; color: #F6C22B; display: flex; align-items: center; justify-content: center; }
+.app b { font-size: 16px; } .app span { font-size: 13px; color: var(--t2); }
+.app .tick { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; }
+.app .tick .ic { width: 14px; height: 14px; stroke-width: 3; }
+.stepsx { display: flex; gap: 6px; margin: 4px 0 14px; } .stepsx i { flex: 1; height: 4px; border-radius: 2px; background: var(--b); } .stepsx i.on { background: var(--blue); }
+.meter { display: flex; gap: 4px; margin-top: 8px; } .meter i { flex: 1; height: 4px; border-radius: 2px; background: var(--b); } .meter i.on { background: var(--ok); }
+
+/* ---- Agent app ---- */
+.ahead { position: absolute; top: 44px; left: 0; right: 0; height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 16px; z-index: 4; }
+.ahead img { width: 40px; height: 40px; border-radius: 50%; }
+.ahead .who b { display: block; font-size: 16px; } .ahead .who span { font-size: 13px; color: var(--t2); }
+.ahead .round { box-shadow: none; border: 1px solid var(--b); position: relative; }
+.ahead .round em { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; border-radius: 9px; background: #C62828; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.abody { position: absolute; top: 104px; left: 0; right: 0; bottom: 64px; overflow: hidden; padding: 4px 16px 16px; }
+.abody.nt { bottom: 0; }
+.wcard { background: #061230; color: #fff; border-radius: 22px; padding: 18px; position: relative; overflow: hidden; }
+.wcard .k { font-size: 13px; color: #C9D2E6; } .wcard .big { font-size: 32px; font-weight: 700; color: #F6C22B; line-height: 1.1; margin-top: 4px; } .wcard .big small { font-size: 16px; color: #fff; margin-left: 4px; }
+.wcard .w3 { display: flex; gap: 8px; margin-top: 14px; } .wcard .w3 div { flex: 1; background: rgba(255,255,255,.07); border-radius: 12px; padding: 8px 10px; } .wcard .w3 span { font-size: 13px; color: #C9D2E6; display: flex; align-items: center; gap: 6px; } .wcard .w3 b { font-size: 16px; display: block; margin-top: 2px; }
+.wcard .w3 i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.wcard .wbtn { position: absolute; right: 16px; top: 16px; height: 36px; border-radius: 18px; background: #F6C22B; color: #061230; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; }
+.qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.qa div { background: var(--s); border: 1px solid var(--b); border-radius: 16px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; text-align: center; line-height: 1.15; }
+.qa div i { width: 40px; height: 40px; border-radius: 12px; background: var(--blueBg); color: var(--blueT); display: flex; align-items: center; justify-content: center; }
+.qa div.main i { background: #F6C22B; color: #061230; }
+.sec { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 8px; } .sec b { font-size: 16px; } .sec a { font-size: 14px; color: var(--blueT); font-weight: 700; }
+.box { background: var(--s); border: 1px solid var(--b); border-radius: 18px; padding: 14px; }
+.today { display: flex; } .today div { flex: 1; text-align: center; } .today div + div { border-left: 1px solid var(--b); } .today b { font-size: 20px; display: block; } .today span { font-size: 13px; color: var(--t2); }
+.prog { display: flex; align-items: center; gap: 12px; } .prog + .prog { border-top: 1px solid var(--b); margin-top: 10px; padding-top: 10px; }
+.av { width: 44px; height: 44px; border-radius: 50%; background: var(--blueBg); color: var(--blueT); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: none; }
+.pbar { height: 6px; border-radius: 3px; background: var(--b); margin-top: 6px; overflow: hidden; } .pbar i { display: block; height: 100%; background: var(--blue); border-radius: 3px; }
+.prog .pm { flex: 1; min-width: 0; } .prog .pm b { font-size: 15px; } .prog .pm span { font-size: 13px; color: var(--t2); }
+.pill2 { height: 28px; border-radius: 14px; padding: 0 10px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.pill2.ok { background: var(--okBg); color: var(--ok); } .pill2.wait { background: var(--warnBg); color: var(--warn); } .pill2.new { background: var(--s2); color: var(--t2); } .pill2.bad { background: var(--badBg); color: var(--bad); }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 74px; margin-top: 10px; } .bars i { flex: 1; background: var(--blueBg); border-radius: 4px 4px 0 0; } .bars i.on { background: #F6C22B; }
+.dlab { display: flex; justify-content: space-between; font-size: 13px; color: var(--t3); margin-top: 6px; }
+.qrbox { background: #fff; border-radius: 24px; padding: 20px; text-align: center; border: 1px solid var(--b); }
+.dark .qrbox { border: 0; }
+.qrbox .qcode { font-size: 32px; font-weight: 700; letter-spacing: 6px; color: #061230; margin-top: 10px; }
+.qrbox .cs { font-size: 14px; color: #4A5573; }
+.xqr { width: 210px; height: 210px; margin: 0 auto; display: block; }
+.btn3 { display: flex; gap: 8px; } .btn3 .btn { flex: 1; font-size: 14px; height: 48px; margin-top: 10px; }
+.lrow { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; } .lrow + .lrow { border-top: 1px solid var(--b); }
+.lrow .ri { width: 40px; height: 40px; border-radius: 12px; background: var(--s2); color: var(--t2); display: flex; align-items: center; justify-content: center; flex: none; }
+.lrow .rm { flex: 1; } .lrow .rm b { font-size: 15px; display: block; } .lrow .rm span { font-size: 13px; color: var(--t2); }
+.seg { display: flex; background: var(--s2); border-radius: 14px; padding: 4px; gap: 4px; } .seg span { flex: 1; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--t2); } .seg span.on { background: var(--s); color: var(--t); box-shadow: 0 1px 4px rgba(6,18,48,.12); }
+.xveh { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--b); border-radius: 16px; padding: 8px 12px; margin-top: 8px; } .xveh.on { border-color: var(--blue); background: var(--blueBg); }
+.xveh img { width: 56px; height: 40px; object-fit: contain; } .xveh .rm { flex: 1; } .xveh .rm b { font-size: 15px; display: block; } .xveh .rm span { font-size: 13px; color: var(--t2); } .xveh .pr { font-weight: 700; font-size: 16px; }
+.minimap { height: 120px; border-radius: 16px; overflow: hidden; position: relative; border: 1px solid var(--b); }
+.kind { display: flex; gap: 12px; align-items: center; } .kind + .kind { border-top: 1px solid var(--b); margin-top: 12px; padding-top: 12px; }
+.kind .ki { width: 52px; height: 52px; border-radius: 14px; background: #061230; color: #F6C22B; display: flex; align-items: center; justify-content: center; flex: none; } .kind .ki .ic { width: 24px; height: 24px; }
+.kind .rm { flex: 1; } .kind .rm b { font-size: 16px; display: block; } .kind .rm span { font-size: 13px; color: var(--t2); }
+.xearn { text-align: right; } .xearn span { font-size: 13px; color: var(--t2); display: block; } .xearn b { font-size: 16px; }
+.c3 { display: flex; gap: 8px; } .c3 div { flex: 1; background: var(--s); border: 1px solid var(--b); border-radius: 14px; padding: 10px 12px; } .c3 span { font-size: 13px; color: var(--t2); } .c3 b { font-size: 20px; display: block; }
+.tl { margin-top: 8px; } .tl div { display: flex; gap: 12px; position: relative; padding-bottom: 18px; } .tl div::before { content: ""; position: absolute; left: 11px; top: 26px; bottom: 0; width: 2px; background: var(--b); } .tl div:last-child::before { display: none; }
+.tl i { width: 24px; height: 24px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: var(--s2); border: 2px solid var(--b); }
+.tl .done i { background: var(--ok); border-color: var(--ok); color: #fff; } .tl .now i { border-color: var(--blue); background: var(--s); } .tl .now i::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+.tl i .ic { width: 14px; height: 14px; stroke-width: 3; } .tl b { font-size: 15px; display: block; } .tl span { font-size: 13px; color: var(--t2); }
+.atabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 5; }
+.atabs span { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; color: var(--t2); position: relative; }
+.atabs span.on { color: var(--blueT); font-weight: 700; } .atabs span.on::before { content: ""; position: absolute; top: 0; left: 26%; right: 26%; height: 3px; border-radius: 0 0 3px 3px; background: #F6C22B; }
+.atabs .mid i { width: 52px; height: 52px; border-radius: 50%; background: #F6C22B; color: #061230; display: flex; align-items: center; justify-content: center; margin-top: -26px; box-shadow: 0 4px 12px rgba(6,18,48,.25); }
+.ab { font-family: 'Noto Sans Ethiopic', 'Outfit', sans-serif; }
+</style>
+<script>
+function flag() { return '<span class="flag"><i></i><i></i><i></i></span>'; }
+function lhero(A, title, sub, role) {
+  return '<div class="lhero">' + '<div class="lt"><div class="brand"><img src="../img/icon-192.png" alt=""><b>ETEL<span>' + T('Etel Group · Hawassa', 'ኢቴል ግሩፕ · ሀዋሳ', A) + '</span></b></div><span class="lang">' + I('globe') + (A ? 'English' : 'አማርኛ') + '</span></div>' +
+    '<h1>' + title + '</h1><p>' + sub + '</p>' + (role ? '<span class="role">' + I(role[0]) + role[1] + '</span>' : '') + '</div>';
+}
+function phoneInp(A, val, on, err) { return '<label class="lab">' + T('Phone number or EtelID', 'ስልክ ቁጥር ወይም EtelID', A) + '</label><div class="xin' + (on ? ' on' : '') + (err ? ' err' : '') + '"><span class="cc">' + flag() + '+251</span>' + (val ? '<b style="font-weight:400">' + val + '</b>' : '<span class="xph">9X XXX XXXX</span>') + '</div>'; }
+function passInp(A, val, err) { return '<label class="lab">' + T('Password', 'የይለፍ ቃል', A) + '</label><div class="xin' + (err ? ' err' : '') + '">' + I('lock') + (val ? '<b style="letter-spacing:3px">••••••••</b>' : '<span class="xph">' + T('Enter your password', 'የይለፍ ቃል ያስገቡ', A) + '</span>') + '<span class="eye">' + I('eye') + '</span></div>'; }
+function signIn(A, o) {
+  o = o || {};
+  return status().replace('class="status"', 'class="status" style="color:#fff"') + '<div class="lg' + (A ? ' ab' : '') + '">' + lhero(A, o.title || T('Welcome <em>back</em>', 'እንኳን <em>ደህና</em> መጡ', A), o.sub || T('One sign-in for every ETEL app.', 'ለሁሉም የኢቴል መተግበሪያዎች አንድ መግቢያ።', A), o.role) +
+    '<div class="lcard">' + phoneInp(A, o.phone, o.on) + passInp(A, o.pass) +
+    '<div class="rowx"><span class="chk"><i>' + I('check') + '</i>' + T('Keep me signed in', 'እንደገባሁ ይቆይ', A) + '</span><span class="lnk">' + T('Forgot password?', 'የይለፍ ቃል ረሱ?', A) + '</span></div>' +
+    '<div class="btn gold" style="margin-top:18px">' + T('Sign in', 'ግባ', A) + '</div>' +
+    '<div class="lfoot">' + (o.foot || T('New to ETEL? ', 'አዲስ ነዎት? ', A) + '<span class="lnk">' + T('Create your EtelID', 'EtelID ይፍጠሩ', A) + '</span>') +
+    '<div class="trust"><span>' + I('shield') + T('Secure EtelID', 'ደህንነቱ የተጠበቀ', A) + '</span><span>' + I('help') + T('Help', 'እገዛ', A) + '</span></div></div></div></div>';
+}
+var LSCR = [];
+LSCR.push(['L1. Sign in (every app)', 'ONE sign-in look for Ride, Delivery, Driver, Courier, Shop, Agent and Staff. Navy top with the logo, a white card with only what is needed: phone with +251 already there, password, one gold Sign in. No SMS sign-in (decided: password only, so no SMS cost). No floating buttons, no emoji, no gold frame.', 'light', function () { return signIn(false, { phone: '91 123 4567', pass: 1, on: 1 }); }]);
+LSCR.push(['L2. Sign in (dark)', 'The same page in dark mode: it follows the phone setting, so there is no moon button on the page. Gold only on the main button and the word "back".', 'dark', function () { return signIn(false); }]);
+LSCR.push(['L3. Sign in (Amharic)', 'Amharic is one tap away at the top (the page also starts in the phone language). Every word is a DRAFT until a native speaker checks it.', 'light', function () { return signIn(true); }]);
+LSCR.push(['L4. Enter the code (reset and staff)', 'ONE 6-box code screen, used in two places that already exist on the server: the "Forgot password" SMS code, and the staff two-step code (authenticator app). Big boxes, the code fills in by itself on Android. Resend after 45 seconds. Not used for normal sign-in.', 'light', function () {
+  return status().replace('class="status"', 'class="status" style="color:#fff"') + '<div class="lg">' + lhero(false, 'Enter the <em>code</em>', 'We sent 6 numbers to +251 91 123 4567.') +
+    '<div class="lcard"><span class="lnk">' + I('left', 's') + ' Change number</span><div class="otp"><b>4</b><b>8</b><b>2</b><b class="on">|</b><b></b><b></b></div>' +
+    '<div class="rowx"><span class="sub">Did not get it?</span><span class="sub">Send again in <b style="color:var(--t)">0:45</b></span></div>' +
+    '<div class="note info">' + I('shield') + '<span>ETEL never asks for this code by phone call. Do not share it.</span></div>' +
+    '<div class="btn gold" style="margin-top:18px;opacity:.45">Continue</div></div></div>'; }]);
+LSCR.push(['L5. Problems, said clearly', 'Wrong password: a red line under the field with what to do, and how many tries are left. No signal: a calm note, the typed phone stays. Too many tries: the wait time in minutes (the server already counts tries).', 'light', function () {
+  return status().replace('class="status"', 'class="status" style="color:#fff"') + '<div class="lg">' + lhero(false, 'Welcome <em>back</em>', 'One sign-in for every ETEL app.') +
+    '<div class="lcard"><div class="note warn" style="margin-top:0">' + I('signal') + '<span><b>No internet.</b> Check your data or Wi-Fi. We will try again by itself.</span></div>' + phoneInp(false, '91 123 4567') +
+    '<label class="lab">Password</label><div class="xin err">' + I('lock') + '<b style="letter-spacing:3px">••••••</b><span class="eye">' + I('eye') + '</span></div><div class="errt">' + I('alert') + 'Wrong password. 2 tries left, then wait 15 minutes.</div>' +
+    '<div class="rowx"><span></span><span class="lnk">Forgot password?</span></div><div class="btn gold" style="margin-top:14px">Try again</div></div></div>'; }]);
+LSCR.push(['L6. Which app? (only when needed)', 'When one account is a rider AND a driver (or an agent), we ask once which app to open. "Remember" skips this next time. One role = no question, the right app opens.', 'light', function () {
+  function ap(img, ic, n, s, on) { return '<div class="app' + (on ? ' on' : '') + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="ai">' + I(ic) + '</span>') + '<b>' + n + '</b><span>' + s + '</span>' + (on ? '<span class="tick">' + I('check') + '</span>' : '') + '</div>'; }
+  return status().replace('class="status"', 'class="status" style="color:#fff"') + '<div class="lg">' + lhero(false, 'Hello, <em>Hana</em>', 'Your account works in 3 apps. Where to?') +
+    '<div class="lcard"><div class="apps" style="margin-top:0">' + ap('../img/icon-192.png', 0, 'ETEL Ride', 'Book a ride', 1) + ap(0, 'food', 'Delivery', 'Food, shops, packages') + ap(0, 'idcard', 'Agent', 'Your code, riders, pay') + ap(0, 'car', 'Driver', 'Not approved yet') + '</div>' +
+    '<div class="rowx"><span class="chk"><i>' + I('check') + '</i>Remember my choice</span></div><div class="btn gold" style="margin-top:16px">Open ETEL Ride</div></div></div>'; }]);
+LSCR.push(['L7. Staff sign-in (Admin)', 'Staff use the SAME look with a "Staff" badge. The 5 role buttons (Dispatcher, Finance...) go away: the account already knows the role. After the password, the two-step authenticator code (it exists today; new look = the L4 screen). Only "Sign in with EtelID", no self sign-up.', 'light', function () {
+  return status().replace('class="status"', 'class="status" style="color:#fff"') + '<div class="lg">' + lhero(false, 'Staff <em>sign-in</em>', 'For Etel Group staff only. Every sign-in is recorded.', ['shield', 'Staff · Admin']) +
+    '<div class="lcard">' + phoneInp(false, '90 000 0000') + passInp(false, 1) + '<div class="rowx"><span></span><span class="lnk">Forgot password?</span></div><div class="btn gold" style="margin-top:16px">Sign in</div>' +
+    '<div class="xor">or</div><div class="btn quiet">' + I('idcard') + 'Sign in with EtelID</div>' +
+    '<div class="lfoot">No account? Ask the Super Admin to add you.<div class="trust"><span>' + I('lock') + 'Two-step sign-in on</span></div></div></div></div>'; }]);
+LSCR.push(['L8. Forgot password', 'Three short steps with a bar: phone, code, new password. A strength bar and plain rules ("8 or more letters and numbers"). At the end: "Password changed" and you are signed in.', 'light', function () {
+  return status().replace('class="status"', 'class="status" style="color:#fff"') + '<div class="lg">' + lhero(false, 'New <em>password</em>', 'Step 3 of 3. Choose one you will remember.') +
+    '<div class="lcard"><div class="stepsx"><i class="on"></i><i class="on"></i><i class="on"></i></div><label class="lab">New password</label><div class="xin on">' + I('lock') + '<b style="letter-spacing:3px">••••••••••</b><span class="eye">' + I('eye') + '</span></div><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="sub" style="margin-top:6px;color:var(--ok)">Strong. 8 or more letters and numbers.</div>' +
+    '<label class="lab">Type it again</label><div class="xin">' + I('lock') + '<b style="letter-spacing:3px">••••••••••</b><span class="eye" style="color:var(--ok)">' + I('check') + '</span></div>' +
+    '<div class="btn gold" style="margin-top:20px">Save and sign in</div></div></div>'; }]);
+
+/* ---------- AGENT ---------- */
+function aHead(A, title, sub) { return status() + '<div class="ahead"><img src="../../../delivery/agent/logo-128.webp" alt=""><div class="who"><b>' + title + '</b><span>' + sub + '</span></div><span class="sp"></span><span class="round">' + I('bell') + '<em>2</em></span><span class="round">' + I('globe') + '</span></div>'; }
+function aTabs(on, A) { var L = [['home', T('Home', 'ቤት', A)], ['users', T('Riders', 'ተሳፋሪዎች', A)], ['grid', T('My code', 'ኮዴ', A)], ['wallet', T('Pay', 'ክፍያ', A)], ['user', T('Me', 'እኔ', A)]];
+  return '<div class="atabs">' + L.map(function (x, i) { return i === 2 ? '<span class="mid' + (on === 2 ? ' on' : '') + '"><i>' + I('grid') + '</i>' + x[1] + '</span>' : '<span' + (i === on ? ' class="on"' : '') + '>' + I(x[0]) + x[1] + '</span>'; }).join('') + '</div>'; }
+function qrSvg() { var s = 21, c = 10, r = '', seed = 7; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; } function fin(x, y) { return '<rect x="' + x * c + '" y="' + y * c + '" width="70" height="70" fill="#061230"/><rect x="' + (x * c + 10) + '" y="' + (y * c + 10) + '" width="50" height="50" fill="#fff"/><rect x="' + (x * c + 20) + '" y="' + (y * c + 20) + '" width="30" height="30" fill="#061230"/>'; }
+  for (var y = 0; y < s; y++) for (var x = 0; x < s; x++) { if ((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) continue; if (rnd() > .52) r += '<rect x="' + x * c + '" y="' + y * c + '" width="10" height="10" fill="#061230"/>'; }
+  return '<svg class="xqr" viewBox="0 0 210 210">' + r + fin(0, 0) + fin(14, 0) + fin(0, 14) + '<rect x="84" y="84" width="42" height="42" rx="10" fill="#F6C22B"/><text x="105" y="111" text-anchor="middle" font-size="16" font-weight="700" fill="#061230" font-family="Outfit">E</text></svg>'; }
+var ASCR = [];
+ASCR.push(['A1. Agent sign-in', 'The SAME sign-in look as every ETEL app, with an "Agent" badge. Starts in Amharic (most agents), English one tap away. "Become an agent" for new people.', 'dark', function () { return signIn(true, { title: 'እንኳን ደህና መጡ፣ <em>ወኪል</em>', sub: 'ተሳፋሪዎችን ወደ ኢቴል ያምጡ። እውነተኛ ጉርሻ ያግኙ።', role: ['idcard', 'ወኪል · Agent'], foot: 'ወኪል አይደሉም? <span class="lnk">ወኪል ይሁኑ</span>' }); }]);
+ASCR.push(['A2. Agent Home', 'Money first, like a wallet: "Ready to take" big in gold, Waiting and Paid under it. Four big actions (Show my QR is gold). Today in one line. The bonuses that are close ("Abel: 2 of 3 trips") so the agent knows who to call. Short page, no long charts on Home.', 'light', function () {
+  return aHead(false, 'Hello, Hana', 'Piassa Cafe · ETL-4821') + '<div class="abody"><div class="wcard"><span class="k">Ready to take</span><div class="big">510<small>ETB</small></div><span class="wbtn">' + I('download', 's') + 'To Telebirr</span>' +
+    '<div class="w3"><div><span><i style="background:#F2B24C"></i>Waiting</span><b>300</b></div><div><span><i style="background:#F6C22B"></i>Paid</span><b>450</b></div><div><span><i style="background:#4CC796"></i>This month</span><b>1,260</b></div></div></div>' +
+    '<div class="qa"><div class="main"><i>' + I('grid') + '</i>Show my QR</div><div><i>' + I('car') + '</i>Book a ride</div><div><i>' + I('store') + '</i>Add partner</div><div><i>' + I('idcard') + '</i>My badge</div></div>' +
+    '<div class="sec"><b>Today</b><a>See numbers</a></div><div class="box today"><div><b>4</b><span>New riders</span></div><div><b>3</b><span>Bookings</span></div><div><b style="color:var(--goldInk)">110</b><span>ETB earned</span></div></div>' +
+    '<div class="sec"><b>Bonus is close</b><a>All riders</a></div><div class="box"><div class="prog"><span class="av">AM</span><div class="pm"><b>Abel M.</b> <span>· 2 of 3 trips · 5 days left</span><div class="pbar"><i style="width:66%"></i></div></div><span class="pill2 wait">+20</span></div>' +
+    '<div class="prog"><span class="av">MK</span><div class="pm"><b>Meron K.</b> <span>· 1 of 3 trips · 9 days left</span><div class="pbar"><i style="width:33%"></i></div></div><span class="pill2 wait">+20</span></div></div></div>' + aTabs(0); }]);
+ASCR.push(['A3. My code', 'The QR is the hero: big, on white, the Etel "E" in the middle, the code in large letters to read out. Copy, Share (Telegram, WhatsApp), Save picture. Print the A6 card and the badge from here.', 'light', function () {
+  return aHead(false, 'My code', 'Riders scan it to start') + '<div class="abody"><div class="qrbox">' + qrSvg() + '<div class="qcode">ETL-4821</div><div class="cs">Scan to ride with ETEL · ከኢቴል ጋር ይጓዙ</div></div>' +
+    '<div class="btn3"><div class="btn gold">' + I('layers') + 'Copy</div><div class="btn quiet">' + I('share') + 'Share</div><div class="btn quiet">' + I('download') + 'Save</div></div>' +
+    '<div class="box" style="margin-top:12px;padding:4px 14px"><div class="lrow"><span class="ri">' + I('file') + '</span><div class="rm"><b>Print A6 card</b><span>For your shop counter</span></div>' + I('right') + '</div><div class="lrow"><span class="ri">' + I('idcard') + '</span><div class="rm"><b>My agent badge</b><span>Show it when people ask</span></div>' + I('right') + '</div></div></div>' + aTabs(2); }]);
+ASCR.push(['A4. Book a ride for a customer', 'For people without a smartphone: phone and name, pickup on a small map, where to, then vehicles with the price. One gold "Book" with the price. The agent bonus line is shown (rules from the server, no fee percent).', 'light', function () {
+  return aHead(false, 'Book a ride', '3 bookings left today') + '<div class="abody"><div class="box" style="padding:4px 14px"><div class="lrow"><span class="ri">' + I('phone') + '</span><div class="rm"><b>+251 91 555 0123</b><span>Customer phone</span></div></div><div class="lrow"><span class="ri">' + I('user') + '</span><div class="rm"><b>Almaz G.</b><span>Name the driver will ask for</span></div></div></div>' +
+    '<div class="minimap" style="margin-top:10px"><svg width="100%" height="120" viewBox="0 0 358 120" preserveAspectRatio="none"><rect width="358" height="120" fill="#EEF0E8"/><path d="M0 40H358M0 92H358M70 0V120M190 0V120M300 0V120" stroke="#fff" stroke-width="8"/><rect x="210" y="10" width="70" height="22" rx="4" fill="#D7E8CF"/><path d="M70 92 V40 H190 V20 H290" fill="none" stroke="#B8860B" stroke-width="4" stroke-linecap="round"/><circle cx="70" cy="92" r="7" fill="#fff" stroke="#B8860B" stroke-width="4"/><rect x="283" y="13" width="14" height="14" rx="3" fill="#061230"/></svg></div>' +
+    '<div class="box" style="padding:4px 14px;margin-top:10px"><div class="lrow"><span class="dotA"></span><div class="rm"><b>Piassa Cafe</b><span>Pickup · here</span></div></div><div class="lrow"><span class="dotB"></span><div class="rm"><b>Hawassa University</b><span>4.2 km</span></div></div></div>' +
+    '<div class="xveh on"><img src="../../../delivery/agent/veh/bajaj.webp" alt=""><div class="rm"><b>Bajaj</b><span>2 near · 4 min</span></div><span class="pr">ETB 85</span></div><div class="xveh"><img src="../../../delivery/agent/veh/car.webp" alt=""><div class="rm"><b>Car</b><span>1 near · 7 min</span></div><span class="pr">ETB 140</span></div>' +
+    '<div class="btn gold">Book Bajaj · ETB 85</div></div>' + aTabs(2); }]);
+ASCR.push(['A5. My riders', 'Search and filters (All, Bonus close, Paid). Each rider: initials, trips as a bar ("2 of 3"), days left, the bonus. Tap = call or SMS a reminder (with the rider\'s permission rules already on the server).', 'light', function () {
+  function rr(i, n, s, w, p, cls) { return '<div class="prog"><span class="av">' + i + '</span><div class="pm"><b>' + n + '</b> <span>· ' + s + '</span>' + (w !== null ? '<div class="pbar"><i style="width:' + w + '%"></i></div>' : '') + '</div><span class="pill2 ' + cls + '">' + p + '</span></div>'; }
+  return aHead(false, 'My riders', '41 this month') + '<div class="abody"><div class="xin" style="margin-top:0">' + I('search') + '<span class="xph">Search name or phone</span></div><div class="chips"><span class="tag" style="border-color:var(--blue);background:var(--blueBg);font-weight:700">All 41</span><span class="tag">Bonus close 6</span><span class="tag">Paid 25</span></div>' +
+    '<div class="box" style="margin-top:12px">' + rr('AM', 'Abel M.', '2 of 3 trips · 5 days', 66, '+20 soon', 'wait') + rr('MK', 'Meron K.', '1 of 3 trips · 9 days', 33, '+20 soon', 'wait') + rr('ST', 'Selam T.', '4 trips', null, 'Paid 50', 'ok') + rr('YB', 'Yonas B.', 'No trip yet · 12 days', 0, 'New', 'new') + rr('DK', 'Dawit K.', 'Time is over', null, 'No bonus', 'bad') + '</div></div>' + aTabs(1); }]);
+ASCR.push(['A6. Pay', 'What you can take now, when it comes, where it goes (Telebirr number, change it in one tap). History with clear words: Sent, Being prepared, and the reference. Minimum and waiting days from the server rules.', 'light', function () {
+  return aHead(false, 'Pay', 'Sent to Telebirr') + '<div class="abody"><div class="wcard"><span class="k">Ready to take</span><div class="big">510<small>ETB</small></div><div class="w3"><div><span>' + I('calendar', 's') + 'Next payout</span><b>Mon 22 Dec</b></div><div><span>' + I('phone', 's') + 'Telebirr</span><b>091 122 3344</b></div></div></div>' +
+    '<div class="note info">' + I('help') + '<span>We pay when you have ETB 100 or more. A bonus waits 7 days after the trip.</span></div>' +
+    '<div class="sec"><b>History</b><a>Download</a></div><div class="box" style="padding:4px 14px"><div class="lrow"><span class="ri">' + I('clock') + '</span><div class="rm"><b>ETB 300</b><span>Being prepared · 19 Dec</span></div><span class="pill2 wait">Soon</span></div>' +
+    '<div class="lrow"><span class="ri" style="color:var(--ok)">' + I('check') + '</span><div class="rm"><b>ETB 450</b><span>Sent 16 Dec · Ref TB-9921</span></div><span class="pill2 ok">Sent</span></div><div class="lrow"><span class="ri" style="color:var(--ok)">' + I('check') + '</span><div class="rm"><b>ETB 280</b><span>Sent 2 Dec · Ref TB-8810</span></div><span class="pill2 ok">Sent</span></div></div></div>' + aTabs(3); }]);
+ASCR.push(['A7. Add a partner', 'Bring drivers, couriers and shops. Each with what you earn (from the server). Your partners with clear status. Only the kinds the admin allows for this agent are shown.', 'light', function () {
+  return aHead(false, 'Add a partner', 'Paid once ETEL approves') + '<div class="abody"><div class="box"><div class="kind"><span class="ki">' + I('car') + '</span><div class="rm"><b>Driver</b><span>Bajaj, moto or car</span></div><div class="xearn"><span>You earn</span><b>ETB 150</b></div></div>' +
+    '<div class="kind"><span class="ki">' + I('store') + '</span><div class="rm"><b>Shop or service</b><span>With 5 or more products</span></div><div class="xearn"><span>You earn</span><b>ETB 200</b></div></div><div class="btn gold">' + I('plus') + 'Start a new partner</div></div>' +
+    '<div class="sec"><b>Your partners</b><a>All</a></div><div class="c3"><div><span>Waiting</span><b>1</b></div><div><span>Approved</span><b>1</b></div><div><span>Earned</span><b style="color:var(--goldInk)">200</b></div></div>' +
+    '<div class="box" style="padding:4px 14px;margin-top:10px"><div class="lrow"><span class="ri">' + I('store') + '</span><div class="rm"><b>Lewi Pizza</b><span>Shop · 2 days ago</span></div><span class="pill2 ok">Approved</span></div><div class="lrow"><span class="ri">' + I('car') + '</span><div class="rm"><b>Dawit T.</b><span>Driver · sent 20 h ago</span></div><span class="pill2 wait">Checking</span></div></div></div>' + aTabs(0); }]);
+ASCR.push(['A8. Application: being checked', 'Before approval: a clear timeline instead of one sentence. What is done, what ETEL is checking now, what comes next, and a way to ask. Same for "Needs a change" (what to fix) and "Not approved" (why, and support).', 'light', function () {
+  return aHead(false, 'ETEL Agent', 'Application') + '<div class="abody nt"><h2 style="margin-top:6px">We are checking your application</h2><p class="sub" style="margin-top:6px">Usually 1 to 2 working days. We will send you an SMS.</p>' +
+    '<div class="box tl" style="margin-top:14px"><div class="done"><i>' + I('check') + '</i><p><b>Application sent</b><span>18 Dec · Piassa Cafe</span></p></div><div class="done"><i>' + I('check') + '</i><p><b>EtelID and age checked</b><span>18+ confirmed</span></p></div><div class="now"><i></i><p><b>ETEL is checking your place</b><span>An ETEL person may call you</span></p></div><div><i></i><p><b>Your code and QR</b><span>Start bringing riders</span></p></div></div>' +
+    '<div class="btn quiet">' + I('message') + 'Ask ETEL on Telegram</div><div class="btn quiet" style="margin-top:8px">' + I('refresh') + 'Check again</div></div>'; }]);
+var SET = new URLSearchParams(location.search).get('set') || '1';
+SCR = SET === '1' ? LSCR : ASCR;
+</script>
+</head>
+<body>
+<div class="board" id="board"></div>
+<div class="legend"><b>DRAFT for approval.</b> Colours:<span class="sw" style="background:#061230"></span>navy = the ETEL base (sign-in top, money card)
+<span class="sw" style="background:#F6C22B"></span>gold = the ONE main button + money
+<span class="sw" style="background:#B8860B"></span>dark gold = selected, active tab, links (readable)
+<span class="sw" style="background:#0F7552"></span>green = done, paid
+<span class="sw" style="background:#C62828"></span>red = errors only. Font Outfit + Noto Sans Ethiopic only. No emoji, no gradients, no glow. Names, numbers and Amharic words are DRAFT samples.</div>
+<script>
+var board = document.getElementById('board');
+SCR.forEach(function (s) {
+  var c = document.createElement('div'); c.className = 'col';
+  c.innerHTML = '<div class="cap">' + s[0] + '<small>' + s[1] + '</small></div><div class="phone ' + s[2] + '">' + s[3](false) + '</div>';
+  board.appendChild(c);
+});
+</script>
+</body>
+</html>

@@ -909,3 +909,89 @@ Order, one draft PR each:
 Keep every feature that exists today (sound, chat, QR, idle logout, APK badge, EtelPay 2FA/session, apps
 menu, a11y and contrast guard). One later idea, NOT in this plan without Dagi's go: an ETEL Plus
 free-delivery plan.
+
+## Sign-in pages and the Agent app: APPROVED look, build plan (20 Dec 2026)
+
+Dagi approved on 20 Dec 2026: "Approve without SMS code". Accent colour is GOLD (same as Customer and Ride).
+
+Pictures:
+- `docs/phase2-mockups/login-1.webp`: sign-in, 8 screens (L1-L8).
+- `docs/phase2-mockups/agent-1.webp`: Agent app, 8 screens (A1-A8).
+- `docs/phase2-mockups/login-agent-before-after.webp`: today vs new.
+- Source `docs/phase2-mockups/login-agent/index.html` (serve the repo root with `python3 -m http.server`).
+  Design notes only, never uploaded. Names, numbers and Amharic words are DRAFT samples.
+
+Decisions (Dagi, 20 Dec 2026):
+- NO "Get a code by SMS" sign-in. Sign-in stays phone or EtelID + password (no new server step, no SMS cost).
+- The 6-box code screen (L4) is used only where a code exists today: the "Forgot password" SMS code
+  (`send_reset_otp` / `verify_reset_otp`) and the staff two-step code (`requires_2fa`, `js/etel-2fa.js`).
+- The 5 staff role buttons on `admin-login.html` (Dispatcher, Finance, Traffic, Manager, Admin) go away.
+  They only preview a landing page (`STAFF_LANDING_PREVIEW`); the account already knows its role.
+
+Problems seen today (local test with a fake API, 20 Dec 2026):
+- Three different sign-in looks (`login.html`, `admin-login.html`, the Agent sign-in).
+- `login.html` is 92KB; Google Fonts (Syne, JetBrains Mono, Cormorant Garamond) and serif text; about 23
+  gradients; emoji inside fields; mono labels; a gold picture frame; four choices on one page.
+- Floating Aa, headset and moon buttons cover "Create EtelID Account" and the footer.
+- `admin-login.html`: rainbow line on the card, about 13 gradients, "Continue with EtelID (no password
+  here)" almost invisible, the footer under the moon button.
+- Agent (`delivery/agent/`): Cormorant/Syne/Georgia headings, about 29 gradients in `app.css`, gradient
+  buttons; Home is about 1,940px (2 charts); the money you can take is not first; the "waiting" view is
+  one sentence.
+
+The new look (keep all of it):
+- ONE sign-in look for every app: navy top with logo, title with one gold word, white card (dark: carbon),
+  `+251` and the flag already in the field, password with eye, "Keep me signed in", ONE gold Sign in,
+  "Forgot password?" link, "New to ETEL? Create your EtelID", a small trust row (Secure EtelID, Help).
+- Language button at the top (starts in the phone language). Dark mode follows the phone: no moon button.
+- No floating buttons on sign-in pages. Help moves into the trust row.
+- Errors said clearly under the field: wrong password with tries left, too many tries with the wait time
+  (the server already counts tries), no internet as a calm note (the typed phone stays).
+- L6 "Which app?" only when one account has more than one app (rider + driver / agent). "Remember my
+  choice". One app = no question.
+- L7 staff: same look, "Staff · Admin" badge, password + "Sign in with EtelID", no self sign-up,
+  "No account? Ask the Super Admin to add you.", "Two-step sign-in on" line.
+- L8 forgot password: 3 steps with a bar (phone, code, new password), strength bar, plain rules.
+- Agent tabs: Home / Riders / My code (gold centre button) / Pay / Me.
+- A2 Home: navy wallet card "Ready to take 510 ETB" + "To Telebirr", Waiting / Paid / This month under it;
+  4 big actions (Show my QR in gold, Book a ride, Add partner, My badge); Today in one line; "Bonus is close"
+  riders. NO charts on Home (they move to "See numbers").
+- A3 My code: big QR with the Etel "E" in the middle, the code in big letters, Copy / Share / Save, Print A6
+  card, My agent badge.
+- A4 Book a ride: phone + name, small map, pickup / where to, vehicles with price, ONE gold "Book Bajaj ·
+  ETB 85". Never a fee percent.
+- A5 My riders: search, filters (All, Bonus close, Paid), progress bars "2 of 3 trips", days left, bonus.
+- A6 Pay: ready-to-take card, next payout date, Telebirr number, rules note, history with Soon / Sent.
+- A7 Add a partner: what you earn per kind (from the server), partner list with status.
+- A8 Application being checked: a timeline (sent, EtelID and age checked, ETEL is checking, your code)
+  instead of one sentence; "Ask ETEL on Telegram" and "Check again".
+
+Colours: gold fill `#F6C22B` = the ONE main button + money; `#B8860B` lines, selected, active tab bar;
+`#8A6100` link and active text (AA); tint `#FDF3D3`; dark `#F6C22B` on `#2C2715`. Navy `#061230`, Carbon
+`#0D0F14`. Green = done / paid. Red = errors only. Outfit + Noto Sans Ethiopic only (`delivery/fonts/`),
+sizes 13/14/16/20/24/32, no emoji, no gradients, no glow, icons from `img/etel-icons.svg`, 44px targets.
+
+Rules for building:
+- Restyle with separate files loaded last (`css/signin.css`, `css/agent-premium.css`, small JS files).
+  Keep every API action and field the same. Do not change login logic, tokens or redirects.
+- `login.html` picks the app from the URL and writes the manifest: keep that working for every app.
+- Keep files under about 30KB: move inline CSS / JS out of `login.html` in small steps.
+- Bump `?v=` and the service-worker caches (`delivery/sw.js`, `delivery/agent/sw.js`) when a file changes.
+- Amharic and other language text is a DRAFT until a native speaker checks it.
+
+Order, one draft PR each:
+- G0 bugs: remove Google Fonts and serif/mono fonts, emoji, gradients, gold frame, rainbow line; text
+  >= 13px; no floating button over content on the sign-in pages.
+- G1 `login.html` sign-in (L1, L2, L3): the new card, +251 field, Keep me signed in, ONE gold button,
+  trust row, language button, dark mode from the phone.
+- G2 errors and states (L5): wrong password with tries left, wait time, no internet.
+- G3 forgot password (L4, L8): the 6-box code screen and the 3-step bar, using the existing reset actions.
+- G4 "Which app?" (L6): only for accounts with more than one app; Remember.
+- G5 staff (L7): `admin-login.html` in the same look; remove the 5 role buttons and
+  `STAFF_LANDING_PREVIEW`; the two-step code in the L4 look (`js/etel-2fa.js`).
+- A0 Agent bugs: fonts (Outfit + Noto only), gradients, text >= 13px.
+- A1 Agent sign-in + frame: same look as G1 with the "Agent" badge (Amharic first); tabs Home / Riders /
+  My code / Pay / Me.
+- A2 Home: wallet card first, 4 actions, Today, Bonus is close; charts move to "See numbers".
+- A3 My code (badge, card, A6 print). A4 Book a ride. A5 My riders. A6 Pay. A7 Partners.
+- A8 the application timeline (wait, needs a change, not approved) with Telegram and Check again.
