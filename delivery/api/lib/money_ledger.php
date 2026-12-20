@@ -146,7 +146,8 @@ function etel_refund_record($pdo, $order_id, $admin_id, $method, $reference, $no
 
 // Per courier: cash collected on delivered CASH orders, their own pay + tips on those orders (they keep it), what they handed over,
 // and what they still owe = collected - own_earnings - handed_over (negative means the company owes the courier).
-function etel_courier_cash_report($pdo) {
+function etel_courier_cash_report($pdo, $only_courier_id = 0) {
+    $only = intval($only_courier_id);   // > 0: just that courier (the courier app's own "Cash you owe Etel"), same maths
     etel_money_ensure_schema($pdo);
     $out = array('couriers' => array(), 'holding_total' => 0.0, 'holding_couriers' => 0);
     try {
@@ -154,14 +155,18 @@ function etel_courier_cash_report($pdo) {
         $hasPay = (bool) $pdo->query("SHOW COLUMNS FROM orders LIKE 'courier_pay'")->fetch();
         $hasTip = (bool) $pdo->query("SHOW COLUMNS FROM orders LIKE 'courier_tip'")->fetch();
         $pay = ($hasPay ? "COALESCE(o.courier_pay, o.delivery_fee, 0)" : "COALESCE(o.delivery_fee, 0)") . ($hasTip ? " + COALESCE(o.courier_tip, 0)" : '');
-        $rows = $pdo->query("SELECT c.id AS courier_id, c.courier_code, u.name, u.phone,
+        $st = $pdo->prepare("SELECT c.id AS courier_id, c.courier_code, u.name, u.phone,
                 COUNT(o.id) AS cash_orders, COALESCE(SUM(o.fare_total), 0) AS collected, COALESCE(SUM($pay), 0) AS own_earnings,
                 MAX(o.delivered_at) AS last_cash_delivery
             FROM orders o JOIN couriers c ON c.id = o.courier_id LEFT JOIN users u ON u.id = c.user_id
-            WHERE o.status = 'delivered' AND o.payment_method = 'cash'
-            GROUP BY c.id, c.courier_code, u.name, u.phone")->fetchAll();
+            WHERE o.status = 'delivered' AND o.payment_method = 'cash'" . ($only > 0 ? " AND c.id = ?" : "") . "
+            GROUP BY c.id, c.courier_code, u.name, u.phone");
+        $st->execute($only > 0 ? array($only) : array());
+        $rows = $st->fetchAll();
         $rem = array();
-        foreach ($pdo->query("SELECT courier_id, SUM(amount) AS handed, MAX(created_at) AS last_at FROM courier_cash_remittances GROUP BY courier_id")->fetchAll() as $r) {
+        $rs = $pdo->prepare("SELECT courier_id, SUM(amount) AS handed, MAX(created_at) AS last_at FROM courier_cash_remittances" . ($only > 0 ? " WHERE courier_id = ?" : "") . " GROUP BY courier_id");
+        $rs->execute($only > 0 ? array($only) : array());
+        foreach ($rs->fetchAll() as $r) {
             $rem[intval($r['courier_id'])] = $r;
         }
         foreach ($rows as $r) {
@@ -179,6 +184,20 @@ function etel_courier_cash_report($pdo) {
         usort($out['couriers'], function ($a, $b) { return $b['holding'] < $a['holding'] ? -1 : ($b['holding'] > $a['holding'] ? 1 : 0); });
         $out['holding_total'] = round($out['holding_total'], 2);
     } catch (Exception $e) { error_log('[ETEL] courier cash report: ' . $e->getMessage()); }
+    return $out;
+}
+
+// The courier app's own number: ONLY this courier's row (never another courier's, no name, no phone). All zeros when they have no cash orders yet.
+// A negative holding means Etel owes the courier; the app shows it as 0 owed.
+function etel_courier_cash_held($pdo, $courier_id) {
+    $out = array('cash_orders' => 0, 'collected' => 0.0, 'own_earnings' => 0.0, 'handed_over' => 0.0, 'holding' => 0.0, 'last_handover' => null);
+    $courier_id = intval($courier_id);
+    if ($courier_id <= 0) return $out;
+    $rep = etel_courier_cash_report($pdo, $courier_id);
+    foreach ($rep['couriers'] as $c) {
+        if ($c['courier_id'] !== $courier_id) continue;
+        foreach (array('cash_orders', 'collected', 'own_earnings', 'handed_over', 'holding', 'last_handover') as $k) $out[$k] = $c[$k];
+    }
     return $out;
 }
 

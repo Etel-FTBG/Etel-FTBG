@@ -1,0 +1,26 @@
+/* ETEL Courier K6 - Cash you owe Etel. Phones only. Gold = money. Blue = links. Flat surfaces only. Colours come from courier-frame.css / courier-k2.css. */
+html body #k6-cash { display: none; }
+@media (max-width: 899px) {
+html[data-k6][data-k1="money"] body #k6-cash { display: block; margin: 0 0 12px; padding: 12px; border: 1px solid var(--kf-b); border-radius: 14px; background: var(--kf-s); color: var(--kf-t); font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; }
+html[data-k6] body #k6-cash * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k6] body #k6-cash .k6-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html[data-k6] body #k6-cash .k6-h b:first-child { font-size: 16px; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k6] body .k6-money { display: inline-block; white-space: nowrap; padding: 1px 10px; border-radius: 10px; background: var(--k2-money-bg); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k6] body #k6-cash .k6-sub, html[data-k6] body #k6-cash .k6-note, html[data-k6] body #k6-cash .k6-box { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k6] body #k6-cash .k6-note:empty, html[data-k6] body #k6-cash .k6-sub:empty { display: none; }
+html[data-k6] body #k6-cash .k6-box { padding: 10px 12px; border-radius: 12px; background: var(--k2-blueBg); color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k6] body #k6-cash .k6-row { display: flex; gap: 12px; flex-wrap: wrap; }
+html[data-k6] body #k6-cash .k6-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; background: none !important; background-image: none !important; box-shadow: none !important; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+html[data-k6] body #k6-cash .k6-link, html[data-k6] body #k6-cash .k6-link span { color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; font-size: 14px !important; }
+html[data-k6] body.etel-light #k6-cash .k6-link, html[data-k6] body.etel-light #k6-cash .k6-link span { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k6] body #k6-cash .k6-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-k6] body #k6-cash .k6-link[aria-expanded="true"] svg { transform: rotate(90deg); }
+html[data-k6] body #k6-cash .k6-link:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+html[data-k6] body #k6-cash [hidden] { display: none !important; }
+/* the Delivered screens of a cash order */
+html[data-k6] body .k6-owe { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--kf-b); border-radius: 14px; background: var(--kf-s); text-align: left; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; }
+html[data-k6] body .k6-owe[hidden] { display: none !important; }
+html[data-k6] body .k6-owe span { font-size: 14px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k6] body #k5-done .k6-owe { margin: 0; }
+html[data-k6] body #pkg-done-overlay .k6-owe { margin: 12px 0; }
+}

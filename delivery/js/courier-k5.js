@@ -22,7 +22,7 @@
   }
   function byCode(code) { var l = window._activeOrders || []; for (var i = 0; i < l.length; i++) if (String(l[i].order_code) === code) return l[i]; return null; }
   function set(b, icon, text) { b.innerHTML = ic(icon) + '<span>' + esc(T(text)) + '</span>'; }
-  var SEEN = {};   // orders that were on the way to the customer: kept for the Delivered screen after they leave the Active list
+  var SEEN = {}, LASTPKG = null;   // orders that were on the way to the customer: kept for the Delivered screen after they leave the Active list
 
   /* ---- 1. a shop order on its way to the customer ---- */
   function patch() {
@@ -63,6 +63,7 @@
     var card = ov.firstElementChild; if (!card) return;
     var pickup = /pickup/i.test(ov.getAttribute('aria-label') || '');
     var ttl = card.children[0], sub = card.children[1], mt = /[A-Z]{2,4}-[A-Z0-9]{2,}/.exec(sub ? sub.textContent : ''), o = mt ? byCode(mt[0]) : null;
+    if (o && !pickup) LASTPKG = o;
     if (o) {
       var who = pickup ? (o.sender_name || T('the sender')) : (o.recipient_name || T('the recipient'));
       if (ttl) ttl.textContent = T(pickup ? 'Ask {n} for the pickup PIN' : 'Ask {n} for the delivery PIN').replace('{n}', who);
@@ -75,13 +76,14 @@
   /* ---- 3. Delivered ---- */
   function done(ov) {
     if (ov.getAttribute('data-k5')) return; ov.setAttribute('data-k5', '1');
+    ov.setAttribute('data-k5cash', LASTPKG && String(LASTPKG.payment_method || '').toLowerCase() === 'cash' ? '1' : '0');
     var ok = $('pkg-done-ok'); if (!ok) return;
     set(ok, 'package', 'Next job');
     ok.addEventListener('click', function () { var t = document.querySelector('#k1-tabs [data-k1t="jobs"]'); if (t) t.click(); });
   }
   function shopDone(o) {
     if ($('k5-done')) return;
-    var ov = document.createElement('div'); ov.id = 'k5-done'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'k5-dh');
+    var ov = document.createElement('div'); ov.id = 'k5-done'; ov.setAttribute('data-k5cash', String(o.payment_method || '').toLowerCase() === 'cash' ? '1' : '0'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'k5-dh');
     ov.innerHTML = '<div class="k5-okc">' + ic('check') + '</div><h2 id="k5-dh">' + esc(T('Delivered')) + '</h2><p class="k5-sub">' + esc(o.order_code || '') + '</p>' +
       '<div class="k5-rows"><div><span>' + esc(T('Delivery pay')) + '</span><b>' + esc(money(o.delivery_fee)) + '</b></div><div class="k5-tot"><span>' + esc(T('You earned')) + '</span><b class="k5-money">ETB ' + esc(money(o.delivery_fee)) + '</b></div></div>' +
       '<button type="button" id="k5-next" class="k5-gold">' + ic('package') + '<span>' + esc(T('Next job')) + '</span></button>';
