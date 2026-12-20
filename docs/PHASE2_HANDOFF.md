@@ -798,3 +798,13 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k2.py` (CI), `tests/ui_courier_k2.js` (by hand).
 - Next: K3 Job offer.
 
+### Courier K3 (Job offer sheet, DRAFT PR 20 Dec 2026)
+
+- No server change. Files: `css/courier-k3.css`, `js/courier-k3.js`, loaded after K2 on both courier pages. Phones only.
+- Tap a job row: a bottom sheet with the pay (delivery fee only), pickup, drop-off, distance, payment, one gold Accept, Skip, Mute ring.
+- The buttons press the real old card buttons, so no old rule is lost. No browser confirm.
+- The timed offer card from the server is not changed here.
+- Not built: Navigate in the sheet when the old card has no nav button (available cards have none).
+- Tests: `tests/ci/check_courier_k3.py` (CI), `tests/ui_courier_k3.js` (by hand).
+- Next: K4 To the shop + pickup QR.
+
