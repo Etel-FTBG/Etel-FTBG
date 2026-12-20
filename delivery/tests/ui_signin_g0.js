@@ -107,8 +107,8 @@ const contrast = (sel) => {
           const lp = await p.evaluate(() => { const b = document.getElementById('etel-lang-btn'), c = document.querySelector('.si-top') || document.querySelector('.del-auth-card'); if (!b || !c) return null; const r = b.getBoundingClientRect(), cr = c.getBoundingClientRect(); return { right: cr.right - r.right, top: r.top - cr.top, pos: getComputedStyle(b).position }; });
           t(tag + 'the language button is inside the card, at the right, not floating', lp && lp.right >= 0 && lp.right <= 24 && lp.top >= 0 && lp.pos !== 'fixed', JSON.stringify(lp));
           if (pg.name === 'login') {
-            const hid = await p.evaluate(() => ['fv-register', 'fv-forgot'].map(id => getComputedStyle(document.getElementById(id)).display));
-            t(tag + 'only the sign-in view shows (register and forgot views are hidden)', hid[0] === 'none' && hid[1] === 'none', hid.join(','));
+            const hid = await p.evaluate(() => ['fv-register'].map(id => getComputedStyle(document.getElementById(id)).display));
+            t(tag + 'only the sign-in view shows (the register view is hidden)', hid[0] === 'none', hid.join(','));
             // the other states: five role buttons ("Choose app") and the register view
             await p.evaluate(() => { const b = Array.from(document.querySelectorAll('#auto-switch button')).find(x => x); if (b) b.click(); else if (typeof showRoleTabs === 'function') showRoleTabs(); });
             await p.waitForTimeout(300);

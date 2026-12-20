@@ -85,7 +85,7 @@ if 'ETEL_I18N.register' not in i18n or 'ETEL_I18N.init()' not in i18n:
 for needle in ["params.get('role')", "setRole(params.get('role'))", "switchMode('register')"]:
     if needle not in init:
         bad.append('js/signin-init.js lost: ' + needle)
-for act in ['reset_request', 'reset_verify', 'reset_password', "'login'", "'register'"]:
+for act in ["'login'", "'register'"]:   # G3: the dead local reset code was removed (the reset stays on the EtelID page)
     if act not in read('js/signin-legacy.js'):
         bad.append('js/signin-legacy.js lost the (inert) action ' + act)
 

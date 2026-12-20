@@ -199,63 +199,6 @@
           </div>
         </div>
 
-        <!-- DEAD as of this fix - "Forgot password?" above now links
-             straight to https://ethelmarket.com/EtelId/reset-password/
-             instead of opening this panel. Left in place rather than
-             deleted, same policy as login.js's own already-documented
-             dead forgot-password block: this 3-step local OTP flow
-             (doForgotStep() below, reset_request/reset_verify/
-             reset_password on Delivery's own boot.php) resets a password
-             in Delivery's local `users` table - but per the comment on
-             the old plain Sign In button above, NOBODY signs in with a
-             local Delivery password anymore; every login on this page
-             goes through doEtelIdLogin() against the real EtelID
-             credential. Resetting the local password here fixed nothing
-             for any actual user, which is exactly the bug this replaces.
-             Restoring this (if a genuinely local, non-EtelID account
-             type is ever reintroduced) would work without further
-             backend changes - reset_request/verify/password on
-             boot.php were left untouched. -->
-        <div class="del-fview" id="fv-forgot">
-          <div class="del-falert" id="falert-forgot"></div>
-          <p class="si-reg-text">Enter your phone number to receive an OTP via Telegram or SMS.</p>
-          <div class="del-af-field">
-            <label class="del-af-label">Phone Number</label>
-            <div class="del-af-wrap">
-              <span class="del-af-icon"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-phone"/></svg></span>
-              <input class="del-af-input" id="frst-phone" type="tel" placeholder="+251 9XX XXX XXX">
-            </div>
-          </div>
-          <div id="frst-otp-wrap" style="display:none;">
-            <div class="del-af-field">
-              <label class="del-af-label">OTP Code</label>
-              <div class="del-af-wrap">
-                <span class="del-af-icon"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-shield"/></svg></span>
-                <input class="del-af-input" id="frst-otp" type="text" placeholder="6-digit code" inputmode="numeric" maxlength="6">
-              </div>
-            </div>
-          </div>
-          <div id="frst-newpw-wrap" style="display:none;">
-            <div class="del-af-field">
-              <label class="del-af-label">New Password</label>
-              <div class="del-af-wrap">
-                <span class="del-af-icon"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-lock"/></svg></span>
-                <input class="del-af-input" id="frst-newpw" type="password" placeholder="New password (min 8)" minlength="8">
-              </div>
-            </div>
-            <div class="del-af-field">
-              <label class="del-af-label">Confirm Password</label>
-              <div class="del-af-wrap">
-                <span class="del-af-icon"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-lock"/></svg></span>
-                <input class="del-af-input" id="frst-confirmpw" type="password" placeholder="Repeat new password">
-              </div>
-            </div>
-          </div>
-          <button class="del-auth-submit" id="frst-btn" type="button" onclick="doForgotStep()">
-            <span id="frst-btn-txt">Send OTP →</span>
-          </button>
-          <button class="del-auth-ghost" onclick="showForgot(null,'back')">← Back to Sign In</button>
-        </div>
       </div>
 
       <div class="si-secure" id="si-secure">
@@ -274,8 +217,8 @@
 
 <script src="js/signin-i18n.js?v=3"></script>
 <script src="js/signin-problems.js?v=1"></script>
-<script src="js/signin-core.js?v=3"></script>
-<script src="js/signin-legacy.js?v=1"></script>
+<script src="js/signin-core.js?v=4"></script>
+<script src="js/signin-legacy.js?v=2"></script>
 <script src="js/signin-field.js?v=1"></script>
 <script src="js/signin-init.js?v=2"></script>
 <!-- ETEL AI -- cross-company assistant widget -->

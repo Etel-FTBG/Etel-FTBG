@@ -5,7 +5,6 @@ function switchMode(m) {
   _mode = m;
   document.getElementById('fv-login').classList.toggle('on', m==='login');
   document.getElementById('fv-register').classList.toggle('on', m==='register');
-  document.getElementById('fv-forgot').classList.remove('on');
   clearAlert();
   var courierFields = document.getElementById('courier-fields');
   if (courierFields) courierFields.style.display = (_role==='courier' && m==='register') ? 'block' : 'none';
@@ -23,23 +22,6 @@ function siSetTitle(el, text) {
   var w = document.createElement('span'); w.className = 'si-gold'; w.textContent = text.slice(i + 1); el.appendChild(w);
 }
 function siBtnLabel(key, fallback) { var v = ETEL_I18N.t(key); return (v !== key) ? v : fallback; }
-
-function showForgot(e, back) {
-  if (e && e.preventDefault) e.preventDefault();
-  if (back === 'back') {
-    document.getElementById('fv-forgot').classList.remove('on');
-    document.getElementById('fv-login').classList.add('on');
-    clearAlert();
-    updateCardHeader();
-    return;
-  }
-  document.getElementById('fv-login').classList.remove('on');
-  document.getElementById('fv-register').classList.remove('on');
-  document.getElementById('fv-forgot').classList.add('on');
-  siSetTitle(document.getElementById('del-card-title'), 'Reset Password');
-  document.getElementById('del-card-sub').textContent   = 'Step 1 of 3 — Phone';
-  clearAlert();
-}
 
 var _role = 'customer';
 
@@ -312,14 +294,11 @@ function applyBrandTheme() {
 }
 
 function clearAlert() {
-  ['falert','falert-forgot'].forEach(function(id) {
-    var a = document.getElementById(id);
-    if (a) { a.className = 'del-falert'; a.textContent = ''; }
-  });
+  var a = document.getElementById('falert');
+  if (a) { a.className = 'del-falert'; a.textContent = ''; }
 }
 function _activeAlertId() {
-  var fv = document.getElementById('fv-forgot');
-  return (fv && fv.classList.contains('on')) ? 'falert-forgot' : 'falert';
+  return 'falert';
 }
 function showAlert(msg, type) {
   var a = document.getElementById(_activeAlertId());
