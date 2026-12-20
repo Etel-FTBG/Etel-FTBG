@@ -8,6 +8,7 @@
 var timer = null;
 var NEED = {
   no_courier: ['No courier yet', '#e74c3c'],
+  shop_waiting: ['Shop has not started', '#e67e22'],
   waiting_accept: ['Courier has not accepted', '#e67e22'],
   not_picked_up: ['Accepted but not picked up', '#e67e22'],
   slow: ['On the way for a long time', '#e67e22']

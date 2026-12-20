@@ -44,11 +44,15 @@ function etel_dispatch_first_name($n) {
 }
 
 // Pure: what a live order needs from staff. $o keys: status, courier_id, accepted (bool), age_min, since_assign_min, awaiting_payment.
-// Returns '' (nothing, it is moving normally) or one of: no_courier, waiting_accept, not_picked_up, slow.
+// Returns '' (nothing, it is moving normally) or one of: no_courier, shop_waiting, waiting_accept, not_picked_up, slow.
 function etel_dispatch_need($o) {
     if (!empty($o['awaiting_payment'])) return '';
     $st = isset($o['status']) ? $o['status'] : '';
-    if ($st === 'pending' && empty($o['courier_id'])) return 'no_courier';
+    if ($st === 'pending' && empty($o['courier_id'])) {
+        // The shop has not tapped Start Preparing yet: not a courier problem. Flag it only after shop_wait_alert_min (api/lib/shop_first.php).
+        if (!empty($o['shop_waiting'])) return (isset($o['age_min']) && $o['age_min'] >= (isset($o['shop_alert_min']) ? $o['shop_alert_min'] : 10)) ? 'shop_waiting' : '';
+        return 'no_courier';
+    }
     if ($st === 'assigned' && !empty($o['courier_id'])) {
         $since = isset($o['since_assign_min']) && $o['since_assign_min'] !== null ? $o['since_assign_min'] : (isset($o['age_min']) ? $o['age_min'] : 0);
         if (empty($o['accepted'])) return ($since >= 3) ? 'waiting_accept' : '';
@@ -72,14 +76,17 @@ function etel_dispatch_board($pdo) {
             FROM orders o LEFT JOIN couriers c ON c.id = o.courier_id LEFT JOIN users u ON u.id = c.user_id
             WHERE o.status IN ('pending','assigned','picked_up','in_transit') AND o.placed_at > DATE_SUB(NOW(), INTERVAL 2 DAY)
             ORDER BY o.placed_at ASC LIMIT 150");
-        $rank = array('no_courier' => 0, 'waiting_accept' => 1, 'not_picked_up' => 2, 'slow' => 3, '' => 4);
+        $rank = array('no_courier' => 0, 'shop_waiting' => 0, 'waiting_accept' => 1, 'not_picked_up' => 2, 'slow' => 3, '' => 4);
+        require_once __DIR__ . '/shop_first.php';
+        $shopAlert = etel_shop_first_minutes($pdo, 'shop_wait_alert_min', 10);
         $rows = array();
         foreach ($s->fetchAll() as $r) {
             $awaiting = false;
             if ($r['status'] === 'pending' && empty($r['courier_id'])) {
                 try { require_once __DIR__ . '/order_dispatch.php'; $awaiting = etel_order_awaiting_chapa($pdo, intval($r['id'])); } catch (Exception $e) {} catch (Throwable $e) {}
             }
-            $need = etel_dispatch_need(array('status' => $r['status'], 'courier_id' => $r['courier_id'], 'accepted' => $r['courier_accepted_at'] !== null,
+            $shopWaiting = ($r['status'] === 'pending' && empty($r['courier_id']) && etel_shop_first_waiting($pdo, intval($r['id'])));
+            $need = etel_dispatch_need(array('shop_waiting' => $shopWaiting, 'shop_alert_min' => $shopAlert, 'status' => $r['status'], 'courier_id' => $r['courier_id'], 'accepted' => $r['courier_accepted_at'] !== null,
                 'age_min' => intval($r['age_min']), 'since_assign_min' => $r['since_assign_min'] === null ? null : intval($r['since_assign_min']), 'awaiting_payment' => $awaiting));
             $rows[] = array('order_id' => intval($r['id']), 'order_code' => $r['order_code'], 'status' => $r['status'], 'need' => $need, 'awaiting_payment' => $awaiting,
                 'from_zone' => $r['from_zone'], 'to_zone' => $r['to_zone'], 'shop' => $r['shop'], 'fare_total' => round(floatval($r['fare_total']), 2),

@@ -632,6 +632,9 @@ case 'sg_update_order_status': {
         // never block or fail this response.
         if ($new_status === 'preparing') {
             etel_notify_order_status($pdo, $order_id, 'preparing');
+            // The shop has started: now (and only now) the couriers are told (api/lib/shop_first.php). Best-effort.
+            try { require_once __DIR__ . '/../lib/order_dispatch.php'; etel_dispatch_order($pdo, $order_id); }
+            catch (Exception $e) { error_log('[ServiceGiverController] dispatch after prep failed (non-fatal): ' . $e->getMessage()); } catch (Throwable $e) {}
         }
         if ($new_status === 'accepted') {
             try {
