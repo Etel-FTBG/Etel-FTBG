@@ -19,9 +19,10 @@ for f in ('css/customer-c0.css', 'js/customer-c0.js'):
 if not re.search(r'<link rel="stylesheet" href="css/customer-c0\.css\?v=\d+"', html):
     bad.append('customer.html must load css/customer-c0.css?v=N')
 else:
-    last_css = [m.start() for m in re.finditer(r'<link rel="stylesheet"', html)][-1]
-    if 'customer-c0.css' not in html[last_css:last_css + 80]:
-        bad.append('customer-c0.css must be the LAST stylesheet')
+    sheets = re.findall(r'<link rel="stylesheet" href="css/([^"?]+)', html)
+    after = sheets[sheets.index('customer-c0.css') + 1:]
+    if any(not re.match(r'customer-c\d+\.css$', x) for x in after):
+        bad.append('customer-c0.css must be the last stylesheet (only later steps customer-cN.css may follow)')
 if not re.search(r'<script src="js/customer-c0\.js\?v=\d+"', html):
     bad.append('customer.html must load js/customer-c0.js?v=N (a file, never inline)')
 elif html.rfind('customer-c0.js') < html.rfind('js/customer.js'):
