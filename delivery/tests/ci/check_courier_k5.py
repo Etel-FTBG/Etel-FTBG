@@ -12,7 +12,7 @@ def need(c, m):
 css, js, sw = rd('css/courier-k5.css'), rd('js/courier-k5.js'), rd('sw.js')
 for page in ('courier/index.html', 'courier/courier-index.html'):
     t = rd(page)
-    need('courier-k5.css?v=1' in t and 'courier-k5.js?v=1' in t, page + ' must load courier-k5.css and courier-k5.js')
+    need('courier-k5.css?v=1' in t and 'courier-k5.js?v=2' in t, page + ' must load courier-k5.css and courier-k5.js')
     need(t.index('courier-k4.js') < t.index('courier-k5.js'), page + ': courier-k5 must load after courier-k4')
 for s in ('button[onclick^="showOrderQR("]', 'button[onclick^="requestDeliveryConfirmation("]', '.nav-btn-customer', 'EtelOrderChat', '_activeOrders', 'pkg-pin-overlay', 'pkg-done-overlay', 'pkg-done-ok', 'showToast'):
     need(s in js, 'courier-k5.js: must use the real ' + s)

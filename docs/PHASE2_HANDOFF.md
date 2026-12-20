@@ -841,6 +841,16 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k5.py` (CI), `tests/ui_courier_k5.js` (by hand).
 - Next: K6 Cash you owe Etel (the only server change).
 
+### Courier K6 (Cash you owe Etel, DRAFT PR 20 Dec 2026)
+
+- Server (new, read-only): action `courier_get_cash_held` in `api/controllers/MoneyLedgerController.php`, routed in `api/boot.php`; `etel_courier_cash_held()` and a new optional argument of `etel_courier_cash_report($pdo, $only_courier_id)` in `api/lib/money_ledger.php`. It returns only the logged-in courier's row: cash_orders, collected, own_earnings, handed_over, holding, last_handover. The courier id always comes from the login. Upload the server files BEFORE the app files.
+- Test first: `tests/courier_cash_held_smoke.py` (runs in `run_integration.sh`). A sees only A, B only B, a courier_id in the request is ignored, the number drops after `admin_cash_remit`, customers and visitors are refused.
+- Client: `css/courier-k6.css`, `js/courier-k6.js` (after K5; `courier-k5.js?v=2`). Money tab card "Cash you owe Etel ETB x" with counts, last handover and How to pay (hand it to the Etel office, staff record it). Delivered screens of cash orders show "Cash you owe Etel now". A failed load keeps the last saved number.
+- No limit and no blocking. That needs Dagi's decision first.
+- Not built: the tip row on Delivered (not part of K6), a payments history.
+- Tests: `tests/ci/check_courier_k6.py` (CI), `tests/ui_courier_k6.js` (by hand), `tests/courier_cash_held_smoke.py` (integration, local MariaDB).
+- Next: K7 Money (screen 10).
+
 
 
 ## Customer Delivery app (delivery/customer.html): APPROVED Premium look, build plan (20 Dec 2026)

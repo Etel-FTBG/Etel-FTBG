@@ -1880,7 +1880,7 @@ switch ($action) {
     case 'admin_ratings_report':
         require __DIR__ . '/controllers/RatingsAdminController.php';
         break;
-    case 'admin_refunds_report': case 'admin_refund_mark': case 'admin_courier_cash_report': case 'admin_cash_remit':
+    case 'admin_refunds_report': case 'admin_refund_mark': case 'admin_courier_cash_report': case 'admin_cash_remit': case 'courier_get_cash_held':
         require __DIR__ . '/controllers/MoneyLedgerController.php';
         break;
     case 'admin_market_owed_report': case 'admin_market_owed_settle':

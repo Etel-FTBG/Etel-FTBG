@@ -5,6 +5,7 @@
 //   admin_refund_mark          { order_id, method, reference?, note?, amount? } -> records a refund (once per order)
 //   admin_courier_cash_report  {}                                          -> per courier: cash collected, handed over, still holding
 //   admin_cash_remit           { courier_id, amount, note? }               -> records cash received from a courier
+//   courier_get_cash_held      {}                                          -> COURIER only: the logged-in courier's own cash position (never another courier's)
 // Viewing needs finance.view, changing needs finance.manage. See api/lib/money_ledger.php.
 // ============================================================
 require_once __DIR__ . '/../lib/money_ledger.php';
@@ -34,6 +35,15 @@ case 'admin_courier_cash_report': {
     $pdo = db();
     require_admin($pdo, 'finance.view');
     ok(etel_courier_cash_report($pdo));
+    break;
+}
+
+case 'courier_get_cash_held': {
+    $pdo = db();
+    $courier_user = require_courier($pdo);
+    $courier = get_or_create_courier_profile($pdo, $courier_user['id']);
+    if (!$courier) fail('Courier profile could not be created. Contact admin.', 500);
+    ok(etel_courier_cash_held($pdo, $courier['id']));   // the id comes from the login, never from the request
     break;
 }
 
