@@ -1,0 +1,26 @@
+/* Customer app C11 (Home dishes). Loads last. Rows of dishes under Popular near you. Gold ring on the small + only; no gradients, no glow, nothing under 13px. */
+#c11-dishes { --c11-line: rgba(6,18,48,.12); --c11-skel: #E3E6EC; margin: 4px 0 8px; }
+body.dark-theme #c11-dishes { --c11-line: rgba(242,244,248,.16); --c11-skel: #232835; }
+body.c2-searching #c11-dishes, #c11-dishes.c11-empty { display: none; }
+.c11-h { margin: 16px 0 8px; font-size: 20px; line-height: 1.2; font-weight: 700; color: var(--c0-text); }
+.c11-row { display: flex; gap: 12px; overflow-x: auto; padding: 0 2px 8px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.c11-row::-webkit-scrollbar { display: none; }
+.c11-card { flex: 0 0 148px; scroll-snap-align: start; cursor: pointer; }
+.c11-media { position: relative; }
+.c11-pic { position: relative; width: 148px; height: 110px; border-radius: 14px; overflow: hidden; background: var(--c0-tint); display: flex; align-items: center; justify-content: center; }
+.c11-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.c11-i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.c11-ph .c11-i { width: 30px; height: 30px; color: #B8860B; opacity: .8; }
+.c11-add { position: absolute; right: 6px; bottom: 6px; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0; background: var(--c0-surface) !important; border: 1.5px solid #B8860B !important; color: #8A6100 !important; box-shadow: none; cursor: pointer; }
+body.dark-theme .c11-add { border-color: #F6C22B !important; color: #F6C22B !important; }
+.c11-add .c11-i { width: 22px; height: 22px; stroke-width: 2.5; }
+.c11-name { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--c0-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c11-shop { font-size: 13px; color: var(--c0-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c11-price { margin-top: 2px; font-size: 14px; font-weight: 700; color: var(--c0-text); }
+.c11-price s { font-size: 13px; font-weight: 400; color: var(--c0-muted); margin-left: 4px; }
+.c11-save { font-size: 13px; font-weight: 700; color: #178A4A; }
+body.dark-theme .c11-save { color: #4CD58A; }
+/* loading: grey shapes */
+.c11-skel-row { display: flex; gap: 12px; margin-top: 16px; overflow: hidden; }
+.c11-skel-row i { flex: 0 0 148px; height: 160px; border-radius: 14px; background: var(--c11-skel); }
+#c11-dishes:not(:empty) .c11-skel-row { display: none; }
