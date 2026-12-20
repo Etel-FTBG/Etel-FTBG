@@ -710,6 +710,19 @@ then ask Dagi first.
 - Not tested: a real phone, real offers, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next: D8 Profile + documents.
 
+## Ride app accent = GOLD (Dagi 20 Dec 2026, draft PR)
+
+- Dagi: "Make Ride gold" (same gold as the Customer Delivery app). Driver and Courier stay blue.
+- One new file `css/ride-accent.css?v=1`, loaded after every other `ride-*.css` on `ride/index.html`. It only sets the colour
+  variables (`--brand-accent`, `--brand-accent-text`, `--brand-accent-soft`, `--rf-blue`, `--rf-blueT`, `--rf-blueSoft`)
+  plus the three blue focus glows and the map-pin button (`.rpp-btn`). No other Ride file changed.
+- Light: lines, rings, tab bar #B8860B; link and active-tab text #8A6100 (AA); tint #FDF3D3. Dark: #F6C22B on #2C2715.
+- A colour the admin chose in Admin > Branding > Colours (accent) still wins (`html[data-brand-accent]`).
+  Note: that admin page still says the default accent is blue, because the same setting is used by every app.
+- The pictures `docs/phase2-mockups/ride-*.webp` still show blue; read "blue" there as gold for Ride.
+- Not changed: map route lines drawn by the baked Ride JS bundles (`js/releases/ride/vN`).
+- Tests: `tests/ci/check_ride_gold_accent.py` (CI), `tests/ui_ride_colors.js` updated to expect gold (18 checks, by hand).
+
 ## Courier app (delivery/courier): APPROVED look, build plan (19 Dec 2026)
 
 Pictures (approved by Dagi): `docs/phase2-mockups/courier-1.webp` (screens 1-6) and `courier-2.webp`

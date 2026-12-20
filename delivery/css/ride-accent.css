@@ -1,0 +1,19 @@
+/* ETEL Ride - accent colour = GOLD (Dagi, 20 Dec 2026: "Make Ride gold"). Loaded after every other ride-*.css on ride/index.html.
+   Same gold as the Customer Delivery app: lines, rings, route bars and selected borders #B8860B; link and active-tab
+   text #8A6100 (5.5:1 on white, AA); soft tint #FDF3D3. Dark mode: #F6C22B on #2C2715.
+   Gold fill #F6C22B stays the ONE main button + money. Only used while the admin has NOT chosen an accent colour
+   (js/etel-colors.js sets html[data-brand-accent] when they do, and then their colour wins). */
+html:not([data-brand-accent]){--brand-accent:#B8860B;--brand-accent-text:#8A6100;--brand-accent-soft:#FDF3D3}
+html[data-etel-theme="dark"]:not([data-brand-accent]){--brand-accent:#F6C22B;--brand-accent-text:#F6C22B;--brand-accent-soft:#2C2715}
+html{--rf-blue:var(--brand-accent,#B8860B);--rf-blueT:var(--brand-accent-text,#8A6100);--rf-blueSoft:var(--brand-accent-soft,#FDF3D3)}
+html[data-etel-theme="dark"]{--rf-blue:var(--brand-accent,#F6C22B);--rf-blueT:var(--brand-accent-text,#F6C22B);--rf-blueSoft:var(--brand-accent-soft,#2C2715)}
+
+/* the three focus glows that were written as blue numbers */
+html[data-r8] body .r8 .r8-field:focus-within,
+html[data-r10] body #r10 .r10-field:focus-within,
+html[data-r11] body #r11 .r11-field:focus-within{box-shadow:0 0 0 3px rgba(184,134,11,.3)}
+
+/* map-pin button next to Pickup / Where to (css/ride-pin-pick.css loads later, so :root makes these win) */
+html:root body .loc-row .rpp-btn{color:var(--rf-blueT)}
+html:root body .loc-row .rpp-btn:focus-visible{outline-color:var(--rf-blue)}
+html:root[data-etel-theme="dark"] body .loc-row .rpp-btn{color:var(--rf-blueT)}
