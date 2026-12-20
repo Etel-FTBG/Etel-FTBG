@@ -8,3 +8,10 @@ Options -Indexes
 <FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm|ino|md)$">
   Require all denied
 </FilesMatch>
+AddType application/manifest+json .webmanifest
+<FilesMatch "^sw\.js$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+    Header set Service-Worker-Allowed "/"
+  </IfModule>
+</FilesMatch>

@@ -12,8 +12,15 @@
     { sep: 'Manage', role: 'admin' },
     { id: 'vehicles', label: 'Vehicles', icon: 'truck', role: 'admin' },
     { id: 'team', label: 'Team', icon: 'users', role: 'admin' },
+    { id: 'integrations', label: 'Integrations', icon: 'globe', role: 'admin' },
     { id: 'audit', label: 'Audit log', icon: 'list', role: 'admin', national: true }
   ];
+  // Phone / computer app: the browser offers to install, we show a button in the menu
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); TRK.installEv = e; var b = TRK.$('#nav-install'); if (b) { b.classList.remove('hidden'); } });
+  window.addEventListener('appinstalled', function () { TRK.installEv = null; var b = TRK.$('#nav-install'); if (b) { b.classList.add('hidden'); } });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+  }
   var pollTimer = null, lastAlert = null, polling = false;
   TRK.fleet = null;
 
@@ -84,8 +91,11 @@
       h += '<a class="nav-i" href="#/' + n.id + '" data-nav="' + n.id + '">' + TRK.icon(n.icon) + '<span class="t">' + t(n.label) + '</span>' +
         (n.badge ? '<span class="badge hidden" id="bd-' + n.id + '"></span>' : '') + '</a>';
     });
-    h += '<span class="nav-sp"></span><button class="nav-i" id="nav-out">' + TRK.icon('out') + '<span class="t">' + t('Sign out') + '</span></button>';
+    h += '<span class="nav-sp"></span><button class="nav-i hidden" id="nav-install">' + TRK.icon('download') + '<span class="t">' + t('Install app') + '</span></button><button class="nav-i" id="nav-out">' + TRK.icon('out') + '<span class="t">' + t('Sign out') + '</span></button>';
     $('#side').innerHTML = h;
+    var ib = $('#nav-install');
+    if (TRK.installEv) { ib.classList.remove('hidden'); }
+    ib.onclick = function () { var ev = TRK.installEv; if (!ev) { return; } ev.prompt(); ev.userChoice.then(function () { TRK.installEv = null; ib.classList.add('hidden'); }); };
     $('#nav-out').onclick = function () { TRK.api('logout').then(function () { showLogin(''); }); };
   }
 

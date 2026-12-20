@@ -129,3 +129,12 @@ Our own Arduino tracker keeps working as before. To also show trackers from othe
 **Sensors.** If the tracker sends them, the vehicle profile shows fuel level, temperature, external power and door, with a 24 hour graph. Alerts: fuel drops 15 points or more within 30 minutes (possible theft), external power is cut, temperature above the limit set in the vehicle profile, door opened while parked. Our own tracker can send `fuel`, `temp`, `pwr` and `door` on `device.php`.
 
 Traccar itself needs its own small server (a VPS or a computer that stays on). It cannot run on normal cPanel hosting. Upgrade of an old database is automatic.
+
+## Share links, API, webhooks and the app (Phase 6)
+
+Nothing to set up. Upload the files, press Ctrl+F5. New tables are made by themselves.
+
+- **Share location.** Vehicle profile, button **Share** (officers and admins). Choose 1 hour to 7 days. The link opens `share.html` and shows only that vehicle on a map (plate, position, speed, last hour of route). No driver, phone or papers. The link is shown only once; stop it any time in the same window or under Integrations.
+- **API keys.** Menu **Integrations** (admins). A key gives read-only access to vehicles, positions, trips and alerts through `api/v1.php`. An agency admin's key only sees that agency. Keys are shown once; delete a key to stop it. 120 calls a minute per key.
+- **Webhooks.** Integrations, New webhook. Every new alert is sent as signed JSON to your https address (checks: https only, public addresses only). Keep the secret; the header `X-Etel-Signature` is `sha256=` plus the HMAC-SHA256 of the body. Sending happens in the same cron job as Telegram and email, so keep the cron job running every minute. Failed sends are tried 3 times.
+- **App (PWA).** The browser offers "Install app" (also a button in the menu). It needs https, which track.etel.et has. After an update that changes `sw.js` or `offline.html`, raise `CACHE` in `sw.js`. The app never stores positions or tokens offline; with no network it shows a friendly "No connection" page.

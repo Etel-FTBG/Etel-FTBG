@@ -5,6 +5,8 @@
 // Nothing here may break the GPS intake, so trk_alert() wraps the queueing in try/catch.
 // ============================================================
 
+require_once __DIR__ . '/connect.php';
+
 function trk_sev_rank($s) {
     if ($s === 'critical') { return 3; }
     if ($s === 'warning') { return 2; }
@@ -184,7 +186,8 @@ function trk_outbox_run($max, $userId) {
     $sent = 0; $failed = 0;
     foreach ($rows as $r) {
         q('UPDATE trk_outbox SET tries = tries + 1 WHERE id = ?', array((int)$r['id']));
-        $res = $r['channel'] === 'telegram' ? trk_tg_send($r['dest'], $r['body']) : trk_mail_send($r['dest'], $r['subject'], $r['body'], null);
+        if ($r['channel'] === 'webhook') { $res = trk_hook_deliver($r); }
+        else { $res = $r['channel'] === 'telegram' ? trk_tg_send($r['dest'], $r['body']) : trk_mail_send($r['dest'], $r['subject'], $r['body'], null); }
         if ($res[0]) { q('UPDATE trk_outbox SET sent_ts = ?, err = ? WHERE id = ?', array(time(), '', (int)$r['id'])); $sent++; }
         else { q('UPDATE trk_outbox SET err = ? WHERE id = ?', array(clean_str($res[1], 160), (int)$r['id'])); $failed++; }
     }

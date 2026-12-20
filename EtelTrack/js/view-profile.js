@@ -140,7 +140,7 @@
       '<span class="pill">Papers: ' + P.st(paper) + '</span>' + (d.agency_name ? '<span class="pill">' + esc(d.agency_name) + '</span>' : '') +
       (v.is_demo ? '<span class="pill">demo</span>' : '') + '</div></div>' +
       '<div class="acts"><a class="btn gold" href="#/replay?id=' + v.id + '">' + TRK.icon('replay') + ' ' + t('Replay') + '</a><a class="btn ghost" href="#/live">' + TRK.icon('live') + ' ' + t('Live map') + '</a>' +
-      (TRK.can('admin') ? '<button class="btn ghost" id="vp-edit">' + TRK.icon('edit') + ' ' + t('Edit') + '</button>' : '') + '</div></div>' +
+      (TRK.can('officer') ? '<button class="btn ghost" id="vp-share">' + TRK.icon('globe') + ' Share</button>' : '') + (TRK.can('admin') ? '<button class="btn ghost" id="vp-edit">' + TRK.icon('edit') + ' ' + t('Edit') + '</button>' : '') + '</div></div>' +
       '<div class="prof-grid"><div class="col">' +
       '<div class="card pad"><h3>Vehicle details</h3><dl class="kv">' +
       '<dt>Type</dt><dd>' + esc(v.vtype) + '</dd><dt>Make and model</dt><dd>' + esc([v.make, v.model].join(' ').trim() || '-') + '</dd>' +
@@ -160,6 +160,7 @@
     if (TRK.sens) { TRK.sens.card($('#care-sens'), v.id); }
     if (TRK.care) { TRK.care.maint($('#care-maint'), v.id, v.plate); TRK.care.score($('#care-score'), { vehicle_id: v.id }); TRK.care.trips($('#care-trips'), v.id); }
     var e = $('#vp-edit'); if (e) { e.onclick = editForm; }
+    var sh = $('#vp-share'); if (sh) { sh.onclick = function () { TRK.connect.share(v); }; }
   }
 
   function editForm() {
