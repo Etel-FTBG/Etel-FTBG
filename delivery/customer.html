@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="css/customer-v5.css?v=7.19.9">
     <link rel="stylesheet" href="css/customer-c0.css?v=1">
     <link rel="stylesheet" href="css/customer-c1.css?v=1">
+    <link rel="stylesheet" href="css/customer-c2.css?v=1">
 <script src="js/etel-display-settings.js?v=1.5" data-fab="off" defer></script>
 <script src="js/etel-2fa-settings.js?v=1" defer></script>
 <script src="js/etel-account-deletion.js?v=1" defer></script>
@@ -126,7 +127,12 @@
             <div class="home-greeting-sub" data-i18n="greet_sub">What would you like today?</div>
         </div>
 
-        <!-- SERVICE GRID: four equal tiles -->
+        <!-- HERO: real shops only (js/customer-c2.js); grey shape while loading, hidden when there is nothing real to show -->
+        <section id="c2-hero" class="c2-hero" aria-label="Featured">
+            <div class="c2-skel c2-hero-skel" aria-hidden="true"></div>
+        </section>
+
+        <!-- ROUND CATEGORIES: four tiles -->
         <div class="svc-grid">
             <button type="button" class="svc-tile" data-act="scrollToId" data-args='["sg-scroll"]'>
                 <span class="svc-ico svc-ico-food"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6.5a2.5 2.5 0 0 0 5 0V3"/><path d="M8.5 3v18"/><path d="M17 3c-2.2 1.6-3 4.2-3 7v3h3"/><path d="M17 3v18"/></svg></span>
@@ -157,71 +163,30 @@
             <a href="driver/" data-i18n="quick_driver_title">Be a Driver</a>
         </div>
 
-        <!-- PROMO BANNERS -->
-        <div class="promo-track" id="promo-track">
-            <div class="promo-card promo-gold">
-                <div class="promo-badge" data-i18n="promo_limited">LIMITED</div>
-                <div class="promo-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20"/><path d="M12 8.5C9.8 8.5 8 7.8 8 6.3 8 5 9.2 4.2 10.4 4.6 11.5 5 12 6.6 12 8.5zM12 8.5c2.2 0 4-.7 4-2.2 0-1.3-1.2-2.1-2.4-1.7C12.5 5 12 6.6 12 8.5z"/></svg></div>
-                <div class="promo-body">
-                    <div class="promo-headline" data-i18n="promo_50off">50% OFF</div>
-                    <div class="promo-sub" data-i18n="promo_first_order">First Order Premium</div>
-                    <div class="promo-code-tag" data-act="promoCardTap" data-args='["PREMIUM50"]' style="cursor:pointer">PREMIUM50</div>
-                </div>
-                <div class="promo-shine"></div>
-            </div>
-            <div class="promo-card promo-teal">
-                <div class="promo-badge" data-i18n="promo_today">TODAY</div>
-                <div class="promo-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v10h-11z"/><path d="M13.5 10h4l3 3v3.5h-7"/><circle cx="7" cy="17.8" r="1.8"/><circle cx="17" cy="17.8" r="1.8"/></svg></div>
-                <div class="promo-body">
-                    <div class="promo-headline" data-i18n="promo_free_delivery">FREE DELIVERY</div>
-                    <div class="promo-sub" data-i18n="promo_orders_above">Orders above ETB 500</div>
-                    <div class="promo-code-tag" data-act="promoCardTap" data-args='["FREEDEL"]' style="cursor:pointer">FREEDEL</div>
-                </div>
-                <div class="promo-shine"></div>
-            </div>
-            <div class="promo-card promo-purple">
-                <div class="promo-badge" data-i18n="promo_weekend">WEEKEND</div>
-                <div class="promo-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg></div>
-                <div class="promo-body">
-                    <div class="promo-headline" data-i18n="promo_2x_points">2× POINTS</div>
-                    <div class="promo-sub" data-i18n="promo_weekend_special">Weekend Special</div>
-                    <div class="promo-code-tag">WEEKEND2X</div>
-                </div>
-                <div class="promo-shine"></div>
-            </div>
-        </div>
-        <div class="promo-dots">
-            <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
-        </div>
+        <!-- ORDER AGAIN (js/customer-c2.js fills it from real past orders; hidden when there are none) -->
+        <section id="c2-again" class="c2-sec" hidden>
+            <div class="section-header"><div class="section-title" data-i18n="c2_again">Order again</div></div>
+            <div class="c2-again-row" id="c2-again-row"></div>
+        </section>
 
         <!-- RESTAURANTS SECTION -->
         <div class="section-header">
             <div class="section-title-wrap">
-                <div class="section-title" data-i18n="section_restaurants">Restaurants &amp; Shops</div>
+                <div class="section-title" data-i18n="c2_popular">Popular near you</div>
                 <div class="section-count" id="sg-count"></div>
             </div>
-            <button class="see-all-btn" data-act="loadItems" data-i18n="see_all">See all →</button>
+            <button class="see-all-btn" data-act="loadItems" data-i18n="c2_see_all">See all</button>
         </div>
         <div class="shops-scroll" id="sg-scroll">
-            <div class="skeleton-card"></div>
-            <div class="skeleton-card"></div>
-            <div class="skeleton-card"></div>
-            <div class="skeleton-card"></div>
+            <div class="c2-skel c2-skel-card" aria-hidden="true"></div>
+            <div class="c2-skel c2-skel-card" aria-hidden="true"></div>
         </div>
 
-        <!-- ITEMS GRID -->
-        <div class="section-header" style="margin-top:8px">
-            <div class="section-title" data-i18n="section_items">💎 Available Items</div>
-            <button class="see-all-btn" data-i18n="view_all">View all →</button>
+        <!-- SEARCH RESULTS: the full item list shows only while someone searches or filters (body.c2-searching) -->
+        <div class="section-header c2-results" style="margin-top:8px">
+            <div class="section-title" data-i18n="c2_results">Results</div>
         </div>
-        <div class="items-grid" id="items-grid">
-            <div class="skeleton-item"></div>
-            <div class="skeleton-item"></div>
-            <div class="skeleton-item"></div>
-            <div class="skeleton-item"></div>
-            <div class="skeleton-item"></div>
-            <div class="skeleton-item"></div>
-        </div>
+        <div class="items-grid" id="items-grid"></div>
 
         <!-- FOOTER -->
         <footer class="app-footer">
@@ -552,7 +517,7 @@
 <script src="js/order-chat.js?v=1" data-mode="customer"></script>
 <script src="js/etel-vehicle-pic.js?v=1"></script>
 <script src="js/etel-plus-code.js?v=1"></script>
-<script src="js/customer.js?v=4.82"></script>
+<script src="js/customer.js?v=4.83"></script>
 <script src="js/customer-live-map.js?v=1"></script>
 <script src="js/customer-courier-card.js?v=1"></script>
 <script src="js/qrcode.min.js?v=1"></script>
@@ -563,6 +528,7 @@
 <script src="js/customer-package.js?v=17"></script>
 <script src="js/customer-c0.js?v=1"></script>
 <script src="js/customer-c1.js?v=1"></script>
+<script src="js/customer-c2.js?v=1"></script>
 <script src="js/etel-sounds.js?v=1"></script>
 <script src="js/customer-sound.js?v=1"></script>
 <script src="js/investor-nav-check.js"></script>
