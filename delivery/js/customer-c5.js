@@ -72,4 +72,20 @@
   var draw = window.renderCartDrawer, hi = window.highlightPaymentBtn;
   if (typeof draw === 'function') window.renderCartDrawer = function () { var r = draw.apply(this, arguments); organize(); return r; };
   if (typeof hi === 'function') window.highlightPaymentBtn = function (m) { var r = hi.apply(this, arguments); window.__c5pay = m; pay(); return r; };
+
+  // The old message sits far up in the page, so the person never saw why Place order did nothing.
+  // Show every message in a bar right above the button and bring the missing field into view.
+  var sm = window.showCoMsg;
+  if (typeof sm === 'function') window.showCoMsg = function (text, color) {
+    var r = sm.apply(this, arguments);
+    try {
+      var foot = document.querySelector('#cart-checkout .c5-foot'), bar = $('c5-msg');
+      if (foot && !bar) { bar = document.createElement('div'); bar.id = 'c5-msg'; bar.setAttribute('role', 'alert'); foot.insertBefore(bar, foot.firstChild); }
+      if (bar) { bar.textContent = text || ''; bar.style.display = text ? 'block' : 'none'; }
+      var t = String(text || ''), id = /address/i.test(t) ? 'co-address' : /name/i.test(t) ? 'co-name' : /telebirr/i.test(t) ? 'tb-phone' : /phone/i.test(t) ? 'co-phone' : '';
+      var f = id && $(id);
+      if (f) { f.scrollIntoView({ block: 'center' }); if (f.focus) f.focus({ preventScroll: true }); }
+    } catch (e) { }
+    return r;
+  };
 })();
