@@ -130,3 +130,52 @@ body.del-admin-login .del-auth-right::before{display:none}
 @media (max-width:340px){.del-role-tabs{padding:14px 8px 0;gap:4px}.del-rtab{flex:1 1 0;min-width:0}.del-auth-body{padding:16px 14px 12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.del-lang-switch,.si-lang-host,#etel-lang-btn{display:none!important}}
+
+/* ===== G1: login.html card (L1 light, L2 dark, L3 Amharic). Only under body.si-login, so admin-login.html is not touched. =====
+   Navy top (logo, ETEL, language, title with ONE gold word) + a sheet (white; carbon when the phone is dark).
+   Dark follows the phone (js/signin-theme.js sets body.dark-theme). ONE gold button. No gradient, no glow. */
+body.si-login .del-auth-page{align-items:center;background:var(--si-navy)}
+body.si-login .del-auth-right{flex:1;width:100%;max-width:480px;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--si-navy)}
+.si-top{background:var(--si-navy);color:#FFFFFF;padding:max(12px,env(safe-area-inset-top)) 20px 28px}
+.si-brand{display:flex;align-items:center;gap:12px;min-height:48px}
+.si-brand .del-auth-logo-img{width:44px;height:44px;flex:none;border-radius:50%}
+.si-brand-txt{display:flex;flex-direction:column;min-width:0}
+.si-brand-name{font-size:20px;font-weight:700;line-height:1.2;color:#FFFFFF;letter-spacing:.5px}
+.si-top .del-auth-org{font-size:13px;line-height:1.3;color:#C9D3E6;letter-spacing:0}
+.si-top .del-lang-switch{margin-left:auto;padding:0;min-height:0}
+html body.si-login .si-brand #etel-lang-btn{margin:0 0 0 auto!important;min-height:44px!important;padding:0 14px!important;border-radius:22px!important;border:1.5px solid #3A4C78!important;background:transparent!important;color:#FFFFFF!important;font-size:14px!important;font-weight:600!important}
+.si-top .del-auth-title{margin:20px 0 0;font-size:32px;font-weight:700;line-height:1.2;color:#FFFFFF;text-align:left}
+.si-top .si-gold{color:var(--si-gold)}
+.si-top .del-auth-subtitle{margin:8px 0 0;font-size:16px;line-height:1.5;color:#C9D3E6;text-align:left}
+body.si-login .del-auth-card.si-sheet{flex:1;display:flex;flex-direction:column;max-width:none;width:100%;border:0;border-radius:24px 24px 0 0;margin-top:-12px;background:var(--si-surface);color:var(--si-text);overflow:visible}
+body.si-login .si-sheet .del-auth-body{flex:1;padding:24px 20px 8px}
+body.si-login .si-sheet .del-role-tabs{padding:16px 16px 0}
+
+/* phone field: +251 and the flag sit inside the field (visual only) */
+.si-phone .del-af-input{padding-left:14px}
+.si-phone .del-af-input.si-has-prefix{padding-left:96px}
+.si-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--si-text);font-size:16px;font-weight:600}
+#si-prefix[hidden]{display:none}
+.si-flag{display:flex;flex-direction:column;width:22px;height:16px;border-radius:3px;overflow:hidden;flex:none;box-shadow:0 0 0 1px var(--si-border)}
+.si-flag i{flex:1;display:block}
+.si-flag i:nth-child(1){background:#078930}
+.si-flag i:nth-child(2){background:#FCDD09}
+.si-flag i:nth-child(3){background:#DA121D}
+body.si-login .del-af-input{min-height:52px;border-radius:14px}
+body.si-login .del-pw-toggle{right:4px}
+
+/* the ONE gold button */
+body.si-login .del-auth-etelid{min-height:52px;border-radius:14px;font-size:16px;font-weight:700;margin:8px 0 12px}
+body.si-login .del-forgot-wrap{margin:-6px 0 4px}
+
+/* New to ETEL? Create your EtelID */
+.si-new{margin:4px 0 0;text-align:center;font-size:14px;color:var(--si-text2)}
+.si-link{min-height:44px;padding:0 6px;background:none;border:0;font-size:14px;font-weight:700;color:#8A6100;text-decoration:underline;text-underline-offset:3px}
+body.dark-theme .si-link{color:#F6C22B}
+.si-link:focus-visible{outline:2px solid var(--si-line);outline-offset:2px;border-radius:6px}
+
+/* trust row: Secure EtelID and Help */
+#si-secure{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;padding:8px 20px max(20px,env(safe-area-inset-bottom));font-size:13px;color:var(--si-text2)}
+.si-secure-item{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.si-ic.si-ok{color:var(--si-ok)}
+#si-secure .del-help-link{font-size:13px}
