@@ -103,6 +103,7 @@ run python3 tests/ride_incentives_smoke.py
 run python3 tests/ride_vehicle_types_smoke.py
 run python3 tests/ride_wallet_soon_smoke.py
 run python3 tests/ride_promo_smoke.py
+run python3 tests/customer_promos_smoke.py
 run python3 tests/ride_tip_smoke.py
 run python3 tests/hub_counts_smoke.py
 run python3 tests/hub_content_smoke.py

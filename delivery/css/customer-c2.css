@@ -1,0 +1,82 @@
+/* Customer app C2 (Home). Loads last, after customer-c0.css and customer-c1.css. Gold = the one main button and money; navy text;
+   photo cards; grey loading shapes; the full item list only while searching. No gradients, nothing under 13px. */
+#view-home { --c2-line: rgba(6,18,48,.12); --c2-skel: #E3E6EC; }
+body.dark-theme #view-home { --c2-line: rgba(242,244,248,.16); --c2-skel: #232835; }
+
+/* greeting: short */
+#view-home .home-greeting { margin: 4px 0 10px; }
+#view-home .home-greeting-hi { font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--c0-text); }
+#view-home .home-greeting-sub { font-size: 14px; color: var(--c0-muted); margin-top: 2px; }
+
+/* hero */
+.c2-hero { margin: 0 0 16px; }
+.c2-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.c2-track::-webkit-scrollbar { display: none; }
+.c2-slide { position: relative; flex: 0 0 100%; height: 190px; border-radius: 20px; overflow: hidden; scroll-snap-align: start; background: var(--c0-tint); cursor: pointer; }
+.c2-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.c2-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px 12px; background: rgba(6,18,48,.66); color: #fff; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.c2-name { grid-column: 1; font-size: 20px; line-height: 1.2; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c2-meta { grid-column: 1; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c2-cta { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #F6C22B; color: #061230; font: 700 14px/1 inherit; font-family: inherit; cursor: pointer; }
+.c2-ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+.c2-free { position: absolute; left: 10px; top: 10px; z-index: 2; padding: 6px 10px; border-radius: 10px; background: #F6C22B; color: #061230; font-size: 13px; font-weight: 700; line-height: 1.2; max-width: calc(100% - 20px); }
+.c2-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.c2-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c2-line); }
+.c2-dot.on { width: 20px; border-radius: 4px; background: #B8860B; }
+body.dark-theme .c2-dot.on { background: #F6C22B; }
+
+/* round categories */
+#view-home .svc-grid { display: flex; justify-content: space-between; gap: 6px; margin: 0 0 14px; }
+#view-home .svc-grid .svc-tile { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; text-decoration: none; color: var(--c0-text); }
+#view-home .svc-grid .svc-ico { position: relative; width: 64px; height: 64px; border-radius: 50% !important; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--c0-tint) !important; color: #8A6100 !important; border: 1.5px solid #B8860B !important; box-shadow: none !important; }
+body.dark-theme #view-home .svc-grid .svc-ico { color: #F6C22B !important; border-color: #F6C22B !important; }
+#view-home .svc-grid .c2-cat-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+#view-home .svc-grid .svc-label { font-size: 14px; font-weight: 600; color: var(--c0-text) !important; text-align: center; line-height: 1.2; }
+#view-home .pkg-banner { margin-bottom: 10px; }
+#view-home .svc-more { font-size: 14px; margin-bottom: 14px; }
+#view-home .svc-more a { color: var(--c0-link); min-height: 44px; display: inline-flex; align-items: center; }
+
+/* section titles */
+#view-home .section-header { margin: 4px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+#view-home .section-title { font-size: 20px; font-weight: 700; color: var(--c0-text); }
+#view-home .section-count { font-size: 13px; color: var(--c0-muted); }
+#view-home .see-all-btn { min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--c0-link); background: transparent; border: 0; cursor: pointer; }
+.c2-sec[hidden], .c2-hero[hidden] { display: none !important; }
+
+/* order again */
+.c2-again-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; margin-bottom: 14px; }
+.c2-again-row::-webkit-scrollbar { display: none; }
+.c2-again-card { flex: 0 0 250px; scroll-snap-align: start; padding: 10px; border-radius: 16px; background: var(--c0-surface); border: 1px solid var(--c2-line); display: flex; flex-direction: column; gap: 10px; }
+.c2-again-top { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.c2-again-top img, .c2-again-ph { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; flex: none; background: var(--c0-tint); display: flex; align-items: center; justify-content: center; color: #8A6100; }
+.c2-again-txt { min-width: 0; }
+.c2-again-shop { font-size: 14px; font-weight: 700; color: var(--c0-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c2-again-items { font-size: 13px; color: var(--c0-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c2-again-price { font-size: 14px; font-weight: 700; color: var(--c0-text); }
+.c2-again-btn { min-height: 44px; border-radius: 12px; background: transparent; border: 1.5px solid #B8860B; color: #8A6100; font: 700 14px/1 inherit; font-family: inherit; cursor: pointer; }
+body.dark-theme .c2-again-btn { border-color: #F6C22B; color: #F6C22B; }
+
+/* popular near you: big photo shop cards */
+#view-home #sg-scroll { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; margin-bottom: 14px; }
+#view-home #sg-scroll .restaurant-card { flex: 0 0 280px; width: 280px; scroll-snap-align: start; border-radius: 20px !important; background: var(--c0-surface) !important; border: 1px solid var(--c2-line) !important; box-shadow: none !important; overflow: hidden; }
+#view-home #sg-scroll .restaurant-card-image { position: relative; height: 170px; }
+#view-home #sg-scroll .restaurant-card-name { font-size: 16px; font-weight: 700; color: var(--c0-text); }
+#view-home #sg-scroll .restaurant-card-meta, #view-home #sg-scroll .restaurant-card-info, #view-home #sg-scroll .rc-fact { font-size: 13px; color: var(--c0-muted); }
+#view-home #sg-scroll .rc-rating { font-size: 13px; font-weight: 700; color: var(--c0-text); }
+#view-home #sg-scroll .rc-fav { width: 44px; height: 44px; }
+#view-home #sg-scroll .c2-free { top: 10px; left: 10px; bottom: auto; max-width: calc(100% - 70px); }
+
+/* the old "Hungry again?" card is replaced by the Order again row; a live order strip stays */
+body #home-order-tracker:not(:has(.trk-bar)) { display: none !important; }
+
+/* the full item list: only while searching or filtering */
+#view-home .c2-results, #view-home #items-grid { display: none; }
+body.c2-searching #view-home .c2-results { display: flex; }
+body.c2-searching #view-home #items-grid { display: grid; }
+
+/* grey loading shapes (never the word Loading) */
+.c2-skel, #view-home .skeleton-shop, #view-home .skeleton-card { background: var(--c2-skel) !important; border: 0 !important; box-shadow: none; animation: c2-pulse 1.4s ease-in-out infinite; }
+.c2-hero-skel { height: 190px; border-radius: 20px; }
+.c2-skel-card, #view-home .skeleton-shop { flex: 0 0 280px; width: 280px; height: 250px; border-radius: 20px; }
+@keyframes c2-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .c2-skel, #view-home .skeleton-shop, #view-home .skeleton-card { animation: none; } }

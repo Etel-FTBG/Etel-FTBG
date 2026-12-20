@@ -414,6 +414,7 @@ jobs:
           python3 delivery/tests/ci/check_customer_csp.py
           python3 delivery/tests/ci/check_customer_c0.py
           python3 delivery/tests/ci/check_customer_c1.py
+          python3 delivery/tests/ci/check_customer_c2.py
           python3 delivery/tests/ci/check_order_cancel.py
           python3 delivery/tests/ci/check_customer_cancel.py
           python3 delivery/tests/ci/check_shop_decline.py
