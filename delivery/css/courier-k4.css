@@ -1,0 +1,52 @@
+/* ETEL Courier K4 - To the shop and the pickup QR. Phones only. Gold = the ONE main button (I am at the shop). Blue = route, steps and links. Flat surfaces only. Colours come from courier-frame.css / courier-k2.css. */
+html body .k4-x, html body #k4-qnote, html body #k4-qask { display: none; }
+@media (max-width: 899px) {
+/* ---- Active card: to the shop ---- */
+html[data-k4] body .job-card[data-k4] { background: none !important; background-image: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 6px !important; display: flex; flex-direction: column; }
+html[data-k4] body .job-card[data-k4] > .job-header, html[data-k4] body .job-card[data-k4] .job-info > .job-address, html[data-k4] body .job-card[data-k4] .k4-hide { display: none !important; }
+html[data-k4] body .job-card[data-k4] * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k4] body .k4-head h2 { margin: 6px 0 2px; font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; overflow-wrap: anywhere; }
+html[data-k4] body .k4-sub { margin: 0 0 2px; font-size: 14px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k4] body .k4-steps, html[data-k4] body #k4-qsteps .k4-steps { display: flex; gap: 6px; }
+html[data-k4] body .k4-steps > div { flex: 1; }
+html[data-k4] body .k4-steps i { display: block; height: 4px; border-radius: 2px; background: var(--kf-b); }
+html[data-k4] body .k4-steps .done i, html[data-k4] body .k4-steps .now i { background: var(--kf-blue); }
+html[data-k4] body .k4-steps span { display: block; margin-top: 4px; font-size: 13px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k4] body .k4-steps .now span { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-weight: 700; }
+html[data-k4] body .job-card[data-k4] .job-fee { margin: 8px 0 !important; padding: 6px 10px !important; border-radius: 10px !important; background: var(--k2-money-bg) !important; background-image: none !important; border: 0 !important; font-size: 16px !important; font-weight: 700 !important; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; display: inline-block; align-self: flex-start; }
+html[data-k4] body .job-card[data-k4] .k4-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+html[data-k4] body .job-card[data-k4] .k4-acts button { box-sizing: border-box; width: 100% !important; min-height: 44px; margin: 0 !important; padding: 0 14px !important; border-radius: 14px !important; display: flex; align-items: center; justify-content: center; gap: 8px; background-image: none !important; box-shadow: none !important; font-size: 15px !important; font-weight: 700 !important; cursor: pointer; text-shadow: none !important; }
+html[data-k4] body .k4-acts svg, html[data-k4] body #k4-qask svg, html[data-k4] body #k4-qnote svg, html[data-k4] body #k4-qback svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-k4] body .job-card[data-k4] .k4-gold { min-height: 52px !important; background: var(--k2-gold) !important; border: 0 !important; }
+html[data-k4] body .job-card[data-k4] .k4-gold, html[data-k4] body .job-card[data-k4] .k4-gold span { color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; }
+html[data-k4] body .job-card[data-k4] .k4-tiles { display: flex; gap: 8px; }
+html[data-k4] body .job-card[data-k4] .k4-tile { flex: 1; background: var(--k2-blueBg) !important; border: 1px solid var(--kf-b) !important; }
+html[data-k4] body .job-card[data-k4] .k4-tile, html[data-k4] body .job-card[data-k4] .k4-tile span { color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k4] body.etel-light .job-card[data-k4] .k4-tile, html[data-k4] body.etel-light .job-card[data-k4] .k4-tile span { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k4] body .job-card[data-k4] .k4-quiet { background: none !important; border: 1px solid var(--kf-b) !important; }
+html[data-k4] body .job-card[data-k4] .k4-quiet, html[data-k4] body .job-card[data-k4] .k4-quiet span { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k4] body .job-card[data-k4] .k4-wait { background: var(--k2-blueBg) !important; background-image: none !important; border: 1px solid var(--kf-b) !important; border-radius: 14px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k4] body .job-card[data-k4] .k4-wait * { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 14px !important; }
+html[data-k4] body .job-card[data-k4] .k4-wait button { min-height: 44px; }
+html[data-k4] body .job-card[data-k4] button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+
+/* ---- the pickup QR screen ---- */
+html[data-k4] body #order-qr-overlay { background: var(--kf-s2) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; flex-direction: column; align-items: stretch !important; justify-content: flex-start !important; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important; gap: 12px; z-index: 9300 !important; color: var(--kf-t); font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; }
+html[data-k4] body #order-qr-overlay .k4-x { display: block; }
+html[data-k4] body #order-qr-overlay #k4-qtop { display: flex; align-items: center; gap: 12px; }
+html[data-k4] body #k4-qback { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--kf-b); background: var(--kf-s) !important; color: var(--kf-t); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+html[data-k4] body #k4-qh { font-size: 20px; font-weight: 700; color: var(--kf-t); }
+html[data-k4] body #order-qr-overlay .k4-card { background: var(--kf-s) !important; border: 1px solid var(--kf-b) !important; border-radius: 16px !important; box-shadow: none !important; max-width: none !important; width: auto !important; padding: 16px !important; text-align: center; }
+html[data-k4] body #order-qr-title { font-size: 16px !important; font-weight: 600 !important; color: var(--kf-t) !important; }
+html[data-k4] body #order-qr-sub { font-size: 14px !important; color: var(--kf-t2) !important; }
+html[data-k4] body #k4-qcode { display: block; margin-top: 10px; font-size: 20px; letter-spacing: 2px !important; color: var(--kf-t); }
+html[data-k4] body #order-qr-overlay .k4-card > button { display: none !important; }
+html[data-k4] body #order-qr-overlay[data-k4t="delivery"] #k4-qnote, html[data-k4] body #order-qr-overlay[data-k4t="delivery"] #k4-qask { display: none; }
+html[data-k4] body #order-qr-overlay #k4-qnote { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--k2-blueBg); color: var(--kf-blueT); }
+html[data-k4] body #k4-qnote div b { display: block; font-size: 16px; color: var(--kf-t); }
+html[data-k4] body #k4-qnote div span { font-size: 14px; color: var(--kf-t2); }
+html[data-k4] body #order-qr-overlay #k4-qask { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; border: 1px solid var(--kf-b); background: var(--kf-s) !important; color: var(--kf-t); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+html[data-k4] body #order-qr-overlay[data-k4t="delivery"] #k4-qask { display: none; }
+html[data-k4] body #order-qr-overlay * { text-transform: none !important; }
+html[data-k4] body #order-qr-overlay button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+}

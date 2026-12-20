@@ -808,3 +808,13 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k3.py` (CI), `tests/ui_courier_k3.js` (by hand).
 - Next: K4 To the shop + pickup QR.
 
+### Courier K4 (To the shop + pickup QR, DRAFT PR 20 Dec 2026)
+
+- No server change. Files: `css/courier-k4.css`, `js/courier-k4.js`, loaded after K3 on both courier pages. Phones only.
+- Active tab, shop order waiting for pickup: steps strip, "Pick up at <shop>", one gold "I am at the shop" (opens the pickup QR), Open route, Message, "Ask the shop to confirm in their app".
+- All buttons press the real old buttons, so the QR, the in-app confirm and the confirmation polling are unchanged.
+- The pickup QR screen is now a plain full screen: back button, QR, order code, waiting note.
+- Not built: "Call shop" (orders have no shop phone) and "Problem" (no such feature yet). The turn-by-turn banner stays with the old in-app navigation.
+- Tests: `tests/ci/check_courier_k4.py` (CI), `tests/ui_courier_k4.js` (by hand).
+- Next: K5 To the customer + package PIN + Delivered.
+
