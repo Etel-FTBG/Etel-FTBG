@@ -76,6 +76,7 @@ ETEL_I18N.register('customer', {
         lbl_notes:'Notes (optional)', lbl_payment_method:'Payment Method', btn_place_order:'Place Order',
         ph_address:'Search address, shop, landmark…', ph_full_name:'Full name', ph_notes:'Special instructions…',
         pay_telebirr_sub:'Recommended · Instant', pay_wallet_sub:'Ethiopian Wallet',
+        pay_soon_title:'ETEL Pay - Coming soon', pay_soon_line:'Cash, telebirr and bank transfer work now', pay_soon_short:'Coming soon',
         pay_cash:'Cash', pay_cash_sub:'Pay courier on delivery', pay_bank_sub:'Bank transfer',
         filter_trending:'Trending', filter_top_rated:'Top Rated', filter_fast:'Fast', filter_budget:'Budget', filter_new:'New',
         cat_pizza:'Pizza', cat_burgers:'Burgers', cat_noodles:'Noodles', cat_ethiopian:'Ethiopian', cat_healthy:'Healthy', cat_sushi:'Sushi', cat_coffee:'Coffee', cat_bakery:'Bakery',
@@ -109,6 +110,7 @@ ETEL_I18N.register('customer', {
         lbl_notes:'ማስታወሻ (አማራጭ)', lbl_payment_method:'የክፍያ ዘዴ', btn_place_order:'ትዕዛዝ ያስገቡ',
         ph_address:'አድራሻ፣ ሱቅ፣ ምልክት ይፈልጉ…', ph_full_name:'ሙሉ ስም', ph_notes:'ልዩ መመሪያዎች…',
         pay_telebirr_sub:'የሚመከር · ፈጣን', pay_wallet_sub:'የኢትዮጵያ ቦርሳ',
+        pay_soon_title:'ETEL Pay - በቅርቡ', pay_soon_line:'ጥሬ ገንዘብ፣ ቴሌብር እና የባንክ ዝውውር አሁን ይሰራሉ', pay_soon_short:'በቅርቡ',
         pay_cash:'ጥሬ ገንዘብ', pay_cash_sub:'ለተላላኪው በማድረስ ላይ ይክፈሉ', pay_bank_sub:'የባንክ ዝውውር',
         filter_trending:'🔥 ተወዳጅ', filter_top_rated:'ከፍተኛ ደረጃ', filter_fast:'⚡ ፈጣን', filter_budget:'ርካሽ', filter_new:'አዲስ',
         cat_pizza:'ፒዛ', cat_burgers:'በርገር', cat_noodles:'ኑድልስ', cat_ethiopian:'ኢትዮጵያዊ', cat_healthy:'ጤናማ', cat_sushi:'ሱሺ', cat_coffee:'ቡና', cat_bakery:'ዳቦ ቤት',
@@ -141,8 +143,7 @@ let _sgOnline = {};        // service_giver_id -> true/false (open) or null (unk
 let _closedWarned = {};    // shops we already warned about this session
 
 // Etel Pay is a real, fully-built wallet payment integration, but is
-// being held back from customers until government approval comes
-// through - shown as a disabled "Coming Soon" option everywhere it
+// being held back from customers for now - shown as a disabled "Coming soon" option everywhere it
 // would otherwise appear until an admin flips etelpay_live (see
 // AdminController.php's admin_toggle_feature action).
 let etelPayLive = false;
@@ -1787,15 +1788,15 @@ function renderCartDrawer() {
         '<label style="display:block;font-size:11px;font-weight:700;color:rgba(247,241,223,.55);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">💳 ' + ETEL_I18N.t('lbl_payment_method') + '</label>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">' +
         paymentOptionBtn('telebirr', '📱 Telebirr', ETEL_I18N.t('pay_telebirr_sub')) +
-        paymentOptionBtn('wallet',   '💰 ኢE Pay',   ETEL_I18N.t('pay_wallet_sub'), !etelPayLive) +
+        paymentOptionBtn('wallet',   'ETEL Pay',   ETEL_I18N.t('pay_wallet_sub'), !etelPayLive) +
         paymentOptionBtn('chapa',    '💳 Chapa',    'Telebirr, CBE, bank or card') +
         paymentOptionBtn('cash',     '💵 ' + ETEL_I18N.t('pay_cash'), ETEL_I18N.t('pay_cash_sub')) +
         paymentOptionBtn('abysinia', '🏦 Abysinia', ETEL_I18N.t('pay_bank_sub')) +
         paymentOptionBtn('cbe',      '🏛️ CBE',      ETEL_I18N.t('pay_bank_sub')) +
         '</div>' +
         '<div id="wallet-info" style="display:none;background:rgba(201,169,97,.1);padding:14px;border-radius:10px;margin-bottom:14px;border-left:4px solid #D4AF37">' +
-        '<p style="font-size:12px;font-weight:600;margin-bottom:4px;color:#C8960C">💰 ኢE Pay — Ethiopian Wallet</p>' +
-        '<p style="font-size:12px;color:#e8e2d4;margin:0">You\'ll confirm and pay with your ኢE Pay PIN when your order arrives — instant and cashless, just like handing over cash but nothing to carry.</p>' +
+        '<p style="font-size:12px;font-weight:600;margin-bottom:4px;color:#C8960C">💰 ETEL Pay — Ethiopian Wallet</p>' +
+        '<p style="font-size:12px;color:#e8e2d4;margin:0">You\'ll confirm and pay with your ETEL Pay PIN when your order arrives — instant and cashless, just like handing over cash but nothing to carry.</p>' +
         '</div>' +
         '<div id="chapa-info" style="display:none;background:rgba(16,185,129,.1);padding:14px;border-radius:10px;margin-bottom:14px;border-left:4px solid #10B981">' +
         '<p style="font-size:12px;font-weight:600;margin-bottom:4px;color:#10B981">💳 Chapa — pay online now</p>' +
@@ -1984,10 +1985,10 @@ function toggleScheduleDelivery(checked) {
 
 function paymentOptionBtn(method, label, sub, disabled) {
     if (disabled) {
-        return '<button disabled data-pay="'+method+'" title="Pending government approval" ' +
-            'style="padding:10px 8px;border:2px dashed rgba(247,241,223,.2);border-radius:10px;background:rgba(255,255,255,.02);cursor:not-allowed;text-align:left;opacity:.55">' +
-            '<span style="display:block;font-weight:700;font-size:12px;color:rgba(247,241,223,.5)">'+label+' 🔜</span>' +
-            '<span style="display:block;font-size:10px;color:rgba(247,241,223,.35);margin-top:2px">Coming soon</span>' +
+        return '<button disabled data-pay="'+method+'" title="'+ETEL_I18N.t('pay_soon_short')+'" ' +
+            'style="padding:10px 8px;border:2px dashed rgba(247,241,223,.2);border-radius:10px;background:rgba(255,255,255,.02);cursor:not-allowed;text-align:left;opacity:.7">' +
+            '<span style="display:block;font-weight:700;font-size:13px;color:rgba(247,241,223,.6)">'+label+'</span>' +
+            '<span style="display:block;font-size:13px;color:rgba(247,241,223,.5);margin-top:2px">'+ETEL_I18N.t('pay_soon_short')+'</span>' +
             '</button>';
     }
     const active = selectedPayment === method;
@@ -2649,11 +2650,11 @@ function renderConfirmCard(c) {
     const methodToggle =
         '<div style="display:flex;gap:6px;margin-bottom:12px">' +
         '<button' + _ea('setConfirmPayMethod', [Number(orderId), 'cash']) + ' style="flex:1;padding:8px;border-radius:8px;border:1.5px solid ' + (method === 'cash' ? '#fff' : 'rgba(255,255,255,.35)') + ';background:' + (method === 'cash' ? 'rgba(255,255,255,.22)' : 'transparent') + ';color:#fff;font-size:12px;font-weight:700;cursor:pointer">💵 Cash</button>' +
-        '<button' + _ea('setConfirmPayMethod', [Number(orderId), 'wallet']) + ' style="flex:1;padding:8px;border-radius:8px;border:1.5px solid ' + (method === 'wallet' ? '#fff' : 'rgba(255,255,255,.35)') + ';background:' + (method === 'wallet' ? 'rgba(255,255,255,.22)' : 'transparent') + ';color:#fff;font-size:12px;font-weight:700;cursor:pointer">💰 ኢE Pay</button>' +
+        '<button' + _ea('setConfirmPayMethod', [Number(orderId), 'wallet']) + ' style="flex:1;padding:8px;border-radius:8px;border:1.5px solid ' + (method === 'wallet' ? '#fff' : 'rgba(255,255,255,.35)') + ';background:' + (method === 'wallet' ? 'rgba(255,255,255,.22)' : 'transparent') + ';color:#fff;font-size:12px;font-weight:700;cursor:pointer">💰 ETEL Pay</button>' +
         '</div>';
 
     const actionBlock = method === 'wallet'
-        ? '<button' + _ea('customerPayWalletOrder', [Number(orderId), Number(fare)]) + ' style="width:100%;padding:10px;background:rgba(255,255,255,.92);color:#27ae60;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">💰 Pay ETB ' + fare.toFixed(2) + ' with ኢE Pay</button>'
+        ? '<button' + _ea('customerPayWalletOrder', [Number(orderId), Number(fare)]) + ' style="width:100%;padding:10px;background:rgba(255,255,255,.92);color:#27ae60;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">💰 Pay ETB ' + fare.toFixed(2) + ' with ETEL Pay</button>'
         : '<div style="background:rgba(255,255,255,.2);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px">' +
           '<label style="display:flex;align-items:center;gap:8px;cursor:pointer">' +
           '<input type="checkbox" id="cust-pay-conf-' + orderId + '" style="width:16px;height:16px;cursor:pointer">' +
@@ -2734,7 +2735,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
             const res = await api('customer_confirm_delivery', { order_id: orderId, payment_confirmed: 1, confirm_payment_method: 'wallet', wallet_tx_ref: pendingTx });
             if (res && res.success) {
                 localStorage.removeItem(pendingKey);
-                showToast('Paid ETB ' + parseFloat(fareTotal).toFixed(2) + ' with ኢE Pay — Thank you! 🎉');
+                showToast('Paid ETB ' + parseFloat(fareTotal).toFixed(2) + ' with ETEL Pay — Thank you! 🎉');
                 document.getElementById('cust-delivery-banner').style.display = 'none';
                 delete _confirmPayMethod[orderId];
                 loadOrders();
@@ -2754,7 +2755,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
     const phone = user.phone || '';
     if (!phone) { showToast('Could not find your phone number.', 'err'); return; }
 
-    const pin = prompt('Enter your ኢE Pay PIN to pay ETB ' + parseFloat(fareTotal).toFixed(2));
+    const pin = prompt('Enter your ETEL Pay PIN to pay ETB ' + parseFloat(fareTotal).toFixed(2));
     if (!pin) return;
 
     if (statusEl) statusEl.textContent = 'Looking up payment account…';
@@ -2768,13 +2769,13 @@ async function customerPayWalletOrder(orderId, fareTotal) {
         }
         const merchantPhone = merchRes.data.phone;
 
-        if (statusEl) statusEl.textContent = 'Connecting to ኢE Pay…';
+        if (statusEl) statusEl.textContent = 'Connecting to ETEL Pay…';
         const loginRes = await fetch(ETEL_PAY_API + '?action=ep_login_etelid', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: 'ep_login_etelid', phone: phone, pin: pin }),
         }).then(r => r.json());
         if (!(loginRes.success || loginRes.ok) || !loginRes.data || !loginRes.data.token) {
-            throw new Error((loginRes.data && loginRes.data.message) || loginRes.error || 'ኢE Pay sign-in failed. Check your PIN.');
+            throw new Error((loginRes.data && loginRes.data.message) || loginRes.error || 'ETEL Pay sign-in failed. Check your PIN.');
         }
 
         if (statusEl) statusEl.textContent = 'Sending payment…';
@@ -2784,7 +2785,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
             body: JSON.stringify({ action: 'ep_send', receiver: merchantPhone, amount: fareTotal, currency: 'ETB', note: 'ETEL Delivery order #' + orderId }),
         }).then(r => r.json());
         if (!(sendRes.success || sendRes.ok) || !sendRes.data || !sendRes.data.tx_ref) {
-            throw new Error((sendRes.data && sendRes.data.message) || sendRes.error || 'ኢE Pay transfer failed.');
+            throw new Error((sendRes.data && sendRes.data.message) || sendRes.error || 'ETEL Pay transfer failed.');
         }
         /* Real money has now left the wallet. Remember the tx_ref BEFORE
            attempting to confirm it -- if confirmation fails or the network
@@ -2796,7 +2797,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
         const res = await api('customer_confirm_delivery', { order_id: orderId, payment_confirmed: 1, confirm_payment_method: 'wallet', wallet_tx_ref: sendRes.data.tx_ref });
         if (res && res.success) {
             localStorage.removeItem(pendingKey);
-            showToast('Paid ETB ' + parseFloat(fareTotal).toFixed(2) + ' with ኢE Pay — Thank you! 🎉');
+            showToast('Paid ETB ' + parseFloat(fareTotal).toFixed(2) + ' with ETEL Pay — Thank you! 🎉');
             document.getElementById('cust-delivery-banner').style.display = 'none';
             delete _confirmPayMethod[orderId];
             loadOrders();
@@ -2806,7 +2807,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
         }
     } catch (err) {
         if (statusEl) statusEl.textContent = '';
-        showToast(err.message || 'ኢE Pay payment failed.', 'err');
+        showToast(err.message || 'ETEL Pay payment failed.', 'err');
     }
 }
 
@@ -2951,10 +2952,9 @@ async function loadPayments() {
 
     if (!etelPayLive) {
         el.innerHTML =
-            '<div style="background:linear-gradient(135deg,#3B3526,#1E1B12);border-radius:16px;padding:24px;margin:16px;color:#fffdf5;text-align:center">' +
-            '<div style="font-size:13px;opacity:.85;margin-bottom:8px">💰 ኢE Pay — Ethiopian Wallet</div>' +
-            '<div style="font-size:22px;font-weight:700;margin-bottom:10px">🔜 Coming Soon</div>' +
-            '<div style="font-size:12.5px;opacity:.9;line-height:1.55">ኢE Pay is built and ready, but is currently pending government approval before it can go live. Cash, Telebirr, and bank transfer are all available now.</div>' +
+            '<div class="c0-pay">' +
+            '<div class="c0-pay-title">' + ETEL_I18N.t('pay_soon_title') + '</div>' +
+            '<p class="c0-pay-sub">' + ETEL_I18N.t('pay_soon_line') + '</p>' +
             '</div>';
         return;
     }
@@ -2964,13 +2964,13 @@ async function loadPayments() {
     const totalPaid = orders.reduce(function(sum, o) { return sum + parseFloat(o.fare_total || 0); }, 0);
     el.innerHTML =
         '<div style="background:linear-gradient(135deg,#D4AF37,#C8960C);border-radius:16px;padding:24px;margin:16px;color:#fff;text-align:center">' +
-        '<div style="font-size:13px;opacity:.85;margin-bottom:8px">💰 ኢE Pay — Ethiopian Wallet</div>' +
-        '<div style="font-size:12.5px;opacity:.9;margin-bottom:16px;line-height:1.55">Pay for orders instantly and cashlessly. Choose ኢE Pay at checkout, or right when your order arrives at the door.</div>' +
-        '<a href="/Etel.Pay/wallet/wallet.html" target="_blank" rel="noopener" style="display:inline-block;padding:11px 22px;background:#fff;color:#C8960C;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">Open ኢE Pay Wallet ↗</a>' +
+        '<div style="font-size:13px;opacity:.85;margin-bottom:8px">💰 ETEL Pay — Ethiopian Wallet</div>' +
+        '<div style="font-size:12.5px;opacity:.9;margin-bottom:16px;line-height:1.55">Pay for orders instantly and cashlessly. Choose ETEL Pay at checkout, or right when your order arrives at the door.</div>' +
+        '<a href="/Etel.Pay/wallet/wallet.html" target="_blank" rel="noopener" style="display:inline-block;padding:11px 22px;background:#fff;color:#C8960C;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">Open ETEL Pay Wallet ↗</a>' +
         '</div>' +
         '<div style="padding:0 16px 16px">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
-        '<h3 style="font-size:14px;color:var(--text,#F7F1DF);margin:0">Paid with ኢE Pay</h3>' +
+        '<h3 style="font-size:14px;color:var(--text,#F7F1DF);margin:0">Paid with ETEL Pay</h3>' +
         (orders.length ? '<span style="font-size:12px;color:rgba(247,241,223,.55)">Total: ETB ' + totalPaid.toFixed(2) + '</span>' : '') +
         '</div>' +
         (orders.length ? orders.map(function(o) {
@@ -2978,7 +2978,7 @@ async function loadPayments() {
                 '<div><div style="font-size:13px;font-weight:600;color:#F7F1DF">' + o.order_code + '</div>' +
                 '<div style="font-size:11px;color:rgba(247,241,223,.55)">' + fmtDate(o.delivered_at || o.placed_at) + '</div></div>' +
                 '<span style="font-weight:700;font-size:14px;color:#2ecc71">−ETB ' + parseFloat(o.fare_total).toFixed(2) + '</span></div>';
-        }).join('') : '<div style="color:rgba(247,241,223,.55);font-size:13px;padding:20px 0;text-align:center">No ኢE Pay payments yet.<br>Choose ኢE Pay at checkout or when your order arrives.</div>') +
+        }).join('') : '<div style="color:rgba(247,241,223,.55);font-size:13px;padding:20px 0;text-align:center">No ETEL Pay payments yet.<br>Choose ETEL Pay at checkout or when your order arrives.</div>') +
         '</div>';
 }
 
@@ -3483,45 +3483,58 @@ function showToast(msg, type) {
 // app open - requesting permissions with zero context is a recognized
 // anti-pattern that browsers may silently suppress and that trains
 // people to reflexively deny.
+// True when a full-screen sheet is open (shop, order tracking, package, category, delivered, cart, modal, or a menu page other than Home).
+function sheetIsOpen() {
+    const shown = function (id) { const e = document.getElementById(id); return !!e && e.style.display !== 'none' && getComputedStyle(e).display !== 'none'; };
+    if (['view-shop-detail', 'view-track-order', 'view-package', 'view-category', 'view-order-delivered', 'cart-overlay'].some(shown)) return true;
+    const m = document.getElementById('modal');
+    if (m && m.classList.contains('open')) return true;
+    return Array.prototype.some.call(document.querySelectorAll('.view-section'), function (v) { return v.id !== 'view-home' && getComputedStyle(v).display !== 'none'; });
+}
+
 function maybeShowPermissionsOnboarding() {
     try { if (localStorage.getItem('etel_customer_onboarded_v1')) return; } catch (e) { return; }
-    if (!document.getElementById('cart-drawer') && !document.body) return;
-    var bg = document.createElement('div');
-    bg.id = 'perm-onboard-bg';
-    bg.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,5,10,.7);backdrop-filter:blur(4px)';
-    bg.innerHTML =
-        '<div style="width:min(460px,100vw);background:linear-gradient(180deg,#171006,#0a0703);border:1px solid rgba(212,175,55,.25);border-bottom:none;border-radius:20px 20px 0 0;padding:24px 22px max(22px,env(safe-area-inset-bottom,22px));color:#F5EDD8;font-family:inherit">' +
-            '<div style="font-size:17px;font-weight:800;color:#D4AF37;margin-bottom:14px">Set up ETEL Delivery</div>' +
-            '<div style="display:flex;gap:12px;margin-bottom:14px"><div style="font-size:20px">📍</div><div><div style="font-weight:700;font-size:13.5px">Location</div><div style="font-size:12px;color:rgba(245,237,216,.65)">Auto-fill your delivery address and show accurate fees for your zone</div></div></div>' +
-            '<div style="display:flex;gap:12px;margin-bottom:14px"><div style="font-size:20px">🔔</div><div><div style="font-weight:700;font-size:13.5px">Notifications</div><div style="font-size:12px;color:rgba(245,237,216,.65)">Know the moment your order is confirmed, picked up, and on the way</div></div></div>' +
-            '<div style="font-size:11px;color:rgba(245,237,216,.4);margin-bottom:16px">Camera access is asked for automatically if you ever scan a QR code — nothing to set up now. There\'s no separate "phone" permission needed either; calling a courier just opens your phone\'s dialer directly.</div>' +
-            '<button id="perm-onboard-allow" style="display:block;width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#FFD700,#D4AF37);color:#1a1206;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:8px">Allow &amp; Continue</button>' +
-            '<button id="perm-onboard-skip" style="display:block;width:100%;padding:12px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#F5EDD8;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer">Not Now</button>' +
-        '</div>';
-    document.body.appendChild(bg);
-
-    function dismiss() {
+    // A notification link (?order=...) opens an order sheet: never put the popup over it. It comes on a later visit.
+    if (new URLSearchParams(location.search).has('order')) return;
+    if (document.getElementById('perm-onboard-bg')) return;
+    setTimeout(function () {
+        try { if (localStorage.getItem('etel_customer_onboarded_v1')) return; } catch (e) { return; }
+        if (sheetIsOpen() || document.getElementById('perm-onboard-bg')) return;
+        // Remembered as soon as it is SHOWN: it appears once, even if the app is closed without a tap.
         try { localStorage.setItem('etel_customer_onboarded_v1', '1'); } catch (e) {}
-        bg.remove();
-    }
-    document.getElementById('perm-onboard-skip').addEventListener('click', dismiss);
-    document.getElementById('perm-onboard-allow').addEventListener('click', function () {
-        // Both requests stem from this same tap (a real user gesture),
-        // which is what browsers actually require - they don't need to
-        // be split across separate individual clicks.
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(function (pos) {
-                _deliveryLat = pos.coords.latitude;
-                _deliveryLng = pos.coords.longitude;
-                selectedZone = getNearestHawassaZone(_deliveryLat, _deliveryLng);
-                _biasAutocompleteToLocation(_deliveryLat, _deliveryLng);
-            }, function () { /* denied or unavailable - fine, they can still use the pin button later */ }, { timeout: 8000, enableHighAccuracy: true });
-        }
-        if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission().then(subscribeCustomerPush).catch(function () {});
-        }
-        dismiss();
-    });
+        const ic = function (id) { return '<svg aria-hidden="true" focusable="false"><use href="img/etel-icons.svg#i-' + id + '"></use></svg>'; };
+        const bg = document.createElement('div');
+        bg.id = 'perm-onboard-bg';
+        bg.className = 'c0-pop';
+        bg.innerHTML =
+            '<div class="c0-pop-box" role="dialog" aria-modal="true" aria-labelledby="perm-onboard-title">' +
+                '<div class="c0-pop-title" id="perm-onboard-title">Set up ETEL Delivery</div>' +
+                '<div class="c0-pop-row">' + ic('pin') + '<div><b>Location</b><span>Auto-fill your delivery address and show accurate fees for your zone</span></div></div>' +
+                '<div class="c0-pop-row">' + ic('bell') + '<div><b>Notifications</b><span>Know the moment your order is confirmed, picked up, and on the way</span></div></div>' +
+                '<p class="c0-pop-note">Camera access is asked for automatically if you ever scan a QR code. Nothing to set up now. Calling a courier just opens your phone\'s dialer.</p>' +
+                '<button type="button" id="perm-onboard-allow" class="c0-pop-btn c0-pop-go">Allow &amp; Continue</button>' +
+                '<button type="button" id="perm-onboard-skip" class="c0-pop-btn c0-pop-skip">Not Now</button>' +
+            '</div>';
+        document.body.appendChild(bg);
+
+        function dismiss() { bg.remove(); }
+        document.getElementById('perm-onboard-skip').addEventListener('click', dismiss);
+        document.getElementById('perm-onboard-allow').addEventListener('click', function () {
+            // Both requests stem from this same tap (a real user gesture), which is what browsers require.
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    _deliveryLat = pos.coords.latitude;
+                    _deliveryLng = pos.coords.longitude;
+                    selectedZone = getNearestHawassaZone(_deliveryLat, _deliveryLng);
+                    _biasAutocompleteToLocation(_deliveryLat, _deliveryLng);
+                }, function () { /* denied or unavailable - fine, they can still use the pin button later */ }, { timeout: 8000, enableHighAccuracy: true });
+            }
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(subscribeCustomerPush).catch(function () {});
+            }
+            dismiss();
+        });
+    }, 900);
 }
 
 // ── INIT ─────────────────────────────────────────────────────────
