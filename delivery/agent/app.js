@@ -312,7 +312,7 @@ function spaced(ctx, text, x, y, gap) {
   var w = 0, i; for (i = 0; i < text.length; i++) w += ctx.measureText(text[i]).width + gap; w -= gap;
   var cx = x - w / 2; ctx.textAlign = 'left'; for (i = 0; i < text.length; i++) { ctx.fillText(text[i], cx, y); cx += ctx.measureText(text[i]).width + gap; }
 }
-function fit(ctx, text, max, size, weight) { do { ctx.font = weight + ' ' + size + 'px "Noto Sans Ethiopic",system-ui,sans-serif'; size -= 2; } while (ctx.measureText(text).width > max && size > 18); }
+function fit(ctx, text, max, size, weight) { do { ctx.font = weight + ' ' + size + 'px "Outfit","Noto Sans Ethiopic",system-ui,sans-serif'; size -= 2; } while (ctx.measureText(text).width > max && size > 18); }
 function qrOn(ctx, x, y, size, pad) {
   var q = QR.encode(rideLink()), cell = (size - 2 * pad) / q.size;
   ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size); ctx.fillStyle = '#000';
@@ -322,26 +322,26 @@ function drawBadge(cv) {
   if (!cv) return; var a = S.me.agent, ctx = cv.getContext('2d'), W = 720, H = 1080;
   var logo = null;
   var paint = function (img) {
-    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a1206'); g.addColorStop(1, '#0a0703'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    var gb = ctx.createLinearGradient(0, 0, W, 0); gb.addColorStop(0, '#8B6914'); gb.addColorStop(.5, '#F5E6A3'); gb.addColorStop(1, '#8B6914'); ctx.fillStyle = gb; ctx.fillRect(0, 0, W, 14);
+    ctx.fillStyle = '#0a0703'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#D4AF37'; ctx.fillRect(0, 0, W, 14);
     ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 6; ctx.strokeRect(14, 14, W - 28, H - 28);
     if (logo) ctx.drawImage(logo, W / 2 - 64, 36, 128, 128);
-    ctx.fillStyle = '#D4AF37'; ctx.font = '700 26px "Noto Sans Ethiopic",sans-serif'; spaced(ctx, t('badge.agent'), W / 2, 190, 4);
+    ctx.fillStyle = '#D4AF37'; ctx.font = '700 26px "Outfit","Noto Sans Ethiopic",sans-serif'; spaced(ctx, t('badge.agent'), W / 2, 190, 4);
     var cy = 300, R = 100; ctx.save(); ctx.beginPath(); ctx.arc(W / 2, cy, R, 0, 7); ctx.clip();
     if (img) { var s = Math.min(img.width, img.height); ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, W / 2 - R, cy - R, 2 * R, 2 * R); }
-    else { var ig = ctx.createLinearGradient(0, cy - R, 0, cy + R); ig.addColorStop(0, '#C9A227'); ig.addColorStop(1, '#FFD700'); ctx.fillStyle = ig; ctx.fillRect(W / 2 - R, cy - R, 2 * R, 2 * R); ctx.fillStyle = '#1a1206'; ctx.font = '800 84px "Noto Sans Ethiopic",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(a.name || '?').trim().charAt(0).toUpperCase(), W / 2, cy + 30); }
+    else { ctx.fillStyle = '#D4AF37'; ctx.fillRect(W / 2 - R, cy - R, 2 * R, 2 * R); ctx.fillStyle = '#1a1206'; ctx.font = '800 84px "Outfit","Noto Sans Ethiopic",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(a.name || '?').trim().charAt(0).toUpperCase(), W / 2, cy + 30); }
     ctx.restore(); ctx.beginPath(); ctx.arc(W / 2, cy, R, 0, 7); ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 6; ctx.stroke();
     if (a.age_verified) { ctx.beginPath(); ctx.arc(W / 2 + 78, cy + 78, 30, 0, 7); ctx.fillStyle = '#2e9e6a'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#0a0703'; ctx.stroke(); ctx.beginPath(); ctx.moveTo(W / 2 + 66, cy + 79); ctx.lineTo(W / 2 + 76, cy + 89); ctx.lineTo(W / 2 + 92, cy + 68); ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); }
     ctx.fillStyle = '#F5E6A3'; ctx.textAlign = 'center'; fit(ctx, a.name, 600, 52, 700); ctx.fillText(a.name, W / 2, 470);
     ctx.fillStyle = 'rgba(245,230,163,.8)'; fit(ctx, a.venue, 600, 32, 400); ctx.fillText(a.venue, W / 2, 516);
-    ctx.fillStyle = '#D4AF37'; ctx.font = '700 26px "Noto Sans Ethiopic",sans-serif'; ctx.fillText(t('tier.' + a.tier), W / 2, 566);
+    ctx.fillStyle = '#D4AF37'; ctx.font = '700 26px "Outfit","Noto Sans Ethiopic",sans-serif'; ctx.fillText(t('tier.' + a.tier), W / 2, 566);
     qrOn(ctx, W / 2 - 165, 596, 330, 18);
-    ctx.fillStyle = '#D4AF37'; ctx.font = '800 62px "Noto Sans Ethiopic",sans-serif'; spaced(ctx, a.code, W / 2, 1000, 14);
-    ctx.fillStyle = 'rgba(245,230,163,.7)'; ctx.font = '400 22px "Noto Sans Ethiopic",sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ethelmarket.com', W / 2, 1044);
+    ctx.fillStyle = '#D4AF37'; ctx.font = '800 62px "Outfit","Noto Sans Ethiopic",sans-serif'; spaced(ctx, a.code, W / 2, 1000, 14);
+    ctx.fillStyle = 'rgba(245,230,163,.7)'; ctx.font = '400 22px "Outfit","Noto Sans Ethiopic",sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ethelmarket.com', W / 2, 1044);
   };
   var go2 = function () { var lg = new Image(); lg.onload = function () { logo = lg; go3(); }; lg.onerror = go3; lg.src = 'logo-320.webp'; };
   var go3 = function () { var p = ls(K.photo); if (!p) return paint(null); var im = new Image(); im.onload = function () { paint(im); }; im.onerror = function () { paint(null); }; im.src = p; };
-  (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 30px "Noto Sans Ethiopic"'), document.fonts.load('400 22px "Noto Sans Ethiopic"')]).catch(function () {}) : Promise.resolve()).then(go2);
+  (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 30px "Noto Sans Ethiopic"'), document.fonts.load('400 22px "Noto Sans Ethiopic"'), document.fonts.load('700 30px "Outfit"'), document.fonts.load('400 22px "Outfit"')]).catch(function () {}) : Promise.resolve()).then(go2);
 }
 function saveBlob(blob, name) {
   var file = null; try { file = new File([blob], name, { type: blob.type }); } catch (e) { /* old browser */ }

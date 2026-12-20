@@ -268,6 +268,7 @@ jobs:
           python3 delivery/tests/ci/check_signin_g3.py
           python3 delivery/tests/ci/check_signin_g1b.py
           python3 delivery/tests/ci/check_signin_g4.py
+          python3 delivery/tests/ci/check_agent_a0.py
           python3 delivery/tests/ci/check_shop_first.py
           python3 delivery/tests/ci/check_family_icons.py
           python3 delivery/tests/ci/check_start_screens.py
