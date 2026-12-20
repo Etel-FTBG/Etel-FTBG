@@ -10,7 +10,7 @@ const DASH = { current: { earned: 450, riders: 6, qualified: 3, bookings: 5 }, p
   best_day: { d: '2026-12-14', earned: 120 }, streak_days: 3, series: [0, 1, 2, 3, 4, 5, 6].map(DAY) };
 const ME = { is_agent: true, unread: 2, program_enabled: true,
   agent: { id: 1, status: 'approved', code: 'ETL-4821', name: 'Hana Bekele', venue: 'Piassa Cafe', tier: 'bronze', age_verified: true, roles: ['ride', 'courier', 'driver', 'shop'], phone: '+251911000001' },
-  balances: { total: 1260, pending: 300, available: 510, paid: 450 }, rules: { repeat_trips: 3, hold_days: 7, repeat_days: 14, bonus: 20 }, progress: { trips: 2, days_left: 5 },
+  balances: { total: 1260, pending: 300, available: 510, paid: 450 }, rules: { repeat_trips: 3, hold_days: 7, repeat_days: 14, bonus_first: 30, bonus_repeat: 20 }, progress: { trips: 2, days_left: 5 },
   tier_progress: { tier: 'bronze', next: 'silver', need_riders: 5, need_repeat_pct: 10, riders: 3, repeat_pct: 40, window_days: 30, hold_days: 7, next_hold_days: 3 }, counts: {} };
 (async () => {
   await new Promise(res => srv.listen(0, '127.0.0.1', res)); const HOST = 'http://127.0.0.1:' + srv.address().port; const b = await chromium.launch();
@@ -30,7 +30,7 @@ const ME = { is_agent: true, unread: 2, program_enabled: true,
     }
     return out;
   };
-  const VIEWS = ['login', 'home', 'code', 'badge', 'refs', 'pay', 'me', 'rules', 'support'];
+  const VIEWS = ['login', 'home', 'numbers', 'code', 'badge', 'refs', 'pay', 'me', 'rules', 'support'];
   for (const scheme of ['dark', 'light']) for (const lang of ['am', 'en']) for (const view of VIEWS) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', colorScheme: scheme, locale: lang === 'am' ? 'am-ET' : 'en-US' });
     ctx.setDefaultTimeout(4000); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
