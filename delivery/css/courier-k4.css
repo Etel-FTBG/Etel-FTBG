@@ -5,6 +5,11 @@ html body .k4-x, html body #k4-qnote, html body #k4-qask { display: none; }
 html[data-k4] body .job-card[data-k4] { background: none !important; background-image: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 6px !important; display: flex; flex-direction: column; }
 html[data-k4] body .job-card[data-k4] > .job-header, html[data-k4] body .job-card[data-k4] .job-info > .job-address, html[data-k4] body .job-card[data-k4] .k4-hide { display: none !important; }
 html[data-k4] body .job-card[data-k4] * { text-transform: none !important; letter-spacing: 0 !important; }
+/* the gold button stays near the top; the old chips and the trip box (km, addresses) come after it */
+html[data-k4] body .job-card[data-k4] > * { order: 4; }
+html[data-k4] body .job-card[data-k4] > .k4-head { order: 0; }
+html[data-k4] body .job-card[data-k4] > .job-fee { order: 1; }
+html[data-k4] body .job-card[data-k4] > .k4-acts { order: 2; }
 html[data-k4] body .k4-head h2 { margin: 6px 0 2px; font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; overflow-wrap: anywhere; }
 html[data-k4] body .k4-sub { margin: 0 0 2px; font-size: 14px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
 html[data-k4] body .k4-steps, html[data-k4] body #k4-qsteps .k4-steps { display: flex; gap: 6px; }
