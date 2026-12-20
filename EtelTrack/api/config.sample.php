@@ -22,6 +22,9 @@ define('TRK_KEEP_DAYS', 90);
 // The same key goes into EtelID's wp-config.php (ETELID_SERVICE_KEYS), see SETUP.md. Leave empty to switch EtelID sign-in off.
 define('TRK_ETELID_KEY', '');
 
+// Other tracker brands through Traccar (Phase 5), optional. A long random key (24+ characters) that goes into Traccar's forward.url. Leave empty to switch off.
+define('TRK_TRACCAR_KEY', '');
+
 // Alerts to people (Phase 3), all optional.
 // Telegram: make a bot with @BotFather, paste its token here. Leave empty to switch Telegram off.
 define('TRK_TG_TOKEN', '');

@@ -199,6 +199,7 @@ function act_vehicle_profile($u) {
     $pv = trk_public_vehicle($v);
     $pv['make'] = $v['make']; $pv['model'] = $v['model']; $pv['year'] = (int)$v['year']; $pv['color'] = $v['color'];
     $pv['vin'] = $v['vin']; $pv['fuel'] = $v['fuel']; $pv['seats'] = (int)$v['seats'];
+    $pv['imei'] = $v['imei']; $pv['temp_max'] = (int)$v['temp_max'];
     $pv['photo'] = ($v['photo'] !== null && $v['photo'] !== '') ? $v['photo'] : '';
     $agName = $v['agency_id'] > 0 ? q_val('SELECT name FROM trk_agencies WHERE id = ?', array((int)$v['agency_id'])) : '';
     $drv = null;
@@ -224,6 +225,10 @@ function act_vehicle_profile_save($u) {
     q('UPDATE trk_vehicles SET make=?, model=?, year=?, color=?, vin=?, fuel=?, seats=? WHERE id=?',
         array(clean_str(arg('make', ''), 40), clean_str(arg('model', ''), 40), $year, clean_str(arg('color', ''), 30),
             strtoupper(clean_str(arg('vin', ''), 30)), $fuel, $seats, (int)$v['id']));
+    // Tracker ID (IMEI) for other brands through Traccar, and the temperature limit (0 = off)
+    $imei = preg_replace('/[^A-Za-z0-9_-]/', '', clean_str(arg('imei', ''), 40));
+    if ($imei !== '' && q_val('SELECT id FROM trk_vehicles WHERE imei = ? AND id <> ?', array($imei, (int)$v['id']))) { fail('Another vehicle already uses this tracker ID'); }
+    q('UPDATE trk_vehicles SET imei = ?, temp_max = ? WHERE id = ?', array($imei, max(0, min(150, (int)arg('temp_max', 0))), (int)$v['id']));
     $b = body();
     if (array_key_exists('photo', $b) && $b['photo'] !== null) {
         $ph = trk_photo_clean($b['photo']);

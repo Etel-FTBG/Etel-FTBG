@@ -30,7 +30,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const tg = spawn('php', ['-S', '127.0.0.1:8105', path.join(__dirname, 'mock_telegram.php')], { stdio: 'ignore' });
   const mock = spawn('php', ['-S', '127.0.0.1:8100', path.join(__dirname, 'mock_etelid.php')], { stdio: 'ignore' });
   const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], {
-    env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: EKEY, TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/' }, tgEnv), stdio: 'ignore'
+    env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: EKEY, TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/', TRK_TRACCAR_KEY: 'traccar-test-key-0123456789ab' }, tgEnv), stdio: 'ignore'
   });
   try {
     for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
@@ -571,6 +571,62 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     check('an expiring paper raises exactly one alert', r.success && r.data.alerts.filter(a => /CARE-1: Insurance expires in/.test(a.message)).length === 1, r.data.alerts.map(a => a.message));
     r = await api('maint_save', { vehicle_id: cVid, title: 'X', every_km: 5 }, { x: 1 });
     check('no token: refused', r._status === 401 || !r.success);
+
+    console.log('Phase 5: Traccar link and sensors');
+    const TCK = 'traccar-test-key-0123456789ab';
+    const tcPost = async (body, key) => { const x = await fetch(BASE + '/api/traccar.php' + (key === null ? '' : '?key=' + (key || TCK)), { method: 'POST', body: JSON.stringify(body) }); return Object.assign(await x.json(), { _status: x.status }); };
+    const posOf = (uid, o) => ({ device: { uniqueId: uid }, position: Object.assign({ valid: true, latitude: 7.06, longitude: 38.48, speed: 10, course: 90, fixTime: new Date().toISOString(), attributes: {} }, o) });
+    r = await api('vehicle_save', { plate: 'TCR-1', agency_id: agId, speed_limit: 60 }, T);
+    const tVid = r.data.id;
+    r = await tcPost(posOf('358000000000001'), null);
+    check('Traccar link: no key is refused', r._status === 403, r);
+    r = await tcPost(posOf('358000000000001'), 'wrong-wrong-wrong-wrong-wrong');
+    check('Traccar link: wrong key is refused', r._status === 403, r);
+    r = await tcPost(posOf('358000000000001'));
+    check('Traccar link: unknown tracker is refused (404)', r._status === 404, r);
+    r = await api('vehicle_profile_save', { id: tVid, imei: '358000000000001', temp_max: 8 }, T);
+    check('tracker ID (IMEI) and temperature limit are saved', r.success, r);
+    r = await api('vehicle_profile', { id: tVid }, T);
+    check('profile shows the tracker ID', r.data.vehicle.imei === '358000000000001' && r.data.vehicle.temp_max === 8, r.data.vehicle);
+    r = await api('vehicle_save', { plate: 'TCR-2', agency_id: agId, speed_limit: 60 }, T);
+    const tVid2 = r.data.id;
+    r = await api('vehicle_profile_save', { id: tVid2, imei: '358000000000001' }, T);
+    check('the same tracker ID cannot be used twice', !r.success, r);
+    r = await tcPost(posOf('358000000000001', { speed: 50, attributes: { ignition: true, batteryLevel: 80, fuel: 70, temp1: 5.5, power: 12.4, door: false } }));
+    check('Traccar position is accepted', r.success, r);
+    r = await api('fleet_live', {}, T);
+    const lv = r.data.vehicles.filter(x => x.plate === 'TCR-1')[0];
+    check('speed is converted from knots (50 kn = 92.6 km/h)', lv && Math.abs(lv.speed - 92.6) < 0.2 && lv.ign === 1 && lv.bat === 80, lv);
+    r = await api('sens_get', { vehicle_id: tVid }, T);
+    check('sensor values are stored', r.success && r.data.latest.fuel.v === 70 && r.data.latest.temp.v === 5.5 && r.data.latest.pwr.v === 12.4 && r.data.latest.door.v === 0, r.data);
+    r = await api('alerts_list', { status: 'open' }, T);
+    check('no sensor alert yet', r.data.alerts.filter(a => /TCR-1/.test(a.message) && /fuel|power|temperature|door/.test(a.message)).length === 0, r.data.alerts.map(a => a.message));
+    await sleep(1200);
+    r = await tcPost(posOf('358000000000001', { latitude: 7.0601, speed: 0, fixTime: new Date().toISOString(), attributes: { ignition: false, fuel: 40, temp1: 11, power: 2.1, door: true } }));
+    check('second Traccar position is accepted', r.success, r);
+    r = await api('alerts_list', { status: 'open' }, T);
+    const sm = r.data.alerts.filter(a => /TCR-1/.test(a.message)).map(a => a.type);
+    check('fuel drop, power cut, high temperature and door alerts are raised', ['fuel', 'power', 'temp', 'door'].every(x => sm.indexOf(x) >= 0), sm);
+    r = await api('sens_get', { vehicle_id: tVid }, T);
+    check('sensor history has the readings', r.data.series.fuel.length === 2 && r.data.series.door.length === 2, r.data.series);
+    await sleep(1200);
+    r = await tcPost(posOf('358000000000001', { attributes: { fuel: 10, power: 1 } }));
+    r = await api('alerts_list', { status: 'open' }, T);
+    check('alerts are not repeated within their cooldown', r.data.alerts.filter(a => /TCR-1/.test(a.message) && a.type === 'fuel').length === 1 && r.data.alerts.filter(a => a.type === 'power' && /TCR-1/.test(a.message)).length === 1);
+    r = await tcPost({ device: { uniqueId: 'x' }, position: { valid: false } });
+    check('Traccar position without a GPS fix is ignored', r._status === 404 || r.success, r);
+    r = await api('traccar_info', {}, T);
+    check('traccar_info says the link is on', r.success && r.data.enabled === true && r.data.url.indexOf('/api/traccar.php?key=') > 0 && r.data.vehicles === 1 && JSON.stringify(r).indexOf(TCK) < 0, r);
+    // plain device endpoint takes sensors too
+    r = await api('vehicle_save', { plate: 'TCR-3', agency_id: agId, speed_limit: 60 }, T);
+    const d3 = await dev('id=' + r.data.device_code + '&key=' + r.data.device_key + '&lat=7.07&lng=38.49&spd=5&fuel=55&temp=20&pwr=13&door=1');
+    check('the plain device endpoint accepts sensor values', d3.text.indexOf('OK') === 0, d3);
+    r = await api('sens_get', { vehicle_id: r.data.id }, T);
+    check('plain device sensor values are shown', r.success && r.data.latest.fuel.v === 55 && r.data.latest.door.v === 1, r.data);
+    r = await api('traccar_info', {}, HO);
+    check('traccar_info is for admins only', !r.success && r._status === 403, r);
+    r = await api('sens_get', { vehicle_id: tVid }, HO);
+    check('another agency cannot read the sensors (404)', r._status === 404, r);
 
     console.log('Sign-out and brute force');
     r = await api('logout', {}, T);

@@ -85,7 +85,8 @@
     speed: { label: 'Speeding', icon: 'gauge' }, sos: { label: 'Emergency', icon: 'sos' }, offline: { label: 'Offline', icon: 'off' },
     online: { label: 'Back online', icon: 'on' }, battery: { label: 'Low battery', icon: 'battery' },
     geo_enter: { label: 'Entered zone', icon: 'zone' }, geo_exit: { label: 'Left zone', icon: 'zone' },
-    maint: { label: 'Service', icon: 'list' }, paper: { label: 'Paper', icon: 'shield' }
+    maint: { label: 'Service', icon: 'list' }, paper: { label: 'Paper', icon: 'shield' },
+    fuel: { label: 'Fuel drop', icon: 'gauge' }, power: { label: 'Power cut', icon: 'battery' }, temp: { label: 'Temperature', icon: 'gauge' }, door: { label: 'Door opened', icon: 'shield' }
   };
 
   /* ---------- icons (24px line icons) ---------- */
