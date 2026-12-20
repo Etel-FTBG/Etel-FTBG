@@ -5,20 +5,20 @@
 (function () {
 'use strict';
 var T = {
-  en: { title: 'Extra job: deliveries', ask: 'Ask for the courier job', again: 'Ask again', open: 'Open Courier', sending: 'Sending…', badge: 'Pending',
+  en: { okb: 'Approved', paused: 'Paused', title: 'Extra job: deliveries', ask: 'Ask for the courier job', again: 'Ask again', open: 'Open Courier', sending: 'Sending…', badge: 'Pending',
     admin: 'You are signed in as an admin, so you can already open Courier and work deliveries. Drivers ask for the courier job here and you approve them in Admin, Couriers.',
     none: 'Earn more: deliver orders and packages too, with the same account and the same vehicle. An admin approves you first.',
     pending: 'Waiting for the admin. You will see the answer here. Until then you get no delivery jobs.',
     approved: 'You also do deliveries. Sign out and sign in once, then open Courier.',
     rejected: 'The admin did not approve this time.', suspended: 'Your delivery job is paused by the admin.', verify: 'Finish your driver verification first, then you can ask for the courier job.' },
-  am: { title: 'ተጨማሪ ሥራ: ማድረስ', ask: 'የኩሪየር ሥራ ጠይቅ', again: 'እንደገና ጠይቅ', open: 'ኩሪየር ክፈት', sending: 'በመላክ ላይ…', badge: 'በመጠባበቅ ላይ',
+  am: { okb: '\u1338\u12f5\u124b\u120d', paused: '\u1246\u121f\u120d', title: 'ተጨማሪ ሥራ: ማድረስ', ask: 'የኩሪየር ሥራ ጠይቅ', again: 'እንደገና ጠይቅ', open: 'ኩሪየር ክፈት', sending: 'በመላክ ላይ…', badge: 'በመጠባበቅ ላይ',
     admin: 'በአስተዳዳሪነት ገብተዋል፣ ስለዚህ ኩሪየርን ቀድመው መክፈት ይችላሉ። ሹፌሮች የኩሪየር ሥራ እዚህ ይጠይቃሉ፣ እርስዎ በአስተዳዳሪው ኩሪየርስ ውስጥ ያጸድቃሉ።',
     none: 'ተጨማሪ ያግኙ: በተመሳሳይ መለያና ተሽከርካሪ ትዕዛዞችንና ጥቅሎችን ያደርሱ። መጀመሪያ አስተዳዳሪ ያጸድቅዎታል።',
     pending: 'አስተዳዳሪውን በመጠበቅ ላይ። መልሱን እዚህ ያያሉ። እስከዚያ የማድረስ ሥራ አይደርስዎትም።',
     approved: 'ማድረስም ያደርጋሉ። አንድ ጊዜ ይውጡና ይግቡ፣ ከዚያ ኩሪየርን ይክፈቱ።',
     rejected: 'አስተዳዳሪው በዚህ ጊዜ አላጸደቀም።', suspended: 'የማድረስ ሥራዎ በአስተዳዳሪ ቆሟል።', verify: 'መጀመሪያ የሹፌር ማረጋገጫዎን ያጠናቅቁ።' }
 };
-function lang() { try { return localStorage.getItem('etel_driver_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
+function lang() { try { return (localStorage.getItem('etel_lang') === 'am' || localStorage.getItem('etel_driver_lang') === 'am') ? 'am' : 'en'; } catch (e) { return 'en'; } }
 function tx(k) { return (T[lang()] || T.en)[k] || T.en[k] || k; }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function api(action, cb) {
@@ -48,14 +48,14 @@ function paint(st) {
   if (!st || !st.is_ride_driver || (st.role !== 'driver' && st.role !== 'courier' && st.role !== 'admin')) { if (el) el.parentNode.removeChild(el); return; }
   css();
   if (!el) { el = document.createElement('div'); el.id = 'drv-xj'; host.insertBefore(el, host.firstChild); }
-  var s = st.state, h = '<h4>🛵 ' + esc(tx('title')) + '</h4>';
-  if (st.role === 'admin') h += '<span class="xj-s approved">✅</span><p>' + esc(tx('admin')) + '</p><a class="xj-b" href="../courier/">' + esc(tx('open')) + '</a>';
-  else if (s === 'pending') h += '<span class="xj-s pending">⏳ ' + esc(tx('badge')) + '</span><p>' + esc(tx('pending')) + '</p>';
+  var s = st.state, h = '<h4>' + esc(tx('title')) + '</h4>';
+  if (st.role === 'admin') h += '<span class="xj-s approved">' + esc(tx('okb')) + '</span><p>' + esc(tx('admin')) + '</p><a class="xj-b" href="../courier/">' + esc(tx('open')) + '</a>';
+  else if (s === 'pending') h += '<span class="xj-s pending">' + esc(tx('badge')) + '</span><p>' + esc(tx('pending')) + '</p>';
   else if (s === 'approved') {
-    h += '<span class="xj-s approved">✅</span><p>' + esc(tx('approved')) + '</p><a class="xj-b" href="../courier/">' + esc(tx('open')) + '</a>';
+    h += '<span class="xj-s approved">' + esc(tx('okb')) + '</span><p>' + esc(tx('approved')) + '</p><a class="xj-b" href="../courier/">' + esc(tx('open')) + '</a>';
     if (st.role === 'courier') { try { var u = JSON.parse(localStorage.getItem('etel_user') || 'null'); if (u && u.role !== 'courier') { u.role = 'courier'; localStorage.setItem('etel_user', JSON.stringify(u)); } } catch (e) { /* ignore */ } }
-  } else if (s === 'suspended') h += '<span class="xj-s suspended">⛔</span><p>' + esc(tx('suspended')) + '</p>';
-  else if (s === 'rejected') h += '<span class="xj-s rejected">✕ ' + esc(tx('rejected')) + '</span>' + (st.note ? '<p>' + esc(st.note) + '</p>' : '<p></p>') + (st.can_apply ? '<button type="button" class="xj-b" data-xj="apply">' + esc(tx('again')) + '</button>' : '');
+  } else if (s === 'suspended') h += '<span class="xj-s suspended">' + esc(tx('paused')) + '</span><p>' + esc(tx('suspended')) + '</p>';
+  else if (s === 'rejected') h += '<span class="xj-s rejected">' + esc(tx('rejected')) + '</span>' + (st.note ? '<p>' + esc(st.note) + '</p>' : '<p></p>') + (st.can_apply ? '<button type="button" class="xj-b" data-xj="apply">' + esc(tx('again')) + '</button>' : '');
   else h += '<p>' + esc(st.can_apply ? tx('none') : tx('verify')) + '</p>' + (st.can_apply ? '<button type="button" class="xj-b" data-xj="apply">' + esc(tx('ask')) + '</button>' : '');
   el.innerHTML = h;
 }

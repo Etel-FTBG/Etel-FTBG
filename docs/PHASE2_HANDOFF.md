@@ -709,3 +709,12 @@ then ask Dagi first.
 - `driver-pull.js` v3 only gained the `etel:pull` event and `EtelPullRefresh`; nothing else changed. No server change, no fee percent.
 - Not tested: a real phone, real offers, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next: D8 Profile + documents.
+
+## D8 Profile + documents (20 Dec 2026, picture 11)
+- The Profile tab has a clear top: avatar, name, phone and "Verified" (only when the registration is finished; otherwise a "Finish registration" row). Under it: Rating, Trips, Priority; the vehicle card (tap to update vehicle info); Documents; Extra job; Invite. The old rows below (service classes, payment, support, language, two-step, privacy, printer, display size, fix app, exit) are unchanged.
+- Documents show the end date and a status: OK, Soon (30 days or less before the end, "renew now"), Expired, In review, Missing. The server keeps end dates only for Insurance, Technical inspection and Road fund. It does NOT keep a driving-licence end date, so there is no licence row. Adding one needs server work: ask Dagi first.
+- Tap a document: the old submit form opens for that document (same upload, same admin review). That form is still the old dark and gold pop-up; it is restyled in D10.
+- Soon, Missing and Expired use amber, not red (red stays for SOS and "cash trips paused").
+- Extra job card: flat, no emoji (Approved / Paused words), also follows the Amharic switch now.
+- Not tested: a real phone, real documents, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+- Next: D9 Over the cash limit.
