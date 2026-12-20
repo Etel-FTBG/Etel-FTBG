@@ -8,7 +8,7 @@ var VER = (function () { try { var m = /[?&]v=([^&]+)/.exec(document.currentScri
 function langUrl(c) { return 'lang/' + c + '.json?v=' + VER; }
 var K = { theme: 'theme', tok: 'etel_token', user: 'etel_user', lang: 'etel_agent_lang', me: 'etel_agent_me', photo: 'etel_agent_photo', dev: 'etel_dev' };
 var SUPPORT = { telegram: 'https://t.me/etelsupport', email: 'support@ethelmarket.com' };
-var ROUTES = ['home', 'code', 'badge', 'card', 'refs', 'pay', 'me', 'rules', 'support', 'book', 'partners'];
+var ROUTES = ['home', 'numbers', 'code', 'badge', 'card', 'refs', 'pay', 'me', 'rules', 'support', 'book', 'partners'];
 var S = { lang: 'am', dict: {}, fall: {}, me: null, view: 'boot', data: {}, offline: false, err: '', need2fa: false, installEv: null, sheet: null };
 
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private window: not remembered */ } return null; }
@@ -114,7 +114,7 @@ function topbar(back) {
 function navbar() {
   var items = [['home', 'home', 'nav.home'], ['refs', 'users', 'nav.refs'], ['code', 'qr', 'nav.code'], ['pay', 'wallet', 'nav.pay'], ['me', 'user', 'nav.me']].filter(function (i) { return !ROLE_VIEW[i[0]] || can(ROLE_VIEW[i[0]]); });
   if (!can('ride') && can('partner')) { if (!items.some(function (i) { return i[0] === 'partners'; })) items.splice(1, 0, ['partners', 'users', 'nav.partners']); }
-  var cur = S.view === 'partners' && items.some(function (i) { return i[0] === 'partners'; }) ? 'partners' : S.view === 'badge' || S.view === 'card' || S.view === 'book' || S.view === 'partners' ? 'code' : (S.view === 'rules' || S.view === 'support' ? 'me' : S.view);
+  var cur = S.view === 'partners' && items.some(function (i) { return i[0] === 'partners'; }) ? 'partners' : S.view === 'badge' || S.view === 'card' || S.view === 'book' || S.view === 'partners' ? 'code' : (S.view === 'rules' || S.view === 'support' ? 'me' : (S.view === 'numbers' ? 'home' : S.view));
   return '<nav class="nav noprint" aria-label="Menu">' + items.map(function (i) { return '<a href="#/' + i[0] + '"' + (i[0] === 'code' ? ' class="mid"' : '') + (cur === i[0] ? ' aria-current="page"' : '') + '>' + (i[0] === 'code' ? '<i class="midi">' + ic(i[1]) + '</i>' : ic(i[1])) + '<span>' + esc(t(i[2])) + '</span></a>'; }).join('') + '</nav>';
 }
 function shell(inner) { return '<div class="app">' + topbar() + (S.offline ? '<div class="banner" role="status">' + esc(t('c.offline')) + '</div>' : '') + inner + '</div>' + navbar(); }
@@ -164,24 +164,44 @@ function count(n) {
 }
 function vHome() {
   var m = S.me, a = m.agent, b = m.balances, r = m.rules, p = m.progress, need = Number(r.repeat_trips) || 3;
-  var trips = p ? p.trips : 0, off = Math.round(264 * (1 - Math.min(1, trips / need)));
-  var h = '<h1>' + esc(t('home.hello')) + (S.lang === 'am' ? '\u1363 ' : ', ') + esc(String(a.name || '').split(' ')[0]) + '</h1><p class="sub">' + esc(a.venue) + '</p>' +
-    (a.age_verified ? '<span class="ver">' + ic('check') + esc(t('home.verified')) + '</span>' : '') +
-    '<section class="card" aria-label="' + esc(t('home.total')) + '"><div class="row"><div><div class="lbl">' + esc(t('home.total')) + '</div>' + count(b.total) + '</div>' +
-    '<div class="ringw" role="img" aria-label="' + esc(trips + '/' + need) + '"><svg class="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" style="--off:' + off + '"/></svg><b>' + trips + '/' + need + '</b></div></div>' +
-    '<div class="bk3"><div class="bk"><span><i style="background:var(--warn)"></i>' + esc(t('home.pending')) + '</span><b class="num">' + esc(fmt(b.pending)) + '</b></div>' +
-    '<div class="bk"><span><i style="background:var(--ok)"></i>' + esc(t('home.available')) + '</span><b class="num">' + esc(fmt(Math.max(0, b.available))) + '</b></div>' +
-    '<div class="bk"><span><i style="background:var(--gold)"></i>' + esc(t('home.paid')) + '</span><b class="num">' + esc(fmt(b.paid)) + '</b></div></div>' +
-    '<p class="sub" style="margin-top:12px">' + esc(t('home.pending_hint', { d: r.hold_days })) + '</p>' + (b.available < 0 ? '<p class="banner">' + esc(t('home.owed', { x: fmt(-b.available) })) + '</p>' : '') + '</section>' +
-    '<section id="dash" class="card dash" aria-label="' + esc(t('ds.title')) + '"></section>' +
-    (can('ride') ? '<div class="nudge">' + ic('star') + '<span><b>' + esc(t('home.next')) + '</b><br>' + esc(p ? t('home.next_text', { n: p.trips, t: need, d: p.days_left }) : t('home.next_none', { t: need, d: r.repeat_days, b: fmt(r.bonus_repeat) })) + '</span></div>' +
-    '<div class="grid2"><a class="btn primary" href="#/code">' + ic('qr') + esc(t('home.show_code')) + '</a><a class="btn" href="#/badge">' + ic('badge') + esc(t('home.my_badge')) + '</a></div>' +
-    '<a class="btn" href="#/book" style="margin-top:12px">' + ic('car') + esc(t('home.book')) + '</a>' : '') +
-    (can('partner') ? '<a class="btn' + (can('ride') ? '' : ' primary') + '" href="#/partners" style="margin-top:12px">' + ic('users') + esc(t('home.partners')) + '</a>' : '') +
-    (roleList().length ? '' : '<div class="card"><p style="margin:0"><b>' + esc(t('home.no_role')) + '</b></p><p class="sub" style="margin:6px 0 0">' + esc(t('home.no_role_x')) + '</p></div>') +
-    '<div style="margin-top:12px"><span class="chip gold">' + esc(t('tier.' + a.tier)) + '</span></div>' + tierCard(m.tier_progress);
+  var td = S.hs && S.hs.today, dash = '\u2013';
+  function tv(k) { return td ? esc(k === 'earned' ? fmt(td.earned) : td[k]) : dash; }
+  var greet = '<div class="hm-hi"><h1>' + esc(t('home.hello')) + (S.lang === 'am' ? '\u1363 ' : ', ') + esc(String(a.name || '').split(' ')[0]) + '</h1><p class="sub">' + esc(a.venue) + (a.code ? ' \u00b7 ' + esc(a.code) : '') + '</p>' +
+    '<div class="hm-chips">' + (a.age_verified ? '<span class="ver">' + ic('check') + esc(t('home.verified')) + '</span>' : '') + '<span class="chip gold">' + esc(t('tier.' + a.tier)) + '</span></div></div>';
+  var wallet = '<section class="hm-wallet" aria-label="' + esc(t('home.available')) + '"><div class="hm-wtop"><div><div class="hm-wk">' + esc(t('home.available')) + '</div>' + count(Math.max(0, b.available)) + '</div>' +
+    '<a class="hm-wbtn" href="#/pay">' + ic('wallet') + esc(t('hm.payouts')) + '</a></div>' +
+    '<div class="hm-w3"><div><span><i class="d1"></i>' + esc(t('home.pending')) + '</span><b class="num">' + esc(fmt(b.pending)) + '</b></div>' +
+    '<div><span><i class="d2"></i>' + esc(t('home.paid')) + '</span><b class="num">' + esc(fmt(b.paid)) + '</b></div>' +
+    '<div><span><i class="d3"></i>' + esc(t('home.total')) + '</span><b class="num">' + esc(fmt(b.total)) + '</b></div></div>' +
+    '<p class="hm-wn">' + esc(t('home.pending_hint', { d: r.hold_days })) + '</p>' + (b.available < 0 ? '<p class="hm-owed" role="status">' + esc(t('home.owed', { x: fmt(-b.available) })) + '</p>' : '') + '</section>';
+  var acts = [];
+  if (can('ride')) acts.push('<a class="hm-act main" href="#/code"><i>' + ic('qr') + '</i><span>' + esc(t('hm.act_qr')) + '</span></a>', '<a class="hm-act" href="#/book"><i>' + ic('car') + '</i><span>' + esc(t('hm.act_book')) + '</span></a>');
+  if (can('partner')) acts.push('<a class="hm-act' + (can('ride') ? '' : ' main') + '" href="#/partners"><i>' + ic('plus') + '</i><span>' + esc(t('hm.act_partner')) + '</span></a>');
+  if (can('ride')) acts.push('<a class="hm-act" href="#/badge"><i>' + ic('badge') + '</i><span>' + esc(t('home.my_badge')) + '</span></a>');
+  var h = greet + wallet + (acts.length ? '<div class="hm-acts n' + acts.length + '">' + acts.join('') + '</div>' : '') +
+    '<div class="hm-sec"><h2>' + esc(t('ds.today')) + '</h2><a class="hm-more" href="#/numbers">' + esc(t('hm.numbers')) + '</a></div>' +
+    '<div class="hm-today" id="hm-today"><div><b class="num" id="hs-riders">' + tv('riders') + '</b><span>' + esc(t('ds.riders')) + '</span></div><div><b class="num" id="hs-bookings">' + tv('bookings') + '</b><span>' + esc(t('hm.bookings')) + '</span></div>' +
+    '<div><b class="num hm-gold" id="hs-earned">' + tv('earned') + '</b><span>' + esc(t('hm.earned')) + '</span></div></div>';
+  if (can('ride')) {
+    h += '<div class="hm-sec"><h2>' + esc(t('hm.bonus_close')) + '</h2><a class="hm-more" href="#/refs">' + esc(t('hm.all_riders')) + '</a></div><div class="hm-box">' +
+      (p ? '<div class="hm-bn"><span class="hm-av">' + ic('star') + '</span><div class="hm-bm"><b>' + esc(t('hm.trips_of', { n: p.trips, t: need, d: p.days_left })) + '</b><div class="hm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + need + '" aria-valuenow="' + p.trips + '"><i style="width:' + Math.round(100 * Math.min(1, p.trips / need)) + '%"></i></div></div><span class="hm-pill">+' + esc(fmt(r.bonus_repeat)) + '</span></div>'
+        : '<p class="hm-none">' + esc(t('home.next_none', { t: need, d: r.repeat_days, b: r.bonus_repeat })) + '</p>') + '</div>';
+  }
+  h += (roleList().length ? '' : '<div class="card"><p style="margin:0"><b>' + esc(t('home.no_role')) + '</b></p><p class="sub" style="margin:6px 0 0">' + esc(t('home.no_role_x')) + '</p></div>') + tierCard(m.tier_progress);
   return shell(h);
 }
+/* Today's numbers on Home: one small read-only call (fa_agent_dashboard), shown when it arrives. Home has no charts: they are under "See numbers". */
+function loadHomeStats() {
+  if (S.offline || !S.me || !S.me.agent || S.me.agent.status !== 'approved' || S.hsBusy) return;
+  S.hsBusy = true;
+  api('fa_agent_dashboard', { days: 30 }).then(function (r) { S.hsBusy = false; if (r.ok && r.data && r.data.today) { S.hs = r.data; paintHome(); } });
+}
+function paintHome() {
+  var td = S.hs && S.hs.today; if (S.view !== 'home' || !td) return;
+  var set = function (id, v) { var e = $(id); if (e) e.textContent = v; };
+  set('hs-riders', td.riders); set('hs-bookings', td.bookings); set('hs-earned', fmt(td.earned));
+}
+function vNumbers() { return shell('<a class="hm-back" href="#/home">\u2190 ' + esc(t('c.back')) + '</a><section id="dash" class="card dash" aria-label="' + esc(t('ds.title')) + '"></section>'); }
 /* How far to the next level. Only riders and repeat rate are shown: never any fraud or risk limits. */
 function tierCard(tp) {
   if (!tp) return '';
@@ -259,13 +279,13 @@ function vRules() {
 function vSupport() {
   return shell('<h1>' + esc(t('sup.title')) + '</h1><p class="sub">' + esc(t('sup.text')) + '</p><div class="stack" style="margin-top:16px"><a class="btn primary" href="../help/?app=agent">' + ic('chat') + esc(t('sup.ticket')) + '</a><a class="btn" href="' + SUPPORT.telegram + '" rel="noopener">' + ic('chat') + esc(t('sup.telegram')) + '</a><a class="btn" href="mailto:' + SUPPORT.email + '">' + ic('mail') + esc(t('sup.email')) + '</a></div><p class="sub" style="margin-top:16px">' + esc(t('sup.note')) + '</p>');
 }
-/* "Your numbers" on Home: loaded on demand (dash.js), only for an approved agent. */
+/* "Your numbers" (See numbers): loaded on demand (dash.js), only for an approved agent. */
 function mountDash() {
   if (!S.me || !S.me.agent || S.me.agent.status !== 'approved' || S.offline) { var d0 = $('dash'); if (d0) d0.parentNode.removeChild(d0); return; }
   if (window.ETELDash) return window.ETELDash.mount();
   if (S.dashLoading) return; S.dashLoading = true;
   var sc = document.createElement('script'); sc.src = 'dash.js?v=1';
-  sc.onload = function () { S.dashLoading = false; if (S.view === 'home' && window.ETELDash) window.ETELDash.mount(); };
+  sc.onload = function () { S.dashLoading = false; if (S.view === 'numbers' && window.ETELDash) window.ETELDash.mount(); };
   sc.onerror = function () { S.dashLoading = false; var d1 = $('dash'); if (d1) d1.parentNode.removeChild(d1); };
   document.body.appendChild(sc);
 }
@@ -295,7 +315,7 @@ function loadPartners() {
   sc.onerror = function () { S.partLoading = false; toast(t('c.error')); };
   document.body.appendChild(sc);
 }
-var VIEWS = { partners: vPartners, book: vBook, login: vLogin, limited: vLimited, fail: vFail, apply: vApply, wait: vWait, home: vHome, code: vCode, badge: vBadge, card: vCard, refs: vRefs, pay: vPay, me: vMe, rules: vRules, support: vSupport };
+var VIEWS = { numbers: vNumbers, partners: vPartners, book: vBook, login: vLogin, limited: vLimited, fail: vFail, apply: vApply, wait: vWait, home: vHome, code: vCode, badge: vBadge, card: vCard, refs: vRefs, pay: vPay, me: vMe, rules: vRules, support: vSupport };
 
 function render() {
   var f = VIEWS[S.view];
@@ -303,7 +323,8 @@ function render() {
   if (S.view === 'card' && !S.cardAm) { Promise.all([fetch(langUrl('am')).then(function (r) { return r.json(); }), fetch(langUrl('en')).then(function (r) { return r.json(); })]).then(function (x) { S.cardAm = { ride: x[0]['card.ride'], scan: x[0]['card.scan'], code: x[0]['card.code'] }; S.cardEn = { ride: x[1]['card.ride'], scan: x[1]['card.scan'], code: x[1]['card.code'] }; render(); }); return; }
   var keep = document.activeElement && document.activeElement.name;
   $('app').innerHTML = f(); window.scrollTo(0, 0);
-  if (S.view === 'home') mountDash();
+  if (S.view === 'home') loadHomeStats();
+  if (S.view === 'numbers') mountDash();
   if (S.view === 'badge') drawBadge($('bc'));
   if (keep) { var el = document.querySelector('[name="' + keep + '"]'); if (el) el.focus(); }
 }

@@ -23,7 +23,7 @@ const info = sel => { const e = document.querySelector(sel); if (!e) return { mi
 
 const ME = { is_agent: true, unread: 2, program_enabled: true,
   agent: { id: 1, status: 'approved', code: 'ETL-4821', name: 'Hana Bekele', venue: 'Piassa Cafe', tier: 'bronze', age_verified: true, roles: ['ride', 'courier', 'driver', 'shop'], phone: '+251911000001' },
-  balances: { total: 1260, pending: 300, available: 510, paid: 450 }, rules: { repeat_trips: 3, hold_days: 7, repeat_days: 14, bonus: 20 }, progress: { trips: 2, days_left: 5 },
+  balances: { total: 1260, pending: 300, available: 510, paid: 450 }, rules: { repeat_trips: 3, hold_days: 7, repeat_days: 14, bonus_first: 30, bonus_repeat: 20 }, progress: { trips: 2, days_left: 5 },
   tier_progress: { tier: 'bronze', next: 'silver', need_riders: 5, need_repeat_pct: 10, riders: 3, repeat_pct: 40, window_days: 30, hold_days: 7, next_hold_days: 3 }, counts: {} };
 const DAY = i => ({ d: '2026-12-' + String(10 + i).padStart(2, '0'), earned: i * 20, riders: i % 3, qualified: i % 2, bookings: i % 4 });
 const DASH = { current: { earned: 450, riders: 6, qualified: 3, bookings: 5 }, previous: { earned: 300, riders: 4, qualified: 2, bookings: 3 }, today: { earned: 110, riders: 4, bookings: 3 }, conversion_pct: 50, best_day: { d: '2026-12-14', earned: 120 }, streak_days: 3, series: [0, 1, 2, 3, 4, 5, 6].map(DAY) };
@@ -144,7 +144,7 @@ const audit = () => {
     const tabs = await p.$$eval('.nav a', a => a.map(x => x.getAttribute('href')));
     t('an agent with no ride role has no My code tab and keeps Partners', !tabs.includes('#/code') && tabs.includes('#/partners') && !(await p.$('.nav a.mid')), JSON.stringify(tabs)); await ctx.close(); }
   // the palette changed for the whole app: every screen must still be AA readable, light and dark
-  for (const scheme of ['light', 'dark']) for (const view of ['home', 'code', 'badge', 'card', 'refs', 'pay', 'me', 'rules', 'support', 'book', 'partners']) {
+  for (const scheme of ['light', 'dark']) for (const view of ['home', 'numbers', 'code', 'badge', 'card', 'refs', 'pay', 'me', 'rules', 'support', 'book', 'partners']) {
     const { ctx, p } = await open({ lang: 'en', view, scheme });
     const bad = await p.evaluate(audit);
     t('AA readable: ' + scheme + ' ' + view + ' (' + bad.length + ' low)', bad.length === 0, bad.slice(0, 3).join(' | ')); await ctx.close();
