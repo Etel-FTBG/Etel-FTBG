@@ -30,6 +30,7 @@ async function load(b, HOST, page, W, theme, lang, mode) {
     else if (a === 'order_chat_inbox') data = { chats: [], unread_total: 0 };
     else if (a === 'courier_get_available_orders') data = { orders: mode === 'empty' ? [] : J };
     else if (a === 'courier_get_profile') data = { courier: { id: 22, status: on ? 'online' : 'offline', vehicle_type: 'moto', approval_status: 'approved', active: 1 }, profile: { id: 22, status: on ? 'online' : 'offline', vehicle_type: 'moto', approval_status: 'approved', active: 1 } };
+    else if (a === 'courier_job_geo') { const o = {}; (d.order_ids || []).forEach(i => { o[i] = { pickup: { lat: 7.05, lng: 38.48 }, drop: { lat: 7.06, lng: 38.49 }, pickup_km: 0.9, drop_km: 2.5, pickup_label: 'Lewi Pizza', drop_label: 'Tabor', pickup_address: 'Piassa, near the market', express: false }; }); data = { jobs: o }; }
     else if (a === 'courier_go_online') on = true;
     else if (a === 'courier_get_my_orders') data = { orders: [] };
     else if (a === 'courier_earnings_summary') data = { today: { earned: 420, deliveries: 5 }, week: { earned: 900 }, streak_days: 4 };
@@ -64,6 +65,15 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
       t(tag + 'tapping a row opens the offer sheet inside the screen', !!(sh && sh.vis && sh.x >= -0.5 && sh.r <= W + 0.5 && sh.b <= 800.5), JSON.stringify(sh));
       const dlg = await p.evaluate(() => { const s = document.getElementById('k3-sheet'); return s && s.getAttribute('role') === 'dialog' && s.getAttribute('aria-modal') === 'true' && !!document.getElementById('k3-h'); });
       t(tag + 'it is a dialog with a title', !!dlg);
+      await p.waitForTimeout(1500);
+      const geoTxt = await p.evaluate(() => { const b = document.querySelector('#k3-sheet .cjn-box'); return b ? b.innerText.replace(/\s+/g, ' ') : ''; });
+      t(tag + 'the real pickup and drop-off box is in the sheet (km from you, km from pickup, whole trip)', /0\.9/.test(geoTxt) && /2\.5/.test(geoTxt) && /3\.4/.test(geoTxt), geoTxt);
+      const navs = await p.evaluate(() => [...document.querySelectorAll('#k3-sheet a.cjn-go')].map(a => [a.getBoundingClientRect().height, a.getAttribute('data-lat'), a.getAttribute('data-lng')]));
+      t(tag + 'two Navigate buttons (pickup and drop-off) with map points, 44px+', navs.length === 2 && navs.every(n => n[0] >= 43.5 && n[1] && n[2]), JSON.stringify(navs));
+      const cg = await p.evaluate(`(${CONTRAST.toString()})(['#k3-sheet .cjn-n','#k3-sheet .cjn-t','#k3-sheet .cjn-k','#k3-sheet .cjn-go','#k3-sheet .cjn-sum'])`) || [];
+      t(tag + 'trip box contrast 4.5:1', cg.length && cg.every(x => x[1] >= 4.5), JSON.stringify(cg.filter(x => x[1] < 4.5)));
+      const gsmall = await p.evaluate(() => [...document.querySelectorAll('#k3-sheet .cjn-box *')].filter(e => e.children.length === 0 && (e.textContent || '').trim() && parseFloat(getComputedStyle(e).fontSize) < 12.99).length);
+      t(tag + 'trip box: nothing under 13px', gsmall === 0, String(gsmall));
       const oldOpen = await p.evaluate(() => !!document.querySelector('.k2-item.open'));
       t(tag + 'the old card is not opened under the row', !oldOpen);
       const txt = await p.evaluate(() => (document.getElementById('k3-sheet') || {}).innerText || '');
@@ -93,6 +103,9 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
       t(tag + 'the close button closes it', await p.evaluate(() => document.getElementById('k3-sheet').hidden === true));
       await open(1); await p.click('#k3-scrim', { position: { x: 10, y: 10 } }); await p.waitForTimeout(250);
       t(tag + 'tapping outside closes it', await p.evaluate(() => document.getElementById('k3-sheet').hidden === true));
+      await p.click('.k2-job:has-text("Lewi")'); await p.waitForTimeout(1800);
+      await p.evaluate(() => { const a = document.querySelector('#k3-sheet a.cjn-go'); if (a) { a.addEventListener('click', e => e.preventDefault()); a.click(); } }); await p.waitForTimeout(400);
+      t(tag + 'tapping Navigate in the sheet closes it (the app route takes over)', await p.evaluate(() => document.getElementById('k3-sheet').hidden === true));
       await open(0); await p.click('#k3-mute'); await p.waitForTimeout(300);
       t(tag + 'Mute closes the sheet', await p.evaluate(() => document.getElementById('k3-sheet').hidden === true));
       await open(0); await p.click('#k3-acc'); await p.waitForTimeout(900);

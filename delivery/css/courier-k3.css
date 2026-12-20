@@ -24,3 +24,17 @@ html[data-k3] body #k3-sheet .k3-2 { display: flex; gap: 8px; margin-top: 10px; 
 html[data-k3] body #k3-sheet .k3-2 button { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--kf-b); background: none !important; background-image: none !important; box-shadow: none !important; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
 html[data-k3] body #k3-sheet button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
 }
+@media (max-width: 899px) {
+/* the real pickup and drop-off box (km, addresses, Navigate) moved in from the job card; it replaces the simple pickup, drop-off and distance rows */
+html[data-k3] body #k3-sheet[data-k3box] .k3-geo { display: none; }
+html[data-k3] body #k3-sheet .cjn-box { margin: 8px 0 !important; border: 1px solid var(--kf-b) !important; border-radius: 14px !important; background: none !important; overflow: hidden; }
+html[data-k3] body #k3-sheet .cjn-x { background: var(--k2-blueBg) !important; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; font-size: 13px !important; text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k3] body #k3-sheet .cjn-row { padding: 10px 12px !important; gap: 10px !important; }
+html[data-k3] body #k3-sheet .cjn-t { font-size: 13px !important; text-transform: none !important; letter-spacing: 0 !important; opacity: 1 !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; font-weight: 600 !important; }
+html[data-k3] body #k3-sheet .cjn-n { font-size: 16px !important; white-space: normal !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k3] body #k3-sheet .cjn-a, html[data-k3] body #k3-sheet .cjn-s, html[data-k3] body #k3-sheet .cjn-k { font-size: 13px !important; white-space: normal !important; opacity: 1 !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; letter-spacing: 0 !important; }
+html[data-k3] body #k3-sheet .cjn-sum { font-size: 14px !important; background: var(--k2-blueBg) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k3] body #k3-sheet .cjn-go { min-height: 44px !important; padding: 0 14px !important; border-radius: 12px !important; background: var(--k2-blueBg) !important; background-image: none !important; border: 1px solid var(--kf-b) !important; font-size: 14px !important; text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k3] body #k3-sheet .cjn-go, html[data-k3] body #k3-sheet .cjn-go * { color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k3] body.etel-light #k3-sheet .cjn-go, html[data-k3] body.etel-light #k3-sheet .cjn-go * { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+}

@@ -817,7 +817,7 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tap a job row: a bottom sheet with the pay (delivery fee only), pickup, drop-off, distance, payment, one gold Accept, Skip, Mute ring.
 - The buttons press the real old card buttons, so no old rule is lost. No browser confirm.
 - The timed offer card from the server is not changed here.
-- Not built: Navigate in the sheet when the old card has no nav button (available cards have none).
+- K3 fix (`courier-k3.*?v=2`): the sheet shows the real pickup and drop-off box from `courier-job-nav.js` (km from you, km from pickup, whole trip, addresses, two Navigate buttons). The first K3 left it out by mistake, so a courier could not check or navigate to the trip before accepting. Navigate closes the sheet and the in-app route takes over.
 - Tests: `tests/ci/check_courier_k3.py` (CI), `tests/ui_courier_k3.js` (by hand).
 - Next: K4 To the shop + pickup QR.
 

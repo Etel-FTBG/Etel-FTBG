@@ -38,7 +38,7 @@
     });
     return s;
   }
-  function row(icon, label, val) { return '<div class="k3-r"><span class="k3-i">' + ic(icon) + '</span><span class="k3-t"><small>' + esc(T(label)) + '</small><b>' + esc(val) + '</b></span></div>'; }
+  function row(icon, label, val, cls) { return '<div class="k3-r' + (cls ? ' ' + cls : '') + '"><span class="k3-i">' + ic(icon) + '</span><span class="k3-t"><small>' + esc(T(label)) + '</small><b>' + esc(val) + '</b></span></div>'; }
   function open(item) {
     var o = jobOf(item) || {}, s = build(), pkg = o.order_kind === 'package';
     var fee = parseFloat(o.delivery_fee != null ? o.delivery_fee : 0) || 0, km = null;
@@ -51,8 +51,8 @@
     s.innerHTML = '<div class="k3-grab" aria-hidden="true"></div><div class="k3-top"><h2 id="k3-h">' + esc(T('Job offer')) + '</h2><button type="button" id="k3-x" aria-label="' + esc(T('Close')) + '">' + ic('x') + '</button></div>' +
       '<div class="k3-pay"><small>' + esc(T('You earn')) + '</small><b class="k3-money">ETB ' + esc(fee.toFixed(2)) + '</b><span>' + esc(T('Delivery fee only. The food price is not your pay.')) + '</span></div>' +
       '<div class="k3-rows">' + row(pkg ? 'package' : 'store', pkg ? 'Package' : 'Shop order', (pkg && o.pkg_size ? o.pkg_size + ' \u00b7 ' + (o.order_code || '') : (o.order_code || ''))) +
-      row('pin', 'Pickup', from + (fz ? ' (' + fz + ')' : '')) + row('pin', 'Drop-off', to) +
-      (km !== null && km !== undefined ? row('route', 'Distance', (Math.round(km * 10) / 10).toFixed(1) + ' km') : '') + row(cash ? 'cash' : 'wallet', 'Payment', pay) + '</div>' +
+      row('pin', 'Pickup', from + (fz ? ' (' + fz + ')' : ''), 'k3-geo') + row('pin', 'Drop-off', to, 'k3-geo') +
+      (km !== null && km !== undefined ? row('route', 'Distance', (Math.round(km * 10) / 10).toFixed(1) + ' km', 'k3-geo') : '') + row(cash ? 'cash' : 'wallet', 'Payment', pay) + '</div>' +
       '<button type="button" class="k3-gold" id="k3-acc">' + ic('check') + '<span>' + esc(T('Accept job')) + '</span></button>' +
       '<div class="k3-2"><button type="button" id="k3-skip">' + esc(T('Skip')) + '</button><button type="button" id="k3-mute">' + esc(T('Mute ring')) + '</button>' + (nav ? '<button type="button" id="k3-nav">' + esc(T('Navigate')) + '</button>' : '') + '</div>';
     cur = item; lastFocus = document.activeElement;
@@ -61,12 +61,22 @@
     $('k3-skip').addEventListener('click', function () { var b = btn(item, '[data-pkg-act="skip"], .job-actions .btn-secondary'); close(true); if (b) b.click(); });
     $('k3-mute').addEventListener('click', function () { var b = btn(item, '[data-pkg-act="mute"], button[onclick^="muteJobRing"]'); if (b) b.click(); close(); });
     if (nav) $('k3-nav').addEventListener('click', function () { close(true); nav.click(); });
+    s.removeAttribute('data-k3box'); s.addEventListener('click', onNav);
     $('k3-scrim').hidden = false; s.hidden = false; document.documentElement.setAttribute('data-k3-open', '1');
     $('k3-acc').focus();
-    clearInterval(watch); watch = setInterval(function () { if (cur && !document.body.contains(cur)) close(true); }, 500);
+    clearInterval(watch); geo(); watch = setInterval(function () { if (cur && !document.body.contains(cur)) { close(true); return; } geo(); }, 500);
   }
+  /* Before accepting, the courier must be able to check the trip: the real pickup and drop-off box from courier-job-nav.js (km from you, km from pickup,
+     whole trip, addresses and the two Navigate buttons). It is copied into the sheet when it is ready; the Navigate links keep working (one document-level listener). */
+  function geo() {
+    var s = $('k3-sheet'); if (!s || !cur || s.getAttribute('data-k3box')) return;
+    var b = cur.querySelector('.cjn-box'); if (!b) return;
+    var c = b.cloneNode(true), rows = s.querySelector('.k3-rows'); if (!rows) return;
+    rows.parentNode.insertBefore(c, rows); s.setAttribute('data-k3box', '1');
+  }
+  function onNav(e) { if (e.target && e.target.closest && e.target.closest('a.cjn-go')) setTimeout(function () { close(true); }, 0); }
   function close(noFocus) {
-    var s = $('k3-sheet'), sc = $('k3-scrim'); if (s) s.hidden = true; if (sc) sc.hidden = true;
+    var s = $('k3-sheet'), sc = $('k3-scrim'); if (s) { s.hidden = true; s.removeEventListener('click', onNav); } if (sc) sc.hidden = true;
     document.documentElement.removeAttribute('data-k3-open'); clearInterval(watch); cur = null;
     if (noFocus !== true && lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus();
   }
