@@ -258,6 +258,7 @@ jobs:
           python3 delivery/tests/ci/check_app_icons.py
           python3 delivery/tests/ci/check_system_icons.py
           python3 delivery/tests/ci/check_login_role_marks.py
+          python3 delivery/tests/ci/check_signin_g0.py
           python3 delivery/tests/ci/check_family_icons.py
           python3 delivery/tests/ci/check_start_screens.py
           python3 delivery/tests/ci/check_package_prices_admin.py
@@ -406,10 +407,13 @@ jobs:
           python3 delivery/tests/ci/check_brand_colors.py
           python3 delivery/tests/ci/check_admin_colours.py
           python3 delivery/tests/ci/check_ride_colors.py
+          python3 delivery/tests/ci/check_ride_gold_accent.py
           python3 delivery/tests/ci/check_colors_apps.py
           python3 delivery/tests/ci/check_notif_links.py
           python3 delivery/tests/ci/check_admin_footer.py
           python3 delivery/tests/ci/check_customer_csp.py
+          python3 delivery/tests/ci/check_customer_c0.py
+          python3 delivery/tests/ci/check_customer_c1.py
           python3 delivery/tests/ci/check_order_cancel.py
           python3 delivery/tests/ci/check_customer_cancel.py
           python3 delivery/tests/ci/check_shop_decline.py

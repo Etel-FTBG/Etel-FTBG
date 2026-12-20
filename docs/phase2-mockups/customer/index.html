@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ETEL Delivery customer app - phase 2 mock-up (draft)</title>
+<style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; background: #DDE3EE; color: #061230; font-variant-numeric: tabular-nums; }
+.board { display: flex; flex-wrap: wrap; row-gap: 40px; width: 2250px; gap: 36px; padding: 40px 40px 28px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.cap { min-height: 86px; font-size: 16px; font-weight: 700; color: #061230; }
+.cap small { display: block; font-weight: 400; font-size: 13px; color: #4A5573; margin-top: 2px; max-width: 390px; line-height: 1.35; }
+.phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #0A1022, 0 18px 40px rgba(6,18,48,.25); }
+
+/* themes */
+.light { --bg:#F2F5FA; --s:#FFFFFF; --s2:#F2F5FA; --t:#061230; --t2:#4A5573; --t3:#6B7591; --b:#E1E6F0; --blue:#B8860B; --blueT:#1368E8; --blueBg:#E3EEFF; --ok:#0F7552; --okBg:#E5F5EE; --warn:#8A5A00; --warnBg:#FFF4DB; --bad:#C62828; --badBg:#FDECEC; --gold:#F6C22B; --goldInk:#6B4E00; --navy:#061230;
+  --land:#EEF0EC; --water:#BFD8F2; --road:#FFFFFF; --road2:#E3E6E1; --park:#D6E9CF; --lab:#6B7591; }
+.dark { --bg:#0D0F14; --s:#151922; --s2:#1A1F2A; --t:#EEF1F7; --t2:#A9B1C3; --t3:#8F99AD; --b:#262C38; --blue:#4D94FF; --blueT:#7DB1FF; --blueBg:#172743; --ok:#4CC796; --okBg:#18302A; --warn:#F2B24C; --warnBg:#312A1C; --bad:#F48A80; --badBg:#352022; --gold:#F6C22B; --goldInk:#F6C22B; --navy:#061230;
+  --land:#161B24; --water:#10273F; --road:#2A3242; --road2:#212835; --park:#17261C; --lab:#8F99AD; }
+.phone { background: var(--bg); color: var(--t); }
+.status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 700; color: var(--t); position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 16px; height: 16px; }
+
+/* map */
+.map { position: absolute; left: 0; right: 0; top: 0; }
+.top { position: absolute; top: 52px; left: 12px; right: 12px; display: flex; align-items: center; gap: 6px; z-index: 4; }
+.pill { white-space: nowrap; height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font-weight: 700; font-size: 15px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.pill img { width: 32px; height: 32px; border-radius: 50%; }
+.chip { height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; font-size: 14px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.chip .ic { color: var(--blue); }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--s); color: var(--t); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); flex: none; }
+.sp { flex: 1; }
+.sos { position: absolute; right: 14px; z-index: 4; height: 44px; border-radius: 22px; background: #C62828; color: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-weight: 700; font-size: 14px; box-shadow: 0 2px 10px rgba(198,40,40,.3); }
+.loc { position: absolute; right: 14px; z-index: 4; }
+
+/* sheet */
+.sheet { position: absolute; left: 0; right: 0; bottom: 64px; background: var(--s); border-radius: 24px 24px 0 0; padding: 10px 18px 14px; box-shadow: 0 -6px 24px rgba(6,18,48,.12); z-index: 3; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--b); margin: 0 auto 12px; }
+h2 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--t2); }
+.field { border: 1px solid var(--b); border-radius: 16px; background: var(--s); margin-top: 12px; }
+.frow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 56px; }
+.frow + .frow { border-top: 1px solid var(--b); }
+.dotA { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--blue); flex: none; margin: 0 6px; }
+.dotB { width: 12px; height: 12px; border-radius: 2px; background: var(--t); flex: none; margin: 0 6px; }
+.fmain { flex: 1; min-width: 0; }
+.fmain b { display: block; font-size: 16px; font-weight: 700; }
+.fmain span { display: block; font-size: 13px; color: var(--t3); }
+.ph { font-size: 16px; color: var(--t3); }
+.place { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-height: 56px; }
+.place + .place { border-top: 1px solid var(--b); }
+.pico { width: 44px; height: 44px; border-radius: 12px; background: var(--s2); display: flex; align-items: center; justify-content: center; color: var(--t2); flex: none; }
+.chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tag { height: 36px; border-radius: 18px; border: 1px solid var(--b); background: var(--s); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; color: var(--t); }
+.tag .ic { color: var(--blueT); }
+.more { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--s2); min-height: 48px; font-size: 14px; }
+.more b { font-size: 14px; }
+.more span { color: var(--t2); font-size: 13px; }
+.seg { display: flex; background: var(--s2); border-radius: 12px; padding: 4px; gap: 4px; margin-top: 12px; }
+.seg div { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; color: var(--t2); }
+.seg .on { background: var(--s); color: var(--t); font-weight: 700; box-shadow: 0 1px 3px rgba(6,18,48,.12); border: 1px solid var(--b); }
+.lbl { font-size: 13px; color: var(--t3); margin-top: 12px; }
+.veh { display: flex; align-items: center; gap: 10px; border: 1px solid var(--b); border-radius: 14px; padding: 6px 12px 6px 6px; margin-top: 8px; min-height: 64px; background: var(--s); }
+.veh.sel { border: 2px solid var(--blue); background: var(--blueBg); padding: 5px 11px 5px 5px; }
+.veh img { width: 72px; height: 52px; object-fit: contain; flex: none; }
+.vm { flex: 1; min-width: 0; }
+.vm b { font-size: 16px; display: block; }
+.vm span { font-size: 13px; color: var(--t2); }
+.vp { text-align: right; }
+.vp b { display: block; font-size: 16px; font-weight: 700; }
+.vp span { font-size: 13px; color: var(--ok); }
+.veh.off { opacity: 1; }
+.veh.off img { filter: grayscale(1); opacity: .55; }
+.veh.off .vp span { color: var(--t3); }
+.money { display: inline-block; background: #FDF3D3; color: #6B4E00; border-radius: 8px; padding: 1px 6px; }
+.dark .money { background: #2C2715; color: #F6C22B; }
+.payrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+.payrow .ic { color: var(--t2); }
+.payrow a { margin-left: auto; color: var(--blueT); font-weight: 700; text-decoration: none; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; margin-top: 12px; width: 100%; border: 0; }
+.btn.gold { background: #F6C22B; color: #061230; }
+.btn.quiet { background: var(--s); color: var(--t); border: 1px solid var(--b); }
+.note { display: flex; gap: 10px; padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; margin-top: 12px; }
+.note.info { background: var(--blueBg); color: var(--t); }
+.note.info .ic { color: var(--blueT); }
+.note.warn { background: var(--warnBg); color: var(--t); }
+.note.warn .ic { color: var(--warn); }
+.note b { display: block; }
+
+/* tabs */
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 4; }
+.tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--t3); position: relative; }
+.tabs .on { color: var(--blueT); font-weight: 700; }
+.tabs .on::before { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--blue); }
+
+/* trip */
+.drv { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.av { width: 52px; height: 52px; border-radius: 50%; background: var(--blueBg); color: var(--blueT); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex: none; }
+.plate { margin-left: auto; border: 2px solid var(--t); border-radius: 8px; padding: 4px 8px; font-weight: 700; font-size: 14px; }
+.pin { display: flex; align-items: center; gap: 12px; background: var(--s2); border-radius: 14px; padding: 12px; margin-top: 12px; }
+.pin .d { display: flex; gap: 6px; margin-left: auto; }
+.pin .d span { width: 40px; height: 48px; border-radius: 10px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+.acts { display: flex; gap: 8px; margin-top: 12px; }
+.acts div { flex: 1; height: 56px; border-radius: 14px; border: 1px solid var(--b); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--t2); }
+.foot a { margin-left: auto; color: var(--bad); font-weight: 700; text-decoration: none; }
+.rsum { display:flex; align-items:center; gap:8px; font-size:14px; } .rsum .ic { color: var(--blueT); } .rsum span { margin-left:auto; color: var(--t2); }
+.peek { font-size:13px; color: var(--blueT); text-align:center; margin-top:6px; }
+.bar { height:6px; border-radius:3px; background: var(--s2); margin-top:12px; overflow:hidden; } .bar i { display:block; width:40%; height:100%; background: var(--blue); border-radius:3px; }
+.stars { display:flex; gap:8px; margin-top:6px; } .stars span { width:44px; height:44px; display:flex; align-items:center; justify-content:center; color: var(--b); } .stars span .ic { width:32px; height:32px; } .stars .on { color:#F6C22B; } .stars .on .ic { fill:#F6C22B; }
+.tag.on2 { border:2px solid var(--blue); background: var(--blueBg); font-weight:700; }
+.plain { position:absolute; top:44px; left:0; right:0; bottom:64px; padding:8px 18px; overflow:hidden; }
+.ptop { display:flex; align-items:center; gap:10px; justify-content:space-between; margin:8px 0 12px; } .ptop b { font-size:18px; }
+.card { background: var(--s); border:1px solid var(--b); border-radius:16px; padding:14px; }
+.rrow { display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-bottom:1px solid var(--b); } .rrow.tot { font-size:16px; border:0; } .rrow span { color: var(--t2); } .rrow.tot span { color: var(--t); font-weight:700; }
+.hrow { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--b); min-height:64px; }
+.hrow .fmain span, .place .fmain span { font-size:13px; color: var(--t3); }
+.st.ok { color: var(--ok); } .st.bad { color: var(--bad); } .vp .st { font-size:13px; }
+.inp { border:1px solid var(--b); border-radius:14px; padding:8px 12px; margin-top:10px; min-height:56px; display:flex; flex-direction:column; justify-content:center; } .inp b { font-size:16px; } .inp.tall { min-height:84px; justify-content:flex-start; }
+.offer { display:flex; align-items:center; justify-content:center; gap:22px; margin:16px 0 6px; } .offer b { font-size:32px; } .offer .round { font-size:24px; font-weight:700; }
+.qr { border:2px dashed var(--blue); border-radius:16px; height:170px; margin-top:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color: var(--blueT); } .qr .ic { width:40px; height:40px; } .qr b { color: var(--t); font-size:16px; }
+.or { text-align:center; color: var(--t3); font-size:13px; margin-top:10px; }
+.wal { display:flex; align-items:center; justify-content:space-between; background: var(--s2); border-radius:16px; padding:12px 14px; margin:14px 0 6px; } .wal b { display:block; font-size:20px; }
+.sdot { width: 10px; height: 10px; border-radius: 50%; background: #8F99AD; flex: none; } .sdot.on { background: #0F7552; box-shadow: 0 0 0 3px #E5F5EE; }
+.hot { position: absolute; top: 106px; left: 12px; z-index: 4; height: 36px; border-radius: 18px; background: #FDF3D3; color: #6B4E00; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; font-weight: 700; }
+.earn { display: flex; align-items: flex-end; justify-content: space-between; } .earn b { display: block; font-size: 32px; } .earn a { color: var(--blueT); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 2px; font-size: 14px; }
+.kpis { display: flex; border: 1px solid var(--b); border-radius: 14px; margin-top: 12px; } .kpis div { flex: 1; padding: 8px 12px; } .kpis div + div { border-left: 1px solid var(--b); } .kpis b { display: block; font-size: 18px; }
+.debt { border: 1px solid var(--b); border-radius: 14px; padding: 10px 12px; margin-top: 12px; } .dh { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .dh a { color: var(--blueT); font-weight: 700; text-decoration: none; font-size: 14px; white-space: nowrap; }
+.dbar { height: 8px; border-radius: 4px; background: var(--s2); margin: 8px 0; overflow: hidden; } .dbar i { display: block; height: 100%; background: #E0AC12; border-radius: 4px; }
+.code { display: flex; align-items: center; justify-content: space-between; background: var(--s2); border-radius: 14px; padding: 10px 12px; margin-top: 12px; } .code b { display: block; font-size: 24px; letter-spacing: 3px; }
+.req { display: flex; gap: 14px; align-items: center; } .ring { width: 64px; height: 64px; position: relative; flex: none; } .ring svg { width: 64px; height: 64px; } .ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.req .big { display: block; font-size: 32px; line-height: 1.15; } .offer2 { background: var(--blueBg); color: var(--blueT); border-radius: 6px; padding: 0 6px; font-weight: 700; }
+.av.sm { width: 32px; height: 32px; font-size: 13px; }
+.two { display: flex; gap: 10px; } .two .btn:first-child { flex: 0 0 38%; }
+.nav { position: absolute; top: 52px; left: 12px; right: 12px; z-index: 4; background: var(--navy); color: #fff; border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; min-height: 76px; } .nav > .ic { width: 32px; height: 32px; color: #F6C22B; } .nav b { display: block; font-size: 20px; } .nav span { font-size: 14px; color: #C9D1E3; } .nav div { flex: 1; } .nav .round { background: #B8860B; color: #fff; border: 0; }
+.pin2 { display: flex; gap: 10px; justify-content: center; margin: 14px 0 10px; } .pin2 span { width: 56px; height: 64px; border-radius: 12px; border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; } .pin2 .cur { border: 2px solid var(--blue); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .pad span { height: 48px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; border-radius: 10px; background: var(--s2); } .pad span:empty { background: none; }
+.bars { display: flex; gap: 8px; align-items: flex-end; height: 120px; margin-top: 12px; } .bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: flex-end; height: 100%; } .bars i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--blueBg); } .bars i.hi { background: var(--blue); } .bars span { font-size: 13px; color: var(--t3); }
+.st.warn { color: var(--warn); } .place .st { font-size: 13px; font-weight: 700; }
+.note.bad2 { background: var(--badBg); color: var(--t); } .note.bad2 .ic { color: var(--bad); }
+.stars .on svg { fill: #F6C22B; }
+.gbar { height: 8px; border-radius: 4px; background: var(--s2); margin: 8px 0 4px; overflow: hidden; } .gbar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
+.gh { display: flex; justify-content: space-between; align-items: center; }
+.steps { display: flex; gap: 6px; margin: 2px 0 10px; } .steps div { flex: 1; } .steps i { display: block; height: 6px; border-radius: 3px; background: var(--s2); } .steps .done i { background: #0F7552; } .steps .now i { background: var(--blue); } .steps span { font-size: 13px; color: var(--t3); } .steps .now span { color: var(--t); font-weight: 700; }
+.row2 { display: flex; align-items: center; } .lnk { color: var(--blueT); font-weight: 700; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; } .center2 { display: flex; justify-content: center; }
+.qr { width: 200px; height: 200px; margin: 10px auto; display: block; } .card.center, .plain.center { text-align: center; }
+.okc { width: 72px; height: 72px; border-radius: 50%; background: #E5F5EE; color: #0F7552; display: flex; align-items: center; justify-content: center; margin: 24px auto 8px; } .okc .ic { width: 36px; height: 36px; }
+.money2 { font-size: 15px; white-space: nowrap; } .st.bad { color: var(--bad); }
+.note.warn2 { background: #FDF3D3; color: #3D2E00; } .note.warn2 .ic { color: #8A6100; }
+.chead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; } .chead img { width: 40px; height: 40px; border-radius: 12px; } .dto { flex: 1; min-width: 0; } .dto b { display: flex; align-items: center; gap: 2px; font-size: 15px; white-space: nowrap; overflow: hidden; } .dto .sub { display: block; font-size: 13px; }
+.round { position: relative; } .round em { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--blue); color: #fff; font: 700 13px/18px Outfit; font-style: normal; text-align: center; }
+.srch { display: flex; align-items: center; gap: 8px; height: 48px; border-radius: 14px; background: var(--s2); padding: 0 14px; color: var(--t3); font-size: 15px; }
+.live { display: flex; align-items: center; gap: 10px; border: 1px solid var(--b); border-left: 4px solid var(--blue); border-radius: 14px; padding: 10px 12px; margin-top: 12px; background: var(--s); } .vm { flex: 1; min-width: 0; } .vm b { display: block; font-size: 15px; } .vm span { display: block; font-size: 13px; color: var(--t2); }
+.svc { display: flex; gap: 8px; margin: 14px 0 6px; } .svc span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; } .svc i { width: 64px; height: 64px; border-radius: 18px; background: var(--s2); display: flex; align-items: center; justify-content: center; color: var(--blueT); } .svc .ic { width: 28px; height: 28px; }
+.h3 { font-size: 18px; } .shoprow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--b); } .lgo { width: 52px; height: 52px; border-radius: 14px; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 16px; flex: none; } .lgo.big2 { width: 64px; height: 64px; font-size: 20px; }
+.rate { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 700; } .st2 { font-size: 13px; color: var(--t2); white-space: nowrap; }
+.offer { display: flex; align-items: center; gap: 10px; border-radius: 14px; background: var(--blueBg); padding: 10px 12px; margin-top: 12px; }
+.plain.nb { bottom: 0; } .cover { height: 120px; margin: 0 -18px; background: #E9ECF2; display: flex; align-items: flex-start; gap: 8px; padding: 10px 18px; } .dark .cover { background: #1A1F2B; }
+.shead { display: flex; gap: 12px; align-items: center; margin-top: -26px; } .shead .lgo { border: 3px solid var(--s); } .okt { color: #0F7552; font-weight: 700; font-size: 14px; }
+.segs { display: flex; border-bottom: 1px solid var(--b); margin: 12px 0 8px; } .segs span { flex: 1; text-align: center; padding: 12px 0; font-weight: 700; color: var(--t2); font-size: 15px; } .segs .on { color: var(--blueT); box-shadow: inset 0 -3px 0 var(--blue); }
+.itrow { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--b); } .itrow .pr { margin-top: 4px; } .ph { width: 88px; height: 80px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: rgba(6,18,48,.35); position: relative; flex: none; } .ph .ic { width: 30px; height: 30px; }
+.ph .add, .ph .q { position: absolute; right: -6px; bottom: -6px; width: 36px; height: 36px; border-radius: 50%; background: var(--s); border: 1px solid var(--b); color: var(--blueT); display: flex; align-items: center; justify-content: center; font-weight: 700; } .ph .q { background: var(--blue); color: #fff; border: 0; }
+.cartbar { position: absolute; left: 18px; right: 18px; bottom: 16px; height: 52px; border-radius: 14px; background: #F6C22B; color: #061230; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 15px; }
+.opt { display: flex; align-items: center; gap: 10px; border: 1px solid var(--b); border-radius: 14px; padding: 8px 12px; margin-top: 8px; } .opt.on { border: 2px solid var(--blue); } .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--b2, #B8C0CF); flex: none; } .opt.on .radio { border: 6px solid var(--blue); } .pr2 { font-size: 15px; white-space: nowrap; }
+.good { color: #0F7552; } .sheet.nb2 { bottom: 0; } .drv { display: flex; align-items: center; gap: 10px; margin: 8px 0; } .drv .vm b { font-size: 15px; }
+.card.left { text-align: left; } .card .stars { margin: 6px 0 10px; }
+.ord { border-bottom: 1px solid var(--b); padding: 10px 0; } .ord .lnk { min-height: 36px; } .st3 { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 8px; } .st3.ok { background: #E5F5EE; color: #0F7552; } .st3.bad { background: var(--badBg); color: var(--bad); }
+.bar4 { display: flex; gap: 6px; margin: 8px 0 12px; } .bar4 i { flex: 1; height: 6px; border-radius: 3px; background: var(--s2); } .bar4 i.on { background: var(--blue); } .bottom { position: absolute; left: 18px; right: 18px; bottom: 16px; }
+.dim { background: rgba(6,18,48,.45); top: 0; } .sheet.tall { top: 150px; } .ph.big3 { width: 100%; height: 150px; margin-bottom: 10px; }
+.exr { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--b); font-size: 15px; } .cb { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #B8C0CF; display: flex; align-items: center; justify-content: center; } .cb.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.stepper { display: flex; align-items: center; gap: 14px; border: 1px solid var(--b); border-radius: 14px; height: 48px; padding: 0 12px; } .stepper b { font-size: 18px; }
+.empty { text-align: center; padding: 18px 8px 6px; } .bigi { width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; display: flex !important; align-items: center; justify-content: center; }
+.ptop { justify-content: flex-start !important; gap: 12px; }
+.chips { flex-wrap: nowrap !important; overflow: hidden; } .chips .tag { flex: none; }
+.stars .on .ic, .stars .on svg { fill: #F6C22B; color: #C99A0E; }
+.center > .sub { margin-bottom: 12px; }
+.bigi .ic { width: 32px; height: 32px; } .bigi { background: var(--s2); color: var(--blueT); }
+/* Customer Delivery accent = GOLD (Dagi 20 Dec 2026). Fills #F6C22B, lines/rings #B8860B (3:1), text #8A6100 (AA 5.5:1). */
+.light { --blue:#B8860B; --blueT:#8A6100; --blueBg:#FDF3D3; }
+.dark { --blue:#F6C22B; --blueT:#F6C22B; --blueBg:#2C2715; }
+.tabs .on::before { background: #F6C22B; } .segs .on { box-shadow: inset 0 -3px 0 #F6C22B; }
+.ph .q, .round em { background: #F6C22B !important; color: #061230 !important; }
+.live { border-left-color: #F6C22B !important; }
+.legend { padding: 0 40px 36px; font-size: 13px; color: #4A5573; max-width: 1900px; line-height: 1.5; }
+.legend b { color: #061230; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; }
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<div class="legend"><b>DRAFT for approval.</b> Colours:<span class="sw" style="background:#B8860B"></span>GOLD = the Delivery colour (active tab, selected, links in dark gold for reading) (route, active tab, links)
+<span class="sw" style="background:#F6C22B"></span>gold = the ONE main button + money
+<span class="sw" style="background:#0F7552"></span>green = open, delivered, savings
+<span class="sw" style="background:#061230"></span>navy = text and base
+<span class="sw" style="background:#C62828"></span>red = errors and cancelled only. Font Outfit + Noto Sans Ethiopic only. Amharic text is a draft for a native speaker to check.</div>
+<script>
+var U = '../../../delivery/img/etel-icons.svg#i-';
+function I(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '"><use href="' + U + n + '"/></svg>'; }
+function map(h, route, car, pulse) {
+  var s = '<svg class="map" width="390" height="' + h + '" viewBox="0 0 390 ' + h + '">' +
+    '<rect width="390" height="' + h + '" fill="var(--land)"/>' +
+    '<path d="M0 0 H70 C95 120 60 220 90 330 C110 420 70 520 85 ' + h + ' H0Z" fill="var(--water)"/>' +
+    '<rect x="250" y="110" width="110" height="90" rx="14" fill="var(--park)"/>' +
+    '<g stroke="var(--road2)" stroke-width="5" fill="none"><path d="M100 160 H390 M110 300 H390 M95 440 H390 M150 0 V' + h + ' M215 0 V' + h + ' M330 0 V' + h + '"/></g>' +
+    '<g stroke="var(--road)" stroke-width="12" fill="none" stroke-linecap="round"><path d="M260 -10 V' + (h + 10) + '"/><path d="M90 230 C160 222 300 236 400 228"/></g>' +
+    '<g fill="var(--lab)" font-size="13" font-family="Outfit"><text x="275" y="285">Piassa</text><text x="268" y="96">University</text><text x="12" y="390">Lake Hawassa</text><text x="275" y="420">Tabor</text></g>';
+  if (route) s += '<path d="M150 150 C150 215 170 232 232 238 C262 242 268 300 300 360" stroke="var(--blue)" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="300" cy="360" r="9" fill="var(--s)" stroke="var(--blue)" stroke-width="5"/>' +
+    '<path d="M150 158 c-11-15-16-21-16-29a16 16 0 0 1 32 0c0 8-5 14-16 29z" fill="var(--t)"/><circle cx="150" cy="129" r="6" fill="#F6C22B"/>';
+  else s += '<circle cx="290" cy="330" r="26" fill="var(--blue)" opacity=".18"/><circle cx="290" cy="330" r="9" fill="var(--blue)" stroke="#fff" stroke-width="3"/>';
+  if (pulse) s += '<circle cx="290" cy="330" r="70" fill="var(--blue)" opacity=".10"/><circle cx="290" cy="330" r="40" fill="var(--blue)" opacity=".14"/>' + [[200,250],[340,200],[230,420],[350,420]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="var(--navy)" stroke="#fff" stroke-width="2"/>';}).join('');
+  if (car) s += '<circle cx="245" cy="241" r="20" fill="var(--navy)" stroke="#fff" stroke-width="3"/><path d="M237 247 h16 l-2 -10 h-12z" fill="#F6C22B"/>';
+  return s + '</svg>';
+}
+function topBar(am) {
+  return '<div class="top"><span class="pill"><img src="../img/ride-icon-192.png" alt="">ETEL Ride</span><span class="sp"></span>' +
+    '<span class="chip">' + I('pin', 's') + (am ? 'ሀዋሳ' : 'Hawassa') + '</span>' +
+    '<span class="chip" aria-label="Language">' + (am ? 'አማ' : 'EN') + '</span>' +
+    '<span class="round" aria-label="Menu">' + I('menu') + '</span></div>';
+}
+function tabs(am, on) {
+  var t = am ? [['car', 'ይዘዙ'], ['signal', 'መንገድ ላይ'], ['pin', 'ንቁ'], ['history', 'ታሪክ']] : [['car', 'Book'], ['signal', 'Street Hail'], ['pin', 'Active'], ['history', 'History']];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function status() { return '<div class="status"><span>9:41</span><span>4G &nbsp;80%</span></div>'; }
+
+var SET = new URLSearchParams(location.search).get('set') || '1';
+function mapB(route, car, pulse, hex) { var m = map(844, route, car, pulse); if (hex) m = m.replace('</svg>', hexes() + '</svg>'); return m; }
+function hexes() { function h(x, y) { var p = []; for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i + Math.PI / 6; p.push((x + 26 * Math.cos(a)).toFixed(1) + ',' + (y + 26 * Math.sin(a)).toFixed(1)); } return '<polygon points="' + p.join(' ') + '" fill="#F6C22B" fill-opacity=".28" stroke="#E0AC12" stroke-width="1.5"/>'; }
+  return h(300, 250) + h(345, 275) + h(300, 300) + h(160, 500) + h(205, 525); }
+function dTop(state, am) {
+  var on = state === 'on';
+  return '<div class="top"><span class="pill"><img src="../img/driver-icon-192.png" alt=""><span class="sdot ' + (on ? 'on' : '') + '"></span>' + (on ? (am ? 'መስመር ላይ' : 'Online') : (am ? 'ከመስመር ውጭ' : 'Offline')) + '</span><span class="sp"></span>' +
+    '<span class="chip">' + I('pin', 's') + (am ? 'ሀዋሳ' : 'Hawassa') + '</span><span class="chip" aria-label="Language">' + (am ? 'አማ' : 'EN') + '</span>' +
+    '<span class="round" aria-label="Menu">' + I('menu') + '</span></div>';
+}
+function dTabs(on, am) {
+  var t = am ? [['home', 'ቤት'], ['bolt', 'ቅናሾች'], ['wallet', 'ገንዘብ'], ['message', 'መልእክት'], ['user', 'መገለጫ']] : [['home', 'Home'], ['bolt', 'Offers'], ['wallet', 'Money'], ['message', 'Chats'], ['user', 'Profile']];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function debt(v, lim, am) { var pc = Math.min(100, Math.round(v / lim * 100)); return '<div class="debt"><div class="dh"><b>' + (am ? 'ለኢቴል ያለብዎት' : 'You owe Etel') + '</b><b><span class="money">ETB ' + v + '</span> <span class="sub">/ ' + lim + '</span></b></div><div class="dbar"><i style="width:' + pc + '%"></i></div><div class="dh"><span class="sub">At ETB ' + lim + ', cash trips pause until you pay.</span><a href="#">Pay now</a></div></div>'; }
+var SCR = [];
+function steps(n) { var l = ['Confirmed', 'Preparing', 'On the way', 'Delivered']; return '<div class="steps">' + l.map(function (x, i) { return '<div class="' + (i < n + 1 ? 'done' : i === n + 1 ? 'now' : '') + '"><i></i><span>' + x + '</span></div>'; }).join('') + '</div>'; }
+function T(en, am, A) { return A ? am : en; }
+function cHead(A) { return '<div class="chead"><img src="../img/icon-192.png" alt=""><div class="dto"><span class="sub">' + T('Deliver to', 'የሚደርስበት', A) + '</span><b>' + T('Tabor, near St. Gabriel', 'ታቦር፣ ቅዱስ ገብርኤል አጠገብ', A) + ' ' + I('down', 's') + '</b></div><span class="round" aria-label="Cart">' + I('cart') + '<em>2</em></span><span class="round" aria-label="Menu">' + I('menu') + '</span></div>'; }
+function kTabs(on, A) {
+  var t = [['home', T('Home', 'መነሻ', A)], ['receipt', T('Orders', 'ትዕዛዞች', A)], ['star', T('Favorites', 'ተወዳጆች', A)], ['message', T('Messages', 'መልእክቶች', A)], ['user', T('Profile', 'መገለጫ', A)]];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function shop(ini, col, name, info, eta, fee, rate, closed, A) {
+  return '<div class="shoprow"><span class="lgo" style="background:' + col + '">' + ini + '</span><div class="vm"><b>' + name + '</b><span>' + info + '</span><span>' + I('clock', 's') + ' ' + eta + ' · ' + T('Delivery', 'ማድረሻ', A) + ' ETB ' + fee + '</span></div>' + (closed ? '<span class="st2">' + T('Opens 8:00', '8:00 ይከፈታል', A) + '</span>' : '<span class="rate">' + I('star', 's') + rate + '</span>') + '</div>';
+}
+function item(col, name, desc, price, qty) {
+  return '<div class="itrow"><div class="vm"><b>' + name + '</b><span>' + desc + '</span><b class="pr">ETB ' + price + '</b></div><div class="ph" style="background:' + col + '">' + I('food') + (qty ? '<span class="q">' + qty + '</span>' : '<span class="add" aria-label="Add">' + I('plus') + '</span>') + '</div></div>';
+}
+if (SET === '1') {
+SCR.push(['1. Home', 'Header: where it goes (tap to change), cart, menu. No floating buttons. Search first. Your live order on top. Food, Market, Pharmacy, Send a package. Open shops near you, nearest first. One quiet offer card, not 3 gold banners.', 'light', function (A) {
+  return status() + '<div class="plain">' + cHead(A) +
+    '<div class="srch">' + I('search') + T('Food, shops, medicine…', 'ምግብ፣ ሱቆች፣ መድኃኒት…', A) + '</div>' +
+    '<div class="live"><span class="pico">' + I('bike') + '</span><div class="vm"><b>' + T('Your order is on the way', 'ትዕዛዝዎ በመንገድ ላይ ነው', A) + '</b><span>Lewi Pizza · ' + T('arrives 13:05', '13:05 ይደርሳል', A) + '</span></div>' + I('right') + '</div>' +
+    '<div class="svc">' + [['food', T('Food', 'ምግብ', A)], ['cart', T('Market', 'ገበያ', A)], ['pharmacy', T('Pharmacy', 'ፋርማሲ', A)], ['package', T('Package', 'ጥቅል', A)]].map(function (x) { return '<span><i>' + I(x[0]) + '</i>' + x[1] + '</span>'; }).join('') + '</div>' +
+    '<div class="row2"><b class="h3">' + T('Open near you', 'በአቅራቢያ ክፍት', A) + '</b><span class="sp"></span><a href="#" class="lnk">' + T('See all', 'ሁሉንም', A) + '</a></div>' +
+    shop('LP', '#B4432F', 'Lewi Pizza', T('Pizza, burgers', 'ፒዛ፣ በርገር', A), '25-35 min', '40', '4.7', 0, A) +
+    shop('HC', '#1C2C55', 'Haile Cafe', T('Ethiopian, coffee', 'የኢትዮጵያ ምግብ፣ ቡና', A), '20-30 min', '35', '4.8', 0, A) +
+    '<div class="offer"><span class="pico">' + I('gift') + '</span><div class="vm"><b>' + T('50% off your first order', 'በመጀመሪያ ትዕዛዝ 50% ቅናሽ', A) + '</b><span>' + T('Code PREMIUM50 · added at checkout', 'ኮድ PREMIUM50', A) + '</span></div></div></div>' + kTabs(0, A);
+}]);
+SCR.push(['2. Food: shops', 'One list with simple filters. Open shops first; a closed shop says when it opens (you can still schedule). Shop logo or photo, not a big gradient picture.', 'light', function () {
+  return status() + '<div class="plain"><div class="ptop"><span class="round">' + I('left') + '</span><b style="font-size:20px">Food</b><span class="sp"></span><span class="round">' + I('search') + '</span></div>' +
+    '<div class="chips"><span class="tag on2">Open now</span><span class="tag">Fast</span><span class="tag">Top rated</span><span class="tag">Budget</span><span class="tag">Free delivery</span></div>' +
+    '<div class="chips"><span class="tag">Ethiopian</span><span class="tag">Pizza</span><span class="tag">Burgers</span><span class="tag">Coffee</span><span class="tag">Bakery</span></div>' +
+    shop('LP', '#B4432F', 'Lewi Pizza', 'Pizza, burgers · Piassa', '25-35 min', '40', '4.7') +
+    shop('HC', '#1C2C55', 'Haile Cafe', 'Ethiopian, coffee · Tabor', '20-30 min', '35', '4.8') +
+    shop('KB', '#12805C', 'Kuriftu Burger', 'Burgers, juice · Atote', '30-40 min', '45', '4.5') +
+    shop('YT', '#6B4E00', 'Yod Tibs', 'Ethiopian · Mehal Ketema', '35-45 min', '45', '4.6') +
+    shop('SB', '#5A6478', 'Sunrise Bakery', 'Bakery · Piassa', '', '30', '', 1) + '</div>' + kTabs(0);
+}]);
+SCR.push(['3. Shop and menu', 'Shop name, rating, time, delivery price, open status. Menu / Reviews / Info. Items as rows with price and a small + . The cart bar at the bottom is the one gold button.', 'light', function () {
+  return status() + '<div class="plain nb"><div class="cover"><span class="round">' + I('left') + '</span><span class="sp"></span><span class="round">' + I('star') + '</span><span class="round">' + I('share') + '</span></div>' +
+    '<div class="shead"><span class="lgo big2" style="background:#B4432F">LP</span><div><b style="font-size:20px">Lewi Pizza</b><div class="sub">' + I('star', 's') + ' 4.7 (212) · 25-35 min · Delivery ETB 40</div><div class="okt">Open until 22:00</div></div></div>' +
+    '<div class="segs"><span class="on">Menu</span><span>Reviews</span><span>Info</span></div>' +
+    '<div class="chips"><span class="tag on2">Popular</span><span class="tag">Pizza</span><span class="tag">Burgers</span><span class="tag">Drinks</span></div>' +
+    item('#E8D5B5', 'Margherita pizza', 'Tomato, cheese, basil', '320', 1) + item('#E5C9A8', 'Special burger', 'Beef, cheese, fries', '280', 1) + item('#D9E4F2', 'Mango juice', 'Fresh, 400 ml', '90') +
+    '<div class="cartbar"><span>2 items</span><b>View cart · ETB 600</b></div></div>';
+}]);
+SCR.push(['4. Checkout', 'One page: where, who gets it, when, how to pay, the total. Each line is an amount, never a percent. "Place order" is the one gold button.', 'light', function () {
+  function opt(on, ic, a, b) { return '<div class="opt' + (on ? ' on' : '') + '"><span class="pico">' + I(ic) + '</span><div class="vm"><b>' + a + '</b>' + (b ? '<span>' + b + '</span>' : '') + '</div><span class="radio"></span></div>'; }
+  return status() + '<div class="plain nb"><div class="ptop"><span class="round">' + I('left') + '</span><b style="font-size:20px">Checkout</b></div>' +
+    '<div class="place"><span class="pico">' + I('pin') + '</span><div class="fmain"><b style="font-size:15px">Tabor, near St. Gabriel</b><span>Selam T. · 0911 00 0001 · Now</span></div><a href="#" class="lnk">Change</a></div>' +
+    '<div class="lbl">Pay with</div>' + opt(1, 'cash', 'Cash to the courier', '') + opt(0, 'phone', 'Telebirr', '') + opt(0, 'wallet', 'Chapa (card, CBE Birr, M-Pesa)', '') + opt(0, 'file', 'Bank transfer', 'CBE, Abyssinia') +
+    '<div class="place"><span class="pico">' + I('tag') + '</span><div class="fmain"><b style="font-size:15px">Promo code or points</b><span>PREMIUM50 added</span></div>' + I('right') + '</div>' +
+    '<div class="rrow"><span>Items</span><b>600.00</b></div><div class="rrow"><span>Delivery</span><b>40.00</b></div><div class="rrow"><span>Discount</span><b class="good">-300.00</b></div><div class="rrow tot"><span>Total</span><b>340.00</b></div>' +
+    '<button class="btn gold">Place order · ETB 340</button></div>';
+}]);
+SCR.push(['5. Track your order', 'Big arrival time first, then the map. Simple steps. The courier with call and chat. At the door: scan the courier QR (exists today). Cancel is a quiet link.', 'light', function () {
+  return status() + map(844, true, true) + '<div class="sheet nb2"><div class="grab"></div><div class="sub">Lewi Pizza · ETD-2255</div><h2>Arrives 13:05 <span class="sub">· 12 min</span></h2>' + steps(1) +
+    '<div class="drv"><span class="av">DT</span><div class="vm"><b>Dawit T. · motorcycle</b><span>' + I('star', 's') + ' 4.9 · 3-A 12345</span></div><span class="round">' + I('phone') + '</span><span class="round">' + I('message') + '</span></div>' +
+    '<button class="btn quiet">' + I('camera') + 'At the door: scan the courier QR</button><a href="#" class="lnk center2">Help with this order</a></div>';
+}]);
+SCR.push(['6. Home in Amharic (draft words)', 'Same Home screen in Amharic with Noto Sans Ethiopic. A native speaker must check the words.', 'light', function () { return SCR[0][3](true); }]);
+} else {
+SCR.push(['7. Delivered: rate and tip', 'Green good news. Rate the food and the courier separately. Tip chips in ETB. "Done" is gold; the tip is optional.', 'light', function () {
+  function st(n) { return '<div class="stars">' + [1, 2, 3, 4, 5].map(function (i) { return '<span class="' + (i <= n ? 'on' : '') + '">' + I('star') + '</span>'; }).join('') + '</div>'; }
+  return status() + '<div class="plain nb center"><div class="okc">' + I('check') + '</div><h2>Delivered</h2><div class="sub">Lewi Pizza · 13:03 · enjoy your food</div>' +
+    '<div class="card left"><b>How was the food?</b>' + st(5) + '<b>How was Dawit?</b>' + st(4) + '</div>' +
+    '<div class="card left"><b>Thank Dawit with a tip</b><div class="chips" style="margin-top:8px"><span class="tag">ETB 10</span><span class="tag on2">ETB 20</span><span class="tag">ETB 50</span><span class="tag">Other</span></div><span class="sub">All of the tip goes to Dawit.</span></div>' +
+    '<button class="btn gold">Done</button></div>';
+}]);
+SCR.push(['8. Orders', 'Your live order on top. Past orders: shop, items, date, amount, status. ONE action each ("Order again" or "Rate") as a quiet link; Report an issue is inside the order.', 'light', function () {
+  function o(sh, it, d, p, st, act) { return '<div class="ord"><div class="row2"><b>' + sh + '</b><span class="sp"></span><span class="st3 ' + st[1] + '">' + st[0] + '</span></div><span class="sub">' + it + '</span><div class="row2"><span class="sub">' + d + '</span><span class="sp"></span><b>ETB ' + p + '</b></div>' + (act ? '<a href="#" class="lnk">' + act + '</a>' : '') + '</div>'; }
+  return status() + '<div class="plain"><div class="ptop"><b style="font-size:24px">Orders</b></div>' +
+    '<div class="live"><span class="pico">' + I('bike') + '</span><div class="vm"><b>On the way · arrives 13:05</b><span>Lewi Pizza · 2 items · ETB 340</span></div>' + I('right') + '</div>' +
+    o('Haile Cafe', 'Shiro, 2 macchiato', 'Yesterday 19:20', '215', ['Delivered', 'ok'], 'Order again') +
+    o('Bete Pharmacy', 'Paracetamol', '12 Dec 10:05', '95', ['Delivered', 'ok'], 'Rate this order') +
+    o('Kuriftu Burger', 'Special burger', '10 Dec 13:40', '280', ['Cancelled', 'bad'], 'Order again') + '</div>' + kTabs(1);
+}]);
+SCR.push(['9. Send a package', 'The package flow that exists today, in the same look. Step bar, sizes with price, which vehicle carries it, a note, optional photo. "Continue" is gold.', 'light', function () {
+  function sz(on, ic, n, d, p) { return '<div class="opt' + (on ? ' on' : '') + '"><span class="pico">' + I(ic) + '</span><div class="vm"><b>' + n + '</b><span>' + d + '</span></div><b class="pr2">ETB ' + p + '</b><span class="radio"></span></div>'; }
+  return status() + '<div class="plain nb"><div class="ptop"><span class="round">' + I('left') + '</span><div><b style="font-size:20px">Send a package</b><div class="sub">Step 2 of 4</div></div></div>' +
+    '<div class="bar4"><i class="on"></i><i class="on"></i><i></i><i></i></div><h2>What are you sending?</h2>' +
+    sz(0, 'file', 'Envelope', 'Papers, keys · up to 1 kg · motorcycle', '60') + sz(1, 'package', 'Small box', 'Up to 5 kg · motorcycle', '90') + sz(0, 'truck', 'Large', 'Up to 30 kg · Bajaj', '180') +
+    '<div class="field" style="padding:10px 12px"><span class="sub">Note for the courier (optional)</span><div>e.g. Fragile, glass inside</div></div>' +
+    '<a href="#" class="lnk">' + I('camera', 's') + 'Add a photo (helps the courier)</a>' +
+    '<div class="row2 bottom"><div><span class="sub">Price so far</span><b style="display:block;font-size:20px">ETB 90.00</b></div><span class="sp"></span><button class="btn gold" style="width:180px;margin:0">Continue</button></div></div>';
+}]);
+SCR.push(['10. Item with extras', 'Tapping an item opens a sheet: photo, extras with prices (exist today), how many. "Add to cart" with the price is gold.', 'light', function () {
+  function ex(on, a, p) { return '<div class="exr"><span class="cb' + (on ? ' on' : '') + '">' + (on ? I('check', 's') : '') + '</span><span>' + a + '</span><span class="sp"></span><span class="sub">+ ETB ' + p + '</span></div>'; }
+  return status() + '<div class="plain nb dim"></div><div class="sheet nb2 tall"><div class="grab"></div><div class="ph big3" style="background:#E8D5B5">' + I('food') + '</div>' +
+    '<h2>Margherita pizza</h2><div class="sub">Tomato, cheese, basil · 30 cm</div><b class="pr" style="font-size:20px">ETB 320</b>' +
+    '<div class="lbl">Extras</div>' + ex(1, 'Extra cheese', '40') + ex(0, 'Mushrooms', '30') + ex(0, 'Spicy sauce', '10') +
+    '<div class="row2" style="margin-top:12px"><div class="stepper"><span>' + I('x', 's') + '</span><b>1</b><span>' + I('plus', 's') + '</span></div><span class="sp"></span><button class="btn gold" style="width:200px;margin:0">Add · ETB 360</button></div></div>';
+}]);
+SCR.push(['11. Profile and menu', 'Everything from the old side menu and the website footer in one list. ETEL Pay shows "Coming soon" only. Language, dark mode, help, delete account.', 'light', function () {
+  function r(ic, a, b) { return '<div class="place"><span class="pico">' + I(ic) + '</span><div class="fmain"><b style="font-size:15px">' + a + '</b>' + (b ? '<span>' + b + '</span>' : '') + '</div>' + I('right') + '</div>'; }
+  return status() + '<div class="plain"><div class="drv" style="margin-top:4px"><span class="av">ST</span><div><b style="font-size:18px">Selam Tadesse</b><div class="sub">0911 00 0001</div></div></div>' +
+    r('pin', 'My addresses', 'Home, Work') + r('gift', 'Points and invite friends', '420 points') + r('wallet', 'ETEL Pay', 'Coming soon') + r('bell', 'Notifications', '') + r('globe', 'Language', 'English') + r('moon', 'Dark mode', 'Off') + r('help', 'Help and support', '') + r('shield', 'Privacy and account', 'Password, my data, delete account') + '</div>' + kTabs(4);
+}]);
+SCR.push(['12. Nothing open + no signal', 'Honest states. Late at night: no shop is open, so offer to schedule for the morning. No signal: say so and show what is saved.', 'light', function () {
+  return status() + '<div class="plain">' + cHead() +
+    '<div class="note warn2">' + I('signal') + '<div><b>No signal</b>Showing shops saved at 23:10. Orders need a signal.</div></div>' +
+    '<div class="empty"><span class="pico bigi">' + I('clock') + '</span><h2>Shops are closed now</h2><div class="sub">Most open at 7:00. Order now and get it in the morning.</div><button class="btn gold" style="margin-top:14px">' + I('calendar') + 'Schedule for the morning</button></div>' +
+    '<div class="lbl">Open first tomorrow</div>' + shop('SB', '#5A6478', 'Sunrise Bakery', 'Bakery · Piassa', '', '30', '', 1) + shop('HC', '#1C2C55', 'Haile Cafe', 'Ethiopian, coffee', '', '35', '', 1) + '</div>' + kTabs(0);
+}]);
+}
+var board = document.getElementById('board');
+var only = null;
+SCR.forEach(function (s, i) {
+  if (only !== null && String(i) !== only) return;
+  var c = document.createElement('div'); c.className = 'col';
+  c.innerHTML = '<div class="cap">' + s[0] + '<small>' + s[1] + '</small></div><div class="phone ' + s[2] + '">' + s[3](false) + '</div>';
+  var ph = c.querySelector('.phone'); if (!ph.querySelector('.tabs')) { var sh = ph.querySelector('.sheet'); if (sh) sh.style.bottom = '0'; var pl = ph.querySelector('.plain'); if (pl) pl.style.bottom = '0'; }
+  board.appendChild(c);
+});
+</script>
+</body>
+</html>

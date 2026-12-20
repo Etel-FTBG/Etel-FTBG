@@ -1,0 +1,75 @@
+/* Customer app, step C1 (frame). Loaded after customer-c0.css. Header, search, five bottom tabs, the menu sheet and the live order
+   strip. The old floating buttons (refresh, help, apps) and the website footer are hidden here: the menu rows press the real buttons. */
+:root { --c1-line: rgba(6, 18, 48, .14); }
+body.dark-theme, html[data-theme="dark"] body { --c1-line: rgba(255, 255, 255, .14); }
+html.c1-lock, html.c1-lock body { overflow: hidden; }
+
+/* things that moved into the menu */
+#etel-refresh-btn, #etel-help-fab, #etel-apps-btn, .app-footer { display: none !important; }
+
+/* header: Deliver to + cart + menu */
+html body .app-header { height: 64px; padding: 0 12px 0 16px; gap: 8px; background: var(--c0-surface); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--c1-line); box-shadow: none; }
+.c1-deliver { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 0; flex: 1 1 auto; max-width: calc(100% - 112px); cursor: pointer; color: var(--c0-text); }
+.c1-deliver:focus-visible, .header-btn:focus-visible, .nav-item:focus-visible, .c1-row:focus-visible { outline: 3px solid var(--c0-line); outline-offset: 2px; }
+.c1-ico { width: 22px; height: 22px; flex: none; color: var(--c0-line); }
+.c1-chev { width: 18px; height: 18px; flex: none; color: var(--c0-muted); }
+.c1-deliver-txt { display: flex; flex-direction: column; min-width: 0; }
+.c1-deliver-lbl { font-size: 13px; line-height: 1.2; color: var(--c0-muted); }
+.c1-deliver-addr { font-size: 16px; line-height: 1.25; font-weight: 700; color: var(--c0-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body .app-header .header-actions { gap: 8px; flex: none; }
+html body .app-header .header-btn { width: 44px; height: 44px; min-width: 44px; padding: 0; position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--c1-line); background: var(--c0-surface); color: var(--c0-text); box-shadow: none; }
+html body .app-header .header-btn svg { width: 22px; height: 22px; }
+html body .app-header .cart-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: var(--c0-gold); color: #061230; font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; border: 0; }
+
+/* search */
+html body .search-wrap { min-height: 48px; border-radius: 14px; border: 1px solid var(--c1-line); background: var(--c0-surface); box-shadow: none; }
+html body .search-wrap:focus-within { border-color: var(--c0-line); box-shadow: 0 0 0 2px var(--c0-line); }
+html body .search-input { font-size: 16px; color: var(--c0-text); }
+html body .search-input::placeholder { color: var(--c0-muted); }
+html body .search-filter-btn { min-width: 44px; min-height: 44px; }
+
+/* five equal tabs */
+html body .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; height: calc(64px + env(safe-area-inset-bottom, 0px)); padding: 0 0 env(safe-area-inset-bottom, 0px); background: var(--c0-surface); backdrop-filter: none; -webkit-backdrop-filter: none; border-top: 1px solid var(--c1-line); box-shadow: none; }
+html body .bottom-nav .nav-item { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; min-width: 0; cursor: pointer; color: var(--c0-muted); }
+html body .bottom-nav .nav-item span { font-size: 13px; line-height: 1.1; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
+html body .bottom-nav .nav-item svg { width: 24px; height: 24px; filter: none; }
+html body .bottom-nav .nav-item.active { color: var(--c0-link); background: transparent; }
+html body .bottom-nav .nav-item.active::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 32px; height: 3px; border-radius: 0 0 3px 3px; background: var(--c0-line); box-shadow: none; display: block; }
+
+/* the menu sheet */
+.c1-menu[hidden] { display: none; }
+.c1-menu { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: flex-end; justify-content: center; }
+.c1-menu-bg { position: absolute; inset: 0; background: rgba(6, 18, 48, .6); }
+.c1-menu-box { position: relative; width: min(460px, 100vw); max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: var(--c0-surface); color: var(--c0-text); border-top: 2px solid var(--c0-line); border-radius: 20px 20px 0 0; padding: 8px 20px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.c1-menu-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.c1-menu-head b { font-size: 20px; font-weight: 700; color: var(--c0-text); }
+.c1-menu-x { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--c0-text); border-radius: 12px; }
+.c1-menu-x svg { width: 22px; height: 22px; }
+html body .c1-row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 2px; border-bottom: 1px solid var(--c1-line); font-size: 16px; font-weight: 600; color: var(--c0-text); cursor: pointer; -webkit-text-fill-color: var(--c0-text); text-decoration: none; }
+html body .c1-row svg { width: 22px; height: 22px; flex: none; color: var(--c0-line); }
+html body .c1-row > span:first-of-type { flex: 1 1 auto; min-width: 0; }
+html body .c1-row-city, html body .c1-row-lang { cursor: default; }
+html body .c1-link { font-weight: 500; color: var(--c0-link); -webkit-text-fill-color: var(--c0-link); }
+.c1-menu-links { display: block; margin-top: 4px; }
+.c1-menu-copy { font-size: 13px; color: var(--c0-muted); text-align: center; padding-top: 12px; }
+.c1-lang-slot { display: inline-flex; align-items: center; }
+.c1-lang-slot > button[data-act="toggleCustomerLanguage"] { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--c0-line); background: var(--c0-surface); color: var(--c0-text); font-size: 14px; font-weight: 700; cursor: pointer; }
+html body #c1-menu #etel-lang-btn { min-height: 44px !important; }
+/* the city chip lives in the menu now (js/etel-area.js puts it into #c1-menu-city) */
+html body #c1-menu .eta-chip, html body #c1-menu .eta-chip.eta-in { position: relative !important; transform: none !important; left: auto !important; top: auto !important; z-index: auto !important; display: inline-flex !important; align-items: center; gap: 4px; max-width: 100%; margin: 0 !important; padding: 2px 10px 2px 8px !important; min-height: 44px; border-radius: 999px !important; border: 1px solid var(--c0-line) !important; box-shadow: none !important; background: var(--c0-tint) !important; color: var(--c0-link) !important; -webkit-text-fill-color: var(--c0-link) !important; font-size: 14px !important; font-weight: 600 !important; }
+html body #c1-menu .eta-chip *, html body #c1-menu .eta-chip.eta-in span { color: var(--c0-link) !important; -webkit-text-fill-color: var(--c0-link) !important; font-size: 14px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; }
+html body #c1-menu .eta-chip.warn { border-color: #C62828 !important; background: transparent !important; }
+html body #c1-menu .eta-chip.warn * { color: #C62828 !important; -webkit-text-fill-color: #C62828 !important; }
+
+/* the live order strip: on top of Home, only while an order is active */
+body:not([data-view="home"]) #home-order-tracker { display: none !important; }
+html body #home-order-tracker { margin: 12px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--c0-tint); border: 1px solid var(--c0-line); box-shadow: none; }
+html body #home-order-tracker .trk-ico { animation: none; font-size: 24px; }
+html body #home-order-tracker .trk-title { font-size: 13px; color: var(--c0-muted); }
+html body #home-order-tracker .trk-status { font-size: 16px; font-weight: 700; color: var(--c0-text); }
+html body #home-order-tracker .trk-btn { min-height: 44px; min-width: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--c0-gold); color: #061230; font-size: 14px; font-weight: 700; cursor: pointer; }
+html body #home-order-tracker .trk-push { min-height: 44px; font-size: 14px; }
+html body #home-order-tracker .trk-bar { height: 6px; background: var(--c1-line); }
+html body #home-order-tracker .trk-bar span { background: var(--c0-line); }
+html body #c1-menu #etel-lang-btn, html body #c1-menu #etel-lang-btn span { font-size: 14px !important; }
+html body #c1-menu #etel-lang-btn i { font-size: 13px !important; }

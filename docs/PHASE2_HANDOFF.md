@@ -710,6 +710,19 @@ then ask Dagi first.
 - Not tested: a real phone, real offers, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next: D8 Profile + documents.
 
+## Ride app accent = GOLD (Dagi 20 Dec 2026, draft PR)
+
+- Dagi: "Make Ride gold" (same gold as the Customer Delivery app). Driver and Courier stay blue.
+- One new file `css/ride-accent.css?v=1`, loaded after every other `ride-*.css` on `ride/index.html`. It only sets the colour
+  variables (`--brand-accent`, `--brand-accent-text`, `--brand-accent-soft`, `--rf-blue`, `--rf-blueT`, `--rf-blueSoft`)
+  plus the three blue focus glows and the map-pin button (`.rpp-btn`). No other Ride file changed.
+- Light: lines, rings, tab bar #B8860B; link and active-tab text #8A6100 (AA); tint #FDF3D3. Dark: #F6C22B on #2C2715.
+- A colour the admin chose in Admin > Branding > Colours (accent) still wins (`html[data-brand-accent]`).
+  Note: that admin page still says the default accent is blue, because the same setting is used by every app.
+- The pictures `docs/phase2-mockups/ride-*.webp` still show blue; read "blue" there as gold for Ride.
+- Not changed: map route lines drawn by the baked Ride JS bundles (`js/releases/ride/vN`).
+- Tests: `tests/ci/check_ride_gold_accent.py` (CI), `tests/ui_ride_colors.js` updated to expect gold (18 checks, by hand).
+
 ## Courier app (delivery/courier): APPROVED look, build plan (19 Dec 2026)
 
 Pictures (approved by Dagi): `docs/phase2-mockups/courier-1.webp` (screens 1-6) and `courier-2.webp`
@@ -818,3 +831,178 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k4.py` (CI), `tests/ui_courier_k4.js` (by hand).
 - Next: K5 To the customer + package PIN + Delivered.
 
+
+
+## Customer Delivery app (delivery/customer.html): APPROVED Premium look, build plan (20 Dec 2026)
+
+Dagi approved **Premium v2** on 20 Dec 2026. Accent colour is **GOLD** (Dagi: "my primary color is gold").
+Ride, Driver and Courier stay blue.
+
+Pictures:
+- `docs/phase2-mockups/customer-premium.webp`: the APPROVED look (P1 Home light, P2 Home dark, P3 Shop,
+  P4 Item, P5 Track, P6 Loading). Source `docs/phase2-mockups/customer/premium.html`.
+- `docs/phase2-mockups/customer-1.webp` + `customer-2.webp`: the v1 gold set (12 screens). Use them for the
+  screens v2 does not draw (Checkout, Delivered rate + tip, Orders, Send a package, Profile, Nothing open +
+  no signal, Amharic Home), with the v2 photo style added. Source `docs/phase2-mockups/customer/index.html`
+  (`?set=1` or `?set=2`).
+- Serve the repo root with `python3 -m http.server`. Design notes only, never uploaded.
+- `docs/phase2-mockups/customer/p/*.jpg` are SAMPLE photos from Unsplash (see `p/CREDITS.txt`). Never ship
+  them. Real shops upload their own.
+
+Colours (light / dark):
+- Gold fill `#F6C22B` = the ONE main button + money (cart bar, Add, Place order, points).
+- Lines, rings, route, selected box `#B8860B` / `#F6C22B`. Link and active-tab text `#8A6100` (5.5:1, AA) /
+  `#F6C22B`. Tint `#FDF3D3` / `#2C2715`.
+- Green = open, delivered, savings. Navy `#061230` text, Carbon `#0D0F14` dark mode. Red = errors and
+  cancelled only.
+- Outfit + Noto Sans Ethiopic only. Sizes 13/14/16/20/24/32, nothing under 13px. No emoji, no gradients
+  (one dark photo shade for text on the hero photo is fine), icons from `img/etel-icons.svg`, 44px targets.
+
+What makes it Premium (keep all of it):
+- Photo-first: hero card (rotating, local: ጾም fasting days, lunch under ETB 200, coffee, rain), round photo
+  categories, "Order again" photo row, big photo shop cards (rating, time, delivery price, "Free delivery
+  over ETB X" tag only when a real promo exists).
+- Shop: cover photo + logo, one info line, "Popular" photo cards with one-tap +, menu rows with photos,
+  gold cart bar with count and total.
+- Item: full photo, "Often ordered with" (one-tap add), extras, stepper, gold "Add · ETB X".
+- Track: big arrival time on the map, what is happening in words with the shop photo, courier photo,
+  call / chat, "You will earn N points", scan the courier QR at the door.
+- Dark mode gold on black. Grey loading shapes (no "Loading..." text). Saved photos show at once next visit.
+- When a shop or item has NO photo: fall back to the clean v1 look (initials tile / fork icon), never a
+  broken image or a coloured gradient.
+
+Live data (read-only check, 20 Dec 2026): 2 shops, both have `logo_url` and `cover_url`; 62 of 64 items
+have `image_url`. So the photo look works on day one.
+
+Problems seen in the current app (local test, 20 Dec 2026; fix first, PR C0):
+- Home is about 5,200px tall: every item of every shop is listed on Home.
+- 169 gradients, 27 emoji, 172 texts under 13px; fonts Syne, Cormorant Garamond, Courier New, Arial.
+- The Hawassa pill covers the page title, the EN button, the shop name and the order number.
+- Floating buttons (refresh, help, apps) cover content; a website footer inside the app.
+- "Set up ETEL Delivery" popup over everything on first open.
+- Gold everywhere; 3-4 stacked buttons per order; gradient placeholder pictures.
+- Payments says "ETE Pay is built and ready, but is currently pending government approval..."
+  (`js/customer.js`, the ETEL Pay card; the name is also broken there). DECIDED by Dagi 20 Dec 2026:
+  show only "ETEL Pay - Coming soon" (plus "Cash, telebirr and bank transfer work now"). Never mention
+  government approval. Done in C0.
+
+Rules for building:
+- `customer.html` has an ENFORCED CSP with NO inline scripts (`check_customer_csp.py`): every new script is
+  a file. Images only from `'self'`, ethelmarket.com, etel.et (see the `img-src` list): never hotlink photos
+  from other sites.
+- Restyle with separate additive files (`css/customer-*.css`, `js/customer-*.js`) loaded last; keep
+  `js/customer-bundle.js` and `js/releases/customer/v1` in step if a bundle changes (`check_releases.py`).
+- Photos: use the existing fields (`items.image_url`, `service_givers.logo_url` / `cover_url`), `loading="lazy"`,
+  fixed width and height so nothing jumps, a small size for lists.
+- Amharic and other language text is a DRAFT until a native speaker checks it.
+- Never show a fee percent.
+
+Order, one draft PR each:
+- C0 bugs: fonts, emoji, gradients, text >= 13px, the Hawassa pill overlap, the setup popup only once and
+  never over a sheet, the ETEL Pay card says only "Coming soon".
+- C1 frame: header (Deliver to + cart + menu), search, bottom tabs Home / Orders / Favorites / Messages /
+  Profile, floating buttons and footer moved into the menu, live order strip on top when there is one.
+- C2 Home (P1, P2, P6): hero card, photo categories (`switchCategory`), Order again (from past orders),
+  Popular near you photo cards, loading shapes, dark mode. Home must NOT list every item.
+- C3 Shop (P3): `openShopDetail`, cover + logo, Popular row, menu with photos, gold cart bar (`toggleCart`).
+- C4 Item (P4): `openItemDetail`, extras, "Often ordered with" (items often in the same order; empty = hide).
+- C5 Checkout (v1 picture 4): address, schedule (`scheduleOrderFromCart`), promo, points, pay with Chapa /
+  telebirr / bank (`handleCheckout`, `placeOrder*`), ONE gold Place order.
+- C6 Track (P5): `openTrackOrder`, `customer-live-map.js`, `customer-courier-card.js`, steps, points line,
+  courier QR (`openCourierQRScanner`), help (`openOrderIssue`).
+- C7 Delivered + rate + tip (v1 picture 7): `openRating`, `openTipCustom`.
+- C8 Orders + Favorites (v1 picture 8): one main action per order, others in a "..." menu.
+- C9 Send a package (v1 picture 9): keep every `customer-package*.js` feature (waybill, contacts, proof,
+  history, PIN).
+- C10 Profile, menu, Messages, Payments, no signal / nothing open (v1 pictures 11, 12): addresses,
+  referrals, 2FA, account deletion, language, points (`openPointsSheet`).
+
+Keep every feature that exists today (sound, chat, QR, idle logout, APK badge, EtelPay 2FA/session, apps
+menu, a11y and contrast guard). One later idea, NOT in this plan without Dagi's go: an ETEL Plus
+free-delivery plan.
+
+## Sign-in pages and the Agent app: APPROVED look, build plan (20 Dec 2026)
+
+Dagi approved on 20 Dec 2026: "Approve without SMS code". Accent colour is GOLD (same as Customer and Ride).
+
+Pictures:
+- `docs/phase2-mockups/login-1.webp`: sign-in, 8 screens (L1-L8).
+- `docs/phase2-mockups/agent-1.webp`: Agent app, 8 screens (A1-A8).
+- `docs/phase2-mockups/login-agent-before-after.webp`: today vs new.
+- Source `docs/phase2-mockups/login-agent/index.html` (serve the repo root with `python3 -m http.server`).
+  Design notes only, never uploaded. Names, numbers and Amharic words are DRAFT samples.
+
+Decisions (Dagi, 20 Dec 2026):
+- NO "Get a code by SMS" sign-in. Sign-in stays phone or EtelID + password (no new server step, no SMS cost).
+- The 6-box code screen (L4) is used only where a code exists today: the "Forgot password" SMS code
+  (`send_reset_otp` / `verify_reset_otp`) and the staff two-step code (`requires_2fa`, `js/etel-2fa.js`).
+- The 5 staff role buttons on `admin-login.html` (Dispatcher, Finance, Traffic, Manager, Admin) go away.
+  They only preview a landing page (`STAFF_LANDING_PREVIEW`); the account already knows its role.
+
+Problems seen today (local test with a fake API, 20 Dec 2026):
+- Three different sign-in looks (`login.html`, `admin-login.html`, the Agent sign-in).
+- `login.html` is 92KB; Google Fonts (Syne, JetBrains Mono, Cormorant Garamond) and serif text; about 23
+  gradients; emoji inside fields; mono labels; a gold picture frame; four choices on one page.
+- Floating Aa, headset and moon buttons cover "Create EtelID Account" and the footer.
+- `admin-login.html`: rainbow line on the card, about 13 gradients, "Continue with EtelID (no password
+  here)" almost invisible, the footer under the moon button.
+- Agent (`delivery/agent/`): Cormorant/Syne/Georgia headings, about 29 gradients in `app.css`, gradient
+  buttons; Home is about 1,940px (2 charts); the money you can take is not first; the "waiting" view is
+  one sentence.
+
+The new look (keep all of it):
+- ONE sign-in look for every app: navy top with logo, title with one gold word, white card (dark: carbon),
+  `+251` and the flag already in the field, password with eye, "Keep me signed in", ONE gold Sign in,
+  "Forgot password?" link, "New to ETEL? Create your EtelID", a small trust row (Secure EtelID, Help).
+- Language button at the top (starts in the phone language). Dark mode follows the phone: no moon button.
+- No floating buttons on sign-in pages. Help moves into the trust row.
+- Errors said clearly under the field: wrong password with tries left, too many tries with the wait time
+  (the server already counts tries), no internet as a calm note (the typed phone stays).
+- L6 "Which app?" only when one account has more than one app (rider + driver / agent). "Remember my
+  choice". One app = no question.
+- L7 staff: same look, "Staff · Admin" badge, password + "Sign in with EtelID", no self sign-up,
+  "No account? Ask the Super Admin to add you.", "Two-step sign-in on" line.
+- L8 forgot password: 3 steps with a bar (phone, code, new password), strength bar, plain rules.
+- Agent tabs: Home / Riders / My code (gold centre button) / Pay / Me.
+- A2 Home: navy wallet card "Ready to take 510 ETB" + "To Telebirr", Waiting / Paid / This month under it;
+  4 big actions (Show my QR in gold, Book a ride, Add partner, My badge); Today in one line; "Bonus is close"
+  riders. NO charts on Home (they move to "See numbers").
+- A3 My code: big QR with the Etel "E" in the middle, the code in big letters, Copy / Share / Save, Print A6
+  card, My agent badge.
+- A4 Book a ride: phone + name, small map, pickup / where to, vehicles with price, ONE gold "Book Bajaj ·
+  ETB 85". Never a fee percent.
+- A5 My riders: search, filters (All, Bonus close, Paid), progress bars "2 of 3 trips", days left, bonus.
+- A6 Pay: ready-to-take card, next payout date, Telebirr number, rules note, history with Soon / Sent.
+- A7 Add a partner: what you earn per kind (from the server), partner list with status.
+- A8 Application being checked: a timeline (sent, EtelID and age checked, ETEL is checking, your code)
+  instead of one sentence; "Ask ETEL on Telegram" and "Check again".
+
+Colours: gold fill `#F6C22B` = the ONE main button + money; `#B8860B` lines, selected, active tab bar;
+`#8A6100` link and active text (AA); tint `#FDF3D3`; dark `#F6C22B` on `#2C2715`. Navy `#061230`, Carbon
+`#0D0F14`. Green = done / paid. Red = errors only. Outfit + Noto Sans Ethiopic only (`delivery/fonts/`),
+sizes 13/14/16/20/24/32, no emoji, no gradients, no glow, icons from `img/etel-icons.svg`, 44px targets.
+
+Rules for building:
+- Restyle with separate files loaded last (`css/signin.css`, `css/agent-premium.css`, small JS files).
+  Keep every API action and field the same. Do not change login logic, tokens or redirects.
+- `login.html` picks the app from the URL and writes the manifest: keep that working for every app.
+- Keep files under about 30KB: move inline CSS / JS out of `login.html` in small steps.
+- Bump `?v=` and the service-worker caches (`delivery/sw.js`, `delivery/agent/sw.js`) when a file changes.
+- Amharic and other language text is a DRAFT until a native speaker checks it.
+
+Order, one draft PR each:
+- G0 bugs: remove Google Fonts and serif/mono fonts, emoji, gradients, gold frame, rainbow line; text
+  >= 13px; no floating button over content on the sign-in pages.
+- G1 `login.html` sign-in (L1, L2, L3): the new card, +251 field, Keep me signed in, ONE gold button,
+  trust row, language button, dark mode from the phone.
+- G2 errors and states (L5): wrong password with tries left, wait time, no internet.
+- G3 forgot password (L4, L8): the 6-box code screen and the 3-step bar, using the existing reset actions.
+- G4 "Which app?" (L6): only for accounts with more than one app; Remember.
+- G5 staff (L7): `admin-login.html` in the same look; remove the 5 role buttons and
+  `STAFF_LANDING_PREVIEW`; the two-step code in the L4 look (`js/etel-2fa.js`).
+- A0 Agent bugs: fonts (Outfit + Noto only), gradients, text >= 13px.
+- A1 Agent sign-in + frame: same look as G1 with the "Agent" badge (Amharic first); tabs Home / Riders /
+  My code / Pay / Me.
+- A2 Home: wallet card first, 4 actions, Today, Bonus is close; charts move to "See numbers".
+- A3 My code (badge, card, A6 print). A4 Book a ride. A5 My riders. A6 Pay. A7 Partners.
+- A8 the application timeline (wait, needs a change, not approved) with Telegram and Check again.
