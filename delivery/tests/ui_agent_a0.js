@@ -30,13 +30,13 @@ const ME = { is_agent: true, unread: 2, program_enabled: true,
     }
     return out;
   };
-  const VIEWS = ['login', 'home', 'numbers', 'code', 'badge', 'refs', 'pay', 'me', 'rules', 'support'];
+  const VIEWS = ['login', 'home', 'numbers', 'book', 'code', 'badge', 'refs', 'pay', 'me', 'rules', 'support'];
   for (const scheme of ['dark', 'light']) for (const lang of ['am', 'en']) for (const view of VIEWS) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', colorScheme: scheme, locale: lang === 'am' ? 'am-ET' : 'en-US' });
     ctx.setDefaultTimeout(4000); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.route(/maps\.googleapis|cdnjs|jsdelivr|fonts\.g/, r => r.abort());
     await p.route(/\.php/, r => { let body = {}; try { body = JSON.parse(r.request().postData() || '{}'); } catch (e) {}
-      r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: body.action === 'fa_agent_me' ? ME : body.action === 'fa_agent_dashboard' ? DASH : { referrals: [], payouts: [], rows: [] } }) }); });
+      r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: body.action === 'fa_agent_me' ? ME : body.action === 'fa_agent_dashboard' ? DASH : body.action === 'fa_agent_vehicles' ? { vehicles: [{ type: 'bajaj', online: 4 }, { type: 'car', online: 1 }], daily_cap: 10 } : body.action === 'fa_agent_quote' ? { fares: { bajaj: { fare: 85 }, car: { fare: 140 } } } : body.action === 'fa_agent_bookings' ? { bookings: [] } : { referrals: [], payouts: [], rows: [] } }) }); });
     await p.addInitScript(([signed, l, th]) => { try { localStorage.setItem('etel_agent_lang', l); localStorage.setItem('theme', th); if (signed) { localStorage.setItem('etel_token', 'tok'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, name: 'Hana', role: 'customer' })); } } catch (e) {} }, [view !== 'login', lang, scheme]);
     await p.goto(HOST + '/delivery/agent/index.html' + (view === 'login' ? '' : '#/' + view), { waitUntil: 'load' }); await p.waitForTimeout(1300);
     const tag = scheme + ' ' + lang + ' ' + view + ': ';
