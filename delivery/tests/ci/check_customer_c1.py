@@ -20,8 +20,9 @@ for f in ('css/customer-c1.css', 'js/customer-c1.js'):
         bad.append(f + ' is over 30KB')
 # load order: c0 then c1, both last; the script is a file
 css = [m.group(1) for m in re.finditer(r'<link rel="stylesheet" href="(css/[^"?]+)', html)]
-if css[-2:] != ['css/customer-c0.css', 'css/customer-c1.css']:
-    bad.append('customer-c1.css must be the last stylesheet, right after customer-c0.css: ' + ','.join(css[-3:]))
+late = [c for c in css if re.match(r'css/customer-c\d+\.css$', c)]
+if late[:2] != ['css/customer-c0.css', 'css/customer-c1.css'] or css[-len(late):] != late:
+    bad.append('customer-c1.css must come right after customer-c0.css, and both after every other stylesheet (later customer-cN.css may follow): ' + ','.join(css[-4:]))
 if not re.search(r'<script src="js/customer-c1\.js\?v=\d+"', html):
     bad.append('customer.html must load js/customer-c1.js?v=N')
 elif html.rfind('customer-c1.js') < html.rfind('customer-c0.js'):

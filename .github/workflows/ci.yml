@@ -388,6 +388,7 @@ jobs:
           python3 delivery/tests/ci/check_courier_k1.py
           python3 delivery/tests/ci/check_courier_k2.py
           python3 delivery/tests/ci/check_courier_k3.py
+          python3 delivery/tests/ci/check_courier_k4.py
           python3 delivery/tests/ci/check_driver_d1.py
           python3 delivery/tests/ci/check_driver_d2.py
           python3 delivery/tests/ci/check_driver_d3.py
@@ -414,6 +415,7 @@ jobs:
           python3 delivery/tests/ci/check_customer_csp.py
           python3 delivery/tests/ci/check_customer_c0.py
           python3 delivery/tests/ci/check_customer_c1.py
+          python3 delivery/tests/ci/check_customer_c2.py
           python3 delivery/tests/ci/check_order_cancel.py
           python3 delivery/tests/ci/check_customer_cancel.py
           python3 delivery/tests/ci/check_shop_decline.py
