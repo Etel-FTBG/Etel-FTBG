@@ -75,8 +75,8 @@ need(read('api/controllers/SystemResetController.php'), "'shop_wait_reminders'",
 sw = read('sw.js')
 import re
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
-if not m or int(m.group(1)) < 434:
-    bad.append('sw.js: CACHE_NAME must be etel-v434 or higher')
+if not m or int(m.group(1)) < 435:
+    bad.append('sw.js: CACHE_NAME must be etel-v435 or higher')
 
 for rel in ('api/lib/shop_first.php', 'api/lib/order_dispatch.php', 'api/lib/manual_dispatch.php', 'api/lib/courier_offers.php'):
     t = read(rel)
