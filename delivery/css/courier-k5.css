@@ -1,0 +1,129 @@
+/* ETEL Courier K5 - To the customer, the package PIN and Delivered. Phones only. Gold = the ONE main button and money. Blue = route and steps. Green = Delivered. Flat surfaces only.
+   Colours come from courier-frame.css / courier-k2.css. */
+html body #k5-done { display: none; }
+@media (max-width: 899px) {
+/* ---- a shop order on its way to the customer ---- */
+html[data-k5] body .job-card[data-k5] { background: none !important; background-image: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 6px !important; display: flex; flex-direction: column; }
+html[data-k5] body .job-card[data-k5] > .job-header, html[data-k5] body .job-card[data-k5] .job-info > .job-address, html[data-k5] body .job-card[data-k5] .k5-hide, html[data-k5] body .job-card[data-k5] .job-info > div[style*="color:#A8A8B8"] { display: none !important; }
+html[data-k5] body .job-card[data-k5] * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k5] body .job-card[data-k5] > * { order: 4; }
+html[data-k5] body .job-card[data-k5] > .k5-head { order: 0; }
+html[data-k5] body .job-card[data-k5] > .k5-acts { order: 2; }
+html[data-k5] body .k5-head h2 { margin: 6px 0 2px; font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; overflow-wrap: anywhere; }
+html[data-k5] body .k5-sub { margin: 0 0 2px; font-size: 14px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k5] body .k5-steps { display: flex; gap: 6px; }
+html[data-k5] body .k5-steps > div { flex: 1; }
+html[data-k5] body .k5-steps i { display: block; height: 4px; border-radius: 2px; background: var(--kf-b); }
+html[data-k5] body .k5-steps .done i { background: var(--kf-ok); }
+html[data-k5] body .k5-steps .now i { background: var(--kf-blue); }
+html[data-k5] body .k5-steps span { display: block; margin-top: 4px; font-size: 13px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k5] body .k5-steps .now span { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-weight: 700; }
+html[data-k5] body .k5-cash { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--kf-b); border-radius: 14px; }
+html[data-k5] body .k5-cash div b, html[data-k5] body .k5-cash div span { display: block; }
+html[data-k5] body .k5-cash div b { font-size: 16px; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k5] body .k5-cash div span { font-size: 13px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k5] body .k5-money { white-space: nowrap; display: inline-block; padding: 1px 10px; border-radius: 10px; background: var(--k2-money-bg); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k5] body .job-card[data-k5] .job-fee { margin: 8px 0 !important; padding: 6px 10px !important; border-radius: 10px !important; background: var(--k2-money-bg) !important; background-image: none !important; border: 0 !important; font-size: 16px !important; font-weight: 700 !important; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; display: inline-block; align-self: flex-start; }
+html[data-k5] body .job-card[data-k5] .k5-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+html[data-k5] body .job-card[data-k5] .k5-acts button, html[data-k5] body .job-card[data-k5] .k5-acts a { box-sizing: border-box; width: 100% !important; min-height: 44px; margin: 0 !important; padding: 0 10px !important; border-radius: 14px !important; display: flex; align-items: center; justify-content: center; gap: 6px; background-image: none !important; box-shadow: none !important; font-size: 15px !important; font-weight: 700 !important; cursor: pointer; text-shadow: none !important; text-decoration: none; }
+html[data-k5] body .job-card[data-k5] .k5-tile { font-size: 14px !important; }
+html[data-k5] body .k5-acts svg, html[data-k5] body #k5-done svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-k5] body .job-card[data-k5] .k5-gold, html[data-k5] body #k5-done .k5-gold { min-height: 52px !important; background: var(--k2-gold) !important; border: 0 !important; }
+html[data-k5] body .job-card[data-k5] .k5-gold, html[data-k5] body .job-card[data-k5] .k5-gold span, html[data-k5] body #k5-done .k5-gold, html[data-k5] body #k5-done .k5-gold span { color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; }
+html[data-k5] body .job-card[data-k5] .k5-tiles { display: flex; gap: 8px; }
+html[data-k5] body .job-card[data-k5] .k5-tile { flex: 1; min-width: 0; background: var(--k2-blueBg) !important; border: 1px solid var(--kf-b) !important; }
+html[data-k5] body .job-card[data-k5] .k5-tile, html[data-k5] body .job-card[data-k5] .k5-tile span { color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k5] body.etel-light .job-card[data-k5] .k5-tile, html[data-k5] body.etel-light .job-card[data-k5] .k5-tile span { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k5] body .job-card[data-k5] .k5-quiet { background: none !important; border: 1px solid var(--kf-b) !important; }
+html[data-k5] body .job-card[data-k5] .k5-quiet, html[data-k5] body .job-card[data-k5] .k5-quiet span { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k5] body .job-card[data-k5] .k5-wait { background: var(--k2-blueBg) !important; background-image: none !important; border: 1px solid var(--kf-b) !important; border-radius: 14px !important; }
+html[data-k5] body .job-card[data-k5] .k5-wait, html[data-k5] body .job-card[data-k5] .k5-wait * { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 14px !important; }
+html[data-k5] body .job-card[data-k5] .k5-wait button { min-height: 44px; }
+html[data-k5] body .job-card[data-k5] .cpp-box button { box-sizing: border-box; width: 100%; min-height: 44px; border-radius: 14px; background: none !important; background-image: none !important; border: 1px solid var(--kf-b) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 15px !important; font-weight: 700 !important; box-shadow: none !important; }
+html[data-k5] body .job-card[data-k5] button:focus-visible, html[data-k5] body .job-card[data-k5] a:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+
+/* ---- an accepted package (the real card, restyled) ---- */
+html[data-k5] body .job-card.pk7 { background: none !important; background-image: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 6px !important; }
+html[data-k5] body .job-card.pk7 * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k5] body .job-card.pk7 { display: flex; flex-direction: column; }
+html[data-k5] body .job-card.pk7 > * { order: 9; }
+html[data-k5] body .job-card.pk7 > .pk7-top { order: 0; }
+html[data-k5] body .job-card.pk7 > .pk7-steps { order: 1; }
+html[data-k5] body .job-card.pk7 > .pk7-route, html[data-k5] body .job-card.pk7 > .pk7-place { order: 2; }
+html[data-k5] body .job-card.pk7 > .pk7-cash { order: 3; }
+html[data-k5] body .job-card.pk7 > .pk7-pin { order: 4; margin-top: 8px; }
+html[data-k5] body .job-card.pk7 > .pk7-actions { order: 5; }
+html[data-k5] body .job-card.pk7 > .pk7-hint { order: 6; }
+html[data-k5] body .pk7-top { display: flex; align-items: center; gap: 8px; }
+html[data-k5] body .pk7-code { font-size: 16px !important; font-weight: 700; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k5] body .pk7-pill { background: var(--k2-blueBg) !important; border: 0 !important; border-radius: 999px; padding: 4px 10px; font-size: 13px !important; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k5] body.etel-light .pk7-pill { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k5] body .pk7-step, html[data-k5] body .pk7-step * { font-size: 13px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k5] body .pk7-step.on, html[data-k5] body .pk7-step.on * { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-weight: 700; }
+html[data-k5] body .pk7-step i { background: var(--kf-s2) !important; border-color: var(--kf-b) !important; box-shadow: none !important; }
+html[data-k5] body .pk7-step.on i { border-color: var(--kf-blue) !important; }
+html[data-k5] body .pk7-step.done i { background: var(--kf-ok) !important; border-color: var(--kf-ok) !important; color: #fff !important; }
+html[data-k5] body .pk7-bar { background: var(--kf-b) !important; }
+html[data-k5] body .pk7-bar.done { background: var(--kf-ok) !important; }
+html[data-k5] body .pk7-clock, html[data-k5] body .pk7-route, html[data-k5] body .pk7-place { background: none !important; background-image: none !important; box-shadow: none !important; }
+html[data-k5] body .pk7-clock { border: 1px solid var(--kf-b) !important; border-radius: 14px !important; }
+html[data-k5] body .pk7-clock, html[data-k5] body .pk7-clock *, html[data-k5] body .pk7-place *, html[data-k5] body .pk7-chip { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 14px !important; }
+html[data-k5] body .pk7-clock-k { color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; font-size: 13px !important; }
+html[data-k5] body .pk7-clock-v { font-size: 24px !important; font-weight: 700; font-variant-numeric: tabular-nums; }
+html[data-k5] body .pk7-chip { background: var(--kf-s2) !important; border: 1px solid var(--kf-b) !important; }
+html[data-k5] body .pk7-earn { background: none !important; border: 0 !important; display: flex; align-items: center; justify-content: space-between; padding: 6px 0 !important; }
+html[data-k5] body .pk7-earn span { font-size: 14px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k5] body .pk7-earn b { background: var(--k2-money-bg) !important; border-radius: 10px; padding: 1px 10px; font-size: 20px !important; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k5] body .pk7-cash { background: var(--k2-money-bg) !important; border: 0 !important; border-radius: 12px; font-size: 14px !important; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k5] body .pk7-actions { display: flex; gap: 8px; margin: 8px 0 !important; }
+html[data-k5] body .pk7-nav, html[data-k5] body .pk7-call { flex: 1; min-width: 0; padding: 0 8px; text-align: center; line-height: 1.2; box-sizing: border-box; min-height: 44px; border-radius: 14px !important; background: var(--k2-blueBg) !important; background-image: none !important; border: 1px solid var(--kf-b) !important; box-shadow: none !important; font-size: 15px !important; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+html[data-k5] body .pk7-nav, html[data-k5] body .pk7-call, html[data-k5] body .pk7-nav *, html[data-k5] body .pk7-call * { color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k5] body.etel-light .pk7-nav, html[data-k5] body.etel-light .pk7-call, html[data-k5] body.etel-light .pk7-nav *, html[data-k5] body.etel-light .pk7-call * { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k5] body .pk7-pin { box-sizing: border-box; width: 100%; min-height: 52px; border: 0 !important; border-radius: 16px !important; background: var(--k2-gold) !important; background-image: none !important; box-shadow: none !important; font-size: 16px !important; font-weight: 700; }
+html[data-k5] body .pk7-pin, html[data-k5] body .pk7-pin * { color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; }
+html[data-k5] body .pk7-hint { font-size: 14px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k5] body .job-card.pk7 svg.k0-ic, html[data-k5] body .pk7-pin svg, html[data-k5] body .pk7-nav svg { width: 20px; height: 20px; }
+html[data-k5] body .job-card.pk7 button:focus-visible, html[data-k5] body .job-card.pk7 a:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+
+/* ---- the package PIN screen ---- */
+html[data-k5] body #pkg-pin-overlay { background: var(--kf-s2) !important; align-items: flex-start !important; justify-content: stretch !important; flex-direction: column; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; z-index: 9300 !important; }
+html[data-k5] body #pkg-pin-overlay > div:not(.k5-pinsteps) { max-width: none !important; width: 100% !important; background: none !important; border: 0 !important; padding: 8px 0 0 !important; box-shadow: none !important; color: var(--kf-t) !important; }
+html[data-k5] body #pkg-pin-overlay > div > div:nth-child(1) { font-size: 24px !important; line-height: 1.25; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k5] body #pkg-pin-overlay > div > div:nth-child(2) { font-size: 14px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; margin: 4px 0 16px !important; }
+html[data-k5] body #pkg-pin-overlay .pk7-digit { width: 56px !important; height: 64px !important; font-size: 28px !important; background: var(--kf-s) !important; border: 1px solid var(--kf-b) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; border-radius: 14px !important; box-shadow: none !important; }
+html[data-k5] body #pkg-pin-overlay .pk7-digit.cur { border: 2px solid var(--kf-blue) !important; }
+html[data-k5] body #pkg-pin-err { font-size: 14px !important; color: #FF8A80 !important; -webkit-text-fill-color: #FF8A80 !important; }
+html[data-k5] body.etel-light #pkg-pin-err { color: #C62828 !important; -webkit-text-fill-color: #C62828 !important; }
+html[data-k5] body #pkg-pin-ok { min-height: 52px; border-radius: 16px !important; background: var(--k2-gold) !important; background-image: none !important; color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; font-size: 16px !important; box-shadow: none !important; }
+html[data-k5] body #pkg-pin-ok:disabled { opacity: .55; }
+html[data-k5] body #pkg-pin-cancel { min-height: 52px; border-radius: 16px !important; font-size: 15px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; border: 1px solid var(--kf-b) !important; background: var(--kf-s) !important; }
+html[data-k5] body #pkg-pin-overlay button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+html[data-k5] body .k5-pinsteps { width: 100%; }
+
+/* ---- Delivered (the package screen, restyled, and the same one for a shop order) ---- */
+html[data-k5] body #pkg-done-overlay { background: var(--kf-s2) !important; align-items: stretch !important; justify-content: center !important; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; z-index: 9300 !important; overflow-y: auto; }
+html[data-k5] body #pkg-done-overlay > div { max-width: none !important; width: 100% !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--kf-t) !important; }
+html[data-k5] body #pkg-done-overlay > div > div:nth-child(1) svg, html[data-k5] body #pkg-done-overlay > div > div:nth-child(1) { color: var(--kf-ok) !important; }
+html[data-k5] body #pkg-done-overlay > div > div:nth-child(2) { font-size: 24px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k5] body #pkg-done-overlay > div > div:nth-child(3), html[data-k5] body #pkg-done-overlay > div > div:nth-child(5), html[data-k5] body #pkg-done-overlay > div > div:nth-child(5) * { font-size: 14px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k5] body #pkg-done-overlay > div > div:nth-child(4) { display: inline-block; background: var(--k2-money-bg); border-radius: 10px; padding: 0 12px; font-size: 28px !important; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k5] body #pkg-done-overlay > div > div:nth-child(5) b { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k5] body #pkg-done-ok { box-sizing: border-box; display: flex !important; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 0 !important; border-radius: 16px !important; background: var(--k2-gold) !important; background-image: none !important; box-shadow: none !important; font-size: 16px !important; font-weight: 700; color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; }
+html[data-k5] body #pkg-done-ok span { color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; }
+html[data-k5] body #pkg-done-ok svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+html[data-k5] body #pkg-done-overlay .cpp-box button { box-sizing: border-box; width: 100%; min-height: 44px; border-radius: 14px; background: var(--kf-s) !important; background-image: none !important; border: 1px solid var(--kf-b) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 15px !important; font-weight: 700 !important; box-shadow: none !important; }
+html[data-k5] body #pkg-done-overlay button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+html[data-k5] body #k5-done { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; position: fixed; inset: 0; z-index: 9300; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--kf-s2); color: var(--kf-t); text-align: center; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; overflow-y: auto; }
+html[data-k5] body #k5-done * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k5] body #k5-done .k5-okc { width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; border: 2px solid var(--kf-ok); color: var(--kf-ok); display: flex; align-items: center; justify-content: center; }
+html[data-k5] body #k5-done .k5-okc svg { width: 36px; height: 36px; }
+html[data-k5] body #k5-done h2 { margin: 0; font-size: 24px; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k5] body #k5-done .k5-okc svg { stroke: var(--kf-ok) !important; color: var(--kf-ok) !important; }
+html[data-k5] body #k5-done .k5-rows { text-align: left; border: 1px solid var(--kf-b); border-radius: 14px; background: var(--kf-s); }
+html[data-k5] body #k5-done .k5-rows > div { display: flex; justify-content: space-between; align-items: center; padding: 12px; min-height: 48px; border-top: 1px solid var(--kf-b); font-size: 16px; }
+html[data-k5] body #k5-done .k5-rows > div:first-child { border-top: 0; }
+html[data-k5] body #k5-done .k5-rows span { color: var(--kf-t2); }
+html[data-k5] body #k5-done .k5-gold { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border: 0; border-radius: 16px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: none !important; }
+html[data-k5] body #k5-done button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+html[data-k5] body #k5-done .k5-sub { margin: 0; }
+}

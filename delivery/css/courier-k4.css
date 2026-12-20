@@ -46,12 +46,10 @@ html[data-k4] body #order-qr-title { font-size: 16px !important; font-weight: 60
 html[data-k4] body #order-qr-sub { font-size: 14px !important; color: var(--kf-t2) !important; }
 html[data-k4] body #k4-qcode { display: block; margin-top: 10px; font-size: 20px; letter-spacing: 2px !important; color: var(--kf-t); }
 html[data-k4] body #order-qr-overlay .k4-card > button { display: none !important; }
-html[data-k4] body #order-qr-overlay[data-k4t="delivery"] #k4-qnote, html[data-k4] body #order-qr-overlay[data-k4t="delivery"] #k4-qask { display: none; }
 html[data-k4] body #order-qr-overlay #k4-qnote { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--k2-blueBg); color: var(--kf-blueT); }
 html[data-k4] body #k4-qnote div b { display: block; font-size: 16px; color: var(--kf-t); }
 html[data-k4] body #k4-qnote div span { font-size: 14px; color: var(--kf-t2); }
 html[data-k4] body #order-qr-overlay #k4-qask { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; border: 1px solid var(--kf-b); background: var(--kf-s) !important; color: var(--kf-t); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
-html[data-k4] body #order-qr-overlay[data-k4t="delivery"] #k4-qask { display: none; }
 html[data-k4] body #order-qr-overlay * { text-transform: none !important; }
 html[data-k4] body #order-qr-overlay button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
 }

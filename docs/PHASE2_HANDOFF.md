@@ -831,6 +831,16 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k4.py` (CI), `tests/ui_courier_k4.js` (by hand).
 - Next: K5 To the customer + package PIN + Delivered.
 
+### Courier K5 (To the customer, package PIN, Delivered, DRAFT PR 20 Dec 2026)
+
+- No server change. Files: `css/courier-k5.css`, `js/courier-k5.js`, loaded after K4 on both courier pages. K4 files go to css `?v=3` / js `?v=2` (the QR screen now also works for delivery). Phones only.
+- Shop order on its way: steps strip, "Deliver to <name>", "Collect cash ETB <order total>" for cash orders, one gold "I am at the door" (the real Show Delivery QR), Open route, Call, Message, "Ask the customer to confirm in their app" (the real request).
+- Package card, PIN screen and package Delivered screen are the real ones, restyled (gold PIN button first; 4 big boxes; green check, pay, "Next job").
+- A shop order confirmed by the customer now ends on a Delivered screen (pay = delivery fee only).
+- Not built: tip row and "Cash you owe Etel" on Delivered (K6, needs the new action), "Problem", "X is not there", a custom number pad (the phone's numeric keypad is used). Text that courier-packages.js builds (for example "Take it to the recipient") stays English.
+- Tests: `tests/ci/check_courier_k5.py` (CI), `tests/ui_courier_k5.js` (by hand).
+- Next: K6 Cash you owe Etel (the only server change).
+
 
 
 ## Customer Delivery app (delivery/customer.html): APPROVED Premium look, build plan (20 Dec 2026)
