@@ -49,9 +49,10 @@ m = re.search(r"var CACHE = 'etel-agent-v(\d+)'", sw)
 if not m or int(m.group(1)) < 29:
     bad.append('sw.js: CACHE must be etel-agent-v29 or higher')
 html = files.get('index.html', '')
-for tag in ('app.css?v=11', 'premium.css?v=2', 'app.js?v=24'):
-    if tag not in html:
-        bad.append('index.html: bump ' + tag)
+for name, low in (('app.css', 11), ('premium.css', 2), ('app.js', 24)):
+    m2 = re.search(re.escape(name) + r'\?v=(\d+)', html)
+    if not m2 or int(m2.group(1)) < low:
+        bad.append('index.html: bump %s to v%d or higher' % (name, low))
 
 if bad:
     print('FAIL: %d problem(s)' % len(bad))

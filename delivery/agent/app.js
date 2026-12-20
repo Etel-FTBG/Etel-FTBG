@@ -108,14 +108,14 @@ function themeBtn() {
 function topbar(back) {
   var u = S.me && S.me.unread ? '<span class="dot">' + esc(S.me.unread) + '</span>' : '';
   return '<header class="top noprint"><img class="logo" src="logo-128.webp" width="44" height="44" alt=""><div class="brand">ETEL<small>' + esc(t('app.name')) + '</small></div>' +
-    (S.me && S.me.is_agent && S.me.agent.status === 'approved' ? '<button class="ib" data-act="bell" aria-label="' + esc((S.me.unread ? S.me.unread + ' - ' : '') + t('home.messages')) + '">' + ic('bell') + u + '</button>' : '') +
-    '<button class="ib" data-act="lang" aria-label="' + esc(t('c.langname') + ' - ' + t('c.lang')) + '">' + esc(t('c.langname')) + '</button>' + themeBtn() + '</header>';
+    (S.me && S.me.is_agent && S.me.agent.status === 'approved' ? '<button class="ib rnd" data-act="bell" aria-label="' + esc((S.me.unread ? S.me.unread + ' - ' : '') + t('home.messages')) + '">' + ic('bell') + u + '</button>' : '') +
+    '<button class="ib rnd" data-act="lang" aria-label="' + esc(t('c.langname') + ' - ' + t('c.lang')) + '">' + ic('globe') + '</button>' + themeBtn() + '</header>';
 }
 function navbar() {
-  var items = [['home', 'home', 'nav.home'], ['code', 'qr', 'nav.code'], ['refs', 'users', 'nav.refs'], ['pay', 'wallet', 'nav.pay'], ['me', 'user', 'nav.me']].filter(function (i) { return !ROLE_VIEW[i[0]] || can(ROLE_VIEW[i[0]]); });
+  var items = [['home', 'home', 'nav.home'], ['refs', 'users', 'nav.refs'], ['code', 'qr', 'nav.code'], ['pay', 'wallet', 'nav.pay'], ['me', 'user', 'nav.me']].filter(function (i) { return !ROLE_VIEW[i[0]] || can(ROLE_VIEW[i[0]]); });
   if (!can('ride') && can('partner')) { if (!items.some(function (i) { return i[0] === 'partners'; })) items.splice(1, 0, ['partners', 'users', 'nav.partners']); }
   var cur = S.view === 'partners' && items.some(function (i) { return i[0] === 'partners'; }) ? 'partners' : S.view === 'badge' || S.view === 'card' || S.view === 'book' || S.view === 'partners' ? 'code' : (S.view === 'rules' || S.view === 'support' ? 'me' : S.view);
-  return '<nav class="nav noprint" aria-label="Menu">' + items.map(function (i) { return '<a href="#/' + i[0] + '"' + (cur === i[0] ? ' aria-current="page"' : '') + '>' + ic(i[1]) + '<span>' + esc(t(i[2])) + '</span></a>'; }).join('') + '</nav>';
+  return '<nav class="nav noprint" aria-label="Menu">' + items.map(function (i) { return '<a href="#/' + i[0] + '"' + (i[0] === 'code' ? ' class="mid"' : '') + (cur === i[0] ? ' aria-current="page"' : '') + '>' + (i[0] === 'code' ? '<i class="midi">' + ic(i[1]) + '</i>' : ic(i[1])) + '<span>' + esc(t(i[2])) + '</span></a>'; }).join('') + '</nav>';
 }
 function shell(inner) { return '<div class="app">' + topbar() + (S.offline ? '<div class="banner" role="status">' + esc(t('c.offline')) + '</div>' : '') + inner + '</div>' + navbar(); }
 function plain(inner) { return '<div class="app">' + topbar() + inner + '</div>'; }
@@ -124,20 +124,21 @@ function skel(n) { var h = '<div class="list" aria-busy="true">'; for (var i = 0
 
 function vLogin() {
   var EID = location.origin + '/EtelId/';
-  return '<div class="lg"><div class="lg-bg" aria-hidden="true"></div><main class="lg-in">' +
-    '<div class="lg-tools"><button class="ib" data-act="lang" aria-label="' + esc(t('c.langname') + ' - ' + t('c.lang')) + '">' + esc(t('c.langname')) + '</button>' + themeBtn() + '</div>' +
-    '<div class="lg-hero"><div class="lg-halo" aria-hidden="true"></div><img class="lg-logo" src="logo-320.webp" width="160" height="160" alt="Etel" fetchpriority="high"></div>' +
-    '<p class="lg-eyebrow">' + esc(t('login.eyebrow')) + '</p><h1 class="lg-h1">' + esc(t('login.welcome')) + '</h1><p class="lg-tag">' + esc(t('login.tag')) + '</p>' +
-    '<section class="lg-card" aria-label="' + esc(t('login.title')) + '">' + (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') +
-    '<form id="lf" autocomplete="on"><label class="lg-f"><span>' + esc(t('login.id')) + '</span><div class="lg-w">' + ic('user') + '<input class="lg-in2" name="ident" autocomplete="username" autocapitalize="off" inputmode="email" placeholder="' + esc(t('login.ph_id')) + '" required></div></label>' +
-    '<label class="lg-f"><span>' + esc(t('login.pw')) + '</span><div class="lg-w">' + ic('lock') + '<input class="lg-in2" type="password" name="pw" autocomplete="current-password" placeholder="' + esc(t('login.ph_pw')) + '" required><button type="button" class="lg-eye" data-act="eye" aria-label="' + esc(t('login.show')) + '" aria-pressed="false">' + ic('eye') + '</button></div></label>' +
-    (S.need2fa ? '<label class="lg-f"><span>' + esc(t('login.2fa')) + '</span><div class="lg-w">' + ic('shield') + '<input class="lg-in2" name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div></label>' : '') +
-    '<div class="lg-row"><a class="lg-link" href="' + EID + 'reset-password/" target="_blank" rel="noopener">' + esc(t('login.forgot')) + '</a></div>' +
-    '<button class="lg-go" type="submit" id="lb"><span class="lg-shine" aria-hidden="true"></span>' + ic('lock') + '<b>' + esc(t('login.submit')) + '</b></button></form>' +
-    '<div class="lg-or"><i></i><span>' + esc(t('login.need')) + '</span><i></i></div>' +
-    '<a class="lg-alt" href="' + EID + '" target="_blank" rel="noopener">' + esc(t('login.create')) + ' <span aria-hidden="true">&rarr;</span></a></section>' +
-    '<ul class="lg-trust"><li>' + ic('shield') + '<span>' + esc(t('trust.1')) + '</span></li><li>' + ic('check') + '<span>' + esc(t('trust.2')) + '</span></li><li>' + ic('wallet') + '<span>' + esc(t('trust.3')) + '</span></li></ul>' +
-    '<p class="lg-foot">' + esc(t('login.foot')) + '</p></main></div>';
+  var tw = String(t('login.welcome')).replace(/\s+$/, ''), i = Math.max(tw.lastIndexOf(' '), tw.lastIndexOf(',')), head = i > -1 ? tw.slice(0, i + 1) : '', last = tw.slice(i + 1);
+  return '<div class="sl"><main class="sl-in"><header class="sl-top"><div class="sl-bar"><img class="sl-logo" src="logo-128.webp" width="44" height="44" alt=""><div class="sl-brand"><b>ETEL</b><small>' + esc(t('login.eyebrow')) + '</small></div>' +
+    '<button class="sl-lang" data-act="lang" aria-label="' + esc(t('c.langname') + ' - ' + t('c.lang')) + '">' + ic('globe') + '<span>' + esc(t('c.langname')) + '</span></button></div>' +
+    '<h1 class="sl-h1">' + esc(head) + '<span class="sl-gold">' + esc(last) + '</span></h1><p class="sl-tag">' + esc(t('login.tag')) + '</p>' +
+    '<span class="sl-badge">' + ic('badge') + esc(t('login.badge')) + '</span></header>' +
+    '<section class="sl-sheet" aria-label="' + esc(t('login.title')) + '">' + (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') +
+    '<form id="lf" autocomplete="on"><label class="sl-f"><span>' + esc(t('login.id')) + '</span><div class="sl-w"><span class="sl-pre" id="slpre"><span class="sl-flag" aria-hidden="true"><i></i><i></i><i></i></span>+251</span>' +
+    '<input class="sl-i" name="ident" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="' + esc(t('login.ph_id')) + '" required></div></label>' +
+    '<label class="sl-f"><span>' + esc(t('login.pw')) + '</span><div class="sl-w">' + ic('lock') + '<input class="sl-i" type="password" name="pw" autocomplete="current-password" placeholder="' + esc(t('login.ph_pw')) + '" required>' +
+    '<button type="button" class="sl-eye" data-act="eye" aria-label="' + esc(t('login.show')) + '" aria-pressed="false">' + ic('eye') + '</button></div></label>' +
+    (S.need2fa ? '<label class="sl-f"><span>' + esc(t('login.2fa')) + '</span><div class="sl-w">' + ic('shield') + '<input class="sl-i" name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div></label>' : '') +
+    '<div class="sl-row"><a class="sl-link" href="' + EID + 'reset-password/" target="_blank" rel="noopener">' + esc(t('login.forgot')) + '</a></div>' +
+    '<button class="sl-go" type="submit" id="lb"><b>' + esc(t('login.submit')) + '</b></button></form>' +
+    '<p class="sl-new">' + esc(t('login.not_agent')) + ' <a class="sl-link" href="' + EID + '" target="_blank" rel="noopener">' + esc(t('login.become')) + '</a></p>' +
+    '<ul class="sl-trust"><li>' + ic('shield') + '<span>' + esc(t('trust.secure')) + '</span></li><li><a class="sl-link" href="' + SUPPORT.telegram + '" target="_blank" rel="noopener">' + ic('help') + '<span>' + esc(t('trust.help')) + '</span></a></li></ul></section></main></div>';
 }
 function vLimited() { return plain('<div class="card"><p>' + esc(t('limited')) + '</p></div><div style="margin-top:16px"><button class="btn" data-act="signout">' + esc(t('me.signout')) + '</button></div>'); }
 function vFail() { return plain('<div class="err" role="alert">' + esc(S.err || t('c.error')) + '</div><div style="margin-top:16px"><button class="btn primary" data-act="retry">' + esc(t('c.retry')) + '</button></div>'); }
@@ -392,11 +393,15 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 document.addEventListener('change', function (e) { if (e.target.id === 'ph' && e.target.files && e.target.files[0]) savePhoto(e.target.files[0]); });
+document.addEventListener('input', function (e) {
+  var el = e.target; if (!el || el.name !== 'ident') return;
+  var pre = $('slpre'); if (pre) pre.hidden = !/^[0-9 +]*$/.test(el.value);
+});
 document.addEventListener('submit', function (e) {
   var f = e.target; e.preventDefault();
   if (f.id === 'lf') {
     var btn = $('lb'); btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span><b>' + esc(t('login.busy')) + '</b>';
-    api('etelid_login', { identifier: f.ident.value.trim(), password: f.pw.value, totp_code: f.totp ? f.totp.value.trim() : '' }).then(function (r) {
+    api('etelid_login', { identifier: f.ident.value.replace(/\s/g, ''), password: f.pw.value, totp_code: f.totp ? f.totp.value.trim() : '' }).then(function (r) {
       if (r.ok && r.data.token) { S.need2fa = false; S.err = ''; ls(K.tok, r.data.token); ls(K.user, JSON.stringify(r.data.user || {})); S.view = 'boot'; render(); loadMe(); return; }
       if (r.j && r.j.requires_2fa) S.need2fa = true;
       S.err = r.net ? t('c.error') : (r.j.message || t('login.err')); render();
