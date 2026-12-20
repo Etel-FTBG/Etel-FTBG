@@ -22,7 +22,7 @@ $trkAuth = array(
     'docs_due' => 'profile', 'etelid_lookup' => 'admin',
     'notify_get' => 'notify', 'notify_save' => 'notify', 'notify_tg_link' => 'notify', 'notify_tg_check' => 'notify',
     'notify_tg_unlink' => 'notify', 'trips_list' => 'care', 'score_get' => 'care', 'scores_list' => 'care', 'maint_list' => 'care',
-    'maint_save' => 'care', 'maint_done' => 'care', 'maint_delete' => 'care', 'odo_set' => 'care', 'maint_due' => 'care', 'sens_get' => 'sensors', 'traccar_info' => 'sensors', 'notify_test' => 'notify', 'report_pdf' => 'notify', 'report_mail_me' => 'notify'
+    'maint_save' => 'care', 'maint_done' => 'care', 'maint_delete' => 'care', 'odo_set' => 'care', 'maint_due' => 'care', 'sens_get' => 'sensors', 'share_create' => 'connect', 'share_list' => 'connect', 'share_revoke' => 'connect', 'apikey_list' => 'connect', 'apikey_create' => 'connect', 'apikey_delete' => 'connect', 'hook_list' => 'connect', 'hook_save' => 'connect', 'hook_rotate' => 'connect', 'hook_delete' => 'connect', 'hook_test' => 'connect', 'traccar_info' => 'sensors', 'notify_test' => 'notify', 'report_pdf' => 'notify', 'report_mail_me' => 'notify'
 );
 
 $action = isset($_GET['action']) ? preg_replace('/[^a-z_]/', '', $_GET['action']) : '';

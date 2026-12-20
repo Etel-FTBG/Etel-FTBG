@@ -95,6 +95,20 @@ function trk_migrate() {
     $t[] = "CREATE TABLE IF NOT EXISTS trk_sens (
         vehicle_id INT NOT NULL, ts INT NOT NULL, k VARCHAR(12) NOT NULL, v DOUBLE NOT NULL DEFAULT 0)$eng";
 
+    // Connect (Phase 6): share-location links, API keys, webhooks
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_shares (
+        id $id, token_hash VARCHAR(64) NOT NULL, vehicle_id INT NOT NULL, label VARCHAR(80) NOT NULL DEFAULT '',
+        created_by INT NOT NULL DEFAULT 0, created INT NOT NULL, expires INT NOT NULL, revoked TINYINT NOT NULL DEFAULT 0,
+        views INT NOT NULL DEFAULT 0, last_view INT NOT NULL DEFAULT 0, UNIQUE (token_hash))$eng";
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_apikeys (
+        id $id, name VARCHAR(80) NOT NULL, key_hash VARCHAR(64) NOT NULL, hint VARCHAR(12) NOT NULL DEFAULT '',
+        agency_id INT NOT NULL DEFAULT 0, created_by INT NOT NULL DEFAULT 0, created INT NOT NULL, last_ts INT NOT NULL DEFAULT 0,
+        UNIQUE (key_hash))$eng";
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_hooks (
+        id $id, name VARCHAR(80) NOT NULL, url VARCHAR(250) NOT NULL, secret VARCHAR(80) NOT NULL, agency_id INT NOT NULL DEFAULT 0,
+        types VARCHAR(160) NOT NULL DEFAULT '', min_sev VARCHAR(10) NOT NULL DEFAULT 'all', active TINYINT NOT NULL DEFAULT 1,
+        created INT NOT NULL, last_ts INT NOT NULL DEFAULT 0, last_code INT NOT NULL DEFAULT 0, fails INT NOT NULL DEFAULT 0)$eng";
+
     foreach ($t as $sql) { $pdo->exec($sql); }
 
     // New columns on vehicles (MySQL has no IF NOT EXISTS for columns, so ignore "already there").
@@ -131,7 +145,8 @@ function trk_migrate() {
         array('trk_outbox', 'ix_out_u', 'user_id, ts'),
         array('trk_maint', 'ix_maint_v', 'vehicle_id'),
         array('trk_daily', 'ix_daily_d', 'driver_id, day'),
-        array('trk_sens', 'ix_sens_v', 'vehicle_id, ts')
+        array('trk_sens', 'ix_sens_v', 'vehicle_id, ts'),
+        array('trk_shares', 'ix_share_v', 'vehicle_id')
     );
     foreach ($idx as $i) {
         try { $pdo->exec('CREATE INDEX ' . $i[1] . ' ON ' . $i[0] . ' (' . $i[2] . ')'); } catch (Exception $e) { }
@@ -155,6 +170,9 @@ function trk_ensure_profile() {
         q_val('SELECT odo_km FROM trk_vehicles LIMIT 1');
         q_val('SELECT alerted FROM trk_documents LIMIT 1');
         q_val('SELECT COUNT(*) FROM trk_sens');
+        q_val('SELECT COUNT(*) FROM trk_shares');
+        q_val('SELECT COUNT(*) FROM trk_apikeys');
+        q_val('SELECT COUNT(*) FROM trk_hooks');
         q_val('SELECT imei, temp_max, sens_json FROM trk_vehicles LIMIT 1');
     } catch (Exception $e) {
         trk_migrate();

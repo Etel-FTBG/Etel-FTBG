@@ -30,7 +30,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const tg = spawn('php', ['-S', '127.0.0.1:8105', path.join(__dirname, 'mock_telegram.php')], { stdio: 'ignore' });
   const mock = spawn('php', ['-S', '127.0.0.1:8100', path.join(__dirname, 'mock_etelid.php')], { stdio: 'ignore' });
   const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], {
-    env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: EKEY, TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/', TRK_TRACCAR_KEY: 'traccar-test-key-0123456789ab' }, tgEnv), stdio: 'ignore'
+    env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: EKEY, TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/', TRK_TRACCAR_KEY: 'traccar-test-key-0123456789ab', TRK_HOOK_LOCAL: '1' }, tgEnv), stdio: 'ignore'
   });
   try {
     for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
@@ -473,7 +473,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     console.log('Phase 4: trips, driver score, service reminders');
     const dayStart = (() => { const d = new Date(); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000) - 0; })();
     const nowS = Math.floor(Date.now() / 1000);
-    const cronEnv = Object.assign({}, baseEnv, tgEnv, { TRK_CRON_FORCE: '1' });
+    const cronEnv = Object.assign({}, baseEnv, tgEnv, { TRK_CRON_FORCE: '1', TRK_HOOK_LOCAL: '1' });
     const runCron2 = () => execFileSync('php', [path.join(root, 'api', 'cron.php')], { env: cronEnv }).toString();
     async function sendPoints(code, key, pts) {
       for (let i = 0; i < pts.length; i += 100) {
@@ -627,6 +627,130 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     check('traccar_info is for admins only', !r.success && r._status === 403, r);
     r = await api('sens_get', { vehicle_id: tVid }, HO);
     check('another agency cannot read the sensors (404)', r._status === 404, r);
+
+    console.log('Phase 6: share links, API keys, webhooks');
+    const cryptoM = require('crypto');
+    // The receiver lives in this process, so the cron worker must run without blocking it
+    const runCronA = () => new Promise(res => require('child_process').execFile('php', [path.join(root, 'api', 'cron.php')], { env: cronEnv }, (e, out) => res(out)));
+    const hits = [];
+    const whRecv = require('http').createServer((rq, rs) => {
+      let b = ''; rq.on('data', c => b += c); rq.on('end', () => { hits.push({ url: rq.url, h: rq.headers, body: b }); rs.statusCode = rq.url === '/fail' ? 500 : 200; rs.end('ok'); });
+    }).listen(8110, '127.0.0.1');
+    const whSig = (body, secret) => 'sha256=' + cryptoM.createHmac('sha256', secret).update(body).digest('hex');
+    const getJ = async (u, h) => { const x = await fetch(BASE + u, { headers: h || {} }); return Object.assign(await x.json(), { _status: x.status }); };
+    r = await api('vehicle_save', { plate: 'CON-1', agency_id: agId, speed_limit: 30 }, T);
+    const kVid = r.data.id, kCode = r.data.device_code, kKey = r.data.device_key;
+    await dev('id=' + kCode + '&key=' + kKey + '&lat=7.1&lng=38.5&spd=12&ign=1');
+    r = await api('vehicle_save', { plate: 'CON-2', agency_id: ag2, speed_limit: 30 }, T);
+    const k2Vid = r.data.id;
+
+    // share links
+    r = await api('share_create', { vehicle_id: kVid, hours: 2, label: 'For the manager' }, T);
+    const shTok = r.data.token, shId = r.data.id;
+    check('share link is made (32 character token)', r.success && /^[a-f0-9]{32}$/.test(shTok), r);
+    r = await getJ('/api/share.php?t=' + shTok);
+    check('share page data: plate, position and status only', r.success && r.data.plate === 'CON-1' && Math.abs(r.data.lat - 7.1) < 0.001 && !('driver_name' in r.data) && !('phone' in r.data) && !('agency_id' in r.data) && r.data.expires > r.data.now, r);
+    r = await getJ('/api/share.php?t=' + 'a'.repeat(32));
+    check('a wrong share token is refused (404)', r._status === 404, r);
+    r = await api('share_create', { vehicle_id: k2Vid, hours: 1 }, HO);
+    const shHealth = r.data && r.data.token;
+    check('another agency can share its own vehicle', r.success, r);
+    r = await api('share_create', { vehicle_id: kVid, hours: 1 }, HO);
+    check('an agency cannot share a vehicle of another agency (404)', r._status === 404, r);
+    r = await api('share_list', { vehicle_id: kVid }, T);
+    check('share list shows the active link with 1 view', r.success && r.data.shares.length === 1 && r.data.shares[0].views === 1 && r.data.shares[0].label === 'For the manager', r.data);
+    r = await api('share_list', {}, HO);
+    check('an agency only lists its own links', r.success && r.data.shares.length === 1 && r.data.shares[0].plate === 'CON-2', r.data);
+    r = await api('share_revoke', { id: shId }, HO);
+    check('an agency cannot revoke a link of another agency (404)', r._status === 404, r);
+    r = await api('share_revoke', { id: shId }, T);
+    r = await getJ('/api/share.php?t=' + shTok);
+    check('a revoked link has ended (410)', r._status === 410, r);
+
+    // API keys
+    r = await getJ('/api/v1.php?r=vehicles');
+    check('API: no key is refused (401)', r._status === 401, r);
+    r = await api('apikey_create', { name: 'City system' }, HO);
+    check('an officer cannot make API keys', !r.success && r._status === 403, r);
+    r = await api('apikey_create', { name: 'City system', agency_id: 0 }, T);
+    const apiKey = r.data.key, apiId = r.data.id;
+    check('API key is made (etk_ + 32 hex)', /^etk_[a-f0-9]{32}$/.test(apiKey), r);
+    r = await getJ('/api/v1.php?r=vehicles', { 'X-Api-Key': apiKey });
+    const allVeh = r.data.vehicles;
+    check('API: national key lists allVeh vehicles with live data', r.success && allVeh.some(x => x.plate === 'CON-1' && x.status && x.lat !== undefined) && allVeh.some(x => x.plate === 'CON-2'), r._status);
+    r = await getJ('/api/v1.php?r=vehicle&id=' + kVid, { Authorization: 'Bearer ' + apiKey });
+    check('API: Bearer header works and one vehicle is returned', r.success && r.data.vehicle.plate === 'CON-1', r);
+    r = await getJ('/api/v1.php?r=positions&id=' + kVid, { 'X-Api-Key': apiKey });
+    check('API: positions are returned', r.success && r.data.points.length >= 1 && r.data.points[0].lat === 7.1, r);
+    r = await getJ('/api/v1.php?r=alerts&since=0&limit=5', { 'X-Api-Key': apiKey });
+    check('API: alerts are returned', r.success && Array.isArray(r.data.alerts), r);
+    r = await getJ('/api/v1.php?r=trips&id=' + kVid + '&days=1', { 'X-Api-Key': apiKey });
+    check('API: trips are returned', r.success && Array.isArray(r.data.trips), r);
+    r = await getJ('/api/v1.php?r=nonsense', { 'X-Api-Key': apiKey });
+    check('API: unknown resource gives 400', r._status === 400, r);
+    r = await api('apikey_create', { name: 'Health only', agency_id: ag2 }, T);
+    const hKey = r.data.key;
+    r = await getJ('/api/v1.php?r=vehicles', { 'X-Api-Key': hKey });
+    check('API: an agency key sees only its agency', r.success && r.data.vehicles.length >= 1 && r.data.vehicles.every(x => x.agency_id === ag2), r.data.vehicles && r.data.vehicles.map(x => x.plate));
+    r = await getJ('/api/v1.php?r=vehicle&id=' + kVid, { 'X-Api-Key': hKey });
+    check('API: an agency key cannot read another agency (404)', r._status === 404, r);
+    r = await api('apikey_list', {}, T);
+    check('API key list shows names and last use, never the key', r.success && r.data.keys.length === 2 && JSON.stringify(r).indexOf(apiKey) < 0 && r.data.keys.some(k => k.name === 'City system' && k.last_ts > 0), r.data);
+    r = await api('apikey_delete', { id: apiId }, T);
+    r = await getJ('/api/v1.php?r=vehicles', { 'X-Api-Key': apiKey });
+    check('API: a deleted key stops working (401)', r._status === 401, r);
+
+    // webhooks
+    const whUrl = (u) => execFileSync('php', ['-r', 'require "' + path.join(root, 'api', 'lib', 'connect.php') + '"; $c = trk_hook_url_check($argv[1]); echo $c[0] ? "ok" : $c[1];', u], { env: Object.assign({}, process.env, { TRK_HOOK_LOCAL: '' }) }).toString();
+    check('webhook address: http is refused', /https/.test(whUrl('http://example.com/x')), whUrl('http://example.com/x'));
+    check('webhook address: a private address is refused', /private/.test(whUrl('https://127.0.0.1/x')) && /private/.test(whUrl('https://10.0.0.5/x')) && /private/.test(whUrl('https://192.168.1.9/x')), whUrl('https://127.0.0.1/x'));
+    r = await api('hook_save', { name: 'Bad', url: 'ftp://x.et/y' }, T);
+    check('webhook with a bad address is refused', !r.success, r);
+    r = await api('hook_save', { name: 'All alerts', url: 'http://127.0.0.1:8110/all' }, HO);
+    check('an officer cannot make webhooks', !r.success && r._status === 403, r);
+    r = await api('hook_save', { name: 'All alerts', url: 'http://127.0.0.1:8110/all', agency_id: 0 }, T);
+    const hk1 = r.data.id, whSec = r.data.secret;
+    check('webhook is made and the secret is shown once', r.success && /^whsec_[a-f0-9]{32}$/.test(whSec), r);
+    r = await api('hook_save', { name: 'Critical only', url: 'http://127.0.0.1:8110/crit', min_sev: 'critical' }, T);
+    const hk2 = r.data.id;
+    r = await api('hook_save', { name: 'Broken receiver', url: 'http://127.0.0.1:8110/fail', types: 'speed' }, T);
+    const hk3 = r.data.id;
+    r = await api('hook_list', {}, T);
+    check('webhook list never shows the secret', r.success && r.data.hooks.length === 3 && JSON.stringify(r).indexOf(whSec) < 0, r.data);
+    r = await api('hook_test', { id: hk1 }, T);
+    const whPing = hits.filter(g => g.url === '/all' && g.h['x-etel-event'] === 'ping')[0];
+    check('test whPing is received with a valid signature', r.success && r.data.sent === true && whPing && whPing.h['x-etel-signature'] === whSig(whPing.body, whSec) && JSON.parse(whPing.body).event === 'ping', [r.data, whPing && whPing.h]);
+    r = await api('hook_test', { id: hk3 }, T);
+    check('a receiver that answers 500 is reported', r.success && r.data.sent === false && /500/.test(r.data.message), r.data);
+    await sleep(1200);
+    await dev('id=' + kCode + '&key=' + kKey + '&lat=7.1005&lng=38.5&spd=95&ign=1');
+    await runCronA();
+    const whEv = hits.filter(g => g.url === '/all' && g.h['x-etel-event'] === 'alert')[0];
+    const whEvB = whEv ? JSON.parse(whEv.body) : null;
+    check('a speed alert is sent to the webhook, signed', whEv && whEv.h['x-etel-signature'] === whSig(whEv.body, whSec) && whEvB.data.type === 'speed' && whEvB.data.plate === 'CON-1' && whEvB.data.severity === 'warning', whEv && whEv.body);
+    check('the critical-only webhook did not get a warning', hits.filter(g => g.url === '/crit').length === 0, hits.map(g => g.url));
+    check('the speed-type webhook was tried', hits.filter(g => g.url === '/fail' && g.h['x-etel-event'] === 'alert').length >= 1);
+    r = await api('hook_list', {}, T);
+    const hkl = r.data.hooks;
+    check('webhook list shows last answer and failures', hkl.filter(x => x.id === hk1)[0].last_code === 200 && hkl.filter(x => x.id === hk3)[0].fails >= 1, hkl);
+    const nA = hits.length;
+    await sleep(1200);
+    await dev('id=' + kCode + '&key=' + kKey + '&lat=7.1010&lng=38.5&spd=2&ign=0&sos=1');
+    await runCronA();
+    check('a critical alert reaches the critical-only webhook', hits.filter(g => g.url === '/crit' && JSON.parse(g.body).data.type === 'sos').length === 1, hits.slice(nA).map(g => g.url));
+    r = await api('hook_save', { id: hk1, name: 'All alerts', url: 'http://127.0.0.1:8110/all', active: 0 }, T);
+    const nB = hits.length;
+    await sleep(1200);
+    await dev('id=' + kCode + '&key=' + kKey + '&lat=7.1020&lng=38.5&spd=2&ign=0&sos=1');
+    r = await api('hook_delete', { id: hk2 }, T); r = await api('hook_delete', { id: hk3 }, T);
+    await runCronA();
+    check('a switched-off webhook gets nothing', hits.slice(nB).filter(g => g.url === '/all').length === 0);
+    r = await api('hook_rotate', { id: hk1 }, T);
+    check('webhook secret can be changed', r.success && /^whsec_/.test(r.data.secret) && r.data.secret !== whSec, r);
+    r = await api('hook_delete', { id: hk1 }, T);
+    r = await api('hook_list', {}, T);
+    check('webhooks can be deleted', r.success && r.data.hooks.length === 0, r.data);
+    whRecv.close();
 
     console.log('Sign-out and brute force');
     r = await api('logout', {}, T);

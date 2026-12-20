@@ -104,7 +104,7 @@ function act_vehicle_delete($u) {
     $v = trk_load_vehicle($u, arg('id', 0));
     $i = (int)$v['id'];
     q('DELETE FROM trk_positions WHERE vehicle_id = ?', array($i));
-    try { q('DELETE FROM trk_sens WHERE vehicle_id = ?', array($i)); } catch (Exception $e) { }
+    try { q('DELETE FROM trk_sens WHERE vehicle_id = ?', array($i)); q('DELETE FROM trk_shares WHERE vehicle_id = ?', array($i)); } catch (Exception $e) { }
     q('DELETE FROM trk_alerts WHERE vehicle_id = ?', array($i));
     q('DELETE FROM trk_gf_state WHERE vehicle_id = ?', array($i));
     try { q("DELETE FROM trk_documents WHERE owner_type = 'vehicle' AND owner_id = ?", array($i)); } catch (Exception $e) { }

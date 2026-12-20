@@ -75,3 +75,8 @@
 .sp-empty { font-size: 12px; }
 .steps { padding-left: 20px; margin: 8px 0; } .steps li { margin: 6px 0; }
 code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+
+/* Integrations (Phase 6) */
+.code, pre.code { background: var(--navy); color: #E8EEF9; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: 12.5px; margin: 8px 0 12px; }
+.chips label.chip { white-space: nowrap; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+h4 { font-size: 14px; }
