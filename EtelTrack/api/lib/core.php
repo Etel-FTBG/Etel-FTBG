@@ -31,6 +31,14 @@ if (!defined('TRK_SMTP_PASS')) { define('TRK_SMTP_PASS', getenv('TRK_SMTP_PASS')
 if (!defined('TRK_SMTP_SECURE')) { define('TRK_SMTP_SECURE', getenv('TRK_SMTP_SECURE') ? getenv('TRK_SMTP_SECURE') : 'ssl'); }
 if (!defined('TRK_SMTP_NOVERIFY')) { define('TRK_SMTP_NOVERIFY', getenv('TRK_SMTP_NOVERIFY') ? true : false); }
 if (!defined('TRK_CRON_KEY')) { define('TRK_CRON_KEY', getenv('TRK_CRON_KEY') ? getenv('TRK_CRON_KEY') : ''); }
+// Hardening (Phase 7). TRK_REQUIRE_2FA: '' (nobody must), 'admin', 'officer' (admins and officers) or 'all'.
+if (!defined('TRK_REQUIRE_2FA')) { define('TRK_REQUIRE_2FA', getenv('TRK_REQUIRE_2FA') ? getenv('TRK_REQUIRE_2FA') : ''); }
+if (!defined('TRK_BACKUP_KEY')) { define('TRK_BACKUP_KEY', getenv('TRK_BACKUP_KEY') ? getenv('TRK_BACKUP_KEY') : ''); }
+if (!defined('TRK_BACKUP_KEEP')) { define('TRK_BACKUP_KEEP', 14); }              // how many daily backups to keep
+if (!defined('TRK_BACKUP_POSITIONS_DAYS')) { define('TRK_BACKUP_POSITIONS_DAYS', 30); }   // GPS history inside each backup
+if (!defined('TRK_KEEP_ALERTS_DAYS')) { define('TRK_KEEP_ALERTS_DAYS', 365); }
+if (!defined('TRK_KEEP_AUDIT_DAYS')) { define('TRK_KEEP_AUDIT_DAYS', 730); }
+if (!defined('TRK_KEEP_DAILY_DAYS')) { define('TRK_KEEP_DAILY_DAYS', 365); }
 if (!defined('TRK_OFFLINE_SEC')) { define('TRK_OFFLINE_SEC', 300); }
 if (!defined('TRK_SESSION_SEC')) { define('TRK_SESSION_SEC', 43200); }
 
@@ -153,9 +161,10 @@ function trk_user($minRole = 'viewer') {
         $u = null;
         $t = trk_token();
         if ($t !== '') {
-            $row = q_one('SELECT u.id, u.name, u.email, u.role, u.agency_id, u.active, s.expires
-                FROM trk_sessions s JOIN trk_users u ON u.id = s.user_id WHERE s.token_hash = ?',
-                array(hash('sha256', $t)));
+            $sql = 'SELECT u.id, u.name, u.email, u.role, u.agency_id, u.active, u.totp_on, s.expires, s.via
+                FROM trk_sessions s JOIN trk_users u ON u.id = s.user_id WHERE s.token_hash = ?';
+            try { $row = q_one($sql, array(hash('sha256', $t))); }
+            catch (Exception $e) { trk_ensure_profile(); $row = q_one($sql, array(hash('sha256', $t))); }   // an older database: add the new columns first
             if ($row && (int)$row['active'] === 1 && (int)$row['expires'] > time()) { $u = $row; }
         }
     }
@@ -172,6 +181,13 @@ function trk_scope_sql($u, $col) {
 
 function trk_can_see_vehicle($u, $v) {
     return (int)$u['agency_id'] === 0 || (int)$u['agency_id'] === (int)$v['agency_id'];
+}
+
+// "Who looked at what": the same person looking at the same thing again within 10 minutes is written once.
+function trk_audit_view($u, $action, $detail) {
+    $detail = clean_str($detail, 400);
+    $seen = q_val('SELECT id FROM trk_audit WHERE user_id = ? AND action = ? AND detail = ? AND ts > ?', array((int)$u['id'], $action, $detail, time() - 600));
+    if (!$seen) { trk_audit($u, $action, $detail); }
 }
 
 function trk_audit($u, $action, $detail) {

@@ -138,3 +138,23 @@ Nothing to set up. Upload the files, press Ctrl+F5. New tables are made by thems
 - **API keys.** Menu **Integrations** (admins). A key gives read-only access to vehicles, positions, trips and alerts through `api/v1.php`. An agency admin's key only sees that agency. Keys are shown once; delete a key to stop it. 120 calls a minute per key.
 - **Webhooks.** Integrations, New webhook. Every new alert is sent as signed JSON to your https address (checks: https only, public addresses only). Keep the secret; the header `X-Etel-Signature` is `sha256=` plus the HMAC-SHA256 of the body. Sending happens in the same cron job as Telegram and email, so keep the cron job running every minute. Failed sends are tried 3 times.
 - **App (PWA).** The browser offers "Install app" (also a button in the menu). It needs https, which track.etel.et has. After an update that changes `sw.js` or `offline.html`, raise `CACHE` in `sw.js`. The app never stores positions or tokens offline; with no network it shows a friendly "No connection" page.
+
+## Hardening: two-step login, backups, data rules (Phase 7)
+
+Upload the files and press Ctrl+F5. Old databases upgrade by themselves (new columns and a table) the first time someone signs in.
+
+**Two-step login (authenticator app).** Menu **My security**. Each person can turn it on: scan the QR picture with Google Authenticator, Microsoft Authenticator, Aegis or 2FAS, type the 6-digit code, and save the 8 recovery codes (each works once). From then on sign-in asks for the code after the password. People who sign in with EtelID are covered by EtelID's own two-step login.
+- A person who lost the phone: Team page, **Reset** next to their name (an admin does it). They are signed out everywhere and can set it up again. They can also use one recovery code.
+- To make it **required**, add to `api/config.php`: `define('TRK_REQUIRE_2FA', 'admin');` (`'admin'`, `'officer'` = admins and officers, or `'all'`). A person who has not set it up yet can only open My security until they do. Start with `'admin'` and make sure the admins have their recovery codes first.
+
+**Backups.** The cron job (every minute, already set up) makes a backup each night (02:00 to 06:00) and keeps the last 14 in `api/data/backups/` (a folder the web cannot open). Menu **My security** (national admins) shows them, **Back up now**, and **Download**.
+- **Download a copy now and then and keep it somewhere else** (a different computer or drive). A backup on the same server is lost together with the server.
+- To **encrypt** the backups add a long random key to `api/config.php`: `define('TRK_BACKUP_KEY', '16 or more random characters');` and keep that key safe: without it an encrypted backup cannot be opened.
+- Each backup holds the people (password hashes and two-step secrets), vehicles, drivers, papers, zones, alerts, the audit log and 30 days of GPS history (`TRK_BACKUP_POSITIONS_DAYS`). It does not hold sign-in sessions.
+- **Restore** (an emergency; it REPLACES the data with the backup). In cPanel open **Terminal** (or ask your host) and run:
+  `php /home/ACCOUNT/track.etel.et/api/restore.php /home/ACCOUNT/track.etel.et/api/data/backups/FILE --yes`
+  An encrypted backup needs the same `TRK_BACKUP_KEY` in `config.php`. The program refuses a changed, cut-short or wrongly keyed file and changes nothing in that case. Try a restore once on a test copy before you ever need it.
+
+**How long data is kept** (deleted automatically at night): GPS history 90 days (`TRK_KEEP_DAYS`), alerts 365 (`TRK_KEEP_ALERTS_DAYS`), audit log 730 (`TRK_KEEP_AUDIT_DAYS`), driving score numbers 365 (`TRK_KEEP_DAILY_DAYS`). Values that are too small are ignored. My security shows the rules and the last clean-up.
+
+**Who looked at what.** The Audit log now also records who opened a driver profile, a vehicle route (Replay) or a report (the same person and the same thing within 10 minutes is written once).

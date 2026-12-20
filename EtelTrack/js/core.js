@@ -135,7 +135,8 @@
           .then(function (j) { j._status = r.status; return j; });
       })
       .then(function (j) {
-        if (j._status === 401 && action !== 'login' && action !== 'login_etelid' && TRK.token) { TRK.signedOut('Your session ended. Please sign in again.'); }
+        if (j.must_2fa && j._status === 403 && TRK.user) { TRK.user.must_2fa = true; if (location.hash !== '#/security') { location.hash = '#/security'; } }
+        if (j._status === 401 && action !== 'login' && action !== 'login_etelid' && action !== 'login_totp' && TRK.token) { TRK.signedOut('Your session ended. Please sign in again.'); }
         return j;
       })
       .catch(function () { return { success: false, message: 'No connection to the server', _status: 0 }; });

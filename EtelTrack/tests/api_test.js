@@ -30,7 +30,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const tg = spawn('php', ['-S', '127.0.0.1:8105', path.join(__dirname, 'mock_telegram.php')], { stdio: 'ignore' });
   const mock = spawn('php', ['-S', '127.0.0.1:8100', path.join(__dirname, 'mock_etelid.php')], { stdio: 'ignore' });
   const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], {
-    env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: EKEY, TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/', TRK_TRACCAR_KEY: 'traccar-test-key-0123456789ab', TRK_HOOK_LOCAL: '1' }, tgEnv), stdio: 'ignore'
+    env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: EKEY, TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/', TRK_TRACCAR_KEY: 'traccar-test-key-0123456789ab', TRK_HOOK_LOCAL: '1', TRK_BACKUP_KEY: 'backup-key-0123456789abcdef' }, tgEnv), stdio: 'ignore'
   });
   try {
     for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
@@ -751,6 +751,224 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     r = await api('hook_list', {}, T);
     check('webhooks can be deleted', r.success && r.data.hooks.length === 0, r.data);
     whRecv.close();
+
+    console.log('Phase 7: two-step login');
+    const b32dec = (x) => { const al = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = ''; for (const c of x) { bits += al.indexOf(c).toString(2).padStart(5, '0'); } const o = []; for (let i = 0; i + 8 <= bits.length; i += 8) { o.push(parseInt(bits.slice(i, i + 8), 2)); } return Buffer.from(o); };
+    const totpAt = (secret, step) => { const sb = Buffer.alloc(8); sb.writeUInt32BE(step, 4); const h = cryptoM.createHmac('sha1', b32dec(secret)).update(sb).digest(); const o = h[19] & 15;
+      return String((((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1000000).padStart(6, '0'); };
+    const stepNow = () => Math.floor(Date.now() / 30000);
+    r = await api('user_save', { name: 'Two Step', email: 'twostep@x.et', role: 'officer', agency_id: agId, password: 'two-step-pass-1' }, T);
+    const tsId = r.data.id;
+    r = await api('login', { email: 'twostep@x.et', password: 'two-step-pass-1' });
+    const TS1 = r.data.token;
+    check('login without two-step still gives a token', r.success && /^[a-f0-9]{64}$/.test(TS1) && r.data.must_2fa === false, r);
+    r = await api('sec_status', {}, TS1);
+    check('security status: two-step is off, this device is listed', r.success && r.data.totp_on === false && r.data.sessions.length === 1 && r.data.sessions[0].current === true, r.data);
+    r = await api('totp_confirm', { code: '123456' }, TS1);
+    check('confirm before set-up is refused', !r.success, r);
+    r = await api('totp_setup', {}, TS1);
+    const sec = r.data.secret;
+    check('set-up gives a secret and an otpauth link', r.success && /^[A-Z2-7]{32}$/.test(sec) && r.data.uri.indexOf('otpauth://totp/Etel%20Track%3Atwostep%40x.et?secret=' + sec) === 0, r.data);
+    r = await api('totp_confirm', { code: '000000' }, TS1);
+    check('a wrong code does not turn it on', !r.success, r);
+    r = await api('totp_confirm', { code: totpAt(sec, stepNow()) }, TS1);
+    const rec = r.data.recovery;
+    check('the right code turns it on and gives 8 recovery codes', r.success && rec.length === 8 && /^[a-z2-9]{4}-[a-z2-9]{4}$/.test(rec[0]), r);
+    r = await api('sec_status', {}, TS1);
+    check('status: on, 8 recovery codes left', r.data.totp_on === true && r.data.recovery_left === 8, r.data);
+    r = await api('users_list', {}, T);
+    check('the Team list shows who uses two-step', r.data.users.filter(x => x.email === 'twostep@x.et')[0].totp_on === 1);
+    r = await api('login', { email: 'twostep@x.et', password: 'two-step-pass-1' });
+    check('now the password alone gives NO token, only a ticket', r.success && r.data.need_2fa === true && !r.data.token && /^[a-f0-9]{48}$/.test(r.data.ticket), r);
+    let tk = r.data.ticket;
+    r = await api('login_totp', { ticket: tk, code: '111111' });
+    check('a wrong code is refused (401)', r._status === 401 && !r.data, r);
+    r = await api('login_totp', { ticket: 'f'.repeat(48), code: totpAt(sec, stepNow() + 1) });
+    check('an unknown ticket is refused', r._status === 401 && r.restart === true, r);
+    const goodCode = totpAt(sec, stepNow() + 1);   // the next 30 seconds are accepted too (phone clock a little fast); the step used for set-up is not
+    r = await api('login_totp', { ticket: tk, code: goodCode });
+    const TS2 = r.data && r.data.token;
+    check('the right code gives the token', r.success && /^[a-f0-9]{64}$/.test(TS2), r);
+    r = await api('login', { email: 'twostep@x.et', password: 'two-step-pass-1' });
+    r = await api('login_totp', { ticket: r.data.ticket, code: goodCode });
+    check('the same code cannot be used twice (replay)', r._status === 401, r);
+    r = await api('login', { email: 'twostep@x.et', password: 'two-step-pass-1' });
+    r = await api('login_totp', { ticket: r.data.ticket, code: rec[0] });
+    const TS3 = r.data && r.data.token;
+    check('a recovery code signs in', r.success && /^[a-f0-9]{64}$/.test(TS3), r);
+    r = await api('login', { email: 'twostep@x.et', password: 'two-step-pass-1' });
+    const tkR = r.data.ticket;
+    r = await api('login_totp', { ticket: tkR, code: rec[0] });
+    check('a recovery code works only once', r._status === 401, r);
+    for (let i = 0; i < 4; i++) { r = await api('login_totp', { ticket: tkR, code: '22222' + i }); }
+    r = await api('login_totp', { ticket: tkR, code: rec[1] });
+    check('after 5 wrong codes the ticket is dead, even with a good code (429)', r._status === 429 && r.restart === true, r);
+    r = await api('audit_list', {}, T);
+    check('audit log has the failed two-step tries and the recovery sign-in', r.data.rows.some(x => x.action === 'login_2fa_failed') && r.data.rows.some(x => x.detail === 'Signed in with a recovery code'), r.data.rows.slice(0, 4));
+    r = await api('sec_status', {}, TS3);
+    check('status counts the used recovery codes (7 left)', r.data.recovery_left === 7, r.data);
+    check('status lists the open sessions of this person', r.data.sessions.length >= 3, r.data.sessions.length);
+    const other = r.data.sessions.filter(x => !x.current)[0].id;
+    r = await api('session_revoke', { id: other }, TS3);
+    check('one other device can be signed out', r.success, r);
+    r = await api('session_revoke_others', {}, TS3);
+    r = await api('me', {}, TS1);
+    check('"sign out others" ends the other sessions', r._status === 401, r);
+    r = await api('me', {}, TS3);
+    check('...but not this one', r.success && r.data.totp_on === true, r);
+    r = await api('totp_disable', { password: 'wrong-wrong-wrong', code: rec[2] }, TS3);
+    check('turning off needs the right password', !r.success, r);
+    r = await api('totp_disable', { password: 'two-step-pass-1', code: '000000' }, TS3);
+    check('turning off needs a right code', !r.success, r);
+    r = await api('recovery_new', { password: 'two-step-pass-1', code: '000000' }, TS3);
+    check('new recovery codes need a current code', !r.success, r);
+    r = await api('user_totp_reset', { id: tsId }, HO);
+    check('an officer cannot reset two-step of others', !r.success && r._status === 403, r);
+    r = await api('user_totp_reset', { id: tsId }, T);
+    check('an admin can reset two-step of a person who lost the phone', r.success, r);
+    r = await api('me', {}, TS3);
+    check('the reset signs that person out everywhere', r._status === 401, r);
+    r = await api('login', { email: 'twostep@x.et', password: 'two-step-pass-1' });
+    check('after the reset the password alone works again', r.success && /^[a-f0-9]{64}$/.test(r.data.token), r);
+    const TS4 = r.data.token;
+    r = await api('totp_setup', {}, TS4); const sec2 = r.data.secret;
+    r = await api('totp_confirm', { code: totpAt(sec2, stepNow()) }, TS4);
+    const rec2 = r.data.recovery;
+    r = await api('totp_disable', { password: 'two-step-pass-1', code: rec2[0] }, TS4);
+    check('a person can turn two-step off with password and a recovery code', r.success, r);
+    r = await api('sec_status', {}, TS4);
+    check('...and it is off', r.data.totp_on === false && r.data.recovery_left === 0, r.data);
+    r = await api('user_totp_reset', { id: 1 }, T);
+    check('an admin cannot reset their own two-step here', !r.success, r);
+
+    // the rule "two-step is required" (set in the config file)
+    const srvP = spawn('php', ['-S', '127.0.0.1:8103', '-t', root], { env: Object.assign({}, baseEnv, { TRK_REQUIRE_2FA: 'all', TRK_ETELID_KEY: EKEY, TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/' }), stdio: 'ignore' });
+    await sleep(800);
+    const apiP = async (action, data, token) => (await (await fetch('http://127.0.0.1:8103/api/boot.php?action=' + action, { method: 'POST', headers: token ? { 'X-Track-Token': token } : {}, body: JSON.stringify(data || {}) })).json());
+    r = await apiP('login', { email: 'twostep@x.et', password: 'two-step-pass-1' });
+    const TP = r.data.token;
+    check('required: a person without two-step gets a limited session (must_2fa)', r.success && r.data.must_2fa === true, r);
+    r = await apiP('fleet_live', {}, TP);
+    check('required: normal pages are refused until two-step is set up (403)', r.success === false && r.must_2fa === true, r);
+    r = await apiP('me', {}, TP);
+    check('required: me still works and says what is missing', r.success && r.data.must_2fa === true, r);
+    r = await apiP('totp_disable', {}, TP);
+    r = await apiP('totp_setup', {}, TP); const sec3 = r.data.secret;
+    r = await apiP('totp_confirm', { code: totpAt(sec3, stepNow()) }, TP);
+    const rec3 = r.data.recovery;
+    r = await apiP('fleet_live', {}, TP);
+    check('required: after set-up the pages open', r.success, r);
+    r = await apiP('totp_disable', { password: 'two-step-pass-1', code: rec3[0] }, TP);
+    check('required: it cannot be turned off again (403)', !r.success && r.status !== 200, r);
+    r = await apiP('login_etelid', { identifier: 'ET-100', password: 'good-pass-123' });
+    check('required: EtelID sign-in is not blocked (EtelID has its own two-step)', r.success && r.data.must_2fa === false, r);
+    r = await apiP('fleet_live', {}, r.data.token);
+    check('required: an EtelID session opens the pages', r.success, r);
+    srvP.kill();
+    await api('user_totp_reset', { id: tsId }, T);
+
+    console.log('Phase 7: backups, retention, who looked');
+    const BKEY = 'backup-key-0123456789abcdef';
+    const bdir = process.env.TRK_DRIVER === 'mysql' ? path.join(root, 'api', 'data', 'backups') : path.join(path.dirname(dbFile), 'backups');
+    const phpq = (code, env) => execFileSync('php', ['-r', 'require "' + path.join(root, 'api', 'lib', 'core.php') + '"; ' + code], { env: Object.assign({}, baseEnv, env || {}) }).toString().trim();
+    const restoreCli = (file, extra, env) => { try { return { code: 0, out: execFileSync('php', [path.join(root, 'api', 'restore.php'), file].concat(extra), { env: Object.assign({}, baseEnv, { TRK_BACKUP_KEY: BKEY }, env || {}) }).toString() }; } catch (e) { return { code: e.status, out: String(e.stdout) }; } };
+    // the cron worker made backups in the earlier parts of this test: start this part with none
+    if (fs.existsSync(bdir)) { fs.readdirSync(bdir).filter(f => /\.etkbak/.test(f)).forEach(f => fs.unlinkSync(path.join(bdir, f))); }
+    r = await api('vehicle_save', { plate: 'BAK-1', agency_id: agId, speed_limit: 40 }, T);
+    const bakVid = r.data.id;
+    r = await api('backup_list', {}, HO);
+    check('backups are for national admins only (403)', r._status === 403, r);
+    r = await api('backup_list', {}, T);
+    check('no backup yet: the list says so and warns', r.success && r.data.backups.length === 0 && r.data.stale === true && r.data.encrypted_on === true, r.data);
+    r = await api('backup_run', {}, T);
+    const bFile = r.data.file;
+    check('a backup is made (encrypted, because a key is set)', r.success && /\.etkbak\.enc$/.test(bFile) && r.data.rows > 10, r);
+    r = await api('backup_list', {}, T);
+    check('the list shows it, no warning, and the retention rules', r.data.backups.length === 1 && r.data.backups[0].encrypted === true && r.data.stale === false && r.data.retention.alerts === 365 && r.data.retention.audit === 730, r.data);
+    const dl = await fetch(BASE + '/api/boot.php?action=backup_download', { method: 'POST', headers: { 'X-Track-Token': T }, body: JSON.stringify({ name: bFile }) });
+    const bytes = Buffer.from(await dl.arrayBuffer());
+    check('the backup downloads, and the file does not show the data (encrypted)', dl.status === 200 && bytes.slice(0, 8).toString() === 'ETKENC1\n' && bytes.indexOf('admin@x.et') < 0 && bytes.indexOf('BAK-1') < 0, bytes.length);
+    // decrypt it here, the way the restore program does, to see what is inside
+    const zlib = require('zlib');
+    const salt = bytes.slice(8, 24), dkey = cryptoM.pbkdf2Sync(BKEY, salt, 100000, 32, 'sha256');
+    let off = 24, idx = 0; const parts = [];
+    while (off + 4 <= bytes.length) {
+      const len = bytes.readUInt32BE(off), iv = bytes.slice(off + 4, off + 16), tag = bytes.slice(off + 16, off + 32), ct = bytes.slice(off + 32, off + 32 + len);
+      const dc = cryptoM.createDecipheriv('aes-256-gcm', dkey, iv); dc.setAAD(Buffer.from([0, 0, 0, idx++])); dc.setAuthTag(tag);
+      const pt = Buffer.concat([dc.update(ct), dc.final()]); off += 32 + len;
+      if (pt.toString() === 'ETK-END') { break; } parts.push(pt);
+    }
+    const lines = zlib.gunzipSync(Buffer.concat(parts)).toString().trim().split('\n').map(x => JSON.parse(x));
+    check('inside: a header, every row, and an end mark with the counts', lines[0].etel_track_backup === 1 && lines[lines.length - 1].end === true && lines.filter(x => x.t === 'trk_vehicles' && x.r.plate === 'BAK-1').length === 1 && lines[lines.length - 1].counts.trk_vehicles === lines.filter(x => x.t === 'trk_vehicles').length, lines[lines.length - 1]);
+    check('sessions, failed-login records and the send queue are not in the backup', !lines.some(x => ['trk_sessions', 'trk_attempts', 'trk_outbox', 'trk_login2'].indexOf(x.t) >= 0));
+    // go wrong, then restore
+    r = await api('vehicle_delete', { id: bakVid }, T);
+    r = await api('vehicle_get', { id: bakVid }, T);
+    check('(the vehicle is deleted after the backup)', !r.success, r);
+    let rs = restoreCli(path.join(bdir, bFile), []);
+    check('restore refuses to run without --yes', rs.code === 1 && /--yes/.test(rs.out), rs);
+    rs = restoreCli(path.join(bdir, bFile), ['--yes'], { TRK_BACKUP_KEY: 'another-wrong-key-0123456789' });
+    check('restore with a wrong key is refused', rs.code === 2 && /decrypt/.test(rs.out), rs);
+    const tam = Buffer.from(bytes); tam[tam.length - 40] ^= 1;
+    fs.writeFileSync(path.join(bdir, 'etel-track-20200101-000000-aaaaaa.etkbak.enc'), tam);
+    rs = restoreCli(path.join(bdir, 'etel-track-20200101-000000-aaaaaa.etkbak.enc'), ['--yes']);
+    check('a changed (tampered) backup is refused', rs.code === 2 && /decrypt/.test(rs.out), rs);
+    rs = restoreCli(path.join(bdir, bFile), ['--yes']);
+    check('restore works with the right key', rs.code === 0 && /trk_vehicles: \d+/.test(rs.out), rs);
+    r = await api('vehicle_get', { id: bakVid }, T);
+    check('the deleted vehicle is back after the restore', r.success && r.data.vehicle.plate === 'BAK-1', r);
+    r = await api('me', {}, T);
+    check('people who were signed in stay signed in', r.success, r);
+    r = await api('login', { email: 'twostep@x.et', password: 'two-step-pass-1' });
+    check('and the restored users can sign in', r.success && !!r.data.token, r);
+    // plain backup by the cron worker (it has no key), then damage it
+    await runCronA();
+    const plain = fs.readdirSync(bdir).filter(f => /\.etkbak$/.test(f))[0];
+    check('the night worker also makes a backup (plain here: no key in its settings)', !!plain, fs.readdirSync(bdir));
+    if (plain) {
+      const pb = fs.readFileSync(path.join(bdir, plain));
+      fs.writeFileSync(path.join(bdir, 'cut.etkbak'), pb.slice(0, Math.floor(pb.length / 2)));
+      rs = restoreCli(path.join(bdir, 'cut.etkbak'), ['--yes']);
+      check('a backup that is cut short is refused (nothing is changed)', rs.code === 2, rs);
+      rs = restoreCli(path.join(bdir, plain), ['--yes']);
+      check('a plain backup restores', rs.code === 0, rs);
+      fs.unlinkSync(path.join(bdir, 'cut.etkbak'));
+    }
+    r = await api('backup_delete', { name: 'etel-track-20200101-000000-aaaaaa.etkbak.enc' }, T);
+    check('a backup can be deleted', r.success, r);
+    r = await api('backup_download', { name: '../../config.php' }, T);
+    check('a wrong file name is refused (no path tricks)', r._status === 404, r);
+
+    // retention: old rows go, recent rows stay
+    const old = Math.floor(Date.now() / 1000) - 800 * 86400, recent = Math.floor(Date.now() / 1000) - 5 * 86400;
+    phpq('q("INSERT INTO trk_audit (user_id, user_name, action, detail, ip, ts) VALUES (0, \'x\', \'old_test\', \'old\', \'\', ' + old + ')"); q("INSERT INTO trk_audit (user_id, user_name, action, detail, ip, ts) VALUES (0, \'x\', \'recent_test\', \'recent\', \'\', ' + recent + ')");' +
+      'q("INSERT INTO trk_alerts (vehicle_id, type, severity, message, lat, lng, ts) VALUES (' + bakVid + ', \'speed\', \'warning\', \'old alert\', 0, 0, ' + (old) + ')");' +
+      'q("INSERT INTO trk_positions (vehicle_id, ts, lat, lng, speed, heading, ign, bat) VALUES (' + bakVid + ', ' + (old) + ', 7, 38, 0, 0, 0, 0)");' +
+      'q("INSERT INTO trk_positions (vehicle_id, ts, lat, lng, speed, heading, ign, bat) VALUES (' + bakVid + ', ' + recent + ', 7, 38, 0, 0, 0, 0)");');
+    const cnt = (sql) => parseInt(phpq('echo q_val("' + sql + '");'), 10);
+    check('(test rows are in)', cnt("SELECT COUNT(*) FROM trk_audit WHERE action = 'old_test'") === 1 && cnt('SELECT COUNT(*) FROM trk_positions WHERE vehicle_id = ' + bakVid) === 2);
+    await runCronA();
+    check('retention: old audit, alert and GPS rows are deleted', cnt("SELECT COUNT(*) FROM trk_audit WHERE action = 'old_test'") === 0 && cnt("SELECT COUNT(*) FROM trk_alerts WHERE message = 'old alert'") === 0 && cnt('SELECT COUNT(*) FROM trk_positions WHERE vehicle_id = ' + bakVid + ' AND ts < ' + (old + 86400)) === 0);
+    check('retention: recent rows stay', cnt("SELECT COUNT(*) FROM trk_audit WHERE action = 'recent_test'") === 1 && cnt('SELECT COUNT(*) FROM trk_positions WHERE vehicle_id = ' + bakVid) === 1);
+    r = await api('audit_list', {}, T);
+    check('the clean-up is written in the audit log', r.data.rows.some(x => x.action === 'retention' && /trk_audit/.test(x.detail)), r.data.rows.slice(0, 3));
+    r = await api('backup_list', {}, T);
+    check('the list shows when the clean-up last ran', r.data.retention.last_run > 0, r.data.retention);
+
+    // who looked at what
+    r = await api('driver_save', { name: 'Looked At', agency_id: agId }, T);
+    const lkId = r.data.id;
+    await api('driver_get', { id: lkId }, T); await api('driver_get', { id: lkId }, T);
+    r = await api('history', { id: kVid, from: recent, to: recent + 3600 }, T); const hr = r; await api('history', { id: kVid, from: recent, to: recent + 3600 }, T);
+    await api('report', { from: recent, to: recent + 86400 }, T);
+    await api('report_pdf', { from: recent, to: recent + 86400 }, T);
+    r = await api('audit_list', {}, T);
+    const av = (a) => r.data.rows.filter(x => x.action === a);
+    check('who looked: a driver profile is written once, not twice (10 minute rule)', av('view_driver').filter(x => x.detail === 'Looked At').length === 1, av('view_driver'));
+    check('who looked: a route view is written with plate and times', av('view_route').filter(x => /^CON-1 /.test(x.detail)).length === 1, [hr._status, hr.message, av('view_route')]);
+    check('who looked: report views are written', av('view_report').length >= 2, av('view_report'));
+    check('who looked: it says who (name)', av('view_driver')[0].user_name === 'National Admin');
+    if (process.env.TRK_DRIVER === 'mysql') { fs.rmSync(bdir, { recursive: true, force: true }); }
 
     console.log('Sign-out and brute force');
     r = await api('logout', {}, T);

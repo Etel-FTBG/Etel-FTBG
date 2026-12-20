@@ -120,6 +120,7 @@ function act_history($u) {
     $rows = q_all('SELECT ts, lat, lng, speed, heading, ign FROM trk_positions WHERE vehicle_id = ? AND ts >= ? AND ts <= ? ORDER BY ts LIMIT 40000',
         array((int)$v['id'], $r[0], $r[1]));
     $st = trk_trip_stats($rows);
+    trk_audit_view($u, 'view_route', $v['plate'] . ' ' . date('Y-m-d H:i', $r[0]) . ' to ' . date('Y-m-d H:i', $r[1]));
     $pts = array();
     foreach (trk_downsample($rows, 2500) as $p) {
         $pts[] = array((int)$p['ts'], (float)$p['lat'], (float)$p['lng'], (float)$p['speed'], (int)$p['heading']);
@@ -132,5 +133,6 @@ function act_history($u) {
 function act_report($u) {
     $r = trk_range();
     if ($r[1] - $r[0] > 31 * 86400) { fail('Choose at most 31 days'); }
+    trk_audit_view($u, 'view_report', date('Y-m-d', $r[0]) . ' to ' . date('Y-m-d', $r[1]));
     ok(trk_report_data($u, $r[0], $r[1]));
 }
