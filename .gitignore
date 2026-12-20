@@ -79,3 +79,7 @@ EtelGebeya/storage/test-sessions/
 # EtelTrack: live server config holds the database password
 EtelTrack/api/config.php
 EtelTrack/api/data/*.sqlite*
+
+# Etel Track backups and the local database (never commit data)
+EtelTrack/api/data/backups/
+EtelTrack/api/data/*.sqlite*

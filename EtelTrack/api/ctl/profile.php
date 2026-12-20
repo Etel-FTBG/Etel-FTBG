@@ -111,6 +111,7 @@ function act_drivers_list($u) {
 function act_driver_get($u) {
     trk_ensure_profile();
     $d = trk_load_driver($u, arg('id', 0));
+    trk_audit_view($u, 'view_driver', $d['name']);   // personal data: who looked
     $v = q_one('SELECT * FROM trk_vehicles WHERE driver_id = ?', array((int)$d['id']));
     $res = array('driver' => trk_public_driver($d, true), 'docs' => trk_docs_of('driver', $d['id']),
         'vehicle' => null, 'stats' => null, 'alerts' => array());

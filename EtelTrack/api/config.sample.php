@@ -39,3 +39,13 @@ define('TRK_SMTP_USER', '');              // the full mailbox address, for examp
 define('TRK_SMTP_PASS', '');              // the mailbox password
 // Only for the web address of the cron worker (api/cron.php?key=...). 24+ random characters, or leave empty to allow the command line only.
 define('TRK_CRON_KEY', '');
+
+// Hardening (Phase 7), all optional.
+// Make two-step login (authenticator app) required: '' = nobody, 'admin', 'officer' (admins and officers) or 'all'.
+define('TRK_REQUIRE_2FA', '');
+// Encrypt the nightly backups. 16+ random characters. KEEP THIS KEY SAFE: an encrypted backup cannot be opened without it. Leave empty for plain backups.
+define('TRK_BACKUP_KEY', '');
+// define('TRK_BACKUP_KEEP', 14);              // how many backups to keep
+// define('TRK_BACKUP_POSITIONS_DAYS', 30);    // days of GPS history inside each backup
+// How long old data is kept (days). Too small values are ignored.
+// define('TRK_KEEP_ALERTS_DAYS', 365); define('TRK_KEEP_AUDIT_DAYS', 730); define('TRK_KEEP_DAILY_DAYS', 365);

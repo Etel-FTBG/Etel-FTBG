@@ -9,6 +9,7 @@
     { id: 'reports', label: 'Reports', icon: 'chart', role: 'viewer' },
     { id: 'drivers', label: 'Drivers', icon: 'user', role: 'viewer' },
     { id: 'notify', label: 'Notifications', icon: 'phone', role: 'viewer' },
+    { id: 'security', label: 'My security', icon: 'shield', role: 'viewer' },
     { sep: 'Manage', role: 'admin' },
     { id: 'vehicles', label: 'Vehicles', icon: 'truck', role: 'admin' },
     { id: 'team', label: 'Team', icon: 'users', role: 'admin' },
@@ -44,13 +45,13 @@
   TRK.signedOut = showLogin;
 
   /* Two ways in: email + password, or EtelID (checked by EtelID itself; shown only when the server has it set up) */
-  var mode = 'email', etelidOn = false;
+  var mode = 'email', etelidOn = false, ticket = null;
   function setMode(m) {
     mode = m;
     var id = $('#lg-email');
     $('#lg-id-label').textContent = m === 'etelid' ? 'EtelID, phone or FIN' : t('Email');
     id.type = m === 'etelid' ? 'text' : 'email'; id.autocomplete = 'username';
-    $('#lg-code-box').classList.add('hidden'); $('#lg-code').value = ''; $('#lg-err').textContent = '';
+    ticket = null; $('#lg-code-box').classList.add('hidden'); $('#lg-code').value = ''; $('#lg-err').textContent = '';
     $('#lg-mode').textContent = t(m === 'etelid' ? 'Sign in with email' : 'Sign in with EtelID');
     $('#lg-mode').classList.toggle('hidden', !etelidOn);
     try { localStorage.setItem('trk_mode', m); } catch (e) { }
@@ -60,18 +61,26 @@
   $('#login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var b = $('#lg-btn'); b.disabled = true; $('#lg-err').textContent = '';
-    var call = mode === 'etelid'
-      ? TRK.api('login_etelid', { identifier: $('#lg-email').value, password: $('#lg-pass').value, totp_code: $('#lg-code').value })
-      : TRK.api('login', { email: $('#lg-email').value, password: $('#lg-pass').value });
+    var call = ticket
+      ? TRK.api('login_totp', { ticket: ticket, code: $('#lg-code').value })
+      : (mode === 'etelid'
+        ? TRK.api('login_etelid', { identifier: $('#lg-email').value, password: $('#lg-pass').value, totp_code: $('#lg-code').value })
+        : TRK.api('login', { email: $('#lg-email').value, password: $('#lg-pass').value }));
     call.then(function (r) {
       b.disabled = false;
+      if (r.success && r.data.need_2fa) {      // the password was right: now the code from the authenticator app
+        ticket = r.data.ticket; $('#lg-code-box').classList.remove('hidden'); $('#lg-code').value = ''; $('#lg-code').focus();
+        $('#lg-code-box span').textContent = '6-digit code from your authenticator app (or a recovery code)';
+        $('#lg-err').textContent = ''; return;
+      }
       if (!r.success) {
+        if (r.restart) { ticket = null; $('#lg-code-box').classList.add('hidden'); $('#lg-code').value = ''; $('#lg-pass').value = ''; }
         if (r.requires_2fa) { $('#lg-code-box').classList.remove('hidden'); $('#lg-code').focus(); }
         $('#lg-err').textContent = r.message || 'Could not sign in'; return;
       }
-      $('#lg-pass').value = ''; $('#lg-code').value = '';
+      ticket = null; $('#lg-pass').value = ''; $('#lg-code').value = ''; $('#lg-code-box').classList.add('hidden');
       TRK.token = r.data.token; sessionStorage.setItem('trk_token', TRK.token);
-      TRK.user = r.data.user;
+      TRK.user = r.data.user; TRK.user.must_2fa = !!r.data.must_2fa;
       start();
     });
   });
@@ -169,6 +178,7 @@
   function route() {
     if (!TRK.user) { return; }
     var p = parse(), v = TRK.views[p.id];
+    if (TRK.user.must_2fa && p.id !== 'security') { location.hash = '#/security'; return; }   // two-step login is required: set it up first
     var allowed = v && TRK.can(v.role || 'viewer') && !(v.national && TRK.user.agency_id !== 0);
     if (!allowed) { location.hash = '#/live'; return; }
     if (TRK.cur && TRK.cur.unmount) { TRK.cur.unmount(); }

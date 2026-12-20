@@ -109,6 +109,11 @@ function trk_migrate() {
         types VARCHAR(160) NOT NULL DEFAULT '', min_sev VARCHAR(10) NOT NULL DEFAULT 'all', active TINYINT NOT NULL DEFAULT 1,
         created INT NOT NULL, last_ts INT NOT NULL DEFAULT 0, last_code INT NOT NULL DEFAULT 0, fails INT NOT NULL DEFAULT 0)$eng";
 
+    // Hardening (Phase 7): two-step login tickets (a person who passed the password but not yet the code)
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_login2 (
+        id $id, user_id INT NOT NULL, ticket_hash VARCHAR(64) NOT NULL, expires INT NOT NULL, tries INT NOT NULL DEFAULT 0,
+        UNIQUE (ticket_hash))$eng";
+
     foreach ($t as $sql) { $pdo->exec($sql); }
 
     // New columns on vehicles (MySQL has no IF NOT EXISTS for columns, so ignore "already there").
@@ -127,6 +132,14 @@ function trk_migrate() {
     try { $pdo->exec("ALTER TABLE trk_vehicles ADD COLUMN imei VARCHAR(40) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
     try { $pdo->exec('ALTER TABLE trk_vehicles ADD COLUMN temp_max INT NOT NULL DEFAULT 0'); } catch (Exception $e) { }
     try { $pdo->exec('ALTER TABLE trk_vehicles ADD COLUMN sens_json TEXT NULL'); } catch (Exception $e) { }
+    // Phase 7: two-step login (authenticator app) and what each session was made by
+    try { $pdo->exec("ALTER TABLE trk_users ADD COLUMN totp_secret VARCHAR(64) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
+    try { $pdo->exec('ALTER TABLE trk_users ADD COLUMN totp_on TINYINT NOT NULL DEFAULT 0'); } catch (Exception $e) { }
+    try { $pdo->exec('ALTER TABLE trk_users ADD COLUMN totp_last INT NOT NULL DEFAULT 0'); } catch (Exception $e) { }
+    try { $pdo->exec('ALTER TABLE trk_users ADD COLUMN totp_rec TEXT NULL'); } catch (Exception $e) { }
+    try { $pdo->exec("ALTER TABLE trk_sessions ADD COLUMN via VARCHAR(8) NOT NULL DEFAULT 'pw'"); } catch (Exception $e) { }
+    try { $pdo->exec("ALTER TABLE trk_sessions ADD COLUMN ip VARCHAR(45) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
+    try { $pdo->exec("ALTER TABLE trk_sessions ADD COLUMN ua VARCHAR(120) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
     // Phase 2: the EtelID a person signs in with
     try { $pdo->exec("ALTER TABLE trk_users ADD COLUMN etel_id VARCHAR(40) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
 
@@ -171,6 +184,9 @@ function trk_ensure_profile() {
         q_val('SELECT alerted FROM trk_documents LIMIT 1');
         q_val('SELECT COUNT(*) FROM trk_sens');
         q_val('SELECT COUNT(*) FROM trk_shares');
+        q_val('SELECT COUNT(*) FROM trk_login2');
+        q_val('SELECT totp_secret, totp_on, totp_last, totp_rec FROM trk_users LIMIT 1');
+        q_val('SELECT via, ip, ua FROM trk_sessions LIMIT 1');
         q_val('SELECT COUNT(*) FROM trk_apikeys');
         q_val('SELECT COUNT(*) FROM trk_hooks');
         q_val('SELECT imei, temp_max, sens_json FROM trk_vehicles LIMIT 1');

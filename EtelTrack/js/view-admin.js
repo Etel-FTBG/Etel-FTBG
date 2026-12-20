@@ -102,13 +102,19 @@
     TRK.api('users_list').then(function (r) {
       if (!U || !r.success) { return; }
       U.rows = r.data.users;
-      var h = '<table class="tbl"><thead><tr><th>' + t('Name') + '</th><th>' + t('Role') + '</th><th>' + t('Agency') + '</th><th>Last sign-in</th><th></th></tr></thead><tbody>';
+      var h = '<table class="tbl"><thead><tr><th>' + t('Name') + '</th><th>' + t('Role') + '</th><th>' + t('Agency') + '</th><th>Two-step</th><th>Last sign-in</th><th></th></tr></thead><tbody>';
       U.rows.forEach(function (u) {
         h += '<tr><td><b>' + esc(u.name) + '</b><br><small class="muted">' + esc(u.email) + '</small></td><td><span class="pill">' + esc(u.role) + '</span>' + (u.active == 1 ? '' : ' <span class="pill" style="color:var(--red)">off</span>') + '</td>' +
-          '<td>' + esc(agName(u.agency_id)) + '</td><td>' + (u.last_login > 0 ? TRK.dt(u.last_login) : 'never') + '</td>' +
+          '<td>' + esc(agName(u.agency_id)) + '</td><td>' + (u.totp_on == 1 ? '<span class="st ok">On</span>' + (u.id === TRK.user.id ? '' : ' <button class="btn sm ghost" data-2r="' + u.id + '" title="For a person who lost the phone">Reset</button>') : '<span class="muted">Off</span>') + '</td><td>' + (u.last_login > 0 ? TRK.dt(u.last_login) : 'never') + '</td>' +
           '<td class="row gap end"><button class="icon-btn" data-e="' + u.id + '" aria-label="Edit">' + TRK.icon('edit') + '</button>' + (u.id === TRK.user.id ? '' : '<button class="icon-btn" data-d="' + u.id + '" aria-label="Delete">' + TRK.icon('trash') + '</button>') + '</td></tr>';
       });
       $('#tm-tbl').innerHTML = h + '</tbody></table>';
+      TRK.$$('#tm-tbl [data-2r]').forEach(function (b) { b.onclick = function () {
+        var u = U.rows.filter(function (x) { return x.id == b.getAttribute('data-2r'); })[0];
+        TRK.confirm('Reset two-step login of ' + u.name + '? They are signed out everywhere and can set it up again. Use this when the phone is lost.', 'Reset', function () {
+          TRK.api('user_totp_reset', { id: u.id }).then(function (r) { TRK.toast(r.success ? 'Two-step login reset' : r.message, r.success ? 'good' : 'bad'); loadUsers(); });
+        });
+      }; });
       TRK.$$('#tm-tbl [data-e]').forEach(function (b) { b.onclick = function () { userForm(U.rows.filter(function (x) { return x.id == b.getAttribute('data-e'); })[0]); }; });
       TRK.$$('#tm-tbl [data-d]').forEach(function (b) { b.onclick = function () { var u = U.rows.filter(function (x) { return x.id == b.getAttribute('data-d'); })[0]; TRK.confirm('Delete ' + u.name + '?', 'Delete', function () { TRK.api('user_delete', { id: u.id }).then(function (r2) { TRK.toast(r2.success ? 'Person deleted' : r2.message, r2.success ? 'good' : 'bad'); loadUsers(); }); }); }; });
     });

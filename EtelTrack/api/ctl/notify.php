@@ -103,6 +103,7 @@ function trk_report_title($u) {
 function act_report_pdf($u) {
     $r = trk_range();
     if ($r[1] - $r[0] > 31 * 86400) { fail('Choose at most 31 days'); }
+    trk_audit_view($u, 'view_report', 'PDF ' . date('Y-m-d', $r[0]) . ' to ' . date('Y-m-d', $r[1]));
     $pdf = trk_report_pdf($u, $r[0], $r[1], trk_report_title($u));
     ok(array('name' => 'etel-track-report-' . date('Y-m-d', $r[0]) . '.pdf', 'pdf_b64' => base64_encode($pdf)));
 }

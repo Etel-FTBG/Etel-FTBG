@@ -37,7 +37,7 @@ function act_users_list($u) {
     $u = trk_user('admin');
     trk_ensure_profile();
     $sc = trk_scope_sql($u, 'agency_id');
-    $rows = q_all('SELECT id, name, email, role, agency_id, active, last_login, etel_id FROM trk_users WHERE ' . $sc[0] . ' ORDER BY name', $sc[1]);
+    $rows = q_all('SELECT id, name, email, role, agency_id, active, last_login, etel_id, totp_on FROM trk_users WHERE ' . $sc[0] . ' ORDER BY name', $sc[1]);
     ok(array('users' => $rows));
 }
 

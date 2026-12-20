@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/../lib/schema.php';
 require_once __DIR__ . '/../lib/etelid.php';
+require_once __DIR__ . '/../lib/totp.php';
 
 function trk_password_ok($p) {
     return strlen($p) >= 10 && strlen($p) <= 200;
@@ -39,6 +40,7 @@ function rate_hits_safe($k, $w) { try { return rate_hits($k, $w); } catch (Excep
 function rate_add_safe($k) { try { rate_add($k); } catch (Exception $e) { } }
 
 function act_login($u) {
+    trk_ensure_profile();   // an older database gets the newer columns first
     $email = strtolower(clean_str(arg('email', ''), 190));
     $pass = (string)arg('password', '');
     $k1 = 'login:' . client_ip();
@@ -53,19 +55,29 @@ function act_login($u) {
         trk_audit(null, 'login_failed', $email);
         fail('Email or password is not correct', 401);
     }
+    // Two-step login: the password was right, now the code from the authenticator app
+    if (isset($row['totp_on']) && (int)$row['totp_on'] === 1) {
+        $tk = bin2hex(random_bytes(24));
+        q('DELETE FROM trk_login2 WHERE expires < ?', array(time()));
+        q('INSERT INTO trk_login2 (user_id, ticket_hash, expires) VALUES (?,?,?)', array((int)$row['id'], hash('sha256', $tk), time() + 300));
+        ok(array('need_2fa' => true, 'ticket' => $tk));
+    }
     trk_start_session($row, 'Signed in');
 }
 
 // Makes the session token and sends the answer. Used by both sign-in ways.
-function trk_start_session($row, $how) {
+function trk_start_session($row, $how, $via = 'pw') {
     $tok = bin2hex(random_bytes(32));
-    q('INSERT INTO trk_sessions (token_hash, user_id, expires, created) VALUES (?,?,?,?)',
-        array(hash('sha256', $tok), (int)$row['id'], time() + TRK_SESSION_SEC, time()));
+    $ua = isset($_SERVER['HTTP_USER_AGENT']) ? clean_str($_SERVER['HTTP_USER_AGENT'], 120) : '';
+    q('INSERT INTO trk_sessions (token_hash, user_id, expires, created, via, ip, ua) VALUES (?,?,?,?,?,?,?)',
+        array(hash('sha256', $tok), (int)$row['id'], time() + TRK_SESSION_SEC, time(), $via, client_ip(), $ua));
     q('UPDATE trk_users SET last_login = ? WHERE id = ?', array(time(), (int)$row['id']));
     q('DELETE FROM trk_sessions WHERE expires < ?', array(time()));
     $me = array('id' => (int)$row['id'], 'name' => $row['name'], 'email' => $row['email'], 'role' => $row['role'], 'agency_id' => (int)$row['agency_id']);
     trk_audit($me, 'login', $how);
-    ok(array('token' => $tok, 'user' => $me, 'expires' => time() + TRK_SESSION_SEC));
+    require_once __DIR__ . '/../lib/totp.php';
+    $must = trk_2fa_required_for($row['role']) && (int)$row['totp_on'] !== 1 && $via !== 'etelid';
+    ok(array('token' => $tok, 'user' => $me, 'expires' => time() + TRK_SESSION_SEC, 'must_2fa' => $must));
 }
 
 // Sign in with EtelID: EtelID checks the password (and the two-step code). Only people an admin linked may enter.
@@ -100,7 +112,7 @@ function act_login_etelid($u) {
         trk_audit(null, 'login_denied', 'EtelID ' . $eid . ' has no Etel Track access');
         fail('Your EtelID is correct, but it has no access to Etel Track. Ask an administrator to add it.', 403);
     }
-    trk_start_session($row, 'Signed in with EtelID');
+    trk_start_session($row, 'Signed in with EtelID', 'etelid');
 }
 
 function act_logout($u) {
@@ -113,5 +125,6 @@ function act_me($u) {
     $u = trk_user('viewer');
     $ag = (int)$u['agency_id'] ? q_val('SELECT name FROM trk_agencies WHERE id = ?', array((int)$u['agency_id'])) : 'All agencies';
     ok(array('id' => (int)$u['id'], 'name' => $u['name'], 'email' => $u['email'], 'role' => $u['role'],
-        'agency_id' => (int)$u['agency_id'], 'agency_name' => $ag ? $ag : '-'));
+        'agency_id' => (int)$u['agency_id'], 'agency_name' => $ag ? $ag : '-',
+        'totp_on' => (int)$u['totp_on'] === 1, 'must_2fa' => (function_exists('trk_2fa_blocked') ? trk_2fa_blocked($u) : false)));
 }
