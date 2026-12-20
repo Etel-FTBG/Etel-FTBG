@@ -19,6 +19,13 @@ return array(
         'pages'    => array( '/' ),
         'disallow' => array( '/api/', '/Etel-Madeya/api/', '/admin', '/controller.php' ),
     ),
+    /* 20 Dec 2026: sign-in names for staff and apps. Nobody should find them in a search: robots.txt says Disallow: / and there is no sitemap.
+     * docs/ETET_NAMES5.md. */
+    'driver.etel.et' => array( 'private' => true, 'pages' => array(), 'disallow' => array( '/' ) ),
+    'staff.etel.et'  => array( 'private' => true, 'pages' => array(), 'disallow' => array( '/' ) ),
+    'agent.etel.et'  => array( 'private' => true, 'pages' => array(), 'disallow' => array( '/' ) ),
+    'equb.etel.et'   => array( 'private' => true, 'pages' => array(), 'disallow' => array( '/' ) ),
+    'admin.etel.et'  => array( 'private' => true, 'pages' => array(), 'disallow' => array( '/' ) ),
     /* shop.etel.et (the Market): robots.txt only. Its sitemap is the Market's own /sitemap.xml (EtelGebeya SeoController), so the .htaccess
      * sitemap rule does NOT include this name. docs/ETET_SHOP.md. */
     'shop.etel.et' => array(

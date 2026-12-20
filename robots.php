@@ -8,6 +8,7 @@ header( 'X-Content-Type-Options: nosniff' );
 $h = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : '';
 $sh = is_file( __DIR__ . '/short-hosts.php' ) ? include __DIR__ . '/short-hosts.php' : array();
 if ( $h !== '' && is_array( $sh ) && isset( $sh[ $h ] ) ) {
+    if ( ! empty( $sh[ $h ]['private'] ) ) { echo "User-agent: *\nDisallow: /\n"; exit; }   /* staff and app sign-in names: keep everything out of search */
     $o = "User-agent: *\nAllow: /\n\n";
     foreach ( $sh[ $h ]['disallow'] as $d ) { $o .= 'Disallow: ' . $d . "\n"; }
     echo $o . "\nSitemap: https://" . $h . "/sitemap.xml\n";
