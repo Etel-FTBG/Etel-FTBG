@@ -60,4 +60,4 @@ or open this in a browser (it should answer `OK,...`):
 
     https://track.etel.et/api/device.php?id=TRK-00001&key=SECRET&lat=7.0621&lng=38.4763
 
-An example sketch is in `device/etel_track_tracker.ino` (not yet tested on real hardware).
+The sketch for the ESP32-CAM + SIM800L + NEO-6M parts is `device/etel_track_tracker.ino`; wiring and the bench test are in `device/HARDWARE.md`. The program logic is checked on a computer (`tools/sketch_check/run.js`), not yet on real hardware.

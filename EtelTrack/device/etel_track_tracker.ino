@@ -1,110 +1,201 @@
 /*
-  ETEL TRACK - example tracker sketch  (ESP32 + GPS module + GSM/4G modem)
+  ETEL TRACK - tracker sketch for:  ESP32-CAM (AI-Thinker) + SIM800L (or SIM7600/A7670) + GY-NEO6MV2 GPS
 
-  STATUS: example written from the server's API. NOT yet run on real hardware.
-  Treat it as a starting point and test it with the simulator and a bench setup first.
+  STATUS: the program logic is tested on a computer (tools/sketch_check: fake modem and GPS talking to the real
+  server code). It has NOT been run on real hardware yet. Read device/HARDWARE.md first (wiring and bench test).
 
-  Libraries (Arduino Library Manager): TinyGSM, ArduinoHttpClient, TinyGPSPlus
-  Wiring (change the pins below to match your board):
-    GPS  TX -> GPIO 4 (ESP32 RX2)     GPS RX -> GPIO 2
-    Modem TX -> GPIO 16 (ESP32 RX1)   Modem RX -> GPIO 17
-  Modem choice: SIM7600 / A7670 can use HTTPS (recommended).
-                SIM800L cannot do modern HTTPS: it needs plain HTTP (see DEVICE_API.md).
+  Arduino IDE: board "AI Thinker ESP32-CAM". Libraries (Library Manager): TinyGSM, ArduinoHttpClient, TinyGPSPlus.
+  The ESP32-CAM has no USB: upload with a USB-to-serial (FTDI) adapter or the ESP32-CAM-MB base, GPIO0 to GND while uploading.
 
-  What it does: every few seconds, if the GPS has a fix, send one point to
-  https://track.etel.et/api/device.php . If there is no network, points are kept in memory
-  (last 60) and sent together later as one batch.
+  What it does: reads the GPS. Every few seconds (fast while driving, slow while parked) it saves a point.
+  It sends the saved points to https://track.etel.et/api/device.php in one request. No signal: points wait in memory
+  (last 120, about 30 minutes of driving) and are sent together later. The LED tells you what is happening (HARDWARE.md).
 */
 
-#define TINY_GSM_MODEM_SIM7600          // SIM7600/A7670: use this. For SIM800L use TINY_GSM_MODEM_SIM800
+// ---------- SETTINGS: change these ----------
+#define MODEM_IS_SIM800   1        // 1 = SIM800L (2G, plain http only)   0 = SIM7600 / A7670 (4G, https)
+
+#ifndef APN
+#define APN         "internet"                 // Ethio telecom data APN: check with your SIM
+#endif
+#ifndef HOST
+#define HOST        "track.etel.et"            // your server
+#endif
+#ifndef DEVICE_ID
+#define DEVICE_ID   "TRK-00001"                // tracker code from the Vehicles page
+#endif
+#ifndef DEVICE_KEY
+#define DEVICE_KEY  "PASTE_THE_24_CHARACTER_KEY"   // secret key (shown once when the vehicle is made). Never share it.
+#endif
+#ifndef DEVICE_PATH
+#define DEVICE_PATH "/api/device.php"
+#endif
+
+#define SEND_MOVING_SEC   10       // while driving (10 s gives the best driving score)
+#define SEND_IDLE_SEC     30       // engine on, standing still (only with the ignition wire)
+#define SEND_PARKED_SEC   120      // parked: saves mobile data and database space
+#define MAX_BUFFER        120      // points kept when there is no network
+#define BATCH_SIZE        30       // points per request (the server accepts up to 100)
+
+// Pins on the ESP32-CAM header (see HARDWARE.md). -1 switches a feature off.
+#define PIN_GPS_RX        13       // GPS module TX  -> this pin
+#define PIN_MOD_RX        14       // SIM800L TXD    -> this pin
+#define PIN_MOD_TX        15       // SIM800L RXD    <- this pin
+#define PIN_LED           2        // status LED (with a 220 ohm resistor) to GND
+#define PIN_IGNITION      -1       // 16 when the ignition wire is connected through the divider; -1 = guess from speed
+#define PIN_SOS           -1       // emergency button to GND (needs a free pin; -1 = off)
+// --------------------------------------------
+
+#if MODEM_IS_SIM800
+  #define TINY_GSM_MODEM_SIM800
+  #define MODEM_BAUD 9600
+  #define HOST_PORT  80            // SIM800L cannot do modern https. See HARDWARE.md before using it outside the bench.
+  #define USE_TLS    0
+#else
+  #define TINY_GSM_MODEM_SIM7600
+  #define MODEM_BAUD 115200
+  #define HOST_PORT  443
+  #define USE_TLS    1
+#endif
+#ifdef TEST_HOST_PORT              // computer test only
+  #undef HOST_PORT
+  #define HOST_PORT TEST_HOST_PORT
+  #undef USE_TLS
+  #define USE_TLS 0
+#endif
+
 #include <TinyGsmClient.h>
 #include <ArduinoHttpClient.h>
 #include <TinyGPSPlus.h>
-
-// ---------- SETTINGS: change these ----------
-const char APN[]        = "internet";                 // Ethio telecom APN: check with your SIM
-const char HOST[]       = "track.etel.et";            // your server
-const int  PORT         = 443;                        // 443 = HTTPS, 80 = plain HTTP
-const char PATH[]       = "/api/device.php";
-const char DEVICE_ID[]  = "TRK-00001";                // from the Vehicles page
-const char DEVICE_KEY[] = "PASTE_THE_24_CHARACTER_KEY";
-const int  SEND_MOVING_SEC = 15;                      // while driving
-const int  SEND_PARKED_SEC = 120;                     // while parked (saves data and database space)
-const int  PIN_IGNITION = 34;                         // optional: wire the ignition (12 V via divider) to this pin, or -1
-const int  PIN_SOS      = 35;                         // optional: emergency button to this pin (active LOW), or -1
-// --------------------------------------------
+#include <time.h>
 
 HardwareSerial SerialGPS(2);
 HardwareSerial SerialMod(1);
 TinyGsm modem(SerialMod);
 TinyGPSPlus gps;
-
-struct Point { uint32_t ts; double lat, lng; float spd; int hdg; int ign; int sos; };
-Point buf[60]; int nbuf = 0;
-unsigned long lastSend = 0;
-
-#if PORT == 443
+#if USE_TLS
   TinyGsmClientSecure net(modem);
 #else
   TinyGsmClient net(modem);
 #endif
-HttpClient http(net, HOST, PORT);
+HttpClient http(net, HOST, HOST_PORT);
 
-void connectNet() {
-  if (modem.isNetworkConnected() && modem.isGprsConnected()) return;
-  modem.waitForNetwork(20000L);
-  modem.gprsConnect(APN);
+struct Point { uint32_t ts; double lat, lng; float spd; int hdg; int ign; int sos; };
+Point buf[MAX_BUFFER]; int nbuf = 0;
+unsigned long lastSave = 0, lastTry = 0, lastOkMs = 0;
+uint32_t lastTs = 0;
+int failures = 0;
+bool lastSendOk = false;
+bool lastSos = false;
+
+// ---------- status LED ----------
+// no GPS fix: fast blink | fix but not sent yet: double blink | all good: one short blink every 3 s | sending: on
+void ledStatus(bool fix) {
+  if (PIN_LED < 0) return;
+  unsigned long t = millis();
+  bool on;
+  if (!fix) on = (t / 150) % 2;
+  else if (!lastSendOk) { unsigned long p = t % 2000; on = (p < 120) || (p > 300 && p < 420); }
+  else on = (t % 3000) < 100;
+  digitalWrite(PIN_LED, on ? HIGH : LOW);
 }
 
-bool postBatch() {
-  // JSON batch: {"id":..,"key":..,"points":[{ts,lat,lng,spd,hdg,ign,sos},...]}
+// ---------- network ----------
+bool connectNet() {
+  if (modem.isNetworkConnected() && modem.isGprsConnected()) return true;
+  if (!modem.waitForNetwork(20000L)) return false;
+  return modem.gprsConnect(APN);
+}
+
+// Send the oldest points (up to BATCH_SIZE). Returns true when the server said OK.
+bool postBatch(int n) {
   String j = String("{\"id\":\"") + DEVICE_ID + "\",\"key\":\"" + DEVICE_KEY + "\",\"points\":[";
-  for (int i = 0; i < nbuf; i++) {
+  for (int i = 0; i < n; i++) {
     if (i) j += ",";
     j += "{\"ts\":" + String(buf[i].ts) + ",\"lat\":" + String(buf[i].lat, 6) + ",\"lng\":" + String(buf[i].lng, 6) +
          ",\"spd\":" + String(buf[i].spd, 1) + ",\"hdg\":" + String(buf[i].hdg) + ",\"ign\":" + String(buf[i].ign) +
          ",\"sos\":" + String(buf[i].sos) + "}";
   }
   j += "]}";
-  http.beginRequest();
-  http.post(PATH, "application/json", j);
-  http.endRequest();
+  http.setHttpResponseTimeout(15000);
+  int err = http.post(DEVICE_PATH, "application/json", j);
+  if (err != 0) { http.stop(); return false; }
   int code = http.responseStatusCode();
-  String body = http.responseBody();         // "OK,<server unix time>"
-  return code == 200 && body.startsWith("OK");
+  String body = http.responseBody();          // "OK,<server unix time>"
+  http.stop();
+  Serial.print("server: "); Serial.print(code); Serial.print(" "); Serial.println(body);
+  if (code == 403) { Serial.println("WRONG tracker code or key"); }
+  // 200 OK = saved. 422 = the server found no valid point in this batch: drop it, or it would block the queue forever.
+  return (code == 200 && body.startsWith("OK")) || code == 422;
+}
+
+void dropFirst(int n) {
+  for (int i = n; i < nbuf; i++) buf[i - n] = buf[i];
+  nbuf -= n;
+}
+
+// Called now and then: send what is waiting. Failing for a long time restarts the modem.
+void trySend() {
+  if (nbuf == 0) return;
+  if (!connectNet()) { failures++; lastSendOk = false; }
+  else {
+    int n = nbuf < BATCH_SIZE ? nbuf : BATCH_SIZE;
+    if (postBatch(n)) { dropFirst(n); failures = 0; lastSendOk = true; lastOkMs = millis(); }
+    else { failures++; lastSendOk = false; }
+  }
+  if (failures == 6) { Serial.println("no luck: reconnecting"); modem.gprsDisconnect(); }
+  if (failures >= 18) { Serial.println("no luck: restarting the modem"); modem.restart(); failures = 0; }
+}
+
+// ---------- GPS ----------
+uint32_t gpsUnixTime() {
+  struct tm t = {};
+  t.tm_year = gps.date.year() - 1900; t.tm_mon = gps.date.month() - 1; t.tm_mday = gps.date.day();
+  t.tm_hour = gps.time.hour(); t.tm_min = gps.time.minute(); t.tm_sec = gps.time.second();
+  return (uint32_t)mktime(&t);                // the ESP32 runs in UTC, so this is a UTC unix time
 }
 
 void setup() {
-  Serial.begin(115200);
-  SerialGPS.begin(9600, SERIAL_8N1, 4, 2);
-  SerialMod.begin(115200, SERIAL_8N1, 16, 17);
+  Serial.begin(115200);                       // USB-serial adapter, only for testing at the bench
+  if (PIN_LED >= 0) pinMode(PIN_LED, OUTPUT);
   if (PIN_SOS >= 0) pinMode(PIN_SOS, INPUT_PULLUP);
   if (PIN_IGNITION >= 0) pinMode(PIN_IGNITION, INPUT);
+  SerialGPS.setRxBufferSize(1024);
+  SerialGPS.begin(9600, SERIAL_8N1, PIN_GPS_RX, -1);
+  SerialMod.setRxBufferSize(1024);
+  SerialMod.begin(MODEM_BAUD, SERIAL_8N1, PIN_MOD_RX, PIN_MOD_TX);
+  delay(1000);
+  Serial.println("Etel Track tracker starting");
   modem.restart();
-  connectNet();
+  Serial.println(connectNet() ? "network ready" : "no network yet (will keep trying)");
 }
 
 void loop() {
   while (SerialGPS.available()) gps.encode(SerialGPS.read());
 
-  bool fix = gps.location.isValid() && gps.location.age() < 3000;
-  bool moving = fix && gps.speed.kmph() >= 3;
+  bool fix = gps.location.isValid() && gps.location.age() < 3000 && gps.date.isValid() && gps.time.isValid();
+  double kmh = fix ? gps.speed.kmph() : 0;
+  bool moving = fix && kmh >= 3;
   bool sos = (PIN_SOS >= 0) && digitalRead(PIN_SOS) == LOW;
-  unsigned long interval = (moving || sos ? SEND_MOVING_SEC : SEND_PARKED_SEC) * 1000UL;
+  bool ignOn = (PIN_IGNITION >= 0) ? (digitalRead(PIN_IGNITION) == HIGH) : moving;
+  unsigned long sec = (moving || sos) ? SEND_MOVING_SEC : (ignOn ? SEND_IDLE_SEC : SEND_PARKED_SEC);
+  bool sosEdge = sos && !lastSos; lastSos = sos;
 
-  if (fix && gps.date.isValid() && gps.time.isValid() && millis() - lastSend >= interval) {
-    lastSend = millis();
-    // Unix time from the GPS clock (always correct, no RTC needed)
-    struct tm t = {};
-    t.tm_year = gps.date.year() - 1900; t.tm_mon = gps.date.month() - 1; t.tm_mday = gps.date.day();
-    t.tm_hour = gps.time.hour(); t.tm_min = gps.time.minute(); t.tm_sec = gps.time.second();
-    uint32_t ts = (uint32_t)mktime(&t);       // the ESP32 runs in UTC, so this is a UTC unix time
-
-    if (nbuf < 60) {
-      buf[nbuf++] = { ts, gps.location.lat(), gps.location.lng(), (float)gps.speed.kmph(), (int)gps.course.deg(),
-                      PIN_IGNITION >= 0 ? (digitalRead(PIN_IGNITION) ? 1 : 0) : (moving ? 1 : 0), sos ? 1 : 0 };
+  // Save a point
+  if (fix && (sosEdge || lastSave == 0 || millis() - lastSave >= sec * 1000UL)) {
+    uint32_t ts = gpsUnixTime();
+    if (ts != lastTs) {                       // never two points in the same second
+      lastSave = millis(); lastTs = ts;
+      if (nbuf >= MAX_BUFFER) dropFirst(1);   // memory full: forget the oldest
+      buf[nbuf++] = { ts, gps.location.lat(), gps.location.lng(), (float)kmh, (int)gps.course.deg(), ignOn ? 1 : 0, sos ? 1 : 0 };
+      lastTry = 0;                            // send soon
     }
-    connectNet();
-    if (modem.isGprsConnected() && postBatch()) nbuf = 0;   // sent: clear the buffer; failed: keep and retry
   }
+  // Send. Retry about every 10 s while something is waiting.
+  unsigned long wait = (nbuf >= BATCH_SIZE && lastSendOk) ? 0UL : 10000UL;   // a backlog is sent without pause while it works
+  if (nbuf > 0 && (lastTry == 0 || millis() - lastTry >= wait)) {
+    lastTry = millis();
+    trySend();
+  }
+  ledStatus(fix);
 }
