@@ -1,7 +1,7 @@
 // Ride app, colours C3: the colours the admin chose reach the Ride app. Needs Playwright (node) and the PHP test server
 // (php -S 127.0.0.1:8765 -t delivery, test database, demo admin 0900000000 / admin1234, two-step rule off).   node delivery/tests/ui_ride_colors.js
 // The admin saves real colours through the real API; the Ride page (served by a small static server) gets the real answer of get_brand_colors.
-//  1 untouched: no <style id=etel-colors>, no html attribute, Ride keeps its blue (#1F7BFF) and the old main button
+//  1 untouched: no <style id=etel-colors>, no html attribute, Ride keeps its gold accent (#B8860B, Dagi 20 Dec 2026) and the old main button
 //  2 light colours saved: active tab bar, tab text and the "More options" link follow the accent; the main button follows the main colour
 //  3 dark: the light colour does NOT leak into dark; a dark colour saved shows only in dark
 //  4 the last answer is kept: with the server down the colours stay (no flash of the old colour)
@@ -45,7 +45,8 @@ const AREAS = [{ id: 1, code: 'hawassa', name: 'Hawassa', name_am: 'Hawassa', la
   // 1 untouched
   let o = await open('light', 'live'); let r = await probe(o.p);
   t('untouched light: no colour style, no attribute', !r.style && !r.attrP && !r.attrA, JSON.stringify(r));
-  t('untouched light: tab bar is the ETEL blue #1F7BFF', r.bar === 'rgb(31, 123, 255)', r.bar);
+  t('untouched light: tab bar is the Ride gold #B8860B', r.bar === 'rgb(184, 134, 11)', r.bar);
+  t('untouched light: active tab text is dark gold #8A6100 (AA)', r.txt === 'rgb(138, 97, 0)', r.txt);
   const oldBtn = r.btn; t('untouched: the main button keeps its old look (not forced)', !!oldBtn, oldBtn);
   const oldMore = r.more; await o.ctx.close();
   // 2 light colours
@@ -68,7 +69,7 @@ const AREAS = [{ id: 1, code: 'hawassa', name: 'Hawassa', name_am: 'Hawassa', la
   await keep.close();
   // 3 dark: light colour must not leak; dark default stays
   o = await open('dark', 'live'); r = await probe(o.p);
-  t('dark (only light colours saved): the light accent does not leak, dark blue #4D94FF stays', r.bar === 'rgb(77, 148, 255)', r.bar);
+  t('dark (only light colours saved): the light accent does not leak, dark gold #F6C22B stays', r.bar === 'rgb(246, 194, 43)', r.bar);
   await o.ctx.close();
   await api('admin_brand_colors_save', { colors: { accent: { l: '#0A6B5C', d: '#5FD0BE' }, primary: { l: '#E8A317' } } }, tok);
   o = await open('dark', 'live'); r = await probe(o.p);
@@ -77,7 +78,7 @@ const AREAS = [{ id: 1, code: 'hawassa', name: 'Hawassa', name_am: 'Hawassa', la
   // 5 nothing saved + server does not answer
   await api('admin_brand_colors_reset', {}, tok);
   o = await open('light', 'down'); r = await probe(o.p);
-  t('nothing saved, server down: ETEL colours, no colour style', !r.style && r.bar === 'rgb(31, 123, 255)', JSON.stringify(r));
+  t('nothing saved, server down: ETEL colours, no colour style', !r.style && r.bar === 'rgb(184, 134, 11)', JSON.stringify(r));
   t('nothing saved, server down: no page error from the colour script', !o.errs.some(e => /colou?r/i.test(e)), o.errs.join('|'));
   await o.ctx.close();
   // 6 reset after being custom
@@ -85,7 +86,7 @@ const AREAS = [{ id: 1, code: 'hawassa', name: 'Hawassa', name_am: 'Hawassa', la
   o = await open('light', 'live'); r = await probe(o.p); t('before reset: custom', r.style && r.attrA, JSON.stringify(r));
   await api('admin_brand_colors_reset', {}, tok);
   await o.p.evaluate(() => window.__etelColors && window.__etelColors.refresh()); await o.p.waitForTimeout(900); r = await probe(o.p);
-  t('after reset: style and attributes are gone, blue is back', !r.style && !r.attrA && !r.attrP && r.bar === 'rgb(31, 123, 255)', JSON.stringify(r));
+  t('after reset: style and attributes are gone, gold is back', !r.style && !r.attrA && !r.attrP && r.bar === 'rgb(184, 134, 11)', JSON.stringify(r));
   await o.ctx.close();
   await api('admin_brand_colors_reset', {}, tok);
   console.log(fails.length ? fails.map(f => ' FAIL ' + f).join('\n') + '\n' : '', pass + ' passed, ' + fails.length + ' failed'); await b.close(); srv.close();
