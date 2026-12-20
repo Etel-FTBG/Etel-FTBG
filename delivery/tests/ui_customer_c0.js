@@ -63,12 +63,12 @@ const AUDIT = () => {
     t(tag + ': no text under 13px', a.small.length === 0, a.small.slice(0, 6).join(' | '));
     // the city chip: inside the header, not floating, covers nothing
     const chip = await p.evaluate(() => { const c = document.querySelector('.eta-chip'); if (!c) return { none: true };
-      const cr = c.getBoundingClientRect(), pos = getComputedStyle(c).position, inHeader = !!c.closest('.app-header');
+      const cr = c.getBoundingClientRect(), pos = getComputedStyle(c).position, inHeader = !!c.closest('.app-header, #c1-menu');
       const hit = ['.brand-name', '[data-act="toggleCustomerLanguage"]', '.cart-btn', '.avatar-btn', '.brand-logo'].map(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
         return (cr.left < r.right && cr.right > r.left && cr.top < r.bottom && cr.bottom > r.top) ? s : null; }).filter(Boolean);
       return { pos, inHeader, hit, w: Math.round(cr.width), h: Math.round(cr.height) }; });
     t(tag + ': the city chip exists', !chip.none);
-    if (!chip.none) { t(tag + ': the city chip is not floating', chip.pos !== 'fixed', chip.pos); t(tag + ': the city chip is inside the header', chip.inHeader);
+    if (!chip.none) { t(tag + ': the city chip is not floating', chip.pos !== 'fixed', chip.pos); t(tag + ': the city chip sits in the header or the menu (C1 moved it into the menu)', chip.inHeader);
       t(tag + ': the city chip covers no title or button', chip.hit.length === 0, chip.hit.join(',')); }
     // sheets: shop detail and the cart, no emoji / gradient / small text there either, and nothing floats over them
     await p.evaluate(() => { try { cart.push({ id: 1, item_id: 1, name: 'Burger', price: 500, quantity: 1, extras: [], xkey: '' }); toggleCart(); } catch (e) {} }); await p.waitForTimeout(1100);

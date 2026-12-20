@@ -76,6 +76,7 @@ ETEL_I18N.register('customer', {
         lbl_notes:'Notes (optional)', lbl_payment_method:'Payment Method', btn_place_order:'Place Order',
         ph_address:'Search address, shop, landmark…', ph_full_name:'Full name', ph_notes:'Special instructions…',
         pay_telebirr_sub:'Recommended · Instant', pay_wallet_sub:'Ethiopian Wallet',
+        deliver_to:'Deliver to', menu_title:'Menu', menu_profile:'Profile and account', menu_city:'City', menu_language:'Language', menu_theme:'Light or dark', menu_refresh:'Refresh', menu_help:'Help', menu_apps:'Etel apps',
         pay_soon_title:'ETEL Pay - Coming soon', pay_soon_line:'Cash, telebirr and bank transfer work now', pay_soon_short:'Coming soon',
         pay_cash:'Cash', pay_cash_sub:'Pay courier on delivery', pay_bank_sub:'Bank transfer',
         filter_trending:'Trending', filter_top_rated:'Top Rated', filter_fast:'Fast', filter_budget:'Budget', filter_new:'New',
@@ -110,6 +111,7 @@ ETEL_I18N.register('customer', {
         lbl_notes:'ማስታወሻ (አማራጭ)', lbl_payment_method:'የክፍያ ዘዴ', btn_place_order:'ትዕዛዝ ያስገቡ',
         ph_address:'አድራሻ፣ ሱቅ፣ ምልክት ይፈልጉ…', ph_full_name:'ሙሉ ስም', ph_notes:'ልዩ መመሪያዎች…',
         pay_telebirr_sub:'የሚመከር · ፈጣን', pay_wallet_sub:'የኢትዮጵያ ቦርሳ',
+        deliver_to:'ማድረሻ', menu_title:'ምናሌ', menu_profile:'መገለጫ እና መለያ', menu_city:'ከተማ', menu_language:'ቋንቋ', menu_theme:'ብሩህ ወይም ጨለማ', menu_refresh:'አድስ', menu_help:'እገዛ', menu_apps:'የኢተል መተግበሪያዎች',
         pay_soon_title:'ETEL Pay - በቅርቡ', pay_soon_line:'ጥሬ ገንዘብ፣ ቴሌብር እና የባንክ ዝውውር አሁን ይሰራሉ', pay_soon_short:'በቅርቡ',
         pay_cash:'ጥሬ ገንዘብ', pay_cash_sub:'ለተላላኪው በማድረስ ላይ ይክፈሉ', pay_bank_sub:'የባንክ ዝውውር',
         filter_trending:'🔥 ተወዳጅ', filter_top_rated:'ከፍተኛ ደረጃ', filter_fast:'⚡ ፈጣን', filter_budget:'ርካሽ', filter_new:'አዲስ',
@@ -172,11 +174,12 @@ function fmtDate(ts) {
 // ── VIEW SWITCHING ──────────────────────────────────────────────
 function switchCategory(cat) {
     currentView = cat;
+    document.body.setAttribute('data-view', cat);
     const sidebarIcons = ['home','search','orders','favorites','payments'];
     document.querySelectorAll('.sidebar-item').forEach(function(el, i) {
         el.classList.toggle('active', sidebarIcons[i] === cat);
     });
-    const navMap = ['home','favorites','orders','messages','profile'];
+    const navMap = ['home','orders','favorites','messages','profile'];
     document.querySelectorAll('.nav-item').forEach(function(el, i) {
         el.classList.toggle('active', navMap[i] === cat);
     });
