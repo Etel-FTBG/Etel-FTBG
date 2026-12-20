@@ -9,7 +9,7 @@
     var s = document.querySelector('script[src*="courier-k4.js"]');
     return ((s && s.getAttribute('src')) || '../js/courier-k4.js').replace(/js\/courier-k4\.js.*$/, 'img/etel-icons.svg');
   })();
-  var AM = { 'Pick up': '\u1218\u12cd\u1230\u12f5', 'On the way': '\u1260\u1218\u1295\u1308\u12f5', 'Delivered': '\u12f0\u122d\u1237\u120d', 'Pick up at': '\u12a8\u12da\u1205 \u12ed\u12cd\u1230\u12f1\u1366', 'Then deliver to': '\u12a8\u12da\u12eb \u12eb\u12f0\u122d\u1231 \u12c8\u12f0', 'order': '\u1275\u12d5\u12db\u12dd', 'I am at the shop': '\u1231\u1241 \u12f0\u122d\u123b\u1208\u1201', 'Open route': '\u1218\u1295\u1308\u12f5 \u12ad\u1348\u1275', 'Message': '\u1218\u120d\u12a5\u12ad\u1275', 'Ask the shop to confirm in their app': '\u1231\u1241 \u1260\u1218\u1270\u130d\u1260\u122a\u12eb\u12cd \u12a5\u1295\u12f2\u12eb\u1228\u130b\u130d\u1325 \u12ed\u1320\u12ed\u1241', 'Back': '\u1270\u1218\u1208\u1235', 'Show this to': '\u12ed\u1205\u1295 \u12eb\u1233\u12e9\u1366', 'They scan it in their app to confirm pickup': '\u1260\u1218\u1270\u130d\u1260\u122a\u12eb\u1278\u12cd \u12ed\u1243\u1299\u1273\u120d\u1364 \u121b\u1295\u1233\u1271 \u12c8\u12f2\u12eb\u12cd \u12ed\u1228\u130b\u1308\u1323\u120d', 'Waiting for the shop to confirm': '\u1231\u1241 \u12a5\u1235\u12aa\u12eb\u1228\u130b\u130d\u1325 \u1260\u1218\u1320\u1263\u1260\u1245 \u120b\u12ed', 'It moves on by itself when they scan or tap Confirm.': '\u1232\u1243\u1299 \u12c8\u12ed\u121d \u12a0\u1228\u130b\u130d\u1325\u1295 \u1232\u1290\u12a9 \u1260\u122b\u1231 \u12ed\u1240\u1325\u120b\u120d\u1362', 'Pick up ': '\u12eb\u1295\u1231 ' };
+  var AM = { 'Deliver ': '\u12a0\u12f0\u122d\u1235 ', 'They scan it in their app to confirm delivery': '\u1260\u1218\u1270\u130d\u1260\u122a\u12eb\u1278\u12cd \u12ed\u1243\u1299\u1273\u120d\u1364 \u122d\u12ad\u12ad\u1261 \u12c8\u12f2\u12eb\u12cd \u12ed\u1228\u130b\u1308\u1323\u120d', 'Waiting for the customer to confirm': '\u12f0\u1295\u1260\u129b\u12cd \u12a5\u1235\u12aa\u12eb\u1228\u130b\u130d\u1325 \u1260\u1218\u1320\u1263\u1260\u1245 \u120b\u12ed', 'Ask the customer to confirm in their app': '\u12f0\u1295\u1260\u129b\u12cd \u1260\u1218\u1270\u130d\u1260\u122a\u12eb\u12cd \u12a5\u1295\u12f2\u12eb\u1228\u130b\u130d\u1325 \u12ed\u1320\u12ed\u1241', 'Pick up': '\u1218\u12cd\u1230\u12f5', 'On the way': '\u1260\u1218\u1295\u1308\u12f5', 'Delivered': '\u12f0\u122d\u1237\u120d', 'Pick up at': '\u12a8\u12da\u1205 \u12ed\u12cd\u1230\u12f1\u1366', 'Then deliver to': '\u12a8\u12da\u12eb \u12eb\u12f0\u122d\u1231 \u12c8\u12f0', 'order': '\u1275\u12d5\u12db\u12dd', 'I am at the shop': '\u1231\u1241 \u12f0\u122d\u123b\u1208\u1201', 'Open route': '\u1218\u1295\u1308\u12f5 \u12ad\u1348\u1275', 'Message': '\u1218\u120d\u12a5\u12ad\u1275', 'Ask the shop to confirm in their app': '\u1231\u1241 \u1260\u1218\u1270\u130d\u1260\u122a\u12eb\u12cd \u12a5\u1295\u12f2\u12eb\u1228\u130b\u130d\u1325 \u12ed\u1320\u12ed\u1241', 'Back': '\u1270\u1218\u1208\u1235', 'Show this to': '\u12ed\u1205\u1295 \u12eb\u1233\u12e9\u1366', 'They scan it in their app to confirm pickup': '\u1260\u1218\u1270\u130d\u1260\u122a\u12eb\u1278\u12cd \u12ed\u1243\u1299\u1273\u120d\u1364 \u121b\u1295\u1233\u1271 \u12c8\u12f2\u12eb\u12cd \u12ed\u1228\u130b\u1308\u1323\u120d', 'Waiting for the shop to confirm': '\u1231\u1241 \u12a5\u1235\u12aa\u12eb\u1228\u130b\u130d\u1325 \u1260\u1218\u1320\u1263\u1260\u1245 \u120b\u12ed', 'It moves on by itself when they scan or tap Confirm.': '\u1232\u1243\u1299 \u12c8\u12ed\u121d \u12a0\u1228\u130b\u130d\u1325\u1295 \u1232\u1290\u12a9 \u1260\u122b\u1231 \u12ed\u1240\u1325\u120b\u120d\u1362', 'Pick up ': '\u12eb\u1295\u1231 ' };
   function lang() { try { return (localStorage.getItem('etel_lang') || 'en').indexOf('am') === 0 ? 'am' : 'en'; } catch (e) { return 'en'; } }
   function T(s) { return lang() === 'am' && AM[s] ? AM[s] : s; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -57,7 +57,7 @@
   }
 
   /* ---- the pickup QR screen ---- */
-  var qrCode = '', qrId = 0;
+  var qrCode = '', qrId = 0, qrType = 'pickup';
   function chrome() {
     var ov = $('order-qr-overlay'); if (!ov || $('k4-qtop')) return ov;
     var inner = ov.firstElementChild; if (inner) inner.classList.add('k4-card');
@@ -73,7 +73,7 @@
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'k4-qh');
     $('k4-qback').addEventListener('click', function () { if (typeof closeOrderQR === 'function') closeOrderQR(); });
     ask.addEventListener('click', function () {
-      var b = document.querySelector('#active-content button[onclick^="requestPickupConfirmation(' + qrId + ',"]');
+      var b = document.querySelector('#active-content button[onclick^="' + (qrType === 'delivery' ? 'requestDeliveryConfirmation(' : 'requestPickupConfirmation(') + qrId + ',"]');
       if (typeof closeOrderQR === 'function') closeOrderQR();
       if (b) b.click();
     });
@@ -88,16 +88,14 @@
       try {
         var ov = chrome(), o = (window._activeOrders || []).filter(function (x) { return x.id === orderId; })[0] || {};
         if (ov) {
-          qrId = orderId; qrCode = o.order_code || ''; ov.setAttribute('data-k4t', type);
-          var shop = o.sg_business_name || o.from_zone || '';
-          $('k4-qh').textContent = (type === 'pickup' ? T('Pick up ') : '') + qrCode;
-          $('k4-qsteps').innerHTML = type === 'pickup' ? steps(0) : steps(1);
+          qrId = orderId; qrCode = o.order_code || ''; qrType = type; ov.setAttribute('data-k4t', type);
+          var del = type === 'delivery', who = del ? (o.recipient_name || '') : (o.sg_business_name || o.from_zone || '');
+          $('k4-qh').textContent = (del ? T('Deliver ') : T('Pick up ')) + qrCode;
+          $('k4-qsteps').innerHTML = del ? steps(1) : steps(0);
           $('k4-qcode').textContent = qrCode;
-          if (type === 'pickup') {
-            $('order-qr-title').textContent = T('Show this to') + ' ' + shop; $('order-qr-sub').textContent = T('They scan it in their app to confirm pickup');
-            var nb = $('k4-qnote'); nb.querySelector('b').textContent = T('Waiting for the shop to confirm'); nb.querySelector('span').textContent = T('It moves on by itself when they scan or tap Confirm.');
-            $('k4-qask').querySelector('span').textContent = T('Ask the shop to confirm in their app');
-          }
+          $('order-qr-title').textContent = T('Show this to') + ' ' + who; $('order-qr-sub').textContent = T(del ? 'They scan it in their app to confirm delivery' : 'They scan it in their app to confirm pickup');
+          var nb = $('k4-qnote'); nb.querySelector('b').textContent = T(del ? 'Waiting for the customer to confirm' : 'Waiting for the shop to confirm'); nb.querySelector('span').textContent = T('It moves on by itself when they scan or tap Confirm.');
+          $('k4-qask').querySelector('span').textContent = T(del ? 'Ask the customer to confirm in their app' : 'Ask the shop to confirm in their app');
           $('k4-qback').focus();
         }
       } catch (e) { /* the old QR box still works */ }
