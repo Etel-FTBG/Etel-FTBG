@@ -8,7 +8,9 @@ root = os.path.abspath(os.path.join(__file__, '..', '..', '..', '..'))
 read = lambda p: open(os.path.join(root, p), encoding='utf-8', errors='replace').read()
 bad = []
 login = read('delivery/login.html')
-if 'etel-ride-home.js' not in login or login.count('etelRideHome(') < 4:
+# G1: the sign-in code moved out of login.html into js/signin-*.js (code unchanged), so count the calls in all of them
+logic = login + ''.join(read('delivery/js/' + f) for f in ('signin-core.js', 'signin-init.js', 'signin-legacy.js'))
+if 'etel-ride-home.js' not in login or logic.count('etelRideHome(') < 4:
     bad.append('login.html must load etel-ride-home.js and pass every ride/ target through etelRideHome')
 for f in ('admin.html', 'customer.html', 'servicegiver.html', 'index.html', 'ride/index.html', 'driver/index.html', 'courier/index.html', 'courier/courier-index.html'):
     if 'etel-ride-home.js?v=2' not in read('delivery/' + f):

@@ -61,7 +61,7 @@ const contrast = (sel) => {
 (async () => {
   await new Promise(res => srv.listen(0, '127.0.0.1', res)); const HOST = 'http://127.0.0.1:' + srv.address().port; const b = await chromium.launch();
   const PAGES = [
-    { name: 'login', url: '/delivery/login.html', main: '#del-etelid-btn', second: 'button.del-auth-ghost', footer: '.del-auth-foot', create: "button.del-auth-ghost" },
+    { name: 'login', url: '/delivery/login.html', main: '#del-etelid-btn', second: '#si-create', footer: '#si-secure', create: '#si-create' },
     { name: 'admin-login', url: '/delivery/admin-login.html', main: '#del-etelid-btn', second: '#del-sso-btn', footer: '.del-auth-foot', create: null }
   ];
   for (const pg of PAGES) {
@@ -99,12 +99,12 @@ const contrast = (sel) => {
           const cover = await p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return { missing: true }; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const pts = [[.2, .5], [.5, .5], [.8, .5]]; return { bad: pts.filter(([fx, fy]) => { const el = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); return !(el && (e === el || e.contains(el))); }).length, w: r.width }; }, pg.footer);
           t(tag + 'the footer is not covered by anything', !cover.missing && cover.bad === 0, JSON.stringify(cover));
           if (pg.create) {
-            const cc = await p.evaluate(() => { const e = Array.from(document.querySelectorAll('button')).find(x => /EtelID Account|የ?EtelID መለያ|መለያ/.test(x.textContent) && x.className.indexOf('del-auth-ghost') > -1); if (!e) return { missing: true }; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const pts = [[.1, .5], [.5, .5], [.9, .5]]; return { bad: pts.filter(([fx, fy]) => { const el = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); return !(el && (e === el || e.contains(el))); }).length, h: r.height }; });
+            const cc = await p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return { missing: true }; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const pts = [[.1, .5], [.5, .5], [.9, .5]]; return { bad: pts.filter(([fx, fy]) => { const el = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); return !(el && (e === el || e.contains(el))); }).length, h: r.height }; }, pg.create);
             t(tag + '"Create EtelID Account" is not covered and is at least 44px high', !cc.missing && cc.bad === 0 && cc.h >= 43.5, JSON.stringify(cc));
           }
           if (SHOTS && vw === 390) await p.screenshot({ path: path.join(SHOTS, pg.name + '-' + theme + '-' + lang + '.png'), fullPage: true });
           // the language picker sits inside the card, at its right edge (not floating)
-          const lp = await p.evaluate(() => { const b = document.getElementById('etel-lang-btn'), c = document.querySelector('.del-auth-card'); if (!b || !c) return null; const r = b.getBoundingClientRect(), cr = c.getBoundingClientRect(); return { right: cr.right - r.right, top: r.top - cr.top, pos: getComputedStyle(b).position }; });
+          const lp = await p.evaluate(() => { const b = document.getElementById('etel-lang-btn'), c = document.querySelector('.si-top') || document.querySelector('.del-auth-card'); if (!b || !c) return null; const r = b.getBoundingClientRect(), cr = c.getBoundingClientRect(); return { right: cr.right - r.right, top: r.top - cr.top, pos: getComputedStyle(b).position }; });
           t(tag + 'the language button is inside the card, at the right, not floating', lp && lp.right >= 0 && lp.right <= 24 && lp.top >= 0 && lp.pos !== 'fixed', JSON.stringify(lp));
           if (pg.name === 'login') {
             const hid = await p.evaluate(() => ['fv-register', 'fv-forgot'].map(id => getComputedStyle(document.getElementById(id)).display));
