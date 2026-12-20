@@ -1,0 +1,88 @@
+/* ETEL Agent - A1: the ETEL palette, the sign-in page and the frame (top bar + bottom tabs). Loaded LAST (after app.css and premium.css).
+   Same look as every ETEL app: navy top, white card (dark: carbon), ONE gold main button, gold only for the main button and money.
+   Gold #F6C22B = main button; #B8860B = lines, selected borders, focus; #8A6100 = link and active-tab text (dark: #F6C22B on #2C2715). */
+
+/* ---------- palette (changes the variables the whole app already uses) ---------- */
+:root,html[data-theme=dark]{
+  --c0:#0D0F14;--c1:#0D0F14;--c2:#151922;--page:#0D0F14;--bar:#0D0F14;--card:#151922;--surf:#151922;--field:#0D0F14;--shadow:none;
+  --ink:#E6EBF5;--ink2:#AEB8CC;--line:#2A3140;--gold:#F6C22B;--gold-t:#F6C22B;--gold-dim:#B8860B;--gold-light:#F6C22B;--gold-deep:#B8860B;
+  --ok:#6FD3A4;--warn:#F2B24C;--bad:#FFB4AB;--tint:#2C2715;
+}
+html[data-theme=light]{
+  --c0:#F4F6F9;--c1:#F4F6F9;--c2:#FFFFFF;--page:#F4F6F9;--bar:#FFFFFF;--card:#FFFFFF;--surf:#FFFFFF;--field:#FFFFFF;--shadow:none;
+  --ink:#0E1524;--ink2:#4A5468;--line:#CBD2DC;--gold:#F6C22B;--gold-t:#8A6100;--gold-dim:#B8860B;--gold-light:#8A6100;--gold-deep:#B8860B;
+  --ok:#0F7552;--warn:#8A5A00;--bad:#8A1C14;--tint:#FDF3D3;
+}
+html{color-scheme:light dark}
+html[data-theme=dark]{color-scheme:dark}html[data-theme=light]{color-scheme:light}
+.btn.primary{color:#061230}
+.spin{border-color:rgba(6,18,48,.3);border-top-color:#061230}
+
+/* ---------- top bar ---------- */
+.top{padding:10px var(--s4);gap:10px;border-bottom:1px solid var(--line)}
+.top .logo{width:40px;height:40px;filter:none;border-radius:50%}
+.brand{font:700 18px/1.1 var(--disp);letter-spacing:0;color:var(--ink)}
+.brand small{font:500 13px var(--body);letter-spacing:0;text-transform:none;color:var(--ink2);margin-top:1px}
+.ib.rnd,.tsw{min-width:44px;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ib.rnd svg,.tsw svg{width:22px;height:22px}
+.ib .dot{top:-4px;right:-4px;background:var(--gold);color:#061230;border:2px solid var(--bar)}
+html[data-theme=light] .tsw{background:var(--card)}
+@media (max-width:360px){.top .logo{display:none}}
+
+/* ---------- bottom tabs: Home / Riders / My code (gold centre) / Pay / Me ---------- */
+.nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;align-items:end;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
+.nav a{min-height:56px;border-radius:12px;color:var(--ink2);font-size:13px;font-weight:600}
+.nav a svg{width:24px;height:24px}
+.nav a[aria-current=page]{color:var(--gold-t);background:none;box-shadow:inset 0 3px 0 #B8860B}
+.nav a.mid{position:relative;box-shadow:none;background:none;justify-content:flex-end}
+.nav a.mid .midi{display:grid;place-items:center;width:56px;height:56px;margin-top:-26px;border-radius:50%;background:#F6C22B;color:#061230;border:4px solid var(--bar)}
+.nav a.mid .midi svg{width:26px;height:26px}
+.nav a.mid[aria-current=page]{color:var(--gold-t);box-shadow:none}
+.nav a:focus-visible{outline:2px solid #B8860B;outline-offset:2px}
+
+/* ---------- sign-in page ---------- */
+.sl{min-height:100vh;min-height:100dvh;background:#061230}
+.sl-in{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+.sl-top{padding:14px var(--s4) 34px;color:#F7F5EE}
+.sl-bar{display:flex;align-items:center;gap:12px}
+.sl-logo{width:44px;height:44px;border-radius:50%;flex:none}
+.sl-brand{flex:1;min-width:0}.sl-brand b{display:block;font:700 22px/1.1 var(--disp);color:#fff}.sl-brand small{display:block;font:500 13px var(--body);color:#C9D2E3;margin-top:2px}
+.sl-lang{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 14px var(--body);cursor:pointer}
+.sl-lang svg{width:20px;height:20px}
+.sl-h1{margin:26px 0 0;font:700 clamp(28px,8.4vw,36px)/1.15 var(--disp);color:#fff;letter-spacing:0}
+.sl-gold{color:#F6C22B}
+.sl-tag{margin:10px 0 0;font:400 16px/1.45 var(--body);color:#D5DCEA}
+.sl-badge{display:inline-flex;align-items:center;gap:8px;margin-top:16px;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#F6C22B;font:700 14px var(--body)}
+.sl-badge svg{width:18px;height:18px}
+.sl-sheet{flex:1;margin-top:-12px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border-radius:24px 24px 0 0}
+.sl-sheet .err{margin:0 0 var(--s3)}
+.sl-f{display:block;margin-top:14px}.sl-f:first-of-type{margin-top:0}
+.sl-f>span{display:block;margin:0 0 6px 2px;font:600 14px var(--body);color:var(--ink)}
+.sl-w{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 6px 0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--field)}
+.sl-w:focus-within{border-color:#B8860B;box-shadow:0 0 0 3px rgba(184,134,11,.25)}
+.sl-w>svg{width:22px;height:22px;flex:none;color:var(--ink2)}
+.sl-pre{display:inline-flex;align-items:center;gap:8px;flex:none;padding-right:10px;border-right:1px solid var(--line);font:600 16px var(--body);color:var(--ink)}
+.sl-pre[hidden]{display:none}
+.sl-flag{display:inline-flex;flex-direction:column;width:22px;height:16px;border-radius:3px;overflow:hidden;flex:none}
+.sl-flag i{flex:1}.sl-flag i:nth-child(1){background:#078930}.sl-flag i:nth-child(2){background:#FCDD09}.sl-flag i:nth-child(3){background:#DA121F}
+.sl-i{flex:1;min-width:0;height:50px;border:0;background:transparent;color:var(--ink);font:400 16px var(--body)}
+.sl-i:focus{outline:none}
+.sl-i::placeholder{color:var(--ink2);opacity:1}
+.sl-eye{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.sl-eye svg{width:22px;height:22px}.sl-eye[aria-pressed=true]{color:var(--gold-t)}
+.sl-eye:focus-visible,.sl-lang:focus-visible,.sl-link:focus-visible,.sl-go:focus-visible{outline:2px solid #B8860B;outline-offset:2px}
+.sl-row{display:flex;justify-content:flex-end;margin:6px 0 10px}
+.sl-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:#8A6100;font:700 14px var(--body);text-decoration:underline;text-underline-offset:3px}
+html[data-theme=dark] .sl-link{color:#F6C22B}
+.sl-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:6px 0 0;border:0;border-radius:14px;background:#F6C22B;color:#061230;font:700 16px var(--body);cursor:pointer}
+.sl-go:active{transform:scale(.985)}.sl-go[disabled]{opacity:.7;cursor:default}
+.sl-new{margin:16px 0 0;text-align:center;font:400 14px var(--body);color:var(--ink2)}
+.sl-trust{list-style:none;margin:18px 0 0;padding:0;display:flex;justify-content:center;gap:22px;font:500 13px var(--body);color:var(--ink2)}
+.sl-trust li{display:flex;align-items:center;gap:6px}.sl-trust svg{width:18px;height:18px;flex:none}
+.sl-trust li:first-child svg{color:var(--ok)}
+.sl-trust .sl-link{min-height:44px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.sl-go:active{transform:none}}
+
+/* the light-theme rules of app.css are more specific: match them here */
+html[data-theme=light] .nav a[aria-current=page]{background:none;box-shadow:inset 0 3px 0 #B8860B}
+html[data-theme=light] .nav a.mid[aria-current=page]{box-shadow:none}
