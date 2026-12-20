@@ -857,8 +857,10 @@ Problems seen in the current app (local test, 20 Dec 2026; fix first, PR C0):
 - Floating buttons (refresh, help, apps) cover content; a website footer inside the app.
 - "Set up ETEL Delivery" popup over everything on first open.
 - Gold everywhere; 3-4 stacked buttons per order; gradient placeholder pictures.
-- Payments says "ETE Pay ... pending government approval". OPEN QUESTION for Dagi: show only
-  "Coming soon"? Do not change this text until Dagi answers.
+- Payments says "ETE Pay is built and ready, but is currently pending government approval..."
+  (`js/customer.js`, the ETEL Pay card; the name is also broken there). DECIDED by Dagi 20 Dec 2026:
+  show only "ETEL Pay - Coming soon" (plus "Cash, telebirr and bank transfer work now"). Never mention
+  government approval. Done in C0.
 
 Rules for building:
 - `customer.html` has an ENFORCED CSP with NO inline scripts (`check_customer_csp.py`): every new script is
@@ -873,7 +875,7 @@ Rules for building:
 
 Order, one draft PR each:
 - C0 bugs: fonts, emoji, gradients, text >= 13px, the Hawassa pill overlap, the setup popup only once and
-  never over a sheet.
+  never over a sheet, the ETEL Pay card says only "Coming soon".
 - C1 frame: header (Deliver to + cart + menu), search, bottom tabs Home / Orders / Favorites / Messages /
   Profile, floating buttons and footer moved into the menu, live order strip on top when there is one.
 - C2 Home (P1, P2, P6): hero card, photo categories (`switchCategory`), Order again (from past orders),
