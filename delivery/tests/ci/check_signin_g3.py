@@ -63,8 +63,8 @@ for f in ['login.html', 'js/signin-core.js', 'js/signin-legacy.js']:
 
 # --- cache numbers
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", read('sw.js'))
-if not m or int(m.group(1)) < 430:
-    bad.append('delivery/sw.js CACHE_NAME must be etel-v430 or higher')
+if not m or int(m.group(1)) < 431:
+    bad.append('delivery/sw.js CACHE_NAME must be etel-v431 or higher')
 for f, n in [('signin-core.js', 4), ('signin-legacy.js', 2)]:
     mm = re.search(r'js/%s\?v=(\d+)' % re.escape(f), html)
     if not mm or int(mm.group(1)) < n:
