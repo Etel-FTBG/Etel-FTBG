@@ -60,7 +60,7 @@ function etel_dispatch_order($pdo, $order_id, $exclude = array()) {
     try {
         require_once __DIR__ . '/package_orders.php';
         etel_package_ensure_schema($pdo);   // makes sure the package columns exist before they are read below
-        $q = $pdo->prepare("SELECT o.order_code, o.from_zone, o.to_zone, o.fare_total, o.status, o.courier_id, oa.service_giver_id,
+        $q = $pdo->prepare("SELECT o.order_code, o.from_zone, o.to_zone, o.fare_total, o.status, o.courier_id, oa.service_giver_id, oa.status AS asg_status,
                                    o.order_kind, o.vehicle_class, o.pickup_lat, o.pickup_lng, o.customer_id
                             FROM orders o LEFT JOIN order_assignments oa ON oa.order_id = o.id WHERE o.id = ? LIMIT 1");
         $q->execute(array($order_id));
@@ -70,6 +70,9 @@ function etel_dispatch_order($pdo, $order_id, $exclude = array()) {
         return;
     }
     if (!$o || $o['status'] !== 'pending' || $o['courier_id']) return; // cancelled, or already dispatched
+    // Shop first: no courier is told until the shop taps Start Preparing (api/lib/shop_first.php). The shop's tap calls this again.
+    require_once __DIR__ . '/shop_first.php';
+    if (etel_shop_first_on($pdo) && etel_shop_first_blocks($o['order_kind'], $o['service_giver_id'], $o['asg_status'])) return;
     etel_release_idle_couriers($pdo); // so a courier who just finished a job is a candidate again
     $order_code = $o['order_code']; $from_zone = $o['from_zone']; $to_zone = $o['to_zone'];
     $fare_total = (float)$o['fare_total']; $service_giver_id = (int)$o['service_giver_id'];
