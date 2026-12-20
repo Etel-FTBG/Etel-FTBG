@@ -57,6 +57,8 @@ function summary() {
   var f = fareOf(B.vtype);
   el.textContent = B.vtype && f != null && tripOk() ? (B.open ? t('bk.base', { f: money(f) }) : t('bk.fare', { f: money(f) })) : '';
   if (btn) btn.disabled = !ready();
+  var lb = document.getElementById('bk-golbl');
+  if (lb) lb.textContent = B.vtype && f != null && tripOk() ? t(B.open ? 'bk.book_from' : 'bk.book_v', { v: vname(B.vtype), f: money(f) }) : t('bk.book');
 }
 
 /* ---------------- Google Maps (same key and libraries as the Ride app) ---------------- */
@@ -207,9 +209,9 @@ function view() {
     '<label class="fld"><span>' + esc(t('bk.name')) + '</span><input class="in" id="bk-name" maxlength="60" autocomplete="off" value="' + esc(B.name) + '"></label></section>';
   h += '<h2>' + esc(t('bk.trip')) + '</h2><section class="card" style="margin-top:8px">' +
     '<div class="bv-map" id="bk-map" role="region" aria-label="' + esc(t('bk.map')) + '"><div class="bv-skel skel"></div></div><p class="sub bv-note" id="bk-mapnote" role="status"></p><p class="sub bv-note" id="bk-drv" role="status" aria-live="polite"></p>' +
-    '<label class="fld"><span>' + esc(t('bk.pickup')) + '</span><div class="bv-srch"><input class="in" id="bk-pickup" maxlength="160" autocomplete="off" placeholder="' + esc(t('bk.search_pick')) + '" value="' + esc(B.pickup) + '"><button type="button" class="ib" data-act="bk-loc" aria-label="' + esc(t('bk.loc')) + '" title="' + esc(t('bk.loc')) + '">' + ic('pin') + '</button><button type="button" class="ib' + (B.mode === 'pickup' ? ' on' : '') + '" data-act="bk-mappick" data-m="pickup" aria-label="' + esc(t('bk.on_map')) + '" title="' + esc(t('bk.on_map')) + '">' + ic('map') + '</button></div></label>' +
+    '<label class="fld bv-pt bv-pick"><span>' + esc(t('bk.pickup')) + '</span><div class="bv-srch"><input class="in" id="bk-pickup" maxlength="160" autocomplete="off" placeholder="' + esc(t('bk.search_pick')) + '" value="' + esc(B.pickup) + '"><button type="button" class="ib" data-act="bk-loc" aria-label="' + esc(t('bk.loc')) + '" title="' + esc(t('bk.loc')) + '">' + ic('pin') + '</button><button type="button" class="ib' + (B.mode === 'pickup' ? ' on' : '') + '" data-act="bk-mappick" data-m="pickup" aria-label="' + esc(t('bk.on_map')) + '" title="' + esc(t('bk.on_map')) + '">' + ic('map') + '</button></div></label>' +
     (B.geo ? '<p class="sub" style="margin-top:6px">' + esc(B.geo) + '</p>' : '') +
-    '<label class="fld"><span>' + esc(t('bk.dest')) + '</span><div class="bv-srch"><input class="in" id="bk-dest" maxlength="160" autocomplete="off" placeholder="' + esc(t('bk.search_drop')) + '" value="' + esc(B.dest) + '"><button type="button" class="ib' + (B.mode === 'drop' ? ' on' : '') + '" data-act="bk-mappick" data-m="drop" aria-label="' + esc(t('bk.on_map')) + '" title="' + esc(t('bk.on_map')) + '">' + ic('map') + '</button></div></label>' +
+    '<label class="fld bv-pt bv-drop"><span>' + esc(t('bk.dest')) + '</span><div class="bv-srch"><input class="in" id="bk-dest" maxlength="160" autocomplete="off" placeholder="' + esc(t('bk.search_drop')) + '" value="' + esc(B.dest) + '"><button type="button" class="ib' + (B.mode === 'drop' ? ' on' : '') + '" data-act="bk-mappick" data-m="drop" aria-label="' + esc(t('bk.on_map')) + '" title="' + esc(t('bk.on_map')) + '">' + ic('map') + '</button></div></label>' +
     '<p class="sub bv-note" id="bk-route" role="status">' + (B.routeKm ? esc(t('bk.route', { km: B.routeKm })) : '') + '</p>' +
     '<div class="fld"><span id="bk-lkm">' + esc(t('bk.km')) + '</span><div class="bv-chips" role="group" aria-labelledby="bk-lkm">' + KMS.map(function (k) { return '<button type="button" class="bv-chip' + (!B.open && !B.routeKm && String(B.km) === String(k) ? ' on' : '') + '" data-act="bk-km" data-k="' + k + '" aria-pressed="' + (!B.open && !B.routeKm && String(B.km) === String(k)) + '">' + k + ' km</button>'; }).join('') +
     '<button type="button" class="bv-chip' + (B.open ? ' on' : '') + '" data-act="bk-open" aria-pressed="' + B.open + '">' + esc(t('bk.open')) + '</button></div>' +
@@ -221,7 +223,9 @@ function view() {
     return '<button type="button" class="bv-veh' + (on ? ' on' : '') + (v.online ? '' : ' off') + '" role="radio" aria-checked="' + on + '" data-act="bk-veh" data-v="' + esc(v.type) + '"><span class="bv-pic">' + vimg(v.type, 104) + '</span>' +
       '<span class="bv-txt"><b>' + esc(vname(v.type)) + '</b><small>' + esc(v.online ? t('bk.online', { n: v.online }) : t('bk.none')) + '</small></span>' +
       '<span class="bv-fare" data-bkfare="' + esc(v.type) + '">' + (f == null ? '' : esc(B.open ? t('bk.base', { f: money(f) }) : money(f) + ' ' + t('c.etb'))) + '</span></button>'; }).join('') + '</div>';
-  h += '<p class="bv-sum" id="bk-sum" role="status" aria-live="polite"></p><div style="margin-top:12px"><button class="btn primary" id="bk-go" data-act="bk-go" disabled>' + ic('car') + esc(t('bk.book')) + '</button></div>';
+  var rl = P.S.me && P.S.me.rules, bn = rl && Number(rl.bonus_first);
+  h += '<p class="bv-sum" id="bk-sum" role="status" aria-live="polite"></p>' + (bn > 0 ? '<p class="bv-bonus">' + ic('star') + '<span>' + esc(t('bk.bonus_line', { b: fmt(bn) })) + '</span></p>' : '') +
+    '<div style="margin-top:12px"><button class="btn primary" id="bk-go" data-act="bk-go" disabled>' + ic('car') + '<span id="bk-golbl">' + esc(t('bk.book')) + '</span></button></div>';
   h += '<h2>' + esc(t('bk.list')) + ' <button type="button" class="ib" data-act="bk-refresh" style="min-height:40px;min-width:40px;vertical-align:middle" aria-label="' + esc(t('bk.refresh')) + '">' + ic('refresh') + '</button></h2>';
   if (B.list === null) h += '<div class="err" role="alert">' + esc(t('c.error')) + '</div>';
   else if (!B.list.length) h += '<div class="empty">' + ic('car') + '<p>' + esc(t('bk.list_none')) + '</p></div>';
@@ -229,7 +233,7 @@ function view() {
     var st = t('bk.s.' + x.ride_status); if (st === 'bk.s.' + x.ride_status) st = x.ride_status || '';
     return '<div class="li"><div class="m"><b>' + esc(x.customer) + '</b><small>' + esc(vname(x.vehicle)) + ' · ' + esc(fmt(x.fare)) + ' ' + esc(t('c.etb')) + ' · ' + esc(P.when(x.created_at)) + '</small><small>' + esc(t('bk.b.' + x.bonus)) + '</small></div><div class="r"><span class="chip ' + (x.ride_status === 'completed' ? 'ok' : (x.ride_status === 'cancelled' || x.ride_status === 'expired' ? 'bad' : 'gold')) + '">' + esc(st) + '</span></div></div>'; }).join('') + '</div>';
   setTimeout(after, 0);
-  return P.shell(h);
+  return P.shell('<div class="bkv">' + h + '</div>');
 }
 /* runs after every render: put the (persistent) map back, re-attach the place search, refresh numbers */
 function after() {
