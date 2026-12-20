@@ -23,8 +23,9 @@ for f, t in (('css/customer-c2.css', c2css), ('js/customer-c2.js', c2js)):
 c2js = c2js or ''
 c2css = c2css or ''
 css = [m.group(1) for m in re.finditer(r'<link rel="stylesheet" href="(css/[^"?]+)', html)]
-if css[-3:] != ['css/customer-c0.css', 'css/customer-c1.css', 'css/customer-c2.css']:
-    bad.append('customer-c2.css must be the last stylesheet, after c0 and c1: ' + ','.join(css[-4:]))
+late = [c for c in css if re.match(r'css/customer-c\d+\.css$', c)]
+if late[:3] != ['css/customer-c0.css', 'css/customer-c1.css', 'css/customer-c2.css'] or css[-len(late):] != late:
+    bad.append('customer-c2.css must come after c0 and c1, and all customer-cN.css last (later ones may follow): ' + ','.join(css[-4:]))
 if not re.search(r'<script src="js/customer-c2\.js\?v=\d+"', html):
     bad.append('customer.html must load js/customer-c2.js?v=N')
 elif html.rfind('customer-c2.js') < html.rfind('customer-c1.js'):

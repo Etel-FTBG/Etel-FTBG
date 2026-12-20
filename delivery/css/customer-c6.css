@@ -1,0 +1,80 @@
+/* Customer app C6 (Track order). Loads last. Map first, big arrival time on the map, status in words, steps, courier, actions, points.
+   Gold = the one main thing and money; navy text; green only for done. No gradients, no glow, nothing under 13px. */
+#view-track-order { --c6-line: rgba(6,18,48,.12); --c6-skel: #E3E6EC; background: var(--c0-bg, #F7F5EE); }
+body.dark-theme #view-track-order { --c6-line: rgba(242,244,248,.16); --c6-skel: #232835; background: #0D0F14; }
+#view-track-order > div:nth-child(2) { padding: 12px 16px 40px !important; display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; }
+#view-track-order .app-header { background: var(--c0-surface) !important; border-bottom: 1px solid var(--c6-line); }
+#view-track-order .brand-name { font-size: 16px !important; font-weight: 700; color: var(--c0-text) !important; }
+#view-track-order .brand-location, #view-track-order #track-order-status { font-size: 14px !important; color: var(--c0-muted) !important; }
+#view-track-order .header-btn { width: 44px; height: 44px; }
+
+/* map with the big arrival time */
+.c6-mapwrap { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--c6-line); background: var(--c0-tint); }
+.c6-map, #view-track-order #track-map { height: 260px !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: var(--c0-tint) !important; color: var(--c0-muted) !important; font-size: 14px !important; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 20px; }
+#view-track-order #track-eta { position: absolute; left: 10px; right: 10px; bottom: 10px; margin: 0 !important; padding: 12px 14px !important; border-radius: 16px; background: var(--c0-surface) !important; border: 1px solid var(--c6-line) !important; text-align: left; box-shadow: none !important; }
+#view-track-order .trk-eta-main { font-size: 24px !important; line-height: 1.2; font-weight: 700; color: var(--c0-text) !important; }
+#view-track-order .trk-eta-sub { font-size: 14px !important; color: var(--c0-muted) !important; margin-top: 2px; }
+#view-track-order #track-eta .c0-ic { width: 22px; height: 22px; vertical-align: -4px; color: #8A6100; }
+body.dark-theme #view-track-order #track-eta .c0-ic { color: #F6C22B; }
+
+/* status in words + shop photo */
+.c6-status { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--c0-surface); border: 1px solid var(--c6-line); }
+.c6-status:empty { height: 80px; background: var(--c6-skel); border: 0; animation: c6-pulse 1.4s ease-in-out infinite; }
+.c6-shop { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; flex: none; background: var(--c0-tint); display: flex; align-items: center; justify-content: center; color: #8A6100; }
+body.dark-theme .c6-shop-ph { color: #F6C22B; }
+.c6-stxt { min-width: 0; }
+.c6-word { font-size: 20px; line-height: 1.2; font-weight: 700; color: var(--c0-text); }
+.c6-shopname { font-size: 14px; font-weight: 600; color: var(--c0-text); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c6-items { font-size: 13px; color: var(--c0-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c6-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+
+/* steps */
+#view-track-order #track-timeline { margin: 0 !important; }
+#view-track-order #track-timeline > div { background: var(--c0-surface) !important; border: 1px solid var(--c6-line) !important; border-radius: 16px !important; padding: 14px 16px !important; }
+#view-track-order #track-timeline > div > div { position: relative; margin-bottom: 0 !important; min-height: 32px; gap: 14px !important; }
+#view-track-order #track-timeline > div > div > div { width: 14px !important; height: 14px !important; box-shadow: none !important; border: 2px solid var(--c6-line); background: transparent !important; position: relative; z-index: 1; }
+#view-track-order #track-timeline > div > div > div[style*="#D4AF37"], #view-track-order #track-timeline > div > div > div[style*="rgb(212, 175, 55)"] { background: #2E9E5B !important; border-color: #2E9E5B; }
+#view-track-order #track-timeline > div > div:has(span[style*="700"]) > div { background: #F6C22B !important; border-color: #B8860B; box-shadow: 0 0 0 4px #FDF3D3 !important; }
+body.dark-theme #view-track-order #track-timeline > div > div:has(span[style*="700"]) > div { border-color: #F6C22B; box-shadow: 0 0 0 4px #2C2715 !important; }
+#view-track-order #track-timeline > div > div:not(:last-child)::before { content: ""; position: absolute; left: 6px; top: 22px; width: 2px; height: calc(100% - 8px); background: var(--c6-line); }
+#view-track-order #track-timeline span { font-size: 14px !important; color: var(--c0-text) !important; }
+#view-track-order #track-timeline span[style*="--text-dim"] { color: var(--c0-muted) !important; }
+
+/* courier card (js/customer-courier-card.js keeps its content) */
+#view-track-order #track-courier-card { margin: 0; }
+#view-track-order .ccd { margin-top: 0 !important; border-radius: 16px !important; border: 1px solid var(--c6-line) !important; background: var(--c0-surface) !important; }
+#view-track-order .ccd-av { width: 64px; height: 64px; background: var(--c0-tint) !important; color: #8A6100; }
+#view-track-order .ccd-k { font-size: 13px !important; color: #8A6100 !important; }
+body.dark-theme #view-track-order .ccd-k { color: #F6C22B !important; }
+#view-track-order .ccd-nm { font-size: 20px !important; color: var(--c0-text) !important; }
+#view-track-order .ccd-st, #view-track-order .ccd-vi { font-size: 14px !important; color: var(--c0-muted) !important; }
+#view-track-order .ccd-call, #view-track-order #track-courier-card a[href^="tel:"] { width: 48px !important; height: 48px !important; min-width: 48px; border-radius: 50% !important; background: #F6C22B !important; border: 0 !important; color: #061230 !important; display: flex; align-items: center; justify-content: center; }
+#view-track-order .ccd-veh { background: var(--c0-tint) !important; }
+#view-track-order .ccd-vt { font-size: 16px !important; }
+
+/* actions: chat, scan QR, help */
+.c6-actions { display: flex; flex-direction: column; gap: 10px; }
+.c6-actions #track-chat-row { margin: 0 !important; }
+#view-track-order .trk-chat { min-height: 48px; border-radius: 14px; background: #F6C22B !important; border: 0 !important; color: #061230 !important; font-size: 16px; font-weight: 700; box-shadow: none !important; }
+.c6-btnrow { display: flex; gap: 10px; }
+.c6-btn { flex: 1 1 0; min-height: 48px; padding: 0 10px; border-radius: 14px; background: transparent; border: 1.5px solid #B8860B; color: #8A6100; font: 700 14px/1.1 inherit; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.c6-btn[hidden] { display: none; }
+body.dark-theme .c6-btn { border-color: #F6C22B; color: #F6C22B; }
+#view-track-order .trk-cancel { min-height: 48px; width: 100%; border-radius: 14px; font-size: 14px; background: transparent; border: 1.5px solid #C0392B; color: #C0392B; font-weight: 700; }
+.c6-points { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--c0-tint); color: #8A6100; font-size: 14px; font-weight: 600; }
+body.dark-theme .c6-points { color: #F6C22B; }
+.c6-points[hidden] { display: none; }
+
+/* details card */
+#view-track-order #track-details > div { background: var(--c0-surface) !important; border: 1px solid var(--c6-line) !important; border-radius: 16px !important; margin-top: 0 !important; }
+#view-track-order #track-details div, #view-track-order #track-details span, #view-track-order #track-details b { font-size: 14px !important; }
+
+/* loading + no signal */
+.c6-wait #track-map { background: var(--c6-skel) !important; animation: c6-pulse 1.4s ease-in-out infinite; }
+.c6-wait #track-eta, .c6-wait #track-timeline:empty { display: none; }
+.c6-wait #track-timeline:empty { display: none; }
+.c6-offline { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 14px; border-radius: 12px; background: #FDECEA; color: #8E2418; font-size: 14px; font-weight: 600; }
+body.dark-theme .c6-offline { background: #3A1D1A; color: #FFB4A8; }
+.c6-offline[hidden] { display: none; }
+@keyframes c6-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .c6-status:empty, .c6-wait #track-map { animation: none; } }
