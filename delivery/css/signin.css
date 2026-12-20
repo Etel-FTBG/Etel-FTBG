@@ -193,3 +193,22 @@ body.dark-theme .si-errt .si-ic{color:#FFB4AB}
 .del-falert .si-ic{width:18px;height:18px;margin-top:2px}
 .del-falert.warn{background:var(--si-tint);border:1px solid var(--si-line);color:var(--si-text)}
 .del-falert.warn .si-ic{color:var(--si-ink)}
+
+/* G4: Which app? (only for an account with more than one app) */
+body.si-login .si-apps{display:grid;grid-template-columns:1fr;gap:10px;margin:4px 0 12px}
+body.si-login .si-app{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;text-align:left;font-family:var(--si-font);background:var(--si-surface);color:var(--si-text);border:1.5px solid var(--si-border);border-radius:14px;cursor:pointer}
+body.si-login .si-app:focus-visible{outline:2px solid var(--si-line);outline-offset:2px}
+body.si-login .si-app.on{border-color:var(--si-line);background:var(--si-tint)}
+body.si-login .si-app:disabled{cursor:default;background:var(--si-sunken)}
+body.si-login .si-app-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--si-sunken);color:var(--si-ink);display:flex;align-items:center;justify-content:center}
+body.si-login .si-app.on .si-app-ic{background:var(--si-surface)}
+body.si-login .si-app-ic .si-ic{width:22px;height:22px}
+body.si-login .si-app-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+body.si-login .si-app-tx b{font-size:16px;font-weight:700;color:var(--si-text)}
+body.si-login .si-app-tx span{font-size:13px;color:var(--si-text2)}
+body.si-login .si-app-tick{flex:none;width:24px;height:24px;color:var(--si-ink);visibility:hidden}
+body.si-login .si-app.on .si-app-tick{visibility:visible}
+body.si-login .si-app-tick .si-ic{width:24px;height:24px}
+body.si-login .si-remember{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--si-text);cursor:pointer}
+body.si-login .si-remember input{width:22px;height:22px;accent-color:#B8860B;flex:none}
+body.si-login #si-apps-go{min-height:52px;border-radius:14px;margin:8px 0 12px}

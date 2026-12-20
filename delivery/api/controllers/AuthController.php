@@ -497,6 +497,8 @@ case 'etelid_login': {
     etel_assert_account_enabled($pdo, $u['id']);
     $token = gen_token($u['id'], isset($u['token_version']) ? intval($u['token_version']) : 0);
     if (!empty($auth['twofa_verified'])) { require_once __DIR__ . '/../lib/auth_sessions.php'; etel_sess_mark_mfa($pdo, $u['id'], $token); }   // EtelID checked the code: counts as the admin's second step
+    require_once __DIR__ . '/../lib/user_apps.php';   // G4: the apps this account can open (read only, additive)
+    $appChoice = etel_user_apps($pdo, $u);
     ok(array(
         'token'   => $token,
         'user'    => array(
@@ -506,6 +508,8 @@ case 'etelid_login': {
             'role'  => $u['role'],
             'ride_scoped' => etel_ride_scoped($pdo, $u)
         ),
+        'apps'       => $appChoice['apps'],
+        'ask_app'    => $appChoice['ask'],
         'etel_id'    => $member['etel_id'],
         'etelid_limited' => !empty($member['profile_limited']),
         'sso'        => true,

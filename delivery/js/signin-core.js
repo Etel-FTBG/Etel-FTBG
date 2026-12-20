@@ -371,6 +371,8 @@ async function doEtelIdLogin() {
         var landing = STAFF_LANDING_PREVIEW[effectiveStaffRole];
         if (landing) target += '?landing=' + encodeURIComponent(landing);
     }
+    // G4: an account with more than one app is asked once which to open (js/signin-apps.js). One app = no question.
+    if (_autoRole && !safeRedirectTarget() && window.siAskApp && siAskApp(res.data, u)) return;
     showAlert('Welcome! Signing in via EtelID...', 'ok');
     setTimeout(function() { location.href = ((ur === 'admin' && _role === 'customer') ? 'admin.html' : (safeRedirectTarget() || target)); }, 600);
   } catch(err) {
