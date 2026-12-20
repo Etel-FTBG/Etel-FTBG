@@ -12,6 +12,18 @@ function switchMode(m) {
   updateCardHeader();
 }
 
+/* G1: the last word of the title is gold (one gold word on the navy top) */
+function siSetTitle(el, text) {
+  if (!el) return;
+  text = String(text || '').replace(/\s+$/, '');
+  var i = Math.max(text.lastIndexOf(' '), text.lastIndexOf(','));
+  while (i > -1 && i === text.length - 1) { text = text.slice(0, -1); i = Math.max(text.lastIndexOf(' '), text.lastIndexOf(',')); }
+  el.textContent = '';
+  if (i > -1) el.appendChild(document.createTextNode(text.slice(0, i + 1)));
+  var w = document.createElement('span'); w.className = 'si-gold'; w.textContent = text.slice(i + 1); el.appendChild(w);
+}
+function siBtnLabel(key, fallback) { var v = ETEL_I18N.t(key); return (v !== key) ? v : fallback; }
+
 function showForgot(e, back) {
   if (e && e.preventDefault) e.preventDefault();
   if (back === 'back') {
@@ -24,7 +36,7 @@ function showForgot(e, back) {
   document.getElementById('fv-login').classList.remove('on');
   document.getElementById('fv-register').classList.remove('on');
   document.getElementById('fv-forgot').classList.add('on');
-  document.getElementById('del-card-title').textContent = 'Reset Password';
+  siSetTitle(document.getElementById('del-card-title'), 'Reset Password');
   document.getElementById('del-card-sub').textContent   = 'Step 1 of 3 — Phone';
   clearAlert();
 }
@@ -223,14 +235,14 @@ function updateCardHeader() {
   var s = document.getElementById('del-card-sub');
   var appName = appNameForContext();
   if (_mode === 'login' && _autoRole) {
-    if(t) t.textContent = tr('welcome_back_auto', 'Welcome back');
+    siSetTitle(t, tr('welcome_back_auto', 'Welcome back'));
     if(s) s.textContent = tr('signin_auto_sub', 'One sign-in for every ETEL app. We open the right one for your account.');
   } else if (_mode === 'login') {
     var word = welcomeRoleWord();
-    if(t) t.textContent = tr('welcome_back_prefix', 'Welcome back, ') + word;
+    siSetTitle(t, tr('welcome_back_prefix', 'Welcome back, ') + word);
     if(s) s.textContent = tr('signin_account_prefix', 'Sign in to continue to your ') + word.toLowerCase() + tr('signin_account_suffix', ' account.');
   } else if (_mode === 'register') {
-    if(t) t.textContent = tr('register_title', 'Create Account');
+    siSetTitle(t, tr('register_title', 'Create Account'));
     if(s) s.textContent = tr('join_prefix', 'Join ') + appName;
   }
   applyBrandTheme();
@@ -323,7 +335,7 @@ async function doEtelIdLogin() {
   var pw    = (document.getElementById('inp-pw').value||'');
   if (!ident || !pw) { showAlert('Enter your EtelID (EG-..., FIN, card no. or phone) and password.'); return; }
   var btn = document.getElementById('del-etelid-btn');
-  if(btn) { btn.disabled = true; btn.innerHTML = '<span class="del-spin"></span>EtelID...'; }
+  if(btn) { btn.disabled = true; btn.innerHTML = '<span class="del-spin"></span>' + siBtnLabel('signing_in', 'Signing in...'); }
   clearAlert();
   try {
     // The Admin tab needs a different check than every other role: it
@@ -343,7 +355,7 @@ async function doEtelIdLogin() {
       eidBody.totp_code = eidCode;
       res = await api(action, eidBody);
     }
-    if (btn) { btn.disabled = false; btn.innerHTML = '<span class="del-etelid-mark">ኢE</span><span>Sign in with EtelID</span>'; }
+    if (btn) { btn.disabled = false; btn.textContent = siBtnLabel('signin_btn', 'Sign in'); }
     if (!res.success) { showAlert(res.message || 'EtelID authentication failed.'); return; }
     Auth.save(res.data);
     var u  = Auth.getUser();
@@ -383,7 +395,7 @@ async function doEtelIdLogin() {
     showAlert('Welcome! Signing in via EtelID...', 'ok');
     setTimeout(function() { location.href = ((ur === 'admin' && _role === 'customer') ? 'admin.html' : (safeRedirectTarget() || target)); }, 600);
   } catch(err) {
-    if (btn) { btn.disabled = false; btn.innerHTML = '<span class="del-etelid-mark">ኢE</span><span>Sign in with EtelID</span>'; }
+    if (btn) { btn.disabled = false; btn.textContent = siBtnLabel('signin_btn', 'Sign in'); }
     showAlert('Server connection error. Please try again.');
   }
 }

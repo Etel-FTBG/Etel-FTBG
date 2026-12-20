@@ -86,47 +86,31 @@
 <script>/* G0: no floating buttons on the sign-in page (moon, Help); Help is a link in the footer */window.ETEL_NO_THEME_FAB=true;window.ETEL_NO_HELP_FAB=true;</script>
 
 
-<link rel="stylesheet" href="css/signin.css?v=1">
+<link rel="stylesheet" href="css/signin.css?v=2">
 <script src="js/etel-display-settings.js?v=1.5" data-fab="off" defer></script>
 <script src="js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </head>
-<body>
-<script>/* light by default; dark only when the person chose it (core.js keeps the same key) */try{if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-theme')}catch(e){}</script>
+<body class="si-login">
+<script src="js/signin-theme.js?v=1"></script>
 
 <div class="del-auth-page">
-
-  <!-- ── RIGHT PANEL ── -->
   <div class="del-auth-right">
 
-    <div class="del-auth-card">
-      <!-- Language switcher - uses the shared ETEL_I18N engine (js/core.js),
-           the same one customer.js already registers with, instead of a
-           page-local mechanism, so the language choice is consistent with
-           every other app sharing core.js. One tap, persisted to
-           localStorage immediately via ETEL_I18N.apply(), and to the
-           user's account (users.lang) once they're authenticated on a
-           later page via setLoginLang() below. -->
-      <div class="del-lang-switch" role="group" aria-label="Language / ቋንቋ">
-        <button type="button" id="lang-btn-en" onclick="setLoginLang('en')">EN</button>
-        <button type="button" id="lang-btn-am" onclick="setLoginLang('am')">አማ</button>
-      </div>
-
-      <div class="del-auth-head">
-        <div class="del-auth-logo-wrap">
-          <picture><source id="auth-logo-card-src" srcset="assets/images/logo.webp" type="image/webp"><img id="auth-logo-card" src="assets/images/logo.png" alt="ETEL" class="del-auth-logo-img" onerror="this.style.display='none'"></picture>
-          <div class="del-auth-org">ኢE · Etel Group · Hawassa</div>
+    <!-- G1: navy top (logo, language, title) and a sheet below it -->
+    <header class="si-top">
+      <div class="si-brand">
+        <picture><source id="auth-logo-card-src" srcset="assets/images/logo.webp" type="image/webp"><img id="auth-logo-card" src="assets/images/logo.png" alt="ETEL" class="del-auth-logo-img" onerror="this.style.display='none'"></picture>
+        <div class="si-brand-txt"><div class="si-brand-name" id="del-brand-name">ETEL</div><div class="del-auth-org">Etel Group · Hawassa</div></div>
+        <div class="del-lang-switch" role="group" aria-label="Language / ቋንቋ">
+          <button type="button" id="lang-btn-en" onclick="setLoginLang('en')">EN</button>
+          <button type="button" id="lang-btn-am" onclick="setLoginLang('am')">አማ</button>
         </div>
-        <div class="del-auth-title" id="del-card-title">ETEL Delivery</div>
-        <div class="del-auth-subtitle" id="del-card-sub">Sign in to continue</div>
       </div>
+      <h1 class="del-auth-title" id="del-card-title">Welcome back</h1>
+      <p class="del-auth-subtitle" id="del-card-sub">Sign in to continue</p>
+    </header>
 
-      <!-- Role tabs - deliberately no Admin button here, and no way to
-           reach an admin login on this page at all anymore (see
-           setRole()'s guard further down: r === 'admin' is ignored).
-           Admin sign-in now lives entirely on its own standalone page,
-           admin-login.html, which is not linked from here or any other
-           public page - only admin.html's own signed-out redirect points
-           to it. -->
+    <div class="del-auth-card si-sheet">
       <div class="del-role-tabs">
         <button class="del-rtab on" id="tab-c" onclick="setRole('customer')">
           <span class="del-rtab-icon"><img class="del-rtab-logo" src="assets/images/tab-customer.png?v=1" alt="" width="34" height="34" decoding="async"><span class="del-rtab-mark" data-mark="customer" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5h12l-1 11.5H7z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></span></span>Customer
@@ -153,16 +137,16 @@
         <div class="del-fview on" id="fv-login">
 
           <div class="del-af-field">
-            <label class="del-af-label" data-i18n="field_phone_or_etelid">Phone Number or EtelID</label>
-            <div class="del-af-wrap">
-              <span class="del-af-icon"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-phone"/></svg></span>
+            <label class="del-af-label" for="inp-phone" data-i18n="field_phone_or_etelid">Phone Number or EtelID</label>
+            <div class="del-af-wrap si-phone">
+              <span class="si-prefix" id="si-prefix"><span class="si-flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="si-cc">+251</span></span>
               <input class="del-af-input" id="inp-phone" type="text"
-                placeholder="+251 9XX XXX XXX" data-i18n-ph="placeholder_phone"
+                placeholder="9XX XXX XXX" data-i18n-ph="placeholder_phone"
                 autocomplete="username" autocapitalize="characters" spellcheck="false">
             </div>
           </div>
           <div class="del-af-field">
-            <label class="del-af-label" data-i18n="field_password">Password</label>
+            <label class="del-af-label" for="inp-pw" data-i18n="field_password">Password</label>
             <div class="del-af-wrap">
               <span class="del-af-icon"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-lock"/></svg></span>
               <input class="del-af-input" id="inp-pw" type="password"
@@ -172,32 +156,10 @@
           </div>
           <div class="del-forgot-wrap"><a class="del-forgot-link" href="/EtelId/reset-password/" target="_blank" rel="noopener" data-i18n="forgot_password">Forgot password?</a></div>
 
-          <!-- EtelID PRIMARY HERO -->
-          <div class="del-hero-box">
-            <div data-i18n="recommended_badge">Recommended — One ID for all ETEL services</div>
-            <button class="del-auth-etelid" id="del-etelid-btn" type="button" onclick="doEtelIdLogin()">
-              <span class="del-etelid-mark">ኢE</span>
-              <span data-i18n="signin_with_etelid">Sign in with EtelID</span>
-            </button>
-            <p data-i18n="etelid_tagline">Delivery · Ride · Pay — one identity</p>
-          </div>
+          <!-- ONE gold main button. It still calls doEtelIdLogin() (same API call as before). -->
+          <button class="del-auth-etelid" id="del-etelid-btn" type="button" onclick="doEtelIdLogin()" data-i18n="signin_btn">Sign in</button>
 
-          <!-- The plain (non-EtelID) "Sign In" button that used to sit here
-               was the actually-redundant piece and stays removed - it
-               called doLogin(), a second, separate backend path
-               (login/register) that's genuinely unused when everyone signs
-               in via EtelID. doLogin() is left in place further down this
-               file as inert, unreferenced code in case it's needed again,
-               but nothing calls it anymore.
-
-               IMPORTANT: doEtelIdLogin() (kept above) is NOT a redirect to
-               a separate SSO page - it reads the phone+password fields
-               above and posts them to the etelid_login/admin_etelid_login
-               backend action right from this page. Removing those input
-               fields (as an earlier pass here mistakenly did) breaks
-               EtelID sign-in entirely, not just the old plain login. -->
-
-          <button class="del-auth-ghost" onclick="switchMode('register')" data-i18n="create_etelid_account">Create EtelID Account →</button>
+          <p class="si-new"><span data-i18n="new_to_etel">New to ETEL?</span> <button type="button" class="si-link" id="si-create" onclick="switchMode('register')" data-i18n="create_your_etelid">Create your EtelID</button></p>
           <p id="auto-switch" style="display:none">
             <span data-i18n="need_app_q">Need a specific app?</span> <button type="button" onclick="showRoleTabs()" data-i18n="choose_app">Choose app</button>
           </p>
@@ -295,9 +257,9 @@
         </div>
       </div>
 
-      <div class="del-auth-foot">
+      <div class="si-secure" id="si-secure">
+        <span class="si-secure-item"><svg class="si-ic si-ok" aria-hidden="true"><use href="img/etel-icons.svg#i-shield"/></svg><span class="si-secure-txt" data-i18n="secure_etelid">Secure EtelID</span></span>
         <a class="del-help-link" id="del-help-link" href="help/?app=delivery"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-help"/></svg><span data-i18n="help_link">Help</span></a>
-        <span>ETEL Delivery v5.3 · ethelmarket.com · Etel Group · 2026</span>
       </div>
     </div>
   </div>
@@ -309,10 +271,11 @@
 <script src="js/login.js?v=4.4"></script>
 <script src="js/etel-2fa.js?v=1"></script>
 
-<script src="js/signin-i18n.js?v=1"></script>
-<script src="js/signin-core.js?v=1"></script>
+<script src="js/signin-i18n.js?v=2"></script>
+<script src="js/signin-core.js?v=2"></script>
 <script src="js/signin-legacy.js?v=1"></script>
-<script src="js/signin-init.js?v=1"></script>
+<script src="js/signin-field.js?v=1"></script>
+<script src="js/signin-init.js?v=2"></script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="js/signin-help.js?v=1"></script>
 <script src="js/etel-idle-notice.js?v=2"></script>
