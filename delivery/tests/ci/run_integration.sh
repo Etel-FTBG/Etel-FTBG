@@ -28,6 +28,9 @@ fi
 # Admins must have two-step sign-in (the launch default). The demo admin has none, so the other smokes run with the rule off;
 # tests/admin_2fa_required_smoke.py switches it on for itself and puts it back.
 (cd tests && python3 -c "import etel_test_db as t; print(t.run_sql(\"INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('require_admin_2fa', 0, 'CI: demo admin has no two-step sign-in') ON DUPLICATE KEY UPDATE rule_value = 0\"))") || true
+# The courier is told only after the shop taps Start Preparing (api/lib/shop_first.php). The older smokes let a courier take a shop order at once,
+# so the rule is off for the run; tests/shop_first_smoke.py switches it on for itself and puts it back.
+(cd tests && python3 -c "import etel_test_db as t; print(t.run_sql(\"INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('courier_after_shop', 0, 'CI: older smokes let a courier take a shop order at once; tests/shop_first_smoke.py switches the rule on for itself') ON DUPLICATE KEY UPDATE rule_value = 0\"))") || true
 
 PHP_CLI_SERVER_WORKERS=4 php -d auto_prepend_file="$PWD/tests/ci/pay_stub_prepend.php" -S 127.0.0.1:"$PORT" -t . >/tmp/etel-php.log 2>&1 &
 SRV=$!
@@ -70,6 +73,7 @@ run python3 tests/courier_job_geo_smoke.py
 run python3 tests/admin_order_override_smoke.py
 run python3 tests/shop_delivery_proof_smoke.py
 run python3 tests/courier_choose_order_smoke.py
+run python3 tests/shop_first_smoke.py
 run python3 tests/express_first_smoke.py
 run python3 tests/three_wheeler_split_smoke.py
 run python3 tests/driver_courier_smoke.py
@@ -103,6 +107,7 @@ run python3 tests/ride_incentives_smoke.py
 run python3 tests/ride_vehicle_types_smoke.py
 run python3 tests/ride_wallet_soon_smoke.py
 run python3 tests/ride_promo_smoke.py
+run python3 tests/customer_promos_smoke.py
 run python3 tests/ride_tip_smoke.py
 run python3 tests/hub_counts_smoke.py
 run python3 tests/hub_content_smoke.py
@@ -150,6 +155,7 @@ run php tests/shop_hours_test.php
 run python3 tests/shop_open_hours_smoke.py
 run python3 tests/sg_financial_smoke.py
 run php tests/money_ledger_test.php
+run python3 tests/courier_cash_held_smoke.py
 run php tests/ride_tip_chapa_test.php
 run php tests/ride_commission_test.php
 run php tests/ride_incentives_test.php

@@ -1,7 +1,7 @@
 // EtelTrack API test. Starts its own PHP server with a throw-away SQLite file.
 // Run:  node EtelTrack/tests/api_test.js            (SQLite, default)
 //       TRK_DRIVER=mysql TRK_DB_HOST=127.0.0.1 TRK_DB_PORT=3399 TRK_DB_NAME=trk TRK_DB_USER=trk TRK_DB_PASS=... node ...   (MySQL, needs an EMPTY database)
-const { spawn } = require('child_process');
+const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 const root = path.join(__dirname, '..');
 const dbFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'trk-')), 't.sqlite');
@@ -23,8 +23,14 @@ async function dev(q) { const r = await fetch(BASE + '/api/device.php?' + q); re
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
+  const EKEY = 'test-etelid-key-0123456789abcd';
+  const baseEnv = Object.assign({}, process.env, process.env.TRK_DRIVER === 'mysql' ? { TRK_SETUP_KEY: KEY } : { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY });
+  const mailFile = path.join(path.dirname(dbFile), 'mail.jsonl');
+  const tgEnv = { TRK_TG_TOKEN: 'test-tg-token-0123456789', TRK_TG_BASE: 'http://127.0.0.1:8105/bot/', TRK_MAIL_FILE: mailFile };
+  const tg = spawn('php', ['-S', '127.0.0.1:8105', path.join(__dirname, 'mock_telegram.php')], { stdio: 'ignore' });
+  const mock = spawn('php', ['-S', '127.0.0.1:8100', path.join(__dirname, 'mock_etelid.php')], { stdio: 'ignore' });
   const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], {
-    env: Object.assign({}, process.env, process.env.TRK_DRIVER === 'mysql' ? { TRK_SETUP_KEY: KEY } : { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY }), stdio: 'ignore'
+    env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: EKEY, TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/', TRK_TRACCAR_KEY: 'traccar-test-key-0123456789ab' }, tgEnv), stdio: 'ignore'
   });
   try {
     for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
@@ -239,6 +245,389 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     r = await api('docs_due', {}, T);
     check('and their papers are gone from the due list', r.success && r.data.due.every(x => x.owner.indexOf('DEMO-') !== 0), r.data);
 
+    console.log('Phase 2: sign in with EtelID');
+    r = await api('setup_status');
+    check('setup_status says EtelID is on', r.success && r.data.etelid === true, r);
+    r = await api('user_save', { name: 'Abel Officer', etel_id: 'et-100', role: 'officer', agency_id: agId }, T);
+    check('person added by EtelID only (no email, no password)', r.success, r);
+    const eoId = r.data.id;
+    r = await api('users_list', {}, T);
+    check('team list shows the EtelID in capitals', r.data.users.some(x => x.id === eoId && x.etel_id === 'ET-100'), r.data.users);
+    r = await api('user_save', { name: 'Copy', etel_id: 'ET-100', role: 'viewer', agency_id: agId }, T);
+    check('same EtelID cannot be linked twice', !r.success, r);
+    r = await api('user_save', { name: 'Odd', etel_id: 'no spaces!', role: 'viewer' }, T);
+    check('bad EtelID text is refused', !r.success, r);
+    r = await api('user_save', { name: 'Nobody', role: 'viewer' }, T);
+    check('a person needs an email or an EtelID', !r.success, r);
+    r = await api('login', { email: 'et-100@etelid.invalid', password: 'good-pass-123' });
+    check('EtelID-only person cannot sign in by password', r._status === 401, r);
+    r = await api('login_etelid', { identifier: 'ET-100', password: 'wrong-wrong-1' });
+    check('wrong EtelID password: generic 401', r._status === 401 && r.message === 'EtelID or password is not correct', r);
+    r = await api('login_etelid', { identifier: 'ET-999', password: 'good-pass-123' });
+    check('unknown EtelID: the same generic 401', r._status === 401 && r.message === 'EtelID or password is not correct', r);
+    r = await api('login_etelid', { identifier: 'ET-100', password: '' });
+    check('empty password refused', !r.success, r);
+    r = await api('login_etelid', { identifier: 'ET-100', password: 'good-pass-123' });
+    check('EtelID sign-in works for a linked person', r.success && /^[a-f0-9]{64}$/.test(r.data.token) && r.data.user.role === 'officer' && r.data.user.agency_id === agId, r);
+    const ET = r.data.token;
+    r = await api('me', {}, ET);
+    check('EtelID session can be used (me)', r.success && r.data.role === 'officer', r);
+    r = await api('vehicle_save', { plate: 'NOPE-2' }, ET);
+    check('EtelID officer keeps officer limits (403)', r._status === 403, r);
+    r = await api('login_etelid', { identifier: '+251911000100', password: 'good-pass-123' });
+    check('phone number works as the identifier', r.success && r.data.user.id === eoId, r);
+    r = await api('login_etelid', { identifier: 'ET-400', password: 'good-pass-123' });
+    check('valid EtelID with no Etel Track access is refused (403)', r._status === 403 && /no access/.test(r.message), r);
+    r = await api('user_save', { name: 'Caleb', etel_id: 'ET-300', role: 'viewer', agency_id: agId }, T);
+    r = await api('login_etelid', { identifier: 'ET-300', password: 'good-pass-123' });
+    check('suspended EtelID message is passed on (403)', r._status === 403 && /suspended/.test(r.message), r);
+    r = await api('user_save', { name: 'Beza', etel_id: 'ET-200', role: 'viewer', agency_id: agId }, T);
+    r = await api('login_etelid', { identifier: 'ET-200', password: 'good-pass-123' });
+    check('two-step: asks for the code', r._status === 401 && r.requires_2fa === true, r);
+    r = await api('login_etelid', { identifier: 'ET-200', password: 'good-pass-123', totp_code: '000000' });
+    check('two-step: wrong code asks again', r._status === 401 && r.requires_2fa === true, r);
+    r = await api('login_etelid', { identifier: 'ET-200', password: 'good-pass-123', totp_code: '123456' });
+    check('two-step: right code signs in', r.success && r.data.user.role === 'viewer', r);
+    r = await api('etelid_lookup', { identifier: 'ET-100' }, T);
+    check('lookup returns only four fields', r.success && r.data.full_name === 'Abel Tesfaye' && Object.keys(r.data).sort().join() === 'etel_id,full_name,phone,status', r);
+    r = await api('etelid_lookup', { identifier: 'ET-999' }, T);
+    check('lookup: unknown EtelID is 404', r._status === 404, r);
+    r = await api('etelid_lookup', { identifier: 'ET-100' }, ET);
+    check('officer cannot use lookup (403)', r._status === 403, r);
+    r = await api('user_save', { id: eoId, name: 'Abel Officer', etel_id: 'ET-100', role: 'officer', agency_id: agId, active: 0 }, T);
+    check('person can be switched off', r.success, r);
+    r = await api('login_etelid', { identifier: 'ET-100', password: 'good-pass-123' });
+    check('a switched-off person cannot sign in with EtelID (403)', r._status === 403, r);
+    r = await api('audit_list', {}, T);
+    check('audit log records EtelID sign-ins and denials', r.data.rows.some(x => x.detail === 'Signed in with EtelID') && r.data.rows.some(x => x.action === 'login_denied'), r.data.rows.slice(0, 5));
+    // a second server without the key: EtelID must be off
+    const srv2 = spawn('php', ['-S', '127.0.0.1:8101', '-t', root], { env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: '' }), stdio: 'ignore' });
+    await sleep(700);
+    const j2 = await (await fetch('http://127.0.0.1:8101/api/boot.php?action=setup_status', { method: 'POST', body: '{}' })).json();
+    check('without a key EtelID is off', j2.success && j2.data.etelid === false, j2);
+    const r3 = await fetch('http://127.0.0.1:8101/api/boot.php?action=login_etelid', { method: 'POST', body: JSON.stringify({ identifier: 'ET-100', password: 'good-pass-123' }) });
+    check('without a key EtelID sign-in is refused (503)', r3.status === 503, r3.status);
+    srv2.kill();
+    // a wrong key at the EtelID side: the sign-in must fail closed, not let anyone in
+    const srv3 = spawn('php', ['-S', '127.0.0.1:8102', '-t', root], { env: Object.assign({}, baseEnv, { TRK_ETELID_KEY: 'a-wrong-key-a-wrong-key-1234', TRK_ETELID_BASE: 'http://127.0.0.1:8100/service/' }), stdio: 'ignore' });
+    await sleep(700);
+    await api('user_save', { id: eoId, name: 'Abel Officer', etel_id: 'ET-100', role: 'officer', agency_id: agId, active: 1 }, T);
+    const r4 = await fetch('http://127.0.0.1:8102/api/boot.php?action=login_etelid', { method: 'POST', body: JSON.stringify({ identifier: 'ET-100', password: 'good-pass-123' }) });
+    const j4 = await r4.json();
+    check('a wrong service key never signs anyone in', !j4.success && !(j4.data && j4.data.token), j4);
+    srv3.kill();
+
+    console.log('Phase 3: alerts to people and PDF report');
+    const TG = 'http://127.0.0.1:8105/';
+    await fetch(TG + '_reset');
+    const sent = async () => (await (await fetch(TG + '_sent')).json());
+    const mails = () => fs.existsSync(mailFile) ? fs.readFileSync(mailFile, 'utf8').trim().split('\n').filter(Boolean).map(x => JSON.parse(x)) : [];
+    const runCron = () => execFileSync('php', [path.join(root, 'api', 'cron.php')], { env: Object.assign({}, baseEnv, tgEnv) }).toString();
+    r = await fetch(BASE + '/api/boot.php?action=notify_get'); check('notify needs sign-in (401)', r.status === 401);
+    r = await api('notify_get', {}, T);
+    check('notify_get: Telegram is set up, nothing linked yet', r.success && r.data.telegram_server === true && r.data.tg_linked === false && r.data.email === 'admin@x.et' && r.data.mail_on === 0, r);
+    r = await api('notify_save', { mail_on: 0, tg_on: 1, min_sev: 'warning' }, T);
+    check('cannot turn Telegram on before connecting', !r.success, r);
+    r = await api('notify_save', { mail_on: 1, tg_on: 0, min_sev: 'bogus' }, T);
+    check('bad alert level refused', !r.success, r);
+    r = await api('notify_tg_check', {}, T);
+    check('check without a code is refused', !r.success, r);
+    r = await api('notify_tg_link', {}, T);
+    check('link gives a code and the bot name', r.success && /^[A-F0-9]{8}$/.test(r.data.code) && r.data.bot === 'EtelTrackTestBot', r);
+    const tgCode = r.data.code;
+    await fetch(TG + '_push?chat=555&text=hello');
+    r = await api('notify_tg_check', {}, T);
+    check('a message without the code does not link', !r.success, r);
+    await fetch(TG + '_push?chat=-100777&type=group&text=' + tgCode);
+    r = await api('notify_tg_check', {}, T);
+    check('the code in a group chat does not link', !r.success, r);
+    await fetch(TG + '_push?chat=4242&text=' + encodeURIComponent('/start ' + tgCode));
+    r = await api('notify_tg_check', {}, T);
+    check('private message with the code links Telegram', r.success, r);
+    let s1 = await sent();
+    check('a confirmation is sent to the chat', s1.length === 1 && s1[0].chat === '4242', s1);
+    r = await api('notify_get', {}, T);
+    check('Telegram shows linked and on', r.data.tg_linked === true && r.data.tg_on === 1, r.data);
+    r = await api('notify_save', { mail_on: 1, tg_on: 1, min_sev: 'warning', report_on: 1 }, T);
+    check('settings saved', r.success, r);
+    // a second person in another agency who wants email
+    r = await api('user_save', { name: 'Health Officer', email: 'health@x.et', role: 'officer', agency_id: ag2, password: 'health-pass-1234' }, T);
+    let HO = (await api('login', { email: 'health@x.et', password: 'health-pass-1234' })).data.token;
+    r = await api('notify_save', { mail_on: 1, tg_on: 0, min_sev: 'all' }, HO);
+    check('another person saves email alerts', r.success, r);
+    // a real alert from a device
+    r = await api('vehicle_save', { plate: 'NT-1', agency_id: agId, speed_limit: 50 }, T);
+    const ntCode = r.data.device_code, ntKey = r.data.device_key;
+    await dev('id=' + ntCode + '&key=' + ntKey + '&lat=7.06&lng=38.47&spd=20&ign=1');
+    await sleep(1200);
+    await dev('id=' + ntCode + '&key=' + ntKey + '&lat=7.0601&lng=38.4701&spd=90&ign=1');
+    r = await api('notify_get', {}, T);
+    check('the alert is queued, not yet sent', r.data.recent.some(x => /NT-1/.test(x.body) && x.sent_ts === 0), r.data.recent);
+    let out = runCron();
+    check('cron sends the queue', /queue: sent [1-9]/.test(out), out);
+    let s2 = await sent();
+    check('Telegram got the speed alert', s2.some(x => x.chat === '4242' && /NT-1 at 90 km\/h/.test(x.text) && /openstreetmap/.test(x.text)), s2);
+    let m1 = mails();
+    check('email got the speed alert with a WARNING subject', m1.some(x => x.to === 'admin@x.et' && /WARNING/.test(x.subject) && /NT-1/.test(x.subject)), m1);
+    check('a person of another agency gets nothing about it', !m1.some(x => x.to === 'health@x.et'), m1);
+    const nS = (await sent()).length, nM = mails().length;
+    out = runCron();
+    check('nothing is sent twice', (await sent()).length === nS && mails().length === nM, out);
+    // level: critical only
+    r = await api('notify_save', { mail_on: 1, tg_on: 1, min_sev: 'critical' }, T);
+    await sleep(1200);
+    await dev('id=' + ntCode + '&key=' + ntKey + '&lat=7.0602&lng=38.4702&spd=10&ign=1&bat=9&sos=1');
+    runCron();
+    let s3 = await sent();
+    check('critical-only: the emergency arrives', s3.some(x => /EMERGENCY/.test(x.text)), s3);
+    check('critical-only: the battery warning does not', !s3.some(x => /battery/.test(x.text)), s3);
+    // test message and unlink
+    r = await api('notify_test', {}, T);
+    check('test message goes to both channels', r.success && r.data.sent === 2 && r.data.failed === 0, r);
+    r = await api('notify_tg_unlink', {}, T);
+    r = await api('notify_get', {}, T);
+    check('unlink turns Telegram off', r.data.tg_linked === false && r.data.tg_on === 0, r.data);
+    // a person with no email cannot turn email on
+    r = await api('login_etelid', { identifier: 'ET-200', password: 'good-pass-123', totp_code: '123456' });
+    const E2 = r.data.token;
+    r = await api('notify_save', { mail_on: 1, tg_on: 0, min_sev: 'warning' }, E2);
+    check('EtelID-only person (no email) cannot turn on email', !r.success && /email/.test(r.message), r);
+    r = await api('notify_get', {}, E2);
+    check('their email shows as empty', r.success && r.data.email === '', r.data);
+    // PDF report
+    r = await api('report_pdf', { from: Math.floor(Date.now() / 1000) - 7 * 86400 }, T);
+    const pdfBytes = Buffer.from(r.data.pdf_b64, 'base64'), pdfTxt = pdfBytes.toString('latin1');
+    check('PDF report: real PDF with a title and the vehicle', r.success && pdfTxt.startsWith('%PDF-1.4') && pdfTxt.trim().endsWith('%%EOF') && /Fleet report/.test(pdfTxt) && /NT-1/.test(pdfTxt) && /\.pdf$/.test(r.data.name), pdfTxt.slice(0, 40));
+    fs.writeFileSync(path.join(path.dirname(dbFile), 'report.pdf'), pdfBytes);
+    r = await api('report_pdf', { from: Math.floor(Date.now() / 1000) - 7 * 86400 }, HO);
+    const hoPdf = Buffer.from(r.data.pdf_b64, 'base64').toString('latin1');
+    check('PDF of an agency person has only that agency (title and no NT-1)', /Test Health Unit/.test(hoPdf) && !/NT-1/.test(hoPdf), hoPdf.slice(0, 60));
+    r = await api('report_pdf', { from: 1, to: Math.floor(Date.now() / 1000) }, T);
+    check('PDF range over 31 days refused', !r.success, r);
+    r = await api('report_mail_me', {}, T);
+    const m2 = mails().filter(x => /Fleet report/.test(x.subject));
+    check('report is emailed with a PDF attached', r.success && m2.length === 1 && /\.pdf$/.test(m2[0].att) && m2[0].att_bytes > 800, m2);
+    r = await api('report_mail_me', {}, E2);
+    check('no email address: report mail refused', !r.success, r);
+    r = await fetch(BASE + '/api/cron.php');
+    check('cron cannot be run from the web without a key (403)', r.status === 403, r.status);
+    r = await api('user_delete', { id: (await api('users_list', {}, T)).data.users.filter(x => x.email === 'health@x.et')[0].id }, T);
+    check('a person can be deleted after using notifications', r.success, r);
+
+    console.log('Email through our own mailbox (SMTP)');
+    // A tiny pretend mail server (plain, localhost only). It accepts one login and keeps what it receives.
+    const got = { msgs: [], auth: [] };
+    const net = require('net');
+    const onSock = (sock) => {
+      let mode = 'cmd', user = null, buf = '', data = '', from = '', rcpt = '';
+      sock.write('220 mock ESMTP\r\n');
+      sock.on('data', (chunk) => {
+        buf += chunk.toString('latin1');
+        let i;
+        while ((i = buf.indexOf('\r\n')) >= 0) {
+          const line = buf.slice(0, i); buf = buf.slice(i + 2);
+          if (mode === 'data') { if (line === '.') { got.msgs.push({ from, rcpt, data }); mode = 'cmd'; sock.write('250 queued\r\n'); } else { data += line + '\r\n'; } continue; }
+          if (mode === 'user') { user = Buffer.from(line, 'base64').toString(); mode = 'pass'; sock.write('334 UGFzc3dvcmQ6\r\n'); continue; }
+          if (mode === 'pass') { const pw = Buffer.from(line, 'base64').toString(); mode = 'cmd'; got.auth.push([user, pw]); sock.write(user === 'alerts@etel.test' && pw === 'mailbox-pass-1' ? '235 ok\r\n' : '535 5.7.8 bad credentials\r\n'); continue; }
+          const c = line.toUpperCase();
+          if (c.startsWith('EHLO')) { sock.write('250-mock\r\n250 AUTH LOGIN\r\n'); }
+          else if (c === 'AUTH LOGIN') { mode = 'user'; sock.write('334 VXNlcm5hbWU6\r\n'); }
+          else if (c.startsWith('MAIL FROM:')) { from = line.slice(10); sock.write('250 ok\r\n'); }
+          else if (c.startsWith('RCPT TO:')) { rcpt = line.slice(8); sock.write('250 ok\r\n'); }
+          else if (c === 'DATA') { mode = 'data'; data = ''; sock.write('354 go\r\n'); }
+          else if (c === 'QUIT') { sock.write('221 bye\r\n'); sock.end(); }
+          else { sock.write('250 ok\r\n'); }
+        }
+      });
+    };
+    const smtp = net.createServer(onSock);
+    await new Promise(res => smtp.listen(8107, '127.0.0.1', res));
+    const smtpEnv = (pw) => ({ TRK_SMTP_HOST: '127.0.0.1', TRK_SMTP_PORT: '8107', TRK_SMTP_SECURE: 'none', TRK_SMTP_USER: 'alerts@etel.test', TRK_SMTP_PASS: pw, TRK_TG_TOKEN: 'test-tg-token-0123456789', TRK_TG_BASE: 'http://127.0.0.1:8105/bot/' });
+    const srvS = spawn('php', ['-S', '127.0.0.1:8103', '-t', root], { env: Object.assign({}, baseEnv, smtpEnv('mailbox-pass-1')), stdio: 'ignore' });
+    const srvB = spawn('php', ['-S', '127.0.0.1:8108', '-t', root], { env: Object.assign({}, baseEnv, smtpEnv('wrong-pass')), stdio: 'ignore' });
+    await sleep(900);
+    const apiAt = async (port, action, data, token) => (await (await fetch('http://127.0.0.1:' + port + '/api/boot.php?action=' + action, { method: 'POST', headers: { 'X-Track-Token': token }, body: JSON.stringify(data || {}) })).json());
+    r = await apiAt(8103, 'notify_get', {}, T);
+    check('page says mails come from the mailbox', r.success && r.data.mail_smtp === true && r.data.mail_from === 'alerts@etel.test', r.data);
+    r = await apiAt(8103, 'report_mail_me', {}, T);
+    check('report mail goes through the mailbox (SMTP)', r.success && got.msgs.length === 1, r);
+    const gm = got.msgs[0] || { data: '', from: '', rcpt: '' };
+    check('logged in with the mailbox user and password', got.auth.length >= 1 && got.auth[0][0] === 'alerts@etel.test' && got.auth[0][1] === 'mailbox-pass-1', got.auth);
+    check('sender is the mailbox, recipient is the person', /alerts@etel\.test/.test(gm.from) && /admin@x\.et/.test(gm.rcpt), [gm.from, gm.rcpt]);
+    check('message has From, To, Date, Message-ID, Subject and a PDF', /^From: Etel Track <alerts@etel\.test>/m.test(gm.data) && /^Date: /m.test(gm.data) && /^Message-ID: <[a-f0-9]+@etel\.test>/m.test(gm.data) && /^Subject: =\?UTF-8\?B\?/m.test(gm.data) && /application\/pdf/.test(gm.data) && /filename="etel-track-report-/.test(gm.data), gm.data.slice(0, 400));
+    r = await apiAt(8108, 'report_mail_me', {}, T);
+    check('wrong mailbox password: clear error, no password in it', !r.success && /SMTP: 535/.test(r.message) && !/wrong-pass/.test(JSON.stringify(r)), r);
+    // The real-world way: SSL on port 465 (self-made certificate, so verification is switched off for this test only)
+    const tlsMod = require('tls'), cdir = path.dirname(dbFile);
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', path.join(cdir, 'k.pem'), '-out', path.join(cdir, 'c.pem')], { stdio: 'ignore' });
+    const smtpTls = tlsMod.createServer({ key: fs.readFileSync(path.join(cdir, 'k.pem')), cert: fs.readFileSync(path.join(cdir, 'c.pem')) }, onSock);
+    await new Promise(res => smtpTls.listen(8109, '127.0.0.1', res));
+    const srvT = spawn('php', ['-S', '127.0.0.1:8110', '-t', root], { env: Object.assign({}, baseEnv, smtpEnv('mailbox-pass-1'), { TRK_SMTP_PORT: '8109', TRK_SMTP_SECURE: 'ssl', TRK_SMTP_NOVERIFY: '1' }), stdio: 'ignore' });
+    await sleep(900);
+    r = await apiAt(8110, 'notify_test', {}, T);
+    check('SSL (port 465 style) mailbox login and send works', got.msgs.length === 2, [r, got.msgs.length]);
+    r = await apiAt(8110, 'report_mail_me', {}, T);
+    srvT.kill(); smtpTls.close();
+    srvS.kill(); srvB.kill(); smtp.close();
+
+    console.log('Phase 4: trips, driver score, service reminders');
+    const dayStart = (() => { const d = new Date(); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000) - 0; })();
+    const nowS = Math.floor(Date.now() / 1000);
+    const cronEnv = Object.assign({}, baseEnv, tgEnv, { TRK_CRON_FORCE: '1' });
+    const runCron2 = () => execFileSync('php', [path.join(root, 'api', 'cron.php')], { env: cronEnv }).toString();
+    async function sendPoints(code, key, pts) {
+      for (let i = 0; i < pts.length; i += 100) {
+        const j = await (await fetch(BASE + '/api/device.php?fmt=json', { method: 'POST', body: JSON.stringify({ id: code, key: key, points: pts.slice(i, i + 100) }) })).json();
+        if (!j.success) { return false; }
+      }
+      return true;
+    }
+    r = await api('vehicle_save', { plate: 'CARE-1', agency_id: agId, speed_limit: 50 }, T);
+    const cVid = r.data.id, cCode = r.data.device_code, cKey = r.data.device_key;
+    r = await api('driver_save', { name: 'Care Driver', agency_id: agId, vehicle_id: cVid }, T);
+    const cDrv = r.data.id;
+    r = await api('geo_save', { name: 'Care Depot', shape: 'circle', data: { lat: 7.05, lng: 38.47, r: 300 }, rule: 'both' }, T);
+    check('Phase 4 setup (vehicle, driver, zone)', cVid > 0 && cDrv > 0 && r.success, r);
+    if (nowS - dayStart < 3000) {
+      console.log('  skip trips and score checks (it is within 50 minutes after midnight; the data would cross two days)');
+    } else {
+      const t0 = nowS - 2300, pts = [];
+      const lat = (i) => 7.05 + i * 0.0005;
+      for (let i = 0; i < 240; i++) {       // trip A: 20 minutes
+        let spd = 40; if (i >= 60 && i < 72) { spd = 75; } if (i === 100) { spd = 60; } if (i === 101) { spd = 10; } if (i === 150) { spd = 20; } if (i === 151) { spd = 65; }
+        pts.push({ ts: t0 + i * 5, lat: lat(i), lng: 38.47, spd: spd, ign: 1 });
+      }
+      for (let i = 0; i < 120; i++) { pts.push({ ts: t0 + (240 + i) * 5, lat: lat(239), lng: 38.47, spd: 0, ign: 0 }); }   // 10 minutes standing
+      for (let i = 0; i < 60; i++) { pts.push({ ts: t0 + (360 + i) * 5, lat: lat(239 + i), lng: 38.47, spd: 40, ign: 1 }); }   // trip B: 5 minutes
+      check('driving points accepted', await sendPoints(cCode, cKey, pts));
+      r = await api('maint_list', { vehicle_id: cVid }, T);
+      check('odometer adds up the driven distance', r.success && Math.abs(r.data.odo_km - 16.6) <= 1, r.data);
+      r = await api('trips_list', { vehicle_id: cVid, days: 1 }, T);
+      check('two trips found (the 10 minute stop splits them)', r.success && r.data.trips.length === 2, r.data.trips && r.data.trips.map(x => [x.start_ts - t0, x.km]));
+      const tA = r.data.trips[1], tB = r.data.trips[0];
+      check('trip A: start time, distance, duration, top speed', tA.start_ts === t0 && Math.abs(tA.km - 13.3) < 0.6 && Math.abs(tA.dur - 1195) < 30 && tA.max_speed === 75, tA);
+      check('trip A starts in the Depot zone', tA.start_zone === 'Care Depot' && tA.end_zone === '', [tA.start_zone, tA.end_zone]);
+      check('trip B is the later, shorter one', tB.start_ts > tA.end_ts && tB.km > 2.5 && tB.km < 4, tB);
+      r = await api('score_get', { vehicle_id: cVid, days: 7 }, T);
+      const sc = r.data.score;
+      check('score: distance, one harsh brake, one harsh acceleration', r.success && Math.abs(sc.km - 16.6) < 1 && sc.brakes === 1 && sc.accels === 1, sc);
+      check('score: speeding time is counted and the grade is poor', sc.over_pct > 3 && sc.score >= 40 && sc.score <= 65 && sc.grade === 'poor', sc);
+      r = await api('score_get', { driver_id: cDrv, days: 7 }, T);
+      check('the driver gets the same score as the vehicle', r.success && r.data.score.score === sc.score && r.data.score.km === sc.km, r);
+      r = await api('scores_list', {}, T);
+      check('scores list has the driver and is complete', r.success && r.data.scores[cDrv] && r.data.scores[cDrv].score === sc.score && r.data.complete === true, r);
+    }
+    // yesterday's driving, posted late (history only), is found by the score and by the cron job
+    r = await api('vehicle_save', { plate: 'CARE-2', agency_id: agId, speed_limit: 80 }, T);
+    const c2 = r.data;
+    const ptsY = []; for (let i = 0; i < 90; i++) { ptsY.push({ ts: dayStart - 43200 + i * 10, lat: 7.1 + i * 0.0008, lng: 38.5, spd: 60, ign: 1 }); }
+    check('yesterday points accepted', await sendPoints(c2.device_code, c2.device_key, ptsY));
+    out = runCron2();
+    r = await api('score_get', { vehicle_id: c2.id, days: 7 }, T);
+    check('yesterday counts for the score (about 7.6 km, a good driver)', r.success && Math.abs(r.data.score.km - 7.7) < 1 && r.data.score.grade === 'good', r.data.score);
+    // permissions
+    r = await api('user_save', { name: 'Care Health', email: 'carehealth@x.et', role: 'officer', agency_id: ag2, password: 'care-health-pass-1' }, T);
+    HO = (await api('login', { email: 'carehealth@x.et', password: 'care-health-pass-1' })).data.token;
+    r = await api('score_get', { vehicle_id: cVid }, HO);
+    check('another agency cannot see the score (404)', r._status === 404, r);
+    r = await api('trips_list', { vehicle_id: cVid }, HO);
+    check('another agency cannot see the trips (404)', r._status === 404, r);
+    // service reminders
+    r = await api('maint_save', { vehicle_id: cVid, title: 'Oil change', every_km: 5000, every_days: 180 }, T);
+    const mOil = r.data.id;
+    r = await api('maint_save', { vehicle_id: cVid, title: 'Brakes', every_km: 5000, last_odo: -6000 }, T);
+    const mBr = r.data.id;
+    r = await api('maint_save', { vehicle_id: cVid, title: 'Tyres', every_km: 100 }, T);
+    r = await api('maint_save', { vehicle_id: cVid, title: 'Nothing' }, T);
+    check('a reminder needs an interval', !r.success, r);
+    r = await api('maint_list', { vehicle_id: cVid }, T);
+    const st = {}; r.data.items.forEach(x => { st[x.title] = x; });
+    check('oil is ok, brakes are due, tyres are coming up', st['Oil change'].status === 'ok' && st['Brakes'].status === 'due' && st['Tyres'].status === 'soon', r.data.items.map(x => [x.title, x.status, x.left_km]));
+    check('days left are counted too', st['Oil change'].left_days === 180 || st['Oil change'].left_days === 179, st['Oil change']);
+    r = await api('maint_due', {}, T);
+    check('the due list has brakes first, then tyres', r.success && r.data.due.length >= 2 && r.data.due[0].title === 'Brakes', r.data.due);
+    out = runCron2();
+    r = await api('alerts_list', { status: 'open', type: 'maint' }, T);
+    check('cron raises one alert for brakes and one for tyres', r.success && r.data.alerts.filter(a => /Brakes is due/.test(a.message)).length === 1 && r.data.alerts.filter(a => /Tyres is coming up/.test(a.message)).length === 1, r.data.alerts.map(a => a.message));
+    runCron2();
+    r = await api('alerts_list', { status: 'open', type: 'maint' }, T);
+    check('a second run does not repeat the alerts', r.data.alerts.filter(a => /Brakes is due/.test(a.message)).length === 1, r.data.alerts.length);
+    r = await api('maint_done', { id: mBr }, T);
+    r = await api('maint_list', { vehicle_id: cVid }, T);
+    check('marking brakes done starts counting again', r.data.items.filter(x => x.title === 'Brakes')[0].status === 'ok', r.data.items);
+    r = await api('odo_set', { vehicle_id: cVid, km: 45000 }, T);
+    r = await api('maint_list', { vehicle_id: cVid }, T);
+    check('odometer set to the dashboard reading; reminders keep their progress', r.data.odo_km === 45000 && r.data.items.filter(x => x.title === 'Oil change')[0].status === 'ok' && r.data.items.filter(x => x.title === 'Tyres')[0].status === 'soon', r.data);
+    r = await api('maint_save', { id: mOil, vehicle_id: cVid, title: 'Oil change', every_km: 5000, every_days: 180, note: 'Use 5W-30' }, T);
+    check('a reminder can be edited', r.success, r);
+    r = await api('maint_list', { vehicle_id: cVid }, HO);
+    check('another agency cannot see service reminders (404)', r._status === 404, r);
+    r = await api('maint_delete', { id: mBr }, T);
+    check('a reminder can be deleted', r.success, r);
+    // papers: an expiring paper raises one alert
+    r = await api('doc_save', { owner_type: 'vehicle', owner_id: cVid, doc_type: 'insurance', number: 'CI-1', issued: nowS - 86400, expiry: nowS + 5 * 86400 }, T);
+    runCron2(); runCron2();
+    r = await api('alerts_list', { status: 'open', type: 'paper' }, T);
+    check('an expiring paper raises exactly one alert', r.success && r.data.alerts.filter(a => /CARE-1: Insurance expires in/.test(a.message)).length === 1, r.data.alerts.map(a => a.message));
+    r = await api('maint_save', { vehicle_id: cVid, title: 'X', every_km: 5 }, { x: 1 });
+    check('no token: refused', r._status === 401 || !r.success);
+
+    console.log('Phase 5: Traccar link and sensors');
+    const TCK = 'traccar-test-key-0123456789ab';
+    const tcPost = async (body, key) => { const x = await fetch(BASE + '/api/traccar.php' + (key === null ? '' : '?key=' + (key || TCK)), { method: 'POST', body: JSON.stringify(body) }); return Object.assign(await x.json(), { _status: x.status }); };
+    const posOf = (uid, o) => ({ device: { uniqueId: uid }, position: Object.assign({ valid: true, latitude: 7.06, longitude: 38.48, speed: 10, course: 90, fixTime: new Date().toISOString(), attributes: {} }, o) });
+    r = await api('vehicle_save', { plate: 'TCR-1', agency_id: agId, speed_limit: 60 }, T);
+    const tVid = r.data.id;
+    r = await tcPost(posOf('358000000000001'), null);
+    check('Traccar link: no key is refused', r._status === 403, r);
+    r = await tcPost(posOf('358000000000001'), 'wrong-wrong-wrong-wrong-wrong');
+    check('Traccar link: wrong key is refused', r._status === 403, r);
+    r = await tcPost(posOf('358000000000001'));
+    check('Traccar link: unknown tracker is refused (404)', r._status === 404, r);
+    r = await api('vehicle_profile_save', { id: tVid, imei: '358000000000001', temp_max: 8 }, T);
+    check('tracker ID (IMEI) and temperature limit are saved', r.success, r);
+    r = await api('vehicle_profile', { id: tVid }, T);
+    check('profile shows the tracker ID', r.data.vehicle.imei === '358000000000001' && r.data.vehicle.temp_max === 8, r.data.vehicle);
+    r = await api('vehicle_save', { plate: 'TCR-2', agency_id: agId, speed_limit: 60 }, T);
+    const tVid2 = r.data.id;
+    r = await api('vehicle_profile_save', { id: tVid2, imei: '358000000000001' }, T);
+    check('the same tracker ID cannot be used twice', !r.success, r);
+    r = await tcPost(posOf('358000000000001', { speed: 50, attributes: { ignition: true, batteryLevel: 80, fuel: 70, temp1: 5.5, power: 12.4, door: false } }));
+    check('Traccar position is accepted', r.success, r);
+    r = await api('fleet_live', {}, T);
+    const lv = r.data.vehicles.filter(x => x.plate === 'TCR-1')[0];
+    check('speed is converted from knots (50 kn = 92.6 km/h)', lv && Math.abs(lv.speed - 92.6) < 0.2 && lv.ign === 1 && lv.bat === 80, lv);
+    r = await api('sens_get', { vehicle_id: tVid }, T);
+    check('sensor values are stored', r.success && r.data.latest.fuel.v === 70 && r.data.latest.temp.v === 5.5 && r.data.latest.pwr.v === 12.4 && r.data.latest.door.v === 0, r.data);
+    r = await api('alerts_list', { status: 'open' }, T);
+    check('no sensor alert yet', r.data.alerts.filter(a => /TCR-1/.test(a.message) && /fuel|power|temperature|door/.test(a.message)).length === 0, r.data.alerts.map(a => a.message));
+    await sleep(1200);
+    r = await tcPost(posOf('358000000000001', { latitude: 7.0601, speed: 0, fixTime: new Date().toISOString(), attributes: { ignition: false, fuel: 40, temp1: 11, power: 2.1, door: true } }));
+    check('second Traccar position is accepted', r.success, r);
+    r = await api('alerts_list', { status: 'open' }, T);
+    const sm = r.data.alerts.filter(a => /TCR-1/.test(a.message)).map(a => a.type);
+    check('fuel drop, power cut, high temperature and door alerts are raised', ['fuel', 'power', 'temp', 'door'].every(x => sm.indexOf(x) >= 0), sm);
+    r = await api('sens_get', { vehicle_id: tVid }, T);
+    check('sensor history has the readings', r.data.series.fuel.length === 2 && r.data.series.door.length === 2, r.data.series);
+    await sleep(1200);
+    r = await tcPost(posOf('358000000000001', { attributes: { fuel: 10, power: 1 } }));
+    r = await api('alerts_list', { status: 'open' }, T);
+    check('alerts are not repeated within their cooldown', r.data.alerts.filter(a => /TCR-1/.test(a.message) && a.type === 'fuel').length === 1 && r.data.alerts.filter(a => a.type === 'power' && /TCR-1/.test(a.message)).length === 1);
+    r = await tcPost({ device: { uniqueId: 'x' }, position: { valid: false } });
+    check('Traccar position without a GPS fix is ignored', r._status === 404 || r.success, r);
+    r = await api('traccar_info', {}, T);
+    check('traccar_info says the link is on', r.success && r.data.enabled === true && r.data.url.indexOf('/api/traccar.php?key=') > 0 && r.data.vehicles === 1 && JSON.stringify(r).indexOf(TCK) < 0, r);
+    // plain device endpoint takes sensors too
+    r = await api('vehicle_save', { plate: 'TCR-3', agency_id: agId, speed_limit: 60 }, T);
+    const d3 = await dev('id=' + r.data.device_code + '&key=' + r.data.device_key + '&lat=7.07&lng=38.49&spd=5&fuel=55&temp=20&pwr=13&door=1');
+    check('the plain device endpoint accepts sensor values', d3.text.indexOf('OK') === 0, d3);
+    r = await api('sens_get', { vehicle_id: r.data.id }, T);
+    check('plain device sensor values are shown', r.success && r.data.latest.fuel.v === 55 && r.data.latest.door.v === 1, r.data);
+    r = await api('traccar_info', {}, HO);
+    check('traccar_info is for admins only', !r.success && r._status === 403, r);
+    r = await api('sens_get', { vehicle_id: tVid }, HO);
+    check('another agency cannot read the sensors (404)', r._status === 404, r);
+
     console.log('Sign-out and brute force');
     r = await api('logout', {}, T);
     r = await api('fleet_live', {}, T);
@@ -249,7 +638,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     r = await fetch(BASE + '/api/boot.php?action=nonsense');
     check('unknown action 404', r.status === 404);
   } catch (e) { fails++; console.log('ERROR ' + e.stack); }
-  srv.kill();
+  srv.kill(); mock.kill(); tg.kill();
   console.log('\n' + passes + ' passed, ' + fails + ' failed');
   process.exit(fails ? 1 : 0);
 })();

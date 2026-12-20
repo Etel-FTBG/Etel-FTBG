@@ -54,7 +54,7 @@ ETEL_I18N.register('customer', {
     en: {
         nav_home:'Home', nav_favorites:'Favorites', nav_orders:'Orders', nav_messages:'Messages', nav_profile:'Profile',
         shop_open:'Open', shop_closed:'Closed', shop_fee_from:'Delivery from ETB', closed_warn:'appears closed right now. You can still order, but it may wait until they open. Continue?',
-        trk_title:'Your order', trk_pending:'Order placed', trk_assigned:'Courier assigned', trk_picked_up:'Picked up', trk_in_transit:'On the way', trk_track:'Track', trk_more:'more', menu_all:'All', menu_popular:'🔥 Popular', menu_deals:'🏷️ Deals', menu_quick:'⚡ Quick', pop_badge:'🔥 Popular', promo_have:'Have a promo code?', promo_ph:'Enter code', promo_apply:'Apply', promo_remove:'Remove', promo_discount:'Discount', promo_saved:'You save', rate_title:'Rate your order', rate_overall:'Overall', rate_food:'Order quality', rate_courier:'Courier', rate_tags:'What stood out?', rate_comment:'Tell us more (optional)…', rate_submit:'Submit rating', rate_pick:'Please choose an overall rating', rate_thanks:'Thanks for your review!', rate_yours:'Your rating', rate_reply:'Reply from the shop', tag_fast_delivery:'⚡ Fast delivery', tag_great_taste:'😋 Great taste', tag_well_packed:'📦 Well packed', tag_friendly_courier:'🙂 Friendly courier', tag_good_value:'💰 Good value', tag_late:'🐢 Late', tag_cold:'🥶 Arrived cold', tag_wrong_item:'❌ Wrong item', pts_title:'Your points', pts_use:'Use my points', pts_off:'Not using points', pts_need:'Earn {n} more points to start spending them', pts_applied:'⭐ Points', pts_how:'How it works', pts_earn:'Earn 1 point for every ETB 10 of items on delivered orders — double on Saturdays and Sundays.', pts_spend:'Spend 10 points = ETB 1 off your items at checkout, once you have 100 points.', pts_recent:'Recent activity', pts_none:'No activity yet — your first delivered order earns points.', pts_worth:'worth', chat_btn:'💬 Chat with the shop & courier', chat_btn_short:'💬 Chat', push_on:'🔔 Turn on order alerts', push_enabled:'Order alerts are on', push_blocked:'Notifications are blocked in your browser settings', reorder_btn:'Order again', reorder_home:'Hungry again?', rate_card_q:'How was your order?', rate_card_sub:'Tap a star - it takes 10 seconds', rate_card_later:'Not now', cancel_btn_order:'Cancel order', cancel_title:'Cancel this order?', cancel_why:'Why are you cancelling?', cancel_note:'Anything to add? (optional)', cancel_confirm:'Yes, cancel order', cancel_keep:'Keep my order', cancel_fee_warn:'A courier already accepted your package. Cancelling now costs ETB {n}, kept from your refund.', cancel_done:'Your order was cancelled', cancel_done_refund:'Your order was cancelled. Our team will refund your payment.', cancel_pick:'Please choose a reason', cancel_fail:'Could not cancel the order', cancel_r_changed_mind:'I changed my mind', cancel_r_wrong_order:'I ordered by mistake', cancel_r_too_slow:'It is taking too long', cancel_r_other:'Another reason', sold_today:'Sold out today', item_unavail:'Unavailable', closed_hours:'is closed right now. Opens at {t}.', eta_arrive:'Arriving in about {a}-{b} min', eta_live:'From the courier\'s live position - {km} km away', eta_typical:'Based on recent deliveries - approximate', eta_paused:'Courier location paused - it updates when their phone reconnects', reorder_none:'Those items are no longer available', reorder_added:'added to your cart at today\'s prices', reorder_skipped:'unavailable, skipped', reorder_fail:'Could not load that order', cart_view:'View cart →', cart_items_one:'item', cart_items_many:'items', filter_none:'No matches for these filters', filter_clear:'Clear filters',
+        c6_offline:'No connection. Showing the last update.', c6_scan:'Scan courier QR', c6_help:'Help with this order', c6_earn_a:'You will earn about', c6_earn_b:'points', c6_have:'You have', c6_s_pending:'Order placed', c6_s_assigned:'Courier assigned', c6_s_preparing:'Being prepared', c6_s_accepted:'Ready for pickup', c6_s_picked_up:'Courier picked up', c6_s_in_transit:'On the way', c6_s_delivered:'Delivered', c6_s_cancelled:'Cancelled', c12_add_addr:'Add address', c12_close:'Close', c12_copy:'Copy invite link', c12_default:'Default', c12_delete:'Delete', c12_edit:'Edit', c12_err_addr:'Could not load your addresses.', c12_err_msg:'Could not load your messages.', c12_err_notif:'Could not load your notifications.', c12_err_ref:'Could not load your referral info.', c12_f_addaddr:'Add address', c12_f_address:'Address', c12_f_default:'Set as default address', c12_f_editaddr:'Edit address', c12_f_label:'Label', c12_f_message:'Message', c12_f_ph1:'What is this about?', c12_f_ph2:'Tell us what is going on...', c12_f_ph3:'e.g. Tabor', c12_f_ph4:'Building, street, landmark...', c12_f_ph5:'Home, Work, etc.', c12_f_save:'Save address', c12_f_send:'Send to support', c12_f_subject:'Subject', c12_f_support:'Contact support', c12_f_zone:'Zone (optional)', c12_none_addr:'No saved addresses yet', c12_none_addr_s:'Add one for faster checkout.', c12_none_msg:'No messages yet', c12_none_msg_s:'Order updates and support replies show up here.', c12_none_notif:'No notifications yet', c12_none_notif_s:'Order updates and offers will show up here.', c12_none_pay:'No ETEL Pay payments yet. Choose ETEL Pay at checkout or when your order arrives.', c12_paid_with:'Paid with ETEL Pay', c12_ref_code:'Your referral code', c12_ref_earned:'Credit earned', c12_ref_friends:'Friends joined', c12_ref_text:'Share your code. You get ETB {n} in credit for every friend who signs up and completes their first order.', c12_retry:'Try again', c12_s_cur:'Current password', c12_s_data:'Request my data', c12_s_del:'Delete my account', c12_s_new:'New password (at least 8 characters)', c12_s_notif:'Notifications', c12_s_orders:'Order updates', c12_s_priv:'Privacy', c12_s_privt:'Request a copy of your data or ask us to delete your account. We will follow up by message within a few business days.', c12_s_promos:'Promotions & offers', c12_s_pw:'Change password', c12_s_pwb:'Update password', c12_wallet_open:'Open ETEL Pay Wallet', c12_wallet_s:'Pay for orders instantly and cashlessly. Choose ETEL Pay at checkout, or when your order arrives at the door.', c12_wallet_t:'ETEL Pay wallet', c10_g_acc:'Account', c10_g_rew:'Rewards', c10_g_set:'Settings', c10_orders_t:'My Orders', c10_orders_s:'Track and view all orders', c10_pay_t:'Wallet & Payments', c10_pay_s:'Balance and transactions', c10_fav_t:'My Favorites', c10_fav_s:'Saved restaurants', c10_addr_t:'Saved Addresses', c10_addr_s:'Manage your locations', c10_notif_t:'Notifications', c10_notif_s:'Order updates & offers', c10_ref_t:'Referral & Rewards', c10_ref_s:'Earn ETB with friends', c10_set_t:'Settings & Privacy', c10_set_s:'Account preferences', c10_disp_t:'Display Size', c10_disp_s:'Text, icons, buttons & logos', c10_2fa_t:'Two-step sign-in', c10_2fa_s:'A code from your phone when you sign in', c10_theme_t:'Light / Dark mode', c10_theme_s:'Switch the app appearance', c10_ref2_t:'Refresh app', c10_ref2_s:'Reload shops, orders and prices', c10_st_o:'Orders', c10_st_p:'Points', c10_st_s:'Saved', c10_signout:'Sign out', c10_close:'Close', c10_nophone:'No phone', c10_guest:'Guest', c10_admin:'Admin Dashboard', c10_admin_s:'You\'re signed in as admin', c10_apk:'Download the ETEL app', c10_apk_s:'Faster, and opens even with a weak connection', c10_closed_t:'No shop is open right now', c10_closed_h:'The first shop opens at {t}. You can browse menus now.', c10_closed_s:'You can browse menus now and order when a shop opens.', c10_browse:'Browse menus', c8_s_pending:'Order placed', c8_s_assigned:'Assigned', c8_s_picked:'Picked up', c8_s_transit:'On the way', c8_s_delivered:'Delivered', c8_s_cancelled:'Cancelled', c8_track:'Track order', c8_rate:'Rate this order', c8_issue:'Report an issue', c8_more:'More', c8_none_t:'No orders yet', c8_none_s:'When you order, it shows here.', c8_browse:'Browse shops', c8_err_o:'Could not load your orders.', c8_retry:'Try again', c8_fav_title:'My Favorites', c8_fav_none_t:'No favorites yet', c8_fav_none_s:'Tap the star on a shop to save it here.', c8_err_f:'Could not load your favorites.', c8_unfav:'Remove from favorites', c7_title:'Delivered', c7_sub:'Your order has arrived. Enjoy!', c7_details:'View order details', c7_rate:'Rate your delivery', c7_order:'Order', c7_courier:'Courier', c7_total:'Total', c7_close:'Close', c7_star:'star', c11_pop:'Popular dishes', c11_best:'Best price', c11_quick:'Ready in 20 min', c11_save:'Save ETB {n}', c11_add:'Add', c4_add:'Add', c4_close:'Close', c4_min:'min', c4_extra:'Extra', c4_opt:'Optional', c4_nodesc:'No description yet.', c4_free:'Free', c3_pop:'Popular', c3_opens:'Opens {t}', c3_none:'Nothing here yet.', c5_title:'Checkout', c2_popular:'Popular near you', c2_again:'Order again', c2_see_all:'See all', c2_results:'Results', c2_free_a:'Free delivery over ETB', c2_free_b:'', c2_order_now:'Order now', c2_free_all:'Free delivery', c2_again_btn:'Order again', c2_open:'Open', c2_closed:'Closed', trk_title:'Your order', trk_pending:'Order placed', trk_assigned:'Courier assigned', trk_picked_up:'Picked up', trk_in_transit:'On the way', trk_track:'Track', trk_more:'more', menu_all:'All', menu_popular:'🔥 Popular', menu_deals:'🏷️ Deals', menu_quick:'⚡ Quick', pop_badge:'🔥 Popular', promo_have:'Have a promo code?', promo_ph:'Enter code', promo_apply:'Apply', promo_remove:'Remove', promo_discount:'Discount', promo_saved:'You save', rate_title:'Rate your order', rate_overall:'Overall', rate_food:'Order quality', rate_courier:'Courier', rate_tags:'What stood out?', rate_comment:'Tell us more (optional)…', rate_submit:'Submit rating', rate_pick:'Please choose an overall rating', rate_thanks:'Thanks for your review!', rate_yours:'Your rating', rate_reply:'Reply from the shop', tag_fast_delivery:'⚡ Fast delivery', tag_great_taste:'😋 Great taste', tag_well_packed:'📦 Well packed', tag_friendly_courier:'🙂 Friendly courier', tag_good_value:'💰 Good value', tag_late:'🐢 Late', tag_cold:'🥶 Arrived cold', tag_wrong_item:'❌ Wrong item', pts_title:'Your points', pts_use:'Use my points', pts_off:'Not using points', pts_need:'Earn {n} more points to start spending them', pts_applied:'⭐ Points', pts_how:'How it works', pts_earn:'Earn 1 point for every ETB 10 of items on delivered orders — double on Saturdays and Sundays.', pts_spend:'Spend 10 points = ETB 1 off your items at checkout, once you have 100 points.', pts_recent:'Recent activity', pts_none:'No activity yet — your first delivered order earns points.', pts_worth:'worth', chat_btn:'💬 Chat with the shop & courier', chat_btn_short:'💬 Chat', push_on:'🔔 Turn on order alerts', push_enabled:'Order alerts are on', push_blocked:'Notifications are blocked in your browser settings', reorder_btn:'Order again', reorder_home:'Hungry again?', rate_card_q:'How was your order?', rate_card_sub:'Tap a star - it takes 10 seconds', rate_card_later:'Not now', cancel_btn_order:'Cancel order', cancel_title:'Cancel this order?', cancel_why:'Why are you cancelling?', cancel_note:'Anything to add? (optional)', cancel_confirm:'Yes, cancel order', cancel_keep:'Keep my order', cancel_fee_warn:'A courier already accepted your package. Cancelling now costs ETB {n}, kept from your refund.', cancel_done:'Your order was cancelled', cancel_done_refund:'Your order was cancelled. Our team will refund your payment.', cancel_pick:'Please choose a reason', cancel_fail:'Could not cancel the order', cancel_r_changed_mind:'I changed my mind', cancel_r_wrong_order:'I ordered by mistake', cancel_r_too_slow:'It is taking too long', cancel_r_other:'Another reason', sold_today:'Sold out today', item_unavail:'Unavailable', closed_hours:'is closed right now. Opens at {t}.', eta_arrive:'Arriving in about {a}-{b} min', eta_live:'From the courier\'s live position - {km} km away', eta_typical:'Based on recent deliveries - approximate', eta_paused:'Courier location paused - it updates when their phone reconnects', reorder_none:'Those items are no longer available', reorder_added:'added to your cart at today\'s prices', reorder_skipped:'unavailable, skipped', reorder_fail:'Could not load that order', cart_view:'View cart →', cart_items_one:'item', cart_items_many:'items', filter_none:'No matches for these filters', filter_clear:'Clear filters',
         greet_morning:'Good morning', greet_afternoon:'Good afternoon', greet_evening:'Good evening', greet_sub:'What would you like today?',
         svc_food:'Food', svc_groceries:'Groceries', svc_pharmacy:'Pharmacy', svc_ride:'Ride', shop_min:'min', shop_from:'From', shop_items:'items', shop_no_rating:'New',
         search_placeholder:'Search restaurants, food, cuisines…',
@@ -76,6 +76,8 @@ ETEL_I18N.register('customer', {
         lbl_notes:'Notes (optional)', lbl_payment_method:'Payment Method', btn_place_order:'Place Order',
         ph_address:'Search address, shop, landmark…', ph_full_name:'Full name', ph_notes:'Special instructions…',
         pay_telebirr_sub:'Recommended · Instant', pay_wallet_sub:'Ethiopian Wallet',
+        deliver_to:'Deliver to', menu_title:'Menu', menu_profile:'Profile and account', menu_city:'City', menu_language:'Language', menu_theme:'Light or dark', menu_refresh:'Refresh', menu_help:'Help', menu_apps:'Etel apps',
+        pay_soon_title:'ETEL Pay - Coming soon', pay_soon_line:'Cash, telebirr and bank transfer work now', pay_soon_short:'Coming soon',
         pay_cash:'Cash', pay_cash_sub:'Pay courier on delivery', pay_bank_sub:'Bank transfer',
         filter_trending:'Trending', filter_top_rated:'Top Rated', filter_fast:'Fast', filter_budget:'Budget', filter_new:'New',
         cat_pizza:'Pizza', cat_burgers:'Burgers', cat_noodles:'Noodles', cat_ethiopian:'Ethiopian', cat_healthy:'Healthy', cat_sushi:'Sushi', cat_coffee:'Coffee', cat_bakery:'Bakery',
@@ -87,7 +89,7 @@ ETEL_I18N.register('customer', {
     am: {
         nav_home:'ቤት', nav_favorites:'ተወዳጆች', nav_orders:'ትዕዛዞች', nav_messages:'መልዕክቶች', nav_profile:'መገለጫ',
         shop_open:'ክፍት', shop_closed:'ዝግ', shop_fee_from:'ማድረሻ ከ ETB', closed_warn:'አሁን ዝግ ይመስላል። አሁንም ማዘዝ ይችላሉ፤ እስኪከፈት ሊዘገይ ይችላል። ይቀጥሉ?',
-        trk_title:'ትዕዛዝዎ', trk_pending:'ትዕዛዝ ተቀብሏል', trk_assigned:'ሹፌር ተመድቧል', trk_picked_up:'ተነስቷል', trk_in_transit:'በመንገድ ላይ', trk_track:'ተከታተል', trk_more:'ተጨማሪ', menu_all:'ሁሉም', menu_popular:'ተወዳጅ', menu_deals:'🏷️ ቅናሽ', menu_quick:'ፈጣን', pop_badge:'🔥 ተወዳጅ', promo_have:'የቅናሽ ኮድ አለዎት?', promo_ph:'ኮድ ያስገቡ', promo_apply:'ተግብር', promo_remove:'አስወግድ', promo_discount:'ቅናሽ', promo_saved:'ይቆጥባሉ', rate_title:'ትዕዛዝዎን ይገምግሙ', rate_overall:'አጠቃላይ', rate_food:'የትዕዛዝ ጥራት', rate_courier:'ሹፌር', rate_tags:'ምን ጎልቶ ታየ?', rate_comment:'ተጨማሪ ይንገሩን (አማራጭ)…', rate_submit:'ግምገማ ላክ', rate_pick:'እባክዎ አጠቃላይ ደረጃ ይምረጡ', rate_thanks:'ለግምገማዎ እናመሰግናለን!', rate_yours:'የእርስዎ ደረጃ', rate_reply:'የሱቁ መልስ', tag_fast_delivery:'⚡ ፈጣን ማድረሻ', tag_great_taste:'😋 ጣፋጭ', tag_well_packed:'📦 በደንብ የታሸገ', tag_friendly_courier:'🙂 ተግባቢ ሹፌር', tag_good_value:'💰 ጥሩ ዋጋ', tag_late:'🐢 ዘግይቷል', tag_cold:'🥶 ቀዝቅዞ ደረሰ', tag_wrong_item:'❌ የተሳሳተ ዕቃ', pts_title:'ነጥቦችዎ', pts_use:'ነጥቤን ተጠቀም', pts_off:'ነጥብ አልተጠቀምኩም', pts_need:'ለመጠቀም ተጨማሪ {n} ነጥቦች ያስፈልጋሉ', pts_applied:'⭐ ነጥቦች', pts_how:'እንዴት ይሰራል', pts_earn:'በደረሰ ትዕዛዝ ለእያንዳንዱ ETB 10 ዕቃ 1 ነጥብ ያገኛሉ — ቅዳሜና እሁድ እጥፍ።', pts_spend:'100 ነጥብ ሲኖርዎት 10 ነጥብ = ETB 1 ቅናሽ።', pts_recent:'የቅርብ ጊዜ እንቅስቃሴ', pts_none:'እስካሁን እንቅስቃሴ የለም — የመጀመሪያ የደረሰ ትዕዛዝዎ ነጥብ ያስገኛል።', pts_worth:'ዋጋ', chat_btn:'💬 ከሱቁ እና ከሹፌሩ ጋር ይወያዩ', chat_btn_short:'💬 ውይይት', push_on:'🔔 የትዕዛዝ ማሳወቂያ አብራ', push_enabled:'የትዕዛዝ ማሳወቂያ በርቷል', push_blocked:'ማሳወቂያዎች በአሳሽ ቅንብር ታግደዋል', reorder_btn:'እንደገና አዝዝ', reorder_home:'እንደገና ይራብዎታል?', rate_card_q:'ትዕዛዝዎ እንዴት ነበር?', rate_card_sub:'ኮከብ ይንኩ - 10 ሰከንድ ብቻ', rate_card_later:'አሁን አይደለም', cancel_btn_order:'ትዕዛዝ ሰርዝ', cancel_title:'ይህን ትዕዛዝ ይሰርዙ?', cancel_why:'ለምን ይሰርዛሉ?', cancel_note:'የሚጨምሩት ነገር አለ? (አማራጭ)', cancel_confirm:'አዎ፣ ትዕዛዙን ሰርዝ', cancel_keep:'ትዕዛዜን ይቀጥል', cancel_fee_warn:'ሹፌር ጥቅልዎን ተቀብሏል። አሁን መሰረዝ ETB {n} ያስከፍላል፤ ከሚመለስልዎ ገንዘብ ይቀነሳል።', cancel_done:'ትዕዛዝዎ ተሰርዟል', cancel_done_refund:'ትዕዛዝዎ ተሰርዟል። ቡድናችን ክፍያዎን ይመልሳል።', cancel_pick:'እባክዎ ምክንያት ይምረጡ', cancel_fail:'ትዕዛዙን መሰረዝ አልተቻለም', cancel_r_changed_mind:'ሃሳቤን ቀይሬያለሁ', cancel_r_wrong_order:'በስህተት አዝዣለሁ', cancel_r_too_slow:'በጣም ዘግይቷል', cancel_r_other:'ሌላ ምክንያት', sold_today:'ዛሬ አልቋል', item_unavail:'አይገኝም', closed_hours:'አሁን ዝግ ነው። በ{t} ይከፈታል።', eta_arrive:'በ{a}-{b} ደቂቃ ውስጥ ይደርሳል', eta_live:'ከሹፌሩ ቀጥታ አቀማመጥ - {km} ኪ.ሜ ይቀረዋል', eta_typical:'በቅርብ ጊዜ ማድረሶች ላይ የተመሰረተ - ግምት', eta_paused:'የሹፌሩ አቀማመጥ ቆሟል - ስልኩ ሲገናኝ ይታደሳል', reorder_none:'እነዚህ ዕቃዎች አሁን አይገኙም', reorder_added:'በዛሬ ዋጋ ወደ ጋሪዎ ተጨምረዋል', reorder_skipped:'አይገኝም፣ ተዘሏል', reorder_fail:'ትዕዛዙን መጫን አልተቻለም', cart_view:'ጋሪ ይመልከቱ →', cart_items_one:'ዕቃ', cart_items_many:'ዕቃዎች', filter_none:'ለእነዚህ ማጣሪያዎች ውጤት የለም', filter_clear:'ማጣሪያ አጽዳ',
+        c6_offline:'ግንኙነት የለም። የመጨረሻው መረጃ ይታያል።', c6_scan:'የአቅራቢውን QR ይቃኙ', c6_help:'ስለዚህ ትዕዛዝ እርዳታ', c6_earn_a:'ወደ', c6_earn_b:'ነጥብ ያገኛሉ', c6_have:'ያለዎት', c6_s_pending:'ትዕዛዝ ተቀብሏል', c6_s_assigned:'ተላላኪ ተመድቧል', c6_s_preparing:'እየተዘጋጀ ነው', c6_s_accepted:'ለመወሰድ ዝግጁ', c6_s_picked_up:'ተላላኪው ወስዷል', c6_s_in_transit:'በመንገድ ላይ', c6_s_delivered:'ደርሷል', c6_s_cancelled:'ተሰርዟል', c12_add:'ጨምር', c12_add_addr:'አድራሻ ጨምር', c12_close:'ዝጋ', c12_contact:'ድጋፍ ያግኙ', c12_copy:'የመጋበዣ ሊንክ ቅዳ', c12_default:'ነባሪ', c12_delete:'ሰርዝ', c12_edit:'አርም', c12_err_addr:'አድራሻዎችዎን መጫን አልተቻለም።', c12_err_msg:'መልዕክቶችዎን መጫን አልተቻለም።', c12_err_notif:'ማሳወቂያዎችዎን መጫን አልተቻለም።', c12_err_ref:'የመጋበዣ መረጃዎን መጫን አልተቻለም።', c12_f_addaddr:'አድራሻ ጨምር', c12_f_address:'አድራሻ', c12_f_default:'እንደ ነባሪ አድራሻ አድርግ', c12_f_editaddr:'አድራሻ አርም', c12_f_label:'መጠሪያ', c12_f_message:'መልዕክት', c12_f_ph1:'ስለ ምን ነው?', c12_f_ph2:'ምን እንደተፈጠረ ይንገሩን...', c12_f_ph3:'ለምሳሌ ጣቦር', c12_f_ph4:'ሕንጻ፣ መንገድ፣ ምልክት...', c12_f_ph5:'ቤት፣ ሥራ፣ ወዘተ', c12_f_save:'አድራሻ አስቀምጥ', c12_f_send:'ወደ ድጋፍ ላክ', c12_f_subject:'ርዕስ', c12_f_support:'ድጋፍ ያግኙ', c12_f_zone:'አካባቢ (አማራጭ)', c12_none_addr:'እስካሁን የተቀመጠ አድራሻ የለም', c12_none_addr_s:'ለፈጣን ትዕዛዝ አንድ ይጨምሩ።', c12_none_msg:'እስካሁን መልዕክት የለም', c12_none_msg_s:'የትዕዛዝ መረጃ እና የድጋፍ መልሶች እዚህ ይታያሉ።', c12_none_notif:'እስካሁን ማሳወቂያ የለም', c12_none_notif_s:'የትዕዛዝ መረጃ እና ቅናሾች እዚህ ይታያሉ።', c12_none_pay:'እስካሁን በኢትኤል ክፍያ የተከፈለ የለም። ሲያዝዙ ወይም ትዕዛዝዎ ሲደርስ ኢትኤል ክፍያን ይምረጡ።', c12_paid_with:'በኢትኤል ክፍያ የተከፈለ', c12_ref_code:'የእርስዎ የመጋበዣ ኮድ', c12_ref_earned:'የተገኘ ብድር', c12_ref_friends:'የተቀላቀሉ ጓደኞች', c12_ref_text:'ኮድዎን ያጋሩ። ለሚመዘገብ እና የመጀመሪያ ትዕዛዙን ለሚያጠናቅቅ እያንዳንዱ ጓደኛ ETB {n} ያገኛሉ።', c12_retry:'እንደገና ይሞክሩ', c12_s_cur:'አሁን ያለው የይለፍ ቃል', c12_s_data:'መረጃዬን ይጠይቁ', c12_s_del:'መለያዬን ሰርዝ', c12_s_new:'አዲስ የይለፍ ቃል (ቢያንስ 8 ቁምፊ)', c12_s_notif:'ማሳወቂያዎች', c12_s_orders:'የትዕዛዝ መረጃ', c12_s_priv:'ግላዊነት', c12_s_privt:'የመረጃዎን ቅጂ ይጠይቁ ወይም መለያዎን እንድንሰርዝ ይጠይቁ። በጥቂት የሥራ ቀናት ውስጥ በመልዕክት እንመልሳለን።', c12_s_promos:'ማስታወቂያዎች እና ቅናሾች', c12_s_pw:'የይለፍ ቃል ቀይር', c12_s_pwb:'የይለፍ ቃል አድስ', c12_t_addr:'የተቀመጡ አድራሻዎች', c12_t_msg:'መልዕክቶች', c12_t_notif:'ማሳወቂያዎች', c12_t_pay:'ኪስ እና ክፍያዎች', c12_t_ref:'ጋብዝ እና ሽልማት', c12_t_set:'ቅንብሮች እና ግላዊነት', c12_wallet_open:'የኢትኤል ክፍያ ኪስ ክፈት', c12_wallet_s:'ለትዕዛዞች በቅጽበት እና ያለ ጥሬ ገንዘብ ይክፈሉ። ሲያዝዙ ወይም ትዕዛዝዎ በር ላይ ሲደርስ ኢትኤል ክፍያን ይምረጡ።', c12_wallet_t:'የኢትኤል ክፍያ ኪስ', c10_g_acc:'መለያ', c10_g_rew:'ሽልማቶች', c10_g_set:'ቅንብሮች', c10_orders_t:'የእኔ ትዕዛዞች', c10_orders_s:'ሁሉንም ትዕዛዞች ይከታተሉ', c10_pay_t:'ኪስ እና ክፍያዎች', c10_pay_s:'ቀሪ ሂሳብ እና ግብይቶች', c10_fav_t:'የእኔ ተወዳጆች', c10_fav_s:'የተቀመጡ ሱቆች', c10_addr_t:'የተቀመጡ አድራሻዎች', c10_addr_s:'ቦታዎችዎን ያስተዳድሩ', c10_notif_t:'ማሳወቂያዎች', c10_notif_s:'የትዕዛዝ መረጃ እና ቅናሾች', c10_ref_t:'ጋብዝ እና ሽልማት', c10_ref_s:'ከጓደኞች ጋር ብር ያግኙ', c10_set_t:'ቅንብሮች እና ግላዊነት', c10_set_s:'የመለያ ምርጫዎች', c10_disp_t:'የማሳያ መጠን', c10_disp_s:'ጽሑፍ፣ አዶዎች፣ አዝራሮች', c10_2fa_t:'ባለሁለት ደረጃ መግቢያ', c10_2fa_s:'ሲገቡ ከስልክዎ ኮድ', c10_theme_t:'ብርሃን / ጨለማ', c10_theme_s:'የመተግበሪያውን ገጽታ ይቀይሩ', c10_ref2_t:'መተግበሪያውን አድስ', c10_ref2_s:'ሱቆችን፣ ትዕዛዞችን እና ዋጋዎችን ያድሱ', c10_st_o:'ትዕዛዞች', c10_st_p:'ነጥቦች', c10_st_s:'የተቆጠበ', c10_signout:'ውጣ', c10_close:'ዝጋ', c10_nophone:'ስልክ የለም', c10_guest:'እንግዳ', c10_admin:'የአስተዳዳሪ ዳሽቦርድ', c10_admin_s:'እንደ አስተዳዳሪ ገብተዋል', c10_apk:'የኢትኤል መተግበሪያ ያውርዱ', c10_apk_s:'ፈጣን ነው፣ ደካማ ግንኙነትም ላይ ይከፈታል', c10_closed_t:'አሁን ምንም ሱቅ አልተከፈተም', c10_closed_h:'የመጀመሪያው ሱቅ {t} ይከፈታል። አሁን ምናሌዎችን ማየት ይችላሉ።', c10_closed_s:'አሁን ምናሌዎችን ማየት እና ሱቅ ሲከፈት ማዘዝ ይችላሉ።', c10_browse:'ምናሌዎችን ይመልከቱ', c8_s_pending:'ትዕዛዝ ተሰጥቷል', c8_s_assigned:'ተመድቧል', c8_s_picked:'ተወስዷል', c8_s_transit:'በመንገድ ላይ', c8_s_delivered:'ደርሷል', c8_s_cancelled:'ተሰርዟል', c8_track:'ትዕዛዙን ተከታተል', c8_rate:'ትዕዛዙን ይገምግሙ', c8_issue:'ችግር ያሳውቁ', c8_more:'ተጨማሪ', c8_none_t:'እስካሁን ትዕዛዝ የለም', c8_none_s:'ሲያዝዙ እዚህ ይታያል።', c8_browse:'ሱቆችን ይመልከቱ', c8_err_o:'ትዕዛዞችዎን መጫን አልተቻለም።', c8_retry:'እንደገና ይሞክሩ', c8_fav_title:'የእኔ ተወዳጆች', c8_fav_none_t:'እስካሁን ተወዳጅ የለም', c8_fav_none_s:'ሱቅን ለማስቀመጥ ኮከቡን ይንኩ።', c8_err_f:'ተወዳጆችዎን መጫን አልተቻለም።', c8_unfav:'ከተወዳጆች አስወግድ', c7_title:'ደርሷል', c7_sub:'ትዕዛዝዎ ደርሷል። መልካም ጊዜ!', c7_details:'የትዕዛዝ ዝርዝር ይመልከቱ', c7_rate:'ማድረሱን ይገምግሙ', c7_order:'ትዕዛዝ', c7_courier:'ሹፌር', c7_total:'ጠቅላላ', c7_close:'ዝጋ', c7_star:'ኮከብ', c11_pop:'ተወዳጅ ምግቦች', c11_best:'ምርጥ ዋጋ', c11_quick:'በ20 ደቂቃ ዝግጁ', c11_save:'ብር {n} ይቆጥቡ', c11_add:'ጨምር', c4_add:'ጨምር', c4_close:'ዝጋ', c4_min:'ደቂቃ', c4_extra:'ተጨማሪ', c4_opt:'አማራጭ', c4_nodesc:'መግለጫ የለም።', c4_free:'ነፃ', c3_pop:'ተወዳጅ', c3_opens:'{t} ይከፈታል', c3_none:'እስካሁን ምንም የለም።', c5_title:'ትዕዛዝ ማጠናቀቅ', c2_popular:'በአቅራቢያዎ ተወዳጅ', c2_again:'እንደገና ይዘዙ', c2_see_all:'ሁሉንም ይመልከቱ', c2_results:'ውጤቶች', c2_free_a:'ነጻ ማድረስ ከ ETB', c2_free_b:'በላይ', c2_order_now:'አሁን ይዘዙ', c2_free_all:'ነጻ ማድረስ', c2_again_btn:'እንደገና ይዘዙ', c2_open:'ክፍት', c2_closed:'ዝግ', trk_title:'ትዕዛዝዎ', trk_pending:'ትዕዛዝ ተቀብሏል', trk_assigned:'ሹፌር ተመድቧል', trk_picked_up:'ተነስቷል', trk_in_transit:'በመንገድ ላይ', trk_track:'ተከታተል', trk_more:'ተጨማሪ', menu_all:'ሁሉም', menu_popular:'ተወዳጅ', menu_deals:'🏷️ ቅናሽ', menu_quick:'ፈጣን', pop_badge:'🔥 ተወዳጅ', promo_have:'የቅናሽ ኮድ አለዎት?', promo_ph:'ኮድ ያስገቡ', promo_apply:'ተግብር', promo_remove:'አስወግድ', promo_discount:'ቅናሽ', promo_saved:'ይቆጥባሉ', rate_title:'ትዕዛዝዎን ይገምግሙ', rate_overall:'አጠቃላይ', rate_food:'የትዕዛዝ ጥራት', rate_courier:'ሹፌር', rate_tags:'ምን ጎልቶ ታየ?', rate_comment:'ተጨማሪ ይንገሩን (አማራጭ)…', rate_submit:'ግምገማ ላክ', rate_pick:'እባክዎ አጠቃላይ ደረጃ ይምረጡ', rate_thanks:'ለግምገማዎ እናመሰግናለን!', rate_yours:'የእርስዎ ደረጃ', rate_reply:'የሱቁ መልስ', tag_fast_delivery:'⚡ ፈጣን ማድረሻ', tag_great_taste:'😋 ጣፋጭ', tag_well_packed:'📦 በደንብ የታሸገ', tag_friendly_courier:'🙂 ተግባቢ ሹፌር', tag_good_value:'💰 ጥሩ ዋጋ', tag_late:'🐢 ዘግይቷል', tag_cold:'🥶 ቀዝቅዞ ደረሰ', tag_wrong_item:'❌ የተሳሳተ ዕቃ', pts_title:'ነጥቦችዎ', pts_use:'ነጥቤን ተጠቀም', pts_off:'ነጥብ አልተጠቀምኩም', pts_need:'ለመጠቀም ተጨማሪ {n} ነጥቦች ያስፈልጋሉ', pts_applied:'⭐ ነጥቦች', pts_how:'እንዴት ይሰራል', pts_earn:'በደረሰ ትዕዛዝ ለእያንዳንዱ ETB 10 ዕቃ 1 ነጥብ ያገኛሉ — ቅዳሜና እሁድ እጥፍ።', pts_spend:'100 ነጥብ ሲኖርዎት 10 ነጥብ = ETB 1 ቅናሽ።', pts_recent:'የቅርብ ጊዜ እንቅስቃሴ', pts_none:'እስካሁን እንቅስቃሴ የለም — የመጀመሪያ የደረሰ ትዕዛዝዎ ነጥብ ያስገኛል።', pts_worth:'ዋጋ', chat_btn:'💬 ከሱቁ እና ከሹፌሩ ጋር ይወያዩ', chat_btn_short:'💬 ውይይት', push_on:'🔔 የትዕዛዝ ማሳወቂያ አብራ', push_enabled:'የትዕዛዝ ማሳወቂያ በርቷል', push_blocked:'ማሳወቂያዎች በአሳሽ ቅንብር ታግደዋል', reorder_btn:'እንደገና አዝዝ', reorder_home:'እንደገና ይራብዎታል?', rate_card_q:'ትዕዛዝዎ እንዴት ነበር?', rate_card_sub:'ኮከብ ይንኩ - 10 ሰከንድ ብቻ', rate_card_later:'አሁን አይደለም', cancel_btn_order:'ትዕዛዝ ሰርዝ', cancel_title:'ይህን ትዕዛዝ ይሰርዙ?', cancel_why:'ለምን ይሰርዛሉ?', cancel_note:'የሚጨምሩት ነገር አለ? (አማራጭ)', cancel_confirm:'አዎ፣ ትዕዛዙን ሰርዝ', cancel_keep:'ትዕዛዜን ይቀጥል', cancel_fee_warn:'ሹፌር ጥቅልዎን ተቀብሏል። አሁን መሰረዝ ETB {n} ያስከፍላል፤ ከሚመለስልዎ ገንዘብ ይቀነሳል።', cancel_done:'ትዕዛዝዎ ተሰርዟል', cancel_done_refund:'ትዕዛዝዎ ተሰርዟል። ቡድናችን ክፍያዎን ይመልሳል።', cancel_pick:'እባክዎ ምክንያት ይምረጡ', cancel_fail:'ትዕዛዙን መሰረዝ አልተቻለም', cancel_r_changed_mind:'ሃሳቤን ቀይሬያለሁ', cancel_r_wrong_order:'በስህተት አዝዣለሁ', cancel_r_too_slow:'በጣም ዘግይቷል', cancel_r_other:'ሌላ ምክንያት', sold_today:'ዛሬ አልቋል', item_unavail:'አይገኝም', closed_hours:'አሁን ዝግ ነው። በ{t} ይከፈታል።', eta_arrive:'በ{a}-{b} ደቂቃ ውስጥ ይደርሳል', eta_live:'ከሹፌሩ ቀጥታ አቀማመጥ - {km} ኪ.ሜ ይቀረዋል', eta_typical:'በቅርብ ጊዜ ማድረሶች ላይ የተመሰረተ - ግምት', eta_paused:'የሹፌሩ አቀማመጥ ቆሟል - ስልኩ ሲገናኝ ይታደሳል', reorder_none:'እነዚህ ዕቃዎች አሁን አይገኙም', reorder_added:'በዛሬ ዋጋ ወደ ጋሪዎ ተጨምረዋል', reorder_skipped:'አይገኝም፣ ተዘሏል', reorder_fail:'ትዕዛዙን መጫን አልተቻለም', cart_view:'ጋሪ ይመልከቱ →', cart_items_one:'ዕቃ', cart_items_many:'ዕቃዎች', filter_none:'ለእነዚህ ማጣሪያዎች ውጤት የለም', filter_clear:'ማጣሪያ አጽዳ',
         greet_morning:'እንደምን አደሩ', greet_afternoon:'እንደምን ዋሉ', greet_evening:'እንደምን አመሹ', greet_sub:'ዛሬ ምን ይፈልጋሉ?',
         svc_food:'ምግብ', svc_groceries:'ግሮሰሪ', svc_pharmacy:'ፋርማሲ', svc_ride:'ጉዞ', shop_min:'ደቂቃ', shop_from:'ከ', shop_items:'ዕቃዎች', shop_no_rating:'አዲስ',
         search_placeholder:'ምግብ ቤቶችን፣ ምግብን ይፈልጉ…',
@@ -109,6 +111,8 @@ ETEL_I18N.register('customer', {
         lbl_notes:'ማስታወሻ (አማራጭ)', lbl_payment_method:'የክፍያ ዘዴ', btn_place_order:'ትዕዛዝ ያስገቡ',
         ph_address:'አድራሻ፣ ሱቅ፣ ምልክት ይፈልጉ…', ph_full_name:'ሙሉ ስም', ph_notes:'ልዩ መመሪያዎች…',
         pay_telebirr_sub:'የሚመከር · ፈጣን', pay_wallet_sub:'የኢትዮጵያ ቦርሳ',
+        deliver_to:'ማድረሻ', menu_title:'ምናሌ', menu_profile:'መገለጫ እና መለያ', menu_city:'ከተማ', menu_language:'ቋንቋ', menu_theme:'ብሩህ ወይም ጨለማ', menu_refresh:'አድስ', menu_help:'እገዛ', menu_apps:'የኢተል መተግበሪያዎች',
+        pay_soon_title:'ETEL Pay - በቅርቡ', pay_soon_line:'ጥሬ ገንዘብ፣ ቴሌብር እና የባንክ ዝውውር አሁን ይሰራሉ', pay_soon_short:'በቅርቡ',
         pay_cash:'ጥሬ ገንዘብ', pay_cash_sub:'ለተላላኪው በማድረስ ላይ ይክፈሉ', pay_bank_sub:'የባንክ ዝውውር',
         filter_trending:'🔥 ተወዳጅ', filter_top_rated:'ከፍተኛ ደረጃ', filter_fast:'⚡ ፈጣን', filter_budget:'ርካሽ', filter_new:'አዲስ',
         cat_pizza:'ፒዛ', cat_burgers:'በርገር', cat_noodles:'ኑድልስ', cat_ethiopian:'ኢትዮጵያዊ', cat_healthy:'ጤናማ', cat_sushi:'ሱሺ', cat_coffee:'ቡና', cat_bakery:'ዳቦ ቤት',
@@ -141,8 +145,7 @@ let _sgOnline = {};        // service_giver_id -> true/false (open) or null (unk
 let _closedWarned = {};    // shops we already warned about this session
 
 // Etel Pay is a real, fully-built wallet payment integration, but is
-// being held back from customers until government approval comes
-// through - shown as a disabled "Coming Soon" option everywhere it
+// being held back from customers for now - shown as a disabled "Coming soon" option everywhere it
 // would otherwise appear until an admin flips etelpay_live (see
 // AdminController.php's admin_toggle_feature action).
 let etelPayLive = false;
@@ -171,11 +174,12 @@ function fmtDate(ts) {
 // ── VIEW SWITCHING ──────────────────────────────────────────────
 function switchCategory(cat) {
     currentView = cat;
+    document.body.setAttribute('data-view', cat);
     const sidebarIcons = ['home','search','orders','favorites','payments'];
     document.querySelectorAll('.sidebar-item').forEach(function(el, i) {
         el.classList.toggle('active', sidebarIcons[i] === cat);
     });
-    const navMap = ['home','favorites','orders','messages','profile'];
+    const navMap = ['home','orders','favorites','messages','profile'];
     document.querySelectorAll('.nav-item').forEach(function(el, i) {
         el.classList.toggle('active', navMap[i] === cat);
     });
@@ -1787,15 +1791,15 @@ function renderCartDrawer() {
         '<label style="display:block;font-size:11px;font-weight:700;color:rgba(247,241,223,.55);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">💳 ' + ETEL_I18N.t('lbl_payment_method') + '</label>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">' +
         paymentOptionBtn('telebirr', '📱 Telebirr', ETEL_I18N.t('pay_telebirr_sub')) +
-        paymentOptionBtn('wallet',   '💰 ኢE Pay',   ETEL_I18N.t('pay_wallet_sub'), !etelPayLive) +
+        paymentOptionBtn('wallet',   'ETEL Pay',   ETEL_I18N.t('pay_wallet_sub'), !etelPayLive) +
         paymentOptionBtn('chapa',    '💳 Chapa',    'Telebirr, CBE, bank or card') +
         paymentOptionBtn('cash',     '💵 ' + ETEL_I18N.t('pay_cash'), ETEL_I18N.t('pay_cash_sub')) +
         paymentOptionBtn('abysinia', '🏦 Abysinia', ETEL_I18N.t('pay_bank_sub')) +
         paymentOptionBtn('cbe',      '🏛️ CBE',      ETEL_I18N.t('pay_bank_sub')) +
         '</div>' +
         '<div id="wallet-info" style="display:none;background:rgba(201,169,97,.1);padding:14px;border-radius:10px;margin-bottom:14px;border-left:4px solid #D4AF37">' +
-        '<p style="font-size:12px;font-weight:600;margin-bottom:4px;color:#C8960C">💰 ኢE Pay — Ethiopian Wallet</p>' +
-        '<p style="font-size:12px;color:#e8e2d4;margin:0">You\'ll confirm and pay with your ኢE Pay PIN when your order arrives — instant and cashless, just like handing over cash but nothing to carry.</p>' +
+        '<p style="font-size:12px;font-weight:600;margin-bottom:4px;color:#C8960C">💰 ETEL Pay — Ethiopian Wallet</p>' +
+        '<p style="font-size:12px;color:#e8e2d4;margin:0">You\'ll confirm and pay with your ETEL Pay PIN when your order arrives — instant and cashless, just like handing over cash but nothing to carry.</p>' +
         '</div>' +
         '<div id="chapa-info" style="display:none;background:rgba(16,185,129,.1);padding:14px;border-radius:10px;margin-bottom:14px;border-left:4px solid #10B981">' +
         '<p style="font-size:12px;font-weight:600;margin-bottom:4px;color:#10B981">💳 Chapa — pay online now</p>' +
@@ -1984,10 +1988,10 @@ function toggleScheduleDelivery(checked) {
 
 function paymentOptionBtn(method, label, sub, disabled) {
     if (disabled) {
-        return '<button disabled data-pay="'+method+'" title="Pending government approval" ' +
-            'style="padding:10px 8px;border:2px dashed rgba(247,241,223,.2);border-radius:10px;background:rgba(255,255,255,.02);cursor:not-allowed;text-align:left;opacity:.55">' +
-            '<span style="display:block;font-weight:700;font-size:12px;color:rgba(247,241,223,.5)">'+label+' 🔜</span>' +
-            '<span style="display:block;font-size:10px;color:rgba(247,241,223,.35);margin-top:2px">Coming soon</span>' +
+        return '<button disabled data-pay="'+method+'" title="'+ETEL_I18N.t('pay_soon_short')+'" ' +
+            'style="padding:10px 8px;border:2px dashed rgba(247,241,223,.2);border-radius:10px;background:rgba(255,255,255,.02);cursor:not-allowed;text-align:left;opacity:.7">' +
+            '<span style="display:block;font-weight:700;font-size:13px;color:rgba(247,241,223,.6)">'+label+'</span>' +
+            '<span style="display:block;font-size:13px;color:rgba(247,241,223,.5);margin-top:2px">'+ETEL_I18N.t('pay_soon_short')+'</span>' +
             '</button>';
     }
     const active = selectedPayment === method;
@@ -2649,11 +2653,11 @@ function renderConfirmCard(c) {
     const methodToggle =
         '<div style="display:flex;gap:6px;margin-bottom:12px">' +
         '<button' + _ea('setConfirmPayMethod', [Number(orderId), 'cash']) + ' style="flex:1;padding:8px;border-radius:8px;border:1.5px solid ' + (method === 'cash' ? '#fff' : 'rgba(255,255,255,.35)') + ';background:' + (method === 'cash' ? 'rgba(255,255,255,.22)' : 'transparent') + ';color:#fff;font-size:12px;font-weight:700;cursor:pointer">💵 Cash</button>' +
-        '<button' + _ea('setConfirmPayMethod', [Number(orderId), 'wallet']) + ' style="flex:1;padding:8px;border-radius:8px;border:1.5px solid ' + (method === 'wallet' ? '#fff' : 'rgba(255,255,255,.35)') + ';background:' + (method === 'wallet' ? 'rgba(255,255,255,.22)' : 'transparent') + ';color:#fff;font-size:12px;font-weight:700;cursor:pointer">💰 ኢE Pay</button>' +
+        '<button' + _ea('setConfirmPayMethod', [Number(orderId), 'wallet']) + ' style="flex:1;padding:8px;border-radius:8px;border:1.5px solid ' + (method === 'wallet' ? '#fff' : 'rgba(255,255,255,.35)') + ';background:' + (method === 'wallet' ? 'rgba(255,255,255,.22)' : 'transparent') + ';color:#fff;font-size:12px;font-weight:700;cursor:pointer">💰 ETEL Pay</button>' +
         '</div>';
 
     const actionBlock = method === 'wallet'
-        ? '<button' + _ea('customerPayWalletOrder', [Number(orderId), Number(fare)]) + ' style="width:100%;padding:10px;background:rgba(255,255,255,.92);color:#27ae60;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">💰 Pay ETB ' + fare.toFixed(2) + ' with ኢE Pay</button>'
+        ? '<button' + _ea('customerPayWalletOrder', [Number(orderId), Number(fare)]) + ' style="width:100%;padding:10px;background:rgba(255,255,255,.92);color:#27ae60;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">💰 Pay ETB ' + fare.toFixed(2) + ' with ETEL Pay</button>'
         : '<div style="background:rgba(255,255,255,.2);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px">' +
           '<label style="display:flex;align-items:center;gap:8px;cursor:pointer">' +
           '<input type="checkbox" id="cust-pay-conf-' + orderId + '" style="width:16px;height:16px;cursor:pointer">' +
@@ -2734,7 +2738,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
             const res = await api('customer_confirm_delivery', { order_id: orderId, payment_confirmed: 1, confirm_payment_method: 'wallet', wallet_tx_ref: pendingTx });
             if (res && res.success) {
                 localStorage.removeItem(pendingKey);
-                showToast('Paid ETB ' + parseFloat(fareTotal).toFixed(2) + ' with ኢE Pay — Thank you! 🎉');
+                showToast('Paid ETB ' + parseFloat(fareTotal).toFixed(2) + ' with ETEL Pay — Thank you! 🎉');
                 document.getElementById('cust-delivery-banner').style.display = 'none';
                 delete _confirmPayMethod[orderId];
                 loadOrders();
@@ -2754,7 +2758,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
     const phone = user.phone || '';
     if (!phone) { showToast('Could not find your phone number.', 'err'); return; }
 
-    const pin = prompt('Enter your ኢE Pay PIN to pay ETB ' + parseFloat(fareTotal).toFixed(2));
+    const pin = prompt('Enter your ETEL Pay PIN to pay ETB ' + parseFloat(fareTotal).toFixed(2));
     if (!pin) return;
 
     if (statusEl) statusEl.textContent = 'Looking up payment account…';
@@ -2768,13 +2772,13 @@ async function customerPayWalletOrder(orderId, fareTotal) {
         }
         const merchantPhone = merchRes.data.phone;
 
-        if (statusEl) statusEl.textContent = 'Connecting to ኢE Pay…';
+        if (statusEl) statusEl.textContent = 'Connecting to ETEL Pay…';
         const loginRes = await fetch(ETEL_PAY_API + '?action=ep_login_etelid', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: 'ep_login_etelid', phone: phone, pin: pin }),
         }).then(r => r.json());
         if (!(loginRes.success || loginRes.ok) || !loginRes.data || !loginRes.data.token) {
-            throw new Error((loginRes.data && loginRes.data.message) || loginRes.error || 'ኢE Pay sign-in failed. Check your PIN.');
+            throw new Error((loginRes.data && loginRes.data.message) || loginRes.error || 'ETEL Pay sign-in failed. Check your PIN.');
         }
 
         if (statusEl) statusEl.textContent = 'Sending payment…';
@@ -2784,7 +2788,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
             body: JSON.stringify({ action: 'ep_send', receiver: merchantPhone, amount: fareTotal, currency: 'ETB', note: 'ETEL Delivery order #' + orderId }),
         }).then(r => r.json());
         if (!(sendRes.success || sendRes.ok) || !sendRes.data || !sendRes.data.tx_ref) {
-            throw new Error((sendRes.data && sendRes.data.message) || sendRes.error || 'ኢE Pay transfer failed.');
+            throw new Error((sendRes.data && sendRes.data.message) || sendRes.error || 'ETEL Pay transfer failed.');
         }
         /* Real money has now left the wallet. Remember the tx_ref BEFORE
            attempting to confirm it -- if confirmation fails or the network
@@ -2796,7 +2800,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
         const res = await api('customer_confirm_delivery', { order_id: orderId, payment_confirmed: 1, confirm_payment_method: 'wallet', wallet_tx_ref: sendRes.data.tx_ref });
         if (res && res.success) {
             localStorage.removeItem(pendingKey);
-            showToast('Paid ETB ' + parseFloat(fareTotal).toFixed(2) + ' with ኢE Pay — Thank you! 🎉');
+            showToast('Paid ETB ' + parseFloat(fareTotal).toFixed(2) + ' with ETEL Pay — Thank you! 🎉');
             document.getElementById('cust-delivery-banner').style.display = 'none';
             delete _confirmPayMethod[orderId];
             loadOrders();
@@ -2806,7 +2810,7 @@ async function customerPayWalletOrder(orderId, fareTotal) {
         }
     } catch (err) {
         if (statusEl) statusEl.textContent = '';
-        showToast(err.message || 'ኢE Pay payment failed.', 'err');
+        showToast(err.message || 'ETEL Pay payment failed.', 'err');
     }
 }
 
@@ -2951,10 +2955,9 @@ async function loadPayments() {
 
     if (!etelPayLive) {
         el.innerHTML =
-            '<div style="background:linear-gradient(135deg,#3B3526,#1E1B12);border-radius:16px;padding:24px;margin:16px;color:#fffdf5;text-align:center">' +
-            '<div style="font-size:13px;opacity:.85;margin-bottom:8px">💰 ኢE Pay — Ethiopian Wallet</div>' +
-            '<div style="font-size:22px;font-weight:700;margin-bottom:10px">🔜 Coming Soon</div>' +
-            '<div style="font-size:12.5px;opacity:.9;line-height:1.55">ኢE Pay is built and ready, but is currently pending government approval before it can go live. Cash, Telebirr, and bank transfer are all available now.</div>' +
+            '<div class="c0-pay">' +
+            '<div class="c0-pay-title">' + ETEL_I18N.t('pay_soon_title') + '</div>' +
+            '<p class="c0-pay-sub">' + ETEL_I18N.t('pay_soon_line') + '</p>' +
             '</div>';
         return;
     }
@@ -2964,13 +2967,13 @@ async function loadPayments() {
     const totalPaid = orders.reduce(function(sum, o) { return sum + parseFloat(o.fare_total || 0); }, 0);
     el.innerHTML =
         '<div style="background:linear-gradient(135deg,#D4AF37,#C8960C);border-radius:16px;padding:24px;margin:16px;color:#fff;text-align:center">' +
-        '<div style="font-size:13px;opacity:.85;margin-bottom:8px">💰 ኢE Pay — Ethiopian Wallet</div>' +
-        '<div style="font-size:12.5px;opacity:.9;margin-bottom:16px;line-height:1.55">Pay for orders instantly and cashlessly. Choose ኢE Pay at checkout, or right when your order arrives at the door.</div>' +
-        '<a href="/Etel.Pay/wallet/wallet.html" target="_blank" rel="noopener" style="display:inline-block;padding:11px 22px;background:#fff;color:#C8960C;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">Open ኢE Pay Wallet ↗</a>' +
+        '<div style="font-size:13px;opacity:.85;margin-bottom:8px">💰 ETEL Pay — Ethiopian Wallet</div>' +
+        '<div style="font-size:12.5px;opacity:.9;margin-bottom:16px;line-height:1.55">Pay for orders instantly and cashlessly. Choose ETEL Pay at checkout, or right when your order arrives at the door.</div>' +
+        '<a href="/Etel.Pay/wallet/wallet.html" target="_blank" rel="noopener" style="display:inline-block;padding:11px 22px;background:#fff;color:#C8960C;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">Open ETEL Pay Wallet ↗</a>' +
         '</div>' +
         '<div style="padding:0 16px 16px">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
-        '<h3 style="font-size:14px;color:var(--text,#F7F1DF);margin:0">Paid with ኢE Pay</h3>' +
+        '<h3 style="font-size:14px;color:var(--text,#F7F1DF);margin:0">Paid with ETEL Pay</h3>' +
         (orders.length ? '<span style="font-size:12px;color:rgba(247,241,223,.55)">Total: ETB ' + totalPaid.toFixed(2) + '</span>' : '') +
         '</div>' +
         (orders.length ? orders.map(function(o) {
@@ -2978,7 +2981,7 @@ async function loadPayments() {
                 '<div><div style="font-size:13px;font-weight:600;color:#F7F1DF">' + o.order_code + '</div>' +
                 '<div style="font-size:11px;color:rgba(247,241,223,.55)">' + fmtDate(o.delivered_at || o.placed_at) + '</div></div>' +
                 '<span style="font-weight:700;font-size:14px;color:#2ecc71">−ETB ' + parseFloat(o.fare_total).toFixed(2) + '</span></div>';
-        }).join('') : '<div style="color:rgba(247,241,223,.55);font-size:13px;padding:20px 0;text-align:center">No ኢE Pay payments yet.<br>Choose ኢE Pay at checkout or when your order arrives.</div>') +
+        }).join('') : '<div style="color:rgba(247,241,223,.55);font-size:13px;padding:20px 0;text-align:center">No ETEL Pay payments yet.<br>Choose ETEL Pay at checkout or when your order arrives.</div>') +
         '</div>';
 }
 
@@ -3483,45 +3486,58 @@ function showToast(msg, type) {
 // app open - requesting permissions with zero context is a recognized
 // anti-pattern that browsers may silently suppress and that trains
 // people to reflexively deny.
+// True when a full-screen sheet is open (shop, order tracking, package, category, delivered, cart, modal, or a menu page other than Home).
+function sheetIsOpen() {
+    const shown = function (id) { const e = document.getElementById(id); return !!e && e.style.display !== 'none' && getComputedStyle(e).display !== 'none'; };
+    if (['view-shop-detail', 'view-track-order', 'view-package', 'view-category', 'view-order-delivered', 'cart-overlay'].some(shown)) return true;
+    const m = document.getElementById('modal');
+    if (m && m.classList.contains('open')) return true;
+    return Array.prototype.some.call(document.querySelectorAll('.view-section'), function (v) { return v.id !== 'view-home' && getComputedStyle(v).display !== 'none'; });
+}
+
 function maybeShowPermissionsOnboarding() {
     try { if (localStorage.getItem('etel_customer_onboarded_v1')) return; } catch (e) { return; }
-    if (!document.getElementById('cart-drawer') && !document.body) return;
-    var bg = document.createElement('div');
-    bg.id = 'perm-onboard-bg';
-    bg.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,5,10,.7);backdrop-filter:blur(4px)';
-    bg.innerHTML =
-        '<div style="width:min(460px,100vw);background:linear-gradient(180deg,#171006,#0a0703);border:1px solid rgba(212,175,55,.25);border-bottom:none;border-radius:20px 20px 0 0;padding:24px 22px max(22px,env(safe-area-inset-bottom,22px));color:#F5EDD8;font-family:inherit">' +
-            '<div style="font-size:17px;font-weight:800;color:#D4AF37;margin-bottom:14px">Set up ETEL Delivery</div>' +
-            '<div style="display:flex;gap:12px;margin-bottom:14px"><div style="font-size:20px">📍</div><div><div style="font-weight:700;font-size:13.5px">Location</div><div style="font-size:12px;color:rgba(245,237,216,.65)">Auto-fill your delivery address and show accurate fees for your zone</div></div></div>' +
-            '<div style="display:flex;gap:12px;margin-bottom:14px"><div style="font-size:20px">🔔</div><div><div style="font-weight:700;font-size:13.5px">Notifications</div><div style="font-size:12px;color:rgba(245,237,216,.65)">Know the moment your order is confirmed, picked up, and on the way</div></div></div>' +
-            '<div style="font-size:11px;color:rgba(245,237,216,.4);margin-bottom:16px">Camera access is asked for automatically if you ever scan a QR code — nothing to set up now. There\'s no separate "phone" permission needed either; calling a courier just opens your phone\'s dialer directly.</div>' +
-            '<button id="perm-onboard-allow" style="display:block;width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#FFD700,#D4AF37);color:#1a1206;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:8px">Allow &amp; Continue</button>' +
-            '<button id="perm-onboard-skip" style="display:block;width:100%;padding:12px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#F5EDD8;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer">Not Now</button>' +
-        '</div>';
-    document.body.appendChild(bg);
-
-    function dismiss() {
+    // A notification link (?order=...) opens an order sheet: never put the popup over it. It comes on a later visit.
+    if (new URLSearchParams(location.search).has('order')) return;
+    if (document.getElementById('perm-onboard-bg')) return;
+    setTimeout(function () {
+        try { if (localStorage.getItem('etel_customer_onboarded_v1')) return; } catch (e) { return; }
+        if (sheetIsOpen() || document.getElementById('perm-onboard-bg')) return;
+        // Remembered as soon as it is SHOWN: it appears once, even if the app is closed without a tap.
         try { localStorage.setItem('etel_customer_onboarded_v1', '1'); } catch (e) {}
-        bg.remove();
-    }
-    document.getElementById('perm-onboard-skip').addEventListener('click', dismiss);
-    document.getElementById('perm-onboard-allow').addEventListener('click', function () {
-        // Both requests stem from this same tap (a real user gesture),
-        // which is what browsers actually require - they don't need to
-        // be split across separate individual clicks.
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(function (pos) {
-                _deliveryLat = pos.coords.latitude;
-                _deliveryLng = pos.coords.longitude;
-                selectedZone = getNearestHawassaZone(_deliveryLat, _deliveryLng);
-                _biasAutocompleteToLocation(_deliveryLat, _deliveryLng);
-            }, function () { /* denied or unavailable - fine, they can still use the pin button later */ }, { timeout: 8000, enableHighAccuracy: true });
-        }
-        if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission().then(subscribeCustomerPush).catch(function () {});
-        }
-        dismiss();
-    });
+        const ic = function (id) { return '<svg aria-hidden="true" focusable="false"><use href="img/etel-icons.svg#i-' + id + '"></use></svg>'; };
+        const bg = document.createElement('div');
+        bg.id = 'perm-onboard-bg';
+        bg.className = 'c0-pop';
+        bg.innerHTML =
+            '<div class="c0-pop-box" role="dialog" aria-modal="true" aria-labelledby="perm-onboard-title">' +
+                '<div class="c0-pop-title" id="perm-onboard-title">Set up ETEL Delivery</div>' +
+                '<div class="c0-pop-row">' + ic('pin') + '<div><b>Location</b><span>Auto-fill your delivery address and show accurate fees for your zone</span></div></div>' +
+                '<div class="c0-pop-row">' + ic('bell') + '<div><b>Notifications</b><span>Know the moment your order is confirmed, picked up, and on the way</span></div></div>' +
+                '<p class="c0-pop-note">Camera access is asked for automatically if you ever scan a QR code. Nothing to set up now. Calling a courier just opens your phone\'s dialer.</p>' +
+                '<button type="button" id="perm-onboard-allow" class="c0-pop-btn c0-pop-go">Allow &amp; Continue</button>' +
+                '<button type="button" id="perm-onboard-skip" class="c0-pop-btn c0-pop-skip">Not Now</button>' +
+            '</div>';
+        document.body.appendChild(bg);
+
+        function dismiss() { bg.remove(); }
+        document.getElementById('perm-onboard-skip').addEventListener('click', dismiss);
+        document.getElementById('perm-onboard-allow').addEventListener('click', function () {
+            // Both requests stem from this same tap (a real user gesture), which is what browsers require.
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    _deliveryLat = pos.coords.latitude;
+                    _deliveryLng = pos.coords.longitude;
+                    selectedZone = getNearestHawassaZone(_deliveryLat, _deliveryLng);
+                    _biasAutocompleteToLocation(_deliveryLat, _deliveryLng);
+                }, function () { /* denied or unavailable - fine, they can still use the pin button later */ }, { timeout: 8000, enableHighAccuracy: true });
+            }
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(subscribeCustomerPush).catch(function () {});
+            }
+            dismiss();
+        });
+    }, 900);
 }
 
 // ── INIT ─────────────────────────────────────────────────────────

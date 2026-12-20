@@ -1,0 +1,195 @@
+/* ETEL sign-in pages (login.html, admin-login.html): the flat G0 look. Loaded LAST.
+   Outfit + Noto Sans Ethiopic only. No gradients, no glow, no emoji. Gold #F6C22B = the ONE main button.
+   Lines / selected / focus #B8860B, link text #8A6100, tint #FDF3D3, navy #061230, carbon #0D0F14.
+   Light is the default; dark = body.dark-theme (the saved choice; "follows the phone" comes in G1).
+   Sizes 13 / 14 / 16 / 20 / 24 / 32. Nothing under 13px. Touch targets 44px. */
+:root{
+  --si-navy:#061230; --si-carbon:#0D0F14; --si-gold:#F6C22B; --si-line:#B8860B; --si-ink:#8A6100; --si-tint:#FDF3D3;
+  --si-text:#0E1524; --si-text2:#4A5468; --si-border:#CBD2DC; --si-surface:#FFFFFF; --si-sunken:#F4F6F9;
+  --si-ok:#0F7552; --si-ok-bg:#E5F5EE; --si-bad:#C0362C; --si-bad-bg:#FCEAE8; --si-bad-text:#8A1C14;
+  --si-font:'Outfit','Noto Sans Ethiopic',sans-serif;
+}
+body.dark-theme{
+  --si-text:#E6EBF5; --si-text2:#AEB8CC; --si-border:#2A3140; --si-surface:#0D0F14; --si-sunken:#151922; --si-tint:#2C2715; --si-ink:#F6C22B;
+  --si-ok:#6FD3A4; --si-ok-bg:#12241C; --si-bad-bg:#2A1514; --si-bad-text:#FFB4AB;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;height:auto}
+body{font-family:var(--si-font);font-size:16px;line-height:1.5;color:var(--si-text);background:var(--si-navy);overflow:auto}
+body,button,input,select,textarea,a,label,p,span,div{font-family:var(--si-font)}
+button{font:inherit;cursor:pointer}
+.si-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+
+/* page and card */
+.del-auth-page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--si-navy)}
+.del-auth-left{display:none}
+.del-auth-right{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--si-navy)}
+.del-auth-card{width:100%;max-width:440px;background:var(--si-surface);color:var(--si-text);border:1px solid var(--si-border);border-radius:16px;overflow:hidden;position:relative}
+.del-auth-holo{display:none}
+.del-lang-switch,.si-lang-host{display:flex;justify-content:flex-end;align-items:center;padding:10px 12px 0;min-height:48px}
+.del-fview{display:none}
+.del-fview.on{display:block}
+html body #etel-lang-btn{display:flex!important;width:max-content!important;margin:10px 12px 0 auto!important;background:var(--si-navy)!important;background-image:none!important;box-shadow:none!important;border:1.5px solid var(--si-line)!important;color:#FFFFFF!important;font-family:var(--si-font)!important;font-size:14px!important;font-weight:700!important;min-height:44px!important;min-width:56px!important;position:static!important}
+html body .si-lang-host #etel-lang-btn{margin:0 0 0 auto!important}
+html body #etel-lang-btn i{font-size:13px!important}
+.del-auth-head{padding:4px 20px 12px;text-align:center;background:transparent;border-bottom:1px solid var(--si-border)}
+.del-auth-logo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px}
+.del-auth-logo-img{height:88px;width:88px;object-fit:contain;border-radius:50%;filter:none}
+.del-auth-logo{height:44px;width:auto;object-fit:contain}
+.del-auth-org{font-size:13px;letter-spacing:.3px;color:var(--si-ink);text-shadow:none}
+.del-auth-title{font-size:24px;font-weight:700;line-height:1.25;color:var(--si-text);text-shadow:none;margin-top:4px}
+.del-auth-subtitle{font-size:14px;color:var(--si-text2);margin-top:4px;line-height:1.5;text-shadow:none}
+
+/* role buttons */
+.del-role-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 16px 0}
+.del-rtab{flex:1 1 56px;min-width:56px;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;border-radius:12px;font-size:13px;font-weight:600;color:var(--si-text);background:var(--si-surface);border:1px solid var(--si-border);text-shadow:none;transition:none}
+.del-rtab:hover{background:var(--si-sunken)}
+.del-rtab.on{background:var(--si-tint);border:2px solid var(--si-line);padding:7px 1px;color:var(--si-text)}
+.del-rtab-icon{position:relative;display:flex;align-items:center;justify-content:center;font-size:13px}
+.del-rtab-logo{display:block;width:34px;height:34px;object-fit:contain;filter:none}
+/* a small gold role mark on the buttons that share the transport logo (Customer, Ride, Driver) */
+.del-rtab-mark{position:absolute;right:-7px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:#F6C22B;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;color:#1a1400}
+.del-rtab-mark svg{display:block;width:10px;height:10px}
+.del-svc-logo{width:24px;height:24px;object-fit:contain;vertical-align:middle}
+
+/* staff buttons (admin-login; removed in G5) */
+.del-staff-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 16px 0}
+.del-staff-tab{flex:1 1 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--si-text);background:var(--si-surface);border:1px solid var(--si-border)}
+.del-staff-tab.on{background:var(--si-tint);border:2px solid var(--si-line);padding:5px 9px}
+#staff-landing-caption{font-size:13px;color:var(--si-text2)}
+
+/* body, alerts, fields */
+.del-auth-body{padding:16px 20px 12px}
+.del-falert{display:none;padding:12px 14px;border-radius:10px;font-size:14px;margin-bottom:12px}
+.del-falert.on{display:block}
+.del-falert.err{background:var(--si-bad-bg);border:1px solid var(--si-bad);color:var(--si-bad-text)}
+.del-falert.ok{background:var(--si-ok-bg);border:1px solid var(--si-ok);color:var(--si-ok)}
+.del-af-field{margin-bottom:14px}
+.del-af-label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--si-text2);text-shadow:none}
+.del-af-wrap{position:relative;display:flex;align-items:center}
+.del-af-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;color:var(--si-text2);pointer-events:none;opacity:1}
+.del-af-input{width:100%;min-height:48px;padding:10px 48px 10px 44px;font-size:16px;color:var(--si-text);background:var(--si-surface);border:1px solid var(--si-border);border-radius:12px;-webkit-appearance:none;appearance:none;box-shadow:none}
+.del-af-input::placeholder{color:#5F687B;opacity:1}
+body.dark-theme .del-af-input::placeholder{color:#8A94A8}
+.del-af-input:focus{outline:2px solid var(--si-line);outline-offset:2px;border-color:var(--si-line);box-shadow:none}
+.del-pw-toggle{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--si-text2);border-radius:10px}
+.del-pw-toggle:focus-visible,.del-auth-etelid:focus-visible,.del-auth-submit:focus-visible,.del-auth-ghost:focus-visible,.del-auth-sso:focus-visible,.del-rtab:focus-visible,.del-staff-tab:focus-visible,.del-forgot-link:focus-visible,.del-help-link:focus-visible{outline:2px solid var(--si-line);outline-offset:2px}
+
+/* buttons: ONE gold main button; the rest are outlined */
+.del-auth-etelid,.del-auth-submit{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;font-size:16px;font-weight:700;letter-spacing:0;color:var(--si-navy);background:var(--si-gold);border:0;border-radius:12px;box-shadow:none;transform:none;text-shadow:none;margin:4px 0 8px}
+.del-auth-etelid:hover:not(:disabled),.del-auth-submit:hover:not(:disabled){background:#E0AC12;transform:none;box-shadow:none}
+.del-auth-etelid:disabled,.del-auth-submit:disabled{opacity:.65;cursor:not-allowed}
+.del-etelid-mark{font-size:16px;font-weight:700;color:var(--si-navy);background:none;-webkit-text-fill-color:currentColor}
+.del-auth-ghost,.del-auth-sso{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;font-size:16px;font-weight:600;letter-spacing:0;color:var(--si-ink);background:var(--si-surface);border:1.5px solid var(--si-line);border-radius:12px;box-shadow:none;margin:0 0 8px}
+body:not(.dark-theme) .del-auth-ghost,body:not(.dark-theme) .del-auth-sso{color:#6B4E00}
+.del-auth-ghost:hover,.del-auth-sso:hover{background:var(--si-tint)}
+.del-auth-divider{display:flex;align-items:center;gap:12px;margin:2px 0 8px;font-size:13px;color:var(--si-text2);text-transform:none;letter-spacing:0}
+.del-auth-divider::before,.del-auth-divider::after{content:'';flex:1;height:1px;background:var(--si-border)}
+.del-hero-box{background:var(--si-tint);border:1px solid var(--si-line);border-radius:12px;padding:16px;margin:12px 0 14px;text-align:center}
+.del-hero-box>div{font-size:13px;font-weight:600;color:var(--si-text);margin-bottom:10px}
+.del-hero-box>p{font-size:13px;color:var(--si-text2);margin:6px 0 0}
+body.dark-theme .del-hero-box>div{color:var(--si-ink)}
+.del-forgot-wrap{text-align:right;margin-bottom:8px}
+.del-forgot-link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:14px;font-weight:600;color:#8A6100;text-decoration:underline;text-underline-offset:3px;background:none;box-shadow:none;border-radius:6px}
+body.dark-theme .del-forgot-link{color:#F6C22B}
+#auto-switch{margin:10px 0 0;text-align:center;font-size:13px;color:var(--si-text2)}
+#auto-switch button,#fv-register p button,#fv-forgot p button{min-height:44px;padding:0 6px;background:none;border:0;font-size:14px;font-weight:600;color:#8A6100}
+body.dark-theme #auto-switch button,body.dark-theme #fv-register p button,body.dark-theme #fv-forgot p button{color:#F6C22B}
+.del-spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(6,18,48,.3);border-top-color:var(--si-navy);border-radius:50%;animation:_spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes _spin{to{transform:rotate(360deg)}}
+.si-reg-title{font-size:20px;font-weight:700;color:var(--si-text);margin-bottom:6px}
+.si-reg-text{font-size:14px;color:var(--si-text2);line-height:1.6;margin-bottom:16px}
+.si-reg-box{background:var(--si-tint);border:1px solid var(--si-line);border-radius:12px;padding:16px;text-align:left;margin-bottom:16px}
+.si-reg-box-title{font-size:13px;font-weight:700;color:var(--si-ink);margin-bottom:10px}
+.si-reg-list{font-size:14px;color:var(--si-text);line-height:2}
+.si-reg-more{font-size:13px;color:var(--si-text2);margin-top:8px}
+
+/* footer: Help is a plain link (no floating button) */
+.del-auth-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 20px 14px;border-top:1px solid var(--si-border);font-size:13px;letter-spacing:0;color:var(--si-text2);text-shadow:none}
+.del-help-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;font-size:14px;font-weight:600;color:#8A6100;text-decoration:none}
+body.dark-theme .del-help-link{color:#F6C22B}
+.del-help-link .si-ic{width:18px;height:18px}
+
+/* admin-login: the left panel is a flat navy header on a phone, a side panel on a desktop */
+body.del-admin-login .del-auth-left{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:20px 20px 4px;background:var(--si-navy);color:#E6EBF5}
+body.del-admin-login .del-auth-brand{display:flex;flex-direction:column;align-items:center;gap:6px}
+body.del-admin-login .del-auth-mark{font-size:24px;font-weight:700;color:var(--si-gold)}
+body.del-admin-login .del-auth-name{font-size:20px;font-weight:700;color:#FFFFFF;letter-spacing:.5px}
+body.del-admin-login .del-auth-sub{font-size:13px;color:#C9D3E6;letter-spacing:0;text-transform:none}
+body.del-admin-login .del-auth-desc{font-size:14px;color:#C9D3E6;line-height:1.5;max-width:280px}
+body.del-admin-login .del-auth-feats{display:none}
+body.del-admin-login .del-auth-right{background-image:none;padding-top:12px}
+body.del-admin-login .del-auth-right::before{display:none}
+@media (min-width:821px){
+  .del-auth-page{flex-direction:row}
+  body.del-admin-login .del-auth-left{flex:0 0 38%;justify-content:center;padding:40px 32px}
+  body.del-admin-login .del-auth-feats{display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px}
+  body.del-admin-login .del-auth-feat{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #2A3140;border-radius:10px;font-size:13px;color:#C9D3E6}
+  body.del-admin-login .del-feat-dot{width:8px;height:8px;border-radius:50%;background:#6FD3A4;flex:none}
+}
+@media (max-width:340px){.del-role-tabs{padding:14px 8px 0;gap:4px}.del-rtab{flex:1 1 0;min-width:0}.del-auth-body{padding:16px 14px 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.del-lang-switch,.si-lang-host,#etel-lang-btn{display:none!important}}
+
+/* ===== G1: login.html card (L1 light, L2 dark, L3 Amharic). Only under body.si-login, so admin-login.html is not touched. =====
+   Navy top (logo, ETEL, language, title with ONE gold word) + a sheet (white; carbon when the phone is dark).
+   Dark follows the phone (js/signin-theme.js sets body.dark-theme). ONE gold button. No gradient, no glow. */
+body.si-login .del-auth-page{flex-direction:column;align-items:center;background:var(--si-navy)}   /* G1b: stay a centred column on a wide screen too */
+body.si-login .del-auth-right{flex:1;width:100%;max-width:480px;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--si-navy)}
+.si-top{background:var(--si-navy);color:#FFFFFF;padding:max(12px,env(safe-area-inset-top)) 20px 28px}
+.si-brand{display:flex;align-items:center;gap:12px;min-height:48px}
+.si-brand .del-auth-logo-img{width:44px;height:44px;flex:none;border-radius:50%}
+.si-brand-txt{display:flex;flex-direction:column;min-width:0}
+.si-brand-name{font-size:20px;font-weight:700;line-height:1.2;color:#FFFFFF;letter-spacing:.5px}
+.si-top .del-auth-org{font-size:13px;line-height:1.3;color:#C9D3E6;letter-spacing:0}
+.si-top .del-lang-switch{margin-left:auto;padding:0;min-height:0}
+html body.si-login .si-brand #etel-lang-btn{margin:0 0 0 auto!important;min-height:44px!important;padding:0 14px!important;border-radius:22px!important;border:1.5px solid #3A4C78!important;background:transparent!important;color:#FFFFFF!important;font-size:14px!important;font-weight:600!important}
+.si-top .del-auth-title{margin:20px 0 0;font-size:32px;font-weight:700;line-height:1.2;color:#FFFFFF;text-align:left}
+.si-top .si-gold{color:var(--si-gold)}
+.si-top .del-auth-subtitle{margin:8px 0 0;font-size:16px;line-height:1.5;color:#C9D3E6;text-align:left}
+body.si-login .del-auth-card.si-sheet{flex:1;display:flex;flex-direction:column;max-width:none;width:100%;border:0;border-radius:24px 24px 0 0;margin-top:-12px;background:var(--si-surface);color:var(--si-text);overflow:visible}
+body.si-login .si-sheet .del-auth-body{flex:1;padding:24px 20px 8px}
+body.si-login .si-sheet .del-role-tabs{padding:16px 16px 0}
+
+/* phone field: +251 and the flag sit inside the field (visual only) */
+.si-phone .del-af-input{padding-left:14px}
+.si-phone .del-af-input.si-has-prefix{padding-left:96px}
+.si-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--si-text);font-size:16px;font-weight:600}
+#si-prefix[hidden]{display:none}
+.si-flag{display:flex;flex-direction:column;width:22px;height:16px;border-radius:3px;overflow:hidden;flex:none;box-shadow:0 0 0 1px var(--si-border)}
+.si-flag i{flex:1;display:block}
+.si-flag i:nth-child(1){background:#078930}
+.si-flag i:nth-child(2){background:#FCDD09}
+.si-flag i:nth-child(3){background:#DA121D}
+body.si-login .del-af-input{min-height:52px;border-radius:14px}
+body.si-login .del-pw-toggle{right:4px}
+
+/* the ONE gold button */
+body.si-login .del-auth-etelid{min-height:52px;border-radius:14px;font-size:16px;font-weight:700;margin:8px 0 12px}
+body.si-login .del-forgot-wrap{margin:-6px 0 4px}
+
+/* New to ETEL? Create your EtelID */
+.si-new{margin:4px 0 0;text-align:center;font-size:14px;color:var(--si-text2)}
+.si-link{min-height:44px;padding:0 6px;background:none;border:0;font-size:14px;font-weight:700;color:#8A6100;text-decoration:underline;text-underline-offset:3px}
+body.dark-theme .si-link{color:#F6C22B}
+.si-link:focus-visible{outline:2px solid var(--si-line);outline-offset:2px;border-radius:6px}
+
+/* trust row: Secure EtelID and Help */
+#si-secure{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;padding:8px 20px max(20px,env(safe-area-inset-bottom));font-size:13px;color:var(--si-text2)}
+.si-secure-item{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.si-ic.si-ok{color:var(--si-ok)}
+#si-secure .del-help-link{font-size:13px}
+
+/* ===== G2: problems said clearly (screen L5) ===== */
+.si-errt{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:14px;line-height:1.45;color:var(--si-bad-text)}
+.si-errt[hidden]{display:none}
+.si-errt .si-ic{width:18px;height:18px;margin-top:2px;color:var(--si-bad)}
+body.dark-theme .si-errt .si-ic{color:#FFB4AB}
+.del-af-input.si-err,.del-af-input.si-err:focus{border-color:var(--si-bad);outline:2px solid var(--si-bad);outline-offset:0}
+.del-falert{display:none}
+.del-falert.on{display:block}
+.del-falert.err,.del-falert.warn,.del-falert.ok{display:none}
+.del-falert.on.err,.del-falert.on.warn,.del-falert.on.ok{display:flex;align-items:flex-start;gap:8px}
+.del-falert .si-ic{width:18px;height:18px;margin-top:2px}
+.del-falert.warn{background:var(--si-tint);border:1px solid var(--si-line);color:var(--si-text)}
+.del-falert.warn .si-ic{color:var(--si-ink)}

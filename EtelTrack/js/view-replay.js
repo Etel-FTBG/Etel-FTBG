@@ -7,6 +7,7 @@
     S = { id: q.id ? parseInt(q.id, 10) : 0, pts: [], i: 0, playing: false, speed: 8, timer: null, at: q.at ? parseInt(q.at, 10) : 0 };
     var now = Math.floor(Date.now() / 1000);
     var from = S.at ? S.at - 1800 : now - 3600, to = S.at ? S.at + 1800 : now;
+    if (q.from && q.to) { from = parseInt(q.from, 10) || from; to = parseInt(q.to, 10) || to; }   // opened from a trip
     el.innerHTML = '<div class="split"><aside class="panel" id="rp-panel">' +
       '<h3>' + t('Replay') + '</h3>' +
       '<label class="field"><span>Vehicle</span><select id="rp-v"><option value="">Choose...</option></select></label>' +

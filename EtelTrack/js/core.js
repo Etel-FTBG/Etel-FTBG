@@ -14,7 +14,7 @@
     'Cancel': 'ተው', 'Delete': 'ሰርዝ', 'Edit': 'አስተካክል', 'Add vehicle': 'ተሽከርካሪ ጨምር', 'Load': 'አሳይ',
     'Export CSV': 'CSV አውጣ', 'Print': 'አትም', 'Today': 'ዛሬ', 'Yesterday': 'ትናንት', 'Last 7 days': 'ያለፉት 7 ቀናት',
     'Fit all': 'ሁሉንም አሳይ', 'Follow': 'ተከተል', 'Plate': 'ሰሌዳ', 'Agency': 'መስሪያ ቤት', 'Role': 'ሚና', 'Name': 'ስም',
-    'Stops': 'ማቆሚያዎች', 'Drivers': 'ሹፌሮች', 'Add driver': 'ሹፌር ጨምር', 'Documents': 'ሰነዶች', 'Profile': 'መገለጫ', 'Licence': 'መንጃ ፈቃድ', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት'
+    'Stops': 'ማቆሚያዎች', 'Drivers': 'ሹፌሮች', 'Add driver': 'ሹፌር ጨምር', 'Documents': 'ሰነዶች', 'Profile': 'መገለጫ', 'Licence': 'መንጃ ፈቃድ', 'Sign in with EtelID': 'በኢተል መታወቂያ ግባ', 'Sign in with email': 'በኢሜይል ግባ', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Notifications': 'ማሳወቂያዎች', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት'
   };
   var lang = localStorage.getItem('trk_lang') || 'en';
   TRK.t = function (s) { return (lang === 'am' && AM[s]) ? AM[s] : s; };
@@ -84,7 +84,9 @@
   TRK.ALERT = {
     speed: { label: 'Speeding', icon: 'gauge' }, sos: { label: 'Emergency', icon: 'sos' }, offline: { label: 'Offline', icon: 'off' },
     online: { label: 'Back online', icon: 'on' }, battery: { label: 'Low battery', icon: 'battery' },
-    geo_enter: { label: 'Entered zone', icon: 'zone' }, geo_exit: { label: 'Left zone', icon: 'zone' }
+    geo_enter: { label: 'Entered zone', icon: 'zone' }, geo_exit: { label: 'Left zone', icon: 'zone' },
+    maint: { label: 'Service', icon: 'list' }, paper: { label: 'Paper', icon: 'shield' },
+    fuel: { label: 'Fuel drop', icon: 'gauge' }, power: { label: 'Power cut', icon: 'battery' }, temp: { label: 'Temperature', icon: 'gauge' }, door: { label: 'Door opened', icon: 'shield' }
   };
 
   /* ---------- icons (24px line icons) ---------- */
@@ -133,7 +135,7 @@
           .then(function (j) { j._status = r.status; return j; });
       })
       .then(function (j) {
-        if (j._status === 401 && action !== 'login' && TRK.token) { TRK.signedOut('Your session ended. Please sign in again.'); }
+        if (j._status === 401 && action !== 'login' && action !== 'login_etelid' && TRK.token) { TRK.signedOut('Your session ended. Please sign in again.'); }
         return j;
       })
       .catch(function () { return { success: false, message: 'No connection to the server', _status: 0 }; });

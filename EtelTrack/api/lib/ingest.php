@@ -5,10 +5,13 @@
 // ============================================================
 
 require_once __DIR__ . '/geo.php';
+require_once __DIR__ . '/sensors.php';
 
 function trk_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
     q('INSERT INTO trk_alerts (vehicle_id, type, severity, message, lat, lng, ts) VALUES (?,?,?,?,?,?,?)',
         array((int)$vid, $type, $sev, clean_str($msg, 250), (float)$lat, (float)$lng, (int)$ts));
+    // Tell people by Telegram / email. Never lets a sending problem break the GPS intake.
+    try { require_once __DIR__ . '/notify.php'; trk_notify_alert($vid, $type, $sev, $msg, $lat, $lng, $ts); } catch (Exception $e) { }
 }
 
 // $p keys: ts, lat, lng, spd, hdg, ign, bat, sos. Returns 'ok', 'bad' or 'old'.
@@ -37,6 +40,18 @@ function trk_ingest($v, $p) {
     q('UPDATE trk_vehicles SET last_lat=?, last_lng=?, last_speed=?, last_heading=?, last_ign=?, last_bat=?,
         last_ts=?, last_server_ts=? WHERE id=?',
         array($lat, $lng, round($spd, 1), $hdg, $ign, $bat, $ts, $now, (int)$v['id']));
+
+    // Odometer: add the distance since the last point, unless the gap is long or the jump is not believable (GPS glitch)
+    if ((int)$v['last_ts'] > 0 && isset($v['odo_km'])) {
+        $dtp = $ts - (int)$v['last_ts'];
+        $km = trk_hav((float)$v['last_lat'], (float)$v['last_lng'], $lat, $lng);
+        if ($dtp > 0 && $dtp <= 900 && $km > 0.003 && $km / ($dtp / 3600.0) <= 250) {
+            q('UPDATE trk_vehicles SET odo_km = odo_km + ? WHERE id = ?', array(round($km, 4), (int)$v['id']));
+        }
+    }
+
+    // Sensors (fuel, temperature, external power, door), when the tracker sends them
+    try { $sens = trk_sens_clean($p); if ($sens) { trk_sens_ingest($v, $sens, $ts, $lat, $lng, $ign, $spd); } } catch (Exception $e) { }
 
     $name = $v['plate'];
     // Back online after an offline alert

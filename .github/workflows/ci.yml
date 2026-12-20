@@ -226,6 +226,8 @@ jobs:
         run: php delivery/tests/demo_mask_unit.php
       - name: Delivery fees by distance (fee maths, split, rounding)
         run: php delivery/tests/delivery_fees_test.php
+      - name: Courier is told only after the shop starts preparing
+        run: php delivery/tests/shop_first_test.php
       - name: Market link - read-only parcel quote for the Market
         run: php delivery/tests/market_link_unit.php
       - name: Market link - make the job for a paid Market order
@@ -258,6 +260,12 @@ jobs:
           python3 delivery/tests/ci/check_app_icons.py
           python3 delivery/tests/ci/check_system_icons.py
           python3 delivery/tests/ci/check_login_role_marks.py
+          python3 delivery/tests/ci/check_signin_g0.py
+          python3 delivery/tests/ci/check_signin_g1.py
+          python3 delivery/tests/ci/check_signin_g2.py
+          python3 delivery/tests/ci/check_signin_g3.py
+          python3 delivery/tests/ci/check_signin_g1b.py
+          python3 delivery/tests/ci/check_shop_first.py
           python3 delivery/tests/ci/check_family_icons.py
           python3 delivery/tests/ci/check_start_screens.py
           python3 delivery/tests/ci/check_package_prices_admin.py
@@ -382,6 +390,13 @@ jobs:
           python3 delivery/tests/ci/check_ride_r8.py
           python3 delivery/tests/ci/check_ride_r9.py
           python3 delivery/tests/ci/check_driver_d0.py
+          python3 delivery/tests/ci/check_courier_k0.py
+          python3 delivery/tests/ci/check_courier_k1.py
+          python3 delivery/tests/ci/check_courier_k2.py
+          python3 delivery/tests/ci/check_courier_k3.py
+          python3 delivery/tests/ci/check_courier_k4.py
+          python3 delivery/tests/ci/check_courier_k5.py
+          python3 delivery/tests/ci/check_courier_k6.py
           python3 delivery/tests/ci/check_driver_d1.py
           python3 delivery/tests/ci/check_driver_d2.py
           python3 delivery/tests/ci/check_driver_d3.py
@@ -402,10 +417,23 @@ jobs:
           python3 delivery/tests/ci/check_brand_colors.py
           python3 delivery/tests/ci/check_admin_colours.py
           python3 delivery/tests/ci/check_ride_colors.py
+          python3 delivery/tests/ci/check_ride_gold_accent.py
           python3 delivery/tests/ci/check_colors_apps.py
           python3 delivery/tests/ci/check_notif_links.py
           python3 delivery/tests/ci/check_admin_footer.py
           python3 delivery/tests/ci/check_customer_csp.py
+          python3 delivery/tests/ci/check_customer_c0.py
+          python3 delivery/tests/ci/check_customer_c1.py
+          python3 delivery/tests/ci/check_customer_c2.py
+          python3 delivery/tests/ci/check_customer_c6.py
+          python3 delivery/tests/ci/check_customer_c3.py
+          python3 delivery/tests/ci/check_customer_c4.py
+          python3 delivery/tests/ci/check_customer_c11.py
+          python3 delivery/tests/ci/check_customer_c7.py
+          python3 delivery/tests/ci/check_customer_c8.py
+          python3 delivery/tests/ci/check_customer_c10.py
+          python3 delivery/tests/ci/check_customer_c12.py
+          python3 delivery/tests/ci/check_customer_c5.py
           python3 delivery/tests/ci/check_order_cancel.py
           python3 delivery/tests/ci/check_customer_cancel.py
           python3 delivery/tests/ci/check_shop_decline.py

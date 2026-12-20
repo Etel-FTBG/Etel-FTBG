@@ -4,6 +4,7 @@
 // ============================================================
 
 require_once __DIR__ . '/../lib/schema.php';
+require_once __DIR__ . '/../lib/etelid.php';
 
 function trk_password_ok($p) {
     return strlen($p) >= 10 && strlen($p) <= 200;
@@ -12,7 +13,7 @@ function trk_password_ok($p) {
 function act_setup_status($u) {
     $has = false; $ready = true;
     try { $has = ((int)q_val('SELECT COUNT(*) FROM trk_users') > 0); } catch (Exception $e) { $ready = false; }
-    ok(array('tables_ready' => $ready, 'has_users' => $has, 'key_set' => TRK_SETUP_KEY !== ''));
+    ok(array('tables_ready' => $ready, 'has_users' => $has, 'key_set' => TRK_SETUP_KEY !== '', 'etelid' => trk_etelid_enabled()));
 }
 
 // First time only: creates the tables and the first (national) admin.
@@ -52,14 +53,54 @@ function act_login($u) {
         trk_audit(null, 'login_failed', $email);
         fail('Email or password is not correct', 401);
     }
+    trk_start_session($row, 'Signed in');
+}
+
+// Makes the session token and sends the answer. Used by both sign-in ways.
+function trk_start_session($row, $how) {
     $tok = bin2hex(random_bytes(32));
     q('INSERT INTO trk_sessions (token_hash, user_id, expires, created) VALUES (?,?,?,?)',
         array(hash('sha256', $tok), (int)$row['id'], time() + TRK_SESSION_SEC, time()));
     q('UPDATE trk_users SET last_login = ? WHERE id = ?', array(time(), (int)$row['id']));
     q('DELETE FROM trk_sessions WHERE expires < ?', array(time()));
     $me = array('id' => (int)$row['id'], 'name' => $row['name'], 'email' => $row['email'], 'role' => $row['role'], 'agency_id' => (int)$row['agency_id']);
-    trk_audit($me, 'login', 'Signed in');
+    trk_audit($me, 'login', $how);
     ok(array('token' => $tok, 'user' => $me, 'expires' => time() + TRK_SESSION_SEC));
+}
+
+// Sign in with EtelID: EtelID checks the password (and the two-step code). Only people an admin linked may enter.
+function act_login_etelid($u) {
+    trk_ensure_profile();
+    if (!trk_etelid_enabled()) { fail('Sign in with EtelID is not set up on this server', 503); }
+    $ident = clean_str(arg('identifier', ''), 80);
+    $pass = (string)arg('password', '');
+    $code = clean_str(arg('totp_code', ''), 20);
+    if ($ident === '' || $pass === '') { fail('Enter your EtelID and your password'); }
+    $k1 = 'login:' . client_ip();
+    $k2 = 'loginu:' . strtolower($ident);
+    if (rate_hits($k1, 600) >= 20 || rate_hits($k2, 600) >= 8) { fail('Too many tries. Wait 10 minutes.', 429); }
+    $r = trk_etelid_call('authenticate', array('identifier' => $ident, 'password' => $pass, 'totp_code' => $code, 'app' => 'track'), 10);
+    if ($r === null) { fail('EtelID sign-in is not available right now. Try again shortly.', 503); }
+    $j = $r['json'];
+    if (!is_array($j) || empty($j['ok']) || empty($j['member']) || empty($j['member']['etel_id'])) {
+        if (is_array($j) && !empty($j['data']['requires_2fa'])) {
+            fail(isset($j['message']) ? clean_str($j['message'], 200) : 'Enter the 6-digit code', 401, array('requires_2fa' => true));
+        }
+        $st = (int)$r['status'];
+        if ($st === 401 || $st === 404 || !is_array($j)) {
+            rate_add($k1); rate_add($k2);
+            trk_audit(null, 'login_failed', 'EtelID ' . $ident);
+            fail('EtelID or password is not correct', 401);   // same words for "no such ID" and "wrong password"
+        }
+        fail(isset($j['message']) ? clean_str($j['message'], 200) : 'EtelID sign-in failed', ($st >= 400 && $st < 600) ? $st : 401);
+    }
+    $eid = strtolower((string)$j['member']['etel_id']);
+    $row = q_one('SELECT * FROM trk_users WHERE LOWER(etel_id) = ?', array($eid));
+    if (!$row || (int)$row['active'] !== 1) {
+        trk_audit(null, 'login_denied', 'EtelID ' . $eid . ' has no Etel Track access');
+        fail('Your EtelID is correct, but it has no access to Etel Track. Ask an administrator to add it.', 403);
+    }
+    trk_start_session($row, 'Signed in with EtelID');
 }
 
 function act_logout($u) {

@@ -1,0 +1,224 @@
+/* Customer app, step C0 (live bugs). Loaded LAST on customer.html. Additive: nothing in customer-v5.css is edited.
+   1. Fonts: Outfit + Noto Sans Ethiopic only (the old display, serif and mono fonts are gone).
+   2. Flat colours: no gradients, no glow (only a plain dark shade under text on a photo stays).
+   3. No text under 13px.
+   4. The city chip sits inside the header (it used to float over the title, EN button and sheets).
+   5. The first-open setup popup and the ETEL Pay card, drawn with classes instead of inline styles.
+   The block at the end ("generated") was made from the rules of customer-v5.css: one override per gradient rule and per
+   font-size under 13px, with the same selector. Pictures: js/customer-c0.js turns emoji into icons from img/etel-icons.svg. */
+
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 300 500; font-display: swap; src: url(../fonts/outfit-400.woff2) format('woff2'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 600 900; font-display: swap; src: url(../fonts/outfit-700.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Sans Ethiopic'; font-style: normal; font-weight: 300 500; font-display: swap; src: url(../fonts/noto-sans-ethiopic-400.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Sans Ethiopic'; font-style: normal; font-weight: 600 900; font-display: swap; src: url(../fonts/noto-sans-ethiopic-700.woff2) format('woff2'); }
+
+:root {
+  --font-body: 'Outfit', 'Noto Sans Ethiopic', sans-serif;
+  --font-display: 'Outfit', 'Noto Sans Ethiopic', sans-serif;
+  --font-serif: 'Outfit', 'Noto Sans Ethiopic', sans-serif;
+  --gold-grad: #D4AF37; --gold-grad-v: #D4AF37; --gold-grad-text: #D4AF37;
+  --c0-surface: #FFFFFF; --c0-text: #061230; --c0-muted: #4A5675; --c0-line: #B8860B;
+  --c0-tint: #FDF3D3; --c0-gold: #F6C22B; --c0-link: #8A6100; --c0-on-gold: #061230;
+}
+body.dark-theme, html[data-theme="dark"] body {
+  --c0-surface: #14171F; --c0-text: #F2F4F8; --c0-muted: #B4BBCB; --c0-line: #F6C22B;
+  --c0-tint: #2C2715; --c0-link: #F6C22B;
+}
+html body, html body *, html body *::before, html body *::after {
+  font-family: 'Outfit', 'Noto Sans Ethiopic', sans-serif !important;
+}
+
+/* icons that replace emoji (made by js/customer-c0.js) */
+.c0-ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; display: inline-block; margin: 0 .2em; }
+.c0-ic:first-child { margin-left: 0; }
+button > .c0-ic:only-child { margin: 0; }
+
+/* the city chip: inside the header, flat, 13px, a 44px tap area */
+html body .app-header .brand-info .eta-chip,
+html body .app-header .brand-info .eta-chip.eta-in {
+  position: relative !important; transform: none !important; left: auto !important; top: auto !important; z-index: auto !important;
+  display: inline-flex !important; align-items: center; gap: 4px; max-width: 100%; margin: 2px 0 0 !important; padding: 2px 8px 2px 6px !important;
+  border-radius: 999px !important; border: 1px solid var(--c0-line) !important; box-shadow: none !important;
+  background: var(--c0-tint) !important; color: var(--c0-link) !important; -webkit-text-fill-color: var(--c0-link) !important;
+  min-height: 24px; font-size: 13px !important; line-height: 1.2 !important; font-weight: 600 !important;
+}
+html body .app-header .brand-info .eta-chip *, html body .app-header .brand-info .eta-chip.eta-in span {
+  color: var(--c0-link) !important; -webkit-text-fill-color: var(--c0-link) !important; font-size: 13px !important;
+  text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important;
+}
+html body .app-header .brand-info .eta-chip::after { content: ''; position: absolute; inset: -10px -6px; }
+html body .app-header .brand-info .eta-chip.warn { border-color: #C62828 !important; background: transparent !important; }
+html body .app-header .brand-info .eta-chip.warn * { color: #C62828 !important; -webkit-text-fill-color: #C62828 !important; }
+.brand-info:has(.eta-chip) .brand-location { display: none !important; }
+
+/* the city chooser sheet (js/etel-area.js): the same surface and text colours as the rest of the app */
+html body .eta-ov .eta-sh { background: var(--c0-surface) !important; color: var(--c0-text) !important; border-top: 2px solid var(--c0-line) !important; box-shadow: none !important; }
+html body .eta-ov .eta-sh h3 { color: var(--c0-text) !important; -webkit-text-fill-color: var(--c0-text) !important; font-size: 20px !important; }
+html body .eta-ov .eta-sh p, html body .eta-ov .eta-sh .eta-note { color: var(--c0-muted) !important; -webkit-text-fill-color: var(--c0-muted) !important; font-size: 14px !important; }
+html body .eta-ov .eta-sh button.eta-row, html body .eta-ov .eta-sh button.eta-row span { color: var(--c0-text) !important; -webkit-text-fill-color: var(--c0-text) !important; font-size: 16px !important; }
+html body .eta-ov .eta-sh button.eta-row { background: transparent !important; border: 1px solid var(--c0-muted) !important; }
+html body .eta-ov .eta-sh button.eta-row.on { background: var(--c0-tint) !important; border-color: var(--c0-line) !important; }
+html body .eta-ov .eta-sh button.eta-row small { color: var(--c0-link) !important; -webkit-text-fill-color: var(--c0-link) !important; font-size: 13px !important; }
+html body .eta-ov .eta-sh .eta-btn { background: var(--c0-gold) !important; color: var(--c0-on-gold) !important; font-size: 16px !important; }
+html body .eta-ov .eta-sh .eta-btn.ghost { background: transparent !important; color: var(--c0-text) !important; border: 1.5px solid var(--c0-line) !important; }
+
+/* first-open setup popup */
+.c0-pop { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: flex-end; justify-content: center; background: rgba(6, 18, 48, .6); }
+.c0-pop-box { width: min(460px, 100vw); box-sizing: border-box; background: var(--c0-surface); color: var(--c0-text); border-top: 2px solid var(--c0-line);
+  border-radius: 20px 20px 0 0; padding: 24px 22px max(22px, env(safe-area-inset-bottom, 22px)); max-height: 92vh; overflow-y: auto; }
+.c0-pop-title { font-size: 20px; font-weight: 700; margin: 0 0 16px; color: var(--c0-text); }
+.c0-pop-row { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+.c0-pop-row svg { width: 24px; height: 24px; flex: none; color: var(--c0-link); }
+.c0-pop-row b { display: block; font-size: 16px; font-weight: 700; color: var(--c0-text); }
+.c0-pop-row span { display: block; font-size: 14px; color: var(--c0-muted); line-height: 1.4; }
+.c0-pop-note { font-size: 13px; color: var(--c0-muted); margin: 0 0 16px; line-height: 1.4; }
+.c0-pop-btn { display: block; width: 100%; min-height: 48px; box-sizing: border-box; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+.c0-pop-go { background: var(--c0-gold); color: var(--c0-on-gold); border: 0; }
+.c0-pop-skip { background: transparent; color: var(--c0-text); border: 1.5px solid var(--c0-line); }
+
+/* ETEL Pay card (Payments screen) */
+.c0-pay { margin: 16px; padding: 24px; border-radius: 16px; text-align: center; background: var(--c0-tint); border: 1px solid var(--c0-line); color: var(--c0-text); }
+.c0-pay-title { font-size: 20px; font-weight: 700; margin: 0 0 10px; color: var(--c0-text); }
+.c0-pay-sub { font-size: 14px; line-height: 1.5; color: var(--c0-muted); margin: 0; }
+
+/* ---- generated from customer-v5.css (one override per gradient rule / font-size under 13px) ---- */
+.bg-ambient{background-image:none;background-color:rgb(7, 7, 10);}
+.bg-orb-1{display:none;}
+.bg-orb-2{display:none;}
+.bg-orb-3{display:none;}
+.brand-location{font-size:13px;}
+.cart-btn{background-image:none;background-color:rgba(212, 175, 55, 0.22);}
+.cart-badge{font-size:13px;}
+.filter-pill{font-size:13px;}
+.filter-pill.active{background-image:none;background-color:rgba(212, 175, 55, 0.22);}
+.cat-chip.active{background-image:none;background-color:rgba(212, 175, 55, 0.2);}
+.promo-gold{background-image:none;background-color:rgb(30, 23, 0);}
+.promo-teal{background-image:none;background-color:rgb(13, 38, 38);}
+.promo-purple{background-image:none;background-color:rgb(30, 13, 53);}
+.promo-badge{font-size:13px;}
+.promo-sub{font-size:13px;}
+.promo-code-tag{font-size:13px;}
+.promo-shine{background-image:none;background-color:rgba(255, 255, 255, 0.04);}
+.quick-card::before{background:none;}
+.quick-ride{background-image:none;background-color:rgba(212, 175, 55, 0.12);}
+.quick-hail{background-image:none;background-color:rgba(78, 205, 196, 0.1);}
+.quick-driver{background-image:none;background-color:rgba(168, 85, 247, 0.1);}
+.quick-sub{font-size:13px;}
+.section-count{font-size:13px;}
+.see-all-btn{font-size:13px;}
+.restaurant-card-meta{font-size:13px;}
+.restaurant-card-info{font-size:13px;}
+.offer-card-shop{font-size:13px;}
+.add-btn{background-image:none;background-color:var(--gold-light);}
+.nav-item{font-size:13px;}
+.nav-item.active::before{background:none;}
+.nav-center-btn{background-image:none;background-color:var(--gold-light);}
+.footer-chips span{font-size:13px;}
+.footer-links a{font-size:13px;}
+.footer-copy{font-size:13px;}
+.badge{font-size:13px;}
+#modal .modal-box{background-image:none;background-color:rgb(23, 16, 6);}
+.sg-bg-restaurant{background-image:none;background-color:rgb(26, 13, 0);}
+.sg-bg-grocery{background-image:none;background-color:rgb(0, 26, 13);}
+.sg-bg-pharmacy{background-image:none;background-color:rgb(0, 16, 32);}
+.sg-bg-cafe{background-image:none;background-color:rgb(26, 8, 0);}
+.sg-bg-fastfood{background-image:none;background-color:rgb(26, 6, 0);}
+.sg-bg-laundry{background-image:none;background-color:rgb(0, 16, 26);}
+.sg-bg-default{background-image:none;background-color:rgb(16, 10, 26);}
+body:not(.dark-theme) .filter-pill.active{background-image:none !important;background-color:rgba(212, 175, 55, 0.25) !important;}
+body:not(.dark-theme) .cat-chip.active{background-image:none !important;background-color:rgba(212, 175, 55, 0.22) !important;}
+body:not(.dark-theme) .sg-bg-restaurant{background-image:none !important;background-color:rgb(255, 248, 225) !important;}
+body:not(.dark-theme) .sg-bg-grocery{background-image:none !important;background-color:rgb(232, 245, 233) !important;}
+body:not(.dark-theme) .sg-bg-pharmacy{background-image:none !important;background-color:rgb(224, 247, 250) !important;}
+body:not(.dark-theme) .sg-bg-cafe{background-image:none !important;background-color:rgb(255, 243, 224) !important;}
+body:not(.dark-theme) .sg-bg-fastfood{background-image:none !important;background-color:rgb(255, 248, 225) !important;}
+body:not(.dark-theme) .sg-bg-laundry{background-image:none !important;background-color:rgb(227, 242, 253) !important;}
+body:not(.dark-theme) .sg-bg-default{background-image:none !important;background-color:rgb(243, 229, 245) !important;}
+body:not(.dark-theme) .promo-gold{background-image:none !important;background-color:rgb(45, 36, 16) !important;}
+body:not(.dark-theme) .promo-teal{background-image:none !important;background-color:rgb(13, 36, 32) !important;}
+body:not(.dark-theme) .promo-purple{background-image:none !important;background-color:rgb(26, 13, 46) !important;}
+body:not(.dark-theme) .promo-gold .promo-headline{background-image:none !important;background-color:rgb(245, 223, 160) !important;}
+.svc-ico-food{background-image:none;background-color:rgba(212, 175, 55, 0.28);}
+.svc-ico-groc{background-image:none;background-color:rgba(34, 197, 94, 0.26);}
+.svc-ico-pharm{background-image:none;background-color:rgba(78, 205, 196, 0.26);}
+.svc-ico-ride{background-image:none;background-color:rgba(96, 165, 250, 0.26);}
+.svc-label{font-size:13px;}
+.svc-more{font-size:13px;}
+.rc-rate, .rc-eta{font-size:13px;}
+.rc-rate-new{background-image:none;background-color:rgb(212, 175, 55);}
+.restaurant-card-meta{font-size:13px;}
+.restaurant-card-info{font-size:13px;}
+.order-tracker{background-image:none;background-color:rgba(212, 175, 55, 0.2);}
+.trk-title{font-size:13px;}
+.trk-btn{background-image:none;background-color:rgb(232, 200, 74);}
+.trk-bar span{background-image:none;background-color:rgb(212, 175, 55);}
+.cart-bar{background-image:none;background-color:rgb(232, 200, 74);}
+body:not(.dark-theme) .skeleton-shop{background-image:none !important;background-color:rgb(243, 243, 243) !important;}
+body:not(.dark-theme) .chip-row .filter-pill.active, body:not(.dark-theme) .chip-row .cat-chip.active{background-image:none !important;background-color:rgb(232, 200, 74) !important;}
+body:not(.dark-theme) .order-tracker{background-image:none !important;background-color:rgb(255, 255, 255) !important;}
+.rc-status{font-size:13px;}
+.restaurant-card-fee{font-size:13px;}
+.trk-eta{background-image:none;background-color:rgba(212, 175, 55, 0.16);}
+.trk-eta-sub{font-size:13px;}
+body:not(.dark-theme) #view-track-order .trk-eta{background-image:none;background-color:rgba(212, 175, 55, 0.2);}
+.shop-chip{font-size:13px;}
+.pop-badge{font-size:13px;}
+body:not(.dark-theme) .shop-chip.active{background-image:none;background-color:rgb(240, 202, 88);}
+.trk-push{font-size:13px;}
+.trk-chat-badge{font-size:13px;}
+.rc-rating{font-size:13px;}
+.rc-facts{font-size:13px;}
+.restaurant-card-info{font-size:13px;}
+.rc-closed-badge{font-size:13px;}
+.ph-brand::after{background:none;}
+.ph-v0{background-image:none;background-color:rgb(31, 79, 176);}
+.ph-v1{background-image:none;background-color:rgb(18, 51, 122);}
+.ph-v2{background-image:none;background-color:rgb(10, 29, 77);}
+.ph-v3{background-image:none;background-color:rgb(42, 63, 120);}
+.rate-card-sub{font-size:13px;}
+.rate-card-later{font-size:13px;}
+.sold-chip{font-size:13px;}
+@media (max-width: 340px) {
+.svc-label{font-size:13px;}
+}
+.sp-title{font-size:13px;}
+.pkg-banner{background-image:none;background-color:rgba(212, 175, 55, 0.16);}
+.pkg-banner-sub{font-size:13px;}
+.pkg-step{font-size:13px;}
+.pkg-lbl{font-size:13px;}
+.pkg-ok{font-size:13px;}
+.pkg-size{font-size:13px;}
+.pkg-veh-sub{font-size:13px;}
+.pkg-pay-s{font-size:13px;}
+.pkg-pin-k{font-size:13px;}
+.pkg-pin-h{font-size:13px;}
+.pkg-j-hero{background-image:none;background-color:rgba(212, 175, 55, 0.24);}
+.pkg-journey.is-delivered .pkg-j-hero{background-image:none;background-color:rgba(46, 204, 113, 0.22);}
+.pkg-journey.is-cancelled .pkg-j-hero{background-image:none;background-color:rgba(150, 150, 160, 0.2);}
+.pkg-j-k{font-size:13px;}
+.pkg-j-sub{font-size:13px;}
+.pkg-j-dur{font-size:13px;}
+.pkg-lang-b{font-size:13px;}
+.pkg-dot{font-size:13px;}
+.pkg-line{background-image:none;background-color:rgba(212, 175, 55, 0.7);}
+.pkg-stop-k{font-size:13px;}
+.pkg-more summary{font-size:13px;}
+.pkg-who-k{font-size:13px;}
+.pkg-dist{font-size:13px;}
+.pkg-mini .pkg-dot{font-size:13px;}
+.pkg-badge{font-size:13px;}
+.pkg-safe-s{font-size:13px;}
+.pkg-mappin-h{font-size:13px;}
+.pkg-more summary::after{font-size:13px;}
+.pkg-payx-n{font-size:13px;}
+.pkgw-top{background-image:none;background-color:rgb(11, 21, 48);font-size:13px;}
+.pkgw-k{font-size:13px;}
+.pkgw-d{font-size:13px;}
+.pkgw-dot{font-size:13px;}
+.pkgw-note{font-size:13px;}
+.pkgh-sub{font-size:13px;}
+.pkgh-all{font-size:13px;}
+.pkgh-chip-s{font-size:13px;}
+.pkgh-st{font-size:13px;}
+.pkgh-meta{font-size:13px;}
+.pkgp-msg{font-size:13px;}

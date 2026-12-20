@@ -16,9 +16,10 @@
   var V = null;
   function mountVehicles(el) {
     V = { rows: [] };
-    el.innerHTML = '<div class="page"><div class="page-h"><h1>' + t('Vehicles') + '</h1><div class="row gap"><button class="btn gold" id="vh-add">' + TRK.icon('plus') + ' ' + t('Add vehicle') + '</button></div></div>' +
+    el.innerHTML = '<div class="page"><div class="page-h"><h1>' + t('Vehicles') + '</h1><div class="row gap">' + (TRK.can('admin') ? '<button class="btn ghost" id="vh-tc">' + TRK.icon('phone') + ' Other tracker brands</button>' : '') + '<button class="btn gold" id="vh-add">' + TRK.icon('plus') + ' ' + t('Add vehicle') + '</button></div></div>' +
       '<div id="vh-demo"></div><div class="card tbl-wrap" id="vh-tbl"></div></div>';
     $('#vh-add').onclick = function () { vehicleForm(null); };
+    var tc = $('#vh-tc'); if (tc) { tc.onclick = function () { TRK.sens.connect(); }; }
     loadAgencies().then(refresh);
   }
   function refresh() {
@@ -115,15 +116,29 @@
   function userForm(u) {
     var m = TRK.modal(u ? 'Edit person' : 'Add person',
       '<div class="grid2"><label class="field"><span>' + t('Name') + '</span><input id="uf-name" value="' + esc(u ? u.name : '') + '"></label>' +
-      '<label class="field"><span>' + t('Email') + '</span><input id="uf-email" type="email" value="' + esc(u ? u.email : '') + '" autocomplete="off"></label>' +
+      '<label class="field"><span>' + t('Email') + (TRK.etelid ? ' (optional with EtelID)' : '') + '</span><input id="uf-email" type="email" value="' + esc(u && !/@etelid\.invalid$/.test(u.email) ? u.email : '') + '" autocomplete="off"></label>' +
+      '<label class="field"><span>EtelID' + (TRK.etelid ? '' : ' (optional)') + '</span><div class="row gap"><input id="uf-etel" maxlength="40" value="' + esc(u ? u.etel_id : '') + '" placeholder="ET-..." style="flex:1">' +
+      (TRK.etelid ? '<button type="button" class="btn ghost sm" id="uf-chk">Check</button>' : '') + '</div><small class="muted" id="uf-etel-res"></small></label>' +
       '<label class="field"><span>' + t('Role') + '</span><select id="uf-role">' + ['viewer', 'officer', 'admin'].map(function (x) { return '<option' + (u && u.role === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
       '<label class="field"><span>' + t('Agency') + '</span><select id="uf-ag">' + agOptions(u ? u.agency_id : 0, true) + '</select></label></div>' +
       '<label class="field"><span>' + (u ? 'New password (leave empty to keep)' : 'Password (10+ characters)') + '</span><input id="uf-pass" type="password" autocomplete="new-password"></label>' +
       '<label class="row gap pad-b"><input type="checkbox" id="uf-on"' + (!u || u.active == 1 ? ' checked' : '') + '> Account is active</label>' +
       '<div class="err" id="uf-err"></div><div class="row end gap"><button class="btn ghost" data-close2>' + t('Cancel') + '</button><button class="btn" id="uf-save">' + t('Save') + '</button></div>');
     $('[data-close2]', m).onclick = TRK.closeModal;
+    var chk = $('#uf-chk', m);
+    if (chk) { chk.onclick = function () {
+      var v = $('#uf-etel').value.trim(), out = $('#uf-etel-res');
+      if (!v) { out.textContent = 'Type an EtelID first'; return; }
+      out.textContent = 'Checking...';
+      TRK.api('etelid_lookup', { identifier: v }).then(function (r) {
+        if (!r.success) { out.textContent = r.message; return; }
+        $('#uf-etel').value = r.data.etel_id;
+        if (!$('#uf-name').value.trim()) { $('#uf-name').value = r.data.full_name; }
+        out.textContent = 'Found: ' + r.data.full_name + ' (' + r.data.status + ')';
+      });
+    }; }
     $('#uf-save', m).onclick = function () {
-      TRK.api('user_save', { id: u ? u.id : 0, name: $('#uf-name').value, email: $('#uf-email').value, role: $('#uf-role').value, agency_id: $('#uf-ag').value, password: $('#uf-pass').value, active: $('#uf-on').checked ? 1 : 0 }).then(function (r) {
+      TRK.api('user_save', { id: u ? u.id : 0, name: $('#uf-name').value, email: $('#uf-email').value, etel_id: $('#uf-etel').value, role: $('#uf-role').value, agency_id: $('#uf-ag').value, password: $('#uf-pass').value, active: $('#uf-on').checked ? 1 : 0 }).then(function (r) {
         if (!r.success) { $('#uf-err').textContent = r.message; return; }
         TRK.closeModal(); TRK.toast('Saved', 'good'); loadUsers();
       });

@@ -21,10 +21,11 @@ const probe = (sel) => {
 };
 
 const PAGES = [
-  { name: 'login page', url: '/delivery/login.html', card: '.del-auth-card', darkChoice: true,
-    text: ['.del-auth-title', '.del-auth-subtitle', '.del-auth-org', '.del-af-label', '#inp-phone', '.del-forgot-link', '.del-hero-box > div', '.del-hero-box > p', '.del-auth-ghost', '.del-auth-foot'],
+  { name: 'login page', url: '/delivery/login.html', card: '.del-auth-card', darkChoice: true, followsPhone: true,   // G1: the sign-in card follows the phone (dark phone = dark card, by design)
+    text: ['.del-auth-title', '.del-auth-subtitle', '.del-auth-org', '.del-af-label', '#inp-phone', '.del-forgot-link', '.si-new', '#si-create', '#si-secure'],
     views: [{ run: "switchMode('register')", text: ['#fv-register [data-i18n="get_etelid_first_title"]', '#fv-register [data-i18n="one_id_all_services"]'] }] },
-  { name: 'admin login', url: '/delivery/admin-login.html', card: '.del-auth-card', darkChoice: true, extraLight: ['.del-auth-right'],
+  { name: 'admin login', url: '/delivery/admin-login.html', card: '.del-auth-card', darkChoice: true,   // G0: the page behind the card is flat navy by design (the light card sits on it), so .del-auth-right is no longer checked as light
+    
     text: ['.del-auth-title', '.del-auth-subtitle', '.del-af-label', '#inp-phone', '.del-auth-foot'] },
   { name: 'privacy page', url: '/delivery/privacy.html', card: 'body', text: ['.hero-title', '.section-title', '.section-body li', '.contact-box p'] },
   { name: 'terms page', url: '/delivery/terms.html', card: 'body', text: ['.hero-title', '.section-title', '.section-body li', '.contact-box p'] },
@@ -48,7 +49,7 @@ const PAGES = [
     for (const scheme of ['light', 'dark']) {
       const { ctx, p } = await open(pg, scheme, null);
       const card = await p.evaluate(probe, pg.card);
-      t(pg.name + ': starts light on a ' + scheme + ' phone', !card.missing && card.bgBright > 200, JSON.stringify(card));
+      if (pg.followsPhone && scheme === 'dark') t(pg.name + ': follows a dark phone (dark card)', !card.missing && card.bgBright < 60, JSON.stringify(card)); else t(pg.name + ': starts light on a ' + scheme + ' phone', !card.missing && card.bgBright > 200, JSON.stringify(card));
       for (const x of (pg.extraLight || [])) { const r = await p.evaluate(probe, x); t(pg.name + ': ' + x + ' is light on a ' + scheme + ' phone', !r.missing && r.bgBright > 200, JSON.stringify(r)); }
       if (scheme === 'light') {
         for (const sel of pg.text) { const r = await p.evaluate(probe, sel); t(pg.name + ': text is readable: ' + sel, !r.missing && r.ratio >= 4.5, JSON.stringify(r)); }

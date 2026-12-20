@@ -1,0 +1,5 @@
+Sample food and shop photos in this folder come from Unsplash (images.unsplash.com),
+free to use under the Unsplash License (https://unsplash.com/license).
+They are ONLY design samples for the Customer Delivery mock-up (premium.html).
+They are never uploaded to the live site. Real shops upload their own photos
+(items.image_url, service_givers logo_url / cover_url).

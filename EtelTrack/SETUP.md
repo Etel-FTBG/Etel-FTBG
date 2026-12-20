@@ -40,3 +40,92 @@ Open `https://track.etel.et/`. Under **Team** add agencies (for example Traffic 
 Upload the changed files over the old ones (keep your `api/config.php`). Nothing else to do: the first time someone opens Drivers or a profile, the new tables and columns are made by themselves. Hard refresh the page (Ctrl+F5).
 
 The demo fleet made before this upgrade has no drivers. To get demo drivers: Vehicles, Remove demo fleet, then Start demo fleet.
+
+## Sign in with EtelID (Phase 2)
+
+EtelID stays on server A. Etel Track on server B asks EtelID "is this EtelID and password right?" and EtelID answers. The password is never stored in Etel Track. A person can enter only if an administrator linked their EtelID in Team (deny by default).
+
+**1. Make a key for Etel Track only.** In the browser console (F12) run the same snippet as for the setup key, with 40 characters, and keep the result private. Never paste it in chat.
+
+**2. EtelID side (server A, File Manager).** Edit `public_html/EtelId/wp-config.php`. Look for a line `define('ETELID_SERVICE_KEYS'`.
+- If it exists, add one more entry inside the list.
+- If it does not exist, add this above the line `That's all, stop editing!`:
+
+    define('ETELID_SERVICE_KEYS', '[{"app":"track","key":"YOUR-KEY","scopes":["authenticate","resolve"]}]');
+
+The `scopes` mean this key can only check a sign-in and look an EtelID up. It cannot change anything in EtelID. Optional: add `"ips":["<server B IP>"]` so the key works only from server B.
+
+**3. Etel Track side (server B).** In `api/config.php` add:
+
+    define('TRK_ETELID_KEY', 'YOUR-KEY');
+
+**4. Link people.** Team > Add person (or Edit): type the EtelID, press **Check**, choose the role and agency, Save. An EtelID-only person needs no email or password.
+
+**5. Test.** On the sign-in page press **Sign in with EtelID**. If the button is missing, `TRK_ETELID_KEY` is empty or shorter than 24 characters.
+
+If EtelID says the key is not valid, check that both keys are exactly the same and that server B can reach `https://ethelmarket.com` (cPanel hosts sometimes block outgoing calls; ask the host).
+
+## Alerts to people and PDF reports (Phase 3)
+
+Every alert (speeding, emergency button, zone, offline, low battery, back online) can be sent to a person by **Telegram** and/or **email**. A PDF fleet report can be downloaded, emailed on request, or emailed every Monday morning.
+
+How it works: an alert is written to a waiting list. A small worker, `api/cron.php`, sends the waiting list every minute. It also raises the "stopped reporting" alert when nobody has the map open.
+
+**1. Cron job (needed for everything below).** cPanel > Cron Jobs > "Once Per Minute" and add this command (change `etelet` and the folder to yours):
+
+    /usr/local/bin/php /home/etelet/track.etel.et/api/cron.php
+
+Use the PHP path cPanel shows next to the box if it is different. Without this job alerts are queued but never sent.
+
+**2. Email, from your own mailbox (recommended).** Plain server mail often lands in spam or never arrives. A real mailbox on your domain is much better.
+- cPanel > **Email Accounts** > Create. Example `alerts@etel.et`, a strong password (keep it private, never in chat).
+- Next to the new mailbox press **Connect Devices**. Under "Mail Client Manual Settings" copy the **Outgoing Server** name and the **SSL port (465)**.
+- In `api/config.php` add:
+
+      define('TRK_SMTP_HOST', 'mail.etel.et');
+      define('TRK_SMTP_PORT', 465);
+      define('TRK_SMTP_SECURE', 'ssl');
+      define('TRK_SMTP_USER', 'alerts@etel.et');
+      define('TRK_SMTP_PASS', 'THE-MAILBOX-PASSWORD');
+
+- Notifications now shows "Emails are sent from alerts@etel.et". Press **Send test message**.
+- If the test says `SMTP: cannot connect` or a certificate error, try the server's own host name from the Connect Devices box instead of `mail.etel.et`, or ask the host. As a last resort add `define('TRK_SMTP_NOVERIFY', true);` (it skips the certificate name check; it is safe only when the host is the same server).
+- Also check **Email Deliverability** in cPanel. It should show SPF and DKIM as valid for the domain (press Repair if not).
+- Without these lines Etel Track falls back to plain server mail (`TRK_MAIL_FROM`).
+
+**3. Telegram.** In Telegram open **@BotFather**, send `/newbot`, choose a name, and copy the token it gives you. In `api/config.php` add:
+
+    define('TRK_TG_TOKEN', 'THE-TOKEN-FROM-BOTFATHER');
+
+Never paste the token in chat. If it ever leaks, send `/revoke` to BotFather and make a new one. Server B must be able to reach `https://api.telegram.org`.
+
+**4. Each person.** Sign in, open **Notifications** in the menu. For Telegram press **Connect Telegram**, send the code to the bot, press **I sent it**. Tick what you want, choose which alerts, press **Save**, then **Send test message**. A person with only an EtelID (no email) needs an administrator to add an email in Team before email works.
+
+**5. Who gets what.** A person gets alerts only for vehicles they may see: a national person gets all, an agency person only their agency's.
+
+**6. Upgrading an older install.** Upload the files. The new tables are made automatically the first time someone opens Notifications or the cron job runs.
+
+## Trips, service reminders and driving score (Phase 4)
+
+Nothing to set up. Upload the files and press Ctrl+F5. The new tables and columns are created by themselves the first time someone opens a vehicle or driver profile.
+
+- **Service reminders** (oil, tyres, inspection...) are checked by the same cron job as Phase 3, every 10 minutes. A reminder that is coming up or due raises an alert, and goes to Telegram and email like other alerts. Expiring papers (14 days before) also raise one alert.
+- **Odometer** is counted from GPS distance. Use the Set button on the vehicle profile to type the real dashboard reading.
+- **Driving score** is worked out from GPS speed: time over the limit, and harsh braking or acceleration estimated from speed change between points. It needs 5 km of driving. For best results the tracker should send a point every 5 to 10 seconds. A real accelerometer gives better results (later).
+- **Trips** start when the vehicle moves and end after 5 minutes standing still. The Replay button opens that trip on the map.
+
+## Other tracker brands through Traccar, and sensors (Phase 5)
+
+Our own Arduino tracker keeps working as before. To also show trackers from other makers (Teltonika, Concox, Queclink, Coban, Ruptela and 200+ more) you need a **Traccar** server (free, traccar.org). The trackers talk to Traccar; Traccar forwards every position to Etel Track.
+
+1. Make a long random key (24+ characters) and put it in `api/config.php`: `define('TRK_TRACCAR_KEY', 'YOUR_KEY');` Never share it.
+2. In Traccar's `traccar.xml` add:
+   - `forward.enable` = `true`
+   - `forward.json` = `true`
+   - `forward.url` = `https://track.etel.et/api/traccar.php?key=YOUR_KEY`
+3. In Etel Track open the vehicle profile, press Edit, and type the tracker's IMEI (the Traccar "identifier") in **Tracker ID**. A position from a tracker that has no vehicle is refused.
+4. Vehicles page, button **Other tracker brands** shows this guide and whether the link is on.
+
+**Sensors.** If the tracker sends them, the vehicle profile shows fuel level, temperature, external power and door, with a 24 hour graph. Alerts: fuel drops 15 points or more within 30 minutes (possible theft), external power is cut, temperature above the limit set in the vehicle profile, door opened while parked. Our own tracker can send `fuel`, `temp`, `pwr` and `door` on `device.php`.
+
+Traccar itself needs its own small server (a VPS or a computer that stays on). It cannot run on normal cPanel hosting. Upgrade of an old database is automatic.

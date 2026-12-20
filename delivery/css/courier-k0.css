@@ -1,0 +1,11 @@
+/* ETEL Courier K0 (Phase 2 live bugs). Loaded LAST. Outfit + Noto Sans Ethiopic only, flat text, small icons. */
+html body, html body *:not(#d0x):not(svg):not(path):not(use) { font-family: 'Outfit', 'Noto Sans Ethiopic', system-ui, sans-serif !important; text-shadow: none !important; }
+html body [data-no-i18n], html body .earn-val, html body .ch-stat b, html body #courier-earnings { font-variant-numeric: tabular-nums; }
+html body svg.k0-ic { width: 1.15em; height: 1.15em; min-width: 16px; min-height: 16px; vertical-align: -0.2em; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+html body button > svg.k0-ic:only-child { margin-right: 0; }
+
+/* the language button: 14px, 44px tall (it was 12.5px / 36px) */
+html body #etel-lang-btn { font-size: 14px !important; min-height: 44px !important; min-width: 44px !important; }
+
+/* <small> inside the map-error text drew at 10.8px: never under 13px */
+html body small, html body sub, html body sup { font-size: 13px !important; }

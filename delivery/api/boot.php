@@ -1242,6 +1242,21 @@ switch ($action) {
                  'orders' => intval($st['orders']), 'saved_etb' => round(floatval($st['saved']), 2), 'history' => $hist));
         break;
     }
+    case 'customer_get_promos': {
+        // GET, no login. Read-only. Tells the Home screen the LOWEST basket size at which a live free-delivery rule applies,
+        // so the "Free delivery over ETB X" tag is only ever shown for a rule that really works today. Never returns a promo code,
+        // and ignores rules that are off, not started, expired, used up or for first orders only.
+        $min = null;
+        try {
+            $pdo = db();
+            $r = $pdo->query("SELECT MIN(min_subtotal) FROM promo_codes WHERE is_active = 1 AND discount_type = 'free_delivery' AND first_order_only = 0"
+                . " AND (starts_at IS NULL OR starts_at <= NOW()) AND (expires_at IS NULL OR expires_at >= NOW())"
+                . " AND (max_uses IS NULL OR used_count < max_uses)")->fetchColumn();
+            if ($r !== false && $r !== null) $min = floatval($r);
+        } catch (Exception $e) { $min = null; }
+        ok(array('free_delivery_min' => $min));
+        break;
+    }
     case 'customer_validate_promo': {
         // POST: code, subtotal, delivery_fee  -> live preview for the checkout box. Read-only:
         // the real discount is recomputed from the actual basket when the order is placed.
@@ -1865,7 +1880,7 @@ switch ($action) {
     case 'admin_ratings_report':
         require __DIR__ . '/controllers/RatingsAdminController.php';
         break;
-    case 'admin_refunds_report': case 'admin_refund_mark': case 'admin_courier_cash_report': case 'admin_cash_remit':
+    case 'admin_refunds_report': case 'admin_refund_mark': case 'admin_courier_cash_report': case 'admin_cash_remit': case 'courier_get_cash_held':
         require __DIR__ . '/controllers/MoneyLedgerController.php';
         break;
     case 'admin_market_owed_report': case 'admin_market_owed_settle':

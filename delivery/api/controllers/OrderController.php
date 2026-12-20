@@ -284,6 +284,7 @@ case 'courier_get_available_orders': {
         rides_add_missing_cols($pdo, 'order_assignments', array('status' => "`status` VARCHAR(30) NOT NULL DEFAULT 'pending'"));
     } catch (Exception $e) {}
 
+    require_once __DIR__ . '/../lib/shop_first.php';
     // Try full query with order_assignments join first
     try {
         $s = $pdo->prepare("
@@ -293,7 +294,7 @@ case 'courier_get_available_orders': {
                    oa.service_giver_id, oa.status AS assignment_status$pkg_cols
             FROM orders o
             LEFT JOIN order_assignments oa ON o.id = oa.order_id
-            WHERE (oa.status IN ('pending','preparing','assigned','accepted') OR (oa.id IS NULL AND o.order_kind = 'package'))
+            WHERE (oa.status IN (" . etel_shop_first_statuses($pdo) . ") OR (oa.id IS NULL AND o.order_kind = 'package'))
               AND (o.courier_id IS NULL OR o.courier_id = 0)
               AND o.status NOT IN ('cancelled','delivered')
               AND NOT (o.payment_method = 'chapa' AND o.payment_status <> 'paid')
@@ -374,6 +375,8 @@ case 'courier_accept_order': {
     if ($order['courier_id']) fail('Order already assigned to another courier', 409);
     require_once __DIR__ . '/../lib/order_dispatch.php';
     if (in_array($order['status'], array('cancelled', 'delivered'), true) || etel_order_awaiting_chapa($pdo, $order_id)) fail('This order is not available', 409);
+    require_once __DIR__ . '/../lib/shop_first.php';
+    if (etel_shop_first_waiting($pdo, $order_id)) fail('The shop has not started this order yet. Try again in a moment.', 409);
     // A package goes only to a courier with the vehicle the customer chose.
     require_once __DIR__ . '/../lib/package_orders.php';
     etel_package_ensure_schema($pdo);
@@ -539,6 +542,7 @@ case 'courier_get_demand': {
             if ($mr && $mr['last_lat'] !== null && (floatval($mr['last_lat']) || floatval($mr['last_lng']))) { $myLat = floatval($mr['last_lat']); $myLng = floatval($mr['last_lng']); }
         } catch (Exception $e) {}
     }
+    require_once __DIR__ . '/../lib/shop_first.php';
     $cells = array();
     $idleCouriers = array();
     try {
@@ -551,7 +555,7 @@ case 'courier_get_demand': {
                             AND o.status NOT IN ('cancelled','delivered')
                             AND o.placed_at > DATE_SUB(NOW(), INTERVAL 3 HOUR)
                             AND NOT (o.payment_method = 'chapa' AND o.payment_status <> 'paid')
-                            AND (oa.status IN ('pending','preparing','assigned','accepted') OR (oa.id IS NULL AND o.order_kind = 'package'))
+                            AND (oa.status IN (" . etel_shop_first_statuses($pdo) . ") OR (oa.id IS NULL AND o.order_kind = 'package'))
                           LIMIT 2000");
         foreach ($q->fetchAll() as $r) {
             if ($r['la'] === null || $r['lo'] === null || (!floatval($r['la']) && !floatval($r['lo']))) continue;

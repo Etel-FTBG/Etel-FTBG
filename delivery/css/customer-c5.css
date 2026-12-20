@@ -1,0 +1,76 @@
+/* Customer app C5 (Checkout). Loads last. One full page: items, where, who, speed, pay with, promo and points, totals, ONE gold Place order.
+   Gold fill = the Place order button only; selected rows get a gold line and a mark. No gradients, no glow, nothing under 13px. */
+#cart-overlay#cart-overlay { --c5-line: rgba(6,18,48,.14); --c5-bg: #F7F5EE; background: var(--c5-bg) !important; backdrop-filter: none !important; }
+body.dark-theme #cart-overlay#cart-overlay { --c5-line: rgba(242,244,248,.18); --c5-bg: #0D0F14; }
+#cart-overlay#cart-overlay .cart-drawer { position: fixed; inset: 0; width: 100% !important; max-width: 560px; height: 100%; margin: 0 auto; border-radius: 0 !important; border: 0 !important; background: var(--c5-bg) !important; box-shadow: none !important; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding: 0 16px 0 !important; transform: none !important; }
+#cart-overlay#cart-overlay #cart-items, #cart-overlay#cart-overlay #cart-total, #cart-overlay#cart-overlay #cart-checkout, #cart-overlay#cart-overlay #cart-checkout > div { display: contents !important; }
+
+/* header: Checkout with a back button */
+#cart-overlay#cart-overlay .cart-header { order: 0; position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; margin: 0 -16px; padding: 12px 16px; background: var(--c0-surface) !important; border-bottom: 1px solid var(--c5-line) !important; flex-direction: row-reverse; justify-content: flex-end; }
+#cart-overlay#cart-overlay .cart-title { font-size: 20px !important; font-weight: 700; color: var(--c0-text) !important; }
+#cart-overlay#cart-overlay .cart-title > svg { display: none; }
+#cart-overlay#cart-overlay .cart-close { width: 44px; height: 44px; border-radius: 12px; background: transparent !important; border: 1px solid var(--c5-line) !important; color: var(--c0-text) !important; display: flex; align-items: center; justify-content: center; }
+#cart-overlay#cart-overlay .cart-close svg { width: 20px; height: 20px; }
+
+/* cards */
+#cart-overlay#cart-overlay .c5-sec, #cart-overlay#cart-overlay .c5-totals, #cart-overlay#cart-overlay .co-promo, #cart-overlay#cart-overlay .co-points, #cart-overlay#cart-overlay .co-tip { background: var(--c0-surface) !important; border: 1px solid var(--c5-line) !important; border-radius: 16px !important; padding: 14px !important; margin: 0 !important; box-shadow: none !important; }
+#cart-overlay#cart-overlay .c5-items { order: 1; } #cart-overlay#cart-overlay .c5-addr { order: 2; } #cart-overlay#cart-overlay .c5-who { order: 3; }
+#cart-overlay#cart-overlay .c5-tier { order: 4; } #cart-overlay#cart-overlay .c5-sched { order: 5; } #cart-overlay#cart-overlay .c5-pay { order: 6; }
+#cart-overlay#cart-overlay .co-promo { order: 7; } #cart-overlay#cart-overlay .co-points { order: 8; } #cart-overlay#cart-overlay .co-tip { order: 9; }
+#cart-overlay#cart-overlay .c5-totals { order: 10; } #cart-overlay#cart-overlay .c5-foot { order: 11; }
+#cart-overlay#cart-overlay .c5-sec label, #cart-overlay#cart-overlay .c5-sec input, #cart-overlay#cart-overlay .c5-sec select { font-size: 14px !important; text-transform: none !important; letter-spacing: 0 !important; }
+#cart-overlay#cart-overlay .c5-sec > label { display: block; font-size: 14px !important; font-weight: 700 !important; color: var(--c0-text) !important; margin-bottom: 8px !important; }
+#cart-overlay#cart-overlay .c5-sec input[type="text"], #cart-overlay#cart-overlay .c5-sec input[type="tel"], #cart-overlay#cart-overlay .c5-sec input[type="date"], #cart-overlay#cart-overlay .c5-sec input[type="time"], #cart-overlay#cart-overlay .c5-sec select, #cart-overlay#cart-overlay .co-promo input { min-height: 44px; border: 1px solid var(--c5-line) !important; border-radius: 12px !important; background: var(--c0-surface) !important; color: var(--c0-text) !important; }
+#cart-overlay#cart-overlay .c5-sec span, #cart-overlay#cart-overlay .c5-sec p, #cart-overlay#cart-overlay .c5-sec div { font-size: 14px !important; }
+#cart-overlay#cart-overlay .c5-items > div { border-color: var(--c5-line) !important; }
+#cart-overlay#cart-overlay .c5-items * { font-size: 14px !important; color: var(--c0-text) !important; }
+
+/* buttons that are not the main one: outline only (gold fill is for Place order) */
+#cart-overlay#cart-overlay #cart-items button, #cart-overlay#cart-overlay #gps-btn, #cart-overlay#cart-overlay .co-promo button, #cart-overlay#cart-overlay .co-tip button { min-height: 44px; min-width: 44px; background: transparent !important; border: 1.5px solid #B8860B !important; color: #8A6100 !important; border-radius: 12px !important; font-size: 14px !important; }
+body.dark-theme #cart-overlay#cart-overlay #cart-items button, body.dark-theme #cart-overlay#cart-overlay #gps-btn, body.dark-theme #cart-overlay#cart-overlay .co-promo button, body.dark-theme #cart-overlay#cart-overlay .co-tip button { border-color: #F6C22B !important; color: #F6C22B !important; }
+#cart-overlay#cart-overlay .co-tip button[style*="background:#D4AF37"] { background: var(--c0-tint) !important; }
+#cart-overlay#cart-overlay [data-tier] { min-height: 64px; border: 1.5px solid var(--c5-line) !important; border-radius: 12px !important; background: transparent !important; box-shadow: none !important; }
+#cart-overlay#cart-overlay [data-tier][style*="#D4AF37"] { border-color: #B8860B !important; background: var(--c0-tint) !important; }
+#cart-overlay#cart-overlay [data-tier] span { font-size: 13px !important; color: var(--c0-text) !important; }
+#cart-overlay#cart-overlay #co-schedule-toggle:checked + span { background: #B8860B !important; }
+
+/* pay with: radio rows */
+#cart-overlay#cart-overlay .c5-paylist { display: flex !important; flex-direction: column; gap: 8px !important; }
+#cart-overlay#cart-overlay [data-pay] { order: 9; display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px !important; text-align: left; border: 1.5px solid var(--c5-line) !important; border-radius: 14px !important; background: var(--c0-surface) !important; box-shadow: none !important; cursor: pointer; }
+#cart-overlay#cart-overlay [data-pay="cash"] { order: 1; } #cart-overlay#cart-overlay [data-pay="telebirr"] { order: 2; } #cart-overlay#cart-overlay [data-pay="chapa"] { order: 3; }
+#cart-overlay#cart-overlay [data-pay="abysinia"] { order: 4; } #cart-overlay#cart-overlay [data-pay="cbe"] { order: 5; } #cart-overlay#cart-overlay [data-pay="wallet"] { order: 6; }
+#cart-overlay#cart-overlay [data-pay] span { font-size: 14px !important; color: var(--c0-text) !important; }
+#cart-overlay#cart-overlay [data-pay] span + span { font-size: 13px !important; color: var(--c0-muted) !important; font-weight: 400; }
+#cart-overlay#cart-overlay [data-pay].c5-on { border-color: #B8860B !important; }
+body.dark-theme #cart-overlay#cart-overlay [data-pay].c5-on { border-color: #F6C22B !important; }
+#cart-overlay#cart-overlay [data-pay]:disabled { opacity: .7; border-style: dashed !important; }
+.c5-radio { order: 99; margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--c5-line); flex: none; position: relative; }
+.c5-on .c5-radio { border-color: #B8860B; }
+.c5-on .c5-radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #B8860B; }
+body.dark-theme .c5-on .c5-radio { border-color: #F6C22B; } body.dark-theme .c5-on .c5-radio::after { background: #F6C22B; }
+#cart-overlay#cart-overlay [data-pay] { flex-wrap: nowrap; }
+#cart-overlay#cart-overlay [data-pay] > span:not(.c5-radio) { display: block; }
+
+/* promo + points */
+#cart-overlay#cart-overlay .co-points { display: flex !important; align-items: center; justify-content: space-between; font-size: 14px !important; color: var(--c0-text) !important; }
+#cart-overlay#cart-overlay .co-points * { font-size: 14px !important; color: var(--c0-text) !important; }
+#cart-overlay#cart-overlay #co-promo-msg { font-size: 13px !important; }
+
+/* totals: every line an amount */
+#cart-overlay#cart-overlay .c5-totals { border-top: 1px solid var(--c5-line) !important; }
+#cart-overlay#cart-overlay .c5-row { display: flex !important; justify-content: space-between; margin: 0 0 8px !important; font-size: 14px !important; color: var(--c0-muted) !important; }
+#cart-overlay#cart-overlay .c5-row * { font-size: 14px !important; color: inherit !important; }
+#cart-overlay#cart-overlay .c5-row[data-k="discount"] { color: #178A4A !important; font-weight: 700; }
+#cart-overlay#cart-overlay .c5-row[data-k="total"] { margin: 6px 0 0 !important; padding-top: 10px; border-top: 1px solid var(--c5-line); font-size: 20px !important; font-weight: 700; color: var(--c0-text) !important; }
+#cart-overlay#cart-overlay .c5-row[data-k="total"] * { font-size: 20px !important; }
+
+/* the ONE gold button, stuck to the bottom */
+#cart-overlay#cart-overlay .c5-foot { position: sticky; bottom: 0; z-index: 4; margin: 0 -16px !important; padding: 10px 16px 14px !important; background: var(--c0-surface) !important; border: 0 !important; border-top: 1px solid var(--c5-line) !important; border-radius: 0 !important; }
+#cart-overlay#cart-overlay #checkout-btn { width: 100%; min-height: 52px; border: 0 !important; border-radius: 14px !important; background: #F6C22B !important; color: #061230 !important; font-size: 16px !important; font-weight: 700 !important; box-shadow: none !important; }
+#cart-overlay#cart-overlay #checkout-btn:disabled { opacity: .6; }
+#cart-overlay#cart-overlay #co-msg { order: 10; }
+#cart-overlay#cart-overlay .c5-items > div, #cart-overlay#cart-overlay .c5-items div { background: transparent !important; }
+#cart-overlay#cart-overlay .c5-addr > div[style*="dashed"], #cart-overlay#cart-overlay .c5-addr > div:has(#co-photo-file) { margin-top: 10px !important; }
+#cart-overlay#cart-overlay .c5-addr { display: flex; flex-direction: column; gap: 8px; }
+#cart-overlay#cart-overlay #c5-msg { display: none; margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid #C0392B; background: transparent; color: #B3261E; font-size: 14px; font-weight: 600; }
+body.dark-theme #cart-overlay#cart-overlay #c5-msg { color: #FF8A80; border-color: #FF8A80; }

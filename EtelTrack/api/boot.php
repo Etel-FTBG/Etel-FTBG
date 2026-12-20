@@ -8,7 +8,7 @@
 require_once __DIR__ . '/lib/core.php';
 trk_headers_json();
 
-$trkOpen = array('login' => 'auth', 'setup' => 'auth', 'setup_status' => 'auth');
+$trkOpen = array('login' => 'auth', 'login_etelid' => 'auth', 'setup' => 'auth', 'setup_status' => 'auth');
 $trkAuth = array(
     'logout' => 'auth', 'me' => 'auth', 'password_change' => 'admin',
     'fleet_live' => 'fleet', 'vehicle_get' => 'fleet', 'vehicle_save' => 'fleet', 'vehicle_rekey' => 'fleet',
@@ -19,7 +19,10 @@ $trkAuth = array(
     'user_delete' => 'admin', 'audit_list' => 'admin',
     'drivers_list' => 'profile', 'driver_get' => 'profile', 'driver_save' => 'profile', 'driver_delete' => 'profile',
     'vehicle_profile' => 'profile', 'vehicle_profile_save' => 'profile', 'doc_save' => 'profile', 'doc_delete' => 'profile',
-    'docs_due' => 'profile'
+    'docs_due' => 'profile', 'etelid_lookup' => 'admin',
+    'notify_get' => 'notify', 'notify_save' => 'notify', 'notify_tg_link' => 'notify', 'notify_tg_check' => 'notify',
+    'notify_tg_unlink' => 'notify', 'trips_list' => 'care', 'score_get' => 'care', 'scores_list' => 'care', 'maint_list' => 'care',
+    'maint_save' => 'care', 'maint_done' => 'care', 'maint_delete' => 'care', 'odo_set' => 'care', 'maint_due' => 'care', 'sens_get' => 'sensors', 'traccar_info' => 'sensors', 'notify_test' => 'notify', 'report_pdf' => 'notify', 'report_mail_me' => 'notify'
 );
 
 $action = isset($_GET['action']) ? preg_replace('/[^a-z_]/', '', $_GET['action']) : '';

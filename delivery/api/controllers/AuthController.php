@@ -436,7 +436,10 @@ case 'etelid_login': {
     if (isset($auth['error'])) {
         rate_limit_fail($pdo, 'etelid:' . substr($ident, 0, 60));
         rate_limit_fail($pdo, 'login_ip');
-        fail($auth['error'], isset($auth['code']) ? $auth['code'] : 401);
+        // G2: a wrong password also says how many tries are left (extra numbers only; the limits are unchanged)
+        require_once __DIR__ . '/../lib/login_tries.php';
+        $failCode = isset($auth['code']) ? intval($auth['code']) : 401;
+        fail($auth['error'], $failCode, $failCode === 401 ? etel_login_tries_info($pdo, 'etelid:' . substr($ident, 0, 60)) : array());
     }
     $member = $auth['member'];
     rate_limit_clear($pdo, 'etelid:' . substr($ident, 0, 60));

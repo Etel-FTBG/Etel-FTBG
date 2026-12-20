@@ -148,15 +148,17 @@
       '<dt>Fuel, seats</dt><dd>' + esc((v.fuel || '-') + ' / ' + (v.seats || '-')) + '</dd><dt>Speed limit</dt><dd>' + (v.speed_limit || '-') + ' km/h</dd>' +
       '<dt>Tracker code</dt><dd class="mono">' + esc(v.device_code) + '</dd><dt>' + t('Last update') + '</dt><dd>' + (v.last_ts ? TRK.ago(v.last_ts) : 'never') + '</dd>' +
       '<dt>' + t('Battery') + '</dt><dd>' + (v.bat >= 0 ? v.bat + '%' : '-') + '</dd><dt>Engine</dt><dd>' + (v.last_ts ? (v.ign ? 'On' : 'Off') : '-') + '</dd></dl></div>' +
-      P.docsCard('vehicle', v.id, d.docs) + '</div><div class="col">' +
+      P.docsCard('vehicle', v.id, d.docs) + '<div id="care-sens"></div><div id="care-maint"></div></div><div class="col">' +
       '<div class="card pad"><h3>' + t('Driver') + '</h3>' + (drv
         ? '<div class="who">' + P.photo(drv.photo, drv.name, 'md') + '<div style="flex:1"><b style="font-size:16px">' + esc(drv.name) + '</b><div class="muted">' + esc(drv.phone || '') + (drv.etel_id ? ' &middot; ' + esc(drv.etel_id) : '') + '</div>' +
           '<div style="margin-top:6px">Licence ' + P.st(drv.license_status) + (drv.license_expiry ? ' <small class="muted">' + P.dateStr(drv.license_expiry) + '</small>' : '') + '</div></div>' +
           '<a class="btn sm" href="#/driver?id=' + drv.id + '">' + t('Profile') + '</a></div>'
         : '<div class="muted">No driver is assigned.' + (TRK.can('admin') ? ' Use Edit to choose one.' : '') + '</div>') + '</div>' +
-      P.statsCard(d.stats, '') + P.alertsCard(d.alerts) + '</div></div></div>';
+      P.statsCard(d.stats, '') + '<div id="care-score"></div><div id="care-trips"></div>' + P.alertsCard(d.alerts) + '</div></div></div>';
     S.el.innerHTML = h;
     P.wireDocs(S.el, 'vehicle', v.id, d.docs, load);
+    if (TRK.sens) { TRK.sens.card($('#care-sens'), v.id); }
+    if (TRK.care) { TRK.care.maint($('#care-maint'), v.id, v.plate); TRK.care.score($('#care-score'), { vehicle_id: v.id }); TRK.care.trips($('#care-trips'), v.id); }
     var e = $('#vp-edit'); if (e) { e.onclick = editForm; }
   }
 
@@ -175,13 +177,15 @@
         '<label class="field"><span>VIN (chassis number)</span><input id="ve-vin" maxlength="30" value="' + esc(v.vin) + '"></label>' +
         '<label class="field"><span>Fuel</span><select id="ve-fuel">' + ['', 'petrol', 'diesel', 'electric', 'hybrid', 'other'].map(function (f) { return '<option value="' + f + '"' + (v.fuel === f ? ' selected' : '') + '>' + (f || '-') + '</option>'; }).join('') + '</select></label>' +
         '<label class="field"><span>Seats</span><input id="ve-seats" type="number" min="0" max="200" value="' + (v.seats || '') + '"></label>' +
-        '<label class="field"><span>' + t('Driver') + '</span><select id="ve-drv">' + opts + '</select></label></div>' +
+        '<label class="field"><span>' + t('Driver') + '</span><select id="ve-drv">' + opts + '</select></label>' +
+        '<label class="field"><span>Tracker ID (IMEI) - for other brands</span><input id="ve-imei" maxlength="40" value="' + esc(v.imei || '') + '" placeholder="only for Traccar trackers"></label>' +
+        '<label class="field"><span>Temperature limit in &deg;C (0 = off)</span><input id="ve-tmax" type="number" min="0" max="150" value="' + (v.temp_max || 0) + '"></label></div>' +
         '<div class="err" id="ve-err"></div><div class="row end gap"><button class="btn ghost" data-close2>' + t('Cancel') + '</button><button class="btn" id="ve-save">' + t('Save') + '</button></div>', { cls: 'wide' });
       $('#ve-ph', m).appendChild(pk.el);
       $('[data-close2]', m).onclick = TRK.closeModal;
       $('#ve-save', m).onclick = function () {
         var body = { id: v.id, make: $('#ve-make').value, model: $('#ve-model').value, year: $('#ve-year').value, color: $('#ve-color').value, vin: $('#ve-vin').value,
-          fuel: $('#ve-fuel').value, seats: $('#ve-seats').value, driver_id: $('#ve-drv').value };
+          fuel: $('#ve-fuel').value, seats: $('#ve-seats').value, driver_id: $('#ve-drv').value, imei: $('#ve-imei').value, temp_max: $('#ve-tmax').value };
         if (pk.get() !== null) { body.photo = pk.get(); }
         TRK.api('vehicle_profile_save', body).then(function (r2) {
           if (!r2.success) { $('#ve-err').textContent = r2.message; return; }

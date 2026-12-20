@@ -39,7 +39,7 @@ const ORDER = (stage, withMoney) => Object.assign({ id: 5, order_code: 'ETD-F23A
     const n = c.n; const det = await q('#track-details'), st = await q('#track-order-status'), eta = await q('#track-eta'), tl = await q('#track-timeline');
     t(n + ': the header shows the current step', c.status.test(st), st);
     t(n + ': the progress text follows the shop (stage), not the old "shop is confirming"', c.eta.test(eta) && !/confirming/.test(eta), eta);
-    t(n + ': the timeline lists the steps', /Order placed/.test(tl) && /Being prepared/.test(tl) && /Ready for pickup/.test(tl), tl);
+    t(n + ': the timeline lists the steps', /Order placed|ትዕዛዝ ተቀብሏል/.test(tl) && /Being prepared|እየተዘጋጀ/.test(tl) && /Ready for pickup|ለመወሰድ/.test(tl), tl);
     t(n + ': the details card shows the items with their counts', /2 ×\s*Burger \+ Mayonis, Kachap/.test(det) && /1 ×\s*Soft Drink/.test(det), det);
     t(n + ': ... who it is for, the address and the note', /Emu/.test(det) && /0936533606/.test(det) && /Cheffe/.test(det) && /No onions please/.test(det), det);
     if (c.lang === 'am') t(n + ': the card title is in Amharic', /የትዕዛዙ ዝርዝር/.test(det), det);

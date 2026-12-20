@@ -69,6 +69,32 @@ function trk_migrate() {
         number VARCHAR(60) NOT NULL DEFAULT '', issued INT NOT NULL DEFAULT 0, expiry INT NOT NULL DEFAULT 0,
         note VARCHAR(200) NOT NULL DEFAULT '', created INT NOT NULL DEFAULT 0)$eng";
 
+    // Notifications (Phase 3): what each person wants to receive, and the queue of messages to send.
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_notify (
+        user_id INT NOT NULL PRIMARY KEY, mail_on TINYINT NOT NULL DEFAULT 0, tg_on TINYINT NOT NULL DEFAULT 0,
+        min_sev VARCHAR(10) NOT NULL DEFAULT 'warning', report_on TINYINT NOT NULL DEFAULT 0,
+        tg_chat VARCHAR(40) NOT NULL DEFAULT '', tg_code VARCHAR(20) NOT NULL DEFAULT '', tg_code_ts INT NOT NULL DEFAULT 0,
+        last_report INT NOT NULL DEFAULT 0)$eng";
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_outbox (
+        id $id, user_id INT NOT NULL, channel VARCHAR(10) NOT NULL, dest VARCHAR(190) NOT NULL,
+        subject VARCHAR(190) NOT NULL DEFAULT '', body TEXT NOT NULL, ts INT NOT NULL,
+        tries INT NOT NULL DEFAULT 0, sent_ts INT NOT NULL DEFAULT 0, err VARCHAR(160) NOT NULL DEFAULT '')$eng";
+
+    // Fleet care (Phase 4): service reminders and the daily numbers behind trips and driver score.
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_maint (
+        id $id, vehicle_id INT NOT NULL, title VARCHAR(80) NOT NULL, every_km INT NOT NULL DEFAULT 0, every_days INT NOT NULL DEFAULT 0,
+        last_odo DOUBLE NOT NULL DEFAULT 0, last_ts INT NOT NULL DEFAULT 0, note VARCHAR(200) NOT NULL DEFAULT '',
+        alerted TINYINT NOT NULL DEFAULT 0, created INT NOT NULL DEFAULT 0)$eng";
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_daily (
+        vehicle_id INT NOT NULL, day INT NOT NULL, driver_id INT NOT NULL DEFAULT 0, km DOUBLE NOT NULL DEFAULT 0,
+        moving_sec INT NOT NULL DEFAULT 0, max_speed DOUBLE NOT NULL DEFAULT 0, over_sec INT NOT NULL DEFAULT 0, over20_sec INT NOT NULL DEFAULT 0,
+        brakes INT NOT NULL DEFAULT 0, accels INT NOT NULL DEFAULT 0, trips INT NOT NULL DEFAULT 0,
+        final TINYINT NOT NULL DEFAULT 0, computed INT NOT NULL DEFAULT 0, PRIMARY KEY (vehicle_id, day))$eng";
+
+    // Sensors (Phase 5): history of fuel, temperature, external power and door readings
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_sens (
+        vehicle_id INT NOT NULL, ts INT NOT NULL, k VARCHAR(12) NOT NULL, v DOUBLE NOT NULL DEFAULT 0)$eng";
+
     foreach ($t as $sql) { $pdo->exec($sql); }
 
     // New columns on vehicles (MySQL has no IF NOT EXISTS for columns, so ignore "already there").
@@ -80,6 +106,15 @@ function trk_migrate() {
     foreach ($cols as $c) {
         try { $pdo->exec('ALTER TABLE trk_vehicles ADD COLUMN ' . $c); } catch (Exception $e) { }
     }
+    // Phase 4: odometer (km driven since tracking began, kept by the intake) and "already reminded" marks on papers
+    try { $pdo->exec('ALTER TABLE trk_vehicles ADD COLUMN odo_km DOUBLE NOT NULL DEFAULT 0'); } catch (Exception $e) { }
+    try { $pdo->exec('ALTER TABLE trk_documents ADD COLUMN alerted TINYINT NOT NULL DEFAULT 0'); } catch (Exception $e) { }
+    // Phase 5: tracker ID (IMEI) for other brands through Traccar, temperature limit, latest sensor values
+    try { $pdo->exec("ALTER TABLE trk_vehicles ADD COLUMN imei VARCHAR(40) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
+    try { $pdo->exec('ALTER TABLE trk_vehicles ADD COLUMN temp_max INT NOT NULL DEFAULT 0'); } catch (Exception $e) { }
+    try { $pdo->exec('ALTER TABLE trk_vehicles ADD COLUMN sens_json TEXT NULL'); } catch (Exception $e) { }
+    // Phase 2: the EtelID a person signs in with
+    try { $pdo->exec("ALTER TABLE trk_users ADD COLUMN etel_id VARCHAR(40) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
 
     // Indexes: MySQL has no IF NOT EXISTS, so ignore "already there".
     $idx = array(
@@ -91,7 +126,12 @@ function trk_migrate() {
         array('trk_audit', 'ix_audit_ts', 'ts'),
         array('trk_attempts', 'ix_att_k', 'k, ts'),
         array('trk_vehicles', 'ix_veh_ag', 'agency_id'),
-        array('trk_sessions', 'ix_sess_u', 'user_id')
+        array('trk_sessions', 'ix_sess_u', 'user_id'),
+        array('trk_outbox', 'ix_out_q', 'sent_ts, tries'),
+        array('trk_outbox', 'ix_out_u', 'user_id, ts'),
+        array('trk_maint', 'ix_maint_v', 'vehicle_id'),
+        array('trk_daily', 'ix_daily_d', 'driver_id, day'),
+        array('trk_sens', 'ix_sens_v', 'vehicle_id, ts')
     );
     foreach ($idx as $i) {
         try { $pdo->exec('CREATE INDEX ' . $i[1] . ' ON ' . $i[0] . ' (' . $i[2] . ')'); } catch (Exception $e) { }
@@ -107,6 +147,15 @@ function trk_ensure_profile() {
     try {
         q_val('SELECT COUNT(*) FROM trk_drivers');
         q_val('SELECT driver_id FROM trk_vehicles LIMIT 1');
+        q_val('SELECT etel_id FROM trk_users LIMIT 1');
+        q_val('SELECT COUNT(*) FROM trk_outbox');
+        q_val('SELECT COUNT(*) FROM trk_notify');
+        q_val('SELECT COUNT(*) FROM trk_maint');
+        q_val('SELECT COUNT(*) FROM trk_daily');
+        q_val('SELECT odo_km FROM trk_vehicles LIMIT 1');
+        q_val('SELECT alerted FROM trk_documents LIMIT 1');
+        q_val('SELECT COUNT(*) FROM trk_sens');
+        q_val('SELECT imei, temp_max, sens_json FROM trk_vehicles LIMIT 1');
     } catch (Exception $e) {
         trk_migrate();
     }

@@ -23,7 +23,7 @@ need(not re.search(r'font-size:\s*(\d|1[0-2])(\.\d+)?px', css), 'driver-profile.
 need(not re.search(r'gradient|glow', css), 'driver-profile.css: no gradient or glow')
 need('light-mode' in css and 'd8-old' in css and 'min-width:900px' in css, 'driver-profile.css: light mode, old top hidden, desktop rule')
 need(not re.search('[\U0001F300-\U0001FAFF\u2600-\u27BF]', xj), 'driver-extra-job.js: no emoji')
-m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw); need(m and int(m.group(1)) >= 420, 'sw.js CACHE_NAME must be etel-v420 or higher')
+m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw); need(m and int(m.group(1)) >= 441, 'sw.js CACHE_NAME must be etel-v441 or higher')
 for s in ('Finish registration', 'Waiting for review', 'renew now', 'Expired'):
     need(s in rd('i18n/om.js'), 'i18n/om.js lacks "%s" (run tools/i18n/build_langs.py)' % s)
 if bad:
