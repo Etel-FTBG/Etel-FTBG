@@ -18,7 +18,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const mailFile = path.join(path.dirname(dbFile), 'mail.jsonl');
   const srv = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', root], { env: Object.assign({}, process.env, { TRK_DRIVER: 'sqlite', TRK_SQLITE: dbFile, TRK_SETUP_KEY: KEY,
     TRK_TG_TOKEN: 'test-tg-token-0123456789', TRK_TG_BASE: 'http://127.0.0.1:8105/bot/', TRK_MAIL_FILE: mailFile,
-    TRK_ETELID_KEY: 'test-etelid-key-0123456789abcd', TRK_ETELID_BASE: 'http://127.0.0.1:8104/service/' }), stdio: 'ignore' });
+    TRK_ETELID_KEY: 'test-etelid-key-0123456789abcd', TRK_TRACCAR_KEY: 'traccar-ui-key-0123456789abcd', TRK_ETELID_BASE: 'http://127.0.0.1:8104/service/' }), stdio: 'ignore' });
   for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/api/boot.php?action=ping'); break; } catch (e) { await sleep(150); } }
   const browser = await chromium.launch();
   const errors = [];
@@ -26,7 +26,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 860 }, serviceWorkers: 'block', deviceScaleFactor: 1 });
     await ctx.route(/tile\.openstreetmap|arcgisonline/, r => r.abort());
     const page = await ctx.newPage();
-    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message + ' ' + String(e.stack).split('\n').slice(0,6).join(' / ')));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED|net::/.test(m.text())) { errors.push('console: ' + m.text()); } });
 
     console.log('Setup page');
@@ -154,9 +154,22 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await page.click('#vp-edit'); await page.fill('#ve-vin', 'testvin123'); await page.click('#ve-save');
     await page.waitForFunction(() => document.body.textContent.indexOf('TESTVIN123') >= 0, null, { timeout: 5000 });
     check('vehicle details can be edited', true);
+    // Phase 5: sensors card and tracker ID
+    check('vehicle profile has a sensors card', (await page.textContent('#care-sens')).indexOf('Sensors') >= 0);
+    await page.click('#vp-edit'); await page.fill('#ve-imei', '358000000000042'); await page.fill('#ve-tmax', '8'); await page.click('#ve-save');
+    await page.waitForFunction(() => document.body.textContent.indexOf('TESTVIN123') >= 0 && !document.querySelector('#modal'), null, { timeout: 5000 });
+    await page.click('#vp-edit');
+    check('tracker ID and temperature limit are kept', (await page.inputValue('#ve-imei')) === '358000000000042' && (await page.inputValue('#ve-tmax')) === '8');
+    await page.click('[data-c2], [data-close2]');
+    await page.screenshot({ path: shots + '/08f-vehicle-sensors.png', fullPage: true });
     await page.click('[data-nav=live]'); await page.waitForSelector('.vrow, .veh-row, #lv-list *', { timeout: 5000 });
 
     console.log('Team, audit, add vehicle');
+    await page.click('[data-nav=vehicles]'); await page.waitForSelector('#vh-tc');
+    await page.click('#vh-tc'); await page.waitForSelector('#modal .steps');
+    check('other tracker brands help shows the link is on and the address', /Link is ON/.test(await page.textContent('#modal')) && (await page.inputValue('#modal input[readonly]')).indexOf('/api/traccar.php?key=YOUR_TRK_TRACCAR_KEY') > 0);
+    await page.click('#modal [data-c2]');
+
     await page.click('[data-nav=team]'); await page.waitForSelector('#tm-tbl table');
     await page.screenshot({ path: shots + '/09-team.png' });
     await page.click('[data-nav=audit]'); await page.waitForSelector('#au-tbl table');

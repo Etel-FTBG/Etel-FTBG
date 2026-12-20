@@ -16,9 +16,10 @@
   var V = null;
   function mountVehicles(el) {
     V = { rows: [] };
-    el.innerHTML = '<div class="page"><div class="page-h"><h1>' + t('Vehicles') + '</h1><div class="row gap"><button class="btn gold" id="vh-add">' + TRK.icon('plus') + ' ' + t('Add vehicle') + '</button></div></div>' +
+    el.innerHTML = '<div class="page"><div class="page-h"><h1>' + t('Vehicles') + '</h1><div class="row gap">' + (TRK.can('admin') ? '<button class="btn ghost" id="vh-tc">' + TRK.icon('phone') + ' Other tracker brands</button>' : '') + '<button class="btn gold" id="vh-add">' + TRK.icon('plus') + ' ' + t('Add vehicle') + '</button></div></div>' +
       '<div id="vh-demo"></div><div class="card tbl-wrap" id="vh-tbl"></div></div>';
     $('#vh-add').onclick = function () { vehicleForm(null); };
+    var tc = $('#vh-tc'); if (tc) { tc.onclick = function () { TRK.sens.connect(); }; }
     loadAgencies().then(refresh);
   }
   function refresh() {

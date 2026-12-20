@@ -113,3 +113,19 @@ Nothing to set up. Upload the files and press Ctrl+F5. The new tables and column
 - **Odometer** is counted from GPS distance. Use the Set button on the vehicle profile to type the real dashboard reading.
 - **Driving score** is worked out from GPS speed: time over the limit, and harsh braking or acceleration estimated from speed change between points. It needs 5 km of driving. For best results the tracker should send a point every 5 to 10 seconds. A real accelerometer gives better results (later).
 - **Trips** start when the vehicle moves and end after 5 minutes standing still. The Replay button opens that trip on the map.
+
+## Other tracker brands through Traccar, and sensors (Phase 5)
+
+Our own Arduino tracker keeps working as before. To also show trackers from other makers (Teltonika, Concox, Queclink, Coban, Ruptela and 200+ more) you need a **Traccar** server (free, traccar.org). The trackers talk to Traccar; Traccar forwards every position to Etel Track.
+
+1. Make a long random key (24+ characters) and put it in `api/config.php`: `define('TRK_TRACCAR_KEY', 'YOUR_KEY');` Never share it.
+2. In Traccar's `traccar.xml` add:
+   - `forward.enable` = `true`
+   - `forward.json` = `true`
+   - `forward.url` = `https://track.etel.et/api/traccar.php?key=YOUR_KEY`
+3. In Etel Track open the vehicle profile, press Edit, and type the tracker's IMEI (the Traccar "identifier") in **Tracker ID**. A position from a tracker that has no vehicle is refused.
+4. Vehicles page, button **Other tracker brands** shows this guide and whether the link is on.
+
+**Sensors.** If the tracker sends them, the vehicle profile shows fuel level, temperature, external power and door, with a 24 hour graph. Alerts: fuel drops 15 points or more within 30 minutes (possible theft), external power is cut, temperature above the limit set in the vehicle profile, door opened while parked. Our own tracker can send `fuel`, `temp`, `pwr` and `door` on `device.php`.
+
+Traccar itself needs its own small server (a VPS or a computer that stays on). It cannot run on normal cPanel hosting. Upgrade of an old database is automatic.

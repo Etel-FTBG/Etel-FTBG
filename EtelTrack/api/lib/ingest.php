@@ -5,6 +5,7 @@
 // ============================================================
 
 require_once __DIR__ . '/geo.php';
+require_once __DIR__ . '/sensors.php';
 
 function trk_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
     q('INSERT INTO trk_alerts (vehicle_id, type, severity, message, lat, lng, ts) VALUES (?,?,?,?,?,?,?)',
@@ -48,6 +49,9 @@ function trk_ingest($v, $p) {
             q('UPDATE trk_vehicles SET odo_km = odo_km + ? WHERE id = ?', array(round($km, 4), (int)$v['id']));
         }
     }
+
+    // Sensors (fuel, temperature, external power, door), when the tracker sends them
+    try { $sens = trk_sens_clean($p); if ($sens) { trk_sens_ingest($v, $sens, $ts, $lat, $lng, $ign, $spd); } } catch (Exception $e) { }
 
     $name = $v['plate'];
     // Back online after an offline alert

@@ -5,6 +5,15 @@
   var DOT = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>';
   var HAWASSA = [7.0621, 38.4763];
 
+  // Leaflet can run a queued redraw after its map was removed (the canvas is gone then). Skip such a redraw.
+  if (window.L && L.Canvas && !L.Canvas.prototype._trkGuard) {
+    var oldRedraw = L.Canvas.prototype._redraw;
+    L.Canvas.include({ _trkGuard: true, _redraw: function () {
+      if (!this._ctx) { this._redrawRequest = null; return; }
+      return oldRedraw.call(this);
+    } });
+  }
+
   var LAYERS = {
     map: { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', opt: { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin', attribution: '&copy; OpenStreetMap' } },
     sat: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opt: { maxZoom: 18, attribution: 'Imagery &copy; Esri' } }
@@ -27,7 +36,7 @@
       m.on('zoomend', zl); zl();
       return { map: m, setLayer: set, toggleLayer: function () { set(cur === 'map' ? 'sat' : 'map'); },
         // Leaving a page while the map is still zooming made Leaflet fail in a timer. Stop the animation first.
-        destroy: function () { try { m.stop(); m._animatingZoom = false; var rd = m._renderer; if (rd && rd._redrawRequest) { L.Util.cancelAnimFrame(rd._redrawRequest); rd._redrawRequest = null; } m.remove(); } catch (e) { } } };
+        destroy: function () { try { m.stop(); m._animatingZoom = false; var rd = m._renderer; if (rd && rd._redrawRequest) { L.Util.cancelAnimFrame(rd._redrawRequest); rd._redrawRequest = null; } m.remove(); if (rd && rd._redrawRequest) { L.Util.cancelAnimFrame(rd._redrawRequest); rd._redrawRequest = null; } } catch (e) { } } };
     },
     icon: function (v, selected) {
       var st = TRK.STATUS[v.status] || TRK.STATUS.never;
