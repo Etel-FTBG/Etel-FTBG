@@ -29,6 +29,11 @@ for host, pages in FILES.items():
         if any(p.startswith(d) for d in dis): bad.append('%s: robots.txt blocks the listed page %s' % (host, p))
     if not any('api' in d for d in dis) or not any(d.startswith('/admin') for d in dis): bad.append('%s: robots.txt must keep api and admin out' % host)
     if not rb.startswith('User-agent: *\nAllow: /'): bad.append('%s: robots.txt must start with the allow rule' % host)
+# 20 Dec 2026: the staff and app sign-in names are private: robots.txt keeps everything out, and there is no sitemap
+for host in ('driver.etel.et', 'staff.etel.et', 'agent.etel.et', 'equb.etel.et', 'admin.etel.et'):
+    rb = php('robots.php', host)
+    if rb != 'User-agent: *\nDisallow: /\n': bad.append('%s: a private name must say only Disallow: /, got %r' % (host, rb))
+    if '<loc>' in php('sitemap.php', host): bad.append('%s: a private name has no sitemap' % host)
 base = open(os.path.join(R, 'robots.txt')).read()
 for h in ('etel.et', 'ethelmarket.com', 'id.etel.et', ''):
     if php('robots.php', h) != base: bad.append('robots.php must print robots.txt unchanged for %r' % h)

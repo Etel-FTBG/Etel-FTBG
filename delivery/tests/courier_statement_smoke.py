@@ -6,7 +6,8 @@ import json
 import os
 import subprocess
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -58,7 +59,7 @@ ku2 = one("SELECT id FROM users WHERE phone='+251999200002'")
 sql("INSERT INTO couriers (user_id, courier_code, zone, status, active) VALUES (%s, 'CSTA', 'Stadium', 'online', 1)" % ku)
 cid = one("SELECT id FROM couriers WHERE courier_code='CSTA'")
 
-today = date.today()
+today = datetime.now(ZoneInfo('Africa/Addis_Ababa')).date()   # the server counts weeks in Addis time; date.today() is UTC and is a day behind from 21:00 to 24:00 UTC (CI failed on a Sunday night)
 monday = today - timedelta(days=today.weekday())
 
 

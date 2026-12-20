@@ -4,7 +4,7 @@
  * A sitemap may list only addresses on its own name, so each name lists its own final pages. ASCII only. See docs/ETET_SITEMAPS.md. */
 $h = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : '';
 $sh = is_file( __DIR__ . '/short-hosts.php' ) ? include __DIR__ . '/short-hosts.php' : array();
-if ( ! is_array( $sh ) || ! isset( $sh[ $h ] ) ) {
+if ( ! is_array( $sh ) || ! isset( $sh[ $h ] ) || ! empty( $sh[ $h ]['private'] ) ) {
     header( 'HTTP/1.1 404 Not Found' ); header( 'Content-Type: text/plain; charset=utf-8' ); echo "Not found\n"; exit;
 }
 header( 'Content-Type: application/xml; charset=utf-8' );
