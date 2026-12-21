@@ -1,9 +1,12 @@
 {
-  "versionCode": 18,
+  "versionCode": 19,
   "versionName": "1.7.0",
   "url": "etel.apk",
-  "sha256": "bde46c1af76ea8a8452b19ebbfc1be5dd130e90f719354e2a792fa2b52ca56ef",
+  "sha256": "36407146a1c9bfff03c726b755ed7b45a54f702e961184627a182020e13a4d70",
   "sizeBytes": 48228154,
   "required": false,
-  "notes": []
+  "notes": [
+    "Keeps the language you chose",
+    "Asks for the app permissions once, for every account"
+  ]
 }
