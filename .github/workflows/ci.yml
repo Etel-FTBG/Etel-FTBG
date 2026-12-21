@@ -272,6 +272,7 @@ jobs:
           python3 delivery/tests/ci/check_agent_a1.py
           python3 delivery/tests/ci/check_agent_a2.py
           python3 delivery/tests/ci/check_agent_a4.py
+          python3 delivery/tests/ci/check_equb_signin.py
           python3 delivery/tests/ci/check_etet_names5.py
           python3 delivery/tests/ci/check_shop_first.py
           python3 delivery/tests/ci/check_family_icons.py

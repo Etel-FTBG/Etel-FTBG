@@ -1,0 +1,48 @@
+/* ETEL Equb - its own sign-in page (same look as every ETEL app: navy top, white card, dark = carbon, ONE gold button).
+   Shown only when there is no sign-in on this name (for example equb.etel.et). Dark follows the phone. Gold #F6C22B = the main button; #B8860B lines. */
+@font-face{font-family:'Outfit';src:url(../fonts/outfit-400.woff2) format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Outfit';src:url(../fonts/outfit-700.woff2) format('woff2');font-weight:600 900;font-display:swap}
+#esl{display:none}
+body.esl-on{background:#061230;background-image:none}
+body.esl-on .topbar,body.esl-on .wrap,body.esl-on .toast,body.esl-on #etel-display-host{display:none}
+body.esl-on #esl{display:block}
+.esl{--t:#0E1524;--t2:#4A5468;--line:#CBD2DC;--card:#FFFFFF;--field:#FFFFFF;--ink:#8A6100;--ok:#0F7552;--bad:#8A1C14;--badbg:#FCEAE8;
+  min-height:100vh;min-height:100dvh;background:#061230;font-family:'Outfit','Noto Sans Ethiopic',system-ui,sans-serif;color:var(--t)}
+@media (prefers-color-scheme:dark){.esl{--t:#E6EBF5;--t2:#AEB8CC;--line:#2A3140;--card:#0D0F14;--field:#151922;--ink:#F6C22B;--ok:#6FD3A4;--bad:#FFB4AB;--badbg:#2A1514}}
+.esl-in{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+.esl-top{padding:14px 16px 34px;color:#F7F5EE}
+.esl-bar{display:flex;align-items:center;gap:12px}
+.esl-logo{width:44px;height:44px;border-radius:50%;flex:none;background:#F6C22B;display:grid;place-items:center}
+.esl-logo svg{width:24px;height:24px;color:#061230}
+.esl-brand b{display:block;font:700 22px/1.1 'Outfit',system-ui,sans-serif;color:#fff}.esl-brand small{display:block;margin-top:2px;font:500 13px 'Outfit',system-ui,sans-serif;color:#C9D2E3}
+.esl-h1{margin:26px 0 0;font:700 clamp(28px,8.4vw,36px)/1.15 'Outfit',system-ui,sans-serif;color:#fff}
+.esl-gold{color:#F6C22B}
+.esl-tag{margin:10px 0 0;font:400 16px/1.45 'Outfit',system-ui,sans-serif;color:#D5DCEA}
+.esl-badge{display:inline-flex;align-items:center;gap:8px;margin-top:16px;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#F6C22B;font:700 14px 'Outfit',system-ui,sans-serif}
+.esl-badge svg{width:18px;height:18px}
+.esl-sheet{flex:1;margin-top:-12px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));background:var(--card);border-radius:24px 24px 0 0}
+.esl-err{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--badbg);color:var(--bad);font:500 14px/1.45 'Outfit',system-ui,sans-serif}
+.esl-f{display:block;margin-top:14px;text-transform:none;letter-spacing:0}.esl-f:first-of-type{margin-top:0}.esl-f[hidden]{display:none}
+.esl-f>span{display:block;margin:0 0 6px 2px;font:600 14px 'Outfit',system-ui,sans-serif;color:var(--t);text-transform:none;letter-spacing:0}
+.esl-w{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 6px 0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--field)}
+.esl-w:focus-within{border-color:#B8860B;box-shadow:0 0 0 3px rgba(184,134,11,.25)}
+.esl-w>svg{width:22px;height:22px;flex:none;color:var(--t2)}
+.esl-pre{display:inline-flex;align-items:center;gap:8px;flex:none;padding-right:10px;border-right:1px solid var(--line);font:600 16px 'Outfit',system-ui,sans-serif;color:var(--t)}
+.esl-pre[hidden]{display:none}
+.esl-flag{display:inline-flex;flex-direction:column;width:22px;height:16px;border-radius:3px;overflow:hidden;flex:none}
+.esl-flag i{flex:1}.esl-flag i:nth-child(1){background:#078930}.esl-flag i:nth-child(2){background:#FCDD09}.esl-flag i:nth-child(3){background:#DA121F}
+.esl .esl-i{flex:1;min-width:0;height:50px;border:0;background:transparent;color:var(--t);font:400 16px 'Outfit',system-ui,sans-serif;margin:0;padding:0;border-radius:0;width:auto}
+.esl .esl-i:focus{outline:none}
+/* ../css/equb-light.css forces white inputs with !important: win back inside the sign-in only */
+body.esl-on .esl input.esl-i{background:transparent!important;border:0!important;color:var(--t)!important}
+.esl .esl-i::placeholder{color:var(--t2);opacity:1}
+.esl-eye{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:var(--t2);display:grid;place-items:center;cursor:pointer;padding:0}
+.esl-eye svg{width:22px;height:22px}.esl-eye[aria-pressed=true]{color:var(--ink)}
+.esl-eye:focus-visible,.esl-go:focus-visible,.esl-link:focus-visible{outline:2px solid #B8860B;outline-offset:2px}
+.esl-row{display:flex;justify-content:flex-end;margin:6px 0 10px}
+.esl-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--ink);font:700 14px 'Outfit',system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.esl .esl-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:6px 0 0;padding:0;border:0;border-radius:14px;background:#F6C22B;color:#061230;font:700 16px 'Outfit',system-ui,sans-serif;cursor:pointer}
+.esl .esl-go[disabled]{opacity:.7;cursor:default}
+.esl-trust{list-style:none;margin:18px 0 0;padding:0;display:flex;justify-content:center;gap:22px;font:500 13px 'Outfit',system-ui,sans-serif;color:var(--t2)}
+.esl-trust li{display:flex;align-items:center;gap:6px}.esl-trust svg{width:18px;height:18px;flex:none}.esl-trust li:first-child svg{color:var(--ok)}
+.esl-ic{display:inline-block}
