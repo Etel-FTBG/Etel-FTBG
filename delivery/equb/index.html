@@ -101,6 +101,7 @@
   .topbar-updated{font-size:11px;color:#5a6472}
 </style>
 <link rel="stylesheet" href="../css/equb-light.css?v=1">
+<link rel="stylesheet" href="equb-signin.css?v=1">
 <script src="../js/etel-display-settings.js?v=1.5" defer></script>
 <script src="../js/etel-idle-logout.js?v=3" defer></script>
 </head>
@@ -108,6 +109,7 @@
 <div class="topbar">
   <button class="topbar-btn" onclick="goBack()">← Back</button>
   <span id="last-updated" class="topbar-updated"></span>
+  <button class="topbar-btn" id="signout-btn" style="display:none" onclick="EqubSignIn.signOut()">Sign out</button>
   <button class="topbar-btn" id="refresh-btn" onclick="manualRefresh()">⟳ Refresh</button>
 </div>
 <div class="wrap">
@@ -120,6 +122,8 @@
   <div id="app"></div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="esl"></div>
+<script src="equb-signin.js?v=1"></script>
 
 <script>
 const API = (function() {
@@ -192,13 +196,17 @@ async function init() {
   const appEl = document.getElementById('app');
   const token = getToken();
   if (!token) {
-    loadingEl.style.display = 'none';
-    errorEl.style.display = 'block';
-    errorEl.textContent = 'You need to be logged into an Etel app first.';
+    EqubSignIn.show(init);   // its own sign-in (equb-signin.js); the call is the same etelid_login as every ETEL app
     return;
   }
   const permRes = await api('equb_am_i_permitted');
   loadingEl.style.display = 'none';
+  if (!permRes.success && /unauthori|sign in|log in|login|signed out/i.test(permRes.message || '')) {
+    try { localStorage.removeItem('etel_token'); } catch (e) {}
+    EqubSignIn.show(init, permRes.message);   // the saved sign-in is old or ended: sign in again here
+    return;
+  }
+  document.getElementById('signout-btn').style.display = '';
   if (!permRes.success) {
     errorEl.style.display = 'block';
     errorEl.textContent = permRes.message || 'Could not check access.';
