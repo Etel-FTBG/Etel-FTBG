@@ -46,6 +46,13 @@ need(js, 'requires_2fa', 'equb-signin.js: the two-step code is not handled')
 need(js, "name=\"totp\"", 'equb-signin.js: the code field is missing')
 need(js, 'S.pw = \'\'', 'equb-signin.js: the password must be cleared after sign-in')
 need(js, 'signOut', 'equb-signin.js: sign out is missing')
+need(js, "etel_lang", 'equb-signin.js: the language must come from etel_lang (shared by every ETEL app)')
+need(js, "'etel:lang'", 'equb-signin.js: it must follow a language change')
+for k in ('title', 'tag', 'badge', 'id', 'ph_id', 'pw', 'ph_pw', 'code', 'forgot', 'show', 'hide', 'go', 'busy', 'err', 'offline', 'secure', 'out'):
+    if js.count('"%s":' % k) < 2:
+        bad.append('equb-signin.js: the text "%s" must be in English and Amharic' % k)
+if not re.search(r'"title": "[^"]*\\u12a5\\u1241\\u1265"', js):
+    bad.append('equb-signin.js: the Amharic title must end with the word Equb in Amharic')
 for w in ('eval(', 'document.write', 'localStorage.setItem(\'pw', 'console.log'):
     if w in js:
         bad.append('equb-signin.js must not use ' + w)

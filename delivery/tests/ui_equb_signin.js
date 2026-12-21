@@ -30,6 +30,7 @@ const info = sel => { const e = document.querySelector(sel); if (!e) return { mi
     await p.route(/\.php/, r => { let body = {}; try { body = JSON.parse(r.request().postData() || '{}'); } catch (e) {} const auth = r.request().headers()['authorization'] || ''; if (body.action) calls.push(Object.assign({ _auth: auth }, body));
       const fn = (o.api || {})[body.action]; const reply = fn ? fn(body, auth) : { success: true, data: {} };
       r.fulfill({ status: reply.__status || 200, contentType: 'application/json', body: JSON.stringify(reply) }); });
+    if (o.lang) await p.addInitScript(l => { try { if (!localStorage.getItem('etel_lang')) localStorage.setItem('etel_lang', l); } catch (e) {} }, o.lang);
     if (o.token) await p.addInitScript(tk => { try { localStorage.setItem('etel_token', tk); } catch (e) {} }, o.token);
     await p.goto(HOST + '/delivery/equb/index.html', { waitUntil: 'load' }); await p.waitForTimeout(900);
     return { ctx, p, errs, calls };
@@ -108,6 +109,31 @@ const info = sel => { const e = document.querySelector(sel); if (!e) return { mi
     await p.route(/\.php/, r => r.abort('internetdisconnected'));
     await p.fill('#esl-id', '911000001'); await p.fill('#esl-pw', 'right-pass'); await p.click('#esl-go'); await p.waitForTimeout(800);
     t('no internet: a plain message, the button works again, nothing typed is lost', await p.evaluate(() => /Cannot reach/.test(document.getElementById('esl-err').textContent) && !document.getElementById('esl-go').disabled && document.getElementById('esl-pw').value === 'right-pass')); await ctx.close(); }
+  // Amharic: the whole sign-in, the Sign out button, and a switch while the page is open keeps what was typed
+  for (const scheme of ['light', 'dark']) {
+    const tag = 'Amharic ' + scheme + ': ';
+    const { ctx, p, errs } = await open({ lang: 'am', scheme, api: { etelid_login: () => ({ success: false, message: 'x' }) } });
+    const eth = s => /[\u1200-\u137F]/.test(s);
+    t(tag + 'title, subtitle, badge, labels, link, button and trust line are in Amharic', await p.evaluate(() => { const e = s => /[\u1200-\u137F]/.test(document.querySelector(s).textContent); return ['.esl-h1', '.esl-tag', '.esl-badge', '.esl-brand small', '.esl-f > span', '.esl-link', '.esl-go', '.esl-trust li span'].every(e); }));
+    t(tag + 'the gold word is Equb in Amharic', await p.evaluate(() => document.querySelector('.esl-h1 .esl-gold').textContent.trim() === '\u12a5\u1241\u1265'));
+    t(tag + 'the placeholders are in Amharic', await p.evaluate(() => /[\u1200-\u137F]/.test(document.getElementById('esl-id').placeholder) && /[\u1200-\u137F]/.test(document.getElementById('esl-pw').placeholder)));
+    t(tag + 'the eye label is Amharic', await p.evaluate(() => /[\u1200-\u137F]/.test(document.querySelector('.esl-eye').getAttribute('aria-label'))));
+    const nf = await p.evaluate(() => { const all = Array.from(document.querySelectorAll('#esl *')).filter(e => Array.from(e.childNodes).some(n => n.nodeType === 3 && n.textContent.trim()) && !e.closest('svg')); return all.every(e => parseFloat(getComputedStyle(e).fontSize) >= 13); });
+    t(tag + 'text is 13px or more', nf);
+    for (const [sel, name] of [['.esl-tag', 'subtitle'], ['.esl-f > span', 'label'], ['.esl-link', 'link'], ['.esl-trust li span', 'trust text']]) { const c = await p.evaluate(contrast, sel); t(tag + name + ' is AA readable (' + c.ratio + ')', c.ratio >= 4.5, sel); }
+    t(tag + 'no sideways scroll', await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+    if (scheme === 'light') await p.screenshot({ path: path.join(SHOTS || '/tmp', 'equb-signin-am-' + scheme + '.png'), fullPage: true });
+    // the page's own language switch (it reloads the page): after it the sign-in is in English
+    await p.click('#etel-lang-btn'); await p.waitForTimeout(400); await p.click('#etel-lang-sheet button:has-text("English")'); await p.waitForTimeout(1800);
+    t(tag + 'choosing English in the page switch gives the English sign-in', await p.evaluate(() => localStorage.getItem('etel_lang') === 'en' && /Welcome to Equb/.test(document.querySelector('.esl-h1').textContent) && /Sign in/.test(document.querySelector('.esl-go').textContent)));
+    t(tag + 'no page error', errs.length === 0, errs.join('|')); await ctx.close(); }
+  { const { ctx, p } = await open({ lang: 'am', api: LOGIN_OK });
+    await p.fill('#esl-id', '911000001'); await p.fill('#esl-pw', 'right-pass'); await p.click('#esl-go'); await p.waitForTimeout(1200);
+    t('Amharic: after sign-in the Sign out button is in Amharic', await p.evaluate(() => document.getElementById('signout-btn').textContent.trim() === '\u12cd\u1323')); await ctx.close(); }
+  { const { ctx, p } = await open({ lang: 'am', token: 'tok-old', api: OK });
+    t('Amharic: with a saved sign-in the Sign out button is in Amharic from the start', await p.evaluate(() => document.getElementById('signout-btn').textContent.trim() === '\u12cd\u1323')); await ctx.close(); }
+  { const { ctx, p } = await open({ lang: 'om' });
+    t('another language (Oromo): the sign-in shows readable text (the page walker may translate Equb), not broken text', await p.evaluate(() => /Welcome to (Equb|Iqqubaa)/.test(document.querySelector('.esl-h1').textContent) && /Sign in/.test(document.querySelector('.esl-go').textContent))); await ctx.close(); }
   await b.close(); srv.close();
   console.log('passed', pass, 'failed', fails.length); fails.slice(0, 50).forEach(f => console.log('  FAIL ' + f)); process.exit(fails.length ? 1 : 0);
 })();
