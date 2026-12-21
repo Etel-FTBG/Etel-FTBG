@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>etel.et master page - new look (draft)</title>
+<style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+:root { --navy:#061230; --navy2:#0B1C45; --gold:#F6C22B; --dgold:#B8860B; --gtext:#8A6100; --tint:#FDF3D3; --t:#061230; --t2:#4A5675; --t3:#7A849C; --b:#E3E7EF; --bg:#F6F7FA; --s:#fff; --green:#0F8A4B; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', sans-serif; color: var(--t); background: var(--bg); font-size: 16px; line-height: 1.45; }
+.am { font-family: 'Noto Sans Ethiopic', Outfit, sans-serif; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+a { color: inherit; text-decoration: none; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 5; background: var(--navy); color: #fff; }
+.top .wrap { height: 64px; display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { width: 36px; height: 36px; border-radius: 50%; }
+.brand b { font-size: 20px; letter-spacing: .5px; }
+.brand span { display: block; font-size: 13px; color: #C9D0E0; font-weight: 400; margin-top: -3px; }
+.nav { display: none; gap: 28px; margin-left: 40px; font-size: 16px; color: #DDE3F0; }
+.sp { flex: 1; }
+.lang { height: 40px; padding: 0 12px; border: 1px solid rgba(255,255,255,.25); border-radius: 20px; display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.menu { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.topcta { display: none; }
+
+/* hero */
+.hero { background: var(--navy); color: #fff; padding: 28px 0 0; overflow: hidden; }
+.hero .grid { display: grid; gap: 24px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--gold); border: 1px solid rgba(246,194,43,.35); border-radius: 20px; padding: 6px 12px; }
+.eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: #3DDC84; }
+h1 { font-size: 40px; line-height: 1.08; margin-top: 16px; letter-spacing: -.5px; }
+h1 em { font-style: normal; color: var(--gold); }
+.hero p.lead { font-size: 16px; color: #C9D0E0; margin-top: 12px; max-width: 520px; }
+.hero p.lead.am { font-size: 16px; margin-top: 6px; }
+.ctas { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 16px; }
+.btn.gold { background: var(--gold); color: var(--navy); }
+.btn.line { border: 1.5px solid rgba(255,255,255,.3); color: #fff; }
+.btn.dark { background: var(--navy); color: #fff; }
+.trust { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 18px; font-size: 14px; color: #C9D0E0; }
+.trust span { display: flex; align-items: center; gap: 6px; }
+.trust .ic { width: 16px; height: 16px; color: var(--gold); }
+.phones { position: relative; height: 380px; margin-top: 8px; }
+.ph { position: absolute; width: 190px; border-radius: 30px; border: 6px solid #1B2A55; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); background: #fff; }
+.ph img { display: block; width: 100%; }
+.ph.a { left: 16px; top: 24px; }
+.ph.b { right: 16px; top: 70px; }
+
+/* sections */
+section.blk { padding: 40px 0; }
+.kick { font-size: 14px; color: var(--gtext); font-weight: 700; }
+h2 { font-size: 28px; line-height: 1.15; margin-top: 4px; letter-spacing: -.3px; }
+h2 + .am { color: var(--t2); font-size: 16px; margin-top: 4px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+.tile { background: var(--s); border: 1px solid var(--b); border-radius: 18px; padding: 14px; min-height: 160px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.tile img { height: 64px; width: auto; align-self: flex-start; object-fit: contain; }
+.tile .ib { width: 56px; height: 56px; border-radius: 16px; background: var(--tint); color: var(--gtext); display: flex; align-items: center; justify-content: center; }
+.tile .ib .ic { width: 28px; height: 28px; }
+.tile b { font-size: 18px; margin-top: auto; padding-top: 10px; }
+.tile span { font-size: 14px; color: var(--t2); }
+.tile .go { position: absolute; right: 12px; top: 12px; width: 32px; height: 32px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; color: var(--t2); }
+.tile .go .ic { width: 16px; height: 16px; }
+.tile.main { background: var(--navy); color: #fff; border-color: var(--navy); }
+.tile.main span { color: #C9D0E0; }
+.tile.main .go { background: var(--gold); color: var(--navy); }
+.tile .live { position: absolute; left: 14px; bottom: auto; top: 14px; }
+
+.idband { background: var(--s); border: 1px solid var(--b); border-radius: 22px; padding: 20px; display: grid; gap: 16px; }
+.idband .row { display: flex; gap: 14px; align-items: flex-start; }
+.idband .ib { width: 48px; height: 48px; border-radius: 14px; background: var(--navy); color: var(--gold); display: flex; align-items: center; justify-content: center; flex: none; }
+.idband p { color: var(--t2); font-size: 16px; margin-top: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 12px; background: var(--tint); color: var(--gtext); }
+.chip.green { background: #E4F5EC; color: var(--green); }
+.chip.grey { background: #EEF0F5; color: var(--t2); }
+
+.work { display: grid; gap: 10px; margin-top: 20px; }
+.wk { background: var(--s); border: 1px solid var(--b); border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 14px; min-height: 76px; }
+.wk .ib { width: 48px; height: 48px; border-radius: 14px; background: var(--tint); color: var(--gtext); display: flex; align-items: center; justify-content: center; flex: none; }
+.wk b { font-size: 16px; display: block; }
+.wk span { font-size: 14px; color: var(--t2); }
+.wk .ar { margin-left: auto; color: var(--t3); }
+
+.about { background: var(--navy); color: #fff; border-radius: 22px; padding: 22px; display: grid; gap: 18px; }
+.about p { color: #C9D0E0; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fact { background: rgba(255,255,255,.06); border-radius: 14px; padding: 12px; }
+.fact b { font-size: 24px; color: var(--gold); display: block; }
+.fact span { font-size: 13px; color: #C9D0E0; }
+.founder { display: flex; gap: 12px; align-items: center; background: rgba(255,255,255,.06); border-radius: 14px; padding: 12px; }
+.founder .pic { width: 56px; height: 56px; border-radius: 50%; border: 2px dashed rgba(246,194,43,.6); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gold); text-align: center; line-height: 1.1; flex: none; }
+.founder span { font-size: 14px; color: #C9D0E0; }
+.lnk { color: var(--gtext); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.about .lnk { color: var(--gold); }
+
+.soon { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.soon .chip { padding: 8px 12px; font-size: 14px; }
+
+footer { background: var(--navy); color: #C9D0E0; padding: 32px 0 24px; margin-top: 8px; font-size: 14px; }
+footer .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+footer h4 { color: #fff; font-size: 14px; margin-bottom: 8px; }
+footer li { list-style: none; padding: 4px 0; }
+footer .soc { display: flex; gap: 10px; margin-top: 12px; }
+footer .soc span { width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; }
+footer .bot { border-top: 1px solid rgba(255,255,255,.12); margin-top: 24px; padding-top: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+/* desktop */
+@media (min-width: 1000px) {
+  .nav { display: flex; }
+  .topcta { display: flex; height: 44px; padding: 0 18px; border-radius: 12px; background: var(--gold); color: var(--navy); font-weight: 700; align-items: center; gap: 8px; }
+  .menu { display: none; }
+  .hero { padding-top: 56px; }
+  .hero .grid { grid-template-columns: 1.05fr 1fr; align-items: center; }
+  h1 { font-size: 64px; }
+  .hero p.lead { font-size: 20px; }
+  .ctas { flex-direction: row; }
+  .ctas .btn { padding: 0 28px; }
+  .phones { height: 560px; }
+  .ph { width: 260px; border-width: 8px; border-radius: 40px; }
+  .ph.a { left: 40px; top: 40px; }
+  .ph.b { right: 30px; top: 120px; }
+  section.blk { padding: 72px 0; }
+  h2 { font-size: 40px; }
+  .tiles { grid-template-columns: 2fr 1fr 1fr 1fr; gap: 16px; }
+  .tile { min-height: 220px; padding: 20px; }
+  .tile img { height: 90px; }
+  .idband { grid-template-columns: 1.4fr 1fr; align-items: center; padding: 32px; }
+  .work { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .wk { flex-direction: column; align-items: flex-start; min-height: 170px; padding: 20px; }
+  .wk .ar { margin-left: 0; margin-top: auto; }
+  .split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; }
+  .about { grid-template-columns: 1fr; padding: 32px; }
+  footer .cols { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  .split .work { grid-template-columns: 1fr; }
+  .split .wk { flex-direction: row; align-items: center; min-height: 76px; }
+  .split .wk .ar { margin-left: auto; margin-top: 0; }
+}
+
+.coin-m { display: block; width: 168px; height: 168px; margin: 0 0 6px -8px; filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+.coin-d { display: none; }
+.tile .badge { width: 64px; height: 64px; }
+.idband .ib.badge { background: none; padding: 0; }
+.idband .ib.badge img { width: 52px; height: 52px; }
+@media (min-width: 1000px) {
+  .coin-m { display: none; }
+  .coin-d { display: block; position: absolute; width: 360px; height: 360px; left: 50%; top: 0; transform: translateX(-50%); filter: drop-shadow(0 30px 50px rgba(0,0,0,.5)); }
+  .ph { width: 210px; }
+  .ph.a { top: 330px; left: 20px; transform: rotate(-4deg); }
+  .ph.b { top: 330px; right: 20px; transform: rotate(4deg); }
+  .phones { height: 720px; }
+  .tile .badge { width: 90px; height: 90px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"></svg>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="../../../EtelGroup/icons/etel-coin-face.jpg" alt=""><div><b>ETEL</b><span>Etel Group · Hawassa</span></div></a>
+  <nav class="nav"><a>Services</a><a>Etel-ID</a><a>Work with us</a><a>About</a><a>Contact</a></nav>
+  <span class="sp"></span>
+  <span class="lang"><svg class="ic" style="width:16px;height:16px"><use href="../../../delivery/img/etel-icons.svg#i-globe"/></svg>EN · <span class="am">አማ</span></span>
+  <a class="topcta"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-download"/></svg>Get the app</a>
+  <span class="menu"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-menu"/></svg></span>
+</div></header>
+
+<section class="hero"><div class="wrap grid">
+  <div>
+    <img class="coin-m" src="../../../EtelGroup/icons/brand/etel-group-master.webp" alt="ETEL Group">
+    <span class="eyebrow"><i></i>Live in Hawassa now</span>
+    <h1>Everything you need in Hawassa, in <em>one app.</em></h1>
+    <p class="lead">Rides, food, packages and gas. One ETEL account, Telebirr or cash, local help.</p>
+    <p class="lead am">ጉዞ፣ ምግብ፣ እቃ እና ጋዝ — በአንድ ETEL መተግበሪያ።</p>
+    <div class="ctas">
+      <a class="btn gold"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-download"/></svg>Get the ETEL app · Android</a>
+      <a class="btn line">Open in your browser</a>
+    </div>
+    <div class="trust">
+      <span><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-shield"/></svg>Trip PIN</span>
+      <span><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-receipt"/></svg>Price before you go</span>
+      <span><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-wallet"/></svg>Telebirr or cash</span>
+      <span><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-help"/></svg>Help in Hawassa</span>
+    </div>
+  </div>
+  <div class="phones">
+    <img class="coin-d" src="../../../EtelGroup/icons/brand/etel-group-master.webp" alt="ETEL Group">
+    <div class="ph a"><img src="scr-food.webp" alt=""></div>
+    <div class="ph b"><img src="scr-track.webp" alt=""></div>
+  </div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <div class="kick">ETEL SERVICES</div>
+  <h2>What do you need now?</h2>
+  <div class="am">አሁን ምን ይፈልጋሉ?</div>
+  <div class="tiles">
+    <a class="tile main"><span class="go"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-up-right"/></svg></span><img src="../../../delivery/agent/veh/bajaj.webp" alt=""><b>Book a ride</b><span>Bajaj, Qute, car or moto</span></a>
+    <a class="tile"><span class="go"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-up-right"/></svg></span><img class="badge" src="../../../EtelGroup/icons/brand/etel-delivery.webp" alt=""><b>Food and shops</b><span>Delivered to your door</span></a>
+    <a class="tile"><span class="go"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-up-right"/></svg></span><span class="ib"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-package"/></svg></span><b>Send a package</b><span>Across Hawassa today</span></a>
+    <a class="tile"><span class="go"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-up-right"/></svg></span><img class="badge" src="../../../EtelGroup/icons/brand/etel-madeya.webp" alt=""><b>Gas · Madeya</b><span>Cylinders and fuel</span></a>
+  </div>
+</div></section>
+
+<section class="blk" style="padding-top:0"><div class="wrap">
+  <div class="idband">
+    <div class="row"><span class="ib badge"><img src="../../../EtelGroup/icons/brand/etel-id.webp" alt=""></span>
+      <div><h2 style="font-size:24px;margin:0">One account for every ETEL service</h2>
+      <p>Your Etel-ID signs you in to Ride, Delivery, Madeya and everything that comes next.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="chip green">Etel-ID · Live</span><span class="chip grey">EtelPay · Coming soon</span></div></div></div>
+    <a class="btn dark"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-user"/></svg>Create your Etel-ID</a>
+  </div>
+</div></section>
+
+<section class="blk" style="padding-top:0"><div class="wrap">
+  <div class="kick">WORK WITH ETEL</div>
+  <h2>Earn with ETEL in Hawassa</h2>
+  <div class="am">ከETEL ጋር ይስሩ</div>
+  <div class="work">
+    <a class="wk"><span class="ib"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-bajaj"/></svg></span><div><b>Drive with ETEL</b><span>Passengers on your phone, daily bonuses</span></div><svg class="ic ar"><use href="../../../delivery/img/etel-icons.svg#i-right"/></svg></a>
+    <a class="wk"><span class="ib"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-bike"/></svg></span><div><b>Deliver with ETEL</b><span>Pick up, deliver and earn</span></div><svg class="ic ar"><use href="../../../delivery/img/etel-icons.svg#i-right"/></svg></a>
+    <a class="wk"><span class="ib"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-users"/></svg></span><div><b>Become an agent</b><span>Earn for every new rider</span></div><svg class="ic ar"><use href="../../../delivery/img/etel-icons.svg#i-right"/></svg></a>
+    <a class="wk"><span class="ib"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-store"/></svg></span><div><b>Sell on ETEL</b><span>New customers, no cost to join</span></div><svg class="ic ar"><use href="../../../delivery/img/etel-icons.svg#i-right"/></svg></a>
+  </div>
+</div></section>
+
+<section class="blk" style="padding-top:0"><div class="wrap split">
+  <div class="about">
+    <div><div class="kick" style="color:var(--gold)">ABOUT ETEL GROUP</div>
+    <h2 style="color:#fff">Built in Hawassa, for Ethiopia.</h2>
+    <p style="margin-top:8px">Etel Group builds the everyday services people in Hawassa use: transport, delivery, gas and one digital identity.</p></div>
+    <div class="facts"><div class="fact"><b>4</b><span>services live</span></div><div class="fact"><b>1</b><span>account for all</span></div><div class="fact"><b class="am">ሀዋሳ</b><span>our home</span></div></div>
+    <div class="founder"><span class="pic">your<br>photo</span><div><b>Founder &amp; CEO</b><br><span>Real name and photo here</span></div></div>
+    <a class="lnk">Our story and leadership <svg class="ic" style="width:16px;height:16px"><use href="../../../delivery/img/etel-icons.svg#i-right"/></svg></a>
+  </div>
+  <div style="padding-top:8px">
+    <div class="kick">COMING NEXT</div>
+    <h2 style="font-size:24px">More ETEL services are on the way</h2>
+    <div class="soon"><span class="chip grey">Etel Market</span><span class="chip grey">EtelPay</span><span class="chip grey">Etel AI</span><span class="chip grey">Etel Transport</span><span class="chip">+ 3 surprises</span></div>
+    <div class="kick" style="margin-top:28px">CONTACT</div>
+    <div class="work" style="margin-top:10px">
+      <a class="wk"><span class="ib"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-message"/></svg></span><div><b>Telegram</b><span>Fastest answer</span></div><svg class="ic ar"><use href="../../../delivery/img/etel-icons.svg#i-right"/></svg></a>
+      <a class="wk"><span class="ib"><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-phone"/></svg></span><div><b>Call us</b><span>Support phone here</span></div><svg class="ic ar"><use href="../../../delivery/img/etel-icons.svg#i-right"/></svg></a>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><div class="brand"><img src="../../../EtelGroup/icons/etel-coin-face.jpg" alt=""><div><b style="color:#fff">ETEL</b><span>Etel Group · Hawassa, Ethiopia</span></div></div>
+      <div class="soc"><span><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-message"/></svg></span><span><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-share"/></svg></span><span><svg class="ic"><use href="../../../delivery/img/etel-icons.svg#i-phone"/></svg></span></div></div>
+    <div><h4>Services</h4><ul><li>ETEL Ride</li><li>ETEL Delivery</li><li>Etel Madeya</li><li>Etel-ID</li></ul></div>
+    <div><h4>Company</h4><ul><li>About</li><li>Work with us</li><li>Investors</li><li>Contact</li></ul></div>
+    <div><h4>Legal</h4><ul><li>Privacy</li><li>Terms</li><li>Cookies</li></ul></div>
+  </div>
+  <div class="bot"><span>© 2026 Etel Group · <span class="am">ኢትኤል ቡድን</span></span><span>etel.et</span></div>
+</div></footer>
+</body>
+</html>

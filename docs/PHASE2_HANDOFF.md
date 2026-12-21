@@ -1034,3 +1034,68 @@ Order, one draft PR each:
 - Extra job card: flat, no emoji (Approved / Paused words), also follows the Amharic switch now.
 - Not tested: a real phone, real documents, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next: D9 Over the cash limit.
+
+## Master page etel.et (EtelGroup/index.html): APPROVED look, build plan (21 Dec 2026)
+
+Dagi approved on 21 Dec 2026 ("Approve master page"), after asking to keep the big gold coin ("Keep the gold coin").
+
+Pictures:
+- `docs/phase2-mockups/master-1.webp`: phone, today vs new (first 2 screens) and the whole page length.
+- `docs/phase2-mockups/master-2.webp`: desktop, today vs new.
+- `docs/phase2-mockups/master-3.webp`: the whole new phone page.
+- Source `docs/phase2-mockups/master/index.html` (serve the repo root with `python3 -m http.server`). Design notes only.
+  It uses the repo fonts, icons, the coin `EtelGroup/icons/brand/etel-group-master.webp` and the company badges.
+
+Problems seen (review 21 Dec 2026; rendered from the repo with the real company list, read-only):
+- Phone page 21,685 px = about 26 screens. 7 full-screen blurred "Surprise" cards, the coin about 5 times, Legend,
+  Journey, Governance, 3 empty "Profile coming soon" leadership cards.
+- Numbers disagree: "Eight Futures", Live Now 4 + Coming soon 7, "3 Active live services", "Six Live Projects".
+  Database (read-only, 21 Dec): 11 companies, 4 live (Madeya, Delivery, Etel ID, Etel Ride).
+- Wrong text: "Addis Ababa zones" for Delivery (index.html lines about 553 and 965; Hawassa is right); Addis Ababa
+  in the region list and footer; Madeya LIVE but "72% in active development"; Madeya description ends "cylinder Fuel."
+  (database); Etel Ride uses the Delivery logo and has slug `luxline` (database).
+- Risky claims: "most ambitious / premier holding group", "Africa-scale", city chips for Dire Dawa, Bahir Dar, Mekelle,
+  Jimma.
+- Style: Google Fonts (Syne, Cormorant, JetBrains Mono), about 80 gradients, 66 animations, 223 texts under 13px.
+- Nothing to DO: no one-tap way to book a ride or order food.
+
+The new look (keep all of it):
+- Navy top bar: small coin + "ETEL / Etel Group · Hawassa", language EN · አማ, menu (desktop: Services, Etel-ID,
+  Work with us, About, Contact + gold "Get the app").
+- Hero (navy): the BIG gold coin once (phone: on top; desktop: right side with 2 tilted app phones below it),
+  "Live in Hawassa now", "Everything you need in Hawassa, in one app." (gold "one app."), one line + Amharic line,
+  ONE gold "Get the ETEL app · Android" + "Open in your browser", 4 true trust points (Trip PIN, Price before you go,
+  Telebirr or cash, Help in Hawassa).
+- "What do you need now?": 4 tiles: Book a ride (navy, real Bajaj), Food and shops (Delivery badge), Send a package,
+  Gas · Madeya (Madeya badge). Each opens the real app.
+- One account block: Etel-ID badge, "One account for every ETEL service", chips "Etel-ID · Live" and
+  "EtelPay · Coming soon", "Create your Etel-ID".
+- "Earn with ETEL in Hawassa": Drive, Deliver, Become an agent, Sell on ETEL (links to the sign-up pages).
+- About (navy card): "Built in Hawassa, for Ethiopia.", only TRUE numbers (services live counted from the database),
+  the founder with a REAL photo and name (blank until Dagi sends them), "Our story and leadership" link.
+- Coming next: ONE row of small chips (from the database: coming_soon companies) + "+ N surprises".
+- Contact: Telegram and phone (blank until Dagi gives the number). Footer: Services, Company, Legal.
+- Phone page about 4.6 screens (3,884 px in the mock-up).
+
+Rules for building:
+- Outfit + Noto Sans Ethiopic only (self-hosted, `delivery/fonts/` or a copy under `EtelGroup/`), sizes 13/14/16/20/24/32
+  (hero headline larger), no emoji, no gradients on text or buttons, navy `#061230`, gold `#F6C22B` = the ONE main
+  button, `#8A6100` gold text on white, green only for "Live".
+- Keep what works: `companies-r4.js` (list from `list_companies`, live first), `site-content-r2.js` (`data-sc` texts the
+  admin edits: keep every key that stays on the page), `eg-apps.js` (APK list from `/delivery/app/version.json`),
+  the EN / AM switch, the contact form (`php/contact.php`), the Etel-ID links.
+- Every number on the page comes from the database or is removed. No invented claims.
+- The old long sections (Legend, Journey, Governance, Leadership, Etel-ID card tiers) move to a new About page
+  (`EtelGroup/about.html`), not deleted.
+- Check `check_etelgroup_paths.py` and the admin site-content editor still work. Keep files under about 30KB.
+- Bump `?v=` on every changed file. Amharic text is a DRAFT until a native speaker checks it.
+
+Order, one draft PR each:
+- M0 text and data fixes: one true company count everywhere, Hawassa instead of Addis Ababa, remove the
+  Madeya "72% in development" bar, remove the unproven city chips and "most ambitious / Africa-scale" claims, remove
+  empty "Profile coming soon" cards. Database fixes (Madeya text, Ride logo) are done by Dagi in Admin: list them.
+- M1 fonts and style base: self-hosted Outfit + Noto, no Google Fonts, text >= 13px, new top bar.
+- M2 hero with the big coin, the one-line promise, the app buttons and trust points.
+- M3 "What do you need now?" tiles and the one-account block.
+- M4 "Earn with ETEL", About card, Coming next row, contact and footer.
+- M5 the About page with the moved sections; the home page links to it.
