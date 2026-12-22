@@ -1,0 +1,125 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ETEL showcase poster</title>
+<style>
+@font-face{font-family:Outfit;font-weight:400;src:url(../../../delivery/fonts/outfit-400.woff2)}
+@font-face{font-family:Outfit;font-weight:700;src:url(../../../delivery/fonts/outfit-700.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:400;src:url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:700;src:url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#061230}
+body{font-family:Outfit,"Noto Sans Ethiopic",sans-serif;-webkit-font-smoothing:antialiased}
+#poster{position:relative;overflow:hidden;color:#fff;background:#061230}
+#poster>*{position:absolute}
+#bg{left:0;top:0}
+.logo{object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.h{font-weight:700;letter-spacing:-.02em;line-height:1.04;text-align:center;left:0;right:0}
+.h b{color:#F6C22B}
+.sub{font-weight:400;color:#C9D3EC;text-align:center;left:0;right:0}
+.btn{background:#F6C22B;color:#061230;font-weight:700;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.bd{display:grid}
+.bd div{display:flex;align-items:center;justify-content:center;gap:.5em;text-align:center;font-weight:700;line-height:1.18;
+ border:1.5px solid rgba(246,194,43,.55);background:rgba(255,255,255,.045);color:#fff}
+.bd svg{flex:none}
+.bd i{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#F6C22B;color:#061230;font-style:normal;font-weight:700}
+.note{text-align:center;left:0;right:0;color:#8F9CC0;font-weight:400}
+.ph{padding:8px;border-radius:50px;background:#05080F;width:406px;height:860px;
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.2),0 0 0 3px rgba(5,8,15,.9),0 60px 70px -18px rgba(0,0,0,.7),0 22px 30px rgba(0,0,0,.4)}
+.ph img{display:block;width:390px;height:844px;border-radius:42px}
+.ph:after{content:"";position:absolute;left:50%;top:14px;width:92px;height:24px;margin-left:-46px;border-radius:14px;background:#05080F;display:none}
+</style></head><body><div id="poster"></div>
+<script>
+var Q=new URLSearchParams(location.search),P=Q.get('p')||'ride',L=Q.get('l')||'en',S=Q.get('s')||'p';
+var SIZES={p:[1080,1920],f:[1080,1350],l:[1200,630],a:[1212,1704]};
+var W=SIZES[S][0],H=SIZES[S][1];
+var IMG='../../../delivery/assets/images/';
+var CHK='<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#F6C22B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var C={
+ride:{logo:IMG+'etel-ride-coin.webp',scr:['signin','ride-home','ride-choose','ride-pin','ride-receipt'],am:{0:'signin-am',1:'ride-home-am'},
+ en:{h:['Hawassa moves','with <b>ETEL.</b>'],cta:'Book your ride',bd:['Trip PIN for safety','Price before you ride','Cash or Chapa','SOS on every trip']},
+ am:{h:['ሀዋሳ <b>በኢትኤል</b>','ይንቀሳቀሳል።'],cta:'ጉዞ ይዘዙ',bd:['ለደህንነት የጉዞ ፒን','ዋጋ ከመሳፈር በፊት','በጥሬ ገንዘብ ወይም Chapa','በእያንዳንዱ ጉዞ SOS']}},
+delivery:{logo:IMG+'etel-delivery-coin.webp',scr:['cust-home-dark','cust-home','cust-shop','cust-item','cust-track'],am:{},
+ en:{h:["Hawassa's shops,",'at <b>your door.</b>'],cta:'Order now',bd:['Live courier tracking','Photo of every item','Delivery price shown']},
+ am:{h:['የሀዋሳ ሱቆች','እስከ <b>ቤትዎ።</b>'],cta:'አሁን ይዘዙ',bd:['ተላላኪውን በቀጥታ ይከታተሉ','የእያንዳንዱ ዕቃ ፎቶ','የማድረሻ ዋጋ ይታያል']}},
+driver:{logo:IMG+'etel-driver-coin.webp',scr:['drv-online','drv-request','drv-money'],am:{},
+ en:{h:['Drive with','<b>ETEL.</b>'],sub:'Join in 3 steps',cta:'Join as a driver',steps:['Sign up','Send your documents','Go online']},
+ am:{h:['ከ<b>ኢትኤል</b> ጋር','ይንዱ።'],sub:'በ3 ደረጃ ይቀላቀሉ',cta:'አሽከርካሪ ይሁኑ',steps:['ይመዝገቡ','ሰነዶችዎን ይላኩ','መስመር ላይ ይውጡ']}},
+agent:{logo:'../../../EtelGroup/icons/brand/etel-group-master.webp',scr:['agent-home','agent-code','agent-riders'],am:{},
+ en:{h:['Become an','<b>ETEL Agent.</b>'],sub:'Earn for every new rider',cta:'Become an agent',bd:['Your own code and QR','See all your riders','Book rides for customers']},
+ am:{h:['<b>የኢትኤል ወኪል</b>','ይሁኑ።'],sub:'ለእያንዳንዱ አዲስ ተሳፋሪ ገቢ ያግኙ',cta:'ወኪል ይሁኑ',bd:['የራስዎ ኮድ እና QR','ተሳፋሪዎችዎን ይመልከቱ','ለደንበኞች ጉዞ ይዘዙ']}},
+shop:{logo:IMG+'etel-delivery-coin.webp',scr:['cust-home','cust-shop','cust-item'],am:{},
+ en:{h:['Sell with','<b>ETEL Delivery.</b>'],sub:'No cost to join',cta:'Open your shop',bd:['Your shop in the app','Photo for every item','Couriers deliver it']},
+ am:{h:['በ<b>ኢትኤል ዴሊቨሪ</b>','ይሽጡ።'],sub:'ለመቀላቀል ምንም ክፍያ የለም',cta:'ሱቅዎን ይክፈቱ',bd:['ሱቅዎ በመተግበሪያው ውስጥ','ለእያንዳንዱ ዕቃ ፎቶ','ተላላኪዎች ያደርሳሉ']}}
+};
+var NOTE={en:'Screens show sample data.',am:'ማያ ገጾቹ ናሙና መረጃ ያሳያሉ።'};
+var c=C[P],t=c[L],n=c.scr.length;
+var el=document.getElementById('poster');el.style.width=W+'px';el.style.height=H+'px';
+// layout config per size
+var G={
+ p:{logo:[150,64],hfs:124,hy:240,suby:0,sfs:50,pc:[570,1.06],cta:[1540,96,540,44],bd:[1672,92,24],note:[1782,20],d5:232,d3:310,band:0},
+ f:{logo:[104,28],hfs:90,hy:140,sfs:38,pc:[330,.80],pcsub:[410,.73],cta:[1042,80,470,38],bd:[1140,74,20],note:[1228,16],d5:222,d3:300,band:1},
+ l:{},
+ a:{logo:[140,62],hfs:116,hy:214,sfs:46,pc:[536,.94],cta:[1362,92,520,42],bd:[1480,92,24],note:[1584,19],d5:258,d3:345,band:0}
+}[S];
+var HS=L==='am'?.86:1;
+var svg='<svg id="bg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><defs>'+
+ '<radialGradient id="g1" cx="50%" cy="46%" r="75%"><stop offset="0" stop-color="#14306B"/><stop offset=".55" stop-color="#0A1B45"/><stop offset="1" stop-color="#040B1F"/></radialGradient>'+
+ '<linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#F6C22B" stop-opacity="0"/><stop offset=".5" stop-color="#F6C22B" stop-opacity=".75"/><stop offset="1" stop-color="#B8860B" stop-opacity="0"/></linearGradient></defs>'+
+ '<rect width="'+W+'" height="'+H+'" fill="url(#g1)"/>';
+var hz=H*(S==='l'?.8:.775);
+// Tabor hill and far shore (drawn line art silhouette), lake and light lines
+if(S!=='l')svg+='<path d="M0 '+hz+' L'+W*.12+' '+(hz-H*.02)+' '+W*.3+' '+(hz-H*.01)+' '+W*.52+' '+(hz-H*.03)+' '+W*.72+' '+(hz-H*.075)+' '+W*.82+' '+(hz-H*.095)+' '+W*.93+' '+(hz-H*.06)+' L'+W+' '+(hz-H*.04)+' V'+H+' H0Z" fill="#071634" opacity=".9"/>';
+if(S!=='l')svg+='<path d="M0 '+hz+' H'+W+'" stroke="#F6C22B" stroke-opacity=".55" stroke-width="1.5"/>';
+for(var i=1;i<=5&&S!=='l';i++){var y=hz+i*i*(H*.0042)+8;svg+='<path d="M'+(W*.1)+' '+y+' H'+(W*.9)+'" stroke="url(#gl)" stroke-width="'+(i<3?1.5:1)+'" opacity="'+(.6-i*.06)+'"/>';}
+svg+='<path d="M-40 '+H*.62+' C'+W*.25+' '+H*.5+' '+W*.6+' '+H*.78+' '+(W+40)+' '+H*.5+'" stroke="url(#gl)" stroke-width="2" fill="none" opacity=".55"/>';
+svg+='<path d="M-40 '+H*.68+' C'+W*.3+' '+H*.56+' '+W*.65+' '+H*.82+' '+(W+40)+' '+H*.58+'" stroke="#B8860B" stroke-width="1.5" fill="none" opacity=".4"/>';
+svg+='<ellipse cx="'+W/2+'" cy="'+(S==='l'?H*.5:H*.5)+'" rx="'+W*.42+'" ry="'+H*.2+'" fill="#F6C22B" opacity=".05"/></svg>';
+el.insertAdjacentHTML('beforeend',svg);
+function add(html){el.insertAdjacentHTML('beforeend',html)}
+function badges(x,y,w,h,fs,cols,items,steps){
+ var s='<div class="bd" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;grid-template-columns:repeat('+cols+',1fr);gap:'+Math.round(fs*.55)+'px;font-size:'+fs+'px">';
+ items.forEach(function(b,i){s+='<div style="min-height:'+h+'px;border-radius:'+Math.round(fs*.8)+'px;padding:.5em .7em">'+(steps?'<i style="width:1.55em;height:1.55em;font-size:.95em">'+(i+1)+'</i>':CHK)+'<span>'+b+'</span></div>'});
+ return s+'</div>';
+}
+var items=t.bd||t.steps,steps=!!t.steps;
+if(S!=='l'){
+ var lg=G.logo[0];add('<img class="logo" src="'+c.logo+'" style="width:'+lg+'px;height:'+lg+'px;left:'+(W-lg)/2+'px;top:'+G.logo[1]+'px">');
+ var hfs=G.hfs*HS*(t.sub?.92:1);
+ add('<div class="h" style="top:'+G.hy+'px;font-size:'+hfs+'px">'+t.h.join('<br>')+'</div>');
+ if(t.sub){var sy=G.hy+hfs*2.12+14;add('<div class="sub" style="top:'+sy+'px;font-size:'+G.sfs*HS+'px">'+t.sub+'</div>')}
+}
+// phones
+var idx=[];for(var i=0;i<n;i++)idx.push(i);
+if(S==='l'&&n===5)idx=[1,2,3];
+var m=idx.length,mid=(m-1)/2,d,pcy,pcs,rot,scl;
+var ph='';
+if(S==='l'){pcs=.8;d=205;pcy=70;var cx=940;scl=[.64,.8,.64];rot=[-5,0,5];if(m!==3){}}
+else{var pcc=(t.sub&&G.pcsub)?G.pcsub:G.pc;pcs=pcc[1];pcy=pcc[0];var cx=W/2;d=(n===5?G.d5:G.d3);}
+idx.forEach(function(si,k){
+ var off=k-mid,a=Math.abs(off),s=(S==='l')?scl[k]:(n===5?[1,.84,.68][a]:[1,.88][a])*pcs;
+ var r=(S==='l')?rot[k]:(n===5?off*3.6:off*5.2);
+ var name=(L==='am'&&c.am[si])?c.am[si]:c.scr[si];
+ var h=860*s,w=406*s,ccx=(S==='l')?cx+off*d*.95:cx+Math.sign(off)*406*pcs*(n===5?[0,.71,1.15][a]:[0,.8][a]),ccy=pcy+860*pcs/2+(S==='l'?0:a*(n===5?36:34));
+ if(S==='l')ccy=pcy+860*scl[k]/2+a*30;
+ ph+='<div class="ph" style="left:'+(ccx-203)+'px;top:'+(ccy-430)+'px;transform:scale('+s+') rotate('+r+'deg);z-index:'+(10-a)+'"><img src="screens/'+name+'.webp"></div>';
+});
+add(ph);
+if(S!=='l'){
+ var ct=G.cta,bw=ct[2];
+ add('<div class="btn" style="left:'+(W-bw)/2+'px;top:'+ct[0]+'px;width:'+bw+'px;height:'+ct[1]+'px;line-height:'+ct[1]+'px;border-radius:'+ct[1]/2+'px;font-size:'+ct[3]*HS*1.0+'px;z-index:20">'+t.cta+'</div>');
+ var cols=items.length,bm=60,bwid=W-2*bm,ex=0;
+ add(badges(bm,G.bd[0],bwid,G.bd[1],G.bd[2]*(L==='am'?.9:1),cols,items,steps).replace('class="bd"','class="bd" style="z-index:20"').replace('style="left','style="z-index:20;left').replace('class="bd" style="z-index:20" style="z-index:20;','class="bd" style="z-index:20;'));
+ add('<div class="note" style="top:'+G.note[0]+'px;font-size:'+G.note[1]+'px">'+NOTE[L]+'</div>');
+}else{
+ var lg=88;add('<img class="logo" src="'+c.logo+'" style="width:'+lg+'px;height:'+lg+'px;left:52px;top:36px">');
+ var fs=64*HS*(t.sub?.95:1);
+ add('<div class="h" style="text-align:left;left:52px;right:auto;width:max-content;max-width:530px;top:140px;font-size:'+fs+'px">'+t.h.join('<br>')+'</div>');
+ var yy=140+fs*2.1+10;
+ if(t.sub){add('<div class="sub" style="text-align:left;left:52px;right:auto;width:max-content;top:'+yy+'px;font-size:30px">'+t.sub+'</div>');yy+=48}
+ add('<div class="btn" style="left:52px;top:'+(yy+6)+'px;width:330px;height:62px;line-height:62px;border-radius:31px;font-size:28px;z-index:20">'+t.cta+'</div>');
+ var by=yy+90,cols2=items.length===4?2:(steps?3:1);
+ if(items.length===3&&!steps)cols2=1;
+ add(badges(52,by,steps?500:(items.length===4?500:290),42,16,cols2,items,steps).replace('class="bd"','class="bd" style="z-index:20"').replace('style="left','style="z-index:20;left').replace('class="bd" style="z-index:20" style="z-index:20;','class="bd" style="z-index:20;'));
+ add('<div class="note" style="text-align:left;left:52px;right:auto;bottom:16px;font-size:14px;top:auto">'+NOTE[L]+'</div>');
+}
+document.fonts.ready.then(function(){var im=[].slice.call(document.images),k=0;im.forEach(function(i){if(i.complete)k++;else i.onload=i.onerror=function(){if(++k===im.length)document.title='ready'}});if(k===im.length)document.title='ready'});
+</script></body></html>
