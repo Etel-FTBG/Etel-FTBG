@@ -105,12 +105,11 @@ html[data-theme="dark"] .demo-bar { color: var(--gold); }
 .speedo { display: flex; align-items: center; gap: 14px; margin-top: 12px; } .speedo .big { font-size: 38px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; } .speedo small { color: var(--muted); }
 .bar { height: 7px; border-radius: 9px; background: var(--line); overflow: hidden; } .bar > i { display: block; height: 100%; background: var(--c, var(--green)); border-radius: 9px; }
 .mini-al { display: flex; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; } .mini-al small { color: var(--muted); display: block; }
-.vm { position: relative; width: 34px; height: 34px; }
-.vm .ring { position: absolute; inset: 0; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: grid; place-items: center; }
-.vm .ring svg { width: 16px; height: 16px; fill: #fff; transform: rotate(var(--rot, 0deg)); transition: transform .6s; }
-.vm.moving .pulse { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--c); opacity: .5; animation: pulse 1.8s infinite; }
-.vm.sel .ring { box-shadow: 0 0 0 4px var(--gold), 0 2px 8px rgba(0,0,0,.35); }
-.vm .lbl { position: absolute; top: 37px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; white-space: nowrap; display: none; }
+.vm { position: relative; width: 64px; height: 64px; }
+.vm .veh { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.vm.moving .pulse { position: absolute; inset: 9px; border-radius: 50%; border: 2px solid var(--c); opacity: .5; animation: pulse 1.8s infinite; }
+.vm .halo { position: absolute; inset: 7px; border-radius: 50%; background: rgba(212,175,55,.28); border: 2px solid var(--gold); }
+.vm .lbl { position: absolute; top: 57px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; white-space: nowrap; display: none; }
 .map.zl .vm .lbl, .vm.sel .lbl { display: block; }
 @keyframes pulse { from { transform: scale(.8); opacity: .6; } to { transform: scale(1.5); opacity: 0; } }
 .leaflet-container { font-family: var(--font); }

@@ -471,7 +471,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     srvS.kill(); srvB.kill(); smtp.close();
 
     console.log('Phase 4: trips, driver score, service reminders');
-    const dayStart = (() => { const d = new Date(); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000) - 0; })();
+    // the server's day is the Addis Ababa day (UTC+3), whatever time zone this computer is in
+    const dayStart = (() => { const d = new Date(Date.now() + 3 * 3600 * 1000); return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 1000) - 3 * 3600; })();
     const nowS = Math.floor(Date.now() / 1000);
     const cronEnv = Object.assign({}, baseEnv, tgEnv, { TRK_CRON_FORCE: '1', TRK_HOOK_LOCAL: '1' });
     const runCron2 = () => execFileSync('php', [path.join(root, 'api', 'cron.php')], { env: cronEnv }).toString();
