@@ -141,7 +141,8 @@ async function doEtelIdLogin() {
       return;
     }
     var target = 'admin.html';
-    var staffRole = (u.staff_role) ? String(u.staff_role).trim().toLowerCase() : '';
+    // a full admin with no staff role keeps the old landing (rides), as when Dispatcher was pre-selected (Dagi, 22 Dec 2026)
+    var staffRole = (u.staff_role) ? String(u.staff_role).trim().toLowerCase() : 'dispatcher';
     var landing = STAFF_LANDING[staffRole];
     if (landing) target += '?landing=' + encodeURIComponent(landing);
     showAlert('Welcome! Signing in via EtelID...', 'ok');

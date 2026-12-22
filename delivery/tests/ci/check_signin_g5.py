@@ -56,6 +56,7 @@ need(html, "u.role !== 'admin'", 'admin-login.html: the admin-only guard is gone
 need(html, "ident.replace(/\\s/g, '')", 'admin-login.html: the number must be sent without spaces')
 need(html, 'STAFF_LANDING = {', 'admin-login.html: the landing map is missing')
 need(html, "var staffRole = (u.staff_role)", 'admin-login.html: the landing must come from the real staff role')
+need(html, ": 'dispatcher';", 'admin-login.html: a full admin with no staff role keeps the old rides landing (Dagi, 22 Dec 2026)')
 need(sso, 'STAFF_LANDING', 'admin-sso.js: must use the landing map')
 need(sso, "createElementNS", 'admin-sso.js: the button icon is made without innerHTML')
 need(sso, 'si-sso-slot', 'admin-sso.js: the button must go into the slot')
