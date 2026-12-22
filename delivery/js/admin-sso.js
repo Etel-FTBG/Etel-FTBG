@@ -32,7 +32,7 @@
       if (!u || u.role !== 'admin') { showAlert('This sign-in is for administrators only.'); return; }
       var target = 'admin.html';
       var sr = u.staff_role ? String(u.staff_role).trim().toLowerCase() : '';
-      var map = (typeof STAFF_LANDING_PREVIEW !== 'undefined') ? STAFF_LANDING_PREVIEW : {};
+      var map = (typeof STAFF_LANDING !== 'undefined') ? STAFF_LANDING : {};
       if (sr && map[sr]) target += '?landing=' + encodeURIComponent(map[sr]);
       showAlert('Welcome! Signing in via EtelID...', 'ok');
       setTimeout(function () { location.href = target; }, 600);
@@ -43,9 +43,12 @@
     if (!b || document.getElementById('del-sso-btn')) return;
     var x = document.createElement('button');
     x.type = 'button'; x.id = 'del-sso-btn'; x.className = 'del-auth-sso';
-    x.textContent = 'Continue with EtelID (no password here)';
+    var NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), us = document.createElementNS(NS, 'use'), tx = document.createElement('span');
+    sv.setAttribute('class', 'si-ic'); sv.setAttribute('aria-hidden', 'true'); us.setAttribute('href', 'img/etel-icons.svg#i-idcard'); sv.appendChild(us);
+    tx.textContent = 'Sign in with EtelID'; x.appendChild(sv); x.appendChild(tx);
     x.onclick = go;
-    b.parentNode.insertBefore(x, b.nextSibling);
+    var slot = document.getElementById('si-sso-slot');
+    if (slot) slot.appendChild(x); else b.parentNode.insertBefore(x, b.nextSibling);
   }
   document.addEventListener('DOMContentLoaded', function () { addButton(); if (got) redeem(got); });
 })();

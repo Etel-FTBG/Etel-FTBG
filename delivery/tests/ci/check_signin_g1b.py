@@ -1,6 +1,6 @@
 """G1b (sign-in card on a wide screen): delivery/css/signin.css, 20 Dec 2026. ASCII only.
 Live bug: at 821px and wider the G0 rule made .del-auth-page a row, so the login card stuck to the left. The login page
-(body.si-login) must stay a centred column at every width, and the staff page (body.del-admin-login) keeps its row layout."""
+(body.si-login) must stay a centred column at every width, and (G5, 21 Dec 2026) the staff page uses the same column look (body.si-login si-staff)."""
 import os
 import re
 
@@ -17,12 +17,12 @@ end = css.find('\n}', idx) if idx > -1 else -1
 after = css[end:] if end > -1 else ''
 if not re.search(r'body\.si-login\s+\.del-auth-page\s*\{[^}]*flex-direction\s*:\s*column', after):
     bad.append('css/signin.css: after the 821px block, body.si-login .del-auth-page must be flex-direction:column (the card stays in the middle on a wide screen)')
-if 'body.del-admin-login' not in css[idx:end if end > 0 else len(css)]:
-    bad.append('css/signin.css: the staff page keeps its own 821px layout')
 if not re.search(r'<body[^>]*class="[^"]*\bsi-login\b', html):
     bad.append('login.html: <body> needs class si-login')
-if 'si-login' in admin:
-    bad.append('admin-login.html must not use si-login (G5 handles that page)')
+if not re.search(r'<body[^>]*class="[^"]*\bsi-login\b[^"]*\bsi-staff\b', admin):
+    bad.append('admin-login.html: <body> needs class si-login si-staff (G5: the staff page has the same look)')
+if 'del-auth-left' in admin or 'del-staff-tab' in admin:
+    bad.append('admin-login.html: the old side panel and the five role buttons are gone (G5)')
 m = re.search(r'css/signin\.css\?v=(\d+)', html)
 if not m or int(m.group(1)) < 4:
     bad.append('login.html: signin.css needs ?v=4 or higher')

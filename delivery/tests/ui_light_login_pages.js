@@ -24,9 +24,10 @@ const PAGES = [
   { name: 'login page', url: '/delivery/login.html', card: '.del-auth-card', darkChoice: true, followsPhone: true,   // G1: the sign-in card follows the phone (dark phone = dark card, by design)
     text: ['.del-auth-title', '.del-auth-subtitle', '.del-auth-org', '.del-af-label', '#inp-phone', '.del-forgot-link', '.si-new', '#si-create', '#si-secure'],
     views: [{ run: "switchMode('register')", text: ['#fv-register [data-i18n="get_etelid_first_title"]', '#fv-register [data-i18n="one_id_all_services"]'] }] },
-  { name: 'admin login', url: '/delivery/admin-login.html', card: '.del-auth-card', darkChoice: true,   // G0: the page behind the card is flat navy by design (the light card sits on it), so .del-auth-right is no longer checked as light
+  { name: 'admin login', url: '/delivery/admin-login.html', card: '.del-auth-card', darkChoice: true, followsPhone: true,   // G5: the staff sign-in has the same look as login.html and follows the phone
+      // G0: the page behind the card is flat navy by design (the light card sits on it), so .del-auth-right is no longer checked as light
     
-    text: ['.del-auth-title', '.del-auth-subtitle', '.del-af-label', '#inp-phone', '.del-auth-foot'] },
+    text: ['.del-auth-title', '.del-auth-subtitle', '.del-af-label', '#inp-phone', '.si-new', '#si-secure'] },
   { name: 'privacy page', url: '/delivery/privacy.html', card: 'body', text: ['.hero-title', '.section-title', '.section-body li', '.contact-box p'] },
   { name: 'terms page', url: '/delivery/terms.html', card: 'body', text: ['.hero-title', '.section-title', '.section-body li', '.contact-box p'] },
   { name: 'delete-account page', url: '/delivery/delete-account.html', card: 'body', text: ['.hero-title', '.section-title', '.section-body li', '.contact-box p'] },

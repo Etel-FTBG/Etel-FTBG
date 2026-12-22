@@ -28,11 +28,11 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     if (SHOTS && vw === 1366) await p.screenshot({ path: path.join(SHOTS, 'wide-' + scheme + '.png') });
     await ctx.close();
   }
-  // the staff sign-in page keeps its own desktop layout (side panel + card): G1b must not touch it
+  // G5: the staff sign-in page has the same centred column (no side panel any more)
   { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' }); const p = await ctx.newPage();
     await p.route(/maps\.googleapis|cdnjs|jsdelivr/, r => r.abort()); await p.route(/\.php/, r => r.fulfill({ contentType: 'application/json', body: '{"success":true,"data":{}}' }));
     await p.goto(HOST + '/delivery/admin-login.html', { waitUntil: 'load' }); await p.waitForTimeout(900);
-    t('admin-login at 1280px still has its side panel on the left and the card on the right', await p.evaluate(() => { const l = document.querySelector('.del-auth-left'), r = document.querySelector('.del-auth-right'); if (!l || !r) return false; const a = l.getBoundingClientRect(), c = r.getBoundingClientRect(); return a.width > 200 && a.right <= c.left + 2 && getComputedStyle(document.querySelector('.del-auth-page')).flexDirection === 'row'; }));
+    t('admin-login at 1280px is a centred column with no side panel', await p.evaluate(() => { if (document.querySelector('.del-auth-left')) return false; const r = document.querySelector('.del-auth-card').getBoundingClientRect(); return Math.abs((r.left + r.width / 2) - window.innerWidth / 2) < 12 && r.width <= 560; }));
     await ctx.close(); }
   await b.close(); srv.close(); console.log(pass + ' passed, ' + fails.length + ' failed'); fails.forEach(f => console.log(' FAIL ' + f)); process.exit(fails.length ? 1 : 0);
 })();

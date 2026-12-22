@@ -16,129 +16,72 @@
 <link rel="stylesheet" href="css/etel-tokens.css?v=1">
 <script>/* G0: no floating buttons on the sign-in page (moon) */window.ETEL_NO_THEME_FAB=true;window.ETEL_NO_HELP_FAB=true;</script>
 
-<link rel="stylesheet" href="css/signin.css?v=1">
+<link rel="stylesheet" href="css/signin.css?v=6">
 <script src="js/etel-display-settings.js?v=1.5" data-fab="off" defer></script>
 </head>
-<body class="del-admin-login">
-<script>/* light by default; dark only when the person chose it (core.js keeps the same key) */try{if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-theme')}catch(e){}</script>
+<body class="si-login si-staff">
+<script src="js/signin-theme.js?v=1"></script>
 
 <div class="del-auth-page">
-
-  <!-- ── LEFT PANEL ── -->
-  <div class="del-auth-left">
-    <div class="del-auth-orb del-auth-orb-1"></div>
-    <div class="del-auth-orb del-auth-orb-2"></div>
-
-    <div class="del-auth-brand">
-      <picture><source srcset="assets/images/logo-admin.webp" type="image/webp"><img src="assets/images/logo-admin.png" alt="ETEL" class="del-auth-logo" onerror="this.style.display='none'"></picture>
-      <div class="del-auth-mark">ኢE</div>
-      <div class="del-auth-name">ETEL ADMIN</div>
-      <div class="del-auth-sub">ኢትኤል ቡድን · Hawassa</div>
-      <div class="del-auth-desc">Manage Etel Group staff, roles, and operations.</div>
-
-      <div class="del-auth-feats">
-        <div class="del-auth-feat"><div class="del-feat-dot"></div><span>EtelGroup Employees panel role sync</span></div>
-        <div class="del-auth-feat"><div class="del-feat-dot"></div><span>Full platform oversight</span></div>
-        <div class="del-auth-feat"><div class="del-feat-dot"></div><span>Private — not linked from any public page</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── RIGHT PANEL ── -->
   <div class="del-auth-right">
 
-    <div class="del-auth-card">
-      <div class="si-lang-host" data-etel-lang-host></div>
-
-      <div class="del-auth-head">
-        <div class="del-auth-logo-wrap">
-          <picture><source srcset="assets/images/logo-admin.webp" type="image/webp"><img src="assets/images/logo-admin.png" alt="ETEL" class="del-auth-logo-img" onerror="this.style.display='none'"></picture>
-          <div class="del-auth-org">ኢE · Etel Group · Hawassa</div>
-        </div>
-        <div class="del-auth-title">ETEL Group — Admin Login</div>
-        <div class="del-auth-subtitle">Full admin access — every panel</div>
+    <!-- G5: the same sign-in look as every ETEL app, with a "Staff - Admin" badge. The account already knows its role, so there are no role buttons. -->
+    <header class="si-top">
+      <div class="si-brand">
+        <picture><source srcset="assets/images/logo-admin.webp" type="image/webp"><img src="assets/images/logo-admin.png" alt="ETEL" class="del-auth-logo-img" onerror="this.style.display='none'"></picture>
+        <div class="si-brand-txt"><div class="si-brand-name">ETEL</div><div class="del-auth-org">Etel Group &middot; Hawassa</div></div>
+        <div class="si-lang-host" data-etel-lang-host></div>
       </div>
+      <h1 class="del-auth-title" id="del-card-title">Staff <span class="si-gold">sign-in</span></h1>
+      <p class="del-auth-subtitle" id="del-card-sub">For Etel Group staff only. Every sign-in is recorded.</p>
+      <span class="si-badge"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-shield"/></svg>Staff &middot; Admin</span>
+    </header>
 
-      <!-- Staff role preview - purely informational, see the CSS comment
-           above .del-staff-tabs. Always shown here (this whole page is
-           the admin context, unlike login.html where it only appeared
-           after picking the Admin tab). -->
-      <div class="del-staff-tabs" id="staff-role-tabs">
-        <button class="del-staff-tab on" onclick="setStaffPreview('dispatcher', this)"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-route"/></svg> Dispatcher</button>
-        <button class="del-staff-tab" onclick="setStaffPreview('finance', this)"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-cash"/></svg> Finance</button>
-        <button class="del-staff-tab" onclick="setStaffPreview('traffic officer', this)"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-signal"/></svg> Traffic</button>
-        <button class="del-staff-tab" onclick="setStaffPreview('manager', this)"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-users"/></svg> Manager</button>
-        <button class="del-staff-tab" onclick="setStaffPreview('admin', this)"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-shield"/></svg> Admin</button>
-      </div>
-      <div id="staff-landing-caption" style="display:none;text-align:center;padding:6px 20px 0"></div>
-
+    <div class="del-auth-card si-sheet">
       <div class="del-auth-body">
-        <div class="del-falert" id="falert"></div>
+        <div class="del-falert" id="falert" role="alert"></div>
 
         <div class="del-af-field">
-          <label class="del-af-label">Phone Number or EtelID</label>
-          <div class="del-af-wrap">
-            <span class="del-af-icon"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-phone"/></svg></span>
-            <input class="del-af-input" id="inp-phone" type="tel"
-              placeholder="+251 9XX XXX XXX"
-              autocomplete="tel" inputmode="tel">
+          <label class="del-af-label" for="inp-phone">Phone Number or EtelID</label>
+          <div class="del-af-wrap si-phone">
+            <span class="si-prefix" id="si-prefix"><span class="si-flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="si-cc">+251</span></span>
+            <input class="del-af-input" id="inp-phone" type="text" placeholder="9XX XXX XXX" autocomplete="username" autocapitalize="characters" spellcheck="false">
           </div>
         </div>
         <div class="del-af-field">
-          <label class="del-af-label">Password</label>
+          <label class="del-af-label" for="inp-pw">Password</label>
           <div class="del-af-wrap">
             <span class="del-af-icon"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-lock"/></svg></span>
-            <input class="del-af-input" id="inp-pw" type="password"
-              placeholder="Enter password" autocomplete="current-password">
+            <input class="del-af-input" id="inp-pw" type="password" placeholder="Enter password" autocomplete="current-password">
             <button class="del-pw-toggle" type="button" onclick="togglePw()" aria-label="Show or hide password"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-eye"/></svg></button>
           </div>
         </div>
         <div class="del-forgot-wrap"><a class="del-forgot-link" href="/EtelId/reset-password/" target="_blank" rel="noopener">Forgot password?</a></div>
 
-        <button class="del-auth-etelid" id="del-etelid-btn" type="button" onclick="doEtelIdLogin()">
-          <span class="del-etelid-mark">ኢE</span>
-          <span>Sign in with EtelID</span>
-        </button>
-        <p class="si-reg-more" style="text-align:center">
-          Admin accounts are provisioned in EtelGroup's Employees panel — there is no self-registration here.
-        </p>
+        <button class="del-auth-etelid" id="del-etelid-btn" type="button" onclick="doEtelIdLogin()">Sign in</button>
+
+        <div class="si-or" aria-hidden="true"><span>or</span></div>
+        <div id="si-sso-slot"></div>
+
+        <p class="si-new">No account? Ask the Super Admin to add you.</p>
       </div>
 
-      <div class="del-auth-foot">
-        ETEL Delivery v5.3 · ethelmarket.com · Etel Group · 2026
+      <div class="si-secure" id="si-secure">
+        <span class="si-secure-item"><svg class="si-ic si-ok" aria-hidden="true"><use href="img/etel-icons.svg#i-shield"/></svg>Secure EtelID</span>
+        <span class="si-secure-item"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-lock"/></svg>Two-step sign-in for staff</span>
       </div>
     </div>
   </div>
-
 </div>
 
 <script src="js/core.js?v=5.20"></script>
-<script src="js/etel-2fa.js?v=1"></script>
+<script src="js/etel-2fa.js?v=2"></script>
 <script>
-/* This page's identity is fixed - always admin, never a tab choice - so
-   the redirect target is always admin.html (plus an optional staff
-   landing query param). No role-tab whitelist needed like login.html's
-   safeRedirectTarget(); ?redirect= isn't honored here at all, since
-   nothing legitimately deep-links into this private page with one. */
-
-var _staffPreview = 'dispatcher';
-var STAFF_LANDING_PREVIEW = { dispatcher: 'rides', finance: 'pricing', 'traffic officer': 'rides', manager: 'dashboard' };
-var STAFF_LANDING_LABELS  = { rides: 'Rides Management', pricing: 'Pricing (Fares & Zones)', dashboard: 'Dashboard Overview' };
-function setStaffPreview(staffRole, el) {
-  _staffPreview = staffRole;
-  document.querySelectorAll('.del-staff-tab').forEach(function (b) { b.classList.remove('on'); });
-  if (el) el.classList.add('on');
-  var cap = document.getElementById('staff-landing-caption');
-  if (!cap) return;
-  cap.style.display = 'block';
-  if (staffRole === 'admin') {
-    cap.textContent = 'Full admin access — every panel';
-  } else {
-    var landing = STAFF_LANDING_PREVIEW[staffRole];
-    var label = landing ? STAFF_LANDING_LABELS[landing] : null;
-    cap.textContent = label ? ('Typically lands on: ' + label) : 'Landing page depends on your EtelGroup role';
-  }
-}
+/* This page's identity is fixed - always admin, never a tab choice - so the redirect target is always admin.html (plus a landing query param
+   for staff who have a role from EtelGroup's Employees panel). ?redirect= is not honored here at all, since nothing legitimately deep-links into
+   this private page with one. G5: the five role buttons (Dispatcher, Finance, ...) are gone: they only previewed a landing page; the account's
+   real staff role decides it. */
+var STAFF_LANDING = { dispatcher: 'rides', finance: 'pricing', 'traffic officer': 'rides', manager: 'dashboard' };
 
 function clearAlert() {
   var a = document.getElementById('falert');
@@ -185,7 +128,7 @@ async function doEtelIdLogin() {
         res = await api('login', plainBody);
       }
     }
-    if (btn) { btn.disabled = false; btn.innerHTML = '<span class="del-etelid-mark">ኢE</span><span>Sign in with EtelID</span>'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Sign in'; }
     if (!res.success) { showAlert(res.message || 'EtelID authentication failed.'); return; }
     Auth.save(res.data);
     var u = Auth.getUser();
@@ -198,13 +141,13 @@ async function doEtelIdLogin() {
       return;
     }
     var target = 'admin.html';
-    var effectiveStaffRole = (u.staff_role) ? String(u.staff_role).trim().toLowerCase() : _staffPreview;
-    var landing = STAFF_LANDING_PREVIEW[effectiveStaffRole];
+    var staffRole = (u.staff_role) ? String(u.staff_role).trim().toLowerCase() : '';
+    var landing = STAFF_LANDING[staffRole];
     if (landing) target += '?landing=' + encodeURIComponent(landing);
     showAlert('Welcome! Signing in via EtelID...', 'ok');
     setTimeout(function () { location.href = target; }, 600);
   } catch (err) {
-    if (btn) { btn.disabled = false; btn.innerHTML = '<span class="del-etelid-mark">ኢE</span><span>Sign in with EtelID</span>'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Sign in'; }
     showAlert('Server connection error. Please try again.');
   }
 }
@@ -218,7 +161,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (phoneEl) phoneEl.focus();
 });
 </script>
-<script src="js/admin-sso.js?v=2"></script>
+<script src="js/signin-field.js?v=1"></script>
+<script src="js/admin-sso.js?v=3"></script>
 <script src="js/etel-idle-notice.js?v=2"></script>
 <script src="js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </body>
