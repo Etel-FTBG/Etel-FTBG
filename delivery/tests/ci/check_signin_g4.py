@@ -68,8 +68,10 @@ for key in ('remember_choice', 'apps_sub', 'apps_open', 'app_wait'):
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", read('sw.js'))
 if not m or int(m.group(1)) < 442:
     bad.append('sw.js: CACHE_NAME must be etel-v442 or higher')
-for tag in ('css/signin.css?v=5', 'js/signin-core.js?v=5', 'js/signin-apps.js?v=1', 'js/signin-i18n.js?v=4'):
-    need(html, tag, 'login.html: bump ' + tag)
+for name, low in (('css/signin.css', 5), ('js/signin-core.js', 5), ('js/signin-apps.js', 1), ('js/signin-i18n.js', 4)):
+    mv = re.search(re.escape(name) + r'\?v=(\d+)', html)
+    if not mv or int(mv.group(1)) < low:
+        bad.append('login.html: bump %s to v%d or higher' % (name, low))
 
 if bad:
     print('FAIL: %d problem(s)' % len(bad))

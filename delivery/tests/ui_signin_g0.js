@@ -62,7 +62,7 @@ const contrast = (sel) => {
   await new Promise(res => srv.listen(0, '127.0.0.1', res)); const HOST = 'http://127.0.0.1:' + srv.address().port; const b = await chromium.launch();
   const PAGES = [
     { name: 'login', url: '/delivery/login.html', main: '#del-etelid-btn', second: '#si-create', footer: '#si-secure', create: '#si-create' },
-    { name: 'admin-login', url: '/delivery/admin-login.html', main: '#del-etelid-btn', second: '#del-sso-btn', footer: '.del-auth-foot', create: null }
+    { name: 'admin-login', url: '/delivery/admin-login.html', main: '#del-etelid-btn', second: '#del-sso-btn', footer: '.si-secure', create: null }
   ];
   for (const pg of PAGES) {
     for (const vw of [390, 320]) {
@@ -93,7 +93,7 @@ const contrast = (sel) => {
           if (pg.name === 'admin-login') {
             const cs = await p.evaluate(contrast, '#del-sso-btn'); t(tag + '"Continue with EtelID" is readable (AA 4.5:1)', !cs.missing && cs.ratio >= 4.5, JSON.stringify(cs));
             const sb = await p.evaluate(() => { const e = document.getElementById('del-sso-btn'); if (!e) return null; const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return { h: r.height, bgc: cs.backgroundColor, bw: cs.borderTopWidth, txt: e.textContent.trim() }; });
-            t(tag + '"Continue with EtelID" is a solid button of at least 44px (no transparent fill)', sb && sb.h >= 43.5 && sb.bgc !== 'rgba(0, 0, 0, 0)' && sb.bgc !== 'transparent', JSON.stringify(sb));
+            t(tag + 'the EtelID button (G5: a quiet outlined button, "Sign in with EtelID") is at least 44px high and has a visible border', sb && sb.h >= 43.5 && parseFloat(sb.bw) >= 1, JSON.stringify(sb));
           }
           // the "Create EtelID Account" button and the footer are not covered by anything
           const cover = await p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return { missing: true }; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const pts = [[.2, .5], [.5, .5], [.8, .5]]; return { bad: pts.filter(([fx, fy]) => { const el = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); return !(el && (e === el || e.contains(el))); }).length, w: r.width }; }, pg.footer);

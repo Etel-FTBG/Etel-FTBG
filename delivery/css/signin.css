@@ -212,3 +212,15 @@ body.si-login .si-app-tick .si-ic{width:24px;height:24px}
 body.si-login .si-remember{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--si-text);cursor:pointer}
 body.si-login .si-remember input{width:22px;height:22px;accent-color:#B8860B;flex:none}
 body.si-login #si-apps-go{min-height:52px;border-radius:14px;margin:8px 0 12px}
+
+/* G5: staff and admin sign-in (admin-login.html): the same look, with a Staff badge, an "or" line and a quiet EtelID button */
+body.si-staff .si-brand .si-lang-host{margin-left:auto;padding:0;min-height:0}
+.si-badge{display:inline-flex;align-items:center;gap:8px;margin-top:16px;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#F6C22B;font-size:14px;font-weight:700}
+.si-badge .si-ic{width:18px;height:18px}
+.si-or{display:flex;align-items:center;gap:12px;margin:16px 0 12px;color:var(--si-text2);font-size:14px}
+.si-or::before,.si-or::after{content:"";flex:1;height:1px;background:var(--si-border)}
+body.si-staff #si-sso-slot .del-auth-sso{min-height:52px;border-radius:14px;margin:0;font-size:16px;font-weight:700;background:transparent;border:1.5px solid var(--si-border);color:var(--si-text)}
+body.si-staff #si-sso-slot .del-auth-sso:hover{background:var(--si-tint);border-color:var(--si-line)}
+body.si-staff #si-sso-slot .del-auth-sso .si-ic{width:22px;height:22px;color:var(--si-ink)}
+body.si-staff .si-secure{flex-wrap:wrap;gap:6px 18px}
+body.si-staff .si-new{margin-top:16px}
