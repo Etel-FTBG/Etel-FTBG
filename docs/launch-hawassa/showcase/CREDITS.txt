@@ -1,0 +1,8 @@
+ETEL showcase posters: credits and licences
+
+Phone screens: ETEL's own approved app looks (docs/phase2-mockups/*). Star ratings were removed from them for the posters. Shop names, people names and amounts on the screens are SAMPLE data.
+Food and shop photos inside the Delivery and Shop screens: Unsplash (images.unsplash.com), Unsplash License (free for commercial use, no credit needed). Source list: docs/phase2-mockups/customer/p/CREDITS.txt. They are design samples, not real ETEL partner shops.
+Logos: ETEL's own (delivery/assets/images/etel-*-coin.webp, EtelGroup/icons/brand/etel-group-master.webp).
+Fonts: Outfit and Noto Sans Ethiopic, SIL Open Font License (delivery/fonts/OFL-Outfit.txt).
+Landscape and lake lines: drawn in code in brand colours. No outside photo is used. No face is used.
+Vehicle pictures: not used (the only Bajaj file is 224 px wide, too soft for print).
