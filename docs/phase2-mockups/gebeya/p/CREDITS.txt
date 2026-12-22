@@ -1,0 +1,7 @@
+SAMPLE photos for the design mock-up only. Never copy them into the app or the shop.
+Source: Unsplash (https://unsplash.com/license, free to use). Photo ids:
+phone.jpg 1511707171634-5f897ff02aa9 | headphones.jpg 1505740420928-5e560c06d30e | sneaker.jpg 1491553895911-0055eca6402d
+watch.jpg 1546868871-7041f2a55e12 | watch2.jpg 1523275335684-37898b6baf30 | dress.jpg 1595777457583-95e059d581b8
+sweater.jpg 1620799140408-edc6dcb6d633 | poncho.jpg 1434389677669-e08b4cac3105 | sofa.jpg 1555041469-a586c61ea9bc
+bottle.jpg 1602143407151-7111542de6e8 | shop1.jpg 1567401893414-76b7b1e5a7a5 | shop2.jpg 1441986300917-64674bd600d8
+flatlay.jpg 1556905055-8f358a7a47b2 | laptop.jpg, bag.jpg: Unsplash samples from an earlier draft (ids not recorded)

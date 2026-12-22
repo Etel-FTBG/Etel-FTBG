@@ -1099,3 +1099,84 @@ Order, one draft PR each:
 - M3 "What do you need now?" tiles and the one-account block.
 - M4 "Earn with ETEL", About card, Coming next row, contact and footer.
 - M5 the About page with the moved sections; the home page links to it.
+
+## EtelGebeya (shop marketplace): APPROVED premium look, build plan (22 Dec 2026)
+
+Dagi approved on 22 Dec 2026: "Approve Gebeya look" (set 1) and "Approve both sets" (set 1 + set 2).
+Dagi asked for premium "like the delivery customer or much more", with big e-commerce features and drop-shipping.
+Accent GOLD, same system as the Customer Delivery app.
+
+Pictures:
+- `docs/phase2-mockups/gebeya-before-after.webp`: today vs new (Home, Product).
+- `docs/phase2-mockups/gebeya-1.webp`: set 1, G1-G10 (Home light/dark, Category, Product, Shop, Checkout, Track,
+  Sell on Gebeya, Home Amharic, honest empty state).
+- `docs/phase2-mockups/gebeya-2.webp`: set 2, G11-G20 (Deals, Smart search, Reviews + questions, Drop-ship product,
+  My orders, Return/refund, Saved + recently viewed, Seller today, Seller add product, Seller orders to pack).
+- Source `docs/phase2-mockups/gebeya/index.html` (`?set=1` or `?set=2`; serve the repo root with `python3 -m http.server`).
+- `docs/phase2-mockups/gebeya/p/*.jpg` are SAMPLE photos (Unsplash, see `p/CREDITS.txt`). Never ship them.
+  Shop names, prices and ratings in the pictures are samples.
+
+Review findings (22 Dec 2026; local run of the repo code + live data read-only):
+- Live data: 1 product ("iphone x", no photo), 3 sellers (all internal test shops), 4 users, 12 orders (last 24 Sep,
+  tests). The master page shows Gebeya as Coming soon: keep it so until real sellers and products exist.
+- 4 floating buttons (Aa, apps, help, AI "SOON") cover product names, prices and forms on every page.
+- Dark text on dark cards: "Results for ..." (search), "Your cart is empty", the sign-in card title and labels.
+- False claim: "Nationwide Shipping - delivered across all regions of Ethiopia" (`app/Views/i18n/en.json`); today
+  delivery is Hawassa.
+- Empty shop looks broken (grey picture boxes, "-10%" / "NEW" on a test item); Google Fonts (Syne, Cormorant
+  Garamond), serif text, gold gradients, 30-70 texts under 13px per page; the header search is cut off.
+- Repo: about 160 updater backup files (3.5 MB) are committed in `EtelGebeya/storage/backups/`; `database/deploy_schema.sql`
+  and `seed.sql` do not match the live database (repo `products.vendor_id`, `sellers.shop_name`; live and code use
+  `seller_id`, `store_name`; seed uses the old `eg_` prefix). A fresh install from the repo breaks.
+- Strong engine to keep: escrow for ETEL Pay orders, Telebirr / CBE Birr / bank / cash, ETEL courier pickup from the
+  seller's map point, vendor / admin / courier panels, staff roles, Etel-ID sign-in, push alerts, EN/AM, drop-ship and
+  supplier catalog, wishlist, reviews, coupons, CI tests, `docs/GEBEYA_LAUNCH_CHECKLIST.md`.
+
+The new look (keep all of it):
+- Customer: photo-first Home ("Deliver to", big search, hero "Hawassa shops, at your door today", round photo
+  categories, Trusted Hawassa shops with a green Verified tick, product cards with photo, price, saving in ETB, rating,
+  shop, "Today in Hawassa"); dark mode; Amharic.
+- Product: big swipe photo, price + "Save ETB X" (never a percent), options as chips, shop card ("Verified by ETEL",
+  Visit shop), honest promises (delivered today by an ETEL courier + price; check before you pay), ONE gold "Buy now".
+- Drop-ship products say "From a supplier", "Arrives in 3-7 days" (from the product's lead days), track every step,
+  refund rule. They never show "Today in Hawassa".
+- Checkout: address, items grouped by shop, delivery time and price before ordering, Cash on delivery first, telebirr,
+  CBE Birr; ETEL Pay with buyer protection shows only "Coming soon" (same decision as the Customer app, 20 Dec 2026).
+- Track, My orders (one main action each), Return/refund steps, Saved + "Price dropped" + Recently viewed + For you,
+  Deals with an end time and "N of M sold", Smart search with suggestions and Amharic, Reviews by verified buyers with
+  photos + questions answered by the shop, honest empty state with "Tell me when it comes".
+- Seller panel in the same look: today's sales and 7-day chart, orders to pack, low stock, next payout, quick actions;
+  add product (photos first, EN + AM names, price, old price, stock, options, "Sell from a supplier" switch, ETEL checks);
+  orders to pack with "Pack by", "Packed, ready", courier name, arrival time and pickup code.
+
+Open decisions for Dagi (ask before building that step):
+- Drop-ship refund rule: after how many days without delivery is the buyer refunded, and who pays.
+- Which payments are allowed for drop-ship orders (cash on delivery or only paid ahead).
+- Who can create deals (any verified shop, or ETEL approves each).
+
+Rules for building:
+- Outfit + Noto Sans Ethiopic only (self-hosted, no Google Fonts), sizes 13/14/16/20/24/32, no emoji, no gradients on
+  text or buttons, navy `#061230`, gold `#F6C22B` = the ONE main button + money, `#8A6100` gold text on white, tint
+  `#FDF3D3`, green = verified / delivered today, blue only for the "From a supplier" label. Icons from the ETEL sprite.
+- Restyle with new small files loaded last; keep every controller action, field, payment, escrow and courier flow the same.
+  No change to money, escrow, payouts or prices without asking Dagi first.
+- Never show a fee percent (sellers: "the sales fee is agreed when your shop is approved"). Never invent numbers.
+- Photos only from the real product / shop fields, `loading="lazy"`, fixed sizes, a clean fallback when there is no photo.
+- Keep PHP ASCII-only, files under about 30KB, bump `?v=`; Amharic is a DRAFT until a native speaker checks it.
+- GitHub does not deploy Gebeya: every merge needs a zip for manual upload (paths relative to public_html).
+
+Order, one draft PR each:
+- E0 bugs and cleanup: floating buttons never over content (move into the menu), fix the dark-on-dark texts, remove
+  the "nationwide / all regions" claim (EN + AM), no badges on items without a real deal, honest empty states; remove
+  `storage/backups/` from git (and ignore it); make `database/deploy_schema.sql` and `seed.sql` match the live columns
+  (read-only check), so a fresh test install works.
+- E1 style base: fonts, colours, sizes, new header (logo, Deliver to, bell, cart), search bar, bottom tabs.
+- E2 Home (G1, G2, G9).
+- E3 Category, Smart search, empty state (G3, G12, G10).
+- E4 Product, Reviews + questions, Drop-ship product (G4, G13, G14).
+- E5 Shop page (G5) + shop logo and cover upload (new fields, small migration).
+- E6 Cart and checkout (G6): look only, no payment logic change.
+- E7 Track, My orders, Return/refund (G7, G15, G16).
+- E8 Saved + recently viewed + For you, Deals (G17, G11).
+- E9 Sell on ETEL Gebeya page (G8).
+- E10 Seller panel: today, add product, orders to pack (G18, G19, G20).

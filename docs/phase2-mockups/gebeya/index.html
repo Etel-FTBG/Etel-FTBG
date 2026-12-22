@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ETEL Gebeya - PREMIUM mock-up (draft)</title>
+<style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; background: #DDE3EE; color: #061230; font-variant-numeric: tabular-nums; }
+.board { display: flex; flex-wrap: wrap; row-gap: 40px; width: 2250px; gap: 36px; padding: 40px 40px 28px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.cap { min-height: 86px; font-size: 16px; font-weight: 700; color: #061230; }
+.cap small { display: block; font-weight: 400; font-size: 13px; color: #4A5573; margin-top: 2px; max-width: 390px; line-height: 1.35; }
+.phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #0A1022, 0 18px 40px rgba(6,18,48,.25); background: var(--bg); color: var(--t); }
+.light { --bg:#F4F6FA; --s:#FFFFFF; --s2:#F0F3F8; --t:#061230; --t2:#4A5573; --t3:#6B7591; --b:#E3E7EF; --g:#B8860B; --gt:#8A6100; --tint:#FDF3D3; --ok:#0F7552; --okBg:#E5F5EE; }
+.dark { --bg:#0D0F14; --s:#161A23; --s2:#1C212C; --t:#EEF1F7; --t2:#A9B1C3; --t3:#8F99AD; --b:#272D39; --g:#F6C22B; --gt:#F6C22B; --tint:#2C2715; --ok:#4CC796; --okBg:#18302A; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 16px; height: 16px; }
+.status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 700; position: absolute; top: 0; left: 0; right: 0; z-index: 6; }
+.body { position: absolute; top: 44px; left: 0; right: 0; bottom: 64px; overflow: visible; }
+.body.full { bottom: 0; }
+.pad { padding: 0 16px; }
+.sp { flex: 1; }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--s); color: var(--t); display: inline-flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 2px 8px rgba(6,18,48,.08); flex: none; }
+.round em { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; border-radius: 10px; background: #F6C22B; color: #061230; font-style: normal; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+.ghead { display: flex; align-items: center; gap: 10px; padding: 6px 16px 0; height: 56px; }
+.ghead img { width: 40px; height: 40px; border-radius: 50%; }
+.ghead .who b { display: block; font-size: 16px; }
+.ghead .who span { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 2px; }
+.search { margin: 10px 16px 0; height: 48px; border-radius: 14px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--t3); font-size: 16px; white-space: nowrap; overflow: hidden; }
+.search .ic { color: var(--t2); }
+.hero { margin: 12px 16px 0; height: 170px; border-radius: 20px; overflow: hidden; position: relative; }
+.hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,18,48,.88) 0%, rgba(6,18,48,.55) 60%, rgba(6,18,48,.1) 100%); }
+.hero .ht { position: absolute; left: 16px; top: 16px; right: 110px; color: #fff; }
+.hero .k { font-size: 13px; font-weight: 700; color: #F6C22B; letter-spacing: .3px; }
+.hero h3 { font-size: 22px; line-height: 1.15; margin-top: 4px; }
+.hero p { font-size: 13px; color: #D6DCEA; margin-top: 4px; }
+.hero .hb { position: absolute; left: 16px; bottom: 14px; height: 36px; padding: 0 14px; border-radius: 18px; background: #F6C22B; color: #061230; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.dots3 { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 4px; } .dots3 i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.5); } .dots3 i:first-child { width: 16px; background: #F6C22B; }
+.cats { display: flex; gap: 12px; padding: 14px 16px 0; overflow: hidden; }
+.cat { width: 58px; flex: none; text-align: center; font-size: 13px; color: var(--t); }
+.cat img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; display: block; margin-bottom: 4px; border: 2px solid var(--s); box-shadow: 0 2px 8px rgba(6,18,48,.1); }
+.sec { display: flex; align-items: baseline; padding: 16px 16px 0; }
+.sec b { font-size: 18px; }
+.sec a { margin-left: auto; font-size: 14px; color: var(--gt); font-weight: 700; text-decoration: none; }
+.shops { display: flex; gap: 10px; padding: 10px 16px 0; overflow: hidden; }
+.shopc { width: 220px; flex: none; background: var(--s); border-radius: 16px; overflow: hidden; border: 1px solid var(--b); }
+.shopc .cv { height: 78px; position: relative; } .shopc .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.logo { width: 44px; height: 44px; border-radius: 12px; background: #061230; color: #F6C22B; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--s); }
+.shopc .logo { position: absolute; left: 10px; bottom: -20px; }
+.shopc .si { padding: 24px 10px 10px; }
+.shopc .si b { font-size: 14px; display: flex; align-items: center; gap: 4px; }
+.vt { color: var(--ok); display: inline-flex; }
+.shopc .si span { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 4px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 16px 0; }
+.pc { background: var(--s); border-radius: 16px; overflow: hidden; border: 1px solid var(--b); position: relative; }
+.pc .pi { height: 150px; background: #fff; position: relative; } .pc .pi img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc .fav { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.92); color: #061230; display: flex; align-items: center; justify-content: center; }
+.pc .badge { position: absolute; top: 8px; left: 8px; height: 24px; border-radius: 12px; background: #061230; color: #F6C22B; font-size: 13px; font-weight: 700; padding: 0 8px; display: flex; align-items: center; }
+.pc .pb { padding: 8px 10px 10px; }
+.pc .pn { font-size: 14px; line-height: 1.25; height: 35px; overflow: hidden; }
+.pc .pr { font-size: 16px; font-weight: 700; margin-top: 4px; }
+.pc .pr s { font-size: 13px; color: var(--t3); font-weight: 400; margin-left: 4px; }
+.pc .pm { font-size: 13px; color: var(--t2); margin-top: 4px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+.pc .pm .ic { color: var(--g); }
+.pc .del { font-size: 13px; color: var(--ok); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 5; }
+.tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--t3); position: relative; }
+.tabs div.on { color: var(--gt); font-weight: 700; } .tabs div.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--g); }
+.tabs em { position: absolute; top: 6px; left: 54%; min-width: 18px; height: 18px; border-radius: 9px; background: #F6C22B; color: #061230; font-style: normal; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; }
+.btn.gold { background: #F6C22B; color: #061230; }
+.btn.line { border: 1.5px solid var(--b); background: var(--s); color: var(--t); }
+.btn.navy { background: #061230; color: #fff; }
+h2 { font-size: 24px; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--t2); }
+.card { background: var(--s); border: 1px solid var(--b); border-radius: 16px; padding: 12px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.chip { height: 36px; border-radius: 18px; border: 1px solid var(--b); background: var(--s); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; white-space: nowrap; flex: none; }
+.chip.on { border-color: var(--g); background: var(--tint); color: var(--gt); font-weight: 700; }
+.chips { display: flex; gap: 8px; padding: 10px 16px 0; overflow: hidden; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; background: var(--s); border-top: 1px solid var(--b); padding: 10px 16px 16px; display: flex; gap: 10px; z-index: 5; }
+.trust { display: flex; gap: 12px; padding: 10px 0; align-items: flex-start; }
+.trust + .trust { border-top: 1px solid var(--b); }
+.trust .ti { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--gt); display: flex; align-items: center; justify-content: center; flex: none; }
+.trust b { font-size: 14px; display: block; } .trust span { font-size: 13px; color: var(--t2); }
+.soon { font-size: 13px; font-weight: 700; color: var(--t2); background: var(--s2); border-radius: 10px; padding: 2px 8px; }
+.pay { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-height: 56px; }
+.pay + .pay { border-top: 1px solid var(--b); }
+.pay .pl { width: 40px; height: 40px; border-radius: 10px; background: var(--s2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--t2); flex: none; }
+.radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--b); margin-left: auto; flex: none; }
+.radio.on { border: 7px solid var(--g); }
+.steps { display: flex; gap: 6px; margin-top: 10px; }
+.steps div { flex: 1; } .steps i { display: block; height: 4px; border-radius: 2px; background: var(--b); }
+.steps div.done i { background: var(--ok); } .steps div.now i { background: var(--g); }
+.steps span { display: block; font-size: 13px; color: var(--t3); margin-top: 4px; line-height: 1.2; } .steps div.now span { color: var(--t); font-weight: 700; }
+.am, .am * { font-family: 'Noto Sans Ethiopic', Outfit, sans-serif; }
+.foot { width: 2170px; font-size: 13px; color: #4A5573; padding: 0 40px 30px; line-height: 1.5; }
+.foot b { color: #061230; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 12px; }
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<div class="foot"><b>DRAFT for approval.</b> Colours: <span class="sw" style="background:#F6C22B"></span>gold = the ONE main button + money <span class="sw" style="background:#B8860B"></span>dark gold = selected, active tab, links (readable) <span class="sw" style="background:#0F7552"></span>green = verified, delivered today <span class="sw" style="background:#061230"></span>navy = text and base. Font Outfit + Noto Sans Ethiopic only. No emoji, no fee percent, no "% OFF" (savings in ETB). Product and shop photos are SAMPLES from Unsplash (free licence) to show the feel; shop names, prices and ratings are samples; real shops upload their own. Amharic is a DRAFT for a native speaker.</div>
+<script>
+var U = '../../../delivery/img/etel-icons.svg#i-';
+function I(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '"><use href="' + U + n + '"/></svg>'; }
+function T(en, am, A) { return A ? am : en; }
+function P(n) { return 'p/' + n + '.jpg'; }
+function status() { return '<div class="status"><span>9:41</span><span>4G &nbsp;80%</span></div>'; }
+function tabs(on, A, cart) {
+  var t = [['home', T('Home', 'መነሻ', A)], ['grid', T('Categories', 'ምድቦች', A)], ['cart', T('Cart', 'ጋሪ', A)], ['receipt', T('Orders', 'ትዕዛዞች', A)], ['user', T('Account', 'መለያ', A)]];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + (i === 2 && cart ? '<em>' + cart + '</em>' : '') + '</div>'; }).join('') + '</div>';
+}
+function head(A) {
+  return '<div class="ghead"><img src="../../../EtelGroup/icons/brand/etel-gebeya.webp" alt=""><div class="who"><b>ETEL Gebeya</b><span>' + T('Deliver to Tabor', 'ወደ ታቦር ይደርሳል', A) + ' ' + I('down', 's') + '</span></div><span class="sp"></span><span class="round">' + I('bell') + '</span><span class="round">' + I('cart') + '<em>2</em></span></div>';
+}
+function search(txt) { return '<div class="search">' + I('search') + txt + '</div>'; }
+function cat(n, l) { return '<div class="cat"><img src="' + P(n) + '" alt="">' + l + '</div>'; }
+function shopc(n, ini, name, area, rate, A) {
+  return '<div class="shopc"><div class="cv"><img src="' + P(n) + '" alt=""><div class="logo">' + ini + '</div></div><div class="si"><b>' + name + '<span class="vt">' + I('check', 's') + '</span></b><span>' + I('star', 's') + rate + ' · ' + area + '</span><span style="color:var(--ok)">' + I('bike', 's') + T('Delivered today', 'ዛሬ ይደርሳል', A) + '</span></div></div>';
+}
+function pc(n, name, price, was, shop, rate, badge, A) {
+  return '<div class="pc"><div class="pi"><img src="' + P(n) + '" alt="">' + (badge ? '<span class="badge">' + badge + '</span>' : '') + '<span class="fav">' + I('star', 's') + '</span></div><div class="pb"><div class="pn">' + name + '</div><div class="pr">ETB ' + price + (was ? '<s>' + was + '</s>' : '') + '</div><div class="pm">' + (rate ? I('star', 's') + rate + ' · ' : '') + shop + '</div><div class="del">' + I('bike', 's') + T('Today in Hawassa', 'ዛሬ በሀዋሳ', A) + '</div></div></div>';
+}
+function home(A) {
+  return status() + '<div class="body' + (A ? ' am' : '') + '">' + head(A) + search(T('Search phones, clothes, home…', 'ስልክ፣ ልብስ፣ የቤት እቃ ይፈልጉ…', A)) +
+    '<div class="hero"><img src="' + P('shop1') + '" alt=""><div class="shade"></div><div class="ht"><div class="k">' + T('SHOP LOCAL · ሀዋሳ', 'የአካባቢ ሱቆች · ሀዋሳ', A) + '</div><h3>' + T('Hawassa shops, at your door today', 'የሀዋሳ ሱቆች፣ ዛሬ በርዎ ላይ', A) + '</h3><p>' + T('Check it first, then pay on delivery.', 'መጀመሪያ ያረጋግጡ፣ ሲደርስ ይክፈሉ።', A) + '</p></div><span class="hb">' + T('Shop now', 'አሁን ይግዙ', A) + ' ' + I('right', 's') + '</span><div class="dots3"><i></i><i></i><i></i></div></div>' +
+    '<div class="cats">' + cat('phone', T('Phones', 'ስልኮች', A)) + cat('dress', T('Fashion', 'ፋሽን', A)) + cat('sneaker', T('Shoes', 'ጫማ', A)) + cat('sofa', T('Home', 'ቤት', A)) + cat('headphones', T('Audio', 'ድምፅ', A)) + cat('bag', T('Bags', 'ቦርሳ', A)) + '</div>' +
+    '<div class="sec"><b>' + T('Trusted Hawassa shops', 'የታመኑ የሀዋሳ ሱቆች', A) + '</b><a href="#">' + T('See all', 'ሁሉንም', A) + '</a></div>' +
+    '<div class="shops">' + shopc('shop2', 'PP', 'Piassa Phones', 'Piassa', '4.8', A) + shopc('shop1', 'TF', 'Tabor Fashion', 'Tabor', '4.7', A) + '</div>' +
+    '<div class="sec"><b>' + T('Popular now', 'አሁን ተወዳጅ', A) + '</b><a href="#">' + T('See all', 'ሁሉንም', A) + '</a></div>' +
+    '<div class="grid">' + pc('phone', T('Smartphone 128 GB, blue', 'ስማርት ስልክ 128 GB', A), '24,500', '26,500', 'Piassa Phones', '4.8', T('New', 'አዲስ', A), A) + pc('headphones', T('Wireless headphones', 'ገመድ አልባ ማዳመጫ', A), '2,800', '', 'Atote Electronics', '4.6', '', A) + '</div>' +
+    '</div>' + tabs(0, A, 2);
+}
+var SCR = [];
+SCR.push(['G1. Home (premium, light)', 'Photo-first, like the Customer app. "Deliver to" on top, a big search, a hero for what matters (shop local, check before you pay). Round photo categories. Trusted shops with a green Verified tick. Product cards with photo, price, saving in ETB, rating, shop and "Today in Hawassa".', 'light', function () { return home(false); }]);
+SCR.push(['G2. Home (premium, dark)', 'Gold on black for the evening. Same layout. Photos glow, gold only on the main things (cart count, the hero button, prices stay white).', 'dark', function () { return home(false); }]);
+SCR.push(['G3. Category: Phones', 'Filters people really use here: New / Used, price, delivered today, shop. Honest count ("from 6 Hawassa shops"). Sort by price or newest. The same product cards.', 'light', function () {
+  return status() + '<div class="body"><div class="ghead"><span class="round">' + I('left') + '</span><div class="who"><b>Phones</b><span>128 phones · 6 Hawassa shops</span></div><span class="sp"></span><span class="round">' + I('search') + '</span><span class="round">' + I('cart') + '<em>2</em></span></div>' +
+  '<div class="chips"><span class="chip">' + I('sliders', 's') + 'Filter</span><span class="chip on">New</span><span class="chip">Used</span><span class="chip">Under ETB 15,000</span></div>' +
+  '<div class="chips" style="padding-top:8px"><span class="chip on">' + I('bike', 's') + 'Today</span><span class="chip">Piassa Phones</span><span class="chip">Atote Electronics</span></div>' +
+  '<div class="row pad" style="margin-top:12px;font-size:14px"><span class="sub">Sort</span><b style="font-size:14px">Newest</b>' + I('down', 's') + '<span class="sp"></span><span class="sub">Grid</span></div>' +
+  '<div class="grid">' + pc('phone', 'Smartphone 128 GB, blue', '24,500', '26,500', 'Piassa Phones', '4.8', 'New') + pc('watch', 'Smart watch, black', '4,900', '', 'Atote Electronics', '4.6', '') + pc('watch2', 'Smart watch, white', '3,700', '', 'Piassa Phones', '', 'New') + pc('laptop', 'Laptop 14", 256 GB', '52,000', '55,000', 'Atote Electronics', '4.9', '') + '</div></div>' + tabs(1, false, 2);
+}]);
+SCR.push(['G4. Product', 'A big photo you can swipe. Price and the saving in ETB. Options as chips. The shop with Verified, rating and "Visit shop". Three honest promises: delivered today by an ETEL courier, check before you pay, the shop\'s return rules. ONE gold "Buy now".', 'light', function () {
+  return status().replace('class="status"', 'class="status" style="color:#061230"') + '<div class="body full"><div style="height:330px;background:#fff;position:relative;margin-top:-44px"><img src="' + P('phone') + '" style="width:100%;height:100%;object-fit:cover"><div class="row" style="position:absolute;top:52px;left:12px;right:12px"><span class="round">' + I('left') + '</span><span class="sp"></span><span class="round">' + I('share') + '</span><span class="round">' + I('star') + '</span></div><div class="dots3" style="right:auto;left:50%;transform:translateX(-50%)"><i></i><i></i><i></i><i></i></div></div>' +
+  '<div class="pad" style="padding-top:12px"><div class="sub">Piassa Phones</div><h2 style="font-size:22px">Smartphone 128 GB, blue</h2><div class="row" style="margin-top:6px"><b style="font-size:24px">ETB 24,500</b><s class="sub">26,500</s><span class="soon" style="background:var(--okBg);color:var(--ok)">Save ETB 2,000</span></div>' +
+  '<div class="row sub" style="margin-top:4px">' + I('star', 's') + '4.8 (36 reviews) · 10 in stock</div>' +
+  '<div class="sub" style="margin-top:10px">Storage</div><div class="row" style="margin-top:6px;gap:8px"><span class="chip on">128 GB</span><span class="chip">256 GB · ETB 28,900</span></div>' +
+  '<div class="card row" style="margin-top:12px"><div class="logo">PP</div><div><b style="font-size:14px;display:flex;align-items:center;gap:4px">Piassa Phones<span class="vt">' + I('check', 's') + '</span></b><span class="sub">Verified by ETEL · ' + I('star', 's') + '4.8 · Piassa</span></div><span class="sp"></span><b style="font-size:14px;color:var(--gt)">Visit shop</b></div>' +
+  '<div class="card" style="margin-top:10px;padding:2px 12px"><div class="trust"><span class="ti">' + I('bike') + '</span><div><b>Today in Hawassa · ETB 60</b><span>An ETEL courier picks it up from the shop</span></div></div><div class="trust"><span class="ti">' + I('shield') + '</span><div><b>Check it first, then pay</b><span>Cash on delivery, telebirr or CBE Birr</span></div></div></div></div>' +
+  '<div class="bar"><span class="round" style="width:52px;height:52px;border-radius:14px;box-shadow:none;border:1.5px solid var(--b)">' + I('cart') + '</span><div class="btn gold" style="flex:1">Buy now · ETB 24,500</div></div></div>';
+}]);
+SCR.push(['G5. Shop', 'Each shop gets a premium page: cover photo, logo, Verified, rating, area and opening hours. Call or chat. Tabs: Products, About, Reviews. Real photos only (no logo upload today: the plan adds it).', 'light', function () {
+  return status().replace('class="status"', 'class="status" style="color:#fff"') + '<div class="body"><div style="height:170px;position:relative;margin-top:-44px"><img src="' + P('shop2') + '" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:rgba(6,18,48,.35)"></div><div class="row" style="position:absolute;top:52px;left:12px;right:12px"><span class="round">' + I('left') + '</span><span class="sp"></span><span class="round">' + I('search') + '</span><span class="round">' + I('share') + '</span></div><div class="logo" style="position:absolute;left:16px;bottom:-26px;width:64px;height:64px;border-radius:18px;font-size:22px">PP</div></div>' +
+  '<div class="pad" style="padding-top:32px"><h2 style="display:flex;align-items:center;gap:6px">Piassa Phones<span class="vt">' + I('check') + '</span></h2><div class="row sub" style="margin-top:2px;gap:6px">' + I('star', 's') + '4.8 (212) · Piassa, Hawassa · <span style="color:var(--ok)">Open until 20:00</span></div>' +
+  '<div class="row" style="margin-top:10px;gap:8px"><div class="btn line" style="flex:1;height:44px">' + I('phone', 's') + 'Call</div><div class="btn line" style="flex:1;height:44px">' + I('message', 's') + 'Chat</div><div class="btn line" style="flex:1;height:44px">' + I('pin', 's') + 'Map</div></div>' +
+  '<div class="row" style="margin-top:12px;gap:20px;border-bottom:1px solid var(--b);font-size:14px"><b style="padding:8px 0;border-bottom:3px solid var(--g);color:var(--gt)">Products (48)</b><span class="sub" style="padding:8px 0">About</span><span class="sub" style="padding:8px 0">Reviews</span></div></div>' +
+  '<div class="chips"><span class="chip on">All</span><span class="chip">Phones</span><span class="chip">Watches</span><span class="chip">Audio</span></div>' +
+  '<div class="grid">' + pc('phone', 'Smartphone 128 GB, blue', '24,500', '26,500', 'Piassa Phones', '4.8', 'New') + pc('watch2', 'Smart watch, white', '3,700', '', 'Piassa Phones', '', 'New') + '</div></div>' + tabs(0, false, 2);
+}]);
+SCR.push(['G6. Checkout', 'One page: where, what, when, how to pay. Cash on delivery is first (check before you pay). telebirr and CBE Birr work. ETEL Pay with buyer protection says only "Coming soon". Delivery price before you order. ONE gold "Place order".', 'light', function () {
+  function it(n, name, shop, price) { return '<div class="row" style="padding:8px 0"><img src="' + P(n) + '" style="width:56px;height:56px;border-radius:12px;object-fit:cover"><div style="flex:1;min-width:0"><b style="font-size:14px;display:block">' + name + '</b><span class="sub">' + shop + '</span></div><div style="text-align:right"><b style="font-size:14px">ETB ' + price + '</b><div class="sub">× 1</div></div></div>'; }
+  return status() + '<div class="body full"><div class="ghead"><span class="round">' + I('left') + '</span><div class="who"><b>Checkout</b><span>2 items · 2 shops</span></div></div><div class="pad">' +
+  '<div class="card row" style="margin-top:8px"><span class="pl" style="width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--gt);display:flex;align-items:center;justify-content:center">' + I('pin') + '</span><div style="flex:1"><b style="font-size:14px">Tabor, near St. Gabriel</b><div class="sub">House 14 · 0911 22 33 44</div></div><b style="font-size:14px;color:var(--gt)">Change</b></div>' +
+  '<div class="card" style="margin-top:10px;padding:4px 12px">' + it('phone', 'Smartphone 128 GB', 'Piassa Phones', '24,500') + it('sneaker', 'Running shoes, size 42', 'Tabor Fashion', '3,200') + '</div>' +
+  '<div class="card row" style="margin-top:10px"><span style="color:var(--gt)">' + I('bike') + '</span><div style="flex:1"><b style="font-size:14px">ETEL courier · today 16:00–18:00</b><div class="sub">2 pickups, one delivery</div></div><b style="font-size:14px">ETB 90</b></div>' +
+  '<div class="card" style="margin-top:10px;padding:2px 12px"><div class="pay"><span class="pl">' + I('cash') + '</span><div><b style="font-size:14px">Cash on delivery</b><div class="sub">Check it first, then pay</div></div><span class="radio on"></span></div><div class="pay"><span class="pl">tb</span><b style="font-size:14px">telebirr</b><span class="radio"></span></div><div class="pay"><span class="pl">CBE</span><b style="font-size:14px">CBE Birr</b><span class="radio"></span></div><div class="pay" style="opacity:.6"><span class="pl">' + I('wallet') + '</span><div><b style="font-size:14px">ETEL Pay</b><div class="sub">With buyer protection</div></div><span class="soon" style="margin-left:auto">Coming soon</span></div></div>' +
+  '</div><div class="bar" style="flex-direction:column;gap:8px"><div class="row" style="font-size:14px"><span class="sub">Items ETB 27,700 · Delivery ETB 90</span><span class="sp"></span><b>ETB 27,790</b></div><div class="btn gold">Place order · ETB 27,790</div></div></div>';
+}]);
+SCR.push(['G7. Track the order', 'The courier on the map from the shop to you. Big arrival time. Steps in words (shop packed it, courier picked it up). Courier photo, call and chat. At the door: open, check, then pay.', 'light', function () {
+  var map = '<svg width="390" height="440" viewBox="0 0 390 440" style="display:block"><rect width="390" height="440" fill="#EEF0EC"/><path d="M0 0 L60 0 L40 440 L0 440Z" fill="#BFD8F2"/><path d="M0 120H390M0 300H390M120 0V440M260 0V440" stroke="#fff" stroke-width="12"/><path d="M150 160H230M300 200V260" stroke="#E3E6E1" stroke-width="8"/><rect x="280" y="40" width="80" height="50" rx="8" fill="#D6E9CF"/><text x="10" y="210" font-size="13" fill="#6B7591" font-family="Outfit">Lake Hawassa</text><text x="268" y="140" font-size="13" fill="#6B7591" font-family="Outfit">Piassa</text><text x="128" y="330" font-size="13" fill="#6B7591" font-family="Outfit">Tabor</text><path d="M260 120 V200 H190 V300 H150" fill="none" stroke="#B8860B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="260" cy="120" r="9" fill="#fff" stroke="#061230" stroke-width="4"/><rect x="176" y="186" width="28" height="28" rx="8" fill="#061230"/><circle cx="150" cy="300" r="10" fill="#fff" stroke="#B8860B" stroke-width="5"/></svg>';
+  return '<div style="position:absolute;inset:0">' + map + '</div>' + status() + '<div class="row" style="position:absolute;top:52px;left:12px;right:12px;z-index:4"><span class="round">' + I('left') + '</span><span class="sp"></span><div style="background:#061230;color:#fff;border-radius:22px;padding:8px 16px;font-weight:700;font-size:20px"><span style="color:#F6C22B">16:40</span> <span style="font-size:14px;color:#C9D0E0">18 min</span></div><span class="sp"></span><span class="round">' + I('help') + '</span></div>' +
+  '<div style="position:absolute;left:0;right:0;bottom:0;background:var(--s);border-radius:24px 24px 0 0;padding:12px 16px 18px;box-shadow:0 -6px 24px rgba(6,18,48,.12)"><div style="width:40px;height:4px;border-radius:2px;background:var(--b);margin:0 auto 10px"></div><div class="row"><img src="' + P('phone') + '" style="width:48px;height:48px;border-radius:12px;object-fit:cover"><div><b>Dawit picked up your phone</b><div class="sub">Piassa Phones · Order EG-2041</div></div></div>' +
+  '<div class="steps"><div class="done"><i></i><span>Ordered</span></div><div class="done"><i></i><span>Shop packed it</span></div><div class="now"><i></i><span>On the way</span></div><div><i></i><span>At your door</span></div></div>' +
+  '<div class="row" style="margin-top:12px"><div class="logo" style="border-radius:50%;width:44px;height:44px;font-size:14px">DT</div><div><b style="font-size:14px">Dawit T. · 4.9</b><div class="sub">Motorbike · 3-A 12345</div></div><span class="sp"></span><span class="round" style="box-shadow:none;border:1px solid var(--b)">' + I('phone') + '</span><span class="round" style="box-shadow:none;border:1px solid var(--b)">' + I('message') + '</span></div>' +
+  '<div class="card row" style="margin-top:12px;background:var(--tint);border-color:transparent"><span style="color:var(--gt)">' + I('shield') + '</span><span style="font-size:14px">At the door: open it, check it, then pay <b>ETB 24,560</b> cash.</span></div></div>';
+}]);
+SCR.push(['G8. Sell on ETEL Gebeya', 'For shops: why join, in 3 steps, with your Etel-ID. ETEL couriers pick up, money goes to your telebirr or bank. We check every shop (Verified tick). The sales fee is agreed when the shop is approved: never shown as a percent here.', 'light', function () {
+  function st(n, t, s) { return '<div class="row" style="align-items:flex-start;padding:10px 0"><div style="width:32px;height:32px;border-radius:50%;background:#F6C22B;color:#061230;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">' + n + '</div><div><b style="font-size:16px">' + t + '</b><div class="sub">' + s + '</div></div></div>'; }
+  function bn(ic, t) { return '<div class="card" style="flex:1;text-align:center;padding:12px 6px"><span style="color:var(--gt)">' + I(ic) + '</span><div style="font-size:13px;margin-top:4px;font-weight:700">' + t + '</div></div>'; }
+  return status().replace('class="status"', 'class="status" style="color:#fff"') + '<div class="body full"><div style="background:#061230;color:#fff;margin-top:-44px;padding:60px 16px 20px;position:relative;overflow:hidden"><img src="' + P('shop1') + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25"><div style="position:relative"><div class="row"><span class="round" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:none">' + I('left') + '</span></div><div style="font-size:13px;font-weight:700;color:#F6C22B;margin-top:14px">FOR HAWASSA SHOPS</div><h2 style="font-size:28px;margin-top:4px">Sell to all of Hawassa on ETEL Gebeya</h2><p style="color:#C9D0E0;font-size:14px;margin-top:6px">Your shop online today. ETEL couriers deliver. You keep selling in your shop too.</p></div></div>' +
+  '<div class="pad"><div class="row" style="gap:8px;margin-top:14px">' + bn('store', 'Free to join') + bn('bike', 'We deliver') + bn('wallet', 'Paid to telebirr or bank') + '</div>' +
+  '<div class="card" style="margin-top:12px;padding:2px 12px">' + st(1, 'Open your shop with Etel-ID', 'Shop name, phone and your pickup place on the map') + st(2, 'Add products with photos', 'Price in Birr, stock, sizes and colours') + st(3, 'ETEL checks your shop', 'You get the green Verified tick and start selling') + '</div>' +
+  '<div class="row sub" style="margin-top:12px;gap:6px">' + I('help', 's') + 'The sales fee is agreed with you when your shop is approved.</div></div>' +
+  '<div class="bar" style="flex-direction:column;gap:8px"><div class="btn gold">' + I('store') + 'Open my shop</div><div style="text-align:center;font-size:14px" class="sub">Already selling? <b style="color:var(--gt)">Seller sign-in</b></div></div></div>';
+}]);
+SCR.push(['G9. Home in Amharic', 'The same page in Amharic with Noto Sans Ethiopic. Every word is a DRAFT until a native speaker checks it.', 'light', function () { return home(true); }]);
+SCR.push(['G10. Not found yet (honest empty state)', 'When no shop sells it yet, say so kindly. "Tell me when a shop adds it" (one tap). Suggest close searches and categories. Never a grey broken page or fake items.', 'light', function () {
+  return status() + '<div class="body"><div class="ghead"><span class="round">' + I('left') + '</span><div class="search" style="flex:1;margin:0;color:var(--t)">' + I('search') + 'air fryer<span class="sp"></span>' + I('x', 's') + '</div></div>' +
+  '<div class="pad" style="text-align:center;padding-top:40px"><div style="width:96px;height:96px;border-radius:50%;background:var(--tint);color:var(--gt);display:flex;align-items:center;justify-content:center;margin:0 auto"><svg class="ic" style="width:44px;height:44px"><use href="' + U + 'search"/></svg></div><h2 style="margin-top:16px">No air fryer in Hawassa shops yet</h2><p class="sub" style="margin-top:6px;font-size:16px">New shops join every week. We can tell you when one adds it.</p>' +
+  '<div class="btn gold" style="margin-top:18px">' + I('bell') + 'Tell me when it comes</div></div>' +
+  '<div class="sec"><b>Try these</b></div><div class="chips" style="flex-wrap:wrap"><span class="chip">Kettle</span><span class="chip">Blender</span><span class="chip">Rice cooker</span><span class="chip">Home & kitchen</span></div>' +
+  '<div class="sec"><b>Popular in Home</b></div><div class="grid">' + pc('bottle', 'Steel water bottle', '650', '', 'Lake Home', '4.7', '') + pc('sofa', '3-seat sofa, green', '38,000', '', 'Lake Home', '', 'New') + '</div></div>' + tabs(0, false, 2);
+}]);
+var SCR2 = [];
+function bar2(pc) { return '<div style="height:6px;border-radius:3px;background:var(--b);margin-top:6px"><i style="display:block;height:6px;border-radius:3px;width:' + pc + '%;background:#F6C22B"></i></div>'; }
+function deal(n, name, price, save, sold, of) { return '<div class="pc"><div class="pi"><img src="' + P(n) + '" alt=""><span class="badge">Save ETB ' + save + '</span></div><div class="pb"><div class="pn">' + name + '</div><div class="pr">ETB ' + price + '</div><div class="pm">' + sold + ' of ' + of + ' sold</div>' + bar2(Math.round(sold / of * 100)) + '</div></div>'; }
+SCR2.push(['G11. Deals', 'Real deals from real shops, with a clear end time. The saving is always in ETB, never "% OFF". A bar shows how many are left, so people decide now. Only shops that agree to a deal appear here.', 'light', function () {
+  return status() + '<div class="body"><div class="ghead"><span class="round">' + I('left') + '</span><div class="who"><b>Deals</b><span>From Hawassa shops</span></div><span class="sp"></span><span class="round">' + I('cart') + '<em>2</em></span></div>' +
+  '<div class="hero" style="height:132px;background:#061230"><div class="ht" style="right:16px"><div class="k">WEEKEND DEALS</div><h3>Save on phones and fashion</h3><p>Ends Sunday 22:00</p></div><div style="position:absolute;right:16px;bottom:14px;display:flex;gap:6px">' + ['05', '42', '10'].map(function (x) { return '<span style="width:44px;height:40px;border-radius:10px;background:#F6C22B;color:#061230;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center">' + x + '</span>'; }).join('') + '</div></div>' +
+  '<div class="chips"><span class="chip on">All deals</span><span class="chip">Phones</span><span class="chip">Fashion</span><span class="chip">Home</span></div>' +
+  '<div class="grid">' + deal('headphones', 'Wireless headphones', '2,300', '500', 14, 20) + deal('sneaker', 'Running shoes, size 40–44', '2,700', '500', 9, 25) + deal('watch', 'Smart watch, black', '4,200', '700', 18, 20) + deal('bag', 'Leather handbag, red', '3,400', '500', 4, 10) + '</div></div>' + tabs(0, false, 2);
+}]);
+SCR2.push(['G12. Smart search', 'Suggestions while you type, with the category. Your recent searches. What is popular in Hawassa this week. Search works in Amharic too (ስልክ = phone).', 'light', function () {
+  function sg(t, c) { return '<div class="row" style="padding:12px 0;border-bottom:1px solid var(--b)">' + I('search', 's') + '<span style="font-size:16px">' + t + '</span><span class="sp"></span><span class="sub">' + c + '</span></div>'; }
+  function pop(n, t) { return '<div class="row" style="padding:10px 0"><b style="width:24px;color:var(--gt)">' + n + '</b><span style="font-size:16px">' + t + '</span><span class="sp"></span>' + I('up-right', 's') + '</div>'; }
+  return status() + '<div class="body"><div class="ghead"><span class="round">' + I('left') + '</span><div class="search" style="flex:1;margin:0;color:var(--t);border-color:var(--g)">' + I('search') + 'head<span style="width:2px;height:20px;background:var(--g)"></span><span class="sp"></span>' + I('x', 's') + '</div></div><div class="pad">' +
+  sg('<b>head</b>phones', 'Audio') + sg('<b>head</b>phones wireless', 'Audio') + sg('<b>head</b> scarf', 'Fashion') + sg('<b>head</b>lamp for motorbike', 'Auto') +
+  '<div class="sec" style="padding-left:0"><b style="font-size:16px">Recent</b><a href="#">Clear</a></div><div class="chips" style="padding-left:0;flex-wrap:wrap"><span class="chip">' + I('history', 's') + 'smart watch</span><span class="chip">' + I('history', 's') + 'sofa</span><span class="chip">' + I('history', 's') + 'ስልክ</span></div>' +
+  '<div class="sec" style="padding-left:0"><b style="font-size:16px">Popular in Hawassa this week</b></div>' + pop(1, 'Smartphone 128 GB') + pop(2, 'Habesha dress') + pop(3, 'Running shoes') + pop(4, 'Rice cooker') + '</div></div>' + tabs(1, false, 2);
+}]);
+SCR2.push(['G13. Reviews and questions', 'Ratings you can trust: only people who bought it can review ("Verified buyer"), with photos. Filter by photos or stars. Questions answered by the shop, so people buy with confidence.', 'light', function () {
+  function rb(s, pc) { return '<div class="row" style="gap:8px;font-size:13px"><span style="width:10px">' + s + '</span><div style="flex:1;height:6px;border-radius:3px;background:var(--b)"><i style="display:block;height:6px;border-radius:3px;width:' + pc + '%;background:#F6C22B"></i></div></div>'; }
+  return status() + '<div class="body"><div class="ghead"><span class="round">' + I('left') + '</span><div class="who"><b>Reviews</b><span>Smartphone 128 GB, blue</span></div></div><div class="pad">' +
+  '<div class="card row" style="margin-top:6px;gap:16px"><div style="text-align:center"><b style="font-size:32px">4.8</b><div class="sub">36 reviews</div></div><div style="flex:1;display:flex;flex-direction:column;gap:4px">' + rb(5, 82) + rb(4, 12) + rb(3, 4) + rb(2, 1) + rb(1, 1) + '</div></div>' +
+  '<div class="chips" style="padding-left:0"><span class="chip on">' + I('camera', 's') + 'With photos (9)</span><span class="chip">5 stars</span><span class="chip">Newest</span></div>' +
+  '<div class="card" style="margin-top:10px"><div class="row"><div class="logo" style="width:36px;height:36px;border-radius:50%;font-size:13px">ST</div><div><b style="font-size:14px">Selam T.</b><div class="sub" style="color:var(--ok)">' + I('check', 's') + ' Verified buyer · 3 days ago</div></div><span class="sp"></span><span style="color:var(--gt);font-weight:700">★★★★★</span></div><p style="font-size:14px;margin-top:8px">Original phone, came the same day. The courier waited while I checked it.</p><div class="row" style="margin-top:8px;gap:6px"><img src="' + P('phone') + '" style="width:64px;height:64px;border-radius:10px;object-fit:cover"><img src="' + P('watch2') + '" style="width:64px;height:64px;border-radius:10px;object-fit:cover"></div><div class="sub" style="margin-top:6px">Helpful (12)</div></div>' +
+  '<div class="sec" style="padding-left:0"><b style="font-size:16px">Questions (4)</b><a href="#">See all</a></div><div class="card"><b style="font-size:14px">Q: Does it take two SIM cards?</b><p style="font-size:14px;margin-top:4px"><span style="color:var(--gt);font-weight:700">Piassa Phones:</span> Yes, two SIM cards, and a memory card slot.</p></div></div>' +
+  '<div class="bar"><div class="btn line" style="flex:1">' + I('message', 's') + 'Ask the shop</div><div class="btn gold" style="flex:1">Write a review</div></div></div>';
+}]);
+SCR2.push(['G14. Drop-ship product (from a supplier)', 'Some sellers sell from a supplier (drop-shipping: the code supports it). We say it honestly: "From a supplier", arrives in 3–7 days, not "Today in Hawassa". Clear tracking and a refund if it does not arrive (a rule to decide in the plan).', 'light', function () {
+  return status().replace('class="status"', 'class="status" style="color:#061230"') + '<div class="body full"><div style="height:300px;background:#fff;position:relative;margin-top:-44px"><img src="' + P('sweater') + '" style="width:100%;height:100%;object-fit:cover"><div class="row" style="position:absolute;top:52px;left:12px;right:12px"><span class="round">' + I('left') + '</span><span class="sp"></span><span class="round">' + I('share') + '</span><span class="round">' + I('star') + '</span></div></div>' +
+  '<div class="pad" style="padding-top:12px"><span class="soon" style="background:#E3EEFF;color:#1458C8">' + I('globe', 's') + ' From a supplier</span><h2 style="font-size:22px;margin-top:6px">Cotton sweatshirt, white</h2><div class="row" style="margin-top:4px"><b style="font-size:24px">ETB 1,450</b><span class="sub">Sold by Tabor Fashion</span></div>' +
+  '<div class="sub" style="margin-top:8px">Size</div><div class="row" style="margin-top:6px;gap:8px"><span class="chip">S</span><span class="chip on">M</span><span class="chip">L</span><span class="chip">XL</span><span class="chip">' + I('file', 's') + 'Size guide</span></div>' +
+  '<div class="card" style="margin-top:12px;padding:2px 12px"><div class="trust"><span class="ti" style="background:#E3EEFF;color:#1458C8">' + I('calendar') + '</span><div><b>Arrives in 3–7 days · ETB 90</b><span>The supplier sends it to Hawassa, an ETEL courier brings it to you</span></div></div><div class="trust"><span class="ti">' + I('route') + '</span><div><b>Track every step</b><span>Supplier, Hawassa hub, on the way, at your door</span></div></div><div class="trust"><span class="ti">' + I('shield') + '</span><div><b>Refund if it does not arrive</b><span>Rule and days to be set by ETEL</span></div></div></div></div>' +
+  '<div class="bar"><span class="round" style="width:52px;height:52px;border-radius:14px;box-shadow:none;border:1.5px solid var(--b)">' + I('cart') + '</span><div class="btn gold" style="flex:1">Buy now · ETB 1,450</div></div></div>';
+}]);
+SCR2.push(['G15. My orders', 'All orders in one list with a clear status. One main action each: Track, Buy again, or Return. Orders from a supplier show their expected date.', 'light', function () {
+  function od(n, name, shop, st, stc, act, sub) { return '<div class="card" style="margin-top:10px"><div class="row"><img src="' + P(n) + '" style="width:60px;height:60px;border-radius:12px;object-fit:cover"><div style="flex:1;min-width:0"><b style="font-size:14px;display:block">' + name + '</b><span class="sub">' + shop + '</span><div style="margin-top:4px"><span class="soon" style="' + stc + '">' + st + '</span></div></div></div><div class="row" style="margin-top:10px"><span class="sub">' + sub + '</span><span class="sp"></span>' + act + '</div></div>'; }
+  var g = function (t) { return '<span class="btn gold" style="height:40px;padding:0 14px;font-size:14px">' + t + '</span>'; };
+  var l = function (t) { return '<span class="btn line" style="height:40px;padding:0 14px;font-size:14px">' + t + '</span>'; };
+  return status() + '<div class="body"><div class="ghead"><div class="who"><b style="font-size:20px">My orders</b></div><span class="sp"></span><span class="round">' + I('search') + '</span></div>' +
+  '<div class="chips"><span class="chip on">All</span><span class="chip">On the way (2)</span><span class="chip">Delivered</span><span class="chip">Returns</span></div><div class="pad">' +
+  od('phone', 'Smartphone 128 GB, blue', 'Piassa Phones · EG-2041', 'On the way · 16:40', 'background:var(--tint);color:var(--gt)', g('Track'), 'Today') +
+  od('sweater', 'Cotton sweatshirt, white', 'Tabor Fashion · from a supplier', 'Expected 26–30 Dec', 'background:#E3EEFF;color:#1458C8', l('Details'), 'Ordered 22 Dec') +
+  od('bottle', 'Steel water bottle', 'Lake Home · EG-1987', 'Delivered', 'background:var(--okBg);color:var(--ok)', l('Return') + g('Buy again'), '18 Dec') + '</div></div>' + tabs(3, false, 2);
+}]);
+SCR2.push(['G16. Return or refund', 'Simple steps: pick the reason, add a photo, choose how to get the money back. An ETEL courier picks it up. The shop rules and the days left are shown. Problems go to ETEL support, not lost.', 'light', function () {
+  return status() + '<div class="body full"><div class="ghead"><span class="round">' + I('x') + '</span><div class="who"><b>Return an item</b><span>Steel water bottle · Lake Home</span></div></div><div class="pad">' +
+  '<div class="steps" style="margin-top:4px"><div class="done"><i></i><span>Reason</span></div><div class="now"><i></i><span>Photo</span></div><div><i></i><span>Refund</span></div><div><i></i><span>Pickup</span></div></div>' +
+  '<div class="sub" style="margin-top:14px">Why are you returning it?</div><div class="chips" style="padding-left:0;flex-wrap:wrap"><span class="chip">Wrong size or colour</span><span class="chip on">Damaged</span><span class="chip">Not as shown</span><span class="chip">Changed my mind</span></div>' +
+  '<div class="sub" style="margin-top:14px">Add photos</div><div class="row" style="margin-top:8px;gap:8px"><img src="' + P('bottle') + '" style="width:80px;height:80px;border-radius:12px;object-fit:cover"><span style="width:80px;height:80px;border-radius:12px;border:2px dashed var(--b);display:flex;align-items:center;justify-content:center;color:var(--t3)">' + I('camera') + '</span></div>' +
+  '<div class="sub" style="margin-top:14px">Get your money back to</div><div class="card" style="margin-top:8px;padding:2px 12px"><div class="pay"><span class="pl">tb</span><b style="font-size:14px">telebirr · 0911 22 33 44</b><span class="radio on"></span></div><div class="pay"><span class="pl">' + I('cash') + '</span><b style="font-size:14px">Cash from the courier</b><span class="radio"></span></div></div>' +
+  '<div class="card row" style="margin-top:12px;background:var(--tint);border-color:transparent"><span style="color:var(--gt)">' + I('clock') + '</span><span style="font-size:14px">Lake Home accepts returns within 7 days. You have <b>3 days</b> left.</span></div></div>' +
+  '<div class="bar"><div class="btn gold" style="flex:1">Continue</div></div></div>';
+}]);
+SCR2.push(['G17. Saved and recently viewed', 'Your saved items (the code has a wishlist) with "Price dropped" when a shop lowers it. Recently viewed, so you can come back in one tap. "For you" picks from what you look at.', 'light', function () {
+  function sv(n, name, price, note) { return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--b)"><img src="' + P(n) + '" style="width:64px;height:64px;border-radius:12px;object-fit:cover"><div style="flex:1;min-width:0"><b style="font-size:14px;display:block">' + name + '</b><b style="font-size:16px">ETB ' + price + '</b>' + (note ? '<div class="sub" style="color:var(--ok)">' + I('down-right', 's') + ' ' + note + '</div>' : '') + '</div><span class="btn gold" style="height:40px;width:44px">' + I('cart', 's') + '</span></div>'; }
+  function rv(n) { return '<img src="' + P(n) + '" style="width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none">'; }
+  return status() + '<div class="body"><div class="ghead"><div class="who"><b style="font-size:20px">Saved</b><span>4 items</span></div></div><div class="pad">' +
+  sv('sofa', '3-seat sofa, green', '36,500', 'Price dropped ETB 1,500') + sv('dress', 'Long red dress', '2,400', '') + sv('laptop', 'Laptop 14", 256 GB', '52,000', '') +
+  '<div class="sec" style="padding-left:0"><b style="font-size:16px">Recently viewed</b><a href="#">Clear</a></div><div class="row" style="margin-top:8px;gap:8px;overflow:hidden">' + rv('phone') + rv('headphones') + rv('watch') + rv('bag') + rv('sneaker') + '</div>' +
+  '<div class="sec" style="padding-left:0"><b style="font-size:16px">For you</b></div></div><div class="grid">' + pc('watch2', 'Smart watch, white', '3,700', '', 'Piassa Phones', '', 'New') + pc('poncho', 'Knit poncho, cream', '1,250', '', 'Tabor Fashion', '4.5', '') + '</div></div>' + tabs(4, false, 2);
+}]);
+function stabs(on) { var t = [['home', 'Home'], ['receipt', 'Orders'], ['tag', 'Products'], ['wallet', 'Payouts'], ['store', 'Shop']]; return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + (i === 1 ? '<em>3</em>' : '') + '</div>'; }).join('') + '</div>'; }
+SCR2.push(['G18. Seller: today', 'The seller panel in the same premium look. Money first (today\'s sales, next payout). What needs action now: orders to pack, low stock. Quick buttons: add a product, import from a supplier. A small 7-day chart.', 'light', function () {
+  var bars = [40, 55, 30, 70, 62, 85, 74].map(function (h, i) { return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;height:70px;display:flex;align-items:flex-end"><i style="display:block;width:100%;height:' + h + '%;border-radius:6px 6px 2px 2px;background:' + (i === 6 ? '#F6C22B' : '#2A3A66') + '"></i></div><span style="font-size:13px;color:#A9B4CF">' + 'MTWTFSS'[i] + '</span></div>'; }).join('');
+  function qa(ic, t) { return '<div class="card" style="flex:1;text-align:center;padding:12px 4px"><span style="color:var(--gt)">' + I(ic) + '</span><div style="font-size:13px;font-weight:700;margin-top:4px">' + t + '</div></div>'; }
+  return status().replace('class="status"', 'class="status" style="color:#fff"') + '<div class="body"><div style="background:#061230;color:#fff;margin-top:-44px;padding:56px 16px 16px"><div class="row"><div class="logo">PP</div><div><b style="font-size:16px">Piassa Phones</b><div style="font-size:13px;color:#A9B4CF">Seller · Verified</div></div><span class="sp"></span><span class="round" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none">' + I('bell') + '<em>3</em></span></div>' +
+  '<div style="margin-top:14px;font-size:13px;color:#A9B4CF">Sales today</div><div style="font-size:32px;font-weight:700;color:#F6C22B">ETB 48,200</div><div style="font-size:13px;color:#A9B4CF">6 orders · ETB 39,800 yesterday</div><div class="row" style="margin-top:12px;gap:4px">' + bars + '</div></div>' +
+  '<div class="pad"><div class="row" style="gap:8px;margin-top:12px"><div class="card" style="flex:1;border-color:var(--g);background:var(--tint)"><b style="font-size:24px">3</b><div class="sub">Orders to pack</div></div><div class="card" style="flex:1"><b style="font-size:24px">2</b><div class="sub">Low in stock</div></div></div>' +
+  '<div class="card row" style="margin-top:10px"><span style="color:var(--gt)">' + I('wallet') + '</span><div style="flex:1"><b style="font-size:14px">Next payout Monday</b><div class="sub">ETB 31,400 to telebirr</div></div>' + I('right', 's') + '</div>' +
+  '<div class="row" style="gap:8px;margin-top:10px">' + qa('plus', 'Add product') + qa('download', 'From supplier') + qa('gift', 'Make a deal') + '</div></div></div>' + stabs(0);
+}]);
+SCR2.push(['G19. Seller: add a product', 'Add a product in one page: photos first (good photos sell), name in English and Amharic, price and old price, stock, sizes or colours. Or switch on "Sell from a supplier" (drop-ship): choose the supplier and the delivery days. ETEL checks new products.', 'light', function () {
+  function fld(l, v, ph) { return '<div class="sub" style="margin-top:10px">' + l + '</div><div style="height:48px;border:1px solid var(--b);border-radius:12px;background:var(--s);display:flex;align-items:center;padding:0 12px;font-size:16px;margin-top:4px;' + (ph ? 'color:var(--t3)' : '') + '">' + v + '</div>'; }
+  return status() + '<div class="body full"><div class="ghead"><span class="round">' + I('x') + '</span><div class="who"><b>New product</b><span>Piassa Phones</span></div></div><div class="pad">' +
+  '<div class="row" style="gap:8px;margin-top:4px">' + ['watch', 'watch2'].map(function (n) { return '<img src="' + P(n) + '" style="width:76px;height:76px;border-radius:12px;object-fit:cover">'; }).join('') + '<span style="width:76px;height:76px;border-radius:12px;border:2px dashed var(--g);color:var(--gt);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700">' + I('camera') + 'Add</span></div><div class="sub" style="margin-top:4px">Up to 8 photos. The first one is the cover.</div>' +
+  fld('Name (English)', 'Smart watch, white') + fld('Name (Amharic)', 'ስማርት ሰዓት፣ ነጭ') +
+  '<div class="row" style="gap:8px"><div style="flex:1">' + fld('Price (ETB)', '3,700') + '</div><div style="flex:1">' + fld('Old price', 'Optional', 1) + '</div><div style="flex:1">' + fld('Stock', '12') + '</div></div>' +
+  '<div class="card" style="margin-top:12px"><div class="row"><span style="color:#1458C8">' + I('globe') + '</span><div style="flex:1"><b style="font-size:14px">Sell from a supplier</b><div class="sub">Drop-ship: the supplier sends it</div></div><span style="width:48px;height:28px;border-radius:14px;background:var(--b);position:relative"><i style="position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff"></i></span></div></div>' +
+  '<div class="row sub" style="margin-top:10px;gap:6px">' + I('shield', 's') + 'ETEL checks new products before they show.</div></div>' +
+  '<div class="bar"><div class="btn line" style="flex:1">Save draft</div><div class="btn gold" style="flex:1.4">Send for check</div></div></div>';
+}]);
+SCR2.push(['G20. Seller: orders to pack', 'New orders with a "pack by" time. One gold action: "Packed, ready". The courier\'s name and arrival time, and the pickup code to check it is really ETEL. Then the money waits until the buyer has it.', 'light', function () {
+  function oc(n, name, opt, area, by, packed) { return '<div class="card" style="margin-top:10px"><div class="row"><img src="' + P(n) + '" style="width:56px;height:56px;border-radius:12px;object-fit:cover"><div style="flex:1;min-width:0"><b style="font-size:14px;display:block">' + name + '</b><span class="sub">' + opt + ' · to ' + area + '</span></div><b style="font-size:14px">ETB ' + (n === 'phone' ? '24,500' : '3,700') + '</b></div>' +
+    (packed ? '<div class="row" style="margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--okBg)"><span style="color:var(--ok)">' + I('bike') + '</span><span style="font-size:14px;flex:1">Dawit T. arrives <b>14:30</b></span><span style="font-size:14px">Code <b>4821</b></span></div>' : '<div class="row" style="margin-top:10px"><span class="soon" style="background:var(--tint);color:var(--gt)">' + I('clock', 's') + ' Pack by ' + by + '</span><span class="sp"></span><span class="btn gold" style="height:40px;padding:0 14px;font-size:14px">' + I('check', 's') + 'Packed, ready</span></div>') + '</div>'; }
+  return status() + '<div class="body"><div class="ghead"><div class="who"><b style="font-size:20px">Orders</b><span>Piassa Phones</span></div><span class="sp"></span><span class="round">' + I('search') + '</span></div>' +
+  '<div class="chips"><span class="chip on">To pack (3)</span><span class="chip">Ready (1)</span><span class="chip">Picked up</span><span class="chip">Done</span></div><div class="pad">' +
+  oc('phone', 'Smartphone 128 GB, blue', '128 GB', 'Tabor', '14:00', true) + oc('watch2', 'Smart watch, white', 'White', 'Atote', '15:30') + oc('watch', 'Smart watch, black', 'Black', 'Piassa', '16:00') +
+  '<div class="row sub" style="margin-top:12px;gap:6px">' + I('wallet', 's') + 'Money for ETEL Pay orders is held until the buyer has it.</div></div></div>' + stabs(1);
+}]);
+
+var board = document.getElementById('board');
+if ((new URLSearchParams(location.search).get('set') || '1') === '2') SCR = SCR2;
+SCR.forEach(function (s) {
+  var c = document.createElement('div'); c.className = 'col';
+  c.innerHTML = '<div class="cap">' + s[0] + '<small>' + s[1] + '</small></div><div class="phone ' + s[2] + '">' + s[3]() + '</div>';
+  board.appendChild(c);
+});
+</script>
+</body>
+</html>
