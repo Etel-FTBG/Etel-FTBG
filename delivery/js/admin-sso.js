@@ -30,10 +30,7 @@
       Auth.save(res.data);
       var u = Auth.getUser();
       if (!u || u.role !== 'admin') { showAlert('This sign-in is for administrators only.'); return; }
-      var target = 'admin.html';
-      var sr = u.staff_role ? String(u.staff_role).trim().toLowerCase() : '';
-      var map = (typeof STAFF_LANDING !== 'undefined') ? STAFF_LANDING : {};
-      if (sr && map[sr]) target += '?landing=' + encodeURIComponent(map[sr]);
+      var target = window.EtelAdminChoose ? EtelAdminChoose.next(u) : 'admin.html';   // same rule as the password sign-in (js/admin-choose.js)
       showAlert('Welcome! Signing in via EtelID...', 'ok');
       setTimeout(function () { location.href = target; }, 600);
     } catch (e) { showAlert('Could not finish the sign-in. Please try again.'); }

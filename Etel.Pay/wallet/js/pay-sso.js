@@ -48,6 +48,14 @@
     x.onclick = go;
     b.parentNode.insertBefore(x, b.nextSibling);
   }
-  function start() { addButton(); if (got) redeem(got); }
+    /* ?sso=auto (from the "Which admin?" screen on admin.etel.et): start "Continue with EtelID" by itself, once per minute at most (no loop if EtelID refuses) */
+  function autoStart() {
+    if (got || !/[?&]sso=auto(&|$)/.test(location.search)) return;
+    var AK = KEY + '_auto', last = 0; try { last = parseInt(sessionStorage.getItem(AK) || '0', 10) || 0; } catch (e) { /* ignore */ }
+    if (Date.now() - last < 60000) return;
+    try { sessionStorage.setItem(AK, String(Date.now())); } catch (e) { /* ignore */ }
+    go();
+  }
+function start() { addButton(); if (got) redeem(got); else autoStart(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

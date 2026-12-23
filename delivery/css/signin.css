@@ -224,3 +224,6 @@ body.si-staff #si-sso-slot .del-auth-sso:hover{background:var(--si-tint);border-
 body.si-staff #si-sso-slot .del-auth-sso .si-ic{width:22px;height:22px;color:var(--si-ink)}
 body.si-staff .si-secure{flex-wrap:wrap;gap:6px 18px}
 body.si-staff .si-new{margin-top:16px}
+
+/* the admin diagnostics button (core.js shows it to a signed-in admin) must not float over a sign-in page */
+body.si-login #_diag_fab,body.si-login #_diag_panel{display:none!important}
