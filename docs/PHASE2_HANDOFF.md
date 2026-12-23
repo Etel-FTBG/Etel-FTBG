@@ -1180,3 +1180,6 @@ Order, one draft PR each:
 - E8 Saved + recently viewed + For you, Deals (G17, G11).
 - E9 Sell on ETEL Gebeya page (G8).
 - E10 Seller panel: today, add product, orders to pack (G18, G19, G20).
+
+## Old logo in the five phone apps (23 Dec 2026)
+- Dagi: the apps from the master page (etel.et) have the old logo. Cause: the logo is inside each APK. The five PWABuilder apps (Delivery, Ride, Driver, Courier, Service) on the server are from 16 Aug, before the new logo. The website already serves the new icons. Fix: build the five again in PWABuilder with the same signing key and upload them. Steps in `docs/TWA_REBUILD.md`. No code change.
