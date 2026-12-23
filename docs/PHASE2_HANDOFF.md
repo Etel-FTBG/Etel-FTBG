@@ -1183,3 +1183,7 @@ Order, one draft PR each:
 
 ## Old logo in the five phone apps (23 Dec 2026)
 - Dagi: the apps from the master page (etel.et) have the old logo. Cause: the logo is inside each APK. The five PWABuilder apps (Delivery, Ride, Driver, Courier, Service) on the server are from 16 Aug, before the new logo. The website already serves the new icons. Fix: build the five again in PWABuilder with the same signing key and upload them. Steps in `docs/TWA_REBUILD.md`. No code change.
+
+## Service page own manifest (23 Dec 2026)
+- The Service page linked no manifest, so the Delivery manifest was added to it by `core.js`. Now `servicegiver.html` links `manifest-service.json`. PWABuilder finds the Service name, start page and logo by itself. Cache `etel-v444`.
+- Not tested: PWABuilder, a real phone. Old and not fixed here: `ui_servicegiver_order_details.js` fails (it fails on main too).

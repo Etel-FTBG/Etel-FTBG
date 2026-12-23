@@ -421,6 +421,7 @@ jobs:
           python3 delivery/tests/ci/check_driver_desktop.py
           python3 delivery/tests/ci/check_driver_offers.py
           python3 delivery/tests/ci/check_driver_profile.py
+          python3 delivery/tests/ci/check_service_manifest.py
           python3 delivery/tests/ci/check_ride_r10.py
           python3 delivery/tests/ci/check_ride_r11.py
           python3 delivery/tests/ci/check_ride_sms_other.py
