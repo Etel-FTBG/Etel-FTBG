@@ -40,7 +40,7 @@
             style();
             var el = document.createElement("div");
             el.id = "etel-2fa-overlay";
-            el.className = "e2" + (document.body.classList.contains("dark-theme") ? " dark" : "");
+            el.className = "e2" + ((document.body.classList.contains("dark-theme") || document.documentElement.getAttribute("data-theme") === "dark") ? " dark" : "");   // sign-in pages mark the body, the Agent app marks <html>
             el.setAttribute("role", "dialog");
             el.setAttribute("aria-modal", "true");
             el.setAttribute("aria-labelledby", "etel-2fa-title");
@@ -53,7 +53,7 @@
                 '<div class="e2-boxes" id="e2-boxes">' + boxes + '</div>' +
                 '<input class="e2-backup e2-hide" id="etel-2fa-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="Backup code">' +
                 '<button type="button" class="e2-link" id="e2-mode">Use a backup code instead</button>' +
-                '<div class="e2-note"><svg aria-hidden="true"><use href="img/etel-icons.svg#i-shield"/></svg><span>ETEL never asks for this code by phone call. Do not share it.</span></div>' +
+                '<div class="e2-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>ETEL never asks for this code by phone call. Do not share it.</span></div>' +
                 '<button type="submit" class="e2-go" id="e2-go" disabled>Verify</button></form></div>';
             el.querySelector("#etel-2fa-msg").textContent = message || "Open your authenticator app and type the 6-digit code.";
             document.body.appendChild(el);

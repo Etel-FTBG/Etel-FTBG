@@ -94,10 +94,34 @@ const audit = () => {
     t(tag + 'no page error', errs.length === 0, errs.join('|'));
     await ctx.close();
   }
-  // the two-step code field still appears
-  { const { ctx, p } = await open({ lang: 'en', login: () => ({ success: false, message: 'Enter your code', requires_2fa: true }) });
-    await p.fill('[name=ident]', '911000001'); await p.fill('[name=pw]', 'x-pass-1'); await p.click('#lb'); await p.waitForTimeout(900);
-    t('two-step: the code field appears after the server asks', !!(await p.$('[name=totp]'))); await ctx.close(); }
+  // the two-step code: the ONE 6-box screen, and nothing typed is lost
+  { const mk = o => open(Object.assign({ lang: 'en', login: b => (b.totp_code ? { success: true, data: { token: 'tok-2fa', user: { id: 1, role: 'customer', name: 'Hana' } } } : { success: false, requires_2fa: true, message: 'Enter the 6-digit code from your authenticator app (or a backup code).' }) }, o));
+    const { ctx, p, calls, errs } = await mk({});
+    await p.fill('[name=ident]', '911 000 001'); await p.fill('[name=pw]', 'right-pass'); await p.click('#lb'); await p.waitForTimeout(700);
+    t('two-step: the 6-box code screen opens', await p.evaluate(() => !!document.getElementById('etel-2fa-overlay') && document.querySelectorAll('.e2-b').length === 6));
+    t('two-step: the phone and password behind it are still filled', await p.evaluate(() => document.querySelector('[name=ident]').value === '911 000 001' && document.querySelector('[name=pw]').value === 'right-pass'));
+    await p.keyboard.type('482917'); await p.click('#e2-go'); await p.waitForTimeout(1500);
+    const sent = calls.filter(c => c.action === 'etelid_login');
+    t('two-step: the second call carries the code and the same password', sent.length === 2 && sent[1].totp_code === '482917' && sent[1].password === 'right-pass' && sent[1].identifier === '911000001', JSON.stringify(sent));
+    t('two-step: the Agent then loads', calls.some(c => c.action === 'fa_agent_me') && !!(await p.$('.nav')));
+    t('two-step: no page error', errs.length === 0, errs.join('|')); await ctx.close(); }
+  { const { ctx, p, calls } = await open({ lang: 'en', login: () => ({ success: false, requires_2fa: true, message: 'Enter the code' }) });
+    await p.fill('[name=ident]', '911000001'); await p.fill('[name=pw]', 'right-pass'); await p.click('#lb'); await p.waitForTimeout(600);
+    await p.click('#etel-2fa-cancel'); await p.waitForTimeout(400);
+    t('two-step Back: the screen closes, the button works again and the phone and password are still there', await p.evaluate(() => !document.getElementById('etel-2fa-overlay') && !document.getElementById('lb').disabled && document.querySelector('[name=ident]').value === '911000001' && document.querySelector('[name=pw]').value === 'right-pass'));
+    t('two-step Back: nothing more was sent', calls.filter(c => c.action === 'etelid_login').length === 1); await ctx.close(); }
+  { let n = 0; const { ctx, p } = await open({ lang: 'en', login: b => { if (!b.totp_code) return { success: false, requires_2fa: true, message: 'Enter the code' }; n++; return n === 1 ? { success: false, requires_2fa: true, message: 'That code is not right. Try again.' } : { success: true, data: { token: 't', user: { id: 1, role: 'customer' } } }; } });
+    await p.fill('[name=ident]', '911000001'); await p.fill('[name=pw]', 'right-pass'); await p.click('#lb'); await p.waitForTimeout(600);
+    await p.keyboard.type('111111'); await p.click('#e2-go'); await p.waitForTimeout(800);
+    t('two-step wrong code: the screen comes back with the new message and empty boxes', await p.evaluate(() => !!document.getElementById('etel-2fa-overlay') && /not right/.test(document.getElementById('etel-2fa-msg').textContent) && Array.from(document.querySelectorAll('.e2-b')).every(b => b.value === ''))); await ctx.close(); }
+  for (const scheme of ['light', 'dark']) { const { ctx, p } = await open({ lang: 'en', scheme, login: () => ({ success: false, requires_2fa: true, message: 'Enter the code' }) });
+    await p.fill('[name=ident]', '911000001'); await p.fill('[name=pw]', 'right-pass'); await p.click('#lb'); await p.waitForTimeout(600);
+    t('two-step ' + scheme + ': the code screen follows the Agent theme and is AA readable', await p.evaluate(() => document.getElementById('etel-2fa-overlay').classList.contains('dark') === (document.documentElement.getAttribute('data-theme') === 'dark')) && (await p.evaluate(contrast, '.e2-top p')).ratio >= 4.5 && (await p.evaluate(contrast, '.e2-note span')).ratio >= 4.5 && (await p.evaluate(contrast, '.e2-link')).ratio >= 4.5);
+    t('two-step ' + scheme + ': the shield icon is drawn (no missing picture)', await p.evaluate(() => { const s = document.querySelector('.e2-note svg'); return !!s && s.querySelectorAll('path').length === 2 && s.getBoundingClientRect().width > 10; })); await ctx.close(); }
+  // a wrong password keeps the phone that was typed
+  { const { ctx, p } = await open({ lang: 'en', login: () => ({ success: false, message: 'Invalid credentials' }) });
+    await p.fill('[name=ident]', 'EG-123456'); await p.fill('[name=pw]', 'bad-pass'); await p.click('#lb'); await p.waitForTimeout(700);
+    t('a wrong password keeps the phone or EtelID that was typed (and the +251 chip stays hidden for an EtelID)', await p.evaluate(() => document.querySelector('[name=ident]').value === 'EG-123456' && document.getElementById('slpre').hidden === true && /Invalid/.test(document.querySelector('.sl-sheet .err').textContent))); await ctx.close(); }
   // a good sign-in goes on to the app
   { const { ctx, p, calls } = await open({ lang: 'en', login: () => ({ success: true, data: { token: 'tok2', user: { id: 1, role: 'customer', name: 'Hana' } } }) });
     await p.fill('[name=ident]', '911000001'); await p.fill('[name=pw]', 'good-pass'); await p.click('#lb'); await p.waitForTimeout(1500);
