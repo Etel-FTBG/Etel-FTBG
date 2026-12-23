@@ -266,6 +266,13 @@
     }).join('');
   }
 
+  // Every company number on the page comes from this list (never typed in the HTML).
+  function renderCounts(companies) {
+    var live = companies.filter(function (c) { return c.status === 'live'; }).length;
+    var els = document.querySelectorAll('[data-co-count]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = els[i].getAttribute('data-co-count') === 'live' ? live : companies.length;
+  }
+
   async function init() {
     var res;
     try {
@@ -274,6 +281,7 @@
       if (!data.ok && !data.success) throw new Error('bad response');
       notifyBot = data.data.notify_bot || '';
       var companies = data.data.companies.slice().sort(function (a, b) { return (b.status === 'live') - (a.status === 'live'); });   // live first (stable)
+      renderCounts(companies);
       renderNavDropdown(companies);
       renderMobileNav(companies);
       renderCoCardGrid(companies);
