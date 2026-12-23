@@ -30,3 +30,8 @@ If the first package or its key file is lost: tell Claude. Then the plan is a ne
 ## Also seen
 - `ኢE_Etel.apk` (the file the master page offers) is the 28 Nov build. The in-app updater reads `/delivery/app/version.json` and `/delivery/app/etel.apk` (4 Dec build, 1.7.0, code 18). They are two different files. Upload the same newest build to both if you want them to match.
 - The five apps open `https://ethelmarket.com/...` addresses. That is fine; the apps do not need the short names to show the new logo.
+
+## Service page manifest (23 Dec 2026)
+- `servicegiver.html` had no manifest link, so `core.js` (pwaInit) added the DELIVERY manifest (`manifest.php`) to it. PWABuilder and "Install app" on the Service page therefore got the Delivery name, start page and logo. Now the page links `manifest-service.json` (before `core.js`), so PWABuilder finds the Service manifest by itself. Still type the Manifest URL and Icon URLs from the table when you build, to be safe.
+- `sw.js` cache `etel-v444` (the service worker keeps a copy of `servicegiver.html`). Guard `check_service_manifest.py`, browser test `tests/ui_service_manifest.js`.
+- The old installed Service web app (not the phone app) keeps its old manifest until the person opens the page online once and the cache updates.
