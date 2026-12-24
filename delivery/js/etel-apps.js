@@ -19,7 +19,7 @@ var LIST = [
   { id: 'madeya',   name: 'EtelMadeya',     url: short ? 'https://gas.etel.et/'                        : '/EtelMadeya/' },
   { id: 'delivery', name: 'Etel Delivery',  url: short ? 'https://delivery.etel.et/delivery/customer.html' : '/delivery/customer.html' },
   { id: 'ride',     name: 'Etel Ride',      url: 'https://ride.etel.et/' },
-  { id: 'driver',   name: 'Etel Driver',    url: 'https://ride.etel.et/driver/' }
+  { id: 'driver',   name: 'Etel Driver',    url: 'https://driver.etel.et/' }
 ];
 var over = window.ETEL_APPS_URLS || {};
 var items = [];
