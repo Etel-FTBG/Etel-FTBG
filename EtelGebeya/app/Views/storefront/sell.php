@@ -36,7 +36,7 @@ ob_start();
   <div class="sell-box">
     <div style="text-align:center;margin-bottom:1.5rem">
       <div style="font-size:2.5rem;margin-bottom:.5rem" aria-hidden="true"><i class="bi bi-shop"></i></div>
-      <h1 style="font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,#FFE066,#D4AF37);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text"><?= e(t('storefront.footer.become_vendor')) ?></h1>
+      <h1 style="font-size:1.8rem;font-weight:900;color:var(--text)"><?= e(t('storefront.footer.become_vendor')) ?></h1>
       <p style="color:var(--text2);margin-top:.5rem"><?= e(t('storefront.sell.subtitle')) ?></p>
     </div>
 

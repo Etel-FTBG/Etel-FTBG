@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Etel-ID (id.etel.et) - PREMIUM mock-up (draft)</title>
+<style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; background: #DDE3EE; color: #061230; font-variant-numeric: tabular-nums; }
+.board { display: flex; flex-wrap: wrap; row-gap: 40px; width: 2250px; gap: 36px; padding: 40px 40px 28px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.cap { min-height: 86px; font-size: 16px; font-weight: 700; color: #061230; }
+.cap small { display: block; font-weight: 400; font-size: 13px; color: #4A5573; margin-top: 2px; max-width: 390px; line-height: 1.35; }
+.phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #0A1022, 0 18px 40px rgba(6,18,48,.25); background: var(--bg); color: var(--t); }
+.light { --bg:#F4F6FA; --s:#FFFFFF; --s2:#F0F3F8; --t:#061230; --t2:#4A5573; --t3:#6B7591; --b:#E3E7EF; --g:#B8860B; --gt:#8A6100; --tint:#FDF3D3; --ok:#0F7552; --okBg:#E5F5EE; }
+.dark { --bg:#0D0F14; --s:#161A23; --s2:#1C212C; --t:#EEF1F7; --t2:#A9B1C3; --t3:#8F99AD; --b:#272D39; --g:#F6C22B; --gt:#F6C22B; --tint:#2C2715; --ok:#4CC796; --okBg:#18302A; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 16px; height: 16px; }
+.status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 700; position: absolute; top: 0; left: 0; right: 0; z-index: 6; }
+.body { position: absolute; top: 44px; left: 0; right: 0; bottom: 64px; overflow: visible; }
+.body.full { bottom: 0; }
+.pad { padding: 0 16px; }
+.sp { flex: 1; }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--s); color: var(--t); display: inline-flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 2px 8px rgba(6,18,48,.08); flex: none; }
+.round em { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; border-radius: 10px; background: #F6C22B; color: #061230; font-style: normal; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+.ghead { display: flex; align-items: center; gap: 10px; padding: 6px 16px 0; height: 56px; }
+.ghead img { width: 40px; height: 40px; border-radius: 50%; }
+.ghead .who b { display: block; font-size: 16px; }
+.ghead .who span { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 2px; }
+.search { margin: 10px 16px 0; height: 48px; border-radius: 14px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--t3); font-size: 16px; white-space: nowrap; overflow: hidden; }
+.search .ic { color: var(--t2); }
+.hero { margin: 12px 16px 0; height: 170px; border-radius: 20px; overflow: hidden; position: relative; }
+.hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,18,48,.88) 0%, rgba(6,18,48,.55) 60%, rgba(6,18,48,.1) 100%); }
+.hero .ht { position: absolute; left: 16px; top: 16px; right: 110px; color: #fff; }
+.hero .k { font-size: 13px; font-weight: 700; color: #F6C22B; letter-spacing: .3px; }
+.hero h3 { font-size: 22px; line-height: 1.15; margin-top: 4px; }
+.hero p { font-size: 13px; color: #D6DCEA; margin-top: 4px; }
+.hero .hb { position: absolute; left: 16px; bottom: 14px; height: 36px; padding: 0 14px; border-radius: 18px; background: #F6C22B; color: #061230; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.dots3 { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 4px; } .dots3 i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.5); } .dots3 i:first-child { width: 16px; background: #F6C22B; }
+.cats { display: flex; gap: 12px; padding: 14px 16px 0; overflow: hidden; }
+.cat { width: 58px; flex: none; text-align: center; font-size: 13px; color: var(--t); }
+.cat img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; display: block; margin-bottom: 4px; border: 2px solid var(--s); box-shadow: 0 2px 8px rgba(6,18,48,.1); }
+.sec { display: flex; align-items: baseline; padding: 16px 16px 0; }
+.sec b { font-size: 18px; }
+.sec a { margin-left: auto; font-size: 14px; color: var(--gt); font-weight: 700; text-decoration: none; }
+.shops { display: flex; gap: 10px; padding: 10px 16px 0; overflow: hidden; }
+.shopc { width: 220px; flex: none; background: var(--s); border-radius: 16px; overflow: hidden; border: 1px solid var(--b); }
+.shopc .cv { height: 78px; position: relative; } .shopc .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.logo { width: 44px; height: 44px; border-radius: 12px; background: #061230; color: #F6C22B; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--s); }
+.shopc .logo { position: absolute; left: 10px; bottom: -20px; }
+.shopc .si { padding: 24px 10px 10px; }
+.shopc .si b { font-size: 14px; display: flex; align-items: center; gap: 4px; }
+.vt { color: var(--ok); display: inline-flex; }
+.shopc .si span { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 4px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 16px 0; }
+.pc { background: var(--s); border-radius: 16px; overflow: hidden; border: 1px solid var(--b); position: relative; }
+.pc .pi { height: 150px; background: #fff; position: relative; } .pc .pi img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc .fav { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.92); color: #061230; display: flex; align-items: center; justify-content: center; }
+.pc .badge { position: absolute; top: 8px; left: 8px; height: 24px; border-radius: 12px; background: #061230; color: #F6C22B; font-size: 13px; font-weight: 700; padding: 0 8px; display: flex; align-items: center; }
+.pc .pb { padding: 8px 10px 10px; }
+.pc .pn { font-size: 14px; line-height: 1.25; height: 35px; overflow: hidden; }
+.pc .pr { font-size: 16px; font-weight: 700; margin-top: 4px; }
+.pc .pr s { font-size: 13px; color: var(--t3); font-weight: 400; margin-left: 4px; }
+.pc .pm { font-size: 13px; color: var(--t2); margin-top: 4px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+.pc .pm .ic { color: var(--g); }
+.pc .del { font-size: 13px; color: var(--ok); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 5; }
+.tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--t3); position: relative; }
+.tabs div.on { color: var(--gt); font-weight: 700; } .tabs div.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--g); }
+.tabs em { position: absolute; top: 6px; left: 54%; min-width: 18px; height: 18px; border-radius: 9px; background: #F6C22B; color: #061230; font-style: normal; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; }
+.btn.gold { background: #F6C22B; color: #061230; }
+.btn.line { border: 1.5px solid var(--b); background: var(--s); color: var(--t); }
+.btn.navy { background: #061230; color: #fff; }
+h2 { font-size: 24px; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--t2); }
+.card { background: var(--s); border: 1px solid var(--b); border-radius: 16px; padding: 12px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.chip { height: 36px; border-radius: 18px; border: 1px solid var(--b); background: var(--s); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; white-space: nowrap; flex: none; }
+.chip.on { border-color: var(--g); background: var(--tint); color: var(--gt); font-weight: 700; }
+.chips { display: flex; gap: 8px; padding: 10px 16px 0; overflow: hidden; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; background: var(--s); border-top: 1px solid var(--b); padding: 10px 16px 16px; display: flex; gap: 10px; z-index: 5; }
+.trust { display: flex; gap: 12px; padding: 10px 0; align-items: flex-start; }
+.trust + .trust { border-top: 1px solid var(--b); }
+.trust .ti { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--gt); display: flex; align-items: center; justify-content: center; flex: none; }
+.trust b { font-size: 14px; display: block; } .trust span { font-size: 13px; color: var(--t2); }
+.soon { font-size: 13px; font-weight: 700; color: var(--t2); background: var(--s2); border-radius: 10px; padding: 2px 8px; }
+.pay { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-height: 56px; }
+.pay + .pay { border-top: 1px solid var(--b); }
+.pay .pl { width: 40px; height: 40px; border-radius: 10px; background: var(--s2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--t2); flex: none; }
+.radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--b); margin-left: auto; flex: none; }
+.radio.on { border: 7px solid var(--g); }
+.steps { display: flex; gap: 6px; margin-top: 10px; }
+.steps div { flex: 1; } .steps i { display: block; height: 4px; border-radius: 2px; background: var(--b); }
+.steps div.done i { background: var(--ok); } .steps div.now i { background: var(--g); }
+.steps span { display: block; font-size: 13px; color: var(--t3); margin-top: 4px; line-height: 1.2; } .steps div.now span { color: var(--t); font-weight: 700; }
+.am, .am * { font-family: 'Noto Sans Ethiopic', Outfit, sans-serif; }
+.foot { width: 2170px; font-size: 13px; color: #4A5573; padding: 0 40px 30px; line-height: 1.5; }
+.foot b { color: #061230; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 12px; }
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<div class="foot"><b>DRAFT for approval.</b> Colours: <span class="sw" style="background:#F6C22B"></span>gold = the ONE main button + money <span class="sw" style="background:#B8860B"></span>dark gold = selected, active tab, links (readable) <span class="sw" style="background:#0F7552"></span>green = verified, safe, on <span class="sw" style="background:#061230"></span>navy = text and base. Font Outfit + Noto Sans Ethiopic only. No emoji, no colour fades on buttons. Names, numbers and the ID card details are SAMPLES (not a real person). Amharic is a DRAFT for a native speaker.</div>
+<style>
+.idc { margin: 12px 16px 0; height: 214px; border-radius: 20px; background: #061230; color: #fff; position: relative; overflow: hidden; box-shadow: 0 14px 30px rgba(6,18,48,.28); }
+.idc .ring { position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(246,194,43,.25); }
+.idc .ring2 { position: absolute; right: -20px; top: -20px; width: 140px; height: 140px; border-radius: 50%; border: 1px solid rgba(246,194,43,.18); }
+.idc .top { display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; font-size: 13px; color: #C9D0E0; }
+.idc .top img { width: 28px; height: 28px; border-radius: 50%; }
+.idc .top b { color: #fff; font-size: 14px; }
+.idc .mid { display: flex; gap: 14px; padding: 14px 16px 0; align-items: center; }
+.idc .ph { width: 72px; height: 88px; border-radius: 12px; background: #1B2A55; border: 2px solid #F6C22B; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #F6C22B; flex: none; }
+.idc .nm b { font-size: 20px; display: block; line-height: 1.15; }
+.idc .nm .am { font-size: 15px; color: #E3E7EF; }
+.idc .nm .eid { font-size: 16px; font-weight: 700; color: #F6C22B; letter-spacing: 1px; margin-top: 6px; }
+.idc .bot { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9D0E0; }
+.idc .qr { position: absolute; right: 16px; bottom: 12px; width: 58px; height: 58px; background: #fff; border-radius: 8px; padding: 5px; }
+.ok { display: inline-flex; align-items: center; gap: 4px; background: rgba(76,199,150,.16); color: #4CC796; border-radius: 10px; padding: 2px 8px; font-weight: 700; font-size: 13px; }
+.qa { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; padding: 12px 16px 0; }
+.qa div { background: var(--s); border: 1px solid var(--b); border-radius: 14px; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; text-align: center; line-height: 1.15; }
+.qa div .ic { color: var(--gt); }
+.qa div.on { background: #F6C22B; border-color: #F6C22B; color: #061230; } .qa div.on .ic { color: #061230; }
+.apps { display: flex; gap: 10px; padding: 10px 16px 0; overflow: hidden; }
+.app { width: 66px; flex: none; text-align: center; font-size: 13px; }
+.app img { width: 56px; height: 56px; border-radius: 16px; display: block; margin: 0 auto 4px; background: #061230; }
+.app.soon img { opacity: .45; } .app.soon span { color: var(--t3); }
+.lrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 60px; }
+.lrow + .lrow { border-top: 1px solid var(--b); }
+.lrow .li { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--gt); display: flex; align-items: center; justify-content: center; flex: none; }
+.lrow b { font-size: 15px; display: block; } .lrow span.s { font-size: 13px; color: var(--t2); }
+.st { margin-left: auto; font-size: 13px; font-weight: 700; border-radius: 10px; padding: 3px 9px; white-space: nowrap; }
+.st.on { background: var(--okBg); color: var(--ok); } .st.off { background: #FDECEC; color: #B3261E; } .st.wait { background: var(--s2); color: var(--t2); }
+.tog { width: 48px; height: 28px; border-radius: 14px; background: var(--b); position: relative; margin-left: auto; flex: none; } .tog i { position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.tog.on { background: var(--ok); } .tog.on i { left: 23px; }
+.score { width: 88px; height: 88px; border-radius: 50%; background: conic-gradient(#F6C22B 0 60%, var(--b) 60% 100%); display: flex; align-items: center; justify-content: center; flex: none; }
+.score div { width: 70px; height: 70px; border-radius: 50%; background: var(--s); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+</style>
+<script>
+var U = '../../../delivery/img/etel-icons.svg#i-';
+function I(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '"><use href="' + U + n + '"/></svg>'; }
+function T(en, am, A) { return A ? am : en; }
+function status(c) { return '<div class="status"' + (c ? ' style="color:' + c + '"' : '') + '><span>9:41</span><span>4G &nbsp;80%</span></div>'; }
+function qr(sz) { var s = '<svg viewBox="0 0 21 21" width="100%" height="100%" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/>'; var seed = 7; function r() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; } for (var y = 0; y < 21; y++) for (var x = 0; x < 21; x++) { var f = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13); if (f) { var a = x > 13 ? x - 14 : x, b = y > 13 ? y - 14 : y; if (a === 0 || a === 6 || b === 0 || b === 6 || (a > 1 && a < 5 && b > 1 && b < 5)) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#061230"/>'; } else if (r() > .52) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#061230"/>'; } return s + '</svg>'; }
+function idcard(A) {
+  return '<div class="idc"><div class="ring"></div><div class="ring2"></div><div class="top"><img src="../../../EtelId/public/images/etel-master-coin-512.webp" alt=""><b>Etel-ID</b><span>· ' + T('Etel Group, Hawassa', 'ኢትኤል ቡድን፣ ሀዋሳ', A) + '</span></div>' +
+    '<div class="mid"><div class="ph">HB</div><div class="nm"><b>Hana Bekele</b><span class="am">ሃና በቀለ</span><div class="eid">EG-2026-00007</div></div></div>' +
+    '<div class="bot"><span class="ok">' + I('check', 's') + T('Verified', 'የተረጋገጠ', A) + '</span><span>' + T('Valid to Nov 2031', 'እስከ 2031 የሚያገለግል', A) + '</span></div><div class="qr">' + qr() + '</div></div>';
+}
+function tabs(on, A) {
+  var t = [['home', T('Home', 'መነሻ', A)], ['idcard', T('Card', 'ካርድ', A)], ['grid', T('Apps', 'መተግበሪያዎች', A)], ['shield', T('Security', 'ደህንነት', A)], ['user', T('Profile', 'መገለጫ', A)]];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function head(t, s) { return '<div class="ghead"><span class="round">' + I('left') + '</span><div class="who"><b>' + t + '</b><span>' + s + '</span></div></div>'; }
+function app(img, n, soon) { return '<div class="app' + (soon ? ' soon' : '') + '"><img src="../../../EtelGroup/icons/brand/' + img + '.webp" alt=""><span>' + n + '</span></div>'; }
+function lrow(ic, t, s, right) { return '<div class="lrow"><span class="li">' + I(ic) + '</span><div style="min-width:0"><b>' + t + '</b><span class="s">' + s + '</span></div>' + (right || '') + '</div>'; }
+function home(A) {
+  return status() + '<div class="body' + (A ? ' am' : '') + '"><div class="ghead"><img src="../../../EtelId/public/images/etel-master-coin-512.webp" alt=""><div class="who"><b>' + T('Hello, Hana', 'ሰላም፣ ሃና', A) + '</b><span>' + T('Your Etel-ID', 'የእርስዎ Etel-ID', A) + '</span></div><span class="sp"></span><span class="round">' + I('bell') + '<em>1</em></span></div>' + idcard(A) +
+    '<div class="qa"><div class="on">' + I('columns') + T('Show my QR', 'QR አሳይ', A) + '</div><div>' + I('file') + T('Print card', 'ካርድ አትም', A) + '</div><div>' + I('download') + T('Save to phone', 'ወደ ስልክ', A) + '</div><div>' + I('share') + T('Share link', 'ሊንክ አጋራ', A) + '</div></div>' +
+    '<div class="card row" style="margin:12px 16px 0;background:var(--tint);border-color:transparent"><span style="color:var(--gt)">' + I('shield') + '</span><div style="flex:1"><b style="font-size:14px">' + T('Protect your account', 'መለያዎን ይጠብቁ', A) + '</b><div class="sub">' + T('Turn on two-step sign-in (1 minute)', 'ባለሁለት ደረጃ መግቢያ ያብሩ (1 ደቂቃ)', A) + '</div></div><span class="btn gold" style="height:40px;padding:0 14px;font-size:14px">' + T('Turn on', 'አብራ', A) + '</span></div>' +
+    '<div class="sec"><b>' + T('Your ETEL apps', 'የETEL መተግበሪያዎች', A) + '</b><a href="#">' + T('All', 'ሁሉም', A) + '</a></div><div class="apps">' + app('etel-ride', 'Ride') + app('etel-delivery', 'Delivery') + app('etel-madeya', 'Madeya') + app('etel-gebeya', 'Gebeya', 1) + app('etel-pay', 'ETEL Pay', 1) + '</div>' +
+    '<div class="pad" style="margin-top:12px"><div class="card" style="padding:2px 12px">' + lrow('idcard', T('NFC card linked', 'NFC ካርድ ተያይዟል', A), T('Last tap: today 08:40, Piassa', 'መጨረሻ: ዛሬ 08:40', A), '<span class="st on">' + T('Active', 'ንቁ', A) + '</span>') + '</div></div></div>' + tabs(0, A);
+}
+var SCR = [];
+SCR.push(['I1. Sign in (Etel-ID)', 'The SAME look as the approved ETEL sign-in (navy, white card, one gold button), with the master coin once. Phone or Etel-ID + password, keep me signed in. "Use fingerprint" only when the person set it up (passkeys exist in the code, 0 used today).', 'light', function () {
+  return status('#fff') + '<div class="body full"><div style="background:#061230;color:#fff;margin-top:-44px;padding:60px 20px 26px;text-align:center"><img src="../../../EtelId/public/images/etel-master-coin-512.webp" style="width:104px;height:104px;border-radius:50%;box-shadow:0 14px 30px rgba(0,0,0,.4)"><h2 style="margin-top:12px;font-size:26px">Your <span style="color:#F6C22B">Etel-ID</span></h2><p style="color:#C9D0E0;font-size:14px;margin-top:4px">One account for every ETEL service</p></div>' +
+  '<div class="pad" style="margin-top:-12px"><div class="card" style="padding:16px;border-radius:20px"><div class="sub">Phone number or Etel-ID</div><div class="search" style="margin:6px 0 0;color:var(--t)"><b style="font-size:16px">+251</b><span style="width:1px;height:22px;background:var(--b)"></span>91 123 4567</div><div class="sub" style="margin-top:12px">Password</div><div class="search" style="margin:6px 0 0;color:var(--t)">' + I('lock') + '<b style="letter-spacing:3px">••••••••</b><span class="sp"></span>' + I('eye') + '</div>' +
+  '<div class="row" style="margin-top:12px;font-size:14px"><span style="width:22px;height:22px;border-radius:6px;background:#F6C22B;color:#061230;display:flex;align-items:center;justify-content:center">' + I('check', 's') + '</span>Keep me signed in<span class="sp"></span><b style="color:var(--gt)">Forgot password?</b></div>' +
+  '<div class="btn gold" style="margin-top:16px">Sign in</div><div class="btn line" style="margin-top:10px">' + I('lock', 's') + 'Use fingerprint</div></div>' +
+  '<div style="text-align:center;margin-top:16px;font-size:14px" class="sub">New to ETEL? <b style="color:var(--gt)">Create your Etel-ID</b></div><div class="row sub" style="justify-content:center;margin-top:10px;gap:14px;font-size:13px"><span class="row" style="gap:4px">' + I('shield', 's') + 'Secure Etel-ID</span><span class="row" style="gap:4px">' + I('help', 's') + 'Help</span></div></div></div>';
+}]);
+SCR.push(['I2. Create your Etel-ID (step 1 of 3)', 'Three short steps with a bar: you, your phone, your password. Only what is needed now: the full KYC (photo, Fayda) comes later, when a service needs it. Amharic name optional.', 'light', function () {
+  function f(l, v, ph) { return '<div class="sub" style="margin-top:12px">' + l + '</div><div class="search" style="margin:6px 0 0;' + (ph ? '' : 'color:var(--t)') + '">' + v + '</div>'; }
+  return status() + '<div class="body full">' + head('Create your Etel-ID', 'Step 1 of 3 · About you') + '<div class="pad"><div class="steps" style="margin-top:2px"><div class="now"><i></i><span>You</span></div><div><i></i><span>Phone code</span></div><div><i></i><span>Password</span></div></div>' +
+  f('Full name (as on your ID)', 'Hana Bekele') + f('Name in Amharic (optional)', 'ሃና በቀለ') + f('Date of birth', '12 April 1998') + '<div class="sub" style="margin-top:12px">Sex</div><div class="row" style="gap:8px;margin-top:6px"><span class="chip on">Female</span><span class="chip">Male</span></div>' + f('Region and city', 'Sidama · Hawassa') +
+  '<div class="card row" style="margin-top:14px;background:var(--tint);border-color:transparent"><span style="color:var(--gt)">' + I('lock') + '</span><span style="font-size:14px">Your details stay private. Services see only what you allow.</span></div></div>' +
+  '<div class="bar"><div class="btn gold" style="flex:1">Continue</div></div></div>';
+}]);
+SCR.push(['I3. Home (premium, light)', 'Like a modern wallet: your digital ID card first (photo, name EN/AM, Etel-ID, Verified, QR). 4 big actions. A clear nudge to turn on two-step sign-in (only 1 of 21 members has it today). Your ETEL apps in one row. NFC card status.', 'light', function () { return home(false); }]);
+SCR.push(['I4. Home (dark)', 'The same page in dark mode: navy card on carbon, gold only on the main things.', 'dark', function () { return home(false); }]);
+SCR.push(['I5. My card', 'The full card: tap to flip front/back, a big QR for verifying, the public verify link. The NFC card with its last taps, and "Lost card? Block it now" (one tap, then we ask why).', 'light', function () {
+  return status() + '<div class="body">' + head('My Etel-ID card', 'Tap the card to flip it') + idcard() +
+  '<div class="card" style="margin:12px 16px 0;text-align:center"><div style="width:180px;height:180px;margin:0 auto">' + qr() + '</div><b style="display:block;margin-top:8px">Scan to verify</b><span class="sub">id.etel.et/verify/EG-2026-00007</span></div>' +
+  '<div class="pad" style="margin-top:12px"><div class="card" style="padding:2px 12px">' + lrow('idcard', 'NFC card · Active', 'Tapped 3 times · last today 08:40', '<span class="st on">Linked</span>') + lrow('alert', 'Lost your card?', 'Block it now. You can order a new one.', '<b style="margin-left:auto;color:#B3261E;font-size:14px">Block</b>') + '</div></div></div>' + tabs(1);
+}]);
+SCR.push(['I6. Security center', 'One place for safety, with a simple score. Two-step sign-in, fingerprint / passkey, password age. Devices signed in now, with "Sign out" each. Recent activity in plain words. The gold button is the next best step.', 'light', function () {
+  return status() + '<div class="body"><div class="ghead"><div class="who"><b style="font-size:20px">Security</b><span>Keep your Etel-ID safe</span></div></div><div class="pad">' +
+  '<div class="card row" style="gap:14px"><div class="score"><div><b style="font-size:22px">60%</b><span class="sub" style="font-size:13px">safe</span></div></div><div><b style="font-size:16px">Almost there</b><div class="sub">Turn on two-step sign-in to reach 100%.</div></div></div>' +
+  '<div class="card" style="margin-top:10px;padding:2px 12px">' + lrow('lock', 'Password', 'Changed 32 days ago', '<span class="st on">Good</span>') + lrow('shield', 'Two-step sign-in', 'A code from your phone app', '<span class="st off">Off</span>') + lrow('eye', 'Fingerprint / passkey', 'Sign in with one touch', '<span class="st wait">Not set</span>') + '</div>' +
+  '<div class="sec" style="padding-left:0"><b style="font-size:16px">Signed in now</b></div><div class="card" style="padding:2px 12px">' + lrow('phone', 'This phone · Hawassa', 'Active now', '<span class="st on">You</span>') + lrow('columns', 'Chrome on Windows', 'Yesterday 21:14 · Hawassa', '<b style="margin-left:auto;color:var(--gt);font-size:14px">Sign out</b>') + '</div>' +
+  '<div class="btn gold" style="margin-top:12px">Turn on two-step sign-in</div></div></div>' + tabs(3);
+}]);
+SCR.push(['I7. Profile and privacy', 'Your details, grouped and calm. Each field shows who can see it: Public (on the verify page), Apps you allow, or Only you. Verify level with the next step ("Link Fayda" to reach level 3). No long list of everything on the first screen.', 'light', function () {
+  function fr(l, v, w, wc) { return '<div class="lrow" style="min-height:56px"><div style="min-width:0"><span class="s" style="font-size:13px;color:var(--t2)">' + l + '</span><b>' + v + '</b></div><span class="st ' + wc + '">' + w + '</span></div>'; }
+  return status() + '<div class="body"><div class="ghead"><div class="who"><b style="font-size:20px">Profile</b><span>EG-2026-00007</span></div><span class="sp"></span><span class="btn line" style="height:40px;padding:0 14px;font-size:14px">' + I('file', 's') + 'Edit</span></div><div class="pad">' +
+  '<div class="card row"><div class="logo" style="width:56px;height:56px;border-radius:50%">HB</div><div style="flex:1"><b style="font-size:16px">Hana Bekele · ሃና በቀለ</b><div class="sub">Verify level 2 of 3</div><div style="height:6px;border-radius:3px;background:var(--b);margin-top:6px"><i style="display:block;height:6px;border-radius:3px;width:66%;background:#F6C22B"></i></div></div></div>' +
+  '<div class="card row" style="margin-top:10px"><span style="color:var(--gt)">' + I('idcard') + '</span><div style="flex:1"><b style="font-size:14px">Link your Fayda ID</b><div class="sub">Reach level 3 for ETEL Pay and agents</div></div>' + I('right', 's') + '</div>' +
+  '<div class="card" style="margin-top:10px;padding:2px 12px">' + fr('Full name', 'Hana Bekele', 'Public', 'on') + fr('Phone', '+251 91 *** 3344', 'Apps you allow', 'wait') + fr('Date of birth', '12 Apr 1998 · 04/08/1990 E.C.', 'Only you', 'wait') + fr('Blood type', 'O+', 'Emergency only', 'wait') + fr('Region', 'Sidama · Hawassa', 'Apps you allow', 'wait') + '</div></div></div>' + tabs(4);
+}]);
+SCR.push(['I8. Connected apps and data', 'Which ETEL apps use your Etel-ID, when you last signed in, and what each can see. A clear log of who looked at your details (the code already records KYC access). Remove an app in one tap.', 'light', function () {
+  function ar(img, n, s, w) { return '<div class="lrow"><img src="../../../EtelGroup/icons/brand/' + img + '.webp" style="width:40px;height:40px;border-radius:12px;background:#061230"><div style="min-width:0;flex:1"><b>' + n + '</b><span class="s">' + s + '</span></div>' + w + '</div>'; }
+  return status() + '<div class="body"><div class="ghead"><div class="who"><b style="font-size:20px">Connected apps</b><span>Apps that use your Etel-ID</span></div></div><div class="pad">' +
+  '<div class="card" style="padding:2px 12px">' + ar('etel-ride', 'ETEL Ride', 'Name, phone · today', I('right', 's')) + ar('etel-delivery', 'ETEL Delivery', 'Name, phone, address · 2 days ago', I('right', 's')) + ar('etel-madeya', 'Etel Madeya', 'Name, phone · 3 weeks ago', I('right', 's')) + '</div>' +
+  '<div class="sec" style="padding-left:0"><b style="font-size:16px">Who looked at your details</b><a href="#">See all</a></div><div class="card" style="padding:2px 12px">' + lrow('eye', 'ETEL Delivery checked your ID', 'Today 09:12 · for a courier sign-up', '') + lrow('eye', 'Etel staff (Support) opened your profile', '18 Dec · you asked for help', '') + '</div>' +
+  '<div class="row sub" style="margin-top:12px;gap:6px">' + I('lock', 's') + 'Apps never see your password or your Fayda number.</div></div></div>' + tabs(2);
+}]);
+SCR.push(['I9. Public verify page (what a scanner sees)', 'When someone scans the QR or taps the NFC card: a big green Verified, photo, name, Etel-ID, valid until. NO private data (no birth date, phone or blood type). A red "Not valid" page for blocked or expired cards.', 'light', function () {
+  return status('#fff') + '<div class="body full"><div style="background:#0F7552;color:#fff;margin-top:-44px;padding:70px 20px 26px;text-align:center"><div style="width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;margin:0 auto"><svg class="ic" style="width:40px;height:40px"><use href="' + U + 'check"/></svg></div><h2 style="margin-top:10px;font-size:28px">Verified Etel-ID</h2><p style="font-size:14px;color:#D8F1E5">Checked now · 24 Dec 2026, 10:05</p></div>' +
+  '<div class="pad" style="margin-top:-16px"><div class="card" style="text-align:center;padding:20px;border-radius:20px"><div class="ph" style="width:96px;height:116px;border-radius:14px;background:#061230;border:3px solid #F6C22B;color:#F6C22B;font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto">HB</div><b style="display:block;font-size:22px;margin-top:10px">Hana Bekele</b><span class="am" style="font-size:16px">ሃና በቀለ</span><div style="font-size:18px;font-weight:700;color:var(--gt);margin-top:6px;letter-spacing:1px">EG-2026-00007</div>' +
+  '<div class="row" style="justify-content:center;gap:8px;margin-top:10px"><span class="st on">Active</span><span class="st wait">Member</span><span class="st wait">Valid to Nov 2031</span></div></div>' +
+  '<div class="row" style="justify-content:center;gap:8px;margin-top:16px"><img src="../../../EtelId/public/images/etel-master-coin-512.webp" style="width:28px;height:28px;border-radius:50%"><span class="sub">Issued by Etel Group, Hawassa · id.etel.et</span></div><div class="row sub" style="justify-content:center;margin-top:8px;gap:6px;font-size:13px">' + I('lock', 's') + 'Private details are never shown here.</div></div></div>';
+}]);
+SCR.push(['I10. Emergency info (NFC card)', 'Optional, and OFF until you turn it on: blood type, allergies and one emergency contact, shown when a first responder taps your card. You choose each field. Clear words about what is shown.', 'light', function () {
+  return status() + '<div class="body full">' + head('Emergency info', 'Shown when someone taps your card') + '<div class="pad">' +
+  '<div class="card row" style="background:var(--tint);border-color:transparent"><span style="color:var(--gt)">' + I('sos') + '</span><span style="font-size:14px">If you are hurt, a first responder can tap your NFC card and see only what you switch on here.</span></div>' +
+  '<div class="card" style="margin-top:10px;padding:2px 12px"><div class="lrow"><span class="li">' + I('sos') + '</span><div><b>Show emergency info</b><span class="s">On the NFC tap page</span></div><span class="tog on"><i></i></span></div><div class="lrow"><span class="li">' + I('flame') + '</span><div><b>Blood type · O+</b><span class="s">Shown</span></div><span class="tog on"><i></i></span></div><div class="lrow"><span class="li">' + I('alert') + '</span><div><b>Allergies</b><span class="s">None added</span></div><span class="tog"><i></i></span></div></div>' +
+  '<div class="sec" style="padding-left:0"><b style="font-size:16px">Emergency contact</b></div><div class="card row"><div class="logo" style="width:44px;height:44px;border-radius:50%;font-size:14px">BK</div><div style="flex:1"><b style="font-size:14px">Bekele K. (father)</b><div class="sub">+251 91 *** 8899</div></div><span class="tog on"><i></i></span></div></div>' +
+  '<div class="bar"><div class="btn gold" style="flex:1">Save</div></div></div>';
+}]);
+var board = document.getElementById('board');
+SCR.forEach(function (s) {
+  var c = document.createElement('div'); c.className = 'col';
+  c.innerHTML = '<div class="cap">' + s[0] + '<small>' + s[1] + '</small></div><div class="phone ' + s[2] + '">' + s[3]() + '</div>';
+  board.appendChild(c);
+});
+</script>
+</body>
+</html>

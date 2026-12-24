@@ -20,7 +20,7 @@ if (!function_exists('eg_more_button')) {
              . eg_more_icon('menu') . ($withText ? '<span>' . $label . '</span>' : '') . '</button>';
     }
 
-    function eg_more_sheet(): string
+    function eg_more_sheet(string $extra = ''): string
     {
         $item = function (string $attrs, string $icon, string $key, string $tag = 'button'): string {
             $open = $tag === 'a' ? '<a ' : '<button type="button" ';
@@ -36,7 +36,9 @@ if (!function_exists('eg_more_button')) {
              . $item('data-eg-apps', 'grid', 'menu.apps')
              . $item('data-eg-ai', 'message', 'menu.ai_soon')
              . $item('data-eg-lang', 'globe', 'menu.language')
+             . $item('data-etel-theme-toggle', 'moon', 'menu.theme')
+             . $extra
              . '</div></div>'
-             . '<script src="' . View::asset('js/market-e0.js') . '?v=1" defer></script>';
+             . '<script src="' . View::asset('js/market-e0.js') . '?v=2" defer></script>';
     }
 }

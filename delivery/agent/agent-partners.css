@@ -1,0 +1,29 @@
+/* ETEL Agent - A7: Register a partner (the hub only: what you earn per kind, the three counts, the partner list with status). The wizard keeps its look.
+   Scoped to .ptv. Gold is money text only; the Start buttons are plain (three equal choices, no gold fill). Loaded after agent-pay.css. */
+.ptv .pt-kinds{display:grid;gap:10px;margin-top:14px}
+.ptv .pt-kind{box-shadow:none;display:grid;grid-template-columns:56px 1fr auto;gap:10px 14px;align-items:center;margin-top:0;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.ptv .pt-ki{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--tint);border:1px solid var(--line);color:var(--gold-t)}
+.ptv .pt-kt b{display:block;font:700 16px/1.25 var(--body);color:var(--ink)}
+.ptv .pt-kt small{display:block;margin-top:2px;font:400 13px/1.35 var(--body);color:var(--ink2)}
+.ptv .pt-fee{text-align:end}
+.ptv .pt-fee small{display:block;font:400 13px var(--body);color:var(--ink2)}
+.ptv .pt-fee b{display:block;margin-top:2px;font:700 20px var(--body);color:var(--gold-t)}
+.ptv .pt-fee i{font:600 13px var(--body);color:var(--gold-t)}
+.ptv .pt-kind .btn.pt-go{grid-column:1/-1;min-height:48px;border-radius:14px;border:1.5px solid #B8860B;background:transparent;color:var(--gold-t);font:600 15px var(--body)}
+.ptv .pt-kind .btn.pt-go:focus-visible{outline:2px solid #B8860B;outline-offset:2px}
+.ptv .pt-kind .btn.pt-go svg{width:20px;height:20px}
+.ptv .bk3{gap:8px}
+.ptv .bk{min-height:84px;border-radius:14px;background:var(--card)}
+html[data-theme=light] .ptv .bk{background:var(--card)}
+.ptv .bk span{display:flex;align-items:center;gap:6px;font:500 13px/1.3 var(--body)}
+.ptv .bk i{margin:0;flex:none}
+.ptv .bk b{margin-top:6px;font:700 20px var(--body)}
+.ptv h2{margin:22px 2px 0;font:700 20px/1.3 var(--disp);color:var(--ink)}
+.ptv .list{border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.ptv .pt-it{flex-wrap:wrap;padding:12px 14px}
+.ptv .pt-it .m{flex:1 1 150px;min-width:0}
+.ptv .pt-it .btn{flex:1 1 100%;width:100%!important}
+.ptv .pt-it .m b{font:700 16px/1.3 var(--body);color:var(--ink)}
+.ptv .pt-it .m small{font:400 13px/1.4 var(--body);color:var(--ink2)}
+.ptv .pt-note{color:var(--ink2);font:400 13px/1.4 var(--body)}
+.ptv .pt-kind::before{display:none}

@@ -7,6 +7,7 @@ use App\Core\View;
 require_once __DIR__ . '/../storefront/_policy_links.php';
 require_once __DIR__ . '/_seo_head.php';
 require_once __DIR__ . '/_etel_more.php';
+require_once __DIR__ . '/_etel_header.php';
 header('Content-Type: text/html; charset=UTF-8');
 $locale = $GLOBALS['__i18n']->locale();
 $cfg    = $GLOBALS['__config'];
@@ -29,16 +30,14 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <meta name="theme-color" content="#061230" data-dark="#061230" data-light="#061230">
   <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
   <link rel="apple-touch-icon" href="<?= View::url('/public/apple-touch-icon.png') ?>?v=2">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= View::asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
-  <link rel="stylesheet" href="<?= View::asset('css/etel-v2.css') ?>?v=6">
+  <link rel="stylesheet" href="<?= View::asset('css/etel-v2.css') ?>?v=7">
   <!-- etel.css supplies classes several storefront pages (category, product,
        search, sell, vendor) still use, plus a --eg-* variable compat layer
        aliased onto etel-v2.css's tokens -- see its own backwards-compat
        block. It was written to be loaded alongside etel-v2.css but the
        <link> was never added, leaving those pages unstyled. -->
-  <link rel="stylesheet" href="<?= View::asset('css/etel.css') ?>">
+  <link rel="stylesheet" href="<?= View::asset('css/etel.css') ?>?v=2">
   <!-- Light theme (only active under html[data-theme="light"]) + the switch; loaded sync so the saved theme applies before first paint -->
   <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.4">
   <script src="<?= View::asset('js/etel-theme.js') ?>?v=1.2"></script>
@@ -49,6 +48,8 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <?php endif; ?>
   <script src="<?= View::asset('js/etel-display-settings.js') ?>?v=1.4" data-ns="gebeya" data-fab="off" defer></script>
   <link rel="stylesheet" href="<?= View::asset('css/market-e0.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= View::asset('css/market-e1-fonts.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= View::asset('css/market-e1.css') ?>?v=1">
   <script>
   // Defined in <head> (not the footer) so it exists before any product image's
   // onerror can fire during initial parsing -- broken photo -> neutral placeholder.
@@ -63,81 +64,7 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
 </head>
 <body>
 
-<!-- TOP BAR -->
-<div class="eg-topbar">
-  <div class="eg-topbar-left">
-    <span><?= e(t('policy.topbar.pay_with')) ?> <?= e(implode(', ', array_map(function ($m) { return $m[0]; }, eg_payment_methods()))) ?></span>
-    <span class="eg-topbar-divider"></span>
-    <a href="<?= View::url('/sell') ?>"><i class="bi bi-shop"></i> <?= e(t('storefront.topbar.sell_link')) ?></a>
-  </div>
-  <div class="eg-topbar-right">
-    <div class="eg-lang">
-      <a href="<?= View::url('/lang/en') ?>" class="<?= $locale==='en'?'active':'' ?>">EN</a>
-      <a href="<?= View::url('/lang/am') ?>" class="<?= $locale==='am'?'active':'' ?>">Am</a>
-    </div>
-    <span class="eg-topbar-divider"></span>
-    <span><?= e(t('storefront.topbar.currency_line')) ?></span>
-  </div>
-</div>
-
-<!-- MAIN HEADER -->
-<header class="eg-header">
-  <a href="<?= View::url('/') ?>" class="eg-logo">
-    <div class="eg-logo-mark eg-logo-badge"><img src="<?= View::url('/public/assets/img/etel-gebeya-badge.webp') ?>?v=1" width="44" height="44" alt=""></div>
-    <div>
-      <div class="eg-logo-name">Etel Gebeya</div>
-      <div class="eg-logo-tag" lang="am">&#x12A2;&#x1275;&#x12A4;&#x120D; &#x1308;&#x1260;&#x12EB;</div>
-    </div>
-  </a>
-
-  <div class="eg-search">
-    <form action="<?= View::url('/search') ?>" method="GET" style="display:flex;flex:1">
-      <input type="search" name="q" placeholder="<?= e(t('site.search.placeholder')) ?>"
-             value="<?= e($_GET['q'] ?? '') ?>" autocomplete="off" aria-label="<?= e(t('a11y.search')) ?>">
-      <button type="submit" class="eg-search-btn" aria-label="<?= e(t('a11y.search')) ?>"><i class="bi bi-search" aria-hidden="true"></i></button>
-    </form>
-  </div>
-
-  <div class="eg-lang eg-lang-mobile">
-    <a href="<?= View::url('/lang/en') ?>" class="<?= $locale==='en'?'active':'' ?>">EN</a>
-    <a href="<?= View::url('/lang/am') ?>" class="<?= $locale==='am'?'active':'' ?>">Am</a>
-  </div>
-
-  <div class="eg-header-actions">
-    <?= eg_more_button('eg-header-btn') ?>
-    <button type="button" class="eg-header-btn" data-etel-theme-toggle title="Light mode" aria-label="Switch to light mode">
-      <i class="bi bi-sun ico" data-keep="ico"></i>
-      <span data-etel-theme-label>Light mode</span>
-    </button>
-    <a href="<?= View::url('/cart') ?>" class="eg-header-btn">
-      <i class="bi bi-cart3 ico"></i>
-      <span><?= e(t('storefront.nav.cart')) ?></span>
-      <?php if ($cartCount > 0): ?>
-        <span class="eg-cart-badge"><?= $cartCount > 9 ? '9+' : $cartCount ?></span>
-      <?php endif; ?>
-    </a>
-
-    <?php if ($user): ?>
-      <a href="<?= View::url('/account') ?>" class="eg-header-btn">
-        <i class="bi bi-person-circle ico"></i>
-        <span><?= e(explode(' ', $user['full_name'] ?? t('storefront.nav.account'))[0]) ?></span>
-      </a>
-      <a href="<?= View::url('/account/orders') ?>" class="eg-header-btn">
-        <i class="bi bi-receipt ico"></i>
-        <span><?= e(t('storefront.nav.orders')) ?></span>
-      </a>
-    <?php else: ?>
-      <a href="<?= View::url('/login') ?>" class="eg-header-btn">
-        <i class="bi bi-person ico"></i>
-        <span><?= e(t('storefront.nav.login')) ?></span>
-      </a>
-      <a href="<?= View::url('/register') ?>" class="eg-header-btn" style="color:var(--g2)">
-        <i class="bi bi-person-plus ico"></i>
-        <span><?= e(t('storefront.nav.register')) ?></span>
-      </a>
-    <?php endif; ?>
-  </div>
-</header>
+<?= eg_header($user, $cartCount, $locale) ?>
 
 <!-- CATEGORY NAV BAR -->
 <div class="eg-catnav">
@@ -316,7 +243,8 @@ function egToggleWishlist(id, btn) {
   .catch(function(){});
 }
 </script>
-<?= eg_more_sheet() ?>
+<?= eg_tabs($cartCount) ?>
+<?= eg_more_sheet(eg_menu_links($user)) ?>
 <!-- Admin Health Monitor -- activates only when eg_admin_token present in localStorage -->
 <script src="<?= View::url('/health-monitor.js') ?>?v=1" defer></script>
 <!-- ETEL AI -- cross-company assistant widget -->

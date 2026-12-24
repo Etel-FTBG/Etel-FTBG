@@ -1,0 +1,6 @@
+/* E1: our own two fonts, no Google Fonts. */
+@font-face { font-family: 'EG Outfit'; src: url(/delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'EG Outfit'; src: url(/delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'EG Ethiopic'; src: url(/delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'EG Ethiopic'; src: url(/delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 600 900; font-display: swap; }
+html body, html body * { font-family: 'EG Outfit', 'EG Ethiopic', system-ui, sans-serif !important; }

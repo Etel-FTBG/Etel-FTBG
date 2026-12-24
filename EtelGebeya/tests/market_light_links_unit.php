@@ -53,13 +53,14 @@ $sels = array(
 foreach ($sels as $sel => $what) {
     eg_ok(preg_match('/(^|;)\s*color:\s*var\(--gold-text\)/', eg_body($v2, $sel)) === 1, $what . ' use --gold-text');
 }
-$home = file_get_contents(eg_root() . '/app/Views/storefront/home.php');
-eg_ok(strpos($home, 'style="color:var(--g2)') === false && strpos($home, 'class="eg-sidebar-item eg-sidebar-more"') !== false, 'the side-list "View all" has a class, not an inline colour');
+// E2 (approved look): Home has no side list; its "See all" link uses the same readable gold.
+$e2 = (string)file_get_contents(eg_root() . '/public/assets/css/market-e2.css');
+eg_ok(preg_match('/\.h-sec a \{[^}]*color: var\(--gold-text\)/', $e2) === 1, 'the Home "See all" uses --gold-text');
 
 echo "Page\n";
 list($proc, $port) = eg_start(eg_seed_live_like());
 list($st, $html) = eg_get($port, '/');
-eg_ok($st === 200 && strpos($html, 'eg-sidebar-more') !== false, 'home page opens with the new "View all"');
-eg_ok(strpos($html, 'css/etel-v2.css?v=6') !== false && strpos($html, 'css/etel-theme-light.css?v=1.4') !== false, 'CSS links bumped (?v=6, ?v=1.4)');
+eg_ok($st === 200 && strpos($html, 'class="h-sec"') !== false, 'home page opens with its section heads');
+eg_ok(preg_match('#css/etel-v2\.css\?v=(\d+)#', $html, $v2) === 1 && (int)$v2[1] >= 6 && strpos($html, 'css/etel-theme-light.css?v=1.4') !== false, 'CSS links bumped (etel-v2 v6 or later, theme-light 1.4)');
 
 eg_done();

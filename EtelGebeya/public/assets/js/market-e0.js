@@ -25,6 +25,7 @@
     else if (t.closest('[data-eg-ai]')) { close(); setTimeout(function () { press('etelai-bubble'); }, 0); }
     else if (t.closest('[data-eg-lang]')) { close(); if (window.EtelLangs) window.EtelLangs.open(); }
     else if (t.closest('[data-etel-display-open]')) { box.hidden = true; }
+    else if (t.closest('[data-etel-theme-toggle]')) { close(); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();

@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Etel-ID desktop portal (draft)</title><style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; background: #DDE3EE; color: #061230; font-variant-numeric: tabular-nums; }
+.board { display: flex; flex-wrap: wrap; row-gap: 40px; width: 2250px; gap: 36px; padding: 40px 40px 28px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.cap { min-height: 86px; font-size: 16px; font-weight: 700; color: #061230; }
+.cap small { display: block; font-weight: 400; font-size: 13px; color: #4A5573; margin-top: 2px; max-width: 390px; line-height: 1.35; }
+.phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #0A1022, 0 18px 40px rgba(6,18,48,.25); background: var(--bg); color: var(--t); }
+.light { --bg:#F4F6FA; --s:#FFFFFF; --s2:#F0F3F8; --t:#061230; --t2:#4A5573; --t3:#6B7591; --b:#E3E7EF; --g:#B8860B; --gt:#8A6100; --tint:#FDF3D3; --ok:#0F7552; --okBg:#E5F5EE; }
+.dark { --bg:#0D0F14; --s:#161A23; --s2:#1C212C; --t:#EEF1F7; --t2:#A9B1C3; --t3:#8F99AD; --b:#272D39; --g:#F6C22B; --gt:#F6C22B; --tint:#2C2715; --ok:#4CC796; --okBg:#18302A; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 16px; height: 16px; }
+.status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 700; position: absolute; top: 0; left: 0; right: 0; z-index: 6; }
+.body { position: absolute; top: 44px; left: 0; right: 0; bottom: 64px; overflow: visible; }
+.body.full { bottom: 0; }
+.pad { padding: 0 16px; }
+.sp { flex: 1; }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--s); color: var(--t); display: inline-flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 2px 8px rgba(6,18,48,.08); flex: none; }
+.round em { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; border-radius: 10px; background: #F6C22B; color: #061230; font-style: normal; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+.ghead { display: flex; align-items: center; gap: 10px; padding: 6px 16px 0; height: 56px; }
+.ghead img { width: 40px; height: 40px; border-radius: 50%; }
+.ghead .who b { display: block; font-size: 16px; }
+.ghead .who span { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 2px; }
+.search { margin: 10px 16px 0; height: 48px; border-radius: 14px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--t3); font-size: 16px; white-space: nowrap; overflow: hidden; }
+.search .ic { color: var(--t2); }
+.hero { margin: 12px 16px 0; height: 170px; border-radius: 20px; overflow: hidden; position: relative; }
+.hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,18,48,.88) 0%, rgba(6,18,48,.55) 60%, rgba(6,18,48,.1) 100%); }
+.hero .ht { position: absolute; left: 16px; top: 16px; right: 110px; color: #fff; }
+.hero .k { font-size: 13px; font-weight: 700; color: #F6C22B; letter-spacing: .3px; }
+.hero h3 { font-size: 22px; line-height: 1.15; margin-top: 4px; }
+.hero p { font-size: 13px; color: #D6DCEA; margin-top: 4px; }
+.hero .hb { position: absolute; left: 16px; bottom: 14px; height: 36px; padding: 0 14px; border-radius: 18px; background: #F6C22B; color: #061230; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.dots3 { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 4px; } .dots3 i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.5); } .dots3 i:first-child { width: 16px; background: #F6C22B; }
+.cats { display: flex; gap: 12px; padding: 14px 16px 0; overflow: hidden; }
+.cat { width: 58px; flex: none; text-align: center; font-size: 13px; color: var(--t); }
+.cat img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; display: block; margin-bottom: 4px; border: 2px solid var(--s); box-shadow: 0 2px 8px rgba(6,18,48,.1); }
+.sec { display: flex; align-items: baseline; padding: 16px 16px 0; }
+.sec b { font-size: 18px; }
+.sec a { margin-left: auto; font-size: 14px; color: var(--gt); font-weight: 700; text-decoration: none; }
+.shops { display: flex; gap: 10px; padding: 10px 16px 0; overflow: hidden; }
+.shopc { width: 220px; flex: none; background: var(--s); border-radius: 16px; overflow: hidden; border: 1px solid var(--b); }
+.shopc .cv { height: 78px; position: relative; } .shopc .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.logo { width: 44px; height: 44px; border-radius: 12px; background: #061230; color: #F6C22B; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--s); }
+.shopc .logo { position: absolute; left: 10px; bottom: -20px; }
+.shopc .si { padding: 24px 10px 10px; }
+.shopc .si b { font-size: 14px; display: flex; align-items: center; gap: 4px; }
+.vt { color: var(--ok); display: inline-flex; }
+.shopc .si span { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 4px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 16px 0; }
+.pc { background: var(--s); border-radius: 16px; overflow: hidden; border: 1px solid var(--b); position: relative; }
+.pc .pi { height: 150px; background: #fff; position: relative; } .pc .pi img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc .fav { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.92); color: #061230; display: flex; align-items: center; justify-content: center; }
+.pc .badge { position: absolute; top: 8px; left: 8px; height: 24px; border-radius: 12px; background: #061230; color: #F6C22B; font-size: 13px; font-weight: 700; padding: 0 8px; display: flex; align-items: center; }
+.pc .pb { padding: 8px 10px 10px; }
+.pc .pn { font-size: 14px; line-height: 1.25; height: 35px; overflow: hidden; }
+.pc .pr { font-size: 16px; font-weight: 700; margin-top: 4px; }
+.pc .pr s { font-size: 13px; color: var(--t3); font-weight: 400; margin-left: 4px; }
+.pc .pm { font-size: 13px; color: var(--t2); margin-top: 4px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+.pc .pm .ic { color: var(--g); }
+.pc .del { font-size: 13px; color: var(--ok); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 5; }
+.tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--t3); position: relative; }
+.tabs div.on { color: var(--gt); font-weight: 700; } .tabs div.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--g); }
+.tabs em { position: absolute; top: 6px; left: 54%; min-width: 18px; height: 18px; border-radius: 9px; background: #F6C22B; color: #061230; font-style: normal; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; }
+.btn.gold { background: #F6C22B; color: #061230; }
+.btn.line { border: 1.5px solid var(--b); background: var(--s); color: var(--t); }
+.btn.navy { background: #061230; color: #fff; }
+h2 { font-size: 24px; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--t2); }
+.card { background: var(--s); border: 1px solid var(--b); border-radius: 16px; padding: 12px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.chip { height: 36px; border-radius: 18px; border: 1px solid var(--b); background: var(--s); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; white-space: nowrap; flex: none; }
+.chip.on { border-color: var(--g); background: var(--tint); color: var(--gt); font-weight: 700; }
+.chips { display: flex; gap: 8px; padding: 10px 16px 0; overflow: hidden; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; background: var(--s); border-top: 1px solid var(--b); padding: 10px 16px 16px; display: flex; gap: 10px; z-index: 5; }
+.trust { display: flex; gap: 12px; padding: 10px 0; align-items: flex-start; }
+.trust + .trust { border-top: 1px solid var(--b); }
+.trust .ti { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--gt); display: flex; align-items: center; justify-content: center; flex: none; }
+.trust b { font-size: 14px; display: block; } .trust span { font-size: 13px; color: var(--t2); }
+.soon { font-size: 13px; font-weight: 700; color: var(--t2); background: var(--s2); border-radius: 10px; padding: 2px 8px; }
+.pay { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-height: 56px; }
+.pay + .pay { border-top: 1px solid var(--b); }
+.pay .pl { width: 40px; height: 40px; border-radius: 10px; background: var(--s2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--t2); flex: none; }
+.radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--b); margin-left: auto; flex: none; }
+.radio.on { border: 7px solid var(--g); }
+.steps { display: flex; gap: 6px; margin-top: 10px; }
+.steps div { flex: 1; } .steps i { display: block; height: 4px; border-radius: 2px; background: var(--b); }
+.steps div.done i { background: var(--ok); } .steps div.now i { background: var(--g); }
+.steps span { display: block; font-size: 13px; color: var(--t3); margin-top: 4px; line-height: 1.2; } .steps div.now span { color: var(--t); font-weight: 700; }
+.am, .am * { font-family: 'Noto Sans Ethiopic', Outfit, sans-serif; }
+.foot { width: 2170px; font-size: 13px; color: #4A5573; padding: 0 40px 30px; line-height: 1.5; }
+.foot b { color: #061230; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 12px; }
+</style><style>
+.pc2 { margin: 12px 16px 0; height: 226px; border-radius: 20px; background: #061230; color: #fff; position: relative; overflow: hidden; box-shadow: 0 18px 36px rgba(6,18,48,.35), 0 0 0 1px rgba(246,194,43,.35) inset; }
+.pc2 .gl { position: absolute; inset: 0; }
+.pc2 .wm { position: absolute; right: -36px; top: 18px; width: 210px; height: 210px; border-radius: 50%; opacity: .12; }
+.pc2 .holo { position: absolute; right: 86px; top: 0; bottom: 0; width: 26px; background: linear-gradient(180deg, rgba(255,120,200,.0), rgba(255,120,200,.35) 20%, rgba(120,220,255,.40) 45%, rgba(246,194,43,.45) 70%, rgba(160,255,190,.30) 90%, rgba(255,255,255,0)); opacity: .55; }
+.pc2 .shine { position: absolute; top: -40%; left: -30%; width: 40%; height: 180%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.12), rgba(255,255,255,0)); transform: rotate(18deg); }
+.pc2 .flag { position: absolute; top: 0; left: 0; right: 0; height: 4px; display: flex; } .pc2 .flag i { flex: 1; }
+.pc2 .hd { position: absolute; left: 16px; top: 14px; right: 16px; display: flex; align-items: center; gap: 8px; }
+.pc2 .hd img { width: 30px; height: 30px; border-radius: 50%; }
+.pc2 .hd b { font-size: 14px; letter-spacing: .3px; } .pc2 .hd span { font-size: 13px; color: #C9D0E0; display: block; margin-top: -2px; }
+.pc2 .chip { position: absolute; right: 16px; top: 16px; width: 40px; height: 30px; border-radius: 7px; background: #D9A93A; box-shadow: inset 0 0 0 1px #9C7417; }
+.pc2 .chip::before { content: ""; position: absolute; left: 6px; right: 6px; top: 14px; height: 1px; background: #9C7417; box-shadow: 0 -6px 0 #9C7417, 0 6px 0 #9C7417; }
+.pc2 .chip::after { content: ""; position: absolute; top: 5px; bottom: 5px; left: 19px; width: 1px; background: #9C7417; }
+.pc2 .photo { position: absolute; left: 16px; top: 60px; width: 78px; height: 98px; border-radius: 12px; overflow: hidden; border: 2px solid #F6C22B; }
+.pc2 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc2 .nm { position: absolute; left: 108px; top: 62px; right: 90px; }
+.pc2 .nm .lab { font-size: 13px; color: #A9B4CF; } .pc2 .nm b { display: block; font-size: 20px; line-height: 1.15; } .pc2 .nm .am { font-size: 15px; color: #E3E7EF; display: block; }
+.pc2 .nm .eid { font-size: 17px; font-weight: 700; color: #F6C22B; letter-spacing: 1.5px; margin-top: 8px; }
+.pc2 .ft { position: absolute; left: 16px; bottom: 14px; display: flex; gap: 8px; align-items: center; font-size: 13px; color: #C9D0E0; }
+.pc2 .qr { position: absolute; right: 16px; bottom: 14px; width: 62px; height: 62px; background: #fff; border-radius: 8px; padding: 5px; }
+.ok2 { display: inline-flex; align-items: center; gap: 4px; background: rgba(76,199,150,.18); color: #5BD6A2; border-radius: 10px; padding: 2px 8px; font-weight: 700; font-size: 13px; }
+.back2 { background: #0B1C45; }
+.qa { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; padding: 12px 16px 0; }
+.qa div { background: var(--s); border: 1px solid var(--b); border-radius: 14px; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; text-align: center; line-height: 1.15; }
+.qa div .ic { color: var(--gt); } .qa div.on { background: #F6C22B; border-color: #F6C22B; color: #061230; } .qa div.on .ic { color: #061230; }
+.apps { display: flex; gap: 10px; padding: 10px 16px 0; overflow: hidden; }
+.app { width: 66px; flex: none; text-align: center; font-size: 13px; } .app img { width: 56px; height: 56px; border-radius: 16px; display: block; margin: 0 auto 4px; background: #061230; } .app.soon img { opacity: .45; } .app.soon span { color: var(--t3); }
+.lrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 60px; } .lrow + .lrow { border-top: 1px solid var(--b); }
+.lrow .li { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--gt); display: flex; align-items: center; justify-content: center; flex: none; }
+.lrow b { font-size: 15px; display: block; } .lrow span.s { font-size: 13px; color: var(--t2); }
+.st { margin-left: auto; font-size: 13px; font-weight: 700; border-radius: 10px; padding: 3px 9px; white-space: nowrap; }
+.st.on { background: var(--okBg); color: var(--ok); } .st.off { background: #FDECEC; color: #B3261E; } .st.wait { background: var(--s2); color: var(--t2); }
+.glowhero { background: radial-gradient(circle at 50% 42%, rgba(246,194,43,.30) 0, rgba(246,194,43,.08) 32%, rgba(6,18,48,0) 60%), #061230; }
+</style>
+
+<style>
+body{background:#F4F6FA}
+.dsk{width:1440px;height:900px;display:flex;font-family:Outfit,'Noto Sans Ethiopic',sans-serif;color:#061230;--bg:#F4F6FA;--s:#fff;--s2:#F0F3F8;--t:#061230;--t2:#4A5573;--t3:#6B7591;--b:#E3E7EF;--g:#B8860B;--gt:#8A6100;--tint:#FDF3D3;--ok:#0F7552;--okBg:#E5F5EE}
+.side{width:248px;background:#061230;color:#C9D0E0;padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.side .br{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:22px}.side .br img{width:44px;height:44px;border-radius:50%}.side .br b{font-size:18px;display:block}.side .br span{font-size:13px;color:#A9B4CF}
+.nav{height:46px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:15px}.nav.on{background:rgba(246,194,43,.14);color:#F6C22B;font-weight:700}
+.main{flex:1;padding:24px 32px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.tb{display:flex;align-items:center;gap:12px}.tb h1{font-size:28px}.tb .sub{font-size:15px}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.pc2{margin:0;height:250px}
+.qa{padding:14px 0 0}
+.apps{padding:10px 0 0}
+.card h3{font-size:18px}
+</style></head><body><div class="dsk">
+<div class="side"><div class="br"><img src="../../../EtelId/public/images/etel-master-coin-512.webp"><div><b>Etel-ID</b><span>id.etel.et</span></div></div>
+<div class="nav on" id="n1"></div><div class="nav" id="n2"></div><div class="nav" id="n3"></div><div class="nav" id="n4"></div><div class="nav" id="n5"></div><div style="flex:1"></div><div class="nav" id="n6"></div><div class="nav" id="n7"></div></div>
+<div class="main" id="main"></div></div>
+<script>
+var U = '../../../delivery/img/etel-icons.svg#i-';
+function I(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '"><use href="' + U + n + '"/></svg>'; }
+function T(en, am, A) { return A ? am : en; }
+function status(c) { return '<div class="status"' + (c ? ' style="color:' + c + '"' : '') + '><span>9:41</span><span>4G &nbsp;80%</span></div>'; }
+function qr() { var s = '<svg viewBox="0 0 25 25" width="100%" height="100%" shape-rendering="crispEdges"><rect width="25" height="25" fill="#fff"/>'; var seed = 11; function r() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; } for (var y = 0; y < 25; y++) for (var x = 0; x < 25; x++) { var f = (x < 7 && y < 7) || (x > 17 && y < 7) || (x < 7 && y > 17); if (f) { var a = x > 17 ? x - 18 : x, b = y > 17 ? y - 18 : y; if (a === 0 || a === 6 || b === 0 || b === 6 || (a > 1 && a < 5 && b > 1 && b < 5)) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#061230"/>'; } else if (x > 9 && x < 15 && y > 9 && y < 15) { } else if (r() > .5) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#061230"/>'; } return s + '<rect x="10" y="10" width="5" height="5" rx="1.2" fill="#F6C22B"/><text x="12.5" y="13.9" font-size="3.6" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#061230">E</text></svg>'; }
+function guil() { var s = '<svg class="gl" viewBox="0 0 358 226" preserveAspectRatio="none">'; for (var k = 0; k < 14; k++) { var d = 'M0 ' + (20 + k * 14); for (var x = 0; x <= 358; x += 6) { d += ' L' + x + ' ' + (20 + k * 14 + Math.sin(x / 22 + k * .7) * 7 + Math.sin(x / 9 + k) * 2).toFixed(1); } s += '<path d="' + d + '" fill="none" stroke="#F6C22B" stroke-opacity=".10" stroke-width="1"/>'; } for (var j = 0; j < 9; j++) s += '<circle cx="300" cy="120" r="' + (30 + j * 12) + '" fill="none" stroke="#F6C22B" stroke-opacity=".07"/>'; return s + '</svg>'; }
+function flag() { return '<div class="flag"><i style="background:#078930"></i><i style="background:#FCDD09"></i><i style="background:#DA121A"></i></div>'; }
+function card2(A) {
+  return '<div class="pc2">' + guil() + '<img class="wm" src="../../../EtelId/public/images/etel-master-coin-512.webp" alt=""><div class="holo"></div><div class="shine"></div>' + flag() +
+    '<div class="hd"><img src="../../../EtelId/public/images/etel-master-coin-512.webp" alt=""><div><b>ETEL-ID</b><span>' + T('Digital identity · Etel Group', 'ዲጂታል መታወቂያ · ኢትኤል ቡድን', A) + '</span></div></div><div class="chip"></div>' +
+    '<div class="photo"><img src="p/hana.jpg" alt=""></div><div class="nm"><span class="lab">' + T('Name', 'ስም', A) + '</span><b>Hana Bekele</b><span class="am">ሃና በቀለ</span><div class="eid">EG-2026-00007</div></div>' +
+    '<div class="ft"><span class="ok2">' + I('check', 's') + T('Verified', 'የተረጋገጠ', A) + '</span><span>' + T('Valid to 11/2031', 'እስከ 11/2031', A) + '</span></div><div class="qr">' + qr() + '</div></div>';
+}
+function back2() {
+  var bars = ''; var seed = 3; for (var i = 0; i < 70; i++) { seed = (seed * 9301 + 49297) % 233280; var w = seed % 3 + 1; bars += '<rect x="' + (i * 4) + '" y="0" width="' + w + '" height="34" fill="#061230"/>'; }
+  return '<div class="pc2 back2">' + guil() + flag() + '<div style="position:absolute;left:0;right:0;top:22px;height:40px;background:#061230"></div>' +
+    '<div style="position:absolute;left:16px;top:74px;right:16px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px"><div><span style="color:#A9B4CF">Date of birth</span><br><b>12 Apr 1998</b></div><div><span style="color:#A9B4CF">Issued</span><br><b>02 Nov 2026</b></div><div><span style="color:#A9B4CF">Card no.</span><br><b style="letter-spacing:1px">4532 · 0007</b></div><div><span style="color:#A9B4CF">Tier</span><br><b>Member</b></div></div>' +
+    '<div style="position:absolute;left:16px;right:16px;bottom:30px;height:34px;background:#fff;border-radius:6px;padding:0 8px;overflow:hidden"><svg width="100%" height="34" viewBox="0 0 280 34" preserveAspectRatio="none">' + bars + '</svg></div>' +
+    '<div style="position:absolute;left:16px;right:16px;bottom:9px;font-size:13px;color:#A9B4CF;display:flex;justify-content:space-between"><span>If found: Etel Group, Hawassa</span><span>id.etel.et</span></div></div>';
+}
+function tabs(on, A) { var t = [['home', T('Home', 'መነሻ', A)], ['idcard', T('Card', 'ካርድ', A)], ['grid', T('Apps', 'መተግበሪያዎች', A)], ['shield', T('Security', 'ደህንነት', A)], ['user', T('Profile', 'መገለጫ', A)]]; return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>'; }
+function head(t, s) { return '<div class="ghead"><span class="round">' + I('left') + '</span><div class="who"><b>' + t + '</b><span>' + s + '</span></div></div>'; }
+function app(img, n, soon) { return '<div class="app' + (soon ? ' soon' : '') + '"><img src="../../../EtelGroup/icons/brand/' + img + '.webp" alt=""><span>' + n + '</span></div>'; }
+function lrow(ic, t, s, right) { return '<div class="lrow"><span class="li">' + I(ic) + '</span><div style="min-width:0"><b>' + t + '</b><span class="s">' + s + '</span></div>' + (right || '') + '</div>'; }
+function home2(A) {
+  return status() + '<div class="body' + (A ? ' am' : '') + '"><div class="ghead"><img src="p/hana.jpg" alt="" style="object-fit:cover"><div class="who"><b>' + T('Hello, Hana', 'ሰላም፣ ሃና', A) + '</b><span>' + T('Good morning · Hawassa', 'እንደምን አደሩ · ሀዋሳ', A) + '</span></div><span class="sp"></span><span class="round">' + I('bell') + '<em>1</em></span></div>' + card2(A) +
+    '<div class="qa"><div class="on">' + I('columns') + T('Show my QR', 'QR አሳይ', A) + '</div><div>' + I('file') + T('Print card', 'ካርድ አትም', A) + '</div><div>' + I('download') + T('Save to phone', 'ወደ ስልክ', A) + '</div><div>' + I('share') + T('Share link', 'ሊንክ አጋራ', A) + '</div></div>' +
+    '<div class="card row" style="margin:12px 16px 0;background:#061230;border-color:#061230;color:#fff"><span style="color:#F6C22B">' + I('shield') + '</span><div style="flex:1"><b style="font-size:14px">' + T('Your account is 60% safe', 'መለያዎ 60% ደህና ነው', A) + '</b><div style="font-size:13px;color:#C9D0E0">' + T('Turn on two-step sign-in', 'ባለሁለት ደረጃ መግቢያ ያብሩ', A) + '</div></div><span class="btn gold" style="height:40px;padding:0 14px;font-size:14px">' + T('Turn on', 'አብራ', A) + '</span></div>' +
+    '<div class="sec"><b>' + T('Your ETEL apps', 'የETEL መተግበሪያዎች', A) + '</b><a href="#">' + T('All', 'ሁሉም', A) + '</a></div><div class="apps">' + app('etel-ride', 'Ride') + app('etel-delivery', 'Delivery') + app('etel-madeya', 'Madeya') + app('etel-gebeya', 'Gebeya', 1) + app('etel-pay', 'ETEL Pay', 1) + '</div></div>' + tabs(0, A);
+}
+
+var nv=[['home','Home'],['idcard','My card'],['grid','Connected apps'],['shield','Security'],['user','Profile and privacy'],['help','Help'],['logout','Sign out']];
+nv.forEach(function(x,i){document.getElementById('n'+(i+1)).innerHTML=I(x[0])+x[1];});
+var sh='<svg width="96" height="106" viewBox="0 0 120 132"><path d="M60 6 L108 24 V62 C108 94 86 116 60 126 C34 116 12 94 12 62 V24 Z" fill="#061230"/><circle cx="60" cy="64" r="28" fill="none" stroke="#2A3A66" stroke-width="7"/><circle cx="60" cy="64" r="28" fill="none" stroke="#F6C22B" stroke-width="7" stroke-dasharray="176" stroke-dashoffset="70" transform="rotate(-90 60 64)" stroke-linecap="round"/><text x="60" y="70" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="18" fill="#fff">60%</text></svg>';
+function ar(img,n,s){return '<div class="lrow"><img src="../../../EtelGroup/icons/brand/'+img+'.webp" style="width:40px;height:40px;border-radius:12px;background:#061230"><div style="flex:1"><b>'+n+'</b><span class="s">'+s+'</span></div>'+I('right','s')+'</div>';}
+document.getElementById('main').innerHTML='<div class="tb"><img src="p/hana.jpg" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #F6C22B"><div><h1>Good morning, Hana</h1><span class="sub">Your Etel-ID · EG-2026-00007</span></div><span class="sp"></span><span class="round">'+I('bell')+'<em>1</em></span><span class="btn gold" style="height:44px;padding:0 18px;font-size:15px">'+I('columns','s')+'Show my QR</span></div>'+
+'<div class="cols"><div>'+card2()+'<div class="qa"><div>'+I('file')+'Print card</div><div>'+I('download')+'Save to phone</div><div>'+I('share')+'Share link</div><div>'+I('refresh')+'Flip card</div></div>'+
+'<div class="card" style="margin-top:14px"><div class="row"><h3>Your ETEL apps</h3><span class="sp"></span><b style="color:#8A6100;font-size:14px">All</b></div><div class="apps">'+app('etel-ride','Ride')+app('etel-delivery','Delivery')+app('etel-madeya','Madeya')+app('etel-gebeya','Gebeya',1)+app('etel-pay','ETEL Pay',1)+'</div></div></div>'+
+'<div><div class="card row" style="gap:16px;background:#FDF3D3;border-color:transparent">'+sh+'<div style="flex:1"><h3>Your account is 60% safe</h3><div class="sub" style="margin:4px 0 10px">Turn on two-step sign-in to reach 85%.</div><span class="btn gold" style="height:44px;width:220px;font-size:15px">Turn on two-step sign-in</span></div></div>'+
+'<div class="card" style="margin-top:14px;padding:12px 16px 2px"><h3>Connected apps</h3>'+ar('etel-ride','ETEL Ride','Name, phone · today')+ar('etel-delivery','ETEL Delivery','Name, phone, address · 2 days ago')+'</div>'+
+'<div class="card" style="margin-top:14px;padding:12px 16px 2px"><h3>Recent activity</h3>'+lrow('lock','Signed in on this computer','Today 09:02 · Hawassa','')+lrow('eye','ETEL Delivery checked your ID','Today 09:12 · courier sign-up','')+'</div></div></div>';
+</script></body></html>
