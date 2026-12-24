@@ -34,7 +34,7 @@
   var SPRITE = (function () {
     var s = document.currentScript || document.querySelector('script[src*="courier-k0.js"]');
     var src = (s && s.getAttribute('src')) || '../js/courier-k0.js';
-    return src.replace(/js\/driver-d0\.js.*$/, 'img/etel-icons.svg');
+    return src.replace(/js\/courier-k0\.js.*$/, 'img/etel-icons.svg');
   })();
 
   function flat(t) {

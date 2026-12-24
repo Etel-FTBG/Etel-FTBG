@@ -12,7 +12,7 @@ def need(c, m):
 css, js, sw = rd('css/courier-k0.css'), rd('js/courier-k0.js'), rd('sw.js')
 for page in ('courier/index.html', 'courier/courier-index.html'):
     t = rd(page)
-    need('courier-k0.css?v=1' in t and 'courier-k0.js?v=1' in t, page + ' must load courier-k0.css and courier-k0.js')
+    need('courier-k0.css?v=1' in t and 'courier-k0.js?v=2' in t, page + ' must load courier-k0.css and courier-k0.js')
     need(not re.search(r'family=(Sora|Syne|JetBrains|Cormorant)', t), page + ': no Sora / Syne / JetBrains / Cormorant font link')
     need('family=Outfit' in t and 'Noto+Sans+Ethiopic' in t, page + ': must load Outfit and Noto Sans Ethiopic')
 for f in ('courier/index.html', 'courier/courier-index.html', 'css/courier-bundle.css', 'css/courier-readable.css'):
@@ -22,6 +22,7 @@ for f in ('courier/index.html', 'courier/courier-index.html', 'css/courier-bundl
     need(not re.search(r'font-size:\s*(\d|1[0-2])(\.\d+)?px', t), f + ': nothing under 13px')
     need('@import url(' not in t or 'fonts.googleapis' not in t, f + ': no Google font @import')
 need('\\p{Extended_Pictographic}' in js and 'MutationObserver' in js and 'etel-icons.svg' in js, 'courier-k0.js: emoji must become icons as they appear')
+need("replace(/js\\/courier-k0\\.js" in js and 'driver-d0' not in js, 'courier-k0.js: the icon sprite path must be built from courier-k0.js (it was copied from driver-d0 and pointed the icons at nothing)')
 need('gradient' in js and 'font-size' in js, 'courier-k0.js must flatten gradients and raise small sizes')
 need('window.confirm' in js and 'Accept job ' in js, 'courier-k0.js: Accept must not open the browser confirm box')
 for n, t in (('courier-k0.css', css), ('courier-k0.js', js)):

@@ -881,6 +881,15 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Follow-up (Dagi said yes): `courier/courier-index.html` now also loads `courier-docs.js`, so both courier pages have the documents form and the fix banner. `sw.js` etel-v453.
 - Next: K10 Profile, menu, chat with the customer (not drawn, same look).
 
+### Courier K10 (Profile, chat with the customer, goal sheet, fuel form, DRAFT 24 Dec 2026)
+
+- No server change. Files: `css/courier-k10.css`, `js/courier-k10.js` (the JS only turns the look on), loaded last on both courier pages. Phones only. This is the last courier step.
+- Same look for the screens that were not drawn: the Profile drawer (full screen, rows 56px, quiet Logout, Delete my account in red), the chat with the customer (blue own bubbles, 44px quick answers, one gold Send), the daily goal sheet and the fuel fill-up form (one gold Save). The menu is the K1 menu.
+- Bug found and fixed in K0: the icon sprite path in `courier-k0.js` pointed at nothing (copied from the driver file), so icons made from emoji showed as blank squares. Now `courier-k0.js?v=2`.
+- Not restyled (rare or shared screens): the idle sign-out dialog, Display Size, referral, 2FA and delete-account pages, the app-update badges.
+- Tests: `tests/ci/check_courier_k10.py` (CI), `tests/ui_courier_k10.js` (by hand).
+- Courier Phase 2 is complete after this. Left for the owner: the cash limit decision (K6), a native Amharic check of every draft word, a real phone test.
+
 
 
 ## Customer Delivery app (delivery/customer.html): APPROVED Premium look, build plan (20 Dec 2026)

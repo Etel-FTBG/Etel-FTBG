@@ -55,13 +55,15 @@ const SCAN = () => { const out = { emoji: [], small: [], grad: [], fam: [] }; co
         await p.evaluate(i => { const x = document.querySelectorAll('.tab-btn')[i]; if (x) x.click(); }, tab); await p.waitForTimeout(900);
         const s = await p.evaluate(SCAN), n = tag + 'tab' + (tab + 1) + ': ';
         t(n + 'no emoji (' + s.emoji.slice(0, 3).join('|') + ')', s.emoji.length === 0); t(n + 'Outfit only (' + s.fam.slice(0, 3).join('|') + ')', s.fam.length === 0);
+        const badIc = await p.evaluate(() => [...document.querySelectorAll('svg.k0-ic use')].filter(u => !/img\/etel-icons\.svg#i-/.test(u.getAttribute('href') || '')).length);
+        t(n + 'every icon points at img/etel-icons.svg (' + badIc + ' do not)', badIc === 0);
         t(n + 'no text under 13px (' + s.small.slice(0, 4).join('|') + ')', s.small.length === 0); t(n + 'no gradients (' + s.grad.slice(0, 3).join('|') + ')', s.grad.length === 0);
       }
       if (W === 390 && theme === 'light' && lang === 'en') {
         await p.evaluate(() => document.querySelectorAll('.tab-btn')[0].click()); await p.waitForTimeout(800);
         const btn = p.locator('#jobs-content button', { hasText: /Accept/i }).first();
         t(tag + 'the real Accept button is on the job card', (await btn.count()) > 0);
-        if (await btn.count()) { await btn.click(); await p.waitForTimeout(800); }
+        if (await btn.count()) { await btn.evaluate(e => e.click()); await p.waitForTimeout(800); }   // K2 keeps the old card folded under its row, so press the real button directly
         t(tag + 'Accept opens NO browser box (' + r.dialogs.join('|').slice(0, 60) + ')', r.dialogs.length === 0);
         t(tag + 'Accept sends courier_accept_order', r.calls.includes('courier_accept_order'), r.calls.join(',').slice(0, 200));
         const q = await p.evaluate(() => { var n = 0; var o = window.confirm; return { logout: typeof window.confirm }; });
