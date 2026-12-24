@@ -1296,3 +1296,8 @@ Order, one draft PR each:
 - D11 gives these three pieces the new look (flat, light and dark, 24px title, 52px buttons, one gold button, amber for what the admin needs, no emoji, no gradient, no red). The behaviour is unchanged. The text now also has Oromo, Tigrinya and Somali drafts.
 - Not tested: a real admin request with a real driver, a real phone. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - The Driver redesign D0 to D11 is now complete.
+
+## D5 fix: Fare details button (24 Dec 2026)
+- Problem seen on a real phone: during a trip the fare table appeared and disappeared by itself, and sometimes the box was empty. The screen copied the old hidden fare table, which the old script redraws every 0.7 seconds.
+- Fix: the trip screen now draws the fare rows itself from the trip data and has ONE clear button, "Show fare details" / "Hide fare details". The driver decides; it never opens or closes alone while the same trip runs.
+- Not tested: a real phone with a real trip. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.

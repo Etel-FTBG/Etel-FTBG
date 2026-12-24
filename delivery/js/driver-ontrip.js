@@ -9,7 +9,19 @@
 (function () {
   'use strict';
   if (window.__etelDriverOnTrip) return; window.__etelDriverOnTrip = true;
-  var T = { en: { to: 'To {n}', time: 'Time', dist: 'Distance', price: 'Price now', km: 'km', waiting: 'Waiting for rider', nowait: 'Not waiting', startw: 'Start waiting', stopw: 'Stop waiting', maps: 'Open in Maps', details: 'Fare details', path: 'Route so far', end: 'End trip', call: 'Call', msg: 'Message', cancel: 'Cancel', drop: 'your drop-off', rider: 'the rider', done: 'Trip done', collect: 'Collect', cash: 'cash', waitpay: 'Waiting for {n} to pay', trip: 'Trip', keep: 'You keep', confirm: '{n} confirms the payment in the Etel app. This screen closes by itself.' }, am: { to: '\u12c8\u12f0 {n}', time: '\u130a\u12dc', dist: '\u122d\u1240\u1275', price: '\u12a0\u1201\u1295 \u12cb\u130b', km: '\u12aa\u121c', waiting: '\u1270\u1233\u134b\u122a\u1295 \u1218\u1320\u1260\u1245', nowait: '\u12a0\u12ed\u1320\u1265\u1241\u121d', startw: '\u1218\u1320\u1260\u1245 \u1300\u121d\u122d', stopw: '\u1218\u1320\u1260\u1245 \u12a0\u1241\u121d', maps: '\u1260\u12ab\u122d\u1273 \u12ad\u1348\u1275', details: '\u12e8\u12ad\u134d\u12eb \u12dd\u122d\u12dd\u122d', path: '\u12a5\u1235\u12ab\u1201\u1295 \u1218\u1295\u1308\u12f5', end: '\u1309\u12de \u1328\u122d\u1235', call: '\u12f0\u12cd\u120d', msg: '\u1218\u120d\u12a5\u12ad\u1275', cancel: '\u1230\u122d\u12dd', drop: '\u1218\u12f5\u1228\u123b\u12ce', rider: '\u1270\u1233\u134b\u122a\u12cd', done: '\u1309\u12de \u1270\u1320\u1293\u124b\u120d', collect: '\u1270\u1240\u1260\u120d', cash: '\u1260\u1325\u122c \u1308\u1295\u12d8\u1265', waitpay: '\u12ad\u134d\u12eb \u12a8{n} \u1260\u1218\u1320\u1260\u1245 \u120b\u12ed', trip: '\u1309\u12de', keep: '\u12e8\u121a\u1240\u122d\u120d\u12ce\u1275', confirm: '{n} \u12ad\u134d\u12eb\u12cd\u1295 \u1260\u12a2\u1275\u12a4\u120d \u1218\u1270\u130d\u1260\u122a\u12eb \u12eb\u1228\u130b\u130d\u1323\u120d\u1362 \u12ed\u1205 \u1308\u133d \u1260\u122b\u1231 \u12ed\u12d8\u130b\u120d\u1362' } }, root = null, sig = '', rate = null, openDetails = false;
+  var T = { en: { showdet: 'Show fare details', hidedet: 'Hide fare details', fbase: 'Base fare', fdist: 'Distance', fwait: 'Waiting', fsub: 'Subtotal', fsurge: 'Surge', fmin: 'Minimum fare applied', ftot: 'Total', fmins: 'min', to: 'To {n}', time: 'Time', dist: 'Distance', price: 'Price now', km: 'km', waiting: 'Waiting for rider', nowait: 'Not waiting', startw: 'Start waiting', stopw: 'Stop waiting', maps: 'Open in Maps', details: 'Fare details', path: 'Route so far', end: 'End trip', call: 'Call', msg: 'Message', cancel: 'Cancel', drop: 'your drop-off', rider: 'the rider', done: 'Trip done', collect: 'Collect', cash: 'cash', waitpay: 'Waiting for {n} to pay', trip: 'Trip', keep: 'You keep', confirm: '{n} confirms the payment in the Etel app. This screen closes by itself.' }, am: { showdet: '\u12e8\u12ad\u134d\u12eb \u12dd\u122d\u12dd\u122d \u12a0\u1233\u12ed', hidedet: '\u12e8\u12ad\u134d\u12eb \u12dd\u122d\u12dd\u122d \u12f0\u1265\u1245', fbase: '\u1218\u1290\u123b \u12cb\u130b', fdist: '\u122d\u1240\u1275', fwait: '\u1218\u1320\u1260\u1245', fsub: '\u1295\u12d1\u1235 \u12f5\u121d\u122d', fsurge: '\u12e8\u1275\u122b\u134a\u12ad \u132d\u121b\u122a', fmin: '\u12dd\u1245\u1270\u129b \u12ad\u134d\u12eb \u1270\u1328\u121d\u122f\u120d', ftot: '\u12f5\u121d\u122d', fmins: '\u12f0\u1242\u1243', to: '\u12c8\u12f0 {n}', time: '\u130a\u12dc', dist: '\u122d\u1240\u1275', price: '\u12a0\u1201\u1295 \u12cb\u130b', km: '\u12aa\u121c', waiting: '\u1270\u1233\u134b\u122a\u1295 \u1218\u1320\u1260\u1245', nowait: '\u12a0\u12ed\u1320\u1265\u1241\u121d', startw: '\u1218\u1320\u1260\u1245 \u1300\u121d\u122d', stopw: '\u1218\u1320\u1260\u1245 \u12a0\u1241\u121d', maps: '\u1260\u12ab\u122d\u1273 \u12ad\u1348\u1275', details: '\u12e8\u12ad\u134d\u12eb \u12dd\u122d\u12dd\u122d', path: '\u12a5\u1235\u12ab\u1201\u1295 \u1218\u1295\u1308\u12f5', end: '\u1309\u12de \u1328\u122d\u1235', call: '\u12f0\u12cd\u120d', msg: '\u1218\u120d\u12a5\u12ad\u1275', cancel: '\u1230\u122d\u12dd', drop: '\u1218\u12f5\u1228\u123b\u12ce', rider: '\u1270\u1233\u134b\u122a\u12cd', done: '\u1309\u12de \u1270\u1320\u1293\u124b\u120d', collect: '\u1270\u1240\u1260\u120d', cash: '\u1260\u1325\u122c \u1308\u1295\u12d8\u1265', waitpay: '\u12ad\u134d\u12eb \u12a8{n} \u1260\u1218\u1320\u1260\u1245 \u120b\u12ed', trip: '\u1309\u12de', keep: '\u12e8\u121a\u1240\u122d\u120d\u12ce\u1275', confirm: '{n} \u12ad\u134d\u12eb\u12cd\u1295 \u1260\u12a2\u1275\u12a4\u120d \u1218\u1270\u130d\u1260\u122a\u12eb \u12eb\u1228\u130b\u130d\u1323\u120d\u1362 \u12ed\u1205 \u1308\u133d \u1260\u122b\u1231 \u12ed\u12d8\u130b\u120d\u1362' } }, root = null, sig = '', rate = null, openDetails = false;
+  var detId = 0;
+  function num2(v) { v = parseFloat(v); return isFinite(v) ? v : 0; }
+  function fareRows(r) {
+    var wait = num2(r.fare_wait), mult = num2(r.fare_surge_mult) || 1, surge = num2(r.fare_surge_etb), floor = num2(r.fare_floor_topup), km = num2(r.traveled_km != null ? r.traveled_km : r.distance_km);
+    function row(l, s, v, c) { return '<div class="d5-fr' + (c ? ' ' + c : '') + '"><span>' + esc(l) + (s ? ' <i data-no-i18n>' + esc(s) + '</i>' : '') + '</span><b data-no-i18n>ETB ' + Math.round(v) + '</b></div>'; }
+    var h = row(tx('fbase'), '', num2(r.fare_base)) + row(tx('fdist'), km.toFixed(2) + ' ' + tx('km'), num2(r.fare_distance));
+    if (wait > 0) h += row(tx('fwait'), Math.round(num2(r.wait_minutes)) + ' ' + tx('fmins'), wait);
+    h += row(tx('fsub'), '', r.fare_subtotal != null ? num2(r.fare_subtotal) : num2(r.fare_base) + num2(r.fare_distance) + wait, 'd5-fsub');
+    if (mult > 1 && surge > 0) h += row(tx('fsurge'), mult.toFixed(1) + 'x', surge);
+    if (floor > 0) h += row(tx('fmin'), '', floor);
+    return h + row(tx('ftot'), '', fareNow(r), 'd5-ftot');
+  }
   function lang() { try { return localStorage.getItem('etel_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
   function tx(k, n) { var l = T[lang()] || T.en; var v = l[k] == null ? T.en[k] : l[k]; return n == null ? v : v.replace('{n}', n); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -58,7 +70,7 @@
   }
   function renderTrip(r) {
     var m = meter(r), w = txt('wait-status-text') || tx('nowait'), wOn = /^[^\u0000-@]*\s*\d+:\d\d/.test(w) || w.indexOf(':') > 0, btn = txt('wait-toggle-btn').replace(/^[^A-Za-z\u1200-\u137f]+/, '').trim();
-    var det = openDetails ? '<div class="d5-det" id="d5-det">' + ($('etel-live-breakdown') ? $('etel-live-breakdown').innerHTML : '') + '</div>' : '';
+    var det = openDetails ? '<div class="d5-det" id="d5-det">' + fareRows(r) + '</div>' : '';
     root.innerHTML = '<h2 class="d5-h">' + esc(tx('to', place(r.dropoff_address))) + '</h2>' +
       '<p class="d5-sub">' + esc(r.dropoff_address || '') + '</p>' +
       '<div class="d5-kpis"><div><span>' + esc(tx('time')) + '</span><b id="d5-time" data-no-i18n>' + clock(Date.now() - startedAt(r)) + '</b></div>' +
@@ -67,7 +79,7 @@
       '<div class="d5-wait" data-on="' + (wOn ? '1' : '0') + '"><div><span>' + esc(tx('waiting')) + '</span><b id="d5-wtxt" data-no-i18n>' + esc(w) + '</b></div>' +
       '<button type="button" class="d5-sec d5-wbtn" data-a="wait">' + ic('clock') + '<span>' + esc(wOn ? tx('stopw') : tx('startw')) + '</span></button></div>' +
       '<div class="d5-links"><button type="button" class="d5-link" data-a="maps">' + ic('route') + '<span>' + esc(tx('maps')) + '</span></button>' +
-      '<button type="button" class="d5-link" data-a="det" aria-expanded="' + (openDetails ? 'true' : 'false') + '"><span>' + esc(tx('details')) + '</span></button>' +
+      '<button type="button" class="d5-link d5-detbtn" data-a="det" aria-expanded="' + (openDetails ? 'true' : 'false') + '" aria-controls="d5-det">' + ic(openDetails ? 'up' : 'down') + '<span>' + esc(tx(openDetails ? 'hidedet' : 'showdet')) + '</span></button>' +
       '<button type="button" class="d5-link" data-a="path"><span>' + esc(tx('path')) + '</span></button></div>' + det + trio(r) +
       '<button type="button" class="d5-main" data-a="end">' + ic('check') + '<span>' + esc(tx('end')) + '</span></button>';
   }
@@ -85,7 +97,8 @@
     var r = ride(), st = r ? (r.status === 'arrived' ? 'pay' : 'trip') : '';
     var cur = document.documentElement.getAttribute('data-d5') || '';
     if (cur !== st) { if (st) document.documentElement.setAttribute('data-d5', st); else document.documentElement.removeAttribute('data-d5'); }
-    if (!r) { if (!root.hidden) { root.hidden = true; root.innerHTML = ''; } sig = ''; openDetails = false; return; }
+    if (!r) { if (!root.hidden) { root.hidden = true; root.innerHTML = ''; } sig = ''; return; }
+    if (detId !== r.id) { detId = r.id; openDetails = false; }
     var m = meter(r), s = r.id + '|' + st + '|' + lang() + '|' + txt('wait-status-text') + '|' + txt('wait-toggle-btn') + '|' + openDetails + '|' + (st === 'pay' ? fareNow(r) + '|' + rate : '') + '|' + (r.dropoff_address || '') + '|' + (r.passenger_name || '') + '|' + (r.payment_method || '');
     if (s !== sig) { sig = s; if (st === 'trip') renderTrip(r); else renderPay(r); root.hidden = false; sheetBg(); }
     if (st === 'trip') {   /* the three live numbers change every second or so: update the text only */
@@ -93,7 +106,7 @@
       if (a) { var v = clock(Date.now() - startedAt(r)); if (a.textContent !== v) a.textContent = v; }
       if (b) { var k = m.km.toFixed(1) + ' ' + tx('km'); if (b.textContent !== k) b.textContent = k; }
       if (c) { var f = String(Math.round(m.fare)); if (c.textContent !== f) c.textContent = f; }
-      if (openDetails) { var d = $('d5-det'), src = $('etel-live-breakdown'); if (d && src && d.innerHTML !== src.innerHTML) d.innerHTML = src.innerHTML; }
+      if (openDetails) { var d = $('d5-det'), fr = fareRows(r); if (d && d.innerHTML !== fr) d.innerHTML = fr; }
     }
   }
   function onClick(e) {
