@@ -22,7 +22,7 @@ for page, mf in (('ride/index.html', 'manifest-ride.json'), ('driver/index.html'
     h = rd(page).split('</head>')[0]
     if mf not in h: bad.append(page + ' must link ' + mf)
 sw = rd('sw.js'); mm = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
-if not (mm and int(mm.group(1)) >= 444): bad.append("sw.js CACHE_NAME must be etel-v444 or higher (servicegiver.html is cached by the service worker)")
+if not (mm and int(mm.group(1)) >= 444): bad.append("sw.js CACHE_NAME must be etel-v445 or higher (servicegiver.html is cached by the service worker)")
 if bad:
     print('check_service_manifest: FAILED'); [print('  - ' + b) for b in bad]; sys.exit(1)
 print('check_service_manifest: OK')

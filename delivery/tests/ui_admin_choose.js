@@ -73,7 +73,11 @@ const info = sel => { const e = document.querySelector(sel); if (!e) return { mi
     const r = await p.evaluate(() => [EtelAdminChoose.next({ id: 7, role: 'admin' }), EtelAdminChoose.next({ id: 8, role: 'admin' }), EtelAdminChoose.next({ id: 7, role: 'admin', staff_role: 'finance' })]);
     t('remembered Gas: next() goes straight to Gas for this account', r[0] === 'https://gas.etel.et/admin/?sso=auto', r[0]);
     t('another account sees the screen', r[1] === 'admin-choose.html', r[1]);
-    t('a staff role never sees the screen: its own panel', r[2] === 'admin.html?landing=pricing', r[2]); await ctx.close(); }
+    t('a staff role never sees the screen: its own panel', r[2] === 'admin.html?landing=pricing', r[2]);
+    const r2 = await p.evaluate(() => [EtelAdminChoose.next({ id: 1, role: 'admin', staff_role: 'admin' }), EtelAdminChoose.next({ id: 1, role: 'admin', staff_role: 'Admin' }), EtelAdminChoose.next({ id: 5, role: 'admin', staff_role: 'General Manager' })]);
+    t('the owner account (staff role "admin") is a FULL admin: it remembers Gas like any full admin', r2[0] === 'admin-choose.html' || r2[0].indexOf('gas.etel.et') > 0, r2[0]);
+    t('the role "Admin" in any letter case is a full admin too', r2[1] === r2[0], r2[1]);
+    t('a real staff role such as General Manager still skips the screen', r2[2].indexOf('admin.html?landing=') === 0, r2[2]); await ctx.close(); }
   { const { ctx, p } = await open({ url: '/delivery/admin-login.html?which=1&choose=1', user: null, ls: { etel_admin_choice: JSON.stringify({ uid: 7, key: 'gas' }) } });
     t('?choose=1 asks again even when remembered', await p.evaluate(() => EtelAdminChoose.next({ id: 7, role: 'admin' }) === 'admin-choose.html')); await ctx.close(); }
   { const { ctx, p } = await open({ url: '/delivery/admin-login.html?which=1', user: null, ls: { etel_admin_choice: JSON.stringify({ uid: 7, key: 'https://evil.example/' }) } });
