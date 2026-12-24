@@ -124,6 +124,7 @@ $router->get('/account/wishlist',       [\App\Controllers\CustomerController::cl
 $router->post('/account/wishlist/add',  [\App\Controllers\CustomerController::class, 'wishlistAdd']);
 $router->post('/account/wishlist/remove',[\App\Controllers\CustomerController::class, 'wishlistRemove']);
 $router->post('/product/{slug}/review', [\App\Controllers\CustomerController::class, 'submitReview']);
+$router->post('/product/{slug}/question', [\App\Controllers\CustomerController::class, 'askQuestion']);
 
 // Vendor
 $router->get('/vendor-panel',                          [\App\Controllers\VendorController::class, 'dashboard']);
@@ -139,6 +140,8 @@ $router->post('/vendor-panel/orders/mark-forwarded',   [\App\Controllers\VendorC
 $router->post('/vendor-panel/orders/email-supplier',   [\App\Controllers\VendorController::class, 'emailSupplier']);
 $router->get('/vendor-panel/payouts',                  [\App\Controllers\VendorController::class, 'payouts']);
 $router->post('/vendor-panel/payouts/request',         [\App\Controllers\VendorController::class, 'requestPayout']);
+$router->get('/vendor-panel/questions',                [\App\Controllers\VendorController::class, 'questions']);
+$router->post('/vendor-panel/questions',               [\App\Controllers\VendorController::class, 'answerQuestion']);
 $router->get('/vendor-panel/settings',                 [\App\Controllers\VendorController::class, 'settings']);
 $router->post('/vendor-panel/settings',                [\App\Controllers\VendorController::class, 'saveSettings']);
 $router->get('/vendor-panel/suppliers',                [\App\Controllers\VendorController::class, 'suppliers']);

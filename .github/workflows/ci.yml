@@ -168,6 +168,9 @@ jobs:
       - name: Market E3 category, smart search and empty state
         run: php EtelGebeya/tests/market_e3_unit.php
 
+      - name: Market E4 product, reviews, questions and supplier items
+        run: php EtelGebeya/tests/market_e4_unit.php
+
   etelerp:
     runs-on: ubuntu-latest
     steps:
