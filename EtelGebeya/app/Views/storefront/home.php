@@ -53,6 +53,10 @@ View::render('_layouts/public', [
   </nav>
   <?php endif; ?>
 
+  <?php $running = count(\App\Models\Deal::running()); if ($running): ?>
+  <div class="h-sec"><h2><?= e(t('d.deals')) ?></h2><a href="<?= View::url('/deals') ?>"><?= e(t('home.see_all')) ?></a></div>
+  <?php endif; ?>
+
   <?php if (!empty($shops)): ?>
   <section class="h-shops">
     <div class="h-sec"><h2><?= e(t('home.trusted')) ?></h2></div>

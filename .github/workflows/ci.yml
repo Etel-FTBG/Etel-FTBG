@@ -197,6 +197,9 @@ jobs:
       - name: Market E7 my orders, tracking and returns
         run: php EtelGebeya/tests/market_e7_unit.php
 
+      - name: Market E8 saved, recently viewed and deals
+        run: php EtelGebeya/tests/market_e8_unit.php
+
   etelerp:
     runs-on: ubuntu-latest
     steps:

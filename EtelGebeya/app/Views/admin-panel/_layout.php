@@ -65,6 +65,12 @@ $navItems = [
         'active' => str_contains($current, '/admin/categories'),
     ],
     [
+        'icon'   => 'bi-tag',
+        'label'  => t('admin.nav.deals'),
+        'url'    => View::url('/admin/deals'),
+        'active' => str_contains($current, '/admin/deals'),
+    ],
+    [
         'icon'   => 'bi-flag',
         'label'  => t('admin.nav.disputes'),
         'url'    => View::url('/admin/disputes'),

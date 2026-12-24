@@ -34,6 +34,7 @@ final class CheckoutController
             redirect('/login');
         }
 
+        unset($_SESSION['deal_ended']);   // the buyer now sees the new prices
         $total    = CartController::cartTotal($cart);
         $shipping = $this->shippingFee($cart);
         $flash    = $this->auth->takeFlash();
@@ -176,6 +177,12 @@ final class CheckoutController
         }
 
         $cart = CartController::getCart();
+        // E8: never charge more than the buyer saw. A deal that ended sends them back to the cart.
+        if (!empty($_SESSION['deal_ended'])) {
+            unset($_SESSION['deal_ended']);
+            $this->auth->flash('error', t('d.ended'));
+            redirect('/cart');
+        }
         if (empty($cart)) {
             redirect('/cart');
         }

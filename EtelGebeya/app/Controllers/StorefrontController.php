@@ -176,6 +176,8 @@ final class StorefrontController
         // Increment view count (fire-and-forget, ignore if column missing)
         try { $GLOBALS['__db']->query("UPDATE products SET view_count = view_count + 1 WHERE id = ?", [$product->id]); } catch (\Throwable $_) {}
 
+        \App\Models\Saved::see((int)$product->id);
+
         View::render('storefront/product', [
             'locale'  => $locale,
             'product' => $product,
@@ -228,6 +230,26 @@ final class StorefrontController
             'vendor'   => $vendor,
             'seller'   => $seller,
             'products' => $products,
+        ]);
+    }
+
+    /** E8: running deals of verified shops. */
+    public function deals(): void
+    {
+        $deals = \App\Models\Deal::running();
+        $cat = is_string($_GET['cat'] ?? null) ? (int)$_GET['cat'] : 0;
+        $cats = [];
+        $ids = array_filter(array_map(function ($d) { return (int)$d['category_id']; }, $deals));
+        if ($ids) {
+            try {
+                foreach ($GLOBALS['__db']->fetchAll('SELECT id, name_en, name_am FROM categories WHERE id IN (' . implode(',', array_unique($ids)) . ') ORDER BY sort_order') as $c) $cats[] = (array)$c;
+            } catch (\Throwable $_) {}
+        }
+        $show = array_keys(array_filter($deals, function ($d) use ($cat) { return !$cat || (int)$d['category_id'] === $cat; }));
+        $products = \App\Models\Saved::products($show);
+        View::render('storefront/deals', [
+            'locale' => $GLOBALS['__i18n']->locale(), 'deals' => $deals, 'products' => $products,
+            'sellers' => Listing::sellersOf($products), 'cats' => $cats, 'cat' => $cat,
         ]);
     }
 }

@@ -65,6 +65,7 @@ $router = new Router();
 
 // Storefront
 $router->get('/',                       [\App\Controllers\StorefrontController::class, 'home']);
+$router->get('/deals',                  [\App\Controllers\StorefrontController::class, 'deals']);
 $router->get('/search',                 [\App\Controllers\StorefrontController::class, 'search']);
 $router->get('/search/suggest',         [\App\Controllers\StorefrontController::class, 'suggest']);
 $router->post('/search/tell',           [\App\Controllers\StorefrontController::class, 'tellMe']);
@@ -121,6 +122,7 @@ $router->post('/account/addresses',     [\App\Controllers\CustomerController::cl
 $router->post('/account/addresses/delete', [\App\Controllers\CustomerController::class, 'deleteAddress']);
 $router->post('/account/addresses/default', [\App\Controllers\CustomerController::class, 'setDefaultAddress']);
 $router->post('/account/profile',       [\App\Controllers\CustomerController::class, 'saveProfile']);
+$router->post('/account/wishlist/clear-seen', [\App\Controllers\CustomerController::class, 'clearSeen']);
 $router->get('/account/wishlist',       [\App\Controllers\CustomerController::class, 'wishlist']);
 $router->post('/account/wishlist/add',  [\App\Controllers\CustomerController::class, 'wishlistAdd']);
 $router->post('/account/wishlist/remove',[\App\Controllers\CustomerController::class, 'wishlistRemove']);
@@ -141,6 +143,8 @@ $router->post('/vendor-panel/orders/mark-forwarded',   [\App\Controllers\VendorC
 $router->post('/vendor-panel/orders/email-supplier',   [\App\Controllers\VendorController::class, 'emailSupplier']);
 $router->get('/vendor-panel/payouts',                  [\App\Controllers\VendorController::class, 'payouts']);
 $router->post('/vendor-panel/payouts/request',         [\App\Controllers\VendorController::class, 'requestPayout']);
+$router->get('/vendor-panel/deals',                    [\App\Controllers\VendorController::class, 'deals']);
+$router->post('/vendor-panel/deals',                   [\App\Controllers\VendorController::class, 'saveDeal']);
 $router->get('/vendor-panel/questions',                [\App\Controllers\VendorController::class, 'questions']);
 $router->post('/vendor-panel/questions',               [\App\Controllers\VendorController::class, 'answerQuestion']);
 $router->post('/vendor-panel/shop-look',              [\App\Controllers\VendorController::class, 'saveShopLook']);
@@ -167,6 +171,8 @@ $router->get('/admin/orders',                   [\App\Controllers\AdminControlle
 $router->get('/admin/payments',                 [\App\Controllers\AdminController::class, 'payments']);
 $router->post('/admin/payments/mark-paid',      [\App\Controllers\AdminController::class, 'markPaymentPaid']);
 $router->get('/admin/users',                    [\App\Controllers\AdminController::class, 'users']);
+$router->get('/admin/deals',                     [\App\Controllers\AdminController::class, 'deals']);
+$router->post('/admin/deals/stop',              [\App\Controllers\AdminController::class, 'stopDeal']);
 $router->get('/admin/disputes',                  [\App\Controllers\AdminController::class, 'disputes']);
 $router->post('/admin/disputes/close',           [\App\Controllers\AdminController::class, 'closeDispute']);
 $router->get('/admin/requests',                  [\App\Controllers\AdminController::class, 'requests']);

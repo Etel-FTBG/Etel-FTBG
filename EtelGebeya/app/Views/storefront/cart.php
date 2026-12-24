@@ -22,6 +22,7 @@ ob_start();
       <a class="c-main" href="<?= View::url('/') ?>"><?= e(t('storefront.cart.start_shopping')) ?></a>
     </div>
   <?php else: ?>
+    <?php if (!empty($_SESSION['deal_ended'])): unset($_SESSION['deal_ended']); ?><p class="flash-msg" role="status"><?= e(t('d.ended')) ?></p><?php endif; ?>
     <div class="c-head">
       <h1><?= e(t('storefront.cart.heading')) ?></h1>
       <button type="button" class="c-link" onclick="clearCart()"><?= e(t('storefront.cart.clear_all')) ?></button>

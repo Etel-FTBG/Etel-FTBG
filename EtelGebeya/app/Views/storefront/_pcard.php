@@ -25,8 +25,11 @@ if (!function_exists('eg_pcard')) {
             ? '<span class="pc-ph">' . eg_more_icon('package') . '</span>'
             : '<img src="' . e($img) . '" alt="" width="180" height="150" loading="lazy">';
         $isNew = $p->createdAt && (time() - strtotime($p->createdAt)) < 7 * 86400;
-        $price = '<b>ETB ' . eg_etb((float)$p->price) . '</b>'
-            . ($p->hasDiscount() ? ' <s>' . eg_etb((float)$p->comparePrice) . '</s>' : '');
+        $deal = \App\Models\Deal::for((int)$p->id);
+        $now  = $deal ? $deal['price'] : (float)$p->price;
+        $was  = $deal ? $deal['normal'] : ($p->hasDiscount() ? (float)$p->comparePrice : 0.0);
+        $price = '<b>ETB ' . eg_etb($now) . '</b>' . ($was > $now ? ' <s>' . eg_etb($was) . '</s>' : '');
+        $save = $was > $now ? t('storefront.product.save_etb', ['amount' => eg_etb($was - $now)]) : '';
         $meta = '';
         if ($p->ratingCount > 0) $meta .= '<span class="pc-star">' . eg_more_icon('star') . number_format($p->ratingAvg, 1) . '</span>';
         $shop = trim((string)($seller['store_name'] ?? ''));
@@ -51,7 +54,7 @@ if (!function_exists('eg_pcard')) {
             . '<span class="pc-img">' . $pic . ($isNew ? '<span class="pc-new">' . e(t('storefront.product_card.new')) . '</span>' : '') . '</span>'
             . '<span class="pc-body"><span class="pc-name">' . $name . '</span>'
             . '<span class="pc-price">' . $price . '</span>'
-            . ($p->hasDiscount() ? '<span class="pc-save">' . e(eg_save_etb($p)) . '</span>' : '')
+            . ($save !== '' ? '<span class="pc-save">' . e($save) . '</span>' : '')
             . '<span class="pc-meta">' . $meta . '</span>' . $note . '</span></a>'
             . '<button type="button" class="pc-fav" aria-label="' . e(t('home.save_item')) . '" onclick="egToggleWishlist(' . (int)$p->id . ',this)">'
             . eg_more_icon('star') . '</button></article>';
