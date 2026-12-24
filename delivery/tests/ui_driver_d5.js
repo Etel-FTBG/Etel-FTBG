@@ -73,7 +73,17 @@ const RIDE = { id: 88, status: 'in_progress', passenger_name: 'Selam Bekele', pa
     const c1 = await p.evaluate(() => window.__calls.slice());
     t(tag + 'Maps, Route so far, Message, Waiting, End trip and Cancel call the real functions', c1.join() === 'nav:7.05,38.47,path:88,chat:88:driver,wait,end:88,cancel:88', JSON.stringify(c1));
     await p.click('#d5-trip [data-a="det"]'); await p.waitForTimeout(300);
-    t(tag + 'Fare details opens and closes', await p.evaluate(() => !!document.getElementById('d5-det')) && (await p.click('#d5-trip [data-a="det"]'), await p.waitForTimeout(300), await p.evaluate(() => !document.getElementById('d5-det'))));
+    {   // the fare details: ONE Show/Hide button, drawn from the trip data, never empty, never opens or closes by itself
+      const D1 = await p.evaluate(() => { const b = document.querySelector('#d5-trip [data-a="det"]'), d = document.getElementById('d5-det'); return { open: !!d, label: b.textContent.trim(), exp: b.getAttribute('aria-expanded'), h: Math.round(b.getBoundingClientRect().height), rows: d ? d.querySelectorAll('.d5-fr').length : 0, txt: d ? d.textContent : '' }; });
+      t(tag + 'Fare details: opens with a "Hide fare details" button, rows Base fare / Distance / Subtotal / Total filled in, 44px button', D1.open && D1.exp === 'true' && D1.h >= 44 && D1.rows >= 4 && /Hide fare details|\u1240\u1272|\u12f0\u1265\u1245/.test(D1.label) && /ETB\s*\d+/.test(D1.txt), JSON.stringify(D1));
+      await p.evaluate(() => { const o = document.getElementById('etel-live-breakdown'); if (o) o.remove(); window.__noBreak = 1; });   // the old hidden table is gone for a moment: the details must not go empty or close
+      let bad = 0; for (let i = 0; i < 6; i++) { await p.waitForTimeout(700); const s = await p.evaluate(() => { const d = document.getElementById('d5-det'); return !!d && d.querySelectorAll('.d5-fr').length >= 4 && /ETB\s*\d+/.test(d.textContent); }); if (!s) bad++; }
+      t(tag + 'Fare details stay open and filled for 4 seconds (no flicker, no empty box) even when the old hidden table is missing', bad === 0, 'bad ' + bad);
+      await p.click('#d5-trip [data-a="det"]'); await p.waitForTimeout(300);
+      const D2 = await p.evaluate(() => ({ gone: !document.getElementById('d5-det'), exp: document.querySelector('#d5-trip [data-a="det"]').getAttribute('aria-expanded'), label: document.querySelector('#d5-trip [data-a="det"]').textContent.trim() }));
+      await p.waitForTimeout(2500); const D3 = await p.evaluate(() => !document.getElementById('d5-det'));
+      t(tag + 'Fare details: the driver closes them with the same button and they stay closed (' + D2.label + ')', D2.gone && D2.exp === 'false' && D3 && /Show fare details|\u12a0\u1233\u12ed/.test(D2.label), JSON.stringify([D2, D3]));
+    }
     // billed: cash
     await p.evaluate(() => { DRV.activeRide = Object.assign({}, DRV.activeRide, { status: 'arrived', fare_total: 325, fare_final: 325 }); try { renderActiveRide(DRV.activeRide); } catch (e) {} }); await p.waitForTimeout(1300);
     const s = await snap();

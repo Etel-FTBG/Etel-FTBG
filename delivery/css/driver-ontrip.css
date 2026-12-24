@@ -38,3 +38,15 @@ html body #d5-trip .d5-note{margin:0;font-size:14px;color:var(--df-t2)}
 html body #d5-trip button:focus-visible, html body #d5-trip a:focus-visible{outline:3px solid var(--df-blue);outline-offset:2px}
 }
 @media (min-width:900px){html body #d5-trip{width:100%;max-width:640px;margin-left:auto;margin-right:auto}}
+/* D5 fix: the fare details are drawn by this screen itself (no copy of the old hidden table) and opened by ONE clear Show / Hide button */
+html body #d5-trip .d5-detbtn{min-height:44px}
+html body #d5-trip .d5-detbtn[aria-expanded="true"]{color:var(--df-t)}
+html body #d5-trip .d5-det{display:flex;flex-direction:column;gap:2px}
+html body #d5-trip .d5-fr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:32px;font-size:14px;color:var(--df-t2)}
+html body #d5-trip .d5-fr span{color:var(--df-t2)!important;font-size:14px!important}
+html body #d5-trip .d5-fr i{font-style:normal;font-size:13px;color:var(--df-t2)}
+html body #d5-trip .d5-fr b{font-weight:600;color:var(--df-t)!important;font-size:14px!important}
+html body #d5-trip .d5-fsub{border-top:1px solid var(--df-b);padding-top:6px;margin-top:4px}
+html body #d5-trip .d5-ftot{border-top:1px solid var(--df-b);padding-top:6px;margin-top:4px}
+html body #d5-trip .d5-ftot span,html body #d5-trip .d5-ftot b{font-size:16px!important;font-weight:700;color:var(--df-t)!important}
+html body #d5-trip .d5-ftot b{color:var(--d5-goldT)!important}
