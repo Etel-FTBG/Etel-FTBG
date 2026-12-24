@@ -107,6 +107,8 @@ jobs:
         run: find Etel.Pay -name '*.php' -not -path '*/backups/*' -print0 | xargs -0 -n1 php -l >/dev/null
       - name: ETEL Pay Y0 - daily send limit and PIN checks (real send code on a test database), one name, no floating buttons
         run: php Etel.Pay/tests/pay_y0_unit.php
+      - name: ETEL Pay Y1 - style base and the new Sign in page
+        run: php Etel.Pay/tests/pay_y1_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest

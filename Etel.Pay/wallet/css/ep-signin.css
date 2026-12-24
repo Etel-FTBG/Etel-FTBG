@@ -1,0 +1,43 @@
+/* ETEL Pay Sign in (P1): navy top with the coin, one white card. On a computer the navy part is the left half. */
+.si { min-height: 100vh; display: flex; flex-direction: column; }
+.si-hero { background: radial-gradient(circle at 50% 46%, rgba(246, 194, 43, .28) 0, rgba(246, 194, 43, .06) 34%, rgba(6, 18, 48, 0) 60%) var(--navy); color: #fff; text-align: center; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 34px; }
+.si-top { display: flex; justify-content: space-between; align-items: center; min-height: var(--tap); gap: 8px; }
+.si-top .ep-lang-btn { min-width: var(--tap); min-height: var(--tap); border-radius: 22px; border: 1px solid rgba(255, 255, 255, .3); background: transparent; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; margin-left: auto; }
+.si-coin { width: 112px; height: 112px; border-radius: 50%; box-shadow: 0 20px 40px rgba(0, 0, 0, .45); display: block; margin: 4px auto 0; }
+.si h1 { font-size: 32px; line-height: 1.2; margin-top: 14px; color: #fff; }
+.si h1 span { color: var(--gold); }
+.si-tag { font-size: 14px; color: #C9D0E0; margin-top: 4px; }
+.si-main { padding: 0 16px 24px; margin-top: -18px; }
+.si-card { max-width: 420px; margin: 0 auto; background: var(--s); border: 1px solid var(--b); border-radius: 20px; padding: 16px; box-shadow: 0 10px 30px rgba(6, 18, 48, .10); }
+.si-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: 14px; color: var(--t2); }
+.si-or::before, .si-or::after { content: ""; flex: 1; height: 1px; background: var(--b); }
+.si-label { display: block; font-size: 14px; color: var(--t2); margin: 10px 0 6px; }
+.si-field { min-height: 52px; border-radius: 14px; border: 1px solid var(--b); background: var(--s); display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+.si-field:focus-within { border-color: var(--gold-line); box-shadow: 0 0 0 2px var(--gold-line); }
+.si-field .ic { color: var(--t2); }
+.si-field input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; min-height: 50px; font-size: 16px; }
+.si-field input::placeholder { color: var(--t3); }
+.si-eye { width: var(--tap); height: var(--tap); margin-right: -12px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.si-eye[aria-pressed="true"] { color: var(--gt); }
+.si-card .note { margin-top: 12px; }
+.si-card #etelid-btn-hero { margin-top: 14px; }
+.si-new { max-width: 420px; margin: 12px auto 0; text-align: center; }
+.si-new button { min-height: var(--tap); border: 0; background: transparent; color: var(--gt); font-weight: 700; font-size: 14px; cursor: pointer; padding: 0 10px; }
+.si-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--t2); }
+.si-links span, .si-links a { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); }
+.si-links a { color: var(--t2) !important; text-decoration: none; }
+.si-links .ic { width: 16px; height: 16px; }
+.si .ep-theme-slot #ep-theme-btn { width: var(--tap); height: var(--tap); background: transparent; color: #fff; border-color: rgba(255, 255, 255, .3); box-shadow: none; }
+.si .ep-theme-slot { position: relative; z-index: 30; }
+.si .ep-theme-slot #ep-theme-pop { position: absolute; top: 52px; left: 0; right: auto; text-align: left; }
+
+.si-apps { margin-right: auto; }
+.si #etel-apps-btn { position: static; width: var(--tap); height: var(--tap); background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .3); box-shadow: none; }
+
+@media (min-width: 1024px) {
+  .si { flex-direction: row; }
+  .si-hero { flex: 1; display: flex; flex-direction: column; padding: 20px 32px; }
+  .si-face { margin: auto 0; }
+  .si-main { flex: 1; margin-top: 0; padding: 32px; display: flex; flex-direction: column; justify-content: center; }
+  .si-card, .si-new { width: 100%; }
+}

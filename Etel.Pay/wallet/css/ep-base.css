@@ -1,0 +1,48 @@
+/* ETEL Pay style base (approved look, 24 Dec 2026): fonts, colours, sizes, buttons, boxes.
+   Used first by Sign in; later screens use the same file. Theme and text size: js/pay-theme.js (html[data-theme]).
+   Sizes only 13 / 14 / 16 / 20 / 24 / 32. Gold = the ONE main button and the balance. */
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 300 500; font-display: swap; src: url(../fonts/outfit-400.woff2) format('woff2'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 600 800; font-display: swap; src: url(../fonts/outfit-700.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Sans Ethiopic'; font-style: normal; font-weight: 300 500; font-display: swap; src: url(../fonts/noto-sans-ethiopic-400.woff2) format('woff2'); unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F; }
+@font-face { font-family: 'Noto Sans Ethiopic'; font-style: normal; font-weight: 600 800; font-display: swap; src: url(../fonts/noto-sans-ethiopic-700.woff2) format('woff2'); unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F; }
+
+:root {
+  --navy: #061230; --carbon: #0D0F14; --gold: #F6C22B; --gold-line: #B8860B; --tap: 44px;
+  --bg: #F4F6FA; --s: #FFFFFF; --t: #061230; --t2: #4A5573; --t3: #5E6883; --b: #E3E7EF; --gt: #8A6100; --tint: #FDF3D3;
+  --ok: #0F7552; --ok-bg: #E5F5EE; --err: #B3261E; --err-bg: #FCEBEA;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --bg: #0D0F14; --s: #161A23; --t: #EEF1F7; --t2: #A9B1C3; --t3: #8F99AD; --b: #272D39; --gt: #F6C22B; --tint: #2C2715;
+  --ok: #4CC796; --ok-bg: #18302A; --err: #FF8F87; --err-bg: #3A1C1B;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body.ep2 { background: var(--bg); color: var(--t); font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+.ep2 a { color: var(--gt); }
+.ep2 :focus-visible { outline: 3px solid var(--gold-line); outline-offset: 2px; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.btn { width: 100%; min-height: 52px; border-radius: 14px; border: 1.5px solid transparent; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 14px; font-weight: 700; font-size: 16px; cursor: pointer; text-align: center; }
+.ep2 .btn-gold { background: var(--gold); color: var(--navy); }
+.btn-line { border-color: var(--b); background: var(--s); }
+.btn[disabled] { opacity: .6; cursor: default; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ep-spin .8s linear infinite; flex: none; }
+@keyframes ep-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+.note { border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; gap: 8px; align-items: flex-start; }
+.note-err { background: var(--err-bg); color: var(--err); }
+
+/* the theme and text-size menu drawn by js/pay-theme.js (it lives in .ep-theme-slot, never floating) */
+html[data-textsize="lg"] body { zoom: 1.12; }
+html[data-textsize="xl"] body { zoom: 1.26; }
+.ep2 #ep-theme-fab { position: relative; }
+.ep2 #ep-theme-btn { width: var(--tap); height: var(--tap); border-radius: 50%; border: 1px solid var(--b); background: var(--s); color: var(--t); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ep2 #ep-theme-pop { position: absolute; z-index: 95; width: max-content; max-width: calc(100vw - 32px); padding: 12px; border-radius: 16px; border: 1px solid var(--b); background: var(--s); color: var(--t); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 14px 38px rgba(6, 18, 48, .35); }
+.ep2 .ep-tp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ep2 .ep-tp-lbl { font-size: 13px; color: var(--t2); white-space: nowrap; }
+.ep2 .ep-tp-seg { display: inline-flex; border: 1px solid var(--b); border-radius: 10px; overflow: hidden; }
+.ep2 .ep-tp-seg button { min-width: var(--tap); min-height: var(--tap); padding: 0 10px; border: 0; background: transparent; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ep2 .ep-tp-seg button[aria-pressed="true"] { background: var(--tint); color: var(--gt); }
