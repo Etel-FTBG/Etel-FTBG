@@ -375,7 +375,7 @@ case 'etel_pay_send': {
     if ($currency !== 'ETB') ep_err('Only ETB transfers supported currently');
     if ((float)$sender['balance_etb'] < $amount) ep_err('Insufficient balance');
 
-    $limit = ep_daily_limit($pdo);   // daily send limit: api/ep_limit.php
+    $limit = ep_daily_limit($pdo);
     if ($limit > 0) {
         $dlim = $pdo->prepare('SELECT COALESCE(SUM(amount),0) AS today FROM ' . EP_TBL_TX . ' WHERE sender_ep_id = ? AND currency = "ETB" AND created_at >= CURDATE()');
         $dlim->execute(array($sender_uid));
