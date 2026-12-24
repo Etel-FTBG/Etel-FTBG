@@ -86,3 +86,6 @@ EtelTrack/api/data/*.sqlite*
 
 # Updater backups stay on the server, never in git
 EtelGebeya/storage/backups/
+
+# Photos uploaded to EtelGebeya are not part of the app
+EtelGebeya/public/uploads/

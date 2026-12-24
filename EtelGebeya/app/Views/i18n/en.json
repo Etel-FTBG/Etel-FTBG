@@ -1235,5 +1235,22 @@
     "policy.returns.s6.h": "Items from a supplier",
     "policy.returns.s6.p1": "Some shops sell items that a supplier sends. The product page says \"From a supplier\" and how many days it takes. If it has not arrived 7 days after the last promised day, report it and you get back what you paid. The shop pays this refund.",
     "policy.seller_rules.s8.h": "Supplier (drop-ship) orders",
-    "policy.seller_rules.s8.p1": "If an item you sell from a supplier has not arrived 7 days after the last promised day, the buyer gets back what they paid, and your shop pays it. Give honest delivery days."
+    "policy.seller_rules.s8.p1": "If an item you sell from a supplier has not arrived 7 days after the last promised day, the buyer gets back what they paid, and your shop pays it. Give honest delivery days.",
+    "shop.call": "Call",
+    "shop.map": "Map",
+    "shop.open_until": "Open until :time",
+    "shop.closed": "Closed · opens :time",
+    "shop.products": "Products (:n)",
+    "shop.about": "About",
+    "shop.reviews": "Reviews",
+    "shop.all": "All",
+    "shop.look": "Shop page look and contact",
+    "shop.logo": "Shop logo",
+    "shop.cover": "Cover photo",
+    "shop.public_phone": "Phone number buyers can call (leave empty to hide)",
+    "shop.show_map": "Show my pickup point on a map",
+    "shop.opens": "Opens",
+    "shop.closes": "Closes",
+    "shop.save": "Save shop page",
+    "shop.saved": "Shop page saved."
 }

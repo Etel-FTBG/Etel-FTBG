@@ -44,31 +44,14 @@ final class ProductTalk
     /** Saves up to 3 photos of a review. Every picture is drawn again, which drops the place and camera data. */
     public static function savePhotos(int $reviewId, array $files): void
     {
-        if ($reviewId < 1 || !function_exists('imagejpeg') || empty($files['tmp_name']) || !is_array($files['tmp_name'])) return;
+        if ($reviewId < 1 || empty($files['tmp_name']) || !is_array($files['tmp_name'])) return;
         $dir = dirname(__DIR__, 2) . '/public/uploads/reviews/';
         $n = 0;
         foreach ($files['tmp_name'] as $i => $tmp) {
             if ($n >= 3) break;
-            if ((int)($files['error'][$i] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file($tmp) || (int)$files['size'][$i] > 5 * 1024 * 1024) continue;
-            $info = @getimagesize($tmp);
-            if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > 30000000) continue;
-            $load = [IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng', IMAGETYPE_WEBP => 'imagecreatefromwebp'][$info[2]] ?? null;
-            if (!$load || !function_exists($load)) continue;
-            $src = @$load($tmp);
-            if (!$src) continue;
-            $scale = min(1, 1280 / max($info[0], $info[1]));
-            $w = max(1, (int)round($info[0] * $scale));
-            $h = max(1, (int)round($info[1] * $scale));
-            $img = imagecreatetruecolor($w, $h);
-            imagefill($img, 0, 0, imagecolorallocate($img, 255, 255, 255));
-            imagecopyresampled($img, $src, 0, 0, 0, 0, $w, $h, $info[0], $info[1]);
-            if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-                $turn = [3 => 180, 6 => -90, 8 => 90][(int)((@exif_read_data($tmp))['Orientation'] ?? 1)] ?? 0;
-                if ($turn) $img = imagerotate($img, $turn, 0);
-            }
-            if (!is_dir($dir)) @mkdir($dir, 0755, true);
-            $name = 'r' . $reviewId . '_' . bin2hex(random_bytes(6)) . '.jpg';
-            if (!@imagejpeg($img, $dir . $name, 82)) continue;
+            if ((int)($files['error'][$i] ?? 1) !== UPLOAD_ERR_OK) continue;
+            $name = \App\Core\Picture::save((string)$tmp, (int)$files['size'][$i], $dir, 'r' . $reviewId);
+            if ($name === null) continue;
             try {
                 $GLOBALS['__db']->query('INSERT INTO review_photos (review_id, path, sort_order) VALUES (?, ?, ?)', [$reviewId, '/EtelGebeya/public/uploads/reviews/' . $name, $n]);
                 $n++;

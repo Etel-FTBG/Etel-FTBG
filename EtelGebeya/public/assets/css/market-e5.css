@@ -1,0 +1,26 @@
+/* E5: the shop page (G5). */
+.s-cover { position: relative; height: 140px; border-radius: 20px; overflow: hidden; background: #061230; }
+.s-cover > img { width: 100%; height: 100%; object-fit: cover; }
+.s-back { position: absolute; top: 8px; left: 8px; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #061230 !important; display: flex; align-items: center; justify-content: center; }
+.s-logo { position: relative !important; left: 12px !important; bottom: auto !important; width: 64px !important; height: 64px !important; margin-top: -32px; font-size: 20px !important; }
+html body .s-page h1 { margin: 6px 0 4px; font-size: 24px; color: var(--text); overflow-wrap: anywhere; }
+.s-line { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 4px; font-size: 14px; color: var(--text2); }
+.s-line .ok { color: var(--green); } .s-line .bad { color: var(--red); }
+.s-verified { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--green) !important; }
+.s-actions { display: flex; gap: 8px; margin-top: 4px; }
+.s-actions a { flex: 1; max-width: 200px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text) !important; font-size: 14px; font-weight: 700; }
+.s-tabs { display: flex; gap: 4px; margin: 12px 0; border-bottom: 1px solid var(--border); }
+.s-tabs button { min-height: 44px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-size: 14px; color: var(--text2); cursor: pointer; }
+.s-tabs button[aria-selected="true"] { border-bottom-color: #B8860B; color: var(--gold-text); font-weight: 700; }
+.s-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+.s-chips a { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--card); font-size: 14px; color: var(--text) !important; }
+.s-chips a.on { border-color: var(--g2); background: var(--tint); color: var(--gold-text) !important; font-weight: 700; }
+.s-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; font-size: 14px; }
+html body .s-page p { font-size: 14px; color: var(--text2); line-height: 1.6; overflow-wrap: anywhere; }
+.s-card p a, .s-note a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-weight: 700; color: var(--gold-text) !important; }
+.s-stats { display: flex; gap: 10px; margin-bottom: 10px; }
+.s-stats > div { flex: 1; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+.s-stats .vendor-stat-num { font-size: 24px; font-weight: 700; } .s-stats .vendor-stat-lbl { font-size: 13px; color: var(--text3); }
+.s-stars { color: #B8860B; } .s-card small { font-size: 13px; color: var(--text3); }
+.s-note { margin-top: 16px; }
+@media (min-width: 769px) { .s-cover { height: 260px; } }
