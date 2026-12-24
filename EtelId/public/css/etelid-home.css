@@ -1,0 +1,77 @@
+/* Etel-ID Home (Premium v2). Navy + gold, ONE gold main button, Outfit + Noto Sans Ethiopic.  */
+.p-page{--eh-bg:#F4F6FA;--eh-s:#FFFFFF;--eh-s2:#F0F3F8;--eh-t:#061230;--eh-t2:#4A5573;--eh-t3:#5F6985;--eh-b:#D5DAE5;--eh-g:#B8860B;--eh-gt:#8A6100;--eh-tint:#FDF3D3;--eh-ok:#0F7552;--eh-okbg:#E5F5EE;--eh-err:#B3261E;--eh-errbg:#FDECEC}
+html[data-eid-theme="dark"] .p-page{--eh-bg:#0D0F14;--eh-s:#161A23;--eh-s2:#1C212C;--eh-t:#EEF1F7;--eh-t2:#A9B1C3;--eh-t3:#8F99AD;--eh-b:#2B3240;--eh-g:#F6C22B;--eh-gt:#F6C22B;--eh-tint:#2C2715;--eh-ok:#4CC796;--eh-okbg:#18302A;--eh-err:#FF8A80;--eh-errbg:#3A1C1C}
+html body{background:#F4F6FA}
+html[data-eid-theme="dark"] body{background:#0D0F14}
+.p-page{background:var(--eh-bg)}
+.p-orb{display:none}
+.eid-home{max-width:560px;margin:0 auto;padding:4px 0 96px;color:var(--eh-t);font-family:'Outfit','Noto Sans Ethiopic',system-ui,sans-serif}
+.eid-home *{box-sizing:border-box}
+.eid-home-hd{display:flex;align-items:center;gap:12px;padding:6px 2px 10px}
+.eid-home-av{width:44px;height:44px;border-radius:50%;background:#061230;color:#F6C22B;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;border:2px solid #F6C22B}
+.eid-home-av img{width:100%;height:100%;object-fit:cover;display:block}
+.eid-home-who>b{display:block;font-size:20px;line-height:1.2;color:var(--eh-t)}
+.eid-home-who>span{display:block;font-size:14px;color:var(--eh-t2)}
+.eid-home-card{margin:2px 0 0}
+.eid-home-card .eid-card{margin:0 auto}
+.eid-home-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.eid-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:6px 4px;border:1px solid var(--eh-b);border-radius:14px;background:var(--eh-s);color:var(--eh-t);font:inherit;font-size:13px;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
+.eid-act .eid-ic{color:var(--eh-gt)}
+.eid-act-main{background:#F6C22B;border-color:#F6C22B;color:#061230;font-weight:700}
+.eid-act-main .eid-ic{color:#061230}
+.eid-act:focus-visible,.eid-btn-gold:focus-visible,.eid-app:focus-visible,.eid-home-tabs a:focus-visible,.eid-qr-x:focus-visible{outline:3px solid var(--eh-g);outline-offset:2px}
+.eid-home-warn{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--eh-tint);color:var(--eh-gt);font-size:14px}
+.eid-home-score{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px;border-radius:16px;background:#061230;color:#fff}
+.eid-home-score-ic{color:#F6C22B;flex:none;display:flex}
+.eid-home-score-tx{flex:1;min-width:0}
+.eid-home-score-tx>b{display:block;font-size:16px;line-height:1.2}
+.eid-home-score-tx>span{display:block;font-size:13px;color:#C9D0E0}
+.eid-btn-gold{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:#F6C22B;color:#061230;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;flex:none}
+.eid-home-sec{display:flex;align-items:baseline;padding:18px 2px 0}
+.eid-home-sec b{font-size:20px}
+.eid-home-apps-row{display:flex;gap:10px;padding:10px 0 0;overflow-x:auto;scrollbar-width:none}
+.eid-home-apps-row::-webkit-scrollbar{display:none}
+.eid-app{flex:none;width:72px;min-height:44px;text-align:center;font-size:13px;color:var(--eh-t);text-decoration:none}
+.eid-app img{display:block;width:56px;height:56px;border-radius:16px;margin:0 auto 4px;object-fit:cover;background:#061230}
+.eid-app-soon{opacity:.5}
+.eid-app-soon span{color:var(--eh-t3)}
+.eid-home-nfc{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s);min-height:60px}
+.eid-home-nfc-ic{width:40px;height:40px;border-radius:12px;background:var(--eh-tint);color:var(--eh-gt);display:flex;align-items:center;justify-content:center;flex:none}
+.eid-home-nfc-tx{flex:1;min-width:0}
+.eid-home-nfc-tx>b{display:block;font-size:16px}
+.eid-home-nfc-tx>span{display:block;font-size:13px;color:var(--eh-t2)}
+.eid-pill{flex:none;font-size:13px;font-weight:700;border-radius:10px;padding:3px 10px}
+.eid-pill-on{background:var(--eh-okbg);color:var(--eh-ok)}
+.eid-pill-off{background:var(--eh-errbg);color:var(--eh-err)}
+/* bottom tabs */
+.eid-home-tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;height:64px;background:var(--eh-s,#fff);border-top:1px solid var(--eh-b,#D5DAE5);padding-bottom:env(safe-area-inset-bottom,0)}
+html[data-eid-theme="dark"] .eid-home-tabs{background:#161A23;border-top-color:#2B3240}
+.eid-home-tabs a{position:relative;flex:1;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:#5F6985;text-decoration:none}
+html[data-eid-theme="dark"] .eid-home-tabs a{color:#8F99AD}
+.eid-home-tabs a.on{color:#8A6100;font-weight:700}
+html[data-eid-theme="dark"] .eid-home-tabs a.on{color:#F6C22B}
+.eid-home-tabs a.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:#B8860B}
+html[data-eid-theme="dark"] .eid-home-tabs a.on::before{background:#F6C22B}
+/* full screen QR */
+.eid-qr-ov{position:fixed;inset:0;z-index:9000;background:#fff;color:#061230;display:flex;align-items:center;justify-content:center;padding:16px}
+.eid-qr-ov[hidden]{display:none}
+.eid-qr-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #D5DAE5;background:#fff;color:#061230;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.eid-qr-box{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:420px;width:100%}
+.eid-qr-box b{font-size:24px;line-height:1.2}
+.eid-qr-av{width:88px;height:88px;font-size:24px}
+.eid-qr-img{width:min(78vw,340px);height:auto;aspect-ratio:1;display:block}
+.eid-qr-id{font-size:20px;font-weight:700;letter-spacing:1.5px;color:#8A6100}
+.eid-qr-hint{font-size:14px;color:#4A5573}
+/* the old tiles and details, kept under "More tools" until the next steps move them */
+.eid-more{margin-top:20px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s);padding:0 12px}
+.eid-more>summary{display:flex;align-items:center;min-height:52px;font-size:16px;font-weight:700;color:var(--eh-t);cursor:pointer;list-style:none}
+.eid-more>summary::-webkit-details-marker{display:none}
+.eid-more>summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--eh-gt)}
+.eid-more[open]>summary::after{content:"-"}
+.eid-more[open]{padding-bottom:12px}
+.p-wrap{max-width:560px}
+@media (min-width:900px){.eid-home-tabs{display:none}.eid-home{padding-bottom:40px}.p-wrap{max-width:1020px}.eid-home{max-width:560px}}
+@media (prefers-reduced-motion:reduce){.eid-act,.eid-btn-gold{transition:none}}
+@media print{.eid-home-tabs,.eid-qr-ov{display:none!important}}
+html{background:#F4F6FA}
+html[data-eid-theme="dark"]{background:#0D0F14}

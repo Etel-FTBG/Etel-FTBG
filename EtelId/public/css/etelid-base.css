@@ -6,3 +6,5 @@ html[data-eid-theme="dark"] .eid-help-link{color:#F6C22B}
 @media print{.eid-help-wrap{display:none!important}}
 /* the shared language picker (etel-langs.js) draws 12.5px text: keep it at 13px like the rest */
 #etel-lang-btn,#etel-lang-btn *{font-size:13px!important}
+/* ETEL sprite icons (one size, follows the text colour) */
+.eid-ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

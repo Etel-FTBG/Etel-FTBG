@@ -499,6 +499,8 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
 </style>
 <?php /* Premium ETEL overlay (light/dark theme) - separate files so a stale cached copy of the old portal cannot hide it. */ ?>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-portal-pro.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-portal-pro.css' ) ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-card2.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-card2.css' ) ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-home.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-home.css' ) ); ?>">
 <script>window.EtelIDPortalPro=<?php echo wp_json_encode( array( 'url' => ETELID_URL, 'name' => $member->full_name, 'id' => $member->etel_id, 'initials' => $init, 'photo' => $member->photo_url ) ); ?>;</script>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/etelid-portal-pro.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/etelid-portal-pro.js' ) ); ?>"></script>
 </head>
@@ -745,29 +747,9 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">
 
-  <!-- Status bar -->
-  <div class="p-status">
-    <div class="p-status-dot"></div>
-    <span class="p-status-lbl">STATUS</span>
-    <span class="p-status-val"><?php echo esc_html(strtoupper($member->status)); ?></span>
-    <span class="p-status-sep">|</span>
-    <span class="p-status-val"><?php echo esc_html($member->etel_id); ?></span>
-    <span class="p-status-sep">|</span>
-    <span class="p-tier">⭐ <?php echo esc_html(strtoupper($member->tier ?: 'Standard')); ?></span>
-    <?php if ($expiry_warn): ?>
-    <span style="margin-left:auto;font-family:'Outfit',sans-serif;font-size:13px;color:#fcd34d;">
-      ⚠ Expires in <?php echo (int)$days_left; ?> days
-    </span>
-    <?php endif; ?>
-  </div>
+  <?php include ETELID_PATH . 'templates/portal/home.php'; ?>
 
-  <?php if ($expiry_warn): ?>
-  <div class="p-expiry-warn">
-    <i class="ti ti-alert-triangle" style="font-size:18px;color:#fbbf24;"></i>
-    Your Etel-ID expires on <strong><?php echo esc_html($member->expiry_date); ?></strong>
-    — <?php echo (int)$days_left; ?> days remaining. Contact admin to renew.
-  </div>
-  <?php endif; ?>
+  <details class="eid-more" id="eid-more"><summary>More tools</summary>
 
   <!-- ════ ACTION BUTTONS ════ -->
   <div class="p-actions">
@@ -1215,6 +1197,8 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
     </div><!-- /right col -->
 
   </div><!-- /grid -->
+
+  </details><!-- /eid-more -->
 
   <div class="p-footer">
     <?php echo esc_html($org_name); ?> · ኢትኤል ቡድን · <?php echo esc_html( EtelID_Labels::site( get_option('etelid_org_website','etel.et') ) ); ?>
@@ -3109,9 +3093,9 @@ async function eidDiagAll(){
 /* Auto-run silently on portal load to catch startup errors */
 window.addEventListener('error',function(e){ _eidLog('er','JS: '+e.message+' ('+((e.filename||'').split('/').pop()||'?')+':'+e.lineno+')'); });
 </script>
-<!-- ETEL AI -- cross-company assistant widget -->
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
 <?php echo EtelID_Labels::help_html(); ?>
+<script src="<?php echo esc_url( ETELID_URL . 'public/js/etelid-card2.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/etelid-card2.js' ) ); ?>"></script>
+<script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-home.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-home.js' ) ); ?>"></script>
 <?php if (class_exists('Etelid_Code')) { /* this page has no wp_footer(), so load the Etel Code button here */ ?>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-nfc-card.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-nfc-card.js' ) ); ?>"></script>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-emergency.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-emergency.js' ) ); ?>"></script>

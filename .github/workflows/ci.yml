@@ -92,6 +92,8 @@ jobs:
         run: php EtelId/tests/premium_i0_unit.php
       - name: EtelId Premium I1 sign-in and create account unit test
         run: php EtelId/tests/premium_i1_unit.php
+      - name: EtelId Premium I2 card and Home unit test
+        run: php EtelId/tests/premium_i2_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest

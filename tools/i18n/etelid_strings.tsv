@@ -381,3 +381,29 @@ Etel-ID: test alert	የኢትኤል መታወቂያ፦ የሙከራ ማንቂያ
 About you	ስለ እርስዎ
 Photo and ID	ፎቶ እና መታወቂያ
 Secure Etel-ID	ደህንነቱ የተጠበቀ ኢትኤል መታወቂያ
+Hello, {t}	ሰላም፣ {t}
+Digital identity · Etel Group	ዲጂታል መታወቂያ · ኢትኤል ቡድን
+Valid to	እስከ
+Card no.	የካርድ ቁጥር
+If found: Etel Group, Hawassa	ካገኙት፦ ኢትኤል ቡድን፣ ሀዋሳ
+Show my QR	QR አሳይ
+Print card	ካርድ አትም
+Share link	ሊንክ አጋራ
+Verify page	ገጹን አረጋግጥ
+Link copied	ሊንክ ተቀድቷል
+Your account is {n}% safe	መለያዎ {n}% ደህና ነው
+Your account is fully protected	መለያዎ ሙሉ በሙሉ የተጠበቀ ነው
+Password, phone, two-step and passkey are on.	የይለፍ ቃል፣ ስልክ፣ ባለሁለት ደረጃ እና ፓስኪ በርተዋል።
+Verify your phone number	ስልክ ቁጥርዎን ያረጋግጡ
+Turn on two-step sign-in	ባለሁለት ደረጃ መግቢያ ያብሩ
+Sign in with Face or fingerprint	በፊት ወይም በጣት አሻራ ይግቡ
+Set up	አዘጋጅ
+Your ETEL apps	የETEL መተግበሪያዎች
+Tapped {n} times	{n} ጊዜ ተነክቷል
+Last tap {t}	የመጨረሻ ንክኪ {t}
+No NFC card linked yet	እስካሁን የNFC ካርድ አልተገናኘም
+Frozen	ታግዷል
+Scan to verify	ለማረጋገጥ ስካን ያድርጉ
+More tools	ተጨማሪ መሳሪያዎች
+Card	ካርድ
+Your Etel-ID expires in {n} days. Contact admin to renew.	መታወቂያዎ በ{n} ቀናት ውስጥ ያልቃል። ለማደስ አስተዳዳሪን ያነጋግሩ።
