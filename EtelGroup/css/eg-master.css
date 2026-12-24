@@ -1,0 +1,4 @@
+/* Master page redesign (new small file, loaded last). M0: hidden leader cards, two counters. */
+.ldr-card[hidden] { display: none !important; }
+.ldr-grid:not(:has(.ldr-card:not([hidden]))) { display: none; }
+.stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; margin-left: auto; margin-right: auto; }

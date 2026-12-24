@@ -46,22 +46,12 @@ function eg_site_content_schema(): array {
         array('k' => 'footer_location', 'label' => 'Footer location line', 'type' => 'text', 'bi' => false),
     ));
     $stat = array();
-    $statDefaults = array(1 => 'Subsidiaries', 2 => 'Live Services', 3 => 'Member Tiers', 4 => 'Ambition');
+    $statDefaults = array(1 => 'Companies', 2 => 'Live Services');
     foreach ($statDefaults as $i => $d) {
-        $stat[] = array('k' => 'stat' . $i . '_value', 'label' => 'Number ' . $i . ' (digits, or a short text such as the infinity sign)', 'type' => 'text', 'bi' => false);
         $stat[] = array('k' => 'stat' . $i . '_label', 'label' => 'Number ' . $i . ' label (built-in: ' . $d . ')', 'type' => 'text', 'bi' => true);
     }
     $stat[] = array('k' => 'member_label', 'label' => 'Registered members label', 'type' => 'text', 'bi' => true);
-    $g[] = array('id' => 'stats', 'title' => 'Numbers (the four big counters)', 'fields' => $stat);
-    $bars = array();
-    $barDefaults = array(1 => 'Etel Delivery', 2 => 'Etel Madeya', 3 => 'Etel Market', 4 => 'Etel Pay', 5 => 'Etel Transport', 6 => 'Etel LuxLine');
-    foreach ($barDefaults as $i => $d) {
-        $bars[] = array('k' => 'bar' . $i . '_name', 'label' => 'Bar ' . $i . ' name (built-in: ' . $d . ')', 'type' => 'text', 'bi' => false);
-        $bars[] = array('k' => 'bar' . $i . '_pct', 'label' => 'Bar ' . $i . ' progress, 0 to 100', 'type' => 'pct', 'bi' => false);
-        $bars[] = array('k' => 'bar' . $i . '_text', 'label' => 'Bar ' . $i . ' text shown instead of the percent (e.g. Live)', 'type' => 'text', 'bi' => false);
-        $bars[] = array('k' => 'bar' . $i . '_sub', 'label' => 'Bar ' . $i . ' description', 'type' => 'text', 'bi' => false);
-    }
-    $g[] = array('id' => 'bars', 'title' => 'Progress bars', 'fields' => $bars);
+    $g[] = array('id' => 'stats', 'title' => 'Counter labels (the numbers come from the company list)', 'fields' => $stat);
     $g[] = array('id' => 'regions', 'title' => 'Regions (one name per line)', 'fields' => array(
         array('k' => 'regions_active', 'label' => 'Where we operate now (lit up)', 'type' => 'area', 'bi' => false),
         array('k' => 'regions_soon', 'label' => 'Where we are going next (dim)', 'type' => 'area', 'bi' => false),
@@ -72,7 +62,7 @@ function eg_site_content_schema(): array {
     $g[] = array('id' => 'governance', 'title' => 'Governance principles and press line', 'fields' => $gov);
     $names = array(1 => 'Leader 1 (Founder & Group CEO card)', 2 => 'Leader 2 (COO card)', 3 => 'Leader 3 (CTO card)');
     foreach ($names as $i => $title) {
-        $g[] = array('id' => 'leader' . $i, 'title' => $title . ' - fill in the name to replace the "Profile coming soon" card', 'fields' => array(
+        $g[] = array('id' => 'leader' . $i, 'title' => $title . ' - the card shows only when a name is filled in', 'fields' => array(
             array('k' => 'lead' . $i . '_name',  'label' => 'Name', 'type' => 'text', 'bi' => false),
             array('k' => 'lead' . $i . '_title', 'label' => 'Job title', 'type' => 'text', 'bi' => false),
             array('k' => 'lead' . $i . '_bio',   'label' => 'Short bio', 'type' => 'area', 'bi' => true),

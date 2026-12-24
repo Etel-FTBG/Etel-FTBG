@@ -897,7 +897,7 @@ function setLang(lang) {
     'background:#D4AF37;color:#1A0E00;font-size:16px;font-weight:bold;padding:4px 8px;',
     'background:#1A0E00;color:#D4AF37;font-size:13px;padding:4px 8px;'
   );
-  console.log('%cBuilt with intention. Eight companies. One vision.', 'color:#8B6914;font-style:italic;');
+  console.log('%cBuilt with intention. One vision.', 'color:#8B6914;font-style:italic;');
 
 })();
 
