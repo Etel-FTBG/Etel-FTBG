@@ -25,6 +25,7 @@ $navItems = [
     ['icon'=>'bi-truck',        'label'=>t('vendor.nav.suppliers'),        'url'=>View::url('/vendor-panel/suppliers'), 'active'=>str_contains($current,'vendor-panel/suppliers')],
     ['icon'=>'bi-shop-window',  'label'=>t('vendor.nav.supplier_catalog'), 'url'=>View::url('/vendor-panel/catalog'), 'active'=>str_contains($current,'vendor-panel/catalog')],
     ['icon'=>'bi-receipt',      'label'=>t('vendor.nav.orders'),           'url'=>View::url('/vendor-panel/orders'),    'active'=>str_contains($current,'vendor-panel/orders')],
+    ['icon'=>'bi-chat-dots',    'label'=>t('vendor.nav.questions'),        'url'=>View::url('/vendor-panel/questions'), 'active'=>str_contains($current,'vendor-panel/questions')],
     ['icon'=>'bi-cash-stack',   'label'=>t('vendor.nav.payouts'),          'url'=>View::url('/vendor-panel/payouts'),   'active'=>str_contains($current,'vendor-panel/payouts')],
     ['icon'=>'bi-gear',         'label'=>t('vendor.nav.settings'),         'url'=>View::url('/vendor-panel/settings'),  'active'=>str_contains($current,'vendor-panel/settings')],
     ['icon'=>'bi-shop',         'label'=>t('vendor.nav.my_storefront'),    'url'=>View::url('/vendor/'.($seller['store_slug']??'')), 'active'=>false],

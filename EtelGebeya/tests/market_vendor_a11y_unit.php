@@ -95,7 +95,8 @@ eg_ok(preg_match('#aria-label="Decrease quantity"#', $html) && preg_match('#aria
 eg_ok(preg_match('#class="qty-input"[^>]*aria-label="Quantity"#', $html) === 1, 'quantity box is named');
 eg_ok(preg_match('#role="tablist"#', $html) && substr_count($html, 'role="tab"') === 2 && substr_count($html, 'role="tabpanel"') === 2, 'Description / Reviews are real tabs');
 eg_ok(preg_match('#id="tabbtn-desc" aria-selected="true" aria-controls="tab-desc"#', $html) === 1, 'the open tab says it is selected');
-eg_ok(strpos($html, 'function tabKey(') !== false, 'arrow keys move between tabs');
+// E4 (approved look): the product page script is in its own file.
+eg_ok(strpos($html, 'js/market-e4.js') !== false && strpos((string)file_get_contents(eg_root() . '/public/assets/js/market-e4.js'), 'function tabKey(') !== false, 'arrow keys move between tabs');
 eg_ok(preg_match('#class="eg-search-btn" aria-label="Search products"#', $html) === 1, 'search button is named');
 
 eg_done();

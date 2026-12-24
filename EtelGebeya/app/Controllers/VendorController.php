@@ -121,6 +121,24 @@ final class VendorController
         }
     }
 
+    /** E4: buyers' questions about this shop's products. */
+    public function questions(): void
+    {
+        $seller = $this->requireVendor();
+        $rows   = \App\Models\ProductTalk::forSeller((int)$seller['id']);
+        $flash  = $this->auth->takeFlash();
+        $this->render('vendor/questions', compact('rows', 'seller', 'flash'));
+    }
+
+    public function answerQuestion(): void
+    {
+        $seller = $this->requireVendor();
+        $this->requireCsrf('/vendor-panel/questions');
+        $ok = \App\Models\ProductTalk::answer((int)($_POST['question_id'] ?? 0), (int)$seller['id'], is_string($_POST['answer'] ?? null) ? $_POST['answer'] : '');
+        $this->auth->flash($ok ? 'success' : 'error', t($ok ? 'p.answered' : 'p.ask_failed'));
+        redirect('/vendor-panel/questions');
+    }
+
     /* ?? GET /vendor-panel ?????????????????????????????????? */
     public function dashboard(): void
     {

@@ -611,15 +611,20 @@ final class CustomerController
 
             $this->db->query(
                 "INSERT INTO reviews (product_id, user_id, order_item_id, rating, title, body, is_verified, status, created_at)
-                 VALUES (?,?,?,?,?,?,?,?,NOW())",
-                [$product->id, $uid, $orderItem['id'] ?? null, $rating, $title ?: null, $body, $isVerified, $status]
+                 VALUES (?,?,?,?,?,?,?,?,?)",
+                [$product->id, $uid, $orderItem['id'] ?? null, $rating, $title ?: null, $body, $isVerified, $status, date('Y-m-d H:i:s')]
             );
+            // E4: photos, only from someone who bought it.
+            if ($isVerified && !empty($_FILES['photos'])) {
+                $reviewId = (int)$this->db->fetchColumn("SELECT id FROM reviews WHERE product_id=? AND user_id=? LIMIT 1", [$product->id, $uid]);
+                \App\Models\ProductTalk::savePhotos($reviewId, $_FILES['photos']);
+            }
 
             if ($status === 'approved') {
                 $this->db->query(
                     "UPDATE products SET
                         avg_rating   = (SELECT AVG(rating) FROM reviews WHERE product_id=? AND status='approved'),
-                        rating_count = (SELECT COUNT(*)     FROM reviews WHERE product_id=? AND status='approved')
+                        review_count = (SELECT COUNT(*)     FROM reviews WHERE product_id=? AND status='approved')
                      WHERE id=?",
                     [$product->id, $product->id, $product->id]
                 );
@@ -632,6 +637,18 @@ final class CustomerController
             $this->auth->flash('error', 'Could not submit review. Please try again.');
         }
 
+        redirect('/product/' . $slug);
+    }
+
+    /** E4: a buyer asks about a product. Others see it once the shop answers. */
+    public function askQuestion(string $slug): void
+    {
+        $this->requireLogin();
+        $this->requireCsrf('/product/' . $slug);
+        $product = \App\Models\Product::bySlug($slug);
+        if (!$product) { redirect('/'); }
+        $ok = \App\Models\ProductTalk::ask($product->id, (int)$this->auth->id(), is_string($_POST['question'] ?? null) ? $_POST['question'] : '');
+        $this->auth->flash($ok ? 'success' : 'error', t($ok ? 'p.asked' : 'p.ask_failed'));
         redirect('/product/' . $slug);
     }
 }
