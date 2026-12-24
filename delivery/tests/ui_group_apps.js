@@ -70,12 +70,8 @@ const probe = (sel) => {
     await btn.click(); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('#egap-panel [data-egap-close]').click()); await p.waitForTimeout(300);
     t(n + 'the X closes it', await p.evaluate(() => !document.getElementById('egap-panel').classList.contains('open')));
     }
-    // hero strip
-    const chips = await p.evaluate(() => [].slice.call(document.querySelectorAll('#egap-hero .egap-chip')).map(a => a.innerText.replace(/\s+/g, ' ').trim()));
-    t(n + 'the hero has a chip with the logo for every app, plus All apps', chips.length === 7 && chips[0] === 'ETEL' && chips[5] === 'ETEL Service', JSON.stringify(chips));
-    await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('egap-hero').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(700);
-    await p.screenshot({ path: (process.env.ETEL_SHOTS || '/tmp') + '/group_apps_hero_' + mode.n.replace(/ /g, '_') + '.png' });
-    t(n + 'the hero strip does not run into the Scroll hint', await p.evaluate(() => { const a = document.getElementById('egap-hero').getBoundingClientRect(), h = document.querySelector('.scroll-hint').getBoundingClientRect(); return h.width === 0 || !(a.bottom > h.top && a.top < h.bottom); }));
+    // hero: since master page M2 one gold button downloads the all-in-one ETEL app (the chips are gone)
+    t(n + 'the hero button downloads the ETEL app', (await p.getAttribute('#hero .eg-btn-gold', 'href')) === '/delivery/apk/' + FILES.etel);
     // footer band
     await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('egap-footer').scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(900);
     const foot = await p.evaluate(() => ({ cards: document.querySelectorAll('#egap-footer .egap-card').length, steps: document.querySelectorAll('#egap-footer .egap-steps li').length, how: !!document.querySelector('#egap-footer a[href="/delivery/install.html"]') }));
