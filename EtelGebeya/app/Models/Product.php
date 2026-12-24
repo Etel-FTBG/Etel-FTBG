@@ -222,6 +222,17 @@ final class Product
         }, $rows)));
     }
 
+    /** Most sold, then most seen, then newest. */
+    public static function popular(int $limit = 8): array
+    {
+        try {
+            $rows = $GLOBALS['__db']->fetchAll(
+                "SELECT * FROM products WHERE " . self::statusClause() . " ORDER BY sales_count DESC, view_count DESC, created_at DESC LIMIT " . (int)$limit
+            );
+        } catch (\Throwable $_) { $rows = []; }
+        return array_map(function ($r) { return self::fromRow((array)$r); }, $rows);
+    }
+
     public static function byCategory(int $categoryId, int $limit = 20, int $offset = 0, string $orderBy = 'created_at DESC', ?float $minPrice = null, ?float $maxPrice = null, ?float $minRating = null): array
     {
         $limit = max(1, $limit); $offset = max(0, $offset);
