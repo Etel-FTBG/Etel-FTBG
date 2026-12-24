@@ -1390,6 +1390,52 @@ Order, one draft PR each:
 - Y7 Limits and safety + Report a problem (P10).
 - Y8 Desktop wallet (`pay-desktop.css/js`) in the same look; the admin console later, after Dagi asks.
 
+## ETEL app (Etel-Driver-App, the APK): APPROVED premium look, build plan (24 Dec 2026)
+Dagi approved the look with one change: "Approve but keep 7" (every account still allows all 7 phone permissions).
+Pictures: `docs/phase2-mockups/etelapp-1.webp` (A1 to A10), `etelapp-before-after.webp`; source `docs/phase2-mockups/etelapp/index.html`.
+Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
+
+### What the review found (the real app code, run in a browser)
+- The home screen shows settings first; Ride and Delivery are below the first screen.
+- `assets/apps/ride.png`, `driver.png` and `customer.png` are the same file, so three apps have one logo. The new logos exist in
+  `EtelGroup/icons/brand/` (ride, delivery, courier, service, madeya, id, pay, gebeya, agent, equb, investor, admin). There is no
+  "Driver" logo: use `etel-taxi.webp` until Dagi sends one.
+- `HelpScreen` and `SupportScreen` exist but nothing on the home screen opens them.
+- `App.tsx` registers Devices, Help and Support only when `AuthContext.user` is set, and the hub sign-in does not set it. So right after a
+  sign-in "Signed-in devices" does nothing until the app is started again.
+- At every start `AuthContext` calls `driver_get_profile` for ANY account. On the server `rides_driver_profile()` does
+  `INSERT IGNORE INTO ride_drivers`, so a customer gets a driver row, and `hub_counts` then counts ride requests for them. They still
+  cannot take trips (`rides_require_onboarded`). Live on 24 Dec: 1 customer row, not verified.
+- "Page size: Like the TWA" is not a user's word. It is also the default, and it draws pages at 62 percent, so small text gets very small.
+- Customers see "Try going online". The look is the old carbon style with Syne, Cormorant Garamond and JetBrains Mono.
+- The old native driver screens (`MainTabs`, Requests, Earnings, Chats, Profile, ActiveRide, Goals, Documents, Wallet, Notifications,
+  Statement, Login) are not opened by any button. Do not restyle them; do not delete them without asking Dagi.
+
+### Rules for this app
+- All 7 permissions stay required for every account, before anything else, exactly as `PermissionGate` works today, with the same owner
+  switch (`force_permissions`). Only the look and the words change. `permissionsRole.test.js` must stay green.
+- Which apps a person sees (`hubVisible`, `canOpen`, memberships, Admin > ETEL app) does not change. The owner's names, icons, texts
+  and banner still win over the built-in ones.
+- `webGuard.ts` (who gets the sign-in) does not change.
+- JavaScript and pictures only: no new native module, no change of `runtimeVersion`, `app.base.json` or `modules/`. Then each merge goes to phones
+  over the air (Expo project `etel`, workflow "Publish update (preview)") and no new APK is needed. `etel-drive` always shows a failed job; ignore it.
+- Fonts: `@expo-google-fonts/outfit` (JavaScript and font files only). In React Native a bold custom font is its own family name: use
+  `Outfit_700Bold`, never `fontWeight` on `Outfit_400Regular`. Ethiopic letters are not in Outfit; Android draws them with its own font.
+  Check Amharic for cut letters (line height 1.5 or more).
+- Colours: the ETEL tokens (navy #061230, gold #F6C22B for the ONE main button, #B8860B lines, #8A6100 gold text on white, green = online or
+  done, red = errors and go offline). No gradients on buttons. Nothing under 13. Touch size 44. No emoji.
+
+### Steps (one draft PR each; A1 to A10 are the pictures)
+| Step | What |
+|---|---|
+| E0 | Bugs first: right logo for each app; Devices, Help and Support open for every signed-in account right after sign-in; `driver_get_profile` only for driver and courier accounts; plain words for Page size |
+| E1 | Style base: new `Palette` light and dark, Outfit, splash, update card, offline bar |
+| E2 | Sign in (A1) and the permission page (A2, A3: all 7, progress, one gold button) |
+| E3 | Frame and Home for customers (A4, A5): bottom bar Home, Help, Account; hero with Book a ride; live line from `hub_counts`; apps grid |
+| E4 | Home for people who work (A6, A7): online slider first, 3 real counts, companies with alerts |
+| E5 | An open app (A8): navy bar with the logo, reload, and a sheet to switch app |
+| E6 | Account (A9), Devices, Help (A10) and Support in the same look |
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
