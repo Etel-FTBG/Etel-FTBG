@@ -19,7 +19,7 @@ sec = m.group(0) if m else ''
 need('What do you need now?' in sec, 'heading missing')
 need(re.findall(r'data-svc="([a-z]+)"', sec) == ['ride', 'food', 'package', 'gas'], '4 tiles: ride, food, package, gas')
 need('companies-grid-live' not in page and 'co-hub' not in page, 'the old live cards / second coin ring must be gone')
-need('companies-grid-soon' in sec, 'coming-soon cards (Notify me) must stay until M4')
+need('id="eg-soon"' in page, 'coming-soon row (Notify me)')
 need('id="account"' in sec and 'Create your Etel-ID' in sec and 'href="/EtelId/etel-id/apply/"' in sec, 'one-account block')
 need('href="#account"' in page, 'the Etel-ID link in the top bar must open the new block')
 need('id="card-tier-display"' in page, 'card tiers must stay until the About page (M5)')

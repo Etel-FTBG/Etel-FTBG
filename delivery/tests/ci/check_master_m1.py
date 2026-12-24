@@ -27,7 +27,7 @@ for f in css + ['EtelGroup/index.html', 'EtelGroup/js/main.js']:
         need(px >= 13, '%s: %s is under 13px' % (f, m.group(0)))
     need(not re.search(r"'(Syne|Cormorant Garamond|JetBrains Mono)'|Georgia", text), '%s names an old font' % f)
 nav = re.search(r'<nav id="nav".*?</nav>', page, re.S).group(0)
-need(re.findall(r'<li><a href="(#[a-z-]+)"', nav) == ['#services', '#account', '#contact', '#about', '#contact'], 'top bar links are not Services, Etel-ID, Work with us, About, Contact')
+need(re.findall(r'<li><a href="(#[a-z-]+)"', nav) == ['#services', '#account', '#contact', '#about-card', '#contact'], 'top bar links are not Services, Etel-ID, Work with us, About, Contact')
 need('id="egap-nav-btn"' in nav and 'Get the app' in nav, 'no "Get the app" button in the top bar')
 need(os.path.getsize(os.path.join(root, 'EtelGroup/css/eg-master.css')) < 30000, 'eg-master.css over 30KB')
 if bad:

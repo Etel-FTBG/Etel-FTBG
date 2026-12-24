@@ -30,8 +30,8 @@ function eg_site_content_schema(): array {
     ));
     $g[] = array('id' => 'contact', 'title' => 'Contact details', 'fields' => array(
         array('k' => 'contact_address', 'label' => 'Headquarters address', 'type' => 'text', 'bi' => false),
+        array('k' => 'contact_phone',   'label' => 'Phone number (the row shows only when filled in)', 'type' => 'text', 'bi' => false),
         array('k' => 'contact_email',   'label' => 'Email', 'type' => 'text', 'bi' => false),
-        array('k' => 'contact_website', 'label' => 'Website text', 'type' => 'text', 'bi' => false),
     ));
     $g[] = array('id' => 'social', 'title' => 'Social links (leave empty to keep the button inactive)', 'fields' => array(
         array('k' => 'social_telegram',  'label' => 'Telegram link',  'type' => 'url', 'bi' => false),
@@ -43,17 +43,6 @@ function eg_site_content_schema(): array {
     $g[] = array('id' => 'footer', 'title' => 'Footer', 'fields' => array(
         array('k' => 'footer_tagline',  'label' => 'Footer tagline', 'type' => 'area', 'bi' => true),
         array('k' => 'footer_location', 'label' => 'Footer location line', 'type' => 'text', 'bi' => false),
-    ));
-    $stat = array();
-    $statDefaults = array(1 => 'Companies', 2 => 'Live Services');
-    foreach ($statDefaults as $i => $d) {
-        $stat[] = array('k' => 'stat' . $i . '_label', 'label' => 'Number ' . $i . ' label (built-in: ' . $d . ')', 'type' => 'text', 'bi' => true);
-    }
-    $stat[] = array('k' => 'member_label', 'label' => 'Registered members label', 'type' => 'text', 'bi' => true);
-    $g[] = array('id' => 'stats', 'title' => 'Counter labels (the numbers come from the company list)', 'fields' => $stat);
-    $g[] = array('id' => 'regions', 'title' => 'Regions (one name per line)', 'fields' => array(
-        array('k' => 'regions_active', 'label' => 'Where we operate now (lit up)', 'type' => 'area', 'bi' => false),
-        array('k' => 'regions_soon', 'label' => 'Where we are going next (dim)', 'type' => 'area', 'bi' => false),
     ));
     $gov = array();
     for ($i = 1; $i <= 4; $i++) $gov[] = array('k' => 'gov' . $i, 'label' => 'Governance principle ' . $i, 'type' => 'text', 'bi' => true);

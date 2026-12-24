@@ -27,7 +27,7 @@ const LIST = st => [co('etel-madeya', 'Etel Madeya', st.madeya || 'live', 'https
     const vis = e => e.getClientRects().length > 0;
     return { h2: sec.querySelector('h2').textContent.trim(), tiles: [...sec.querySelectorAll('[data-svc]')].filter(vis).map(a => { const r = a.getBoundingClientRect(); return { k: a.dataset.svc, href: a.getAttribute('href'), w: r.width, h: r.height, x: r.left, y: r.top, bg: getComputedStyle(a).backgroundColor, text: a.textContent.trim(), img: a.querySelector('img') ? a.querySelector('img').getAttribute('src') : '' }; }),
       chips: [...acc.querySelectorAll('.eg-chip')].filter(vis).map(c => c.textContent.trim()), acc: acc.textContent, btn: (r => r.height)(acc.querySelector('a.eg-btn').getBoundingClientRect()), over: document.documentElement.scrollWidth - innerWidth, height: document.body.scrollHeight,
-      small: [...sec.querySelectorAll('[data-svc] *, #account *')].filter(e => vis(e) && e.childElementCount === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 13).length, soon: sec.querySelectorAll('#companies-grid-soon .co-card').length };
+      small: [...sec.querySelectorAll('[data-svc] *, #account *')].filter(e => vis(e) && e.childElementCount === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 13).length, soon: document.querySelectorAll('#eg-soon .eg-soon-chip').length };
   };
   for (const [w, h] of [[390, 844], [1440, 900]]) for (const theme of ['dark', 'light']) for (const lang of ['en', 'am']) {
     const n = w + ' ' + theme + ' ' + lang + ': '; const { p, ctx, errs } = await open(w, h, theme, lang, LIST({}));
@@ -41,7 +41,7 @@ const LIST = st => [co('etel-madeya', 'Etel Madeya', st.madeya || 'live', 'https
     else t(n + 'one row on desktop', d.tiles.length === 4 && d.tiles.every(x => x.y === d.tiles[0].y));
     t(n + 'Etel-ID live, EtelPay coming soon', d.chips.length === 2 && d.chips[0].startsWith('Etel-ID') && d.chips[1].startsWith('EtelPay'), d.chips.join('|'));
     t(n + 'button 44px+', d.btn >= 44);
-    t(n + 'coming-soon cards still there', d.soon === 2);
+    t(n + 'coming-soon row still there', d.soon === 1);
     t(n + 'no text under 13px', d.small === 0, String(d.small));
     t(n + 'no sideways scroll', d.over <= 0, String(d.over));
     t(n + 'no script errors', errs.length === 0, errs.join('; '));

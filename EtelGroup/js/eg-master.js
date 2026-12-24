@@ -18,3 +18,10 @@
         if (list && list.length) apply(list);
     }).catch(function () { /* keep the built-in links */ });
 })();
+
+// a link to the app list opens the folded list first
+document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#egap-footer"]');
+    var d = document.querySelector('.eg-apps-all');
+    if (a && d) d.open = true;
+});
