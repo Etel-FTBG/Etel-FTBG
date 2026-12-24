@@ -1165,5 +1165,15 @@
   "menu.apps": "ETEL apps",
   "menu.ai_soon": "ETEL AI (coming soon)",
   "menu.close": "Close",
-  "storefront.product.save_etb": "Save ETB :amount"
+  "storefront.product.save_etb": "Save ETB :amount",
+    "header.deliver_to": "Deliver to :place",
+    "header.hawassa": "Hawassa",
+    "header.updates": "Order updates",
+    "tabs.label": "Main menu",
+    "tabs.home": "Home",
+    "tabs.categories": "Categories",
+    "tabs.cart": "Cart",
+    "tabs.orders": "Orders",
+    "tabs.account": "Account",
+    "menu.theme": "Light or dark"
 }

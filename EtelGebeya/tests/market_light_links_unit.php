@@ -60,6 +60,6 @@ echo "Page\n";
 list($proc, $port) = eg_start(eg_seed_live_like());
 list($st, $html) = eg_get($port, '/');
 eg_ok($st === 200 && strpos($html, 'eg-sidebar-more') !== false, 'home page opens with the new "View all"');
-eg_ok(strpos($html, 'css/etel-v2.css?v=6') !== false && strpos($html, 'css/etel-theme-light.css?v=1.4') !== false, 'CSS links bumped (?v=6, ?v=1.4)');
+eg_ok(preg_match('#css/etel-v2\.css\?v=(\d+)#', $html, $v2) === 1 && (int)$v2[1] >= 6 && strpos($html, 'css/etel-theme-light.css?v=1.4') !== false, 'CSS links bumped (etel-v2 v6 or later, theme-light 1.4)');
 
 eg_done();

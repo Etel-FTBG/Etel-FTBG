@@ -157,6 +157,9 @@ jobs:
       - name: Market E0 - menu instead of floating buttons, honest claims, ETB savings, install files
         run: php EtelGebeya/tests/market_e0_unit.php
 
+      - name: Market E1 style base, header and bottom tabs
+        run: php EtelGebeya/tests/market_e1_unit.php
+
   etelerp:
     runs-on: ubuntu-latest
     steps:

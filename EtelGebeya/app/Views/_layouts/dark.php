@@ -43,6 +43,7 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <?php endif; ?>
   <script src="<?= View::asset('js/etel-display-settings.js') ?>?v=1.4" data-ns="gebeya" data-fab="off" defer></script>
   <link rel="stylesheet" href="<?= View::asset('css/market-e0.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= View::asset('css/market-e1-fonts.css') ?>?v=1">
 </head>
 <body>
 

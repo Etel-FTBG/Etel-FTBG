@@ -1069,5 +1069,15 @@
   "menu.apps": "የኢትኤል መተግበሪያዎች",
   "menu.ai_soon": "ETEL AI (በቅርቡ)",
   "menu.close": "ዝጋ",
-  "storefront.product.save_etb": "ETB :amount ይቆጥቡ"
+  "storefront.product.save_etb": "ETB :amount ይቆጥቡ",
+    "header.deliver_to": "ወደ :place ይደርሳል",
+    "header.hawassa": "ሀዋሳ",
+    "header.updates": "የትዕዛዝ ዜና",
+    "tabs.label": "ዋና ማውጫ",
+    "tabs.home": "መነሻ",
+    "tabs.categories": "ምድቦች",
+    "tabs.cart": "ጋሪ",
+    "tabs.orders": "ትዕዛዞች",
+    "tabs.account": "መለያ",
+    "menu.theme": "ብርሃን ወይም ጨለማ"
 }

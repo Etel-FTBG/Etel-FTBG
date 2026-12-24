@@ -9,7 +9,6 @@
  * 28 Nov 2026, guarded by delivery/tests/ci/check_family_icons.py).
  *
  * Checks: the real badge (transparent, small) in the header, footer and
- * admin sidebar; the Amharic line reads "Etel Gebeya" in Ethiopic as on the badge;
  * the shared group tab icon is kept; the CSS link is bumped.
  *
  * Run: php EtelGebeya/tests/market_brand_unit.php
@@ -35,10 +34,10 @@ list($proc, $port) = eg_start($seed);
 echo "Shop pages\n";
 list($st, $html) = eg_get($port, '/');
 $head = substr($html, (int)strpos($html, 'class="eg-header"'), 1200);
-eg_ok(preg_match('#class="eg-logo-mark eg-logo-badge"[^>]*>\s*<img src="[^"]*/public/assets/img/etel-gebeya-badge\.webp\?v=1"[^>]*alt=""#', $head) === 1, 'header shows the Gebeya badge (decorative, the name is next to it)');
+// E1 (approved look): the header uses the shared Gebeya badge and has no second Amharic line ("Deliver to" is there).
+eg_ok(preg_match('#class="eg-brand-badge"[^>]*>\s*<img src="/EtelGroup/icons/brand/etel-gebeya\.webp"[^>]*alt=""#', $head) === 1, 'header shows the Gebeya badge (decorative, the name is next to it)');
 eg_ok(strpos($head, '&#x12A4;</div>') === false, 'the plain letter mark is gone');
 eg_ok(strpos($html, "\xCC\x88") === false && strpos($html, '&#x308;') === false, 'no stray combining accent (U+0308) on the page');
-eg_ok(preg_match('#class="eg-logo-tag"[^>]*>\s*(.*?)\s*</div>#s', $head, $tm) === 1 && html_entity_decode($tm[1], ENT_QUOTES | ENT_HTML5, 'UTF-8') === "\u{12A2}\u{1275}\u{12A4}\u{120D} \u{1308}\u{1260}\u{12EB}", 'the Amharic line reads Etel Gebeya in Ethiopic (as on the badge)');
 $foot = substr($html, (int)strpos($html, '<footer'), 1500);
 eg_ok(strpos($foot, 'etel-gebeya-badge.webp') !== false, 'footer shows the badge too');
 eg_ok(strpos($html, '/EtelGroup/icons/tab-icon-96.png') !== false, 'the tab icon stays the shared ETEL Group one (group rule)');
