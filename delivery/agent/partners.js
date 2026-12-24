@@ -204,7 +204,7 @@ function hub() {
   h += '<div class="pt-kinds">' + ['courier', 'driver', 'shop'].filter(function (k) { return !Array.isArray(Q.allowed) || Q.allowed.indexOf(k) >= 0; }).map(function (k) {
     return '<section class="card pt-kind"><div class="pt-ki">' + vpic(k === 'shop' ? 'shop' : (k === 'driver' ? 'bajaj' : 'moto'), 72, 'big') + '</div><div class="pt-kt"><b>' + esc(tx(k)) + '</b><small>' + esc(tx(k + '_d')) + '</small></div>' +
       '<div class="pt-fee"><small>' + esc(tx('you_earn')) + '</small><b class="num">' + esc(fmt(Q.fees[k] || 0)) + ' <i>' + esc(tx('etb')) + '</i></b></div>' +
-      '<button class="btn primary" data-act="pt-new" data-k="' + k + '">' + ic('plus') + esc(tx('start')) + '</button></section>';
+      '<button class="btn pt-go" data-act="pt-new" data-k="' + k + '">' + ic('plus') + esc(tx('start')) + '</button></section>';
   }).join('') + '</div><p class="sub" style="margin-top:10px">' + esc(tx('pay_note')) + (Q.payDays ? ' ' + esc(tx('pay_wait', { d: Q.payDays })) : '') + '</p>';
   var c = Q.counts || {};
   h += '<div class="bk3" style="margin-top:14px"><div class="bk"><span><i style="background:var(--warn)"></i>' + esc(tx('counts_wait')) + '</span><b class="num">' + ((c.submitted || 0) + (c.changes || 0)) + '</b></div>' +
@@ -214,14 +214,14 @@ function hub() {
   if (Q.list === null) h += '<div class="stack"><div class="skel" style="height:64px"></div><div class="skel" style="height:64px"></div></div>';
   else if (!Q.list.length) h += '<div class="empty">' + ic('users') + '<p>' + esc(tx('none')) + '</p></div>';
   else h += '<div class="list">' + Q.list.map(function (x) {
-    var tone = x.status === 'approved' ? 'ok' : (x.status === 'submitted' ? 'warn' : (x.status === 'changes' || x.status === 'rejected' ? 'bad' : ''));
+    var tone = x.status === 'approved' ? 'ok' : (x.status === 'submitted' || x.status === 'changes' ? 'warn' : (x.status === 'rejected' ? 'bad' : ''));   // changes needed is a to-do, not an error: amber; red is for a refusal only
     var act = (x.status === 'draft' || x.status === 'changes') ? '<button class="btn" style="min-height:44px;width:auto;padding:6px 14px" data-act="pt-open" data-id="' + x.id + '">' + esc(x.status === 'changes' ? tx('fix') : tx('continue')) + '</button>' : '';
     var th = x.logo ? '<img class="pt-lth" src="' + esc(x.logo) + '" alt="" width="48" height="48" loading="lazy">' : (vpic(x.vehicle || (x.kind === 'shop' ? 'shop' : ''), 56) || '');
-    return '<div class="li">' + (th ? '<span class="pt-lpic">' + th + '</span>' : '') + '<div class="m"><b>' + esc(x.name || x.phone || '-') + '</b><small>' + esc(tx(x.kind)) + (x.item_count ? ' \u00b7 ' + x.item_count : '') + ' \u00b7 ' + esc(P.when(x.updated_at)) + '</small>' +
+    return '<div class="li pt-it">' + (th ? '<span class="pt-lpic">' + th + '</span>' : '') + '<div class="m"><b>' + esc(x.name || x.phone || '-') + '</b><small>' + esc(tx(x.kind)) + (x.item_count ? ' \u00b7 ' + x.item_count : '') + ' \u00b7 ' + esc(P.when(x.updated_at)) + '</small>' +
       (x.decision_note && (x.status === 'changes' || x.status === 'rejected') ? '<small class="pt-note">' + esc(x.decision_note) + '</small>' : '') +
       (x.status === 'approved' && x.fee_amount ? '<small>+' + esc(fmt(x.fee_amount)) + ' ' + esc(tx('etb')) + '</small>' : '') + '</div><span class="chip ' + tone + '">' + esc(tx('s_' + x.status)) + '</span>' + act + '</div>';
   }).join('') + '</div>';
-  return P.shell(h);
+  return P.shell('<div class="ptv">' + h + '</div>');   // the A7 look is scoped to .ptv (agent-partners.css); the wizard below keeps its own look
 }
 
 function bar() {
