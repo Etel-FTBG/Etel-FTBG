@@ -80,6 +80,11 @@ export default function ProfileCard({ session }: { session: HubSession }) {
         <Text style={[styles.lockText, { color: p.text }]}>Signed-in devices</Text>
         <Ionicons name="chevron-forward" size={18} color={p.textMuted} />
       </Pressable>
+      <Pressable onPress={() => navigation.navigate('Help')} style={[styles.lockRow, { borderTopColor: p.borderSoft }]} accessibilityRole="button" accessibilityLabel="Help & Support">
+        <Ionicons name="help-circle-outline" size={20} color={p.gold} />
+        <Text style={[styles.lockText, { color: p.text }]}>Help & Support</Text>
+        <Ionicons name="chevron-forward" size={18} color={p.textMuted} />
+      </Pressable>
       <Pressable onPress={toggleLow} style={[styles.lockRow, { borderTopColor: p.borderSoft }]} accessibilityRole="switch" accessibilityState={{ checked: lowOn }}>
         <Ionicons name={lowOn ? 'cellular' : 'cellular-outline'} size={20} color={lowOn ? p.gold : p.textMuted} />
         <Text style={[styles.lockText, { color: p.text }]}>Save mobile data</Text>

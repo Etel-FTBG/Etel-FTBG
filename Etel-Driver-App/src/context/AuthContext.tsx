@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { boot, getToken, onUnauthorized } from '../api/client';
 import { DriverUser, loginDriver, logoutDriver } from '../api/auth';
 import { stopDriverLocationTracking } from '../location/backgroundLocationTask';
+import { loadSession, needsDriverProfile } from '../hub/session';
 import { registerForPushNotifications, unregisterPushNotifications } from '../notifications/registerPush';
 
 interface AuthContextValue {
@@ -30,7 +31,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // clears it via the onUnauthorized hook below.
     (async () => {
       const token = await getToken();
-      if (token) {
+      const session = token ? await loadSession() : null;
+      if (session && needsDriverProfile(session.role)) {
         try {
           // driver_get_profile's `driver` comes from ride_drivers, a
           // different shape than login's `user` (user_id not id, no role,
@@ -47,6 +49,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           // and the login screen shows — safer than trusting a stale token.
           setUser(null);
         }
+      } else if (session) {
+        registerForPushNotifications().catch(() => {}); // the same refresh of the phone's alerts, for every other account
       }
       setLoading(false);
     })();

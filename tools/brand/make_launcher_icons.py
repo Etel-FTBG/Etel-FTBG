@@ -1,16 +1,20 @@
 """Make the pictures on the ETEL app launcher (Etel-Driver-App/assets/apps/*.png, 256 x 256, transparent) from the brand files already in the repo.
 Run from the repo root:  python3 tools/brand/make_launcher_icons.py     (needs Pillow)
-  ride, driver, customer (Delivery)  <- the new transport logo   delivery/assets/images/etel-ride-coin.png   (same logo for all three, Dagi's choice 27 Nov 2026)
-  pay, gebeya, madeya, id            <- the family badges        EtelGroup/icons/brand/etel-<name>.webp
-  courier, service                   <- the family badges        EtelGroup/icons/brand/etel-<name>.webp
+  every app has its own family badge  <- EtelGroup/icons/brand/etel-<name>.webp
+  (27 Nov 2026: Ride, Driver and Delivery shared one logo, Dagi's choice. 24 Dec 2026: Dagi approved the new ETEL app look, where each app has its own.)
+  driver uses the Taxi badge until there is a Driver badge.
 The pictures are bundled JavaScript assets: phones get them over the air (publish-update.yml), no new APK."""
 from PIL import Image
 
 OUT = 'Etel-Driver-App/assets/apps/%s.png'
 SRC = {
-    'ride': 'delivery/assets/images/etel-ride-coin.png',
-    'driver': 'delivery/assets/images/etel-ride-coin.png',
-    'customer': 'delivery/assets/images/etel-ride-coin.png',
+    'ride': 'EtelGroup/icons/brand/etel-ride.webp',
+    'driver': 'EtelGroup/icons/brand/etel-taxi.webp',
+    'customer': 'EtelGroup/icons/brand/etel-delivery.webp',
+    'agent': 'EtelGroup/icons/brand/etel-agent.webp',
+    'equb': 'EtelGroup/icons/brand/etel-equb.webp',
+    'investor': 'EtelGroup/icons/brand/etel-investor.webp',
+    'admin': 'EtelGroup/icons/brand/etel-admin.webp',
     'pay': 'EtelGroup/icons/brand/etel-pay.webp',
     'gebeya': 'EtelGroup/icons/brand/etel-gebeya.webp',
     'madeya': 'EtelGroup/icons/brand/etel-madeya.webp',

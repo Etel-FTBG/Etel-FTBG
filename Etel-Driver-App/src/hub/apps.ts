@@ -61,16 +61,16 @@ export const HUB_GROUPS: HubGroup[] = [
   {
     title: 'My programmes',
     apps: [
-      mk({ key: 'investor', title: 'ETEL Investor', subtitle: 'Your investment', icon: 'trending-up', membership: 'investor', url: SITE + '/investor/?source=app' }),
-      mk({ key: 'equb', title: 'ETEL Equb', subtitle: 'Savings groups', icon: 'people', membership: 'equb', url: SITE + '/equb/?source=app' }),
-      mk({ key: 'agent', title: 'ETEL Agent', subtitle: 'Earn by referring', icon: 'ribbon', membership: 'agent', url: SITE + '/agent/?source=app' }),
+      mk({ key: 'investor', title: 'ETEL Investor', subtitle: 'Your investment', logo: require('../../assets/apps/investor.png'), membership: 'investor', url: SITE + '/investor/?source=app' }),
+      mk({ key: 'equb', title: 'ETEL Equb', subtitle: 'Savings groups', logo: require('../../assets/apps/equb.png'), membership: 'equb', url: SITE + '/equb/?source=app' }),
+      mk({ key: 'agent', title: 'ETEL Agent', subtitle: 'Earn by referring', logo: require('../../assets/apps/agent.png'), membership: 'agent', url: SITE + '/agent/?source=app' }),
     ],
   },
   {
     // Staff. Hidden until the owner shows it (Admin > ETEL app); only admin accounts can open it even then.
     title: 'Staff',
     apps: [
-      mk({ key: 'admin', title: 'ETEL Admin', subtitle: 'Run the platform', icon: 'shield-checkmark', url: SITE + '/admin.html?source=app', status: 'soon' }),
+      mk({ key: 'admin', title: 'ETEL Admin', subtitle: 'Run the platform', logo: require('../../assets/apps/admin.png'), url: SITE + '/admin.html?source=app', status: 'soon' }),
     ],
   },
   {

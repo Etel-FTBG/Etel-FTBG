@@ -28,6 +28,7 @@ import BackgroundBadge from './src/online/BackgroundBadge';
 import IntroSplash from './src/components/IntroSplash';
 import WebHost from './src/components/WebHost';
 import UpdateBanner from './src/components/UpdateBanner';
+import { useSession } from './src/hub/session';
 import { RootStackParamList } from './src/navigation/types';
 import { colors } from './src/theme/colors';
 import ErrorBoundary from './src/components/ErrorBoundary';
@@ -52,6 +53,7 @@ function ThemedStatusBar() {
 
 function RootNavigator() {
   const { user, loading } = useAuth();
+  const session = useSession();
 
   if (loading) {
     return (
@@ -66,6 +68,15 @@ function RootNavigator() {
       <Stack.Navigator initialRouteName="Hub" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Hub" component={HubScreen} />
         <Stack.Screen name="WebApp" component={WebAppScreen} options={{ animation: 'fade_from_bottom' }} />
+        {/* For every signed-in account, right after the sign-in on the home screen. */}
+        {session ? (
+          <>
+            <Stack.Screen name="Devices" component={DevicesScreen} />
+            <Stack.Screen name="Help" component={HelpScreen} />
+            <Stack.Screen name="Support" component={SupportScreen} />
+          </>
+        ) : null}
+        {/* The old driver screens (no button opens them). */}
         {user ? (
           <>
             <Stack.Screen name="MainTabs" component={BottomTabs} />
@@ -74,10 +85,7 @@ function RootNavigator() {
             <Stack.Screen name="Documents" component={DocumentsScreen} />
             <Stack.Screen name="Wallet" component={WalletScreen} />
             <Stack.Screen name="Notifications" component={NotificationsScreen} />
-            <Stack.Screen name="Help" component={HelpScreen} />
-            <Stack.Screen name="Support" component={SupportScreen} />
             <Stack.Screen name="Statement" component={StatementScreen} />
-            <Stack.Screen name="Devices" component={DevicesScreen} />
           </>
         ) : (
           <Stack.Screen name="Login" component={LoginScreen} />

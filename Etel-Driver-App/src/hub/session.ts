@@ -101,6 +101,11 @@ const OPEN_TO_ALL = ['ride', 'customer', 'id'];
 // (js/driver.js) lets in 'driver', 'courier' and 'admin': many bajaj drivers hold a courier-role account, and were shown "Other role".
 const ROLE_APP: Record<string, EtelRole[]> = { driver: ['driver', 'courier'], courier: ['courier'], service: ['service_giver'] };
 
+// The accounts that can drive. Only for them may the app ask for the driver profile: the server creates a driver row for whoever asks.
+export function needsDriverProfile(role: EtelRole | undefined): boolean {
+  return role === 'driver' || role === 'courier';
+}
+
 export function canOpen(appKey: string, role: EtelRole | undefined): boolean {
   if (OPEN_TO_ALL.includes(appKey)) return true;
   if (!role) return false;

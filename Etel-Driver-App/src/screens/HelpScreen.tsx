@@ -33,8 +33,7 @@ export default function HelpScreen() {
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Emergency</Text>
         <Text style={styles.cardBody}>
-          For an emergency during a trip, use the SOS button (hold for a second) on the Requests or Active
-          Ride screen — it alerts ETEL support immediately with your location.
+          For an emergency during a trip, use the SOS button in ETEL Ride or ETEL Driver. It alerts ETEL support with your location.
         </Text>
       </View>
 
@@ -61,8 +60,7 @@ export default function HelpScreen() {
           </>
         ) : (
           <Text style={styles.cardBody}>
-            For account, payout, or compliance document issues, contact your onboarding admin directly — a
-            general support channel hasn't been set up in the app yet.
+            Write a request above. ETEL support answers here in the app.
           </Text>
         )}
       </View>
