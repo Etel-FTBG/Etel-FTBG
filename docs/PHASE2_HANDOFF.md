@@ -1203,6 +1203,13 @@ Order, one draft PR each:
 - No server change. Not tested: a real phone, real photo upload, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next (D10b): the Street Hail pop-up and a full-screen driver-code QR. "Waiting for approval" needs the server to say whether a driver's application is waiting: Dagi decides.
 
+## D10b Street Hail pop-up and driver code full screen (24 Dec 2026)
+- Bug found and fixed: the "Your driver code" card on Home was EMPTY for every driver since D2. Home treated its cache attribute as a label and wiped it each second. It now shows the code, the QR and three quiet buttons (only while online).
+- The QR is a button: tap it, or "Full screen", to see a big QR on white and the code in big letters (for a rider to scan from a short distance). Close or Escape. The screen stays awake while it is open.
+- Street Hail is one clean sheet: customer (phone, Etel Code, EtelID, FIN or card, or scan the QR), the agreed distance (2, 5, 10 km, your own number, or Open for the GPS meter), one gold "Link customer". Same server action and result as before.
+- The old price line "ETB 120 + 30/km" is gone: the server prices the trip from the distance and the vehicle type, so a fixed number on the screen could be wrong.
+- Not done: "Waiting for approval" (needs a server flag, Dagi decides). Not tested: the real camera scan, a real phone, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+
 ## Etel-ID (id.etel.et, EtelId plugin): APPROVED Premium v2 look, build plan (24 Dec 2026)
 
 Dagi approved on 24 Dec 2026: "Approve Premium v2". Colours navy + gold like every ETEL app (Dagi chose v2 over a
