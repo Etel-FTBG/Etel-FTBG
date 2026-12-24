@@ -60,7 +60,7 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
   for (const page of ['index.html', 'courier-index.html']) {
     if (F[0] && F[0] !== page) continue;
     const src = fs.readFileSync(path.join(D, 'delivery/courier', page), 'utf8');
-    const hasDocs = /courier-docs\.js/.test(src);   // courier-index.html does not load courier-docs.js (it never did): there Check again is the one main button
+    const hasDocs = /courier-docs\.js/.test(src);   // both pages load courier-docs.js; a page without it would make Check again the one main button
     t(page + ' loads courier-k9.css and courier-k9.js', /courier-k9\.css/.test(src) && /courier-k9\.js/.test(src));
     for (const W of [360, 390, 430]) for (const theme of ['light', 'dark']) for (const lang of ['en', 'am']) {
       if ((F[1] && +F[1] !== W) || (F[2] && F[2] !== theme) || (F[3] && F[3] !== lang)) continue;
