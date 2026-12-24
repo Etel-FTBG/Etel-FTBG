@@ -1310,3 +1310,62 @@ Order, one draft PR each:
 - Problem seen on a real phone: during a trip the fare table appeared and disappeared by itself, and sometimes the box was empty. The screen copied the old hidden fare table, which the old script redraws every 0.7 seconds.
 - Fix: the trip screen now draws the fare rows itself from the trip data and has ONE clear button, "Show fare details" / "Hide fare details". The driver decides; it never opens or closes alone while the same trip runs.
 - Not tested: a real phone with a real trip. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+
+## ETEL Pay (Etel.Pay/wallet): APPROVED premium look, build plan (24 Dec 2026)
+
+Dagi approved on 24 Dec 2026: "Approve ETEL Pay look". Navy + gold, the same card art as the approved Etel-ID card.
+ETEL Pay keeps showing only "Coming soon" inside the other ETEL apps until it is approved (decision of 20 Dec 2026).
+
+Pictures:
+- `docs/phase2-mockups/etelpay-1.webp`: P1-P10 (Sign in, Home light/dark, Send, Confirm with PIN, Receipt, Top up,
+  Receive QR, History, Limits and safety). Source `docs/phase2-mockups/etelpay/index.html` (uses the repo fonts, icons,
+  coin, badges and the sample portrait in `etelid/p/`).
+- `docs/phase2-mockups/etelpay-before-after.webp` and `etelpay-family.webp` (Delivery, Etel-ID, ETEL Pay).
+- Names, amounts and transactions in the pictures are samples.
+
+Review findings (24 Dec 2026; wallet pages run locally with test data, live data read-only):
+- Live: 6 wallet users, 127 transactions (3 in the last 30 days, last on 2 Dec), 7 top-up requests. Still a test wallet.
+- SAFETY: `EP_DAILY_LIMIT` is 0 in `api/config.php` = NO daily send limit. Set a limit before real money moves (Dagi
+  decides the number; the admin setting `daily_limit` exists in `ep_r2.php`).
+- `api/config.php` is committed but holds only placeholders ("CHANGE..."), no real secrets (checked, values masked).
+  223 updater backup files (4.3 MB) are committed in `wallet/backups/`; no real passwords found in them.
+- Kept and good: 4-digit wallet PIN on money actions with lock-out (`ep_pin.php`), Etel-ID SSO, KYC with Etel-ID,
+  admin audit, capped admin money tools, payment links, top-up review with reject reasons.
+- Look: gold everywhere (gold gradient card, gold header bars, beige background), Syne / Cormorant / JetBrains Mono,
+  an emoji in "Good morning", floating theme button and a number badge over content, the coin cut off on sign-in,
+  "LIVE" badge and "Chapa INSTANT" while Chapa is not live, three names ("ኢE Pay", "EtelPay", "ETEL Pay"), the claim
+  "Ethiopia's Digital Wallet". File sizes: `admin.html` 63KB, `css/pay.css` 48KB, `history.html` 35KB, `login.html` 32KB.
+
+The new look (keep all of it):
+- One name everywhere: "ETEL Pay".
+- Balance card in the Etel-ID card art (guilloche, coin watermark, hologram stripe, flag micro-stripe), eye to hide,
+  "PIN on" and verify level. 4 actions (Send in gold, Receive, Top up, Pay), "Pay ETEL services", recent with + and −.
+- Send: recipient checked with Etel-ID before paying (name shown), big amount, fee shown before confirming.
+- Confirm sheet with the 4-digit PIN; nothing is sent before the PIN. Receipt with reference and Share.
+- Top up: telebirr, CBE Birr, bank transfer, cash at an ETEL agent; Chapa "Coming soon" until live. No promised times.
+- Receive: big QR with the ETEL "E", ask for an amount, share link / picture.
+- History: month in / out, filters, grouped by day, clear Pending.
+- Limits and safety: verify level, daily limit (from the setting, never invented), PIN, two-step, device, Report a problem.
+
+Rules for building:
+- MONEY SAFETY FIRST: no change to balances, transfers, PIN checks, limits, fees, top-up approval, admin money tools or
+  the service / NFC charge API without asking Dagi first. Every money-flow change gets a test. Never weaken a check.
+- `Etel.Pay` is ASCII-only PHP, files under about 30KB: split `admin.html`, `pay.css`, `history.html`, `login.html`.
+- Outfit + Noto Sans Ethiopic only (self-hosted), sizes 13/14/16/20/24/32, navy `#061230`, gold `#F6C22B` = the ONE main
+  button + the balance, green = money in / done, red = errors. Gradients only inside the card art. No emoji.
+- No floating buttons over content (theme and text size move into Me / settings).
+- Bump `?v=` and the `sw.js` cache. Uploaded by hand or with `updater.html`: zip paths relative to public_html
+  (`Etel.Pay/wallet/...`). Amharic is a DRAFT until a native speaker checks it.
+
+Order, one draft PR each:
+- Y0 safety and cleanup: ask Dagi for the daily send limit and set it through the setting; one name "ETEL Pay"; remove the
+  "LIVE" badge, the emoji, the "Ethiopia's Digital Wallet" claim and "Chapa INSTANT" while Chapa is not live; floating
+  buttons never over content; remove `wallet/backups/` from git (keep on the server) and ignore it.
+- Y1 style base + Sign in (P1).
+- Y2 Home light/dark + the balance card (P2, P3).
+- Y3 Send, Confirm with PIN, Receipt (P4, P5, P6).
+- Y4 Top up (P7).
+- Y5 Receive QR + payment links (P8).
+- Y6 History (P9).
+- Y7 Limits and safety + Report a problem (P10).
+- Y8 Desktop wallet (`pay-desktop.css/js`) in the same look; the admin console later, after Dagi asks.
