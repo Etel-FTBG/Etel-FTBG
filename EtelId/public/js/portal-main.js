@@ -52,9 +52,7 @@ async function eapNfcSelect(memberId, name, etelId){
   document.getElementById('eap-nfc-selected').style.display = 'block';
   document.getElementById('eap-nfc-results').innerHTML = '';
 
-  // Issues a real card token (etelid_nfc_cards row) and returns the opaque
-  // /m/{token} link the NFC service-selector page resolves (not a public
-  // /verify/{etel_id} link, which prints the real Etel-ID on the tag).
+  // Issues a real card token and returns the opaque /m/{token} link.
   var res = await _eidPanel('etelid_nfc_issue', { member_id: memberId });
   if (!res.success) {
     document.getElementById('eap-nfc-url').value = '';
@@ -239,6 +237,7 @@ async function eapBioRegister(){
     var verifyRes = await _eidPanel('etelid_webauthn_register_verify', { credential: JSON.stringify(payload) });
     if (!verifyRes.success) throw new Error((verifyRes.data && verifyRes.data.message) || 'Could not save credential.');
 
+    try { localStorage.setItem('etelid_has_passkey', '1'); } catch (e) { /* not remembered */ }
     statusEl.style.color = '#6ee7a0';
     statusEl.textContent = (verifyRes.data && verifyRes.data.message) || 'Registered!';
     eapBioLoadDevices();

@@ -96,35 +96,3 @@ html[data-eid-theme="light"] body.eid-nfc .nfc-receipt-link { color: #0A6B66; }
 html[data-eid-theme="light"] body.eid-nfc ::-webkit-scrollbar-track { background: rgba(138, 101, 0, .1); }
 html[data-eid-theme="light"] body.eid-nfc .nfc-btn.primary { background: linear-gradient(135deg, #C8960C, #D4AF37); border: none; color: #1b1309; }
 html[data-eid-theme="light"] body.eid-nfc .nfc-btn.primary:hover { background: linear-gradient(135deg, #C8960C, #D4AF37); }
-
-/* ============================================================================
-   SIGN-IN / SIGN-UP PAGE (.eid-auth-page): readable text in both themes, plus a dark theme (the page was light only).
-   The green brand panel on the left stays the same in both themes.
-   ============================================================================ */
-.eid-auth-page .eid-af-label { font-size: 13px; letter-spacing: .8px; color: #7A5500; }
-.eid-auth-page .eid-auth-card-footer { font-size: 13px; letter-spacing: .5px; }
-.eid-auth-page .eid-auth-divider { font-size: 13px; color: rgba(26, 18, 0, .55); }
-.eid-auth-page .eid-af-input::placeholder { color: rgba(26, 18, 0, .48); }
-.eid-auth-page .eid-af-input-icon { color: #8A6500; opacity: .9; }
-.eid-auth-card a[href*="reset-password"] { color: #7A5500 !important; font-size: 13px !important; text-decoration: underline !important; }
-
-html[data-eid-theme="dark"] .eid-auth-page {
-  --card-bg: #1B1B2A; --card-bg2: #232337; --ab: rgba(212, 175, 55, .38);
-  --ink: #F4EFE0; --ink2: #D9D2C0; --ink3: #B4AE9A; --at2: #D9D2C0; --at3: #B4AE9A; color-scheme: dark;
-}
-html[data-eid-theme="dark"] .eid-auth-right { background: linear-gradient(170deg, #10101A 0%, #151524 55%, #1B1B2A 100%); }
-html[data-eid-theme="dark"] .eid-auth-right::before { background-image: repeating-linear-gradient(45deg, transparent 0, transparent 32px, rgba(212,175,55,.06) 32px, rgba(212,175,55,.06) 33px), repeating-linear-gradient(-45deg, transparent 0, transparent 32px, rgba(212,175,55,.06) 32px, rgba(212,175,55,.06) 33px); }
-html[data-eid-theme="dark"] .eid-auth-card { box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 4px 16px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .05); }
-html[data-eid-theme="dark"] .eid-auth-page .eid-af-label { color: #E8C84A; }
-html[data-eid-theme="dark"] .eid-auth-page .eid-af-input-icon { color: #E8C84A; }
-html[data-eid-theme="dark"] .eid-auth-page .eid-af-input, html[data-eid-theme="dark"] .eid-auth-page .eid-af-select {
-  background: rgba(255, 255, 255, .06); border-color: rgba(212, 175, 55, .42); color: #F4EFE0;
-}
-html[data-eid-theme="dark"] .eid-auth-page .eid-af-input:focus, html[data-eid-theme="dark"] .eid-auth-page .eid-af-select:focus { background: rgba(255, 255, 255, .09); border-color: #E8C84A; box-shadow: 0 0 0 3px rgba(212, 175, 55, .22); }
-html[data-eid-theme="dark"] .eid-auth-page .eid-af-input::placeholder { color: rgba(244, 239, 224, .5); }
-html[data-eid-theme="dark"] .eid-auth-page .eid-auth-divider { color: rgba(244, 239, 224, .55); }
-html[data-eid-theme="dark"] .eid-auth-page .eid-auth-divider::before, html[data-eid-theme="dark"] .eid-auth-page .eid-auth-divider::after { background: rgba(212, 175, 55, .3); }
-html[data-eid-theme="dark"] .eid-auth-card a[href*="reset-password"] { color: #F2CC6B !important; }
-html[data-eid-theme="dark"] .eid-auth-page .eid-pw-toggle { color: #E8C84A; }
-html[data-eid-theme="dark"] .eid-auth-page input[type="checkbox"] { accent-color: #D4AF37; }
-html[data-eid-theme="dark"] .eid-auth-page .eid-step-back { color: #F4EFE0; background: rgba(212, 175, 55, .14); }

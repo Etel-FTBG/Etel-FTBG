@@ -4,3 +4,5 @@
 .eid-help-link:focus-visible{outline:3px solid #B8860B;outline-offset:2px}
 html[data-eid-theme="dark"] .eid-help-link{color:#F6C22B}
 @media print{.eid-help-wrap{display:none!important}}
+/* the shared language picker (etel-langs.js) draws 12.5px text: keep it at 13px like the rest */
+#etel-lang-btn,#etel-lang-btn *{font-size:13px!important}

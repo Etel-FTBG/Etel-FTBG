@@ -6,14 +6,16 @@ global.EtelLangs = { add: function (c, d) { if (c === 'am') dict = d; } };
 eval(fs.readFileSync(path.join(__dirname, '../public/i18n/am.js'), 'utf8'));
 var T = path.join(__dirname, '../templates/');
 var need = {
-  'auth-page.php': ['Etel-ID · One identity for every service', 'OR', 'Latin name', '[ ] At least 8 characters', '— Select a region first —'],
+  'auth-page.php': ['About you', 'Photo and ID', 'Secure Etel-ID', 'Latin name', '[ ] At least 8 characters', '— Select a region first —'],
   'apply-form.php': ['Confirm & Register', 'Photo & ID', 'Review & Submit', '📷 Take Photo', '🤳 Take Selfie (Front Camera)', 'e.g. Bole'],
   'verify.php': ['🔍 Check an Etel-ID', '🔍 Verify Another ID', 'e.g. EG-2026-00001'],
   'portal.php': ['🔐 Change Password', '🔐 Two-step sign-in', 'My NFC Card', 'Add to Home Screen', 'Emergency Info', 'Pending Review']
 };
 var fail = 0, n = 0;
 Object.keys(need).forEach(function (f) {
-  var src = fs.readFileSync(T + f, 'utf8').replace(/&middot;/g, '\u00b7');
+  var src = fs.readFileSync(T + f, 'utf8');
+  if (f === 'auth-page.php') fs.readdirSync(T + 'auth').forEach(function (p) { src += fs.readFileSync(T + 'auth/' + p, 'utf8'); });   // the sign-in page is split into partials
+  src = src.replace(/&middot;/g, '\u00b7').replace(/&mdash;/g, '\u2014');
   need[f].forEach(function (t) {
     n++;
     var inPage = src.indexOf(t.replace(/&/g, '&amp;')) >= 0 || src.indexOf(t) >= 0;

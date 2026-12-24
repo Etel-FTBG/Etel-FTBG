@@ -1,629 +1,106 @@
-/**
- * Etel-ID Premium — Auth Page CSS v4.0.0
- * Login + Sign-up — Premium split-screen design
- * Left: animated brand panel | Right: glass login card
- */
+/* Etel-ID sign in + create account (Premium v2). Navy hero with the master coin, white card, ONE flat gold button.
+   Fonts: Outfit + Noto Sans Ethiopic. Sizes 13/14/16/20/24/32. Gradient only in the hero light. */
+.eid-auth-page{--bg:#F4F6FA;--s:#FFFFFF;--s2:#F0F3F8;--t:#061230;--t2:#4A5573;--t3:#5F6985;--b:#D5DAE5;--g:#B8860B;--gt:#8A6100;--tint:#FDF3D3;--ok:#0F7552;--err:#B3261E;--errbg:#FDECEC;--okbg:#E5F5EE}
+html[data-eid-theme="dark"] .eid-auth-page{--bg:#0D0F14;--s:#161A23;--s2:#1C212C;--t:#EEF1F7;--t2:#A9B1C3;--t3:#8F99AD;--b:#2B3240;--g:#F6C22B;--gt:#F6C22B;--tint:#2C2715;--ok:#4CC796;--err:#FF8A80;--errbg:#3A1C1C;--okbg:#18302A}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#F4F6FA}
+html[data-eid-theme="dark"] body{background:#0D0F14}
+.eid-auth-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;background:var(--bg);color:var(--t);font:400 16px/1.4 'Outfit','Noto Sans Ethiopic',system-ui,sans-serif;padding-bottom:24px}
+.eid-auth-page button,.eid-auth-page input,.eid-auth-page select{font-family:inherit}
+.eid-ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.eid-spin{animation:eid-spin 1s linear infinite}
+@keyframes eid-spin{to{transform:rotate(360deg)}}
 
-/* ════════════════════════════════════════════════
-   ROOT
-════════════════════════════════════════════════ */
-:root {
-  --g1:#FDF6D8; --g2:#F5E6A3; --g3:#E8C84A; --g4:#D4AF37;
-  --g5:#C8922A; --g6:#A07020; --g7:#7A5518; --g8:#4A3210; --g9:#2A1A06;
-  --ink:#1A0E00; --ink2:#3A2200; --ink3:#7A5520;
-  /* Auth-specific */
-  --card-bg:#FFFEF8;
-  --card-bg2:#FDF8EE;
-  --ab:rgba(212,175,55,.25);
-  --ac2:rgba(212,175,55,.07);
-  --at2:var(--ink2);
-  --at3:var(--ink3);
-  --ag:var(--g4);
-  --ag-lt:var(--g5);
-}
+/* hero: navy + the soft gold light behind the coin */
+.eid-auth-hero{width:100%;text-align:center;color:#fff;padding:64px 20px 56px;background:radial-gradient(circle at 50% 42%,rgba(246,194,43,.30) 0,rgba(246,194,43,.08) 32%,rgba(6,18,48,0) 60%),#061230}
+.eid-auth-coin{width:132px;height:132px;border-radius:50%;display:block;margin:0 auto;box-shadow:0 20px 40px rgba(0,0,0,.45),0 0 0 6px rgba(246,194,43,.12)}
+.eid-auth-title{margin:14px 0 0;font-size:32px;line-height:1.15;font-weight:700;color:#fff}
+.eid-gold{color:#F6C22B}
+.eid-auth-subtitle{margin:4px 0 0;font-size:14px;color:#C9D0E0}
+.eid-auth-sub-am{color:#B4BDD6;font-family:'Noto Sans Ethiopic','Outfit',sans-serif}
+.eid-auth-page[data-mode="signup"] .eid-auth-hero{padding:28px 20px 48px}
+.eid-auth-page[data-mode="signup"] .eid-auth-coin{width:64px;height:64px;box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 4px rgba(246,194,43,.12)}
+.eid-auth-page[data-mode="signup"] .eid-auth-title{font-size:24px;margin-top:10px}
 
-/* ════════════════════════════════════════════════
-   ANIMATIONS
-════════════════════════════════════════════════ */
-@keyframes holo        { 0%{background-position:0 0} 100%{background-position:300% 0} }
-@keyframes slide-up    { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
-@keyframes slide-right { from{opacity:0;transform:translateX(-24px)} to{opacity:1;transform:translateX(0)} }
-@keyframes orb-drift-1 { 0%,100%{transform:translate(0,0)} 33%{transform:translate(30px,-25px)} 66%{transform:translate(-20px,18px)} }
-@keyframes orb-drift-2 { 0%,100%{transform:translate(0,0)} 33%{transform:translate(-25px,18px)} 66%{transform:translate(22px,-28px)} }
-@keyframes shimmer     { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
-@keyframes spin-slow   { from{transform:rotate(0)} to{transform:rotate(360deg)} }
-@keyframes pulse-ring  { 0%,100%{opacity:.15;transform:scale(1)} 50%{opacity:.05;transform:scale(1.08)} }
-@keyframes float-card  { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-10px) rotate(1deg)} }
-@keyframes check-pop   { 0%{transform:scale(0) rotate(-12deg);opacity:0} 70%{transform:scale(1.15) rotate(2deg)} 100%{transform:scale(1) rotate(0);opacity:1} }
-@keyframes bar-fill    { from{width:0} to{width:var(--pw-strength,0%)} }
+/* card */
+.eid-auth-card{position:relative;width:calc(100% - 32px);max-width:440px;margin:-28px 16px 0;background:var(--s);border:1px solid var(--b);border-radius:20px;padding:20px 16px;box-shadow:0 10px 30px rgba(6,18,48,.14)}
+.eid-auth-admin{display:flex;gap:10px;align-items:center;background:var(--tint);border:1px solid var(--g);border-radius:12px;padding:10px 12px;margin-bottom:14px;color:var(--gt)}
+.eid-auth-admin b{display:block;font-size:14px;color:var(--t)}.eid-auth-admin span{display:block;font-size:13px;color:var(--t2)}
+.eid-auth-notice{display:none;align-items:flex-start;gap:8px;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:14px}
+.eid-auth-notice.show{display:flex}
+.eid-auth-notice-err{background:var(--errbg);color:var(--err)}
+.eid-auth-notice-ok{background:var(--okbg);color:var(--ok)}
 
-/* ════════════════════════════════════════════════
-   PAGE — SPLIT SCREEN
-════════════════════════════════════════════════ */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* fields */
+.eid-af-field{margin-bottom:14px}
+.eid-af-label{display:block;font-size:14px;font-weight:500;color:var(--t2);margin-bottom:6px}
+.eid-af-label .req{color:var(--err)}
+.eid-af-input-wrap{position:relative}
+.eid-af-input-icon{position:absolute;left:14px;top:14px;color:var(--t3);pointer-events:none}
+.eid-af-input,.eid-af-select{display:block;width:100%;min-height:48px;padding:0 44px 0 44px;border:1px solid var(--b);border-radius:12px;background:var(--s);color:var(--t);font-size:16px}
+.eid-af-input.no-icon,.eid-af-select.no-icon{padding-left:14px;padding-right:14px}
+.eid-af-input::placeholder{color:var(--t3)}
+.eid-af-input:focus,.eid-af-select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(246,194,43,.35)}
+.eid-af-input.has-error,.eid-af-select.has-error{border-color:var(--err)}
+.eid-af-select:disabled{opacity:.6}
+.eid-pw-toggle{position:absolute;right:2px;top:2px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--t2);cursor:pointer;border-radius:10px}
+.eid-af-err{display:none;color:var(--err);font-size:13px;margin-top:4px}
+.eid-af-err.show{display:block}
+.eid-af-warn{display:none;color:var(--gt);font-size:13px;margin-top:4px}
+.eid-af-help,.eid-af-age-hint{font-size:13px;color:var(--t2);margin-top:4px}
+.eid-af-row{display:grid;grid-template-columns:1fr;gap:0}
+.eid-pw-strength{display:flex;align-items:center;gap:10px;margin-top:8px}
+.eid-pw-strength-bar{flex:1;height:6px;border-radius:3px;background:var(--b);overflow:hidden}
+.eid-pw-strength-fill{height:100%;width:0;border-radius:3px;transition:width .2s}
+.eid-pw-strength-lbl{font-size:13px;font-weight:700;min-width:56px}
+.eid-pw-checklist{font-size:13px;line-height:1.7;margin-top:6px;color:var(--t3)}
 
-.eid-auth-page {
-  min-height: 100vh;
-  display: flex;
-  font-family: 'Outfit', sans-serif;
-}
+/* buttons: ONE flat gold main button */
+.eid-auth-submit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:14px;background:#F6C22B;color:#061230;font-size:16px;font-weight:700;cursor:pointer}
+.eid-auth-submit:hover:not(:disabled){background:#EDB61C}
+.eid-auth-submit:disabled{opacity:.6;cursor:not-allowed}
+.eid-auth-line{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:10px;padding:0 16px;border:1.5px solid var(--b);border-radius:14px;background:var(--s);color:var(--t);font-size:16px;font-weight:700;cursor:pointer}
+.eid-auth-line:disabled{opacity:.6}
+.eid-auth-submit:focus-visible,.eid-auth-line:focus-visible,.eid-step-back:focus-visible,.eid-step-next:focus-visible,.eid-cam-btn:focus-visible,.eid-cam-btn-ghost:focus-visible,.eid-pw-toggle:focus-visible,.eid-auth-switch button:focus-visible,.eid-auth-forgot:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.eid-auth-opts{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:2px 0 14px}
+.eid-auth-check{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--t2);cursor:pointer}
+.eid-auth-check input{width:20px;height:20px;accent-color:var(--g);cursor:pointer}
+.eid-auth-forgot{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:var(--gt);text-decoration:none}
+.eid-auth-switch{margin:14px 16px 0;text-align:center;font-size:14px;color:var(--t2)}
+.eid-auth-switch button{min-height:44px;padding:0 6px;border:0;background:none;font-size:14px;font-weight:700;color:var(--gt);cursor:pointer}
+.eid-auth-trust{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:13px;color:var(--t2)}
+.eid-auth-card-footer{margin:0;text-align:center;font-size:13px;color:var(--t3)}
 
-/* ════════════════════════════════════════════════
-   LEFT PANEL — Brand showcase
-════════════════════════════════════════════════ */
-.eid-auth-left {
-  flex: 0 0 42%;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 40px 32px;
-  background: linear-gradient(155deg,
-    #1A0A00 0%, #3A2008 15%, #6A4010 28%,
-    #9A6820 40%, #C8922A 52%, #D4AF37 58%,
-    #C8922A 64%, #9A6820 76%, #5A3808 90%, #1A0A00 100%);
-}
-/* Guilloché */
-.eid-auth-left::before {
-  content: '';
-  position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    repeating-linear-gradient(30deg,  transparent 0,transparent 22px,rgba(255,255,255,.03) 22px,rgba(255,255,255,.03) 23px),
-    repeating-linear-gradient(-30deg, transparent 0,transparent 22px,rgba(255,255,255,.03) 22px,rgba(255,255,255,.03) 23px);
-}
-/* Animated orbs */
-.eid-auth-orb {
-  position: absolute; border-radius: 50%;
-  pointer-events: none; filter: blur(60px);
-}
-.eid-auth-orb-1 {
-  width: 400px; height: 400px; top: -120px; left: -120px;
-  background: radial-gradient(circle, rgba(255,220,80,.22) 0%, transparent 70%);
-  animation: orb-drift-1 14s ease-in-out infinite;
-}
-.eid-auth-orb-2 {
-  width: 350px; height: 350px; bottom: -80px; right: -80px;
-  background: radial-gradient(circle, rgba(80,40,0,.28) 0%, transparent 70%);
-  animation: orb-drift-2 18s ease-in-out infinite;
-}
+/* create account: step bar and navigation */
+.eid-reg-dots{display:flex;gap:8px;margin-bottom:18px}
+.eid-reg-dot{flex:1;min-width:0}
+.eid-reg-dot i{display:block;height:4px;border-radius:2px;background:var(--b)}
+.eid-reg-dot span{display:block;margin-top:6px;font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eid-reg-dot.active i{background:var(--g)}.eid-reg-dot.active span{color:var(--gt);font-weight:700}
+.eid-reg-dot.done i{background:var(--ok)}.eid-reg-dot.done span{color:var(--ok)}
+.eid-step-nav{display:flex;gap:10px;margin-top:8px}
+.eid-step-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:52px;padding:0 16px;border:1.5px solid var(--b);border-radius:14px;background:var(--s);color:var(--t);font-size:16px;font-weight:700;cursor:pointer}
+.eid-step-next{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:52px;padding:0 16px;border:0;border-radius:14px;background:#F6C22B;color:#061230;font-size:16px;font-weight:700;cursor:pointer}
+.eid-step-nav .eid-auth-submit{flex:1;width:auto}
 
-/* Brand content */
-.eid-auth-brand {
-  position: relative; z-index: 1;
-  display: flex; flex-direction: column;
-  align-items: center; text-align: center; gap: 20px;
-  animation: slide-right .6s ease both;
-}
-.eid-auth-brand-logo {
-  height: 80px; width: auto; object-fit: contain;
-  filter: brightness(1.2) drop-shadow(0 4px 20px rgba(0,0,0,.5));
-}
-.eid-auth-brand-sig {
-  font-family: 'Noto Sans Ethiopic', sans-serif;
-  font-size: 40px; font-weight: 700;
-  color: var(--g3);
-  line-height: 1;
-  text-shadow: 0 2px 16px rgba(0,0,0,.4);
-}
-.eid-auth-brand-name {
-  font-family: 'Outfit', sans-serif;
-  font-size: 22px; font-weight: 800;
-  color: var(--g1); letter-spacing: .3px;
-  text-shadow: 0 2px 10px rgba(0,0,0,.4);
-}
-.eid-auth-brand-sub {
-  font-family: 'Outfit', sans-serif;
-  font-size: 13px; color: var(--g4);
-  letter-spacing: 2px; text-transform: uppercase;
-}
-.eid-auth-brand-desc {
-  font-size: 15px; color: rgba(253,246,216,.75);
-  line-height: 1.7; max-width: 280px;
-}
-/* Animated mock card */
-.eid-auth-mock-card {
-  width: 240px; height: 152px;
-  border-radius: 12px; position: relative;
-  background: linear-gradient(135deg,
-    rgba(253,246,216,.15), rgba(212,175,55,.1));
-  border: 1.5px solid rgba(212,175,55,.3);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 20px 60px rgba(0,0,0,.4),
-              inset 0 1px 0 rgba(255,255,255,.15);
-  animation: float-card 5s ease-in-out infinite;
-  overflow: hidden;
-}
-.eid-auth-mock-card::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 32px;
-  background: linear-gradient(90deg,
-    var(--g9),var(--g7),var(--g5),var(--g4),var(--g5),var(--g7),var(--g9));
-}
-.eid-auth-mock-card::after {
-  content: '';
-  position: absolute; top: 30px; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg,
-    #ff6b6b,#ffd93d,#6bcb77,#4d96ff,#ff6b6b,#ffd93d);
-  background-size: 300% 100%; animation: holo 3s linear infinite;
-}
-/* Mock card inner details */
-.eid-auth-mock-inner {
-  position: absolute;
-  top: 42px; left: 12px; right: 12px; bottom: 20px;
-  display: flex; gap: 10px;
-}
-.eid-auth-mock-photo {
-  width: 58px; height: 72px;
-  border: 1.5px solid rgba(212,175,55,.4);
-  border-radius: 2px;
-  background: linear-gradient(135deg,
-    rgba(212,175,55,.15), rgba(212,175,55,.06));
-  display: flex; align-items: center; justify-content: center;
-  font-size: 24px; flex-shrink: 0;
-}
-.eid-auth-mock-lines {
-  flex: 1;
-  display: flex; flex-direction: column; gap: 5px;
-  padding-top: 4px;
-}
-.eid-auth-mock-line {
-  height: 6px; border-radius: 3px;
-  background: rgba(212,175,55,.25);
-}
-.eid-auth-mock-line.short { width: 55%; }
-.eid-auth-mock-line.med   { width: 75%; }
-.eid-auth-mock-line.long  { width: 90%; }
-.eid-auth-mock-line.gold  {
-  background: linear-gradient(90deg,var(--g5),var(--g4));
-  height: 8px; width: 80%;
-}
-.eid-auth-mock-footer {
-  position: absolute; bottom: 0; left: 0; right: 0; height: 20px;
-  background: linear-gradient(90deg,var(--g9),var(--g6),var(--g4),var(--g6),var(--g9));
-}
-/* Feature pills */
-.eid-auth-features {
-  display: flex; flex-direction: column; gap: 8px;
-  width: 100%; max-width: 280px;
-}
-.eid-auth-feature {
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 14px;
-  background: rgba(255,255,255,.07);
-  border: 1px solid rgba(212,175,55,.2);
-  border-radius: 10px;
-  font-size: 13px; color: rgba(253,246,216,.8);
-  backdrop-filter: blur(6px);
-}
-.eid-auth-feature span:first-child { font-size: 16px; flex-shrink: 0; }
+/* photo and Fayda capture */
+.eid-cam-field{margin-bottom:18px}
+.eid-cam-box{position:relative;width:100%;aspect-ratio:1.586/1;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;background:var(--s2);border:1.5px dashed var(--b)}
+.eid-cam-box.round{aspect-ratio:1/1;max-width:200px;margin:0 auto;border-radius:50%}
+.eid-cam-box video,.eid-cam-box img{width:100%;height:100%;object-fit:cover;display:block}
+.eid-cam-box::after{content:'No image yet';position:absolute;color:var(--t3);font-size:13px;pointer-events:none}
+.eid-cam-box.live::after,.eid-cam-box.filled::after{content:none}
+.eid-cam-guide{position:absolute;inset:4%;border:2px dashed var(--g);border-radius:8px;pointer-events:none;box-shadow:0 0 0 999px rgba(6,18,48,.35)}
+.eid-cam-btns{display:flex;gap:8px;margin-top:8px}
+.eid-cam-btn,.eid-cam-btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1;width:100%;min-height:48px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+.eid-cam-btn{border:0;background:#F6C22B;color:#061230}
+.eid-cam-btn:disabled{opacity:.5;cursor:not-allowed}
+.eid-cam-btn-ghost{margin-top:8px;border:1.5px solid var(--b);background:var(--s);color:var(--t)}
 
-/* ════════════════════════════════════════════════
-   RIGHT PANEL — Auth card
-════════════════════════════════════════════════ */
-.eid-auth-right {
-  flex: 1;
-  display: flex; align-items: center; justify-content: center;
-  padding: 32px 20px;
-  background: linear-gradient(170deg, #FFFEF8 0%, #FDF8EE 50%, #F8F0DC 100%);
-  position: relative; overflow: hidden;
+/* wide screens: a roomier card for create account */
+@media (min-width:640px){
+  .eid-auth-page[data-mode="signup"] .eid-auth-card{max-width:560px}
+  .eid-auth-page[data-mode="signup"] .eid-af-row{grid-template-columns:1fr 1fr;gap:14px}
+  .eid-auth-hero{padding-top:72px}
 }
-/* Subtle pattern on right side */
-.eid-auth-right::before {
-  content: '';
-  position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    repeating-linear-gradient(45deg,  transparent 0,transparent 32px,rgba(212,175,55,.03) 32px,rgba(212,175,55,.03) 33px),
-    repeating-linear-gradient(-45deg, transparent 0,transparent 32px,rgba(212,175,55,.03) 32px,rgba(212,175,55,.03) 33px);
-}
-
-/* ════════════════════════════════════════════════
-   CARD
-════════════════════════════════════════════════ */
-.eid-auth-card {
-  width: 100%; max-width: 420px;
-  background: var(--card-bg);
-  border-radius: 20px;
-  border: 1.5px solid var(--ab);
-  box-shadow:
-    0 20px 60px rgba(80,40,0,.18),
-    0 4px 16px rgba(80,40,0,.1),
-    inset 0 1px 0 rgba(255,255,255,.9);
-  overflow: hidden;
-  position: relative; z-index: 1;
-  animation: slide-up .5s ease both;
-}
-
-/* Holographic top strip */
-.eid-auth-holo {
-  height: 3px;
-  background: linear-gradient(90deg,
-    #ff6b6b,#ffd93d,#6bcb77,#4d96ff,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);
-  background-size: 300% 100%;
-  animation: holo 3s linear infinite;
-}
-
-/* Card header */
-.eid-auth-head {
-  padding: 28px 28px 20px;
-  background: linear-gradient(170deg, var(--card-bg) 0%, var(--card-bg2) 100%);
-  border-bottom: 1px solid var(--ab);
-  text-align: center;
-}
-.eid-auth-logo {
-  display: flex; flex-direction: column;
-  align-items: center; gap: 6px; margin-bottom: 14px;
-}
-.eid-auth-logo-img {
-  height: 52px; width: auto; object-fit: contain;
-  filter: drop-shadow(0 3px 12px rgba(100,60,0,.2));
-}
-.eid-auth-org {
-  font-family: 'Noto Sans Ethiopic', sans-serif;
-  font-size: 13px; color: var(--g5); letter-spacing: .5px;
-}
-.eid-auth-title {
-  font-family: 'Outfit', sans-serif;
-  font-size: 22px; font-weight: 800;
-  color: var(--ink); line-height: 1.2;
-}
-.eid-auth-subtitle {
-  font-size: 13px; color: var(--ink3);
-  margin-top: 5px; line-height: 1.5;
-}
-
-/* Tabs */
-.eid-auth-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--ab);
-}
-.eid-auth-tab {
-  flex: 1; padding: 13px 8px;
-  background: none; border: none;
-  font-family: 'Outfit', sans-serif;
-  font-size: 13px; font-weight: 800;
-  color: var(--ink3); cursor: pointer;
-  position: relative; transition: color .2s;
-  letter-spacing: .3px;
-}
-.eid-auth-tab::after {
-  content: '';
-  position: absolute; bottom: -1px; left: 15%; right: 15%;
-  height: 2.5px; border-radius: 2px;
-  background: linear-gradient(90deg,var(--g5),var(--g4));
-  transform: scaleX(0); transition: transform .25s cubic-bezier(.22,.68,0,1.2);
-}
-.eid-auth-tab.active { color: var(--g5); }
-.eid-auth-tab.active::after { transform: scaleX(1); }
-
-/* Body */
-.eid-auth-body { padding: 24px 28px 8px; }
-
-/* Notices */
-.eid-auth-notice {
-  display: flex; align-items: center; gap: 10px;
-  padding: 11px 14px; border-radius: 9px;
-  font-size: 13px; margin-bottom: 14px;
-  opacity: 0; max-height: 0; overflow: hidden;
-  transition: opacity .25s, max-height .25s;
-}
-.eid-auth-notice.show { opacity: 1; max-height: 80px; }
-.eid-auth-notice-err {
-  background: rgba(239,68,68,.08);
-  border: 1px solid rgba(239,68,68,.25);
-  color: #991b1b;
-}
-.eid-auth-notice-ok {
-  background: rgba(34,197,94,.08);
-  border: 1px solid rgba(34,197,94,.25);
-  color: #166534;
-}
-
-/* ════════════════════════════════════════════════
-   FORM FIELDS
-════════════════════════════════════════════════ */
-.eid-af-field { margin-bottom: 14px; }
-.eid-af-row   {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 12px; margin-bottom: 0;
-}
-.eid-af-row-1 { margin-bottom: 0; }
-.eid-af-label {
-  font-family: 'Outfit', sans-serif;
-  font-size: 13px; font-weight: 700;
-  color: var(--g5); text-transform: uppercase;
-  letter-spacing: 1.5px; display: block;
-  margin-bottom: 6px;
-}
-.eid-af-input-wrap {
-  position: relative; display: flex; align-items: center;
-}
-.eid-af-input-icon {
-  position: absolute; left: 12px;
-  color: var(--g5); font-size: 15px;
-  pointer-events: none; opacity: .7;
-}
-.eid-af-input,
-.eid-af-select {
-  width: 100%; padding: 11px 14px 11px 38px;
-  background: rgba(212,175,55,.06);
-  border: 1.5px solid rgba(212,175,55,.22);
-  border-radius: 9px;
-  font-size: 15px; font-family: 'Outfit', sans-serif;
-  color: var(--ink);
-  transition: border-color .2s, box-shadow .2s, background .2s;
-  -webkit-appearance: none; appearance: none;
-}
-.eid-af-input.no-icon,
-.eid-af-select.no-icon { padding-left: 14px; }
-.eid-af-input:focus,
-.eid-af-select:focus {
-  border-color: var(--g4);
-  background: rgba(212,175,55,.09);
-  box-shadow: 0 0 0 3px rgba(212,175,55,.14);
-  outline: none;
-}
-.eid-af-input.has-error { border-color: #ef4444; }
-.eid-af-input::placeholder { color: rgba(100,60,0,.3); }
-/* Password toggle */
-.eid-pw-toggle {
-  position: absolute; right: 10px;
-  background: none; border: none;
-  color: var(--g5); cursor: pointer; font-size: 16px;
-  padding: 4px; border-radius: 4px;
-  transition: color .15s;
-}
-.eid-pw-toggle:hover { color: var(--g4); }
-.eid-af-err {
-  font-family: 'Outfit', sans-serif;
-  font-size: 13px; color: #ef4444;
-  max-height: 0; overflow: hidden; opacity: 0;
-  transition: max-height .2s, opacity .2s;
-  margin-top: 3px;
-}
-.eid-af-err.show { max-height: 24px; opacity: 1; }
-
-/* ════════════════════════════════════════════════
-   PASSWORD STRENGTH METER
-════════════════════════════════════════════════ */
-.eid-pw-strength {
-  margin-top: 6px; margin-bottom: 2px;
-}
-.eid-pw-strength-bar {
-  height: 4px; border-radius: 2px;
-  background: rgba(212,175,55,.12);
-  overflow: hidden; margin-bottom: 3px;
-}
-.eid-pw-strength-fill {
-  height: 100%; border-radius: 2px;
-  width: 0; transition: width .3s, background .3s;
-}
-.eid-pw-strength-lbl {
-  font-family: 'Outfit', sans-serif;
-  font-size: 13px; letter-spacing: 1px;
-  text-transform: uppercase; transition: color .3s;
-}
-
-/* ════════════════════════════════════════════════
-   SUBMIT BUTTON
-════════════════════════════════════════════════ */
-.eid-auth-submit {
-  width: 100%; padding: 14px;
-  background: linear-gradient(135deg,
-    var(--g9) 0%, var(--g7) 25%, var(--g5) 50%,
-    var(--g4) 65%, var(--g3) 78%, var(--g4) 90%, var(--g5) 100%);
-  background-size: 200% 100%;
-  color: var(--g1);
-  border: none; border-radius: 10px;
-  font-family: 'Outfit', sans-serif;
-  font-size: 15px; font-weight: 800;
-  cursor: pointer; letter-spacing: .5px;
-  box-shadow: 0 5px 0 var(--g9), 0 8px 22px rgba(80,40,0,.3);
-  transition: transform .15s, box-shadow .15s;
-  position: relative; overflow: hidden;
-  margin-top: 6px; margin-bottom: 16px;
-}
-.eid-auth-submit::before {
-  content: '';
-  position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
-  animation: shimmer 2.5s infinite;
-}
-.eid-auth-submit:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 0 var(--g9), 0 10px 26px rgba(80,40,0,.35);
-}
-.eid-auth-submit:disabled { opacity: .7; cursor: not-allowed; transform: none; }
-
-/* Divider */
-.eid-auth-divider {
-  display: flex; align-items: center; gap: 12px;
-  margin: 4px 0 12px; color: rgba(120,80,20,.35);
-  font-family: 'Outfit', sans-serif; font-size: 13px;
-  letter-spacing: 1.5px; text-transform: uppercase;
-}
-.eid-auth-divider::before, .eid-auth-divider::after {
-  content: ''; flex: 1; height: 1px;
-  background: rgba(212,175,55,.2);
-}
-
-/* ════════════════════════════════════════════════
-   SIGNUP STEP DOTS
-════════════════════════════════════════════════ */
-.eid-reg-dots {
-  display: flex; align-items: center; justify-content: center;
-  gap: 0; margin-bottom: 22px; position: relative;
-}
-.eid-reg-dots::before {
-  content: '';
-  position: absolute; top: 50%; left: 25%; right: 25%;
-  height: 2px; background: rgba(212,175,55,.15); z-index: 0;
-  transform: translateY(-50%);
-}
-.eid-reg-dot {
-  width: 32px; height: 32px; border-radius: 50%;
-  background: rgba(212,175,55,.08);
-  border: 2px solid rgba(212,175,55,.2);
-  flex: 1; position: relative; z-index: 1;
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'Outfit', sans-serif;
-  font-size: 13px; font-weight: 700;
-  color: rgba(212,175,55,.4);
-  transition: all .3s;
-  box-shadow: 0 0 0 4px var(--card-bg);
-}
-.eid-reg-dot::before {
-  counter-increment: step;
-  content: attr(data-step);
-}
-.eid-reg-dot.active {
-  background: linear-gradient(135deg,var(--g5),var(--g4));
-  border-color: var(--g4); color: var(--g9);
-  box-shadow: 0 0 0 4px var(--card-bg), 0 0 0 6px rgba(212,175,55,.2),
-              0 4px 12px rgba(100,60,0,.25);
-}
-.eid-reg-dot.done {
-  background: linear-gradient(135deg,#166534,#22c55e);
-  border-color: #22c55e; color: #fff;
-  box-shadow: 0 0 0 4px var(--card-bg), 0 4px 10px rgba(22,101,52,.2);
-}
-
-/* Step nav */
-.eid-step-nav {
-  display: flex; align-items: center; gap: 10px;
-  margin-top: 16px; padding-top: 14px;
-  border-top: 1px solid var(--ab);
-}
-.eid-step-next {
-  flex: 1; padding: 12px 20px;
-  background: linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
-  color: var(--g1); border: none; border-radius: 9px;
-  font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 800;
-  cursor: pointer; transition: all .15s;
-  box-shadow: 0 4px 0 var(--g9), 0 6px 16px rgba(80,40,0,.25);
-}
-.eid-step-next:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--g9), 0 8px 20px rgba(80,40,0,.3); }
-.eid-step-back {
-  height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 0 14px;
-  background: rgba(212,175,55,.16); border: 1.5px solid var(--g5);
-  border-radius: 9px; color: var(--g9); cursor: pointer; font-size: 18px;
-  transition: all .15s; flex-shrink: 0;
-}
-.eid-step-back:hover { background: rgba(212,175,55,.28); border-color: var(--g4); color: var(--ink); }
-/* Text label alongside the arrow icon - the icon comes from a webfont
- * (Tabler icons, loaded from a CDN) that can silently fail to load on a
- * slow/blocked connection, leaving the button looking empty even with
- * high-contrast color. This text never depends on that font, so the
- * button always shows something legible either way. */
-.eid-step-back-txt {
-  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
-}
-
-/* ════════════════════════════════════════════════
-   CARD FOOTER
-════════════════════════════════════════════════ */
-.eid-auth-card-footer {
-  padding: 12px 28px 20px;
-  text-align: center;
-  border-top: 1px solid var(--ab);
-  font-family: 'Outfit', sans-serif;
-  font-size: 13px; color: var(--ink3); letter-spacing: 1px;
-}
-
-/* ════════════════════════════════════════════════
-   MOBILE — stack vertically
-════════════════════════════════════════════════ */
-@media (max-width: 820px) {
-  .eid-auth-page  { flex-direction: column; }
-  .eid-auth-left  { flex: 0 0 auto; padding: 28px 20px; min-height: auto; }
-  .eid-auth-mock-card  { display: none; }
-  .eid-auth-features   { display: none; }
-  .eid-auth-brand-desc { display: none; }
-  .eid-auth-brand      { gap: 10px; }
-  .eid-auth-brand-sig  { font-size: 28px; }
-  .eid-auth-brand-name { font-size: 16px; }
-  .eid-auth-right { padding: 20px 16px 40px; }
-  .eid-auth-card  { max-width: 480px; }
-  .eid-auth-head  { padding: 20px 20px 16px; }
-  .eid-auth-body  { padding: 18px 20px 6px; }
-  .eid-af-row     { grid-template-columns: 1fr; }
-}
-@media (max-width: 400px) {
-  .eid-auth-card-footer { padding: 10px 16px 16px; }
-}
-
-/* ════════════════════════════════════════════════
-   STEP 3 — PHOTO + FAYDA ID CAPTURE
-════════════════════════════════════════════════ */
-.eid-cam-field { margin-bottom: 18px; }
-.eid-cam-box {
-  position: relative; width: 100%; border-radius: 12px;
-  overflow: hidden; background: var(--g9); border: 1.5px solid var(--ab);
-  aspect-ratio: 1.586 / 1; display: flex; align-items: center; justify-content: center;
-}
-.eid-cam-box.round { aspect-ratio: 1 / 1; max-width: 200px; margin: 0 auto; border-radius: 50%; }
-.eid-cam-box video, .eid-cam-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.eid-cam-box::after {
-  content: 'No image yet'; position: absolute; color: rgba(232,200,74,.4);
-  font-family: 'Outfit', sans-serif; font-size: 13px; pointer-events: none;
-}
-.eid-cam-box.live::after, .eid-cam-box.filled::after { content: none; }
-.eid-cam-guide {
-  position: absolute; inset: 4%; border: 2px dashed var(--g3);
-  border-radius: 8px; pointer-events: none; box-shadow: 0 0 0 999px rgba(0,0,0,.35);
-}
-.eid-cam-btns { display: flex; gap: 8px; margin-top: 8px; }
-.eid-cam-btn, .eid-cam-btn-ghost {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 10px 14px; border-radius: 8px; cursor: pointer;
-  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
-  transition: all .15s; border: 1.5px solid var(--ab);
-}
-.eid-cam-btn { background: linear-gradient(135deg, var(--g5), var(--g4)); color: var(--g9); border-color: var(--g4); }
-.eid-cam-btn:hover { transform: translateY(-1px); }
-.eid-cam-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-.eid-cam-btn-ghost { background: rgba(212,175,55,.06); color: var(--g6); margin-top: 8px; }
-.eid-cam-btn-ghost:hover { background: rgba(212,175,55,.14); color: var(--g5); }
-
-/* ════════════════════════════════════════════════
-   BRAND REFRESH v5 - master coin, forest-green field
-   (overrides earlier rules; see BRANDING.md)
-════════════════════════════════════════════════ */
-.eid-auth-left {
-  background:
-    radial-gradient(ellipse at 50% 38%, rgba(60,120,80,.55) 0%, rgba(0,0,0,0) 60%),
-    linear-gradient(160deg, #0E2A1C 0%, #0A1F15 55%, #07140E 100%);
-}
-.eid-auth-left::before {
-  background-image:
-    repeating-linear-gradient(30deg,  transparent 0,transparent 22px,rgba(212,175,55,.045) 22px,rgba(212,175,55,.045) 23px),
-    repeating-linear-gradient(-30deg, transparent 0,transparent 22px,rgba(212,175,55,.045) 22px,rgba(212,175,55,.045) 23px);
-}
-.eid-auth-brand { gap: 14px; }
-.eid-auth-coin {
-  width: min(300px, 64%); height: auto; aspect-ratio: 1; display: block;
-  filter: drop-shadow(0 18px 36px rgba(0,0,0,.55)) drop-shadow(0 0 40px rgba(212,175,55,.18));
-}
-.eid-auth-brand-name { font-size: 24px; letter-spacing: .2px; color: #FDF6D8; margin-top: 6px; }
-.eid-auth-brand-sub  { color: #D4AF37; letter-spacing: 1.6px; }
-.eid-auth-features { list-style: none; margin-top: 10px; gap: 4px; align-items: stretch; }
-.eid-auth-feature {
-  background: transparent; border: 0; border-radius: 0; backdrop-filter: none;
-  padding: 7px 2px; font-size: 14px; color: rgba(253,246,216,.82);
-  border-bottom: 1px solid rgba(212,175,55,.16); text-align: left;
-}
-.eid-auth-feature:last-child { border-bottom: 0; }
-.eid-auth-feature .ti { color: #D4AF37; font-size: 18px; }
-.eid-auth-feature span { font-size: inherit; }
-.eid-auth-holo { height: 3px; animation: none; background: linear-gradient(90deg, #078930 0 33.3%, #FCDD09 33.3% 66.6%, #DA121A 66.6% 100%); }
-.eid-af-input-icon { color: var(--g6); }
-@media (max-width: 820px) {
-  .eid-auth-coin { width: 112px; }
-  .eid-auth-brand-sub { display: none; }
-  .eid-auth-left { padding: 22px 20px 18px; }
-}
-@media (prefers-reduced-motion: reduce) { .ti-loader, .eid-auth-card, .eid-auth-brand { animation: none; } }
-.eid-auth-notice:not(.show) { margin: 0; padding-top: 0; padding-bottom: 0; border-width: 0; }
-.eid-af-label .ti { display: none; }
+@media (prefers-reduced-motion:reduce){.eid-spin{animation:none}.eid-pw-strength-fill{transition:none}}
