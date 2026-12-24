@@ -1,0 +1,59 @@
+/* ETEL Driver D10 - the shared pop-up look (every old driver pop-up), the Documents pop-up and the "Fix my documents" line on Home. Loaded after driver-limit.css.
+   Flat surfaces, Outfit, nothing under 13px, 44px+ targets. Dark is the default body of the driver app; light is body.light-mode. Reuses the D1 tokens (--df-*).
+   Amber (not red) means "needs you": Soon, Expired, Missing. The top-up pop-up (.tw-on) keeps its own look from driver-topup.css. */
+html body{--d10-okBg:#12301F;--d10-ok:#6FE3A5;--d10-link:#8DB8FF;--d10-infoBg:#14284A;--d10-info:#9CC2FF;--d10-gold:var(--brand-primary,#F6C22B);--d10-goldT:#16120A}
+html body.light-mode{--d10-okBg:#DDF5E7;--d10-ok:#0B6B3A;--d10-link:#0B4FB3;--d10-infoBg:#E4EEFF;--d10-info:#0B4FB3}
+@media screen{
+/* ---- every old pop-up ---- */
+html body #drv-modal-bg{background:rgba(6,18,48,.55)!important;backdrop-filter:none!important}
+html body #drv-modal-box:not(.tw-on){background:var(--df-s)!important;background-image:none!important;border:1px solid var(--df-b)!important;border-bottom:0!important;border-radius:20px 20px 0 0!important;color:var(--df-t)!important;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;box-shadow:none!important;padding:16px 16px max(20px,env(safe-area-inset-bottom,20px))!important;max-width:560px}
+html body #drv-modal-box:not(.tw-on) #drv-modal-hdr{align-items:center;margin-bottom:8px;min-height:44px}
+html body #drv-modal-box:not(.tw-on) #drv-modal-title{font:600 20px/1.3 Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important;text-shadow:none!important;background:none!important}
+html body #drv-modal-box:not(.tw-on) #drv-modal-close{display:grid;place-items:center;width:44px!important;height:44px!important;border:1px solid var(--df-b)!important;border-radius:50%!important;background:var(--df-s)!important;color:var(--df-t)!important;font-size:18px!important;cursor:pointer}
+html body #drv-modal-box:not(.tw-on) #drv-modal-body{font-size:14px!important;line-height:1.5!important;color:var(--df-t2)!important}
+html body #drv-modal-box:not(.tw-on) #drv-modal-body h4{font:600 16px/1.3 Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--df-t)!important;margin:14px 0 6px}
+html body #drv-modal-box:not(.tw-on) .drv-ann-item{border-bottom:1px solid var(--df-b)!important;padding:12px 0}
+html body #drv-modal-box:not(.tw-on) .drv-ann-title{font-size:16px!important;font-weight:600!important;color:var(--df-t)!important}
+html body #drv-modal-box:not(.tw-on) .drv-ann-unread{background:var(--d10-link)!important}
+html body #drv-modal-box:not(.tw-on) .drv-ann-body{font-size:14px!important;line-height:1.5!important;color:var(--df-t2)!important}
+html body #drv-modal-box:not(.tw-on) .drv-ann-date{font-size:13px!important;color:var(--df-t2)!important}
+html body #drv-modal-box:not(.tw-on) .drv-referral-code{background:var(--df-s2)!important;border:1px dashed var(--df-b)!important;color:var(--df-t)!important;font-family:Outfit,system-ui,sans-serif!important}
+html body #drv-modal-box:not(.tw-on) .drv-share-btn{background:var(--d10-gold)!important;background-image:none!important;color:var(--d10-goldT)!important;min-height:52px;border-radius:14px!important;font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important}
+/* ---- the Documents pop-up ---- */
+html body #drv-modal-body .d10-docs{display:flex;flex-direction:column;gap:12px;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
+html body #drv-modal-body .d10-docs .d10-ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body #drv-modal-body .d10-docs .d10-list{display:flex;flex-direction:column;gap:8px}
+html body #drv-modal-body .d10-docs .d10-row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 14px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);color:var(--df-t);text-align:start;font-family:inherit}
+html body #drv-modal-body .d10-docs button.d10-row{cursor:pointer}
+html body #drv-modal-body .d10-docs .d10-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--df-s2);color:var(--d10-link)}
+html body #drv-modal-body .d10-docs .d10-main{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+html body #drv-modal-body .d10-docs .d10-main b{font-size:16px!important;font-weight:600!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important;text-transform:none!important;letter-spacing:0!important}
+html body #drv-modal-body .d10-docs .d10-sub,html body #drv-modal-body .d10-docs .d10-sub *{font-size:14px!important;color:var(--df-t2)!important;-webkit-text-fill-color:var(--df-t2)!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;overflow-wrap:anywhere}
+html body #drv-modal-body .d10-docs .d10-st,html body .d10-fix .d10-st{flex:none;display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:14px;font-size:14px;font-weight:600;white-space:nowrap}
+html body #drv-modal-body .d10-docs .d10-st{text-transform:none!important;letter-spacing:0!important}
+html body #drv-modal-body .d10-docs .d10-st.ok{background:var(--d10-okBg);color:var(--d10-ok)!important}
+html body #drv-modal-body .d10-docs .d10-st.warn{background:var(--df-warnBg);color:var(--df-warn)!important}
+html body #drv-modal-body .d10-docs .d10-st.bad{background:transparent;border:1px solid var(--df-warn);color:var(--df-warn)!important}
+html body #drv-modal-body .d10-docs .d10-st.info{background:var(--d10-infoBg);color:var(--d10-info)!important}
+html body #drv-modal-body .d10-docs .d10-note{margin:0;font-size:14px!important;color:var(--df-t2)!important}
+html body #drv-modal-body .d10-docs .d10-msg{display:flex;align-items:center;gap:8px;padding:14px;border:1px dashed var(--df-b);border-radius:14px;font-size:14px;color:var(--df-t2)}
+html body #drv-modal-body .d10-docs .d10-link{min-height:44px;min-width:44px;padding:0 6px;border:0;background:none;color:var(--d10-link);font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #drv-modal-body .d10-docs .d10-back{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;padding:0 8px 0 0;border:0;background:none;color:var(--d10-link);font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #drv-modal-body .d10-docs:not(#d10x) .d10-h3{margin:0;font:600 20px/1.3 Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important}
+html body #drv-modal-body .d10-docs .d10-l{font-size:14px!important;font-weight:600!important;color:var(--df-t2)!important;-webkit-text-fill-color:var(--df-t2)!important;text-transform:none!important;letter-spacing:0!important;display:block}
+html body #drv-modal-body .d10-docs .d10-in{box-sizing:border-box;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--df-b);border-radius:12px;background:var(--df-s2);color:var(--df-t);font:500 16px Outfit,system-ui,sans-serif;color-scheme:light dark}
+html body #drv-modal-body .d10-docs .d10-photo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:1px dashed var(--df-b);border-radius:12px;background:var(--df-s2);color:var(--df-t);font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #drv-modal-body .d10-docs .d10-photo.has{border-style:solid;border-color:var(--d10-ok)}
+html body #drv-modal-body .d10-docs .d10-msgline{min-height:0;font-size:14px!important;color:var(--df-t2)!important}
+html body #drv-modal-body .d10-docs .d10-msgline.bad{color:var(--df-warn)!important;font-weight:600!important}
+html body #drv-modal-body .d10-docs .d10-send{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--d10-gold);color:var(--d10-goldT);font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #drv-modal-body .d10-docs .d10-send[disabled]{opacity:.55;cursor:default}
+html body #drv-modal-body .d10-docs button:focus-visible,html body #drv-modal-body .d10-docs input:focus-visible,html body .d10-fix:focus-visible{outline:2px solid var(--d10-link);outline-offset:2px}
+/* ---- "Fix my documents" on Home ---- */
+html body .d10-fix[hidden]{display:none}
+html body .d10-fix{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 14px;border:1px solid var(--df-warn);border-radius:14px;background:var(--df-warnBg);color:var(--df-warn);text-align:start;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body .d10-fix .d10-ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body .d10-fix .d10-fmain{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+html body .d10-fix .d10-fmain b{font-size:16px;font-weight:700;color:var(--df-warn)}
+html body .d10-fix .d10-sub{font-size:14px;color:var(--df-warn);overflow-wrap:anywhere}
+}
