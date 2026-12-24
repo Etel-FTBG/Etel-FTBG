@@ -4,7 +4,7 @@
 2. Delivery home: the three banner numbers hold the REAL value in the HTML (not 0); the count-up only starts when JS runs
    and the person has not asked for less motion.
 3. Pay login: has a description, a canonical on pay.etel.et, Open Graph tags, one h1, and named icon buttons.
-4. Group page: the description says eight companies, six live (the hero says Eight).
+4. Group page: no typed company count in the description (counts come from the company list).
 5. The service-worker cache names of Delivery and Pay were bumped so phones get the new pages."""
 import os, re, sys
 R = os.path.join(os.path.dirname(__file__), '..', '..', '..')
@@ -27,7 +27,7 @@ for idv in ['ep-lang-btn', 'l-eye']:
     m = re.search(r'<button[^>]*id="%s"[^>]*>' % idv, p)
     if not m or 'aria-label=' not in m.group(0): bad.append('Pay login button %s has no aria-label' % idv)
 g = rd('EtelGroup/index.html')
-if 'Six live platforms' in g or 'Eight companies, six already live' not in g: bad.append('Group description does not match the hero')
+if 'Six live platforms' in g or 'Eight companies, six already live' in g: bad.append('Group description has a typed company count (M0: counts come from the list)')
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", rd('delivery/sw.js'))
 if not m or int(m.group(1)) < 323: bad.append('delivery/sw.js cache must stay at etel-v323 or higher')
 m = re.search(r"CACHE\s*=\s*'etelpay-v(\d+)'", rd('Etel.Pay/wallet/sw.js'))

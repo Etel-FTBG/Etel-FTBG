@@ -51,7 +51,7 @@
     for (var n = 1; n <= 3; n++) {
       var card = q('[data-lead="' + n + '"]'); if (!card) continue;
       var name = c['lead' + n + '_name'], title = c['lead' + n + '_title'], bio = c['lead' + n + '_bio'], photo = c['lead' + n + '_photo'];
-      if (!(name && name.en)) continue;               // no name saved: the card stays as the "coming soon" placeholder
+      if (!(name && name.en)) continue;               // no name saved: the card stays hidden
       var nameEl = q('.ldr-name', card); if (nameEl) nameEl.textContent = name.en;
       var titleEl = q('.ldr-title', card); if (titleEl && title && title.en) titleEl.textContent = title.en;
       if (bio) {
@@ -59,40 +59,20 @@
         if (bioEl && bio.en) bioEl.textContent = bio.en;
         if (bioAm) { if (bio.am) bioAm.textContent = bio.am; else if (bio.en) bioAm.style.display = 'none'; }
       }
-      var tba = q('.ldr-tba', card); if (tba) tba.style.display = 'none';
+      card.hidden = false; card.classList.add('visible');
       var av = q('.ldr-avatar', card);
       if (av) {
         if (photo && photo.en) { av.textContent = ''; av.style.backgroundImage = 'url("' + photo.en.replace(/"/g, '%22') + '")'; av.style.backgroundSize = 'cover'; av.style.backgroundPosition = 'center'; }
         else av.textContent = name.en.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
       }
     }
-    // the four big counters (animated when scrolled into view: only their data attributes change here)
+    // the two counters (their numbers come from the company list; only the labels can be edited)
     var blocks = document.querySelectorAll('.stat-block');
-    for (var sb = 0; sb < blocks.length && sb < 4; sb++) {
-      var blk = blocks[sb], val = c['stat' + (sb + 1) + '_value'], lab = c['stat' + (sb + 1) + '_label'];
-      var numEl = q('.stat-num', blk);
-      if (val && val.en && numEl) {
-        var v = val.en.trim();
-        if (/^\d+$/.test(v)) { numEl.setAttribute('data-target', v); numEl.removeAttribute('data-display'); }
-        else { numEl.setAttribute('data-target', '0'); numEl.setAttribute('data-display', v); }
-        blk.setAttribute('data-bg', v);
-        if (numEl.textContent.trim() !== '0') numEl.textContent = v + (numEl.getAttribute('data-suffix') || '');   // already counted: update now
-      }
-      if (lab) { setText(q('.stat-label', blk), lab.en, ''); if (lab.am) setText(q('.stat-sub', blk), lab.am, ''); }
+    for (var sb = 0; sb < blocks.length && sb < 2; sb++) {
+      var lab = c['stat' + (sb + 1) + '_label'];
+      if (lab) { setText(q('.stat-label', blocks[sb]), lab.en, ''); if (lab.am) setText(q('.stat-sub', blocks[sb]), lab.am, ''); }
     }
     var ml = c.member_label; if (ml) { setText(q('.member-counter-label'), ml.en, ''); if (ml.am) setText(q('.member-counter-eth'), ml.am, ''); }
-    // progress bars
-    var bars = document.querySelectorAll('.bar-item');
-    for (var bi = 0; bi < bars.length && bi < 6; bi++) {
-      var bar = bars[bi], n = bi + 1, bn = c['bar' + n + '_name'], bp = c['bar' + n + '_pct'], bt = c['bar' + n + '_text'], bs = c['bar' + n + '_sub'];
-      if (bn && bn.en) setText(q('.bar-name', bar), bn.en, '');
-      if (bp && bp.en !== '') {
-        var fill = q('.bar-fill', bar); if (fill) fill.style.setProperty('--target-w', bp.en + '%');
-        var pctEl = q('.bar-pct', bar); if (pctEl && !(bt && bt.en)) pctEl.textContent = bp.en + '%';
-      }
-      if (bt && bt.en) { var pe = q('.bar-pct', bar); if (pe) pe.textContent = bt.en; }
-      if (bs && bs.en) setText(q('.bar-sub', bar), bs.en, '');
-    }
     // region chips: lit ones first, dim ones after
     var ra = c.regions_active, rs = c.regions_soon, rbox = q('.stats-regions');
     if (rbox && ((ra && ra.en) || (rs && rs.en))) {

@@ -131,7 +131,7 @@ function vLogin() {
     '<span class="sl-badge">' + ic('badge') + esc(t('login.badge')) + '</span></header>' +
     '<section class="sl-sheet" aria-label="' + esc(t('login.title')) + '">' + (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') +
     '<form id="lf" autocomplete="on"><label class="sl-f"><span>' + esc(t('login.id')) + '</span><div class="sl-w"><span class="sl-pre" id="slpre"><span class="sl-flag" aria-hidden="true"><i></i><i></i><i></i></span>+251</span>' +
-    '<input class="sl-i" name="ident" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="' + esc(t('login.ph_id')) + '" required></div></label>' +
+    '<input class="sl-i" name="ident" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="' + esc(t('login.ph_id')) + '" value="' + esc(S.ident || '') + '" required></div></label>' +
     '<label class="sl-f"><span>' + esc(t('login.pw')) + '</span><div class="sl-w">' + ic('lock') + '<input class="sl-i" type="password" name="pw" autocomplete="current-password" placeholder="' + esc(t('login.ph_pw')) + '" required>' +
     '<button type="button" class="sl-eye" data-act="eye" aria-label="' + esc(t('login.show')) + '" aria-pressed="false">' + ic('eye') + '</button></div></label>' +
     (S.need2fa ? '<label class="sl-f"><span>' + esc(t('login.2fa')) + '</span><div class="sl-w">' + ic('shield') + '<input class="sl-i" name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div></label>' : '') +
@@ -323,6 +323,7 @@ function render() {
   if (S.view === 'card' && !S.cardAm) { Promise.all([fetch(langUrl('am')).then(function (r) { return r.json(); }), fetch(langUrl('en')).then(function (r) { return r.json(); })]).then(function (x) { S.cardAm = { ride: x[0]['card.ride'], scan: x[0]['card.scan'], code: x[0]['card.code'] }; S.cardEn = { ride: x[1]['card.ride'], scan: x[1]['card.scan'], code: x[1]['card.code'] }; render(); }); return; }
   var keep = document.activeElement && document.activeElement.name;
   $('app').innerHTML = f(); window.scrollTo(0, 0);
+  var idEl = document.querySelector('[name=ident]'), preEl = $('slpre'); if (idEl && preEl) preEl.hidden = !/^[0-9 +]*$/.test(idEl.value);   // the +251 chip follows a phone typed before a redraw
   if (S.view === 'home') loadHomeStats();
   if (S.view === 'numbers') mountDash();
   if (S.view === 'badge') drawBadge($('bc'));
@@ -421,12 +422,23 @@ document.addEventListener('input', function (e) {
 document.addEventListener('submit', function (e) {
   var f = e.target; e.preventDefault();
   if (f.id === 'lf') {
-    var btn = $('lb'); btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span><b>' + esc(t('login.busy')) + '</b>';
-    api('etelid_login', { identifier: f.ident.value.replace(/\s/g, ''), password: f.pw.value, totp_code: f.totp ? f.totp.value.trim() : '' }).then(function (r) {
-      if (r.ok && r.data.token) { S.need2fa = false; S.err = ''; ls(K.tok, r.data.token); ls(K.user, JSON.stringify(r.data.user || {})); S.view = 'boot'; render(); loadMe(); return; }
-      if (r.j && r.j.requires_2fa) S.need2fa = true;
+    var btn = $('lb'), btnHtml = btn.innerHTML, ident = f.ident.value.replace(/\s/g, ''), pw = f.pw.value;
+    btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span><b>' + esc(t('login.busy')) + '</b>';
+    S.ident = ident;   // a wrong password keeps the phone that was typed (never the password)
+    var tryLogin = function (code) { return api('etelid_login', { identifier: ident, password: pw, totp_code: code || '' }); };
+    var handle = function (r) {
+      if (r.ok && r.data.token) { S.need2fa = false; S.err = ''; S.ident = ''; ls(K.tok, r.data.token); ls(K.user, JSON.stringify(r.data.user || {})); S.view = 'boot'; render(); loadMe(); return; }
+      if (r.j && r.j.requires_2fa && window.Etel2FA) {
+        /* the ONE 6-box code screen (js/etel-2fa.js). The form is not redrawn, so the phone and password stay where they are. */
+        return window.Etel2FA.ask(r.j.message).then(function (code) {
+          if (!code) { btn.disabled = false; btn.innerHTML = btnHtml; return; }   // Back: nothing is lost, the person can try again
+          return tryLogin(code).then(handle);
+        });
+      }
+      if (r.j && r.j.requires_2fa) S.need2fa = true;   // no code screen on this page: the old extra field
       S.err = r.net ? t('c.error') : (r.j.message || t('login.err')); render();
-    });
+    };
+    tryLogin('').then(handle);
   } else if (f.id === 'af') {
     var venue = f.venue.value.trim(), ph = f.payout.value.replace(/[^0-9+]/g, ''), digits = ph.replace(/\D/g, '');
     if (venue.length < 2) { S.err = t('apply.err_venue'); return render(); }
