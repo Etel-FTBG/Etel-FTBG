@@ -5,7 +5,7 @@ This is the very first thing you should be able to load. It will:
 1. Check PHP version + required extensions
 2. Connect to MySQL with the credentials you enter
 3. Create the database (if missing)
-4. Run `database/schema.sql` and `database/seed.sql`
+4. Run `database/deploy_schema.sql` and `database/seed.sql`
 5. Create the admin account
 6. Drop you on a "System is ready" page
 

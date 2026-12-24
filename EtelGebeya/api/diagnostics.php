@@ -41,7 +41,7 @@ if ($db) {
         foreach ($core as $tbl => $requiredCols) {
             $full = strtolower(t($tbl));
             if (!in_array($full, $existing, true)) {
-                $checks[] = chk('Table: ' . $tbl, 'fail', 'missing -- run schema.sql');
+                $checks[] = chk('Table: ' . $tbl, 'fail', 'missing -- run deploy_schema.sql');
                 continue;
             }
             // Check required columns

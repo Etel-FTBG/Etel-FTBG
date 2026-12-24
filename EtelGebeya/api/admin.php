@@ -259,7 +259,7 @@ case 'stats':
     $hasOrders   = in_array(t('orders'),   $tables);
     $hasProducts = in_array(t('products'), $tables);
     if (!$hasOrders && !$hasProducts) {
-        err('Database tables not found. Please run database/schema.sql in phpMyAdmin to create the tables. Found tables: '.implode(', ', array_slice($tables,0,10)), 503);
+        err('Database tables not found. Please run database/deploy_schema.sql in phpMyAdmin to create the tables. Found tables: '.implode(', ', array_slice($tables,0,10)), 503);
     }
 
     // Real orders.status ENUM starts at 'new' (no 'pending' value), and

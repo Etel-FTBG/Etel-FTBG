@@ -70,7 +70,7 @@ case 'status':
         'updater.php'          => EG_ROOT.'updater.php',
         'bootstrap.php'        => EG_ROOT.'bootstrap.php',
         'config/app.php'       => EG_ROOT.'config/app.php',
-        'database/schema.sql'  => EG_ROOT.'database/schema.sql',
+        'database/deploy_schema.sql' => EG_ROOT.'database/deploy_schema.sql',
     ];
     $files = [];
     foreach ($track as $name => $path) {

@@ -46,7 +46,7 @@ etel-gebeya/
 ├── config/
 │   └── app.php             # All config (DB, payments, security, currency)
 ├── database/
-│   ├── schema.sql          # Full MySQL schema (23 tables)
+│   ├── deploy_schema.sql   # MySQL schema, same columns as live
 │   └── seed.sql            # Categories + default admin
 ├── public/
 │   ├── assets/css/         # app.css, install.css
