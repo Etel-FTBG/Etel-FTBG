@@ -2,6 +2,8 @@
 declare(strict_types=1);
 use App\Core\View;
 use App\Core\Auth;
+require_once __DIR__ . '/_cart_lines.php';
+require_once __DIR__ . '/../_layouts/_etel_more.php';
 
 $locale    = $locale ?? ($GLOBALS['__i18n']->locale());
 $user      = $user ?? Auth::getInstance()->user() ?? [];
@@ -21,153 +23,7 @@ foreach (\App\Core\PaymentMethods::status() as $pm => $pmStatus) {
 }
 ob_start();
 ?>
-<style>
-.checkout-page { padding: 2rem 0 4rem; }
-.checkout-heading {
-  font-size: 1.6rem; font-weight: 900; margin-bottom: 1.75rem;
-  background: linear-gradient(135deg,#FFE066,#D4AF37);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-.checkout-grid { display: grid; grid-template-columns: 1fr 360px; gap: 2rem; align-items: start; }
-@media(max-width:960px){ .checkout-grid { grid-template-columns: 1fr; } }
-
-.checkout-section {
-  background: linear-gradient(145deg,#1c1208,#130d05);
-  border: 1px solid rgba(212,175,55,.18);
-  border-radius: 16px; padding: 1.5rem 1.75rem; margin-bottom: 1.25rem;
-}
-.section-head {
-  display: flex; align-items: center; gap: .65rem;
-  font-size: 1rem; font-weight: 800; color: #D4AF37; margin-bottom: 1.25rem;
-  padding-bottom: .75rem; border-bottom: 1px solid rgba(212,175,55,.12);
-}
-.section-head i { font-size: 1.1rem; }
-
-.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-@media(max-width:520px){ .form-row-2 { grid-template-columns: 1fr; } }
-
-.form-group { margin-bottom: 1rem; }
-.form-label {
-  display: block; font-size: .78rem; font-weight: 700; color: #C9B88A;
-  margin-bottom: .4rem; text-transform: uppercase; letter-spacing: .05em;
-}
-.form-label span { color: #EF4444; }
-.input-wrap { position: relative; }
-.input-wrap i.icon {
-  position: absolute; left: .85rem; top: 50%; transform: translateY(-50%);
-  color: #7A6840; font-size: .9rem; pointer-events: none;
-}
-.form-input, .form-select {
-  width: 100%; padding: .65rem .9rem .65rem 2.4rem;
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(212,175,55,.18); border-radius: 12px;
-  color: #F7EFD9; font-size: .9rem; font-family: inherit; outline: none;
-  transition: border-color .2s, box-shadow .2s;
-}
-.form-select { padding-left: .9rem; appearance: none; }
-.form-input::placeholder { color: #5C4209; }
-.form-input:focus, .form-select:focus {
-  border-color: #D4AF37; box-shadow: 0 0 0 3px rgba(212,175,55,.12);
-}
-.form-input.no-icon { padding-left: .9rem; }
-textarea.form-input { min-height: 80px; resize: vertical; padding-top: .65rem; }
-
-/* Payment methods */
-.payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
-@media(max-width:520px){ .payment-grid { grid-template-columns: 1fr; } }
-.payment-opt { position: relative; }
-.payment-opt input { position: absolute; opacity: 0; pointer-events: none; }
-.payment-label {
-  display: flex; align-items: center; gap: .75rem; padding: .9rem 1rem;
-  background: rgba(255,255,255,.03); border: 1.5px solid rgba(212,175,55,.15);
-  border-radius: 12px; cursor: pointer; transition: all .2s;
-}
-.payment-label:hover { border-color: rgba(212,175,55,.4); background: rgba(212,175,55,.05); }
-.payment-opt input:checked + .payment-label {
-  border-color: #D4AF37; background: rgba(212,175,55,.1);
-  box-shadow: 0 0 0 3px rgba(212,175,55,.1);
-}
-.payment-icon { font-size: 1.5rem; line-height: 1; }
-.payment-name { font-weight: 700; font-size: .88rem; color: #F7EFD9; }
-.payment-sub  { font-size: .72rem; color: #7A6840; }
-.payment-disabled { opacity: .4; pointer-events: none; }
-
-/* Order summary sidebar */
-.order-box {
-  background: linear-gradient(145deg,#1c1208,#130d05);
-  border: 1px solid rgba(212,175,55,.22); border-radius: 16px;
-  padding: 1.5rem; position: sticky; top: 80px;
-}
-.order-box h3 { font-size:1rem; font-weight:800; color:#D4AF37; margin-bottom:1.25rem; }
-.order-item {
-  display: flex; gap: .75rem; align-items: center;
-  padding: .6rem 0; border-bottom: 1px solid rgba(212,175,55,.07);
-}
-.order-item:last-of-type { border-bottom: none; }
-.order-item-img {
-  width: 48px; height: 48px; border-radius: 8px; overflow: hidden;
-  background: #1a1208; flex-shrink: 0;
-}
-.order-item-img img { width:100%; height:100%; object-fit:cover; }
-.order-item-name { font-size: .85rem; font-weight: 600; color: #C9B88A; line-height: 1.3; }
-.order-item-meta { font-size: .75rem; color: #7A6840; margin-top: .1rem; }
-.order-item-price { margin-left: auto; font-weight: 700; color: #D4AF37; font-size: .88rem; white-space: nowrap; }
-
-.sum-row {
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: .88rem; color: #C9B88A; padding: .45rem 0;
-}
-.sum-row.total {
-  font-size: 1.05rem; font-weight: 900; color: #F7EFD9;
-  border-top: 1px solid rgba(212,175,55,.2); margin-top: .5rem; padding-top: .9rem;
-}
-.sum-row.total span:last-child { color: #FFE066; }
-
-.place-btn {
-  width: 100%; padding: .9rem; margin-top: 1.25rem;
-  background: linear-gradient(135deg,#FFE066,#D4AF37,#B8902E);
-  color: #080604; font-weight: 800; font-size: 1rem;
-  border: none; border-radius: 12px; cursor: pointer;
-  transition: opacity .2s, transform .15s, box-shadow .2s;
-  display: flex; align-items: center; justify-content: center; gap: .5rem;
-}
-.place-btn:hover { opacity:.92; transform:translateY(-1px); box-shadow:0 8px 28px rgba(212,175,55,.35); }
-.place-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
-
-.secure-note {
-  display: flex; align-items: center; gap: .4rem; justify-content: center;
-  font-size: .75rem; color: #5C4209; margin-top: .75rem;
-}
-
-.flash-msg {
-  display: flex; align-items: flex-start; gap: .6rem;
-  padding: .8rem 1rem; border-radius: 10px; font-size: .88rem; margin-bottom: 1.25rem;
-  border: 1px solid transparent;
-}
-.flash-error { background: rgba(239,68,68,.1); border-color: rgba(239,68,68,.3); color: #FCA5A5; }
-
-/* Address picker */
-.ap-wrap { position: relative; margin-bottom: .75rem; }
-.ap-search-row { display: flex; gap: .5rem; }
-.ap-results {
-  display: none; position: absolute; z-index: 500; top: 100%; left: 0; right: 0;
-  background: #1c1208; border: 1px solid rgba(212,175,55,.25); border-radius: 10px;
-  margin-top: .3rem; max-height: 220px; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,.5);
-}
-.ap-result { padding: .6rem .85rem; font-size: .83rem; color: #F7EFD9; cursor: pointer; border-bottom: 1px solid rgba(212,175,55,.08); }
-.ap-result:last-child { border-bottom: none; }
-.ap-result:hover { background: rgba(212,175,55,.1); }
-.ap-result-empty { padding: .6rem .85rem; font-size: .8rem; color: #7A6840; }
-.ap-locate-btn {
-  flex-shrink: 0; display: flex; align-items: center; gap: .4rem; white-space: nowrap;
-  background: rgba(212,175,55,.1); border: 1.5px solid rgba(212,175,55,.25); color: #D4AF37;
-  border-radius: 12px; padding: 0 1rem; font-size: .83rem; font-weight: 700; cursor: pointer;
-}
-.ap-locate-btn:hover { background: rgba(212,175,55,.18); }
-.ap-locate-btn:disabled { opacity: .6; cursor: default; }
-.ap-map { height: 240px; border-radius: 12px; margin-top: .6rem; border: 1px solid rgba(212,175,55,.18); }
-.ap-hint { font-size: .72rem; color: #7A6840; margin-top: .4rem; }
-</style>
+<link rel="stylesheet" href="<?= View::asset('css/market-e6.css') ?>?v=1">
 
 <script>
 window.EG_BASE_URL = <?= json_encode(rtrim($GLOBALS['__config']['app']['url'] ?? '', '/')) ?>;
@@ -176,8 +32,8 @@ const EG_BASE_URL = window.EG_BASE_URL;
 </script>
 <script src="<?= View::asset('js/address-picker.js') ?>"></script>
 
-<div class="container checkout-page">
-  <h1 class="checkout-heading"><i class="bi bi-bag-check"></i> <?= e(t('storefront.checkout.heading')) ?></h1>
+<div class="c-page checkout-page">
+  <div class="c-head"><h1><?= e(t('storefront.checkout.heading')) ?></h1></div>
 
   <?php if ($flash && $flash['type'] === 'error'): ?>
     <div class="flash-msg flash-error">
@@ -246,7 +102,7 @@ const EG_BASE_URL = window.EG_BASE_URL;
                   <?php
                   $cities = ['Addis Ababa','Dire Dawa','Mekelle','Gondar','Bahir Dar','Hawassa','Adama','Jimma','Dessie','Jijiga'];
                   foreach ($cities as $c):
-                  ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?>
+                  ?><option value="<?= e($c) ?>"<?= $c === 'Hawassa' ? ' selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?>
                 </select>
               </div>
             </div>
@@ -282,77 +138,28 @@ const EG_BASE_URL = window.EG_BASE_URL;
 
         <!-- Payment Method -->
         <div class="checkout-section">
-          <div class="section-head"><i class="bi bi-credit-card"></i> <?= e(t('storefront.checkout.payment_method')) ?></div>
-          <div class="payment-grid">
-
-            <!-- ኢE Pay wallet (real, verified transfer) -->
-            <label class="payment-opt <?= empty($etelPayMerchantPhone) ? 'payment-disabled' : '' ?>">
-              <input type="radio" name="payment" id="pay-etelpay" value="etel_pay"
-                     <?= !empty($etelPayMerchantPhone) ? 'checked' : '' ?>
-                     <?= empty($etelPayMerchantPhone) ? 'disabled' : '' ?>>
-              <span class="payment-label">
-                <span class="payment-icon">🅴</span>
-                <span>
-                  <div class="payment-name">ኢE Pay Wallet</div>
-                  <div class="payment-sub"><?= e(t('storefront.checkout.etelpay_sub')) ?> <a href="<?= View::url('/protection-policy') ?>" target="_blank" style="color:var(--eg-gold,#D4AF37);text-decoration:underline"><?= e(t('storefront.checkout.buyer_protection_link')) ?></a></div>
-                </span>
-              </span>
-            </label>
-
-            <!-- Chapa (credit/debit cards) -->
-            <label class="payment-opt <?= !($payments['chapa']['enabled'] ?? false) ? 'payment-disabled' : '' ?>">
-              <input type="radio" name="payment" value="chapa"
-                     <?= (($payments['chapa']['enabled'] ?? false) && empty($etelPayMerchantPhone)) ? 'checked' : '' ?>
-                     <?= !($payments['chapa']['enabled'] ?? false) ? 'disabled' : '' ?>>
-              <span class="payment-label">
-                <span class="payment-icon">💳</span>
-                <span>
-                  <div class="payment-name">Chapa</div>
-                  <div class="payment-sub"><?= e(t('storefront.checkout.chapa_sub')) ?></div>
-                </span>
-              </span>
-            </label>
-
-            <!-- Telebirr -->
-            <label class="payment-opt <?= !($payments['telebirr']['enabled'] ?? false) ? 'payment-disabled' : '' ?>">
-              <input type="radio" name="payment" value="telebirr"
-                     <?= !($payments['telebirr']['enabled'] ?? false) ? 'disabled' : '' ?>>
-              <span class="payment-label">
-                <span class="payment-icon">📱</span>
-                <span>
-                  <div class="payment-name">Telebirr</div>
-                  <div class="payment-sub"><?= e(t('storefront.checkout.manual_wallet_sub')) ?></div>
-                </span>
-              </span>
-            </label>
-
-            <!-- CBE Birr -->
-            <label class="payment-opt <?= !($payments['cbe']['enabled'] ?? false) ? 'payment-disabled' : '' ?>">
-              <input type="radio" name="payment" value="cbe"
-                     <?= !($payments['cbe']['enabled'] ?? false) ? 'disabled' : '' ?>>
-              <span class="payment-label">
-                <span class="payment-icon">🏦</span>
-                <span>
-                  <div class="payment-name">CBE Birr</div>
-                  <div class="payment-sub"><?= e(t('storefront.checkout.manual_wallet_sub')) ?></div>
-                </span>
-              </span>
-            </label>
-
-            <!-- Cash on Delivery -->
-            <label class="payment-opt <?= !($payments['cod']['enabled'] ?? false) ? 'payment-disabled' : '' ?>">
-              <input type="radio" name="payment" value="cod"
-                     <?= (($payments['cod']['enabled'] ?? false) && !($payments['chapa']['enabled'] ?? false) && empty($etelPayMerchantPhone)) ? 'checked' : '' ?>
-                     <?= !($payments['cod']['enabled'] ?? false) ? 'disabled' : '' ?>>
-              <span class="payment-label">
-                <span class="payment-icon">💵</span>
-                <span>
-                  <div class="payment-name"><?= e(t('storefront.footer.cash_on_delivery')) ?></div>
-                  <div class="payment-sub"><?= e(t('storefront.checkout.cod_sub')) ?></div>
-                </span>
-              </span>
-            </label>
-
+          <div class="section-head"><?= e(t('storefront.checkout.payment_method')) ?></div>
+          <?php
+          $on = function (string $m) use ($payments): bool { return !empty($payments[$m]['enabled']); };
+          $methods = [
+              ['cod', $on('cod'), t('storefront.footer.cash_on_delivery'), t('storefront.checkout.cod_sub'), 'cash'],
+              ['telebirr', $on('telebirr'), 'Telebirr', t('storefront.checkout.manual_wallet_sub'), 'phone'],
+              ['cbe', $on('cbe'), 'CBE Birr', t('storefront.checkout.manual_wallet_sub'), 'phone'],
+              ['chapa', $on('chapa'), 'Chapa', t('storefront.checkout.chapa_sub'), 'wallet'],
+              ['etel_pay', !empty($etelPayMerchantPhone), 'ETEL Pay', preg_replace('/[\s\x{2014}-]+$/u', '', t('storefront.checkout.etelpay_sub')), 'wallet'],
+          ];
+          $chosen = '';
+          foreach ($methods as $m) if ($m[1]) { $chosen = $m[0]; break; }
+          ?>
+          <div class="c-pay">
+            <?php foreach ($methods as [$value, $open, $label, $sub, $icon]): ?>
+              <label class="c-method<?= $open ? '' : ' off' ?>">
+                <span class="c-payico"><?= eg_more_icon($icon) ?></span>
+                <span class="c-paytext"><b><?= e($label) ?></b><span><?= e($sub) ?></span></span>
+                <?php if ($value === 'etel_pay' && !$open): ?><span class="c-soon"><?= e(t('pay.soon')) ?></span><?php endif; ?>
+                <input type="radio" name="payment"<?= $value === 'etel_pay' ? ' id="pay-etelpay"' : '' ?> value="<?= $value ?>"<?= $value === $chosen ? ' checked' : '' ?><?= $open ? '' : ' disabled' ?>>
+              </label>
+            <?php endforeach; ?>
           </div>
         </div>
 
@@ -360,47 +167,46 @@ const EG_BASE_URL = window.EG_BASE_URL;
 
       <!-- Right: order summary -->
       <div class="order-box">
-        <h3><i class="bi bi-receipt"></i> <?= e(t('storefront.checkout.your_order')) ?></h3>
+        <h3><?= e(t('storefront.checkout.your_order')) ?></h3>
 
-        <?php foreach ($cart as $item): ?>
-          <div class="order-item">
-            <div class="order-item-img">
-              <?php if ($item['image']): ?>
-                <img src="<?= e($item['image']) ?>" alt="<?= e($item['name_en']) ?>">
-              <?php else: ?>
-                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#5C4209;font-size:1.4rem">📦</div>
-              <?php endif; ?>
-            </div>
-            <div style="flex:1">
-              <div class="order-item-name"><?= e($locale === 'am' && $item['name_am'] ? $item['name_am'] : $item['name_en']) ?></div>
-              <div class="order-item-meta"><?= e(t('storefront.checkout.qty_label', ['n' => (int)$item['qty']])) ?> · Br <?= number_format($item['price'], 2) ?></div>
-            </div>
-            <div class="order-item-price">Br <?= number_format($item['price'] * $item['qty'], 2) ?></div>
+        <?php $shopsInCart = eg_cart_shops($cart); foreach ($shopsInCart as $shop): ?>
+          <div class="c-shop">
+            <h2><?= eg_more_icon('store') ?><?= e($shop['name'] !== '' ? $shop['name'] : 'ETEL Gebeya') ?></h2>
+            <?php foreach ($shop['items'] as $item): ?>
+              <div class="c-line">
+                <span class="c-pic"><?php if ($item['image']): ?><img src="<?= e($item['image']) ?>" alt="" width="48" height="48" loading="lazy"><?php else: echo eg_more_icon('package'); endif; ?></span>
+                <span class="c-info"><span class="c-name"><?= e(html_entity_decode((string)($locale === 'am' && $item['name_am'] ? $item['name_am'] : $item['name_en']), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?></span>
+                  <span class="c-unit"><?= e(t('storefront.checkout.qty_label', ['n' => (int)$item['qty']])) ?></span>
+                  <?php if ($item['note'] !== ''): ?><span class="c-note"><?= e($item['note']) ?></span><?php endif; ?></span>
+                <b>ETB <?= number_format($item['price'] * $item['qty'], 2) ?></b>
+              </div>
+            <?php endforeach; ?>
           </div>
         <?php endforeach; ?>
+        <div class="c-courier"><?= eg_more_icon('bike') ?><span><b><?= e(t('checkout.courier')) ?></b><span><?= e(t('checkout.courier_note', ['n' => count($shopsInCart)])) ?></span></span></div>
 
         <div style="display:flex;gap:8px;margin:1rem 0 .75rem">
           <input type="text" id="coupon-code" name="coupon_code" class="form-input" style="flex:1;text-transform:uppercase" placeholder="<?= e(t('storefront.checkout.promo_code_placeholder')) ?>">
-          <button type="button" class="btn-outline" id="coupon-apply-btn" onclick="applyCoupon()" style="padding:0 1rem;white-space:nowrap"><?= e(t('storefront.checkout.apply')) ?></button>
+          <button type="button" class="c-apply" id="coupon-apply-btn" onclick="applyCoupon()"><?= e(t('storefront.checkout.apply')) ?></button>
         </div>
         <div id="coupon-msg" style="font-size:.78rem;margin-bottom:.5rem;min-height:1rem"></div>
         <input type="hidden" name="coupon_discount" id="coupon-discount-input" value="0">
 
         <div style="margin-top:1rem;padding-top:.75rem;border-top:1px solid rgba(212,175,55,.1)">
-          <div class="sum-row"><span><?= e(t('storefront.checkout.subtotal')) ?></span><span>Br <?= number_format($total, 2) ?></span></div>
-          <div class="sum-row"><span><?= e(t('storefront.cart.shipping')) ?></span><span id="shipping-fee-display">Br <?= number_format($shipping, 2) ?></span></div>
+          <div class="sum-row"><span><?= e(t('storefront.checkout.subtotal')) ?></span><span>ETB <?= number_format($total, 2) ?></span></div>
+          <div class="sum-row"><span><?= e(t('storefront.cart.shipping')) ?></span><span id="shipping-fee-display">ETB <?= number_format($shipping, 2) ?></span></div>
           <div class="ap-hint" id="shipping-fee-note" style="margin:-.3rem 0 .3rem"></div>
-          <div class="sum-row" id="coupon-discount-row" style="display:none;color:#6ee7a0"><span><?= e(t('storefront.checkout.discount')) ?></span><span id="coupon-discount-amt">-Br 0.00</span></div>
-          <div class="sum-row total"><span><?= e(t('storefront.cart.total')) ?></span><span id="order-total-display">Br <?= number_format($grand, 2) ?></span></div>
+          <div class="sum-row" id="coupon-discount-row" style="display:none;color:#6ee7a0"><span><?= e(t('storefront.checkout.discount')) ?></span><span id="coupon-discount-amt">-ETB 0.00</span></div>
+          <div class="sum-row total"><span><?= e(t('storefront.cart.total')) ?></span><span id="order-total-display">ETB <?= number_format($grand, 2) ?></span></div>
         </div>
 
         <input type="hidden" name="wallet_escrow_refs" id="wallet-escrow-refs" value="">
         <input type="hidden" name="wallet_shipping_tx_ref" id="wallet-shipping-tx-ref" value="">
         <div id="etelpay-status" style="font-size:.8rem;margin-bottom:.5rem;min-height:1.1rem"></div>
-        <button type="submit" class="place-btn" id="place-btn">
-          <i class="bi bi-lock-fill"></i> <?= e(t('storefront.checkout.place_order_prefix')) ?> -- Br <?= number_format($grand, 2) ?>
+        <button type="submit" class="c-main" id="place-btn">
+          <?= e(t('storefront.checkout.place_order_prefix')) ?> &middot; ETB <?= number_format($grand, 2) ?>
         </button>
-        <div class="secure-note"><i class="bi bi-shield-check"></i> <?= e(t('storefront.checkout.secure_note')) ?></div>
+        <div class="secure-note"><?= e(t('storefront.checkout.secure_note')) ?></div>
         <?php require_once __DIR__ . '/_policy_links.php'; echo eg_policy_links('policy.links.checkout_lead', ['terms', 'delivery', 'returns', 'protection-policy']); ?>
       </div>
 
@@ -469,9 +275,9 @@ function splitDiscountPerSeller(sellers, totalSubtotal, discount) {
 function recomputeTotals() {
   const shipping = CHECKOUT_FREE_SHIPPING ? 0 : CHECKOUT_SHIPPING;
   CHECKOUT_GRAND_TOTAL = Math.max(0, CHECKOUT_SUBTOTAL + shipping - CHECKOUT_DISCOUNT);
-  document.getElementById('shipping-fee-display').textContent = 'Br ' + shipping.toFixed(2);
-  document.getElementById('order-total-display').textContent = 'Br ' + CHECKOUT_GRAND_TOTAL.toFixed(2);
-  document.getElementById('place-btn').innerHTML = '<i class="bi bi-lock-fill"></i> ' + CHECKOUT_I18N.place_order_prefix + ' -- Br ' + CHECKOUT_GRAND_TOTAL.toFixed(2);
+  document.getElementById('shipping-fee-display').textContent = 'ETB ' + shipping.toFixed(2);
+  document.getElementById('order-total-display').textContent = 'ETB ' + CHECKOUT_GRAND_TOTAL.toFixed(2);
+  document.getElementById('place-btn').textContent = CHECKOUT_I18N.place_order_prefix + ' \u00B7 ETB ' + CHECKOUT_GRAND_TOTAL.toFixed(2);
 }
 
 // Delivery fee is distance-based (Br 50 flat within 2km of the seller,
@@ -532,7 +338,7 @@ async function applyCoupon() {
       CHECKOUT_FREE_SHIPPING = !!res.free_shipping;
       document.getElementById('coupon-discount-input').value = res.discount;
       document.getElementById('coupon-discount-row').style.display = 'flex';
-      document.getElementById('coupon-discount-amt').textContent = '-Br ' + res.discount.toFixed(2) + (res.free_shipping ? ' ' + CHECKOUT_I18N.free_shipping_suffix : '');
+      document.getElementById('coupon-discount-amt').textContent = '-ETB ' + res.discount.toFixed(2) + (res.free_shipping ? ' ' + CHECKOUT_I18N.free_shipping_suffix : '');
     }
     recomputeTotals();
   } catch (e) {
@@ -560,7 +366,7 @@ document.getElementById('checkout-form').addEventListener('submit', function(e) 
 async function payWithEtelPay(btn, statusEl) {
   if (!ETELGEBEYA_USER_PHONE) { statusEl.textContent = CHECKOUT_I18N.no_phone_on_file; statusEl.style.color = '#ef4444'; return; }
   if (!CHECKOUT_SELLERS.length) { statusEl.textContent = CHECKOUT_I18N.empty_cart; statusEl.style.color = '#ef4444'; return; }
-  const pin = prompt(CHECKOUT_I18N.enter_pin_prefix + ' Br ' + CHECKOUT_GRAND_TOTAL.toFixed(2));
+  const pin = prompt(CHECKOUT_I18N.enter_pin_prefix + ' ETB ' + CHECKOUT_GRAND_TOTAL.toFixed(2));
   if (!pin) return;
 
   btn.disabled = true;

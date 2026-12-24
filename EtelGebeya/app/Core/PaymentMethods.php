@@ -51,6 +51,15 @@ final class PaymentMethods
         return self::status()[$method]['on'] ?? false;
     }
 
+    /**
+     * ETEL Pay with buyer protection at checkout: "Coming soon" (20 Dec 2026,
+     * same as the Customer app). Open it with EG_ETELPAY_CHECKOUT=1.
+     */
+    public static function walletOpen(): bool
+    {
+        return getenv('EG_ETELPAY_CHECKOUT') === '1';
+    }
+
     /** CBE account to show buyers, or '' when only the placeholder is set. */
     public static function cbeAccount(): string
     {

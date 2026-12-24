@@ -1,0 +1,78 @@
+/* E6: cart and checkout (G6). */
+.c-page { max-width: 1100px; margin: 0 auto; padding: 4px 0 24px; }
+.c-head { display: flex; align-items: center; justify-content: space-between; }
+html body .c-head h1 { margin: 6px 0; font-size: 24px; color: var(--text); }
+.c-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--gold-text) !important; cursor: pointer; }
+.c-shop { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 4px 12px 8px; margin-bottom: 10px; }
+html body .c-shop h2 { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-size: 14px; color: var(--text); }
+.c-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.c-line { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.c-pic { width: 64px; height: 64px; flex: none; border-radius: 12px; overflow: hidden; background: var(--card2); color: var(--text3); display: flex; align-items: center; justify-content: center; }
+.c-line .c-pic { width: 48px; height: 48px; }
+.c-pic img { width: 100%; height: 100%; object-fit: cover; }
+.c-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.c-name { font-size: 14px; line-height: 1.3; color: var(--text) !important; overflow-wrap: anywhere; }
+a.c-name { display: flex; align-items: center; min-height: 44px; }
+.c-unit { font-size: 13px; color: var(--text2); }
+.c-note { font-size: 13px; color: #1D5FD1; }
+html[data-theme="dark"] .c-note { color: #8AB4FF; }
+.c-sub { font-size: 14px; white-space: nowrap; }
+.c-ctrl { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+.c-qty { display: flex; height: 46px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.c-qty button { width: 44px; border: 0; background: var(--card); color: var(--text); font-size: 20px; cursor: pointer; }
+html body .c-qty input { width: 48px; border: 0; padding: 0; text-align: center; font-size: 16px; background: var(--card); color: var(--text); -moz-appearance: textfield; }
+.c-qty input::-webkit-inner-spin-button { display: none; }
+
+.c-card, .checkout-section, .order-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+html body .c-card h2, html body .order-box h3 { margin: 0 0 8px; font-size: 16px; color: var(--text); }
+.c-sum, .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 14px; color: var(--text2); }
+.c-sum.total, .sum-row.total { border-top: 1px solid var(--border); font-size: 16px; font-weight: 700; color: var(--text); }
+.c-main { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 10px; padding: 0 18px; border: 0; border-radius: 14px; background: #F6C22B; color: #061230 !important; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.c-main:disabled { opacity: .5; cursor: not-allowed; }
+.c-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 40px 12px; }
+.c-empty .c-main { max-width: 320px; }
+.c-empty-ico { width: 88px; height: 88px; border-radius: 50%; background: var(--tint); color: var(--gold-text); display: flex; align-items: center; justify-content: center; }
+html body .c-empty-ico .eg-ico { width: 32px; height: 32px; }
+html body .c-empty h2 { margin: 0; font-size: 20px; color: var(--text); }
+html body .c-empty p { margin: 0; font-size: 14px; color: var(--text2); }
+
+/* Checkout form */
+.checkout-grid, .c-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.section-head { font-size: 16px; font-weight: 700; margin-bottom: 10px; color: var(--text); gap: 8px; flex-wrap: wrap; }
+.section-head select { min-height: 44px; max-width: 100%; font: inherit; font-size: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .form-row-2 { grid-template-columns: 1fr; } }
+.form-group { margin-bottom: 10px; }
+html body .form-label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; color: var(--text2) !important; text-transform: none; letter-spacing: 0; }
+html body .form-label span { font-size: 13px; }
+.input-wrap i.icon { display: none; }
+html body .c-page .form-input { width: 100%; min-height: 48px; padding: 8px 12px; font-size: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); }
+html body .c-page textarea.form-input { min-height: 80px; resize: vertical; }
+.c-pay { display: flex; flex-direction: column; }
+.c-method { display: flex; align-items: center; gap: 12px; min-height: 60px; margin: 0; padding: 8px 0; cursor: pointer; }
+.c-method + .c-method { border-top: 1px solid var(--border); }
+.c-method.off { cursor: not-allowed; }
+.c-method.off .c-paytext b, .c-method.off .c-payico { color: var(--text3); }
+.c-payico { width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--card2); color: var(--gold-text); display: flex; align-items: center; justify-content: center; }
+.c-paytext { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; color: var(--text); }
+.c-paytext > span { font-size: 13px; font-weight: 400; color: var(--text2); }
+.c-soon { font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 10px; background: var(--card2); color: var(--text2); white-space: nowrap; }
+html body .c-method input { width: 22px; height: 22px; flex: none; accent-color: #B8860B; }
+.c-method.off input { visibility: hidden; }
+.c-courier { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; font-size: 14px; color: var(--gold-text); }
+.c-courier span { display: flex; flex-direction: column; color: var(--text); }
+.c-courier span span { font-size: 13px; color: var(--text2); }
+.c-apply { min-height: 48px; min-width: 72px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.secure-note { margin-top: 8px; text-align: center; font-size: 13px; color: var(--text3); }
+.flash-msg { padding: 10px 12px; margin-bottom: 10px; border-radius: 12px; border: 1px solid var(--red); color: var(--red); font-size: 14px; }
+html body .c-page .ap-hint, html body .c-page #etelpay-status, html body .c-page #coupon-msg { font-size: 13px; color: var(--text2); }
+.ap-wrap { position: relative; margin-bottom: 8px; }
+.ap-search-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-search-row .form-input { flex: 1; min-width: 160px; }
+.ap-results { display: none; position: absolute; z-index: 500; top: 100%; left: 0; right: 0; max-height: 220px; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(6,18,48,.18); }
+.ap-result, .ap-result-empty { min-height: 44px; padding: 10px 12px; font-size: 14px; color: var(--text); cursor: pointer; border-bottom: 1px solid var(--border); }
+.ap-locate-btn { min-height: 48px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--gold-text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ap-map { height: 220px; margin-top: 8px; border: 1px solid var(--border); border-radius: 12px; position: relative; z-index: 1; }
+.c-page .eg-policy-links, html body .c-page .eg-policy-links * { font-size: 14px !important; }
+html body .c-page .eg-policy-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+@media (min-width: 900px) { .checkout-grid, .c-cols { grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; } }

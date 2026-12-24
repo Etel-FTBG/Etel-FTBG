@@ -54,7 +54,7 @@ final class CheckoutController
         // seller in the cart can't be paid, don't offer the wallet option
         // at all rather than letting checkout fail after the customer's
         // money is already held.
-        $walletUsable = $etelPayMerchantPhone !== null;
+        $walletUsable = \App\Core\PaymentMethods::walletOpen() && $etelPayMerchantPhone !== null;
         foreach ($sellerBreakdown as $s) {
             if (empty($s['phone'])) { $walletUsable = false; break; }
         }
@@ -244,6 +244,10 @@ final class CheckoutController
         $paymentMap = ['chapa'=>'bank_transfer','telebirr'=>'telebirr','cbe'=>'cbe_birr','cod'=>'cash','etel_pay'=>'etel_pay'];
         $rawPayment = $_POST['payment'] ?? 'cod';
         $payment    = $paymentMap[$rawPayment] ?? 'cash';
+        if ($payment === 'etel_pay' && !\App\Core\PaymentMethods::walletOpen()) {
+            $this->auth->flash('error', t('pay.wallet_refused'));
+            redirect('/checkout');
+        }
 
         if ($name === '' || $city === '' || $address === '') {
             $this->auth->flash('error', 'Please fill in all required shipping fields.');

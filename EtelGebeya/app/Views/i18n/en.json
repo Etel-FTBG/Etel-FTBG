@@ -1252,5 +1252,12 @@
     "shop.opens": "Opens",
     "shop.closes": "Closes",
     "shop.save": "Save shop page",
-    "shop.saved": "Shop page saved."
+    "shop.saved": "Shop page saved.",
+    "pay.soon": "Coming soon",
+    "pay.wallet_soon": "ETEL Pay wallet (coming soon)",
+    "pay.wallet_refused": "ETEL Pay is coming soon. Please choose another way to pay.",
+    "cart.sold_by": "Sold by",
+    "checkout.courier": "ETEL courier delivery",
+    "checkout.courier_note": "Shops in this order: :n. The price is set by your map pin.",
+    "cart.delivery_estimate": "Delivery (estimate)"
 }
