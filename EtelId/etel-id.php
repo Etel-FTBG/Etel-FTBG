@@ -68,6 +68,8 @@ $includes = array(
     'includes/etel-logo-b64.php',
     'includes/class-etelid-db.php',
     'includes/class-etelid-ui.php',             /* Premium v2: icons from the ETEL sprite */
+    'includes/class-etelid-card.php',           /* Premium v2: the one premium card */
+    'includes/class-etelid-score.php',          /* Premium v2: account safety score */
     'includes/class-etelid-labels.php',         /* readable company / role names, footer site */
     'includes/class-etelid-biometric.php',      /* NEW v3.0.0 */
     'includes/class-etelid-webauthn.php',       /* NEW v3.12.0 — real device Face ID/Touch ID/fingerprint via WebAuthn */

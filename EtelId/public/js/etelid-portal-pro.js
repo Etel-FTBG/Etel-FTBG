@@ -31,13 +31,6 @@
       var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'p-theme-btn';
       right.insertBefore(btn, right.querySelector('.p-signout') || null);
     }
-    var wrap = document.querySelector('.p-wrap');
-    if (wrap && !wrap.querySelector('.p-hero') && cfg.name) {
-      var av = cfg.photo ? '<img src="' + esc(cfg.photo) + '" alt="">' : esc(cfg.initials || '');
-      var h = document.createElement('section'); h.className = 'p-hero';
-      h.innerHTML = '<div class="p-hero-row"><div class="p-hero-av">' + av + '</div><div><div class="eyebrow">Etel Group member</div><h2>Welcome, ' + esc(cfg.name) + '</h2><p>' + esc(cfg.id || '') + ' · your digital identity across every Etel company</p></div></div>';
-      wrap.insertBefore(h, wrap.firstChild);
-    }
     paint(read());
   }
   document.addEventListener('click', function (e) {
