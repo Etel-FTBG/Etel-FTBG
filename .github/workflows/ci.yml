@@ -449,6 +449,7 @@ jobs:
           python3 delivery/tests/ci/check_driver_limit.py
           python3 delivery/tests/ci/check_driver_docs.py
           python3 delivery/tests/ci/check_driver_hail.py
+          python3 delivery/tests/ci/check_driver_d11.py
           python3 delivery/tests/ci/check_ride_r10.py
           python3 delivery/tests/ci/check_ride_r11.py
           python3 delivery/tests/ci/check_ride_sms_other.py

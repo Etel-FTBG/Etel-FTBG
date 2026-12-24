@@ -28,13 +28,7 @@ function api(action, body) {
 var cur = null, hidden = '';
 function css() {
   if (document.getElementById('dfx-css')) return;
-  var s = document.createElement('style'); s.id = 'dfx-css';
-  s.textContent = '#dfx{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:8500;width:min(440px,calc(100vw - 20px));padding:12px 14px;border-radius:16px;font-family:Outfit,sans-serif;background:linear-gradient(180deg,#26210f,#14110a);border:1px solid rgba(212,175,55,.65);box-shadow:0 10px 30px rgba(0,0,0,.45)}' +
-    '#dfx *{color:#F4EBD0 !important;-webkit-text-fill-color:#F4EBD0 !important}#dfx b{font-size:14.5px;color:#F6E7B0 !important;-webkit-text-fill-color:#F6E7B0 !important}' +
-    '#dfx .dfx-t{font-size:12.5px;margin-top:4px;line-height:1.45}#dfx .dfx-r{display:flex;gap:8px;margin-top:10px}' +
-    '#dfx button{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(212,175,55,.5);background:transparent;font:inherit;font-weight:700;font-size:13px;cursor:pointer}' +
-    '#dfx button.go{border:0;background:linear-gradient(135deg,#FFE9A8,#D4AF37);color:#1a1a2e !important;-webkit-text-fill-color:#1a1a2e !important}';
-  document.head.appendChild(s);
+  /* the look is in css/driver-waiting.css (flat, light and dark) */
 }
 function paint() {
   var old = document.getElementById('dfx');

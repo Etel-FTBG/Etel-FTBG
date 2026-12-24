@@ -15,12 +15,12 @@ var T = {
   en: { wait: 'Waiting for approval', waitp: 'Thank you. An ETEL admin is checking your details. You can start working as soon as you are approved. We check again by ourselves.',
     need: 'The admin needs', note: 'Note from the admin', sent: 'You sent new details. The admin will check them.', fix: 'Fix my documents', again: 'Check again', out: 'Sign out',
     ph_t: 'Vehicle pictures', ph_p: 'Send a clear picture of each side of your vehicle.', front: 'Front', side: 'Side', back: 'Back', tap: 'Tap to take a picture', save: 'Send pictures', cancel: 'Cancel',
-    up: 'Uploading...', need3: 'Add all three pictures first.', saved: 'Pictures sent.', fail: 'Could not send. Try again.',
+    added: 'Added', up: 'Uploading...', need3: 'Add all three pictures first.', saved: 'Pictures sent.', fail: 'Could not send. Try again.',
     selfie: 'selfie', licence_photo: 'licence photo', licence_details: 'licence name, number or date of birth', plate: 'plate number', vehicle: 'vehicle type and details', vehicle_photos: 'vehicle photos', other: 'something else (see the note)' },
   am: { wait: 'ማረጋገጫ በመጠበቅ ላይ', waitp: 'አመሰግናለሁ። የኢቴል አስተዳዳሪ መረጃዎን እየፈተሸ ነው። ሲፀድቁ ወዲያው መሥራት ይችላሉ። በራስ-ሰር እንደግማለን።',
     need: 'አስተዳዳሪው የሚፈልገው', note: 'ከአስተዳዳሪው ማስታወሻ', sent: 'አዲስ መረጃ ልከዋል። አስተዳዳሪው ይመለከታል።', fix: 'ሰነዶቼን አስተካክል', again: 'እንደገና ፈትሽ', out: 'ውጣ',
     ph_t: 'የመኪና ፎቶዎች', ph_p: 'የመኪናዎን እያንዳንዱን ጎን በግልጽ ፎቶ ይላኩ።', front: 'ፊት', side: 'ጎን', back: 'ኋላ', tap: 'ፎቶ ለማንሳት ይንኩ', save: 'ፎቶዎችን ላክ', cancel: 'ተው',
-    up: 'በመጫን ላይ...', need3: 'መጀመሪያ ሦስቱንም ፎቶ ይጨምሩ።', saved: 'ፎቶዎች ተልከዋል።', fail: 'መላክ አልተቻለም። እንደገና ይሞክሩ።',
+    added: 'ታክሏል', up: 'በመጫን ላይ...', need3: 'መጀመሪያ ሦስቱንም ፎቶ ይጨምሩ።', saved: 'ፎቶዎች ተልከዋል።', fail: 'መላክ አልተቻለም። እንደገና ይሞክሩ።',
     selfie: 'ሴልፊ', licence_photo: 'የመንጃ ፈቃድ ፎቶ', licence_details: 'የመንጃ ፈቃድ ስም፣ ቁጥር ወይም የትውልድ ቀን', plate: 'የታርጋ ቁጥር', vehicle: 'የመኪና ዓይነትና ዝርዝር', vehicle_photos: 'የመኪና ፎቶዎች', other: 'ሌላ (ማስታወሻውን ይመልከቱ)' }
 };
 var STEP = { vehicle: 1, plate: 2, licence_details: 3, licence_photo: 3, selfie: 4, other: 1 };
@@ -47,14 +47,7 @@ function flag(on) { try { if (on) localStorage.setItem(KEY, '1'); else localStor
 function flagged() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
 
 /* ---------- the waiting card ---------- */
-function cardCss() {
-  if (document.getElementById('dw-css')) return;
-  var st = document.createElement('style'); st.id = 'dw-css';
-  st.textContent = '#dw-box,#dw-box *{color:#F4EBD0 !important;-webkit-text-fill-color:#F4EBD0 !important;background-image:none}' +
-    '#dw-box h2{color:#F2CC6B !important;-webkit-text-fill-color:#F2CC6B !important}' +
-    '#dw-box button.go{background-image:linear-gradient(135deg,#FFE9A8,#D4AF37) !important;color:#1c1500 !important;-webkit-text-fill-color:#1c1500 !important}';
-  document.head.appendChild(st);
-}
+function cardCss() { /* the look is in css/driver-waiting.css (flat, light and dark) */ }
 function card() {
   cardCss();
   var box = document.getElementById('dw-box');
@@ -62,24 +55,23 @@ function card() {
   if (!box) {
     box = document.createElement('div'); box.id = 'dw-box';
     box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'dw-title');
-    box.style.cssText = 'position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:linear-gradient(160deg,#121021,#2b2147 60%,#5a4510);color:#f4efe0;font-family:system-ui,sans-serif';
+    box.className = 'dw-box';
     document.body.appendChild(box);
   }
   box.style.display = 'flex';
   var extra = '', canFix = false;
-  if (FIXREQ && FIXREQ.status === 'resubmitted') extra = '<p style="margin:0 0 14px;padding:10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:13.5px">' + esc(tx('sent')) + '</p>';
+  if (FIXREQ && FIXREQ.status === 'resubmitted') extra = '<p class="dw-note">' + esc(tx('sent')) + '</p>';
   else if (FIXREQ && FIXREQ.status === 'open') {
     canFix = true;
-    extra = '<div style="margin:0 0 14px;padding:10px;border-radius:10px;background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.5);font-size:13.5px;text-align:left"><b>' + esc(tx('need')) + ':</b> ' +
+    extra = '<div class="dw-need"><b>' + esc(tx('need')) + ':</b> ' +
       esc((FIXREQ.items || []).map(function (k) { return tx(k); }).join(', ')) + '.' + (FIXREQ.note ? '<br>' + esc(tx('note')) + ': ' + esc(FIXREQ.note) : '') + '</div>';
   }
-  var b = 'width:100%;padding:13px;border-radius:12px;font-size:15px;cursor:pointer;font-weight:700;';
-  box.innerHTML = '<div style="max-width:380px;width:100%;text-align:center"><div style="font-size:54px;margin-bottom:8px">&#9203;</div>' +
-    '<h2 id="dw-title" style="margin:0 0 8px;font-size:22px;color:#F2CC6B">' + esc(tx('wait')) + '</h2>' +
-    '<p style="margin:0 0 14px;line-height:1.5;opacity:.88">' + esc(tx('waitp')) + '</p>' + extra +
-    (canFix ? '<button type="button" class="go" data-dw="fix" style="' + b + 'border:0;margin-bottom:10px;background:linear-gradient(135deg,#FFE9A8,#D4AF37);color:#1c1500">' + esc(tx('fix')) + '</button>' : '') +
-    '<button type="button" data-dw="again" style="' + b + 'border:1px solid rgba(212,175,55,.6);background:transparent;color:inherit">' + esc(tx('again')) + '</button>' +
-    '<button type="button" data-dw="out" style="' + b + 'margin-top:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-weight:500;font-size:14px;padding:12px">' + esc(tx('out')) + '</button></div>';
+  box.innerHTML = '<div class="dw-in"><span class="dw-ico"><svg class="dw-svg" aria-hidden="true" width="28" height="28"><use href="../img/etel-icons.svg#i-clock"/></svg></span>' +
+    '<h2 id="dw-title" class="dw-h">' + esc(tx('wait')) + '</h2>' +
+    '<p class="dw-p">' + esc(tx('waitp')) + '</p>' + extra +
+    (canFix ? '<button type="button" class="dw-b go" data-dw="fix">' + esc(tx('fix')) + '</button>' : '') +
+    '<button type="button" class="dw-b' + (canFix ? '' : ' go') + '" data-dw="again">' + esc(tx('again')) + '</button>' +
+    '<button type="button" class="dw-b" data-dw="out">' + esc(tx('out')) + '</button></div>';
 }
 
 /* ---------- loading ---------- */
@@ -135,25 +127,13 @@ window.etelDriverWaitFix = function (items) {
 };
 
 /* ---------- vehicle pictures panel ---------- */
-function phCss() {
-  if (document.getElementById('dwp-css')) return;
-  var s = document.createElement('style'); s.id = 'dwp-css';
-  s.textContent = '#dwp,#dwp *{color:#F4EBD0 !important;-webkit-text-fill-color:#F4EBD0 !important}#dwp h3{color:#F2CC6B !important;-webkit-text-fill-color:#F2CC6B !important}#dwp .dwp-m{color:#ffb4a8 !important;-webkit-text-fill-color:#ffb4a8 !important}#dwp .go,#dwp .go *{color:#1c1500 !important;-webkit-text-fill-color:#1c1500 !important}#dwp{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.75);font-family:system-ui,sans-serif}' +
-    '#dwp .dwp-b{width:100%;max-width:400px;max-height:94vh;overflow:auto;border-radius:18px;padding:18px;background:#16141f;color:#f4efe0;border:1px solid rgba(212,175,55,.5)}' +
-    '#dwp h3{margin:0 0 6px;color:#F2CC6B;font-size:19px}#dwp p{margin:0 0 12px;font-size:13.5px;opacity:.85}' +
-    '#dwp .dwp-s{display:block;margin-bottom:10px;padding:10px;border:1px dashed rgba(212,175,55,.6);border-radius:12px;cursor:pointer;font-size:14px}' +
-    '#dwp .dwp-s img{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-top:8px}#dwp .dwp-s small{display:block;opacity:.7;margin-top:2px}' +
-    '#dwp input[type=file]{display:none}#dwp .dwp-m{min-height:18px;font-size:13px;color:#ffb4a8;margin-bottom:8px}' +
-    '#dwp button{width:100%;padding:12px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px}' +
-    '#dwp .go{border:0;background:linear-gradient(135deg,#FFE9A8,#D4AF37);color:#1c1500}#dwp .no{border:1px solid rgba(255,255,255,.3);background:transparent;color:#f4efe0;font-weight:500}';
-  document.head.appendChild(s);
-}
+function phCss() { /* the look is in css/driver-waiting.css */ }
 function phMsg(t) { var m = document.getElementById('dwp-msg'); if (m) m.textContent = t || ''; }
 function phDraw() {
   var w = document.getElementById('dwp'); if (!w) return;
   ['front', 'side', 'back'].forEach(function (k) {
     var s = w.querySelector('[data-dwp-slot="' + k + '"]'); if (!s) return;
-    s.querySelector('small').textContent = PH[k] ? '✓' : tx('tap');
+    s.querySelector('small').textContent = PH[k] ? tx('added') : tx('tap');
     var im = s.querySelector('img');
     if (PH[k] && !im) { im = document.createElement('img'); im.alt = ''; s.appendChild(im); }
     if (im) im.src = PH[k];
@@ -164,7 +144,7 @@ function openPhotos() {
   var w = document.getElementById('dwp'); if (w) w.remove();
   w = document.createElement('div'); w.id = 'dwp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
   var slots = ['front', 'side', 'back'].map(function (k) {
-    return '<label class="dwp-s" data-dwp-slot="' + k + '"><b>' + esc(tx(k)) + '</b><small>' + esc(tx('tap')) + '</small><input type="file" accept="image/*" data-dwp-file="' + k + '"></label>';
+    return '<label class="dwp-s" data-dwp-slot="' + k + '"><b>' + esc(tx(k)) + '</b><small>' + esc(tx('tap')) + '</small><input type="file" accept="image/*" hidden data-dwp-file="' + k + '"></label>';
   }).join('');
   w.innerHTML = '<div class="dwp-b"><h3>' + esc(tx('ph_t')) + '</h3><p>' + esc(tx('ph_p')) + '</p>' + slots +
     '<div class="dwp-m" id="dwp-msg"></div><button type="button" class="go" data-dwp="save">' + esc(tx('save')) + '</button><button type="button" class="no" data-dwp="close">' + esc(tx('cancel')) + '</button></div>';
