@@ -1,0 +1,21 @@
+/* ETEL Agent - A8: Application being checked. A vertical timeline (done, in progress, next, not approved) and the two buttons.
+   Green = done, the gold line = now, red = not approved only. Loaded after agent-partners.css. Nothing decorative. */
+.tlv{padding-top:6px}
+.tl-list{list-style:none;margin:18px 0 0;padding:0}
+.tl-s{position:relative;display:flex;align-items:flex-start;gap:14px;padding:0 0 22px}
+.tl-s:last-child{padding-bottom:4px}
+.tl-s::before{content:"";position:absolute;inset-inline-start:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+.tl-s:last-child::before{display:none}
+.tl-s.done::before{background:var(--ok)}
+.tl-dot{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink2);position:relative;z-index:1}
+.tl-dot svg{width:20px;height:20px}
+.tl-s.done .tl-dot{background:var(--ok);border-color:var(--ok);color:var(--page)}
+.tl-s.now .tl-dot{border-color:#B8860B;background:var(--tint);color:var(--gold-t)}
+.tl-s.bad .tl-dot{background:var(--bad);border-color:var(--bad);color:var(--page)}
+.tl-t{flex:1;min-width:0;padding-top:2px}
+.tl-t b{display:block;font:700 16px/1.3 var(--body);color:var(--ink)}
+.tl-t small{display:block;margin-top:2px;font:400 14px/1.4 var(--body);color:var(--ink2)}
+.tl-s.next .tl-t b{color:var(--ink2)}
+.tl-l{flex:none;margin-top:4px;font:600 13px var(--body);color:var(--ink2)}
+.tl-s.done .tl-l{color:var(--ok)}.tl-s.now .tl-l{color:var(--gold-t)}.tl-s.bad .tl-l{color:var(--bad)}
+.tl-acts{margin-top:18px}
