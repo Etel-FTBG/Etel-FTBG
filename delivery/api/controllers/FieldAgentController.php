@@ -16,6 +16,7 @@ require_once __DIR__ . '/../lib/fa_core.php';
 require_once __DIR__ . '/../lib/fa_risk.php';
 require_once __DIR__ . '/../lib/fa_earnings.php';
 require_once __DIR__ . '/../lib/fa_insights.php';
+require_once __DIR__ . '/../lib/fa_riders.php';
 
 if (!function_exists('fa_agent_of')) {
 
@@ -213,6 +214,8 @@ case 'fa_agent_referrals': {
                         WHERE r.agent_id = ? ORDER BY r.id DESC LIMIT 100");
     $q->execute(array($a['id']));
     $out = array();
+    // trips so far toward the repeat bonus, for each rider still inside the window (read-only, added for the Riders tab)
+    $prog = $a['status'] === 'approved' ? fa_riders_progress($pdo, $a['id'], fa_settings($pdo)) : array();
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $eq = $pdo->prepare("SELECT kind, amount, status, reason_code, payable_at FROM fa_earnings WHERE referral_id = ? AND kind <> 'clawback' ORDER BY id");
         $eq->execute(array($r['id']));
@@ -225,7 +228,8 @@ case 'fa_agent_referrals': {
         }
         $st = $r['status'] === 'claimed' ? 'waiting' : ($r['status'] === 'expired' ? 'expired' : ($r['status'] === 'rejected' ? 'rejected' : 'active'));
         $out[] = array('id' => intval($r['id']), 'rider' => fa_mask_phone($r['rider_phone']), 'claimed_at' => $r['claimed_at'], 'status' => $st,
-                       'reason' => $st === 'rejected' ? fa_agent_view_reason($r['reject_code']) : '', 'earnings' => $items);
+                       'reason' => $st === 'rejected' ? fa_agent_view_reason($r['reject_code']) : '', 'earnings' => $items,
+                       'progress' => isset($prog[intval($r['id'])]) ? $prog[intval($r['id'])] : null);
     }
     ok(array('referrals' => $out));
     break;
