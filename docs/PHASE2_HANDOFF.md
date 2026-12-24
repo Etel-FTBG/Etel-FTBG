@@ -1369,3 +1369,65 @@ Order, one draft PR each:
 - Y6 History (P9).
 - Y7 Limits and safety + Report a problem (P10).
 - Y8 Desktop wallet (`pay-desktop.css/js`) in the same look; the admin console later, after Dagi asks.
+
+## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
+
+All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
+marked ready and merged; after each merge a zip of ONLY the changed app files was sent (`ETEL_C0.zip` to `ETEL_C9.zip`,
+plus `ETEL_C5_fix.zip`). Dagi uploads one app at a time with a `.bak` copy first. Nothing was tested on the live site, on
+a real phone, or with the real Google map: say so every time.
+
+| Step | What | PR |
+|---|---|---|
+| C0 | Live bugs (floating buttons, popups, ETEL Pay "coming soon" words) + safety net script | #1262 |
+| C1 | Frame: Deliver-to header, cart, menu sheet, 5 tabs | #1264 |
+| C2 | Home: hero, round categories, Order again, Popular near you; server `customer_get_promos` | #1267 |
+| C6 | Track: map, big arrival time, status words, QR scan, help, no-signal bar | #1271 |
+| C5 | Checkout: one page, radio pay list, totals without a fee percent, one gold Place order | #1274, fix #1275 |
+| C3 | Shop: cover + logo, one info line, Popular cards, menu rows, gold cart bar on top | #1276 |
+| C4 | Item: big photo, extras, stepper, sticky gold Add | #1278 |
+| C11 | Home dishes: Popular dishes, Best price, Ready in 20 min (new step, asked by Dagi) | #1280 |
+| C7 | Delivered page + rating sheet | #1282 |
+| C8 | Orders (one main action + "..." menu) + Favorites | #1284 |
+| C10 | Profile drawer, points sheet, no-signal bar, "nothing open" card | #1285 |
+| C12 | Messages, Payments, Addresses, Referrals, Settings, Notifications + their forms | #1287 |
+| C9 | Send a package: CSS only, `customer-package*.js` untouched | #1343 |
+
+### How it is built (keep doing it this way)
+- NEW additive files loaded last, in number order in `customer.html`: `css/customer-cN.css` and `js/customer-cN.js`
+  (c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12). `js/customer.js` got only new words (EN + AM keys), never logic.
+  The CI check of every step requires its css to be among the `customer-cN.css` files, in number order, and last.
+- JS layers WRAP the existing functions on `window` (for example `window.loadOrders`, `window.toggleProfile`,
+  `window.openItemDetail`, `window.custShowModal`) and re-arrange the DOM they draw. `EtelActions` finds `data-act` names
+  through `window[name]` at CALL time, so a wrapped function still works from every button. Buttons are MOVED, never
+  re-created, so their `data-act` and ids keep working. `let` globals (`itemsCache`, `_sgOnline`, `_rate`...) are reachable by
+  bare name from the layers.
+- No inline scripts, no `onclick=` (CSP check). New files stay under 30KB. Nothing under 13px, no gradients, no emoji
+  (C0's runtime script turns old emoji into sprite icons and flattens old gradients as a safety net).
+- `check_old_phone_regex.py` forbids `\p{...}` regex in JS (old phones): use manual character checks.
+- Every step has `delivery/tests/ci/check_customer_cN.py` (in `ci.yml`, added by hand; it compares the money, cart and
+  order functions of `customer.js` with the merge base so a restyle cannot change them) and a browser test
+  `delivery/tests/ui_customer_cN.js` (run by hand, NOT in CI): `NODE_PATH=/opt/node22/lib/node_modules node delivery/tests/ui_customer_cN.js [shots-folder]`.
+  The tests mock `boot.php`, cover light/dark, English/Amharic, 390px, and were written FIRST (each failed on the old code).
+- `sw.js` `CACHE_NAME` is bumped by each step and must be higher than main's value (other chats bump it too). It was `etel-v452` after C9.
+- Server changes: only C2 (`customer_get_promos`, read-only, `tests/customer_promos_smoke.py`). Everything else is front end.
+
+### Decisions made with Dagi
+- Gold `#F6C22B` fill = the ONE main button + money. Selected things get a gold LINE `#B8860B` and tint `#FDF3D3`; text links `#8A6100`; dark mode `#F6C22B` on `#2C2715`.
+- Never show a fee percent (checkout totals are amounts). Amharic money is "ብር".
+- Removed on purpose: the "PREMIUM MEMBER" badge (shown to everyone), the hard-coded promo cards (PREMIUM50 / FREEDEL / WEEKEND2X), the app-footer links on Home (they live in the Menu).
+- NOT built (needs a go): a tip after delivery (the tip is at checkout), an ETEL Plus plan, any new money feature.
+
+### Not done, and why (each needs a small read-only server action with a test, or data)
+- "Often ordered with" on the item page (no data), "nearest first" on Home (no distance on items).
+- Recently ordered DISHES per customer (the order list has no dish lines; the Home "Order again" row covers whole orders).
+- Delivery price and "open until" on the shop page (no such fields on the items API).
+- Fasting (ጾም) card on Home: no item is tagged as fasting food yet.
+- All Amharic words in these steps are a DRAFT until a native speaker checks them.
+- "Street Hail" and "Be a Driver" are still small text links on Home (old links kept so nothing is lost).
+
+### Traps found
+- UI tests: seed `etel_area_v1`, `etel_area_list_v1`, `etel_customer_onboarded_v1` in localStorage, block service workers, mock `boot.php`, and CLICK real buttons or call real functions. Make old-code failures clean (short timeouts, safe evaluate).
+- To prove a test fails on old code: `git worktree add <dir> origin/main`, copy the new test in, run it, remove the worktree.
+- A modal opened with `custShowModal` is `#cust-modal-bg`; the shared `openModal` (rating, report an issue) is `#modal`; the cart drawer is `#cart-overlay` (z-index 400) and the cart bar is `#cart-bar` (raised to 355 while the shop page is open).
+- The Place order message used to sit far above the sticky button (found on Dagi's phone after C5): checkout messages now also show right above the button.
