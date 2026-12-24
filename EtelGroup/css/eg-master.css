@@ -14,7 +14,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; margin-left: auto; margin-right: auto; }
 
 /* M1: navy top bar */
-html body nav#nav, html body nav#nav.scrolled { height: 64px; padding: 0 max(12px, calc((100% - 1200px) / 2)); gap: 8px; background: #061230; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; opacity: 1; transform: none; animation: none; }
+html body nav#nav, html body nav#nav.scrolled, html[data-theme] body nav#nav.scrolled { height: 64px; padding: 0 max(12px, calc((100% - 1200px) / 2)); gap: 8px; background: #061230; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; opacity: 1; transform: none; animation: none; }
 #nav .nav-logo { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; color: #fff; text-decoration: none; }
 #nav .eg-brand-coin { width: 40px; height: 40px; border-radius: 50%; }
 #nav .eg-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
@@ -80,4 +80,45 @@ html body #hero.eg-hero h1 .accent { color: #F6C22B; -webkit-text-fill-color: #F
   .eg-phone { position: absolute; top: 385px; width: 210px; margin: 0; border-width: 8px; border-radius: 40px; }
   .eg-phone-a { left: 30px; }
   .eg-phone-b { right: 30px; }
+}
+/* M3: what do you need now + one account */
+html body #services { padding: 40px 0; background: #fff !important; }
+html body #services::before, html body #services::after { display: none; }
+html[data-theme="dark"] body #services { background: #0D0F14 !important; }
+.eg-need { max-width: 1200px; margin: 0 auto; padding: 0 20px; text-align: left; }
+.eg-need h2 { margin: 0; font: 700 32px/1.15 var(--font-head); color: #061230; }
+.eg-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+.eg-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: 160px; padding: 14px; border: 1px solid #E3E6EE; border-radius: 18px; background: #fff; color: #061230; text-decoration: none; }
+.eg-tile[hidden] { display: none; }
+.eg-tile img { width: 64px; height: 64px; object-fit: contain; }
+.eg-tile-ic { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 16px; background: #FDF3D3; color: #8A6100; }
+.eg-tile-ic .eg-ic { width: 28px; height: 28px; }
+.eg-tile b { margin-top: auto; padding-top: 10px; font: 700 16px var(--font-body); }
+.eg-tile > span:not(.eg-tile-ic):not(.eg-go) { font-size: 14px; color: #4A5675; }
+.eg-tile.eg-tile-main > span:not(.eg-go) { color: #C9D0E0; }
+.eg-go { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #F2F4F8; color: #4A5675; }
+.eg-go .eg-ic { width: 16px; height: 16px; }
+.eg-tile-main { background: #061230; border-color: #061230; color: #fff; }
+.eg-tile-main > span:not(.eg-go) { color: #C9D0E0; }
+.eg-tile-main .eg-go { background: #F6C22B; color: #061230; }
+.eg-account { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; margin-top: 24px; padding: 20px; border-radius: 18px; background: #FDF3D3; color: #061230; scroll-margin-top: 80px; }
+.eg-account h3 { margin: 0; font: 700 20px/1.25 var(--font-head); color: #061230; }
+.eg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.eg-chip { padding: 4px 12px; border-radius: 20px; background: #fff; font-size: 14px; color: #4A5675; }
+.eg-chip.is-live { color: #0B6B3A; font-weight: 700; }
+.eg-btn-navy { grid-column: 1 / -1; background: #061230; color: #fff; }
+html[data-theme="dark"] .eg-need h2 { color: #fff; }
+html[data-theme="dark"] .eg-tile { background: #171A22; border-color: #2A2F3C; color: #fff; }
+html[data-theme="dark"] .eg-tile > span:not(.eg-tile-ic):not(.eg-go) { color: #C9D0E0; }
+html[data-theme="dark"] .eg-tile-main { background: #061230; border-color: #2A3A6B; }
+html[data-theme="dark"] .eg-go { background: #232733; color: #C9D0E0; }
+html[data-theme="dark"] .eg-tile-main .eg-go { background: #F6C22B; color: #061230; }
+@media (min-width: 1000px) {
+  html body #services { padding: 72px 0; }
+  .eg-need h2 { font-size: 40px; }
+  .eg-tiles { grid-template-columns: 2fr 1fr 1fr 1fr; gap: 16px; }
+  .eg-tile { min-height: 220px; padding: 20px; }
+  .eg-tile img { width: 90px; height: 90px; }
+  .eg-account { grid-template-columns: 64px 1fr auto; padding: 32px; }
+  .eg-btn-navy { grid-column: auto; }
 }

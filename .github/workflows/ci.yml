@@ -322,6 +322,7 @@ jobs:
           python3 delivery/tests/ci/check_master_m0.py
           python3 delivery/tests/ci/check_master_m1.py
           python3 delivery/tests/ci/check_master_m2.py
+          python3 delivery/tests/ci/check_master_m3.py
           python3 delivery/tests/ci/check_courier_docs.py
           python3 delivery/tests/ci/check_admin_boards.py
           python3 delivery/tests/ci/check_admin_nav.py

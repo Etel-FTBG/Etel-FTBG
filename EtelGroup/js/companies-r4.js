@@ -160,10 +160,10 @@
   function renderCoCardGrid(companies) {
     var liveEl = document.getElementById('companies-grid-live');
     var soonEl = document.getElementById('companies-grid-soon');
-    if (!liveEl || !soonEl) return;
+    if (!soonEl) return;   // the live companies are the tiles at the top now (js/eg-master.js)
     var live = companies.filter(function (c) { return c.status === 'live'; });
     var soon = companies.filter(function (c) { return c.status !== 'live'; });
-    liveEl.innerHTML = live.map(coCardHtml).join('');
+    if (liveEl) liveEl.innerHTML = live.map(coCardHtml).join('');
     soonEl.innerHTML = soon.map(coCardHtml).join('');
     var gl = document.getElementById('co-group-live'), gs = document.getElementById('co-group-soon');
     if (gl) gl.style.display = live.length ? '' : 'none';

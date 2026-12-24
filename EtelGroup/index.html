@@ -144,7 +144,7 @@
 <link rel="stylesheet" href="/EtelGroup/css/eg-legal.css?v=1">
 <link rel="stylesheet" href="/EtelGroup/css/eg-apps.css?v=4">
 <link rel="stylesheet" href="/EtelGroup/css/eg-companies-orb.css?v=5">
-<link rel="stylesheet" href="/EtelGroup/css/eg-master.css?v=3">
+<link rel="stylesheet" href="/EtelGroup/css/eg-master.css?v=4">
 <script src="/EtelGroup/js/eg-master-theme.js?v=2"></script>
 </head>
 <body>
@@ -162,7 +162,7 @@
   </a>
   <ul class="nav-links" role="list">
     <li><a href="#services" data-en="Services" data-am="አገልግሎቶች">Services</a></li>
-    <li><a href="#etel-id" data-en="Etel-ID" data-am="ኢትኤል-ኢዲ">Etel-ID</a></li>
+    <li><a href="#account" data-en="Etel-ID" data-am="ኢትኤል-ኢዲ">Etel-ID</a></li>
     <li><a href="#contact" data-en="Work with us" data-am="ከእኛ ጋር ይስሩ">Work with us</a></li>
     <li><a href="#about" data-en="About" data-am="ስለ እኛ">About</a></li>
     <li><a href="#contact" data-en="Contact" data-am="ያግኙን">Contact</a></li>
@@ -189,7 +189,7 @@
   <p class="mob-section-label">Navigation</p>
   <button type="button" class="theme-toggle theme-toggle-mob" data-theme-toggle aria-label="Switch to light mode"></button>
   <a class="mob-nav-link" href="#services" onclick="closeMob()"><span data-en="Services" data-am="አገልግሎቶች">Services</span> <span class="mob-arrow">→</span></a>
-  <a class="mob-nav-link" href="#etel-id" onclick="closeMob()"><span data-en="Etel-ID" data-am="ኢትኤል-ኢዲ">Etel-ID</span> <span class="mob-arrow">→</span></a>
+  <a class="mob-nav-link" href="#account" onclick="closeMob()"><span data-en="Etel-ID" data-am="ኢትኤል-ኢዲ">Etel-ID</span> <span class="mob-arrow">→</span></a>
   <a class="mob-nav-link" href="#contact" onclick="closeMob()"><span data-en="Work with us" data-am="ከእኛ ጋር ይስሩ">Work with us</span> <span class="mob-arrow">→</span></a>
   <a class="mob-nav-link" href="#about" onclick="closeMob()"><span data-en="About" data-am="ስለ እኛ">About</span> <span class="mob-arrow">→</span></a>
   <a class="mob-nav-link" href="#contact" onclick="closeMob()"><span data-en="Contact" data-am="ያግኙን">Contact</span> <span class="mob-arrow">→</span></a>
@@ -257,38 +257,29 @@
 ════════════════════════════════════════ -->
 <section id="services">
 
-  <!-- Section header -->
-  <div class="sec-header">
-    <p class="sec-eyebrow js-reveal">Our Subsidiaries &nbsp;·&nbsp; ዘርፎቻችን</p>
-    <h2 class="sec-title js-reveal">Our Companies.<br><span class="accent">One Vision.</span></h2>
-    <p class="sec-title-eth js-reveal">የእኛ ኩባንያዎች። አንድ ራዕይ።</p>
-    <div class="sec-rule js-reveal"></div>
-  </div>
-
-  <!-- The ETEL Group logo in its slowly turning ring, then the companies (cards drawn by js/companies-r4.js, each with the same ring) -->
-  <div class="co-hub">
-    <div class="co-hub-stage">
-      <span class="co-hub-ring" aria-hidden="true"><i style="--a:0deg"></i><i style="--a:60deg"></i><i style="--a:120deg"></i><i style="--a:180deg"></i><i style="--a:240deg"></i><i style="--a:300deg"></i></span>
-      <img class="co-hub-img" src="/EtelGroup/icons/brand/etel-group-master.webp?v=2" width="442" height="442" alt="ETEL Group logo: the blue ኢE mark, ETEL ኢትኤል and GROUP inside a gold ring" loading="lazy" decoding="async">
+  <div class="eg-need">
+    <h2 data-en="What do you need now?" data-am="አሁን ምን ይፈልጋሉ?">What do you need now?</h2>
+    <div class="eg-tiles">
+      <a class="eg-tile eg-tile-main" data-svc="ride" href="/delivery/ride/"><img src="/delivery/agent/veh/bajaj.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><b data-en="Book a ride" data-am="ጉዞ ይዘዙ">Book a ride</b><span data-en="Bajaj and more" data-am="ባጃጅ እና ሌሎች">Bajaj and more</span><span class="eg-go"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-up-right"/></svg></span></a>
+      <a class="eg-tile" data-svc="food" href="/delivery/customer.html"><img src="/EtelGroup/icons/brand/etel-delivery.webp?v=1" alt="" width="64" height="64" loading="lazy" decoding="async"><b data-en="Food and shops" data-am="ምግብ እና ሱቆች">Food and shops</b><span data-en="Delivered to your door" data-am="እስከ በርዎ">Delivered to your door</span><span class="eg-go"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-up-right"/></svg></span></a>
+      <a class="eg-tile" data-svc="package" href="/delivery/customer.html"><span class="eg-tile-ic"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-package"/></svg></span><b data-en="Send a package" data-am="እቃ ይላኩ">Send a package</b><span data-en="Across Hawassa" data-am="በሃዋሳ ውስጥ">Across Hawassa</span><span class="eg-go"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-up-right"/></svg></span></a>
+      <a class="eg-tile" data-svc="gas" href="/Etel-Madeya"><img src="/EtelGroup/icons/brand/etel-madeya.webp?v=1" alt="" width="64" height="64" loading="lazy" decoding="async"><b data-en="Gas · Madeya" data-am="ጋዝ · ማደያ">Gas · Madeya</b><span data-en="Gas and fuel" data-am="ጋዝ እና ነዳጅ">Gas and fuel</span><span class="eg-go"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-up-right"/></svg></span></a>
     </div>
-    <p class="co-hub-cap" data-en="ETEL Group &nbsp;·&nbsp; ኢትኤል ቡድን" data-am="ኢትኤል ቡድን &nbsp;·&nbsp; ETEL Group">ETEL Group &nbsp;·&nbsp; ኢትኤል ቡድን</p>
+
+    <div class="eg-account" id="account">
+      <img src="/EtelGroup/icons/brand/etel-id.webp?v=1" alt="" width="64" height="64" loading="lazy" decoding="async">
+      <div>
+        <h3 data-en="One account for every ETEL service" data-am="ለሁሉም የETEL አገልግሎት አንድ መለያ">One account for every ETEL service</h3>
+        <p class="eg-chips"><span class="eg-chip is-live">Etel-ID · <span data-en="Live" data-am="እየሰራ">Live</span></span><span class="eg-chip">EtelPay · <span data-en="Coming soon" data-am="በቅርቡ">Coming soon</span></span></p>
+      </div>
+      <a class="eg-btn eg-btn-navy" href="/EtelId/etel-id/apply/"><span data-en="Create your Etel-ID" data-am="የEtel-ID መለያ ይፍጠሩ">Create your Etel-ID</span></a>
+    </div>
   </div>
 
-  <!-- Grid -->
-  <!-- Live companies first, then the ones still coming (filled by js/companies-r4.js) -->
-  <div class="co-group co-group-live" id="co-group-live">
-    <h3 class="co-group-title js-reveal"><span class="co-group-dot"></span>Live Now <span class="co-group-eth">&nbsp;·&nbsp; ቀጥታ</span><span class="co-group-count" id="co-count-live"></span></h3>
-    <div class="companies-grid" id="companies-grid-live"></div>
-  </div>
   <div class="co-group co-group-soon" id="co-group-soon" style="display:none">
     <h3 class="co-group-title js-reveal"><span class="co-group-dot"></span>Coming Soon <span class="co-group-eth">&nbsp;·&nbsp; በቅርብ ቀን</span><span class="co-group-count" id="co-count-soon"></span></h3>
     <div class="companies-grid" id="companies-grid-soon"></div>
   </div><!-- /companies groups -->
-
-  <!-- Bottom tagline -->
-  <div class="services-footer js-reveal-footer">
-    <p>Built in Ethiopia &nbsp;·&nbsp; <strong>From Hawassa</strong> &nbsp;·&nbsp; ለኢትዮጵያ ያደረ</p>
-  </div>
 
 </section>
 <!-- ════════════════════════════════════════
@@ -1119,7 +1110,7 @@
 ════════════════════════════════════════ -->
 <script src="/EtelGroup/js/main.js?v=4" defer></script>
 <script src="/EtelGroup/js/eg-apps.js?v=2" defer></script>
-<script src="/EtelGroup/js/companies-r4.js?v=7" defer></script>
+<script src="/EtelGroup/js/companies-r4.js?v=8" defer></script>
 <script src="/EtelGroup/js/site-content-r2.js?v=3" defer></script>
 <script>
   window.ETEL_GROUP_API = '/EtelGroup/api/boot.php';
@@ -1139,5 +1130,6 @@
 
 <script src="/delivery/js/etel-help-fab.js" data-app="group" defer></script>
 <script src="/delivery/js/etel-langs.js?v=13" data-old=".lang-toggle" defer></script><script>document.addEventListener("DOMContentLoaded",function(){try{if(localStorage.getItem("etel_lang")==="am"&&typeof setLang==="function")setLang("am");}catch(e){}});</script>
+<script src="/EtelGroup/js/eg-master.js?v=1"></script>
 </body>
 </html>
