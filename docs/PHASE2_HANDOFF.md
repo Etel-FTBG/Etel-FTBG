@@ -878,6 +878,7 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - The form: bigger fields and buttons, fix fields in red, one gold Send. The banner for an approved courier with an open fix: red box, blue Fix now.
 - Not built: "Sent 12 Dec" dates and the vehicle picture (the API does not return them). Many form labels are not translated yet and stay English.
 - Tests: `tests/ci/check_courier_k9.py` (CI), `tests/ui_courier_k9.js` (by hand).
+- Follow-up (Dagi said yes): `courier/courier-index.html` now also loads `courier-docs.js`, so both courier pages have the documents form and the fix banner. `sw.js` etel-v453.
 - Next: K10 Profile, menu, chat with the customer (not drawn, same look).
 
 

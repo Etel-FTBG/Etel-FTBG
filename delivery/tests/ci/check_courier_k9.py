@@ -15,7 +15,7 @@ for page in ('courier/index.html', 'courier/courier-index.html'):
     need('courier-k9.css?v=1' in t and 'courier-k9.js?v=1' in t, page + ' must load courier-k9.css and courier-k9.js')
     need(t.index('courier-k8.js') < t.index('courier-k9.js'), page + ': courier-k9 must load after courier-k8')
     need(t.index('courier-approval.js') < t.index('courier-k9.js'), page + ': courier-k9 must load after courier-approval')
-    need('courier-docs.js' not in t or t.index('courier-docs.js') < t.index('courier-k9.js'), page + ': courier-k9 must load after courier-docs when the page has it')
+    need('courier-docs.js' in t and t.index('courier-docs.js') < t.index('courier-k9.js'), page + ': courier-docs.js must be loaded, before courier-k9')
 for s in ('cap-box', 'cap-title', 'cdx-cap', 'data-cdx-open', 'k9-docs', 'k9-fixbox', 'courier_docs_get', 'Almost ready', 'Fix my documents', 'Send my documents', 'Change my documents', "'Fix'", "'Needed'"):
     need(s in js, 'courier-k9.js: ' + s)
 need(not re.search(r"action=(?!courier_docs_get)", js) and 'courier_docs_save' not in js, 'courier-k9.js may only ask the existing courier_docs_get')
@@ -31,7 +31,7 @@ for n, t in (('courier-k9.css', css), ('courier-k9.js', js)):
     need(len(t.encode()) < 30000, n + ' too big')
     need(not re.search(r'font-size:\s*(\d|1[0-2])(\.\d+)?px', t), n + ': nothing under 13px')
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
-need(m and int(m.group(1)) >= 452, 'sw.js CACHE_NAME must be etel-v452 or newer')
+need(m and int(m.group(1)) >= 453, 'sw.js CACHE_NAME must be etel-v453 or newer')
 if bad:
     print('FAIL check_courier_k9'); [print(' -', b) for b in bad]; sys.exit(1)
 print('ok check_courier_k9')
