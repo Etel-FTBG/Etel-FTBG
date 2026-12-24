@@ -194,6 +194,9 @@ jobs:
       - name: Market E6 cart and checkout look, ETEL Pay coming soon
         run: php EtelGebeya/tests/market_e6_unit.php
 
+      - name: Market E7 my orders, tracking and returns
+        run: php EtelGebeya/tests/market_e7_unit.php
+
   etelerp:
     runs-on: ubuntu-latest
     steps:

@@ -1,0 +1,54 @@
+/* E7: my orders, tracking, report a problem (G7, G15, G16). */
+.o-page { max-width: 640px; margin: 0 auto; padding: 4px 0 24px; }
+html body .o-page h1 { margin: 6px 0; font-size: 20px; color: var(--text); }
+.o-head { display: flex; align-items: center; gap: 10px; }
+.o-head p { margin: 0 !important; }
+.o-back { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; color: var(--text) !important; }
+html body .o-page p { margin: 4px 0; font-size: 14px; color: var(--text2); overflow-wrap: anywhere; }
+html body .o-page .o-small { font-size: 13px; }
+.o-chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0; scrollbar-width: none; }
+.o-chips a { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--card); font-size: 14px; color: var(--text) !important; }
+.o-chips a.on { border-color: var(--g2); background: var(--tint); color: var(--gold-text) !important; font-weight: 700; }
+.o-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+html body .o-card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; color: var(--text); }
+.o-main { display: flex; gap: 12px; align-items: flex-start; color: var(--text) !important; }
+.o-pic { width: 56px; height: 56px; flex: none; border-radius: 12px; overflow: hidden; background: var(--card2); color: var(--text3); display: flex; align-items: center; justify-content: center; }
+.o-pic img { width: 100%; height: 100%; object-fit: cover; }
+.o-text { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; min-width: 0; font-size: 13px; color: var(--text2); }
+.o-text b { font-size: 14px; color: var(--text); overflow-wrap: anywhere; }
+.o-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-size: 14px; color: var(--text) !important; text-decoration: underline; overflow-wrap: anywhere; }
+.o-pill { padding: 2px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; background: var(--tint); color: var(--gold-text); }
+.o-pill.delivered { background: #E5F5EE; color: #0F7552; }
+.o-pill.stopped { background: var(--card2); color: var(--text2); }
+html[data-theme="dark"] .o-pill.delivered { background: #18302A; color: #4CC796; }
+.o-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--text2); }
+.o-foot b { color: var(--text); }
+.o-act { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text) !important; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.o-act.gold { background: #F6C22B; border-color: #F6C22B; color: #061230 !important; }
+.o-act.wide { display: flex; width: 100%; min-height: 48px; margin-bottom: 10px; }
+.o-act.danger { color: var(--red) !important; }
+.o-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 12px 0; }
+.o-step { flex: 1; min-width: 0; }
+.o-step i { display: block; height: 4px; border-radius: 2px; background: var(--border); }
+.o-step span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.25; color: var(--text3); overflow-wrap: anywhere; }
+.o-step.done i { background: var(--green); }
+.o-step.now i { background: #B8860B; }
+.o-step.now span { color: var(--text); font-weight: 700; }
+.o-note { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text); }
+.o-note b + span { color: var(--text2); }
+.o-note:has(b) { flex-direction: column; gap: 4px; }
+.o-note.gold { background: var(--tint); border-color: var(--tint); }
+.o-pin { font-size: 20px; font-weight: 700; letter-spacing: .2em; color: var(--text); }
+.o-sum { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 14px; color: var(--text2); }
+.o-sum.total { border-top: 1px solid var(--border); font-size: 16px; font-weight: 700; color: var(--text); }
+.o-flash { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--green); color: var(--green) !important; }
+.o-flash.error { border-color: var(--red); color: var(--red) !important; }
+.o-empty { text-align: center; padding: 40px 12px; color: var(--text2); }
+html body .o-empty .eg-ico { width: 40px; height: 40px; }
+.o-form fieldset { border: 0; padding: 0; margin: 0 0 8px; }
+.o-form legend { font-size: 14px; font-weight: 700; color: var(--text); }
+.o-form label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 14px; color: var(--text) !important; }
+.o-form .o-opt { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; margin: 0; }
+.o-opt input { width: 22px; height: 22px; accent-color: #B8860B; }
+html body .o-form input[type=text], html body .o-form textarea { width: 100%; min-height: 48px; padding: 8px 12px; font: inherit; font-size: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); }
+.o-form input[type=file] { min-height: 44px; font-size: 14px; }
