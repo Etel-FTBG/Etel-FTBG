@@ -1,0 +1,71 @@
+/* E2: Home of the approved look (G1, G2, G9). */
+.h-page { max-width: 1200px; margin: 0 auto; padding: 4px 16px 24px; }
+.h-page .eg-ico { width: 16px; height: 16px; vertical-align: -3px; }
+.h-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.h-hero { position: relative; min-height: 170px; border-radius: 20px; overflow: hidden; background: #061230; display: flex; }
+.h-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.h-hero.has-photo::after { content: ""; position: absolute; inset: 0; background: rgba(6,18,48,.7); }
+.h-hero-text { position: relative; z-index: 1; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.h-hero .h-kicker { font-size: 13px; font-weight: 700; color: #F6C22B; }
+html body .h-hero h1, html[data-theme="light"] body .h-hero h1 { margin: 0; max-width: 16em; font-size: 24px; line-height: 1.2; color: #fff; }
+html body .h-hero p, html[data-theme="light"] body .h-hero p { margin: 0; font-size: 14px; color: #D6DCEA; }
+.h-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; margin-top: 6px; border-radius: 22px; background: #F6C22B; color: #061230 !important; font-size: 14px; font-weight: 700; }
+
+.h-cats { display: flex; gap: 12px; overflow-x: auto; padding: 14px 0 4px; scrollbar-width: none; }
+.h-cat { width: 68px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; line-height: 1.25; text-align: center; color: var(--text) !important; overflow-wrap: anywhere; }
+.h-cat img, .h-cat-ph { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid var(--card); box-shadow: var(--shadow); background: var(--card); display: flex; align-items: center; justify-content: center; color: var(--gold-text); }
+.h-cat-ph .eg-ico { width: 24px; height: 24px; }
+
+.h-sec { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; min-height: 44px; }
+html body .h-sec h2 { margin: 0; font-size: 20px; color: var(--text); }
+.h-sec a { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--gold-text) !important; }
+
+.h-shoprow { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.h-shop { width: 220px; flex: none; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; color: var(--text) !important; }
+.h-cover { display: block; position: relative; height: 78px; background: var(--card2); }
+.h-cover > img { width: 100%; height: 100%; object-fit: cover; }
+.h-logo { position: absolute; left: 10px; bottom: -20px; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--card); background: #061230; color: #F6C22B; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.h-logo img { width: 100%; height: 100%; object-fit: cover; }
+.h-shopinfo { display: flex; flex-direction: column; gap: 2px; padding: 26px 10px 10px; font-size: 13px; color: var(--text2); }
+.h-shopinfo b { font-size: 14px; color: var(--text); }
+.h-tick, .h-shopinfo .ok { color: var(--green); }
+
+.h-how { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--text2) !important; text-decoration: underline; }
+.h-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pc { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.pc-link { display: flex; flex-direction: column; height: 100%; color: var(--text) !important; }
+.pc-img { display: block; position: relative; height: 150px; background: var(--card2); }
+.pc-img img { width: 100%; height: 100%; object-fit: cover; }
+.pc-ph { display: flex; height: 100%; align-items: center; justify-content: center; color: var(--text3); }
+html body .pc-ph .eg-ico { width: 40px; height: 40px; }
+.pc-new { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 12px; background: #061230; color: #F6C22B; font-size: 13px; font-weight: 700; }
+.pc-body { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px 10px; }
+.pc-name { font-size: 14px; line-height: 1.3; min-height: 2.6em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pc-price b { font-size: 16px; }
+.pc-price s { margin-left: 4px; font-size: 13px; color: var(--text3); }
+.pc-save { font-size: 13px; font-weight: 700; color: var(--green); }
+.pc-meta { display: flex; gap: 6px; font-size: 13px; color: var(--text2); white-space: nowrap; overflow: hidden; }
+.pc-shop { overflow: hidden; text-overflow: ellipsis; }
+.pc-star .eg-ico { color: var(--g2); margin-right: 3px; }
+.pc-note { font-size: 13px; }
+.pc-note .eg-ico { margin-right: 4px; }
+.pc-note.ok { color: var(--green); }
+.pc-note.sup { color: #1D5FD1; }
+html[data-theme="dark"] .pc-note.sup { color: #8AB4FF; }
+.pc-note.out { color: var(--red); }
+.pc-fav { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.pc-fav .eg-ico { width: 32px; height: 32px; padding: 8px; border-radius: 50%; background: rgba(255,255,255,.92); color: #061230; }
+.pc-fav.active .eg-ico { fill: #F6C22B; color: #8A6100; }
+
+.h-empty { text-align: center; padding: 40px 16px; color: var(--text2); }
+html body .h-empty .eg-ico { width: 40px; height: 40px; }
+.h-empty a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-text) !important; }
+
+@media (min-width: 769px) {
+  .h-hero { min-height: 260px; }
+  .h-hero-text { padding: 32px; justify-content: center; }
+  html body .h-hero h1 { font-size: 32px !important; }
+  .h-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .pc-img { height: 200px; }
+}
+.h-shopinfo .eg-ico { margin-right: 4px; }

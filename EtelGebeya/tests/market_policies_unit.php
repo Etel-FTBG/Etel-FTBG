@@ -73,7 +73,8 @@ eg_ok(strpos($top, 'Telebirr') === false && stripos($top, 'Cards') === false, 't
 
 $main = substr($html, 0, (int)strpos($html, '<footer'));
 eg_ok(strpos(eg_text($main), 'Telebirr & CBE Birr') === false, 'homepage "Pay your way" card does not promise Telebirr / CBE Birr when they are off');
-eg_ok(strpos($html, '/seller-rules#verified"') !== false && strpos($html, 'class="eg-trust-item" href=') !== false, 'trust bar claims link to the rules that explain them');
+// E2 (approved look): the trust bar is gone; the "verified" claim on Home still links to the rule that explains it.
+eg_ok(strpos($html, '/seller-rules#verified"') !== false, 'the trusted shops link to the rule that explains "verified"');
 
 echo "Links on the buying and selling pages\n";
 list($st, $html) = eg_get($port, '/product/iphone-x');

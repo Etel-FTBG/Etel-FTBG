@@ -22,16 +22,45 @@ final class StorefrontController
             return;
         }
 
-        $featured = Product::featured(8);
-        $recent   = Product::all(12);
-        $cats     = Category::topLevel();
-        $displayCats = array_slice($cats, 0, 8);
+        $popular = Product::popular(8);
+        $cats    = Category::topLevel();
+
+        // A real product photo for each category circle.
+        $catPhotos = [];
+        try {
+            foreach ($db->fetchAll(
+                "SELECT p.category_id, pi.path FROM products p JOIN product_images pi ON pi.product_id = p.id
+                  WHERE p.status = 'active' AND p.category_id IS NOT NULL ORDER BY p.sales_count, p.id, pi.sort_order DESC"
+            ) as $r) {
+                $r = (array)$r;
+                $catPhotos[(int)$r['category_id']] = (string)$r['path'];
+            }
+        } catch (\Throwable $_) {}
+
+        // Trusted shops: ETEL has verified them and they have something to sell.
+        $shops = [];
+        try {
+            foreach ($db->fetchAll(
+                "SELECT s.* FROM sellers s WHERE s.status = 'active' AND s.verified_at IS NOT NULL
+                    AND EXISTS (SELECT 1 FROM products p WHERE p.seller_id = s.id AND p.status = 'active')
+                  ORDER BY s.avg_rating DESC, s.total_sales DESC, s.id LIMIT 10"
+            ) as $r) $shops[] = (array)$r;
+        } catch (\Throwable $_) {}
+
+        $sellers = [];
+        foreach ($popular as $p) {
+            if (isset($sellers[$p->vendorId])) continue;
+            try { $sellers[$p->vendorId] = (array)($db->fetch('SELECT store_name, city FROM sellers WHERE id = ?', [$p->vendorId]) ?: []); }
+            catch (\Throwable $_) { $sellers[$p->vendorId] = []; }
+        }
 
         View::render('storefront/home', [
             'locale'     => $locale,
-            'featured'   => $featured,
-            'recent'     => $recent,
-            'categories' => $displayCats,
+            'popular'    => $popular,
+            'categories' => $cats,
+            'catPhotos'  => $catPhotos,
+            'shops'      => $shops,
+            'sellers'    => $sellers,
         ]);
     }
 

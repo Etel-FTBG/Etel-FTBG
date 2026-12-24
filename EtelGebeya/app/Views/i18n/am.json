@@ -1079,5 +1079,20 @@
     "tabs.cart": "ጋሪ",
     "tabs.orders": "ትዕዛዞች",
     "tabs.account": "መለያ",
-    "menu.theme": "ብርሃን ወይም ጨለማ"
+    "menu.theme": "ብርሃን ወይም ጨለማ",
+    "home.kicker": "የአካባቢ ሱቆች · ሀዋሳ",
+    "home.title": "የሀዋሳ ሱቆች፣ ዛሬ በርዎ ላይ",
+    "home.pay_note": "መጀመሪያ ያረጋግጡ፣ ሲደርስ ይክፈሉ።",
+    "home.pay_note_birr": "በብር ይክፈሉ።",
+    "home.categories": "ምድቦች",
+    "home.trusted": "የታመኑ የሀዋሳ ሱቆች",
+    "home.popular": "አሁን ተወዳጅ",
+    "home.see_all": "ሁሉንም",
+    "home.verified": "በኢትኤል የተረጋገጠ",
+    "home.shop_today": "ዛሬ ይደርሳል",
+    "home.today": "ዛሬ በሀዋሳ",
+    "home.supplier": "ከአቅራቢ",
+    "home.arrives": "በ:days ቀን ውስጥ ይደርሳል",
+    "home.save_item": "ይህን ያስቀምጡ",
+    "home.how_checked": "ኢትኤል ሱቆችን እንዴት እንደሚያረጋግጥ"
 }

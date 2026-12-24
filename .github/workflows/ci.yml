@@ -160,6 +160,9 @@ jobs:
       - name: Market E1 style base, header and bottom tabs
         run: php EtelGebeya/tests/market_e1_unit.php
 
+      - name: Market E2 Home page - hero, categories, verified shops, popular products
+        run: php EtelGebeya/tests/market_e2_unit.php
+
   etelerp:
     runs-on: ubuntu-latest
     steps:
