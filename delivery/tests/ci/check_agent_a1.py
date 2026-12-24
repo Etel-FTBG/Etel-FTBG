@@ -33,8 +33,10 @@ need(js, "t('login.badge')", 'app.js: the badge text is not translated')
 need(js, 'id="slpre"', 'app.js: the +251 chip is missing')
 need(js, 'sl-flag', 'app.js: the flag in the phone field is missing')
 need(js, "api('etelid_login'", 'app.js: the sign-in call must stay etelid_login')
-need(js, "identifier: f.ident.value.replace(/\\s/g, '')", 'app.js: the number must be sent without spaces')
-need(js, "name=\"totp\"", 'app.js: the two-step code field is missing')
+need(js, "ident = f.ident.value.replace(/\\s/g, '')", 'app.js: the number must be sent without spaces')
+need(js, "name=\"totp\"", 'app.js: the old code field stays as the fallback when the code screen is not loaded')
+need(js, 'window.Etel2FA.ask(r.j.message)', 'app.js: the two-step code must use the one 6-box screen (Etel2FA.ask)')
+need(js, 'S.ident = ident', 'app.js: a wrong password must keep the phone that was typed')
 need(js, 'class="sl-go" type="submit" id="lb"', 'app.js: the one main button is missing')
 for old in ('lg-card', 'lg-hero', 'lg-halo', 'lg-shine', 'lg-trust', 'lg-alt'):
     if old in js or old in css:
