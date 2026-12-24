@@ -9,7 +9,7 @@ What the mark is made of (keep all of it recognisable):
 
 * Round coin with a heavy antique-gold / bronze relief rim and a ring of
   green-yellow-red beads (the Ethiopian colours).
-* Deep forest-green field carrying the text "Etel Family Technology and
+* Deep green field (on the coin itself) carrying the text "Etel Family Technology and
   business Group" and the Amharic line "ኢትኤል ቤተሰብ ተከኖሎጂ እና ቢዝነስ ግሩፕ".
 * Centre medallion: the blue-and-gold **ኢ / E** mark with two arrows, "ETEL"
   and "ኢትኤል" below it, framed by ornate gold scrollwork.
@@ -24,8 +24,12 @@ Rules for week 2 (design):
    only as a framed image or on dark backgrounds, never stretched or recoloured.
 2. Show it once per screen. The coin and the "ኢE" monogram are the brand;
    repeat neither three times (current login page does).
-3. Palette comes from the coin: forest green, antique gold/bronze, the blue of
-   the emblem disc, plus the flag green/yellow/red as small accents only. The
-   existing carbon-black + gold app theme (see /PRODUCT.md) is the dark-mode
-   companion, not a replacement.
+3. Palette (decided by the owner, Dec 2026, "Premium v2"): navy `#061230` +
+   gold like every ETEL app. Carbon `#0D0F14` for dark mode. Gold `#F6C22B` is
+   the ONE main button, dark gold `#B8860B` for lines and the active tab,
+   `#8A6100` for gold text on white (AA), tint `#FDF3D3`. Green = verified / on,
+   red = block and errors only. The master coin is the hero, on navy with a soft
+   gold light behind it (the only gradient besides the card art). The first
+   idea of a forest-green palette was NOT chosen. Fonts: Outfit + Noto Sans
+   Ethiopic only, self-hosted. See docs/PHASE2_HANDOFF.md.
 4. Bilingual (English + Amharic) wording stays on every public surface.

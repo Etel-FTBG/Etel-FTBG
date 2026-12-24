@@ -6,7 +6,7 @@ No file grew in I0. Split while restyling, one step at a time, never bigger:
 | Step | Split |
 |------|-------|
 | I0 | Portal root variables and top styles moved to `public/css/etelid-portal-base.css`. New shared `etelid-base.css`. |
-| I1 | `auth-page.php` -> `templates/auth/` partials: sign-in, create-account steps 1-3, shared head, and `public/js/auth-*.js` (login, signup wizard, passkey). |
+| I1 (done) | `auth-page.php` (56K) is now a 5K shell + `templates/auth/` (login, signup-1..3) + `public/js/auth-core|passkey|signup|camera.js`. |
 | I2 | `portal.php` -> `templates/portal/` partials: head, top bar, home (card, actions, apps), and one `card.php` card component used everywhere. |
 | I3 | print page and My card use the same card component. |
 | I4 | security center partial + `public/js/portal-security.js`. |
