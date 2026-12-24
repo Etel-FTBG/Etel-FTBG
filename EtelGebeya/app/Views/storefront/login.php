@@ -7,8 +7,6 @@ $locale = $GLOBALS['__i18n']->locale();
 $flash  = $flash ?? null;
 $token  = Auth::getInstance()->csrfToken();
 ?>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 <style>
 .auth-shell {
   min-height: calc(100vh - var(--header-h, 64px));

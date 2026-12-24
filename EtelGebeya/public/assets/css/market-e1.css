@@ -1,0 +1,93 @@
+/* E1: style base of the approved look. Loaded last. */
+
+/* Colours */
+html:root, html[data-theme="light"] {
+  --bg:#F4F6FA; --bg2:#FFFFFF; --bg3:#F0F3F8; --card:#FFFFFF; --card2:#F0F3F8; --card-hover:#FDF3D3;
+  --border:#E3E7EF; --border2:#E3E7EF; --border-dim:#E3E7EF;
+  --text:#061230; --text2:#4A5573; --text3:#5A6482; --text-dim:#4A5573; --text-muted:#5A6482;
+  --g1:#8A6100; --g2:#B8860B; --g3:#B8860B; --gold-text:#8A6100; --grad:#F6C22B; --tint:#FDF3D3;
+  --green:#0F7552; --red:#B42318; --r:14px; --r2:16px;
+  --shadow:0 2px 8px rgba(6,18,48,.08); --shadow-gold:none;
+}
+html[data-theme="dark"] {
+  --bg:#0D0F14; --bg2:#161A23; --bg3:#1C212C; --card:#161A23; --card2:#1C212C; --card-hover:#2C2715;
+  --border:#272D39; --border2:#272D39; --border-dim:#272D39;
+  --text:#EEF1F7; --text2:#A9B1C3; --text3:#8F99AD; --text-dim:#A9B1C3; --text-muted:#8F99AD;
+  --g1:#F6C22B; --g2:#F6C22B; --g3:#B8860B; --gold-text:#F6C22B; --tint:#2C2715;
+  --green:#4CC796; --red:#FF8A80;
+}
+html body, html[data-theme="light"] body { background: var(--bg) !important; color: var(--text); font-size: 16px; }
+html body::before { display: none; }
+html[data-theme="light"] h1, html[data-theme="light"] h2, html[data-theme="light"] h3, html[data-theme="light"] h4,
+html[data-theme="light"] h5, html[data-theme="light"] label, html[data-theme="light"] th, html[data-theme="light"] td,
+html[data-theme="light"] p, html[data-theme="light"] .page-title { color: var(--text); }
+.eg-ico { width: 20px; height: 20px; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Header */
+html body .eg-header, html[data-theme="light"] body .eg-header { display: flex; align-items: center; gap: 10px; height: auto; padding: 8px 16px; background: var(--bg); border: 0; color: var(--text); flex-wrap: wrap; }
+.eg-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.eg-brand-badge { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; flex: none; }
+.eg-brand-badge img { width: 40px; height: 40px; border-radius: 50%; }
+.eg-brand-text { min-width: 0; display: flex; flex-direction: column; }
+html body .eg-brand .eg-logo-name, html[data-theme="light"] body .eg-brand .eg-logo-name { font-size: 16px; font-weight: 700; line-height: 22px; letter-spacing: 0; text-transform: none; background: none !important; color: var(--text) !important; -webkit-text-fill-color: var(--text) !important; }
+.eg-deliver { display: inline-flex; align-items: center; gap: 2px; min-height: 22px; font-size: 13px; line-height: 22px; color: var(--text2) !important; white-space: nowrap; overflow: hidden; }
+.eg-deliver .eg-ico { width: 16px; height: 16px; }
+.eg-header .eg-header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+html body .eg-header .eg-round { position: relative; width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--card); color: var(--text); box-shadow: var(--shadow); cursor: pointer; }
+.eg-header .eg-cart-badge, .eg-tab-badge { position: absolute; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: #F6C22B; color: #061230 !important; font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; }
+.eg-header .eg-cart-badge { top: -2px; right: -2px; }
+.eg-textlink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; font-size: 14px; color: var(--text) !important; }
+.eg-langslot .eg-lang:not([data-etel-oldlang]) a { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+
+/* Search */
+html body .eg-header .eg-search { flex: 1; max-width: 640px; height: 48px; display: flex; align-items: stretch; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden; box-shadow: none; }
+.eg-header .eg-search form { display: flex; flex: 1; align-items: stretch; }
+html body .eg-header .eg-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font-size: 16px; padding: 0 12px 0 4px; text-overflow: ellipsis; }
+html body .eg-header .eg-search-btn { order: 0; width: 48px; min-width: 48px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.eg-header .eg-search:focus-within { border-color: var(--g2); }
+
+/* Bar of categories and footer */
+html body .eg-catnav, html[data-theme="light"] body .eg-catnav { background: var(--card); border-color: var(--border); }
+html body .eg-catnav-item { font-size: 14px !important; min-height: 44px; color: var(--text2); }
+html body .eg-catnav-item.active, html body .eg-catnav-item:hover { color: var(--gold-text); border-color: var(--g2); }
+html body .eg-footer, html[data-theme="light"] body .eg-footer { background: var(--card); border-color: var(--border); color: var(--text2); }
+html body .eg-footer .eg-footer-grid *, html body .eg-footer .eg-footer-bottom, html body .eg-footer .eg-footer-bottom * { font-size: 14px !important; }
+
+/* One flat gold button, no gradients, no glow */
+html body .eg-btn-gold, html body .btn-gold, html body .btn-primary { background: #F6C22B !important; color: #061230 !important; -webkit-text-fill-color: #061230; box-shadow: none; }
+html body .eg-btn, html body .btn { min-height: 44px; }
+
+/* Bottom tabs (phones) */
+.eg-tabs { display: none; }
+@media (max-width: 768px) {
+  .eg-tabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: var(--card); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .eg-tabs a { position: relative; flex: 1; min-width: 0; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 16px; color: var(--text3) !important; }
+  .eg-tabs a[aria-current="page"] { color: var(--gold-text) !important; font-weight: 700; }
+  .eg-tabs a[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: #B8860B; }
+  .eg-tab-badge { top: 6px; left: 54%; min-width: 18px; height: 18px; line-height: 18px; }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  html body .eg-header .eg-search { order: 9; flex: 1 0 100%; max-width: none; }
+  .eg-header .eg-textlink, .eg-header .eg-langslot, .eg-header .eg-theme, .eg-catnav { display: none !important; }
+}
+@media (max-width: 360px) { .eg-header { padding: 8px 10px; } .eg-header .eg-header-actions { gap: 4px; } .eg-brand { gap: 6px; } }
+@media (min-width: 769px) {
+  .eg-header { padding: 10px 24px !important; }
+  .eg-header .eg-search { margin: 0 auto; }
+  /* The menu and the desktop theme button are enough; the menu repeats nothing on top of the page. */
+  #eg-more [data-etel-theme-toggle] { display: none; }
+}
+#eg-more form { margin: 0; }
+#eg-more { z-index: 100000; } /* above the ETEL AI card */
+.eg-more-sheet { max-height: 90vh; overflow-y: auto; }
+/* The shared language picker, in the desktop header: same size and look as the other controls. */
+html body .eg-header .eg-langslot #etel-lang-btn { min-height: 44px; border: 1px solid var(--border) !important; background: var(--card) !important; color: var(--text) !important; box-shadow: none !important; font-size: 14px !important; }
+html body .eg-header .eg-langslot #etel-lang-btn span { font-size: 14px !important; color: var(--text) !important; }
+/* The search page's own box must fit a phone. */
+.search-hero-form, .search-hero-form form { min-width: 0; }
+.search-hero-form input { min-width: 0; width: 100%; }
+/* Footer name readable on white. */
+html body .eg-footer .eg-footer-logo-mark, html body .eg-footer .eg-footer-col-title { background: none !important; color: var(--text) !important; -webkit-text-fill-color: var(--text); }
+/* No gradient text. */
+html body .eg-hero h1, html body .eg-vendor-banner h2, html body .hero-text h1, html body .section-title { background: none !important; -webkit-text-fill-color: currentColor !important; }
+html body .eg-hero h1, html body .eg-vendor-banner h2, html body .hero-text h1 { color: #F6C22B !important; }
+html body .section-title { color: var(--text) !important; }
