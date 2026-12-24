@@ -215,15 +215,26 @@ function tierCard(tp) {
     '<p class="sub" style="margin-top:8px">' + esc(lines.join(' ')) + ' ' + esc(t('tier.window', { d: tp.window_days })) + '</p>' + perk + '</section>';
 }
 function rideLink() { return new URL('../ride/?ref=' + encodeURIComponent(S.me.agent.code || ''), location.href).href; }
-function qrSvg() {
-  var q = QR.encode(rideLink()), n = q.size + 8;
-  return '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR ' + esc(S.me.agent.code) + '"><rect width="' + n + '" height="' + n + '" fill="#fff"/><path d="' + QR.path(q, 4) + '" fill="#000"/></svg>';
+/* The Etel "E" in the middle of the QR: ~3.5% of the squares, far below what level M can repair (15%). Drawn as shapes, no font. */
+function eMark(cx, cy, m) {
+  var u = function (v) { return +(v * m).toFixed(2); }, x0 = cx - m / 2, y0 = cy - m / 2, r = function (x, y, w, h) { return 'M' + (x0 + u(x)) + ' ' + (y0 + u(y)) + 'h' + u(w) + 'v' + u(h) + 'h' + -u(w) + 'z'; };
+  return { box: [x0, y0, m, +(m * 0.22).toFixed(2)], e: r(0.30, 0.24, 0.14, 0.52) + r(0.44, 0.24, 0.26, 0.13) + r(0.44, 0.435, 0.20, 0.13) + r(0.44, 0.63, 0.26, 0.13) };
+}
+function markSize(size) { var m = Math.round(size * 0.19); return m % 2 ? m : m + 1; }
+function qrSvg(mark) {
+  var q = QR.encode(rideLink()), n = q.size + 8, mk = '';
+  if (mark) { var m = markSize(q.size), e = eMark(n / 2, n / 2, m); mk = '<g class="cdv-e"><rect x="' + e.box[0] + '" y="' + e.box[1] + '" width="' + m + '" height="' + m + '" rx="' + e.box[3] + '" fill="#061230"/><path d="' + e.e + '" fill="#F6C22B"/></g>'; }
+  return '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR ' + esc(S.me.agent.code) + '"><rect width="' + n + '" height="' + n + '" fill="#fff"/><path d="' + QR.path(q, 4) + '" fill="#000"/>' + mk + '</svg>';
 }
 function vCode() {
   var a = S.me.agent; if (!a.code) return shell('<h1>' + esc(t('code.title')) + '</h1>' + emptyBox('qr', t('code.pending')));
-  return shell('<h1>' + esc(t('code.title')) + '</h1><p class="sub">' + esc(t('code.scan')) + '</p><div class="qrbox">' + qrSvg() + '</div><div class="codebig" id="cd">' + esc(a.code) + '</div><div class="linkbox">' + esc(rideLink()) + '</div>' +
-    '<div class="stack" style="margin-top:20px"><button class="btn primary" data-act="copy">' + ic('copy') + esc(t('c.copy')) + '</button><button class="btn" data-act="share">' + ic('share') + esc(t('code.share')) + '</button>' +
-    '<button class="btn" data-act="saveqr">' + ic('image') + esc(t('code.save_qr')) + '</button><a class="btn" href="#/card">' + ic('print') + esc(t('code.print')) + '</a><a class="btn ghost" href="#/badge">' + ic('badge') + esc(t('home.my_badge')) + '</a></div>');
+  var row = function (href, icon, title, sub) { return '<a class="cdv-row" href="' + href + '"><i>' + ic(icon) + '</i><span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span></a>'; };
+  return shell('<h1>' + esc(t('code.title')) + '</h1><p class="sub">' + esc(t('code.scan')) + '</p>' +
+    '<section class="cdv"><div class="cdv-qr">' + qrSvg(true) + '</div><div class="cdv-k">' + esc(t('code.your')) + '</div><div class="cdv-code" id="cd" dir="ltr">' + esc(a.code) + '</div>' +
+    '<div class="cdv-link" dir="ltr"><span>' + esc(t('code.link')) + '</span> ' + esc(rideLink().replace(/^https?:\/\//, '')) + '</div></section>' +
+    '<div class="stack cdv-acts"><button class="btn primary" data-act="share">' + ic('share') + esc(t('code.share')) + '</button>' +
+    '<div class="cdv-two"><button class="btn" data-act="copy">' + ic('copy') + esc(t('c.copy')) + '</button><button class="btn" data-act="saveqr">' + ic('image') + esc(t('code.save_qr')) + '</button></div></div>' +
+    '<div class="cdv-rows">' + row('#/card', 'print', t('code.print'), t('code.print_sub')) + row('#/badge', 'badge', t('home.my_badge'), t('badge.show')) + '</div>');
 }
 function vBadge() {
   var has = !!ls(K.photo);
@@ -235,7 +246,7 @@ function vCard() {
   var a = S.me.agent;
   return shell('<div class="noprint"><h1>' + esc(t('code.print')) + '</h1><p class="sub">A6 - 105 x 148 mm</p><div style="margin-top:12px"><button class="btn primary" data-act="print">' + ic('print') + esc(t('card.print')) + '</button></div></div>' +
     '<div class="a6wrap"><div class="a6"><div><img class="mark" src="logo-320.webp" width="60" height="60" alt="" style="margin:0 auto;display:block"><h3>' + esc(S.cardAm.ride) + '</h3><h4>' + esc(S.cardEn.ride) + '</h4></div>' +
-    '<div class="qr">' + qrSvg() + '</div><div><div class="scan">' + esc(S.cardAm.scan) + '</div><small>' + esc(S.cardEn.scan) + '</small></div>' +
+    '<div class="qr">' + qrSvg(true) + '</div><div><div class="scan">' + esc(S.cardAm.scan) + '</div><small>' + esc(S.cardEn.scan) + '</small></div>' +
     '<div><small>' + esc(S.cardAm.code) + ' / ' + esc(S.cardEn.code) + '</small><div class="cd">' + esc(a.code) + '</div><small>' + esc(a.venue) + '</small></div></div></div>');
 }
 function refLine(e) {
@@ -336,10 +347,15 @@ function spaced(ctx, text, x, y, gap) {
   var cx = x - w / 2; ctx.textAlign = 'left'; for (i = 0; i < text.length; i++) { ctx.fillText(text[i], cx, y); cx += ctx.measureText(text[i]).width + gap; }
 }
 function fit(ctx, text, max, size, weight) { do { ctx.font = weight + ' ' + size + 'px "Outfit","Noto Sans Ethiopic",system-ui,sans-serif'; size -= 2; } while (ctx.measureText(text).width > max && size > 18); }
-function qrOn(ctx, x, y, size, pad) {
+function qrOn(ctx, x, y, size, pad, mark) {
   var q = QR.encode(rideLink()), cell = (size - 2 * pad) / q.size;
   ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size); ctx.fillStyle = '#000';
   for (var r = 0; r < q.size; r++) for (var c = 0; c < q.size; c++) if (q.modules[r][c]) ctx.fillRect(Math.floor(x + pad + c * cell), Math.floor(y + pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+  if (mark) {
+    var m = markSize(q.size), s = m * cell, e = eMark(x + size / 2, y + size / 2, s), p2 = new Path2D(e.e), rr = e.box[3];
+    ctx.fillStyle = '#061230'; ctx.beginPath(); ctx.moveTo(e.box[0] + rr, e.box[1]); ctx.arcTo(e.box[0] + s, e.box[1], e.box[0] + s, e.box[1] + s, rr); ctx.arcTo(e.box[0] + s, e.box[1] + s, e.box[0], e.box[1] + s, rr); ctx.arcTo(e.box[0], e.box[1] + s, e.box[0], e.box[1], rr); ctx.arcTo(e.box[0], e.box[1], e.box[0] + s, e.box[1], rr); ctx.fill();
+    ctx.fillStyle = '#F6C22B'; ctx.fill(p2);
+  }
 }
 function drawBadge(cv) {
   if (!cv) return; var a = S.me.agent, ctx = cv.getContext('2d'), W = 720, H = 1080;
@@ -408,7 +424,7 @@ document.addEventListener('click', function (e) {
   else if (act.indexOf('pt-') === 0 && window.ETELPartners) window.ETELPartners.act(act, b);
   else if (act === 'copy') { var done = function () { toast(t('c.copied')); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(a.code).then(done, done); else { var ta = document.createElement('textarea'); ta.value = a.code; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (x) { /* manual */ } ta.remove(); done(); } }
   else if (act === 'share') { var text = t('code.share_text', { code: a.code, link: rideLink() }); if (navigator.share) navigator.share({ text: text }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast(t('c.copied')); }); }
-  else if (act === 'saveqr') { var c = document.createElement('canvas'); c.width = c.height = 800; var x2 = c.getContext('2d'); qrOn(x2, 0, 0, 800, 48); c.toBlob(function (bl) { saveBlob(bl, 'etel-qr-' + a.code + '.png'); }, 'image/png'); }
+  else if (act === 'saveqr') { var c = document.createElement('canvas'); c.width = c.height = 800; var x2 = c.getContext('2d'); qrOn(x2, 0, 0, 800, 48, true); c.toBlob(function (bl) { saveBlob(bl, 'etel-qr-' + a.code + '.png'); }, 'image/png'); }
   else if (act === 'savebadge') $('bc').toBlob(function (bl) { saveBlob(bl, 'etel-agent-badge-' + a.code + '.png'); }, 'image/png');
   else if (act === 'print') window.print();
   else if (act === 'install' && S.installEv) { S.installEv.prompt(); S.installEv = null; render(); }
