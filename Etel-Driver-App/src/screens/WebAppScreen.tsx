@@ -43,9 +43,9 @@ export default function WebAppScreen({ route, navigation }: Props) {
 
   // The page itself lives in WebHost; this screen shows it below the bar and hands it back when you leave.
   useEffect(() => {
-    activateApp(app.key, barBottom);
+    activateApp(app.key, barBottom, route.params.url);
     return () => deactivateApp(app.key);
-  }, [app.key, barBottom]);
+  }, [app.key, barBottom, route.params.url]);
 
   // Android back button: go back inside the web app first, then leave to the hub.
   useEffect(() => {
@@ -78,7 +78,7 @@ export default function WebAppScreen({ route, navigation }: Props) {
         <Pressable onPress={() => navigation.goBack()} style={styles.barBtn} accessibilityLabel="Back to ETEL">
           <Ionicons name="grid" size={20} color={p.gold} />
         </Pressable>
-        <Text style={[styles.title, { color: p.text }]}>{app.title}</Text>
+        <Text style={[styles.title, { color: p.text }]}>{route.params.title || app.title}</Text>
         <Pressable onPress={reload} style={styles.barBtn} accessibilityLabel="Reload">
           <Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
             <Ionicons name="refresh" size={20} color={p.gold} />
