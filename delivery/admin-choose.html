@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061230">
+<meta name="robots" content="noindex,nofollow">
+<title>ETEL Group — Which admin?</title>
+<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="stylesheet" href="css/etel-tokens.css?v=1">
+<script>window.ETEL_NO_THEME_FAB=true;window.ETEL_NO_HELP_FAB=true;</script>
+<link rel="stylesheet" href="css/signin.css?v=7">
+<script src="js/etel-display-settings.js?v=1.5" data-fab="off" defer></script>
+</head>
+<body class="si-login si-staff">
+<script src="js/signin-theme.js?v=1"></script>
+<div class="del-auth-page">
+  <div class="del-auth-right">
+    <header class="si-top">
+      <div class="si-brand">
+        <picture><source srcset="assets/images/logo-admin.webp" type="image/webp"><img src="assets/images/logo-admin.png" alt="ETEL" class="del-auth-logo-img" onerror="this.style.display='none'"></picture>
+        <div class="si-brand-txt"><div class="si-brand-name">ETEL</div><div class="del-auth-org">Etel Group &middot; Hawassa</div></div>
+        <div class="si-lang-host" data-etel-lang-host></div>
+      </div>
+      <h1 class="del-auth-title" id="del-card-title">Which <span class="si-gold">admin?</span></h1>
+      <p class="del-auth-subtitle" id="del-card-sub">One sign-in. Choose where to go.</p>
+    </header>
+    <div class="del-auth-card si-sheet">
+      <div class="del-auth-body">
+        <div class="si-apps" id="si-apps-list" role="radiogroup" aria-labelledby="del-card-title"></div>
+        <label class="si-remember" for="si-remember"><input type="checkbox" id="si-remember"><span>Remember my choice</span></label>
+        <button class="del-auth-submit" id="si-apps-go" type="button">Open</button>
+        <p class="si-new" id="si-handoff-note">The first time, EtelID may ask you to sign in once. After that the other admins open without typing.</p>
+        <p class="si-new"><button type="button" class="si-link" id="si-signout">Not you? Sign out</button></p>
+      </div>
+      <div class="si-secure" id="si-secure">
+        <span class="si-secure-item"><svg class="si-ic si-ok" aria-hidden="true"><use href="img/etel-icons.svg#i-shield"/></svg>Secure EtelID</span>
+        <span class="si-secure-item"><svg class="si-ic" aria-hidden="true"><use href="img/etel-icons.svg#i-lock"/></svg>Every sign-in is recorded</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/core.js?v=5.20"></script>
+<script src="js/admin-choose.js?v=1"></script>
+<script>
+(function () {
+  var u = (typeof Auth !== 'undefined' && Auth.isLoggedIn()) ? Auth.getUser() : null;
+  if (!u || u.role !== 'admin') { location.replace('admin-login.html'); return; }
+  var C = window.EtelAdminChoose;
+  if (C.realRole(u)) { location.replace(C.deliveryUrl(u)); return; }      // staff with a role go straight into Delivery Admin
+  var list = document.getElementById('si-apps-list'), go = document.getElementById('si-apps-go'), rm = document.getElementById('si-remember');
+  var sel = C.remembered(u) || 'delivery';
+  function icon(id) {
+    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), x = document.createElementNS(NS, 'use');
+    s.setAttribute('class', 'si-ic'); s.setAttribute('aria-hidden', 'true'); x.setAttribute('href', 'img/etel-icons.svg#i-' + id); s.appendChild(x); return s;
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function paint() {
+    Array.prototype.forEach.call(list.children, function (b) { var on = b.dataset.key === sel; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    var a = C.ADMINS.filter(function (x) { return x.key === sel; })[0];
+    go.textContent = 'Open ' + a.name + ' admin';
+    document.getElementById('si-handoff-note').hidden = !a.url;
+  }
+  C.ADMINS.forEach(function (a) {
+    var b = el('button', 'si-app'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.key = a.key;
+    var ic = el('span', 'si-app-ic'); ic.appendChild(icon(a.icon)); b.appendChild(ic);
+    var tx = el('span', 'si-app-tx'); tx.appendChild(el('b', '', a.name)); tx.appendChild(el('span', '', a.sub)); b.appendChild(tx);
+    var tk = el('span', 'si-app-tick'); tk.appendChild(icon('check')); b.appendChild(tk);
+    b.addEventListener('click', function () { sel = a.key; paint(); });
+    list.appendChild(b);
+  });
+  go.addEventListener('click', function () {
+    C.remember(u, rm.checked ? sel : '');
+    location.href = C.urlOf(sel, u);
+  });
+  document.getElementById('si-signout').addEventListener('click', function () {
+    ['etel_token', 'etel_user', 'etel_courier', 'etel_service_giver', 'etel_sso'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    location.href = 'admin-login.html';
+  });
+  paint();
+})();
+</script>
+<script src="js/etel-idle-notice.js?v=2"></script>
+<script src="js/etel-langs.js?v=13" data-walk-am="1" defer></script>
+</body>
+</html>

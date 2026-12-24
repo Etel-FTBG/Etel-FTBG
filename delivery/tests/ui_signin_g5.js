@@ -73,11 +73,11 @@ const info = sel => { const e = document.querySelector(sel); if (!e) return { mi
   { const { ctx, p, calls } = await open({ api: { admin_etelid_login: () => ({ success: false, message: 'No EtelID account found for this phone' }), login: () => ADMIN({ staff_role: 'dispatcher' }) } });
     await p.fill('#inp-phone', '0911000001'); await p.fill('#inp-pw', 'right-pass'); await p.click('#del-etelid-btn'); await p.waitForTimeout(1500);
     t('staff without an EtelID: falls back to the plain phone + password sign-in', calls.map(c => c.action).join(',') === 'admin_etelid_login,login', calls.map(c => c.action).join(',')); await ctx.close(); }
-  for (const [role, landing] of [['dispatcher', 'rides'], ['finance', 'pricing'], ['traffic officer', 'rides'], ['manager', 'dashboard'], [null, null]]) {
+  for (const [role, landing] of [['dispatcher', 'rides'], ['finance', 'pricing'], ['traffic officer', 'rides'], ['manager', 'dashboard'], [null, 'rides']]) {
     const { ctx, p, moves } = await open({ api: { admin_etelid_login: () => ADMIN(role ? { staff_role: role } : {}) } });
     await p.fill('#inp-phone', '911000001'); await p.fill('#inp-pw', 'right-pass'); await p.click('#del-etelid-btn'); await p.waitForTimeout(1700);
     const m = moves[0] || '';
-    t('staff role ' + role + ': lands on ' + (landing ? 'admin.html?landing=' + landing : 'admin.html (no landing: the account decides)'), landing ? m.indexOf('landing=' + landing) > -1 : (m.indexOf('/delivery/admin.html') === 0 && m.indexOf('landing') === -1), m); await ctx.close();
+    t('staff role ' + role + ': lands on admin.html?landing=' + landing + (role ? '' : ' (a full admin with no staff role keeps the old rides landing)'), m.indexOf('landing=' + landing) > -1, m); await ctx.close();
   }
   { const { ctx, p, moves } = await open({ api: { admin_etelid_login: () => ({ success: true, data: { token: 't', user: { id: 2, role: 'customer' } } }) } });
     await p.fill('#inp-phone', '911000001'); await p.fill('#inp-pw', 'right-pass'); await p.click('#del-etelid-btn'); await p.waitForTimeout(1200);

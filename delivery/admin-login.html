@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/etel-tokens.css?v=1">
 <script>/* G0: no floating buttons on the sign-in page (moon) */window.ETEL_NO_THEME_FAB=true;window.ETEL_NO_HELP_FAB=true;</script>
 
-<link rel="stylesheet" href="css/signin.css?v=6">
+<link rel="stylesheet" href="css/signin.css?v=7">
 <script src="js/etel-display-settings.js?v=1.5" data-fab="off" defer></script>
 </head>
 <body class="si-login si-staff">
@@ -76,12 +76,13 @@
 
 <script src="js/core.js?v=5.20"></script>
 <script src="js/etel-2fa.js?v=3"></script>
+<script src="js/admin-choose.js?v=1"></script>
 <script>
 /* This page's identity is fixed - always admin, never a tab choice - so the redirect target is always admin.html (plus a landing query param
    for staff who have a role from EtelGroup's Employees panel). ?redirect= is not honored here at all, since nothing legitimately deep-links into
    this private page with one. G5: the five role buttons (Dispatcher, Finance, ...) are gone: they only previewed a landing page; the account's
    real staff role decides it. */
-var STAFF_LANDING = { dispatcher: 'rides', finance: 'pricing', 'traffic officer': 'rides', manager: 'dashboard' };
+/* where to go after the sign-in (landing per staff role, and the "Which admin?" screen on admin.etel.et) lives in js/admin-choose.js */
 
 function clearAlert() {
   var a = document.getElementById('falert');
@@ -140,10 +141,9 @@ async function doEtelIdLogin() {
       showAlert('This sign-in is for administrators only.');
       return;
     }
-    var target = 'admin.html';
-    var staffRole = (u.staff_role) ? String(u.staff_role).trim().toLowerCase() : '';
-    var landing = STAFF_LANDING[staffRole];
-    if (landing) target += '?landing=' + encodeURIComponent(landing);
+    // Where next (js/admin-choose.js): a staff role lands on its own panel; a full admin with no staff role keeps the old rides landing (Dagi, 22 Dec 2026);
+    // on admin.etel.et a full admin sees "Which admin?" first (or goes to the admin remembered last time)
+    var target = EtelAdminChoose.next(u);
     showAlert('Welcome! Signing in via EtelID...', 'ok');
     setTimeout(function () { location.href = target; }, 600);
   } catch (err) {
@@ -155,7 +155,7 @@ async function doEtelIdLogin() {
 document.addEventListener('DOMContentLoaded', function () {
   if (typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
     var u = Auth.getUser();
-    if (u && u.role === 'admin') { location.href = 'admin.html'; return; }
+    if (u && u.role === 'admin') { location.href = (window.EtelAdminChoose ? EtelAdminChoose.next(u) : 'admin.html'); return; }
   }
   var phoneEl = document.getElementById('inp-phone');
   if (phoneEl) phoneEl.focus();
