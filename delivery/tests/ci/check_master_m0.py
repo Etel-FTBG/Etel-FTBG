@@ -30,9 +30,9 @@ for word in ('Addis Ababa', 'Dire Dawa', 'Bahir Dar', 'Mekelle', 'Jimma', 'East 
     need(word not in page, 'place we do not work in: %s' % word)
 need('class="bar-item"' not in page, 'progress bars with invented percentages')
 need(not re.search(r'class="stat-num[^"]*"[^>]*data-target="[1-9]', page), 'typed number in the counters')
-need('data-co-count="total"' in page and 'data-co-count="live"' in page, 'counts are not filled from the company list')
+need('data-co-count="soon"' in page and 'data-co-count="live"' in page, 'counts are not filled from the company list')
 need('data-co-count' in rd('js/companies-r4.js'), 'companies-r4.js does not fill the counts')
-cards = re.findall(r'<div class="ldr-card[ "][^>]*>', page)
+cards = re.findall(r'<div class="ldr-card[ "][^>]*>', rd('about.html'))   # M5: the cards live on the About page
 need(len(cards) == 3 and all(' hidden' in c for c in cards), 'the three leader cards must be hidden until a name is saved')
 need('Profile coming soon' not in page.split('<body>')[1].split('<!--')[0] and 'ldr-tba' not in page, '"Profile coming soon" still on the page')
 need('/EtelGroup/css/eg-master.css?v=' in page, 'eg-master.css not loaded')

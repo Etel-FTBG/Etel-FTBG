@@ -47,6 +47,8 @@ const LIST = [co('etel-madeya', 'Etel Madeya', 'live'), co('etel-delivery', 'Ete
     t(n + 'no empty Telegram or phone row, no dead social buttons', !d.tg && !d.phone && d.dead === 0);
     t(n + 'touch targets 44px', d.tall.length === 0, d.tall.join('|'));
     t(n + 'no text under 13px', d.small.length === 0, d.small.join('|'));
+    const foot = await p.evaluate(() => { const f = document.querySelector('footer'); return [getComputedStyle(f).backgroundColor, getComputedStyle(f.querySelector('.eg-cols h3')).color]; });
+    t(n + 'footer is navy with white titles', foot[0] === 'rgb(6, 18, 48)' && foot[1] === 'rgb(255, 255, 255)', foot.join(' '));
     t(n + 'no sideways scroll', d.over <= 0, String(d.over));
     await p.click('#soon .co-notify-btn'); t(n + 'Notify me opens', await p.locator('.eg-notify').count() === 1); await p.keyboard.press('Escape');
     await p.click('#contact summary'); t(n + 'the message form opens', await p.locator('#etel-contact-form').isVisible());
