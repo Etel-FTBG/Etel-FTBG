@@ -1,0 +1,32 @@
+/* E3: category, search, suggestions and the empty page (G3, G12, G10). */
+.l-head { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.l-back { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; color: var(--text) !important; }
+html body .l-head h1 { margin: 0; font-size: 20px; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+html body .l-head p { margin: 0; font-size: 13px; color: var(--text2); }
+.l-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; scrollbar-width: none; }
+.l-chip { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--card); font-size: 14px; color: var(--text) !important; white-space: nowrap; }
+.l-chip.on { border-color: var(--g2); background: var(--tint); color: var(--gold-text) !important; font-weight: 700; }
+.l-sort { display: flex; justify-content: flex-start; margin: 4px 0 8px; }
+.l-sort label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--text2) !important; }
+html body .l-sort select { min-height: 44px; font-size: 14px; font-weight: 700; border: 1px solid var(--border); border-radius: 12px; padding: 0 10px; background: var(--card); color: var(--text); }
+.l-pages { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+.l-pages a { min-width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text) !important; font-size: 14px; }
+.l-pages a[aria-current] { background: var(--tint); border-color: var(--g2); color: var(--gold-text) !important; font-weight: 700; }
+
+.l-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 28px 8px; }
+.l-empty-ico { width: 88px; height: 88px; border-radius: 50%; background: var(--tint); color: var(--gold-text); display: flex; align-items: center; justify-content: center; }
+html body .l-empty-ico .eg-ico { width: 32px; height: 32px; }
+html body .l-empty h2 { margin: 0; font-size: 20px; color: var(--text); overflow-wrap: anywhere; }
+html body .l-empty p { margin: 0; font-size: 14px; color: var(--text2); }
+.l-empty form { margin: 0; width: 100%; max-width: 420px; }
+.l-tell { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 420px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 14px; background: #F6C22B; color: #061230 !important; font-size: 16px; font-weight: 700; cursor: pointer; }
+.l-reset { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-text) !important; }
+html body .l-empty .l-saved { color: var(--green); font-weight: 700; }
+html body .l-sub { margin: 16px 0 8px; font-size: 16px; color: var(--text); }
+
+.eg-header .eg-search { position: relative; overflow: visible !important; }
+.eg-suggest { position: absolute; left: 0; right: 0; top: 52px; z-index: 950; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 8px 24px rgba(6,18,48,.18); max-height: 60vh; overflow-y: auto; }
+.eg-suggest a, .eg-suggest button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: none; font-size: 14px; text-align: left; color: var(--text) !important; cursor: pointer; }
+.eg-suggest a:hover, .eg-suggest a:focus, .eg-suggest button:hover { background: var(--card2); }
+.eg-suggest .t { padding: 8px 14px 2px; font-size: 13px; color: var(--text3); }
+@media (min-width: 769px) { .l-page { max-width: 1200px; } }

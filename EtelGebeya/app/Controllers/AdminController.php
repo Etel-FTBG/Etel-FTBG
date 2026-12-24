@@ -412,6 +412,18 @@ final class AdminController
     // Categories
     // -------------------------------------------------------
 
+    /** What buyers asked for with "Tell me when it comes". */
+    public function requests(): void
+    {
+        try {
+            $rows = $this->db->fetchAll(
+                "SELECT r.query, r.created_at, u.full_name, u.phone FROM product_requests r
+                 LEFT JOIN users u ON u.id = r.user_id ORDER BY r.created_at DESC, r.id DESC LIMIT 200"
+            );
+        } catch (\Throwable $_) { $rows = []; }
+        $this->render('admin-panel/requests', compact('rows'));
+    }
+
     public function categories(): void
     {
         $categories = $this->db->fetchAll(

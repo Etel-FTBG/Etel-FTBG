@@ -66,6 +66,8 @@ $router = new Router();
 // Storefront
 $router->get('/',                       [\App\Controllers\StorefrontController::class, 'home']);
 $router->get('/search',                 [\App\Controllers\StorefrontController::class, 'search']);
+$router->get('/search/suggest',         [\App\Controllers\StorefrontController::class, 'suggest']);
+$router->post('/search/tell',           [\App\Controllers\StorefrontController::class, 'tellMe']);
 $router->get('/category/{slug}',        [\App\Controllers\StorefrontController::class, 'category']);
 $router->get('/vendor/{slug}',          [\App\Controllers\StorefrontController::class, 'vendor']);
 $router->get('/product/{slug}',         [\App\Controllers\StorefrontController::class, 'product']);
@@ -160,6 +162,7 @@ $router->get('/admin/orders',                   [\App\Controllers\AdminControlle
 $router->get('/admin/payments',                 [\App\Controllers\AdminController::class, 'payments']);
 $router->post('/admin/payments/mark-paid',      [\App\Controllers\AdminController::class, 'markPaymentPaid']);
 $router->get('/admin/users',                    [\App\Controllers\AdminController::class, 'users']);
+$router->get('/admin/requests',                  [\App\Controllers\AdminController::class, 'requests']);
 $router->get('/admin/categories',               [\App\Controllers\AdminController::class, 'categories']);
 $router->post('/admin/categories',              [\App\Controllers\AdminController::class, 'saveCategory']);
 $router->get('/admin/catalog',                   [\App\Controllers\AdminController::class, 'catalog']);

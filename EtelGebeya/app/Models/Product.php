@@ -385,6 +385,12 @@ final class Product
         return in_array($orderBy, $allowed, true) ? $orderBy : 'created_at DESC';
     }
 
+    /** A product with its photos, from a products row. */
+    public static function fromData(array $row): self
+    {
+        return self::fromRow($row);
+    }
+
     private static function fromRow(array $row): self
     {
         $id = (int)($row['id'] ?? 0);

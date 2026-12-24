@@ -1094,5 +1094,19 @@
     "home.supplier": "ከአቅራቢ",
     "home.arrives": "በ:days ቀን ውስጥ ይደርሳል",
     "home.save_item": "ይህን ያስቀምጡ",
-    "home.how_checked": "ኢትኤል ሱቆችን እንዴት እንደሚያረጋግጥ"
+    "home.how_checked": "ኢትኤል ሱቆችን እንዴት እንደሚያረጋግጥ",
+    "list.count": "ምርቶች፦ :n · ሱቆች፦ :m",
+    "list.sort": "ደርድር",
+    "list.none": "በሀዋሳ ሱቆች :q ገና የለም",
+    "list.tell": "ሲመጣ አሳውቁኝ",
+    "list.saved": "ተቀምጧል። ሱቅ ሲጨምረው ኢትኤል ያሳውቅዎታል።",
+    "list.try": "እነዚህን ይሞክሩ",
+    "list.popular": "አሁን ተወዳጅ",
+    "list.recent": "የቅርብ ጊዜ ፍለጋዎች",
+    "list.clear": "አጽዳ",
+    "list.and_up": ":n እና በላይ",
+    "list.under": "ከETB :n በታች",
+    "list.over": "ከETB :n በላይ",
+    "list.today": "ዛሬ በሀዋሳ",
+    "admin.nav.requests": "ገዢዎች የሚፈልጉት"
 }

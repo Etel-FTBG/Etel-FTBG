@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Core\View;
 use App\Models\Category;
+use App\Models\Listing;
 use App\Models\Product;
 
 /**
@@ -75,110 +76,80 @@ final class StorefrontController
 
     public function search(): void
     {
-        $q      = trim($_GET['q'] ?? '');
-        $locale = $GLOBALS['__i18n']->locale();
-        $page   = max(1, (int)($_GET['page'] ?? 1));
-        // Matches the sort dropdown's own default (its first/unselected
-        // option is "Most Relevant") -- the controller previously defaulted
-        // to 'newest' instead, silently disagreeing with what the UI showed.
-        $sort   = $_GET['sort'] ?? 'relevant';
-        $per    = 20;
-        $offset = ($page - 1) * $per;
-
-        $db = $GLOBALS['__db'] ?? null;
-        $statusClause = "status IN ('published','publish','active')";
-
-        $orderMap = [
-            'newest'     => 'created_at DESC',
-            'price_asc'  => 'price ASC',
-            'price_desc' => 'price DESC',
-            'rating'     => 'avg_rating DESC',
-            'popular'    => 'sales_count DESC',
-            // Relevance ranking (see Product::search()) -- only meaningful
-            // for an actual keyword query; falls back to newest-first when
-            // browsing without a search term (nothing to rank against).
-            'relevant'   => 'relevance DESC',
-        ];
-        $orderBy = $orderMap[$sort] ?? 'created_at DESC';
-
-        [$minPrice, $maxPrice, $minRating] = self::parsePriceRatingFilters();
-
-        $filterSqlParts = [];
-        $filterParams   = [];
-        if ($minPrice !== null) { $filterSqlParts[] = 'price >= ?'; $filterParams[] = $minPrice; }
-        if ($maxPrice !== null) { $filterSqlParts[] = 'price <= ?'; $filterParams[] = $maxPrice; }
-        if ($minRating !== null) { $filterSqlParts[] = 'avg_rating >= ?'; $filterParams[] = $minRating; }
-        $filterSql = $filterSqlParts ? (' AND ' . implode(' AND ', $filterSqlParts)) : '';
-
-        if ($q) {
-            $like = '%' . $q . '%';
-            $products = Product::search($q, $per, $offset, $orderBy, $minPrice, $maxPrice, $minRating);
-            $total = 0;
-            if ($db && $db->isConnected()) {
-                try {
-                    $total = (int)$db->fetchColumn(
-                        "SELECT COUNT(*) FROM products WHERE $statusClause AND (name_en LIKE ? OR name_am LIKE ? OR description_en LIKE ? OR description_am LIKE ?)$filterSql",
-                        array_merge([$like, $like, $like, $like], $filterParams)
-                    );
-                } catch (\Throwable $_) { $total = count($products); }
-            }
-        } else {
-            $products = Product::all($per, $offset, $orderBy, $minPrice, $maxPrice, $minRating);
-            $total = 0;
-            if ($db && $db->isConnected()) {
-                try {
-                    $total = (int)$db->fetchColumn("SELECT COUNT(*) FROM products WHERE $statusClause$filterSql", $filterParams);
-                } catch (\Throwable $_) { $total = 0; }
-            }
-        }
-
-        View::render('storefront/search', [
-            'q'         => $q,
-            'locale'    => $locale,
-            'products'  => $products,
-            'page'      => $page,
-            'per'       => $per,
-            'total'     => $total,
-        ]);
+        $f = self::listFilters('relevant');
+        $f['q'] = Listing::words(is_string($_GET['q'] ?? null) ? $_GET['q'] : '');
+        View::render('storefront/search', ['q' => $f['q']] + $this->listData($f));
     }
 
     public function category(string $slug): void
     {
-        $locale = $GLOBALS['__i18n']->locale();
-        $cat    = Category::bySlug($slug);
+        $cat = Category::bySlug($slug);
         if (!$cat) { http_response_code(404); View::render('errors/404', ['path' => $slug]); return; }
+        $f = self::listFilters('newest');
+        $f['category'] = $cat->id;
+        View::render('storefront/category', ['category' => $cat] + $this->listData($f));
+    }
 
-        $page    = max(1, (int)($_GET['page'] ?? 1));
-        $per     = 20;
-        $offset  = ($page - 1) * $per;
+    /** Suggestions while typing in the search box. */
+    public function suggest(): void
+    {
+        $q = Listing::words(is_string($_GET['q'] ?? null) ? $_GET['q'] : '');
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(mb_strlen($q, 'UTF-8') < 2 ? ['products' => [], 'categories' => [], 'shops' => []]
+            : Listing::suggest($q, $GLOBALS['__i18n']->locale()), JSON_UNESCAPED_UNICODE);
+    }
 
-        [$minPrice, $maxPrice, $minRating] = self::parsePriceRatingFilters();
-        $sort    = $_GET['sort'] ?? 'newest';
-        $orderMap = [
-            'newest' => 'created_at DESC', 'price_asc' => 'price ASC', 'price_desc' => 'price DESC',
-            'rating' => 'avg_rating DESC', 'popular' => 'sales_count DESC',
+    /** "Tell me when it comes": saves what a signed-in buyer looked for. */
+    public function tellMe(): void
+    {
+        $auth = $GLOBALS['__auth'];
+        $user = $auth->user();
+        if (empty($user['id'])) { redirect('/login'); }
+        $q = Listing::words(is_string($_POST['q'] ?? null) ? $_POST['q'] : '');
+        if ($auth->csrfCheck(is_string($_POST['_token'] ?? null) ? $_POST['_token'] : null)) {
+            Listing::ask((int)$user['id'], $q);
+        }
+        redirect('/search?q=' . rawurlencode($q));
+    }
+
+    private function listData(array $f): array
+    {
+        $per  = 20;
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        [$total, $shopCount] = Listing::counts($f);
+        $products = Listing::products($f, $per, ($page - 1) * $per);
+        return [
+            'locale'    => $GLOBALS['__i18n']->locale(),
+            'f'         => $f,
+            'products'  => $products,
+            'sellers'   => Listing::sellersOf($products),
+            'shops'     => Listing::shops($f),
+            'total'     => $total,
+            'shopCount' => $shopCount,
+            'page'      => $page,
+            'pages'     => max(1, (int)ceil($total / $per)),
         ];
-        $orderBy = $orderMap[$sort] ?? 'created_at DESC';
+    }
 
-        $products = Product::byCategory($cat->id, $per, $offset, $orderBy, $minPrice, $maxPrice, $minRating);
-        $total    = Product::countByCategory($cat->id, $minPrice, $maxPrice, $minRating);
-        if ($total < count($products) + $offset) { $total = count($products) + $offset; }
-
-        View::render('storefront/category', [
-            'locale'   => $locale,
-            'category' => $cat,
-            'products' => $products,
-            'page'     => $page,
-            'per'      => $per,
-            'total'    => $total,
-        ]);
+    private static function listFilters(string $defaultSort): array
+    {
+        [$minPrice, $maxPrice, $minRating] = self::parsePriceRatingFilters();
+        return [
+            'q'      => '',
+            'min'    => $minPrice,
+            'max'    => $maxPrice,
+            'rating' => $minRating,
+            'today'  => ($_GET['today'] ?? '') === '1',
+            'shop'   => is_string($_GET['shop'] ?? null) ? (int)$_GET['shop'] : 0,
+            'sort'   => is_string($_GET['sort'] ?? null) ? $_GET['sort'] : $defaultSort,
+        ];
     }
 
     /** Shared "price=0-500|500-2000|10000+" and "rating=4" query-param parsing. */
     private static function parsePriceRatingFilters(): array
     {
         $minPrice = null; $maxPrice = null;
-        $priceParam = trim($_GET['price'] ?? '');
+        $priceParam = is_string($_GET['price'] ?? null) ? trim($_GET['price']) : '';
         if ($priceParam !== '') {
             if (str_ends_with($priceParam, '+')) {
                 $minPrice = (float)rtrim($priceParam, '+');
@@ -189,7 +160,7 @@ final class StorefrontController
             }
         }
         $minRating = null;
-        $ratingParam = trim($_GET['rating'] ?? '');
+        $ratingParam = is_string($_GET['rating'] ?? null) ? trim($_GET['rating']) : '';
         if ($ratingParam !== '' && is_numeric($ratingParam)) {
             $minRating = (float)$ratingParam;
         }
