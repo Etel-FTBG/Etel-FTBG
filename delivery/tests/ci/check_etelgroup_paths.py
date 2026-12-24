@@ -7,7 +7,7 @@ import sys
 
 root = os.path.abspath(os.path.join(__file__, '..', '..', '..', '..'))
 bad = []
-for f in ('index.html', 'admin.html', 'js/admin-r4.js', 'js/companies-r4.js', 'js/main.js', 'js/site-content-r2.js'):
+for f in ('index.html', 'about.html', 'js/eg-about.js', 'admin.html', 'js/admin-r4.js', 'js/companies-r4.js', 'js/main.js', 'js/site-content-r2.js'):
     s = open(os.path.join(root, 'EtelGroup', f), encoding='utf-8', errors='replace').read()
     for i, line in enumerate(s.split('\n'), 1):
         if 'placeholder=' in line:
