@@ -46,8 +46,8 @@ foreach ( $more_apps as $h_ma ) {
   <div class="eid-home-actions">
     <button type="button" class="eid-act eid-act-main" onclick="eidQrOpen()"><?php echo EtelID_UI::icon( 'columns' ); ?><span>Show my QR</span></button>
     <a class="eid-act" href="<?php echo esc_url( $print_url ); ?>" target="_blank" rel="noopener"><?php echo EtelID_UI::icon( 'file' ); ?><span>Print card</span></a>
+    <button type="button" class="eid-act" onclick="eidSaveCard()"><?php echo EtelID_UI::icon( 'download' ); ?><span>Save to phone</span></button>
     <button type="button" class="eid-act" onclick="eidShare()" data-url="<?php echo esc_url( $verify_url ); ?>" id="eid-share"><?php echo EtelID_UI::icon( 'share' ); ?><span>Share link</span></button>
-    <a class="eid-act" href="<?php echo esc_url( $verify_url ); ?>" target="_blank" rel="noopener"><?php echo EtelID_UI::icon( 'shield-check' ); ?><span>Verify page</span></a>
   </div>
 
   <?php if ( $expiry_warn ) : ?>
@@ -102,13 +102,14 @@ foreach ( $more_apps as $h_ma ) {
 </section>
 
 <nav class="eid-home-tabs" aria-label="Etel-ID">
-  <a class="on" href="#eid-home"><?php echo EtelID_UI::icon( 'home' ); ?><span>Home</span></a>
-  <a href="#eid-card"><?php echo EtelID_UI::icon( 'idcard' ); ?><span>Card</span></a>
-  <a href="#eid-apps"><?php echo EtelID_UI::icon( 'grid' ); ?><span>Apps</span></a>
-  <a href="#eid-security"><?php echo EtelID_UI::icon( 'shield' ); ?><span>Security</span></a>
-  <a href="<?php echo esc_url( home_url( '/profile/' ) ); ?>"><?php echo EtelID_UI::icon( 'user' ); ?><span>Profile</span></a>
+  <a class="on" data-view="home" href="#eid-home" onclick="return eidView('home')"><?php echo EtelID_UI::icon( 'home' ); ?><span>Home</span></a>
+  <a data-view="card" href="#card" onclick="return eidView('card')"><?php echo EtelID_UI::icon( 'idcard' ); ?><span>Card</span></a>
+  <a data-view="apps" href="#eid-apps" onclick="return eidView('home','eid-apps')"><?php echo EtelID_UI::icon( 'grid' ); ?><span>Apps</span></a>
+  <a data-view="security" href="#eid-security" onclick="return eidView('home','eid-security')"><?php echo EtelID_UI::icon( 'shield' ); ?><span>Security</span></a>
+  <a data-view="profile" href="<?php echo esc_url( home_url( '/profile/' ) ); ?>"><?php echo EtelID_UI::icon( 'user' ); ?><span>Profile</span></a>
 </nav>
 
+<?php $h_cd = EtelID_Card::data( $member, 'owner' ); ?>
 <div class="eid-qr-ov" id="eid-qr-ov" hidden role="dialog" aria-modal="true" aria-label="My QR">
   <button type="button" class="eid-qr-x" onclick="eidQrClose()" aria-label="Close"><?php echo EtelID_UI::icon( 'x' ); ?></button>
   <div class="eid-qr-box">
@@ -116,6 +117,10 @@ foreach ( $more_apps as $h_ma ) {
     <b data-no-i18n="1"><?php echo esc_html( $member->full_name ); ?></b>
     <img class="eid-qr-img" src="<?php echo esc_url( EtelID_QR::src( $member->etel_id, 480, '061230', 'ffffff', 2 ) ); ?>" alt="QR">
     <span class="eid-qr-id" data-no-i18n="1"><?php echo esc_html( $member->etel_id ); ?></span>
-    <span class="eid-qr-hint">Scan to verify</span>
+    <span class="eid-qr-ok"><?php if ( $h_cd['verified'] ) : ?><span class="eid-qr-v"><?php echo EtelID_UI::icon( 'check' ); ?>Verified</span><?php endif; ?><?php if ( $h_cd['valid_to'] !== '' ) : ?><span>Valid to <span data-no-i18n="1"><?php echo esc_html( $h_cd['valid_to'] ); ?></span></span><?php endif; ?></span>
+  </div>
+  <div class="eid-qr-bar">
+    <button type="button" class="eid-qr-btn" onclick="eidQrClose();eidView('card')"><?php echo EtelID_UI::icon( 'idcard' ); ?><span>Show my card</span></button>
+    <button type="button" class="eid-qr-btn" onclick="eidShare()"><?php echo EtelID_UI::icon( 'share' ); ?><span>Share link</span></button>
   </div>
 </div>

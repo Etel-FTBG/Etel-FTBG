@@ -1,0 +1,38 @@
+/* Etel-ID print page (Premium v2): the same card art as Home, printed at CR80 size (85.6 x 53.98 mm). */
+.eid-pr{margin:0;background:#F4F6FA;color:#061230;font:400 16px/1.4 'Outfit','Noto Sans Ethiopic',system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.eid-pr *{box-sizing:border-box}
+.eid-pr-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#061230;color:#fff;border-bottom:2px solid #B8860B}
+.eid-pr-logo{width:36px;height:36px;border-radius:50%;flex:none}
+.eid-pr-title{flex:1;min-width:0}
+.eid-pr-title b{display:block;font-size:16px;line-height:1.2}
+.eid-pr-title span{display:block;font-size:13px;color:#C9D0E0;letter-spacing:.5px}
+.eid-pr-btns{display:flex;gap:8px}
+.eid-pr-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid rgba(255,255,255,.35);border-radius:12px;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.eid-pr-gold{background:#F6C22B;border-color:#F6C22B;color:#061230}
+.eid-pr-btn:focus-visible,.eid-pr-seg button:focus-visible{outline:3px solid #F6C22B;outline-offset:2px}
+.eid-pr-main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+.eid-pr-tips{display:flex;gap:8px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#FDF3D3;color:#8A6100;font-size:14px}
+.eid-pr-seg{display:inline-flex;border:1px solid #D5DAE5;border-radius:12px;overflow:hidden;background:#fff;margin-bottom:14px}
+.eid-pr-seg button{min-height:44px;min-width:84px;padding:0 14px;border:0;background:transparent;color:#4A5573;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.eid-pr-seg button.active{background:#F6C22B;color:#061230}
+.eid-pr-sheet{background:#fff;border:1px solid #D5DAE5;border-radius:16px;padding:20px 16px;box-shadow:0 8px 24px rgba(6,18,48,.08)}
+.eid-pr-slot{margin:0 auto 22px;max-width:440px}
+.eid-pr-lbl{display:block;margin-bottom:8px;font-size:13px;font-weight:700;letter-spacing:.4px;color:#5F6985}
+.eid-pr-trim{outline:1px dashed #8F99AD;outline-offset:6px;border-radius:20px}
+.eid-pr-foot{margin:6px 0 0;text-align:center;font-size:13px;color:#5F6985}
+.eid-pr-guide{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.eid-pr-guide li{display:flex;gap:10px;padding:12px;border:1px solid #D5DAE5;border-radius:12px;background:#fff}
+.eid-pr-guide li>span{color:#8A6100;flex:none}
+.eid-pr-guide b{display:block;font-size:14px}
+.eid-pr-guide div span{display:block;font-size:13px;color:#4A5573}
+@page{size:A4;margin:0}
+@media print{
+  .eid-pr,.eid-pr *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .eid-pr{background:#fff}
+  .eid-pr-nav,.eid-pr-tips,.eid-pr-seg,.eid-pr-guide,.eid-pr-lbl,.eid-pr-foot{display:none!important}
+  .eid-pr-main{max-width:none;padding:0}
+  .eid-pr-sheet{border:0;border-radius:0;box-shadow:none;padding:18mm 0 0}
+  .eid-pr-slot{max-width:none;margin:0 auto 14mm;width:85.6mm;break-inside:avoid}
+  .eid-pr-trim{outline:.2mm dashed #888;outline-offset:2mm;border-radius:3.18mm}
+  .eid-pr .eid-card{width:85.6mm;height:53.98mm;max-width:none;aspect-ratio:auto;border-radius:3.18mm;box-shadow:none}
+}

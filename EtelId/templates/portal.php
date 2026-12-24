@@ -13,14 +13,7 @@ $log          = EtelID_DB::get_log( $member->id, 6 );
 $verify_url   = EtelID_QR::verify_url( $member->etel_id );
 /* rawurlencode handles Ethiopic characters in ID prefix (e.g. ኤ.E-2026-00002) */
 $print_url    = home_url('/print/'  . rawurlencode($member->etel_id));
-/* Was a raw inline api.qrserver.com URL, built independently of
- * EtelID_QR::img() - meaning it never got the local-caching fix
- * applied there, and kept hitting the external service live on every
- * single portal page view even after that fix shipped. Routed through
- * the shared method now so this gets the same caching, with the same
- * custom colors and the same requested-vs-displayed size split as
- * before (220px generated/cached, shown at 160px - see the img()
- * usage below, which no longer needs to pass width/height itself). */
+/* QR through the shared EtelID_QR method (local cache), 220px made, shown at 160px. */
 $qr_img = EtelID_QR::img( $member->etel_id, 220, '2A1A06', 'FFFEF8', 160, 6 );
 $org_name     = get_option('etelid_org_name','Etel Group');
 /* Quick-launch links to the group's other end-user apps. Configurable
@@ -747,7 +740,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">
 
-  <?php include ETELID_PATH . 'templates/portal/home.php'; ?>
+  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; ?>
 
   <details class="eid-more" id="eid-more"><summary>More tools</summary>
 
@@ -1532,7 +1525,6 @@ function flipCard() {
 }
 
 /* Front face shown by default via CSS opacity */
-
 
 /* ── Toggle password panel ── */
 function togglePw() {
@@ -2473,7 +2465,6 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
   });
 })();
 </script>
-
 
 <!-- ══ Etel Admin Panels (Members / Pages / Media / Menus / Branding / Reset PW) ══ -->
 <style>
