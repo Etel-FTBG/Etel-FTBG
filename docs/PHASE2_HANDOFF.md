@@ -1187,3 +1187,10 @@ Order, one draft PR each:
 ## Service page own manifest (23 Dec 2026)
 - The Service page linked no manifest, so the Delivery manifest was added to it by `core.js`. Now `servicegiver.html` links `manifest-service.json`. PWABuilder finds the Service name, start page and logo by itself. Cache `etel-v444`.
 - Not tested: PWABuilder, a real phone. Old and not fixed here: `ui_servicegiver_order_details.js` fails (it fails on main too).
+
+## D9 Over the cash limit (24 Dec 2026, picture 12)
+- When the driver owes more than the limit, Home and Money show one clear card: "Cash trips are paused" (the only red in the app besides SOS), what is owed and the limit, "Trips paid in the app still come", the ways to pay that the admin turned on (Etel Pay, Mobile money, Bank, Cash), and one gold button "Pay ETB X now". The button opens the existing Top up on the chosen way with the amount filled in.
+- Under the limit nothing changes (the plain bar and the gold Go online stay). Over it, the plain bar is hidden and Go online is not gold, so there is one main button.
+- Etel Pay, bank and cash top-ups wait for the admin or office to confirm, so the debt drops after that. Chapa credits at once. After the Top up closes, the app asks the server for the debt again.
+- No server change. Not tested: a real phone, real debt, live Chapa. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+- Next: D10 the screens not drawn yet (Street Hail QR full view, Chats, waiting for approval / Fix my documents, menu, and the old document submit pop-up).
