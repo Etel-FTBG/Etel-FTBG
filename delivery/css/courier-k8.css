@@ -1,0 +1,39 @@
+/* ETEL Courier K8 - History and no signal. Phones only. Gold = money. Green = delivered. Blue = links. Flat surfaces only. Colours come from courier-frame.css / courier-k2.css. */
+html body #k8-head { display: none; }
+@media (max-width: 899px) {
+html[data-k8][data-k1="history"] body #k8-head { display: block; margin: 0 0 8px; padding: 0 2px; }
+html[data-k8] body #k8-head h2 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; text-transform: none; }
+html[data-k8] body #history-content[data-k8src] > :not(#k8-list) { display: none !important; }
+html[data-k8] body #k8-list { font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; color: var(--kf-t); }
+html[data-k8] body #k8-list * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k8] body #k8-list .k8-sum { margin: 0 0 6px; font-size: 14px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k8] body .k8-money { display: inline-block; white-space: nowrap; padding: 0 8px; border-radius: 8px; background: var(--k2-money-bg); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k8] body #k8-list .k8-day { margin: 14px 0 4px; font-size: 14px; font-weight: 600; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k8] body #k8-list .k8-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 2px; border-top: 1px solid var(--kf-b); }
+html[data-k8] body #k8-list .k8-row:first-of-type { border-top: 0; }
+html[data-k8] body #k8-list .k8-ok { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: var(--k8-okbg); color: var(--kf-ok); display: inline-flex; align-items: center; justify-content: center; }
+html[data-k8] body #k8-list .k8-ok svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html[data-k8] body #k8-list .k8-m { flex: 1; min-width: 0; }
+html[data-k8] body #k8-list .k8-m b { display: block; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k8] body #k8-list .k8-m span { display: block; font-size: 13px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k8] body #k8-list .k8-pay { flex: none; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k8] body #k8-list .k8-empty { margin: 24px 0; text-align: center; font-size: 16px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k8] body #k8-list .k8-link { display: flex; margin: 0 auto; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--kf-b); border-radius: 12px; background: none !important; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k8] body #k8-list .k8-link span { color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; font-size: 14px !important; }
+html[data-k8] body.etel-light #k8-list .k8-link, html[data-k8] body.etel-light #k8-list .k8-link span { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k8] body #k8-list button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+/* the offline kit's bar (saved list time, waiting to send, Send now, Discard): the real one, restyled; on History it sits at the top of the list */
+html[data-k8] body #eof-bar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--kf-tab) + env(safe-area-inset-bottom, 0px) + 8px); z-index: 61; padding: 12px; border: 1px solid var(--kf-b); border-radius: 14px; background: var(--kf-warnBg) !important; background-image: none !important; box-shadow: var(--kf-sh); color: var(--kf-t); font-size: 14px; line-height: 1.45; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; }
+html[data-k8] body #k8-slot #eof-bar { position: static; margin: 0 0 12px; box-shadow: none; }
+html[data-k8] body #eof-bar b { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k8] body #eof-bar button { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--kf-b); background: var(--k2-blueBg) !important; background-image: none !important; font-size: 14px; font-weight: 700; font-family: inherit; box-shadow: none; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k8] body.etel-light #eof-bar button { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k8] body #eof-bar button.g { background: none !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k8] body #eof-bar li { font-size: 14px; color: var(--kf-t); }
+html[data-k8] body #eof-bar li.bad { color: #FF8A80; }
+html[data-k8] body.etel-light #eof-bar li.bad { color: #C62828; }
+html[data-k8] body #eof-bar button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+html[data-k8] body #eof-bar svg.k0-ic { width: 18px; height: 18px; vertical-align: -3px; }
+html body { --k8-okbg: #12301F; }
+html body.etel-light { --k8-okbg: #DDF3E5; }
+}
