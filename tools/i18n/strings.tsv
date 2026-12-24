@@ -3054,3 +3054,22 @@ Add a photo of the document.	የሰነዱን ፎቶ ያክሉ።	Suuraa waraqaa 
 Could not send. Try again.	መላክ አልተቻለም። እንደገና ይሞክሩ።	Erguu hin dandeenye. Irra deebi'ii yaali.	ክለኣኽ ኣይተኻእለን። ዳግም ፈትን።	Lama dirin. Mar kale isku day.	
 Sent. The admin will check it.	ተልኳል። አስተዳዳሪው ይፈትሸዋል።	Ergameera. Bulchaan ni ilaala.	ተላኢኹ። እቲ ኣመሓዳሪ የረጋግጾ።	Waa la diray. Maamuluhu wuu hubin doonaa.	
 Fix my documents	ሰነዶቼን አስተካክል	Waraqaawwan koo sirreessi	ሰነዳተይ ኣስተኻኽል	Hagaaji dukumentiyadayda	
+Customer flagged you down? Link their ETEL account, agree the km, then Start.	ደንበኛ በመንገድ አስቁሞዎታል? የኢትኤል መለያውን ያገናኙ፣ ኪሎ ሜትሩን ይስማሙ፣ ከዚያ ይጀምሩ።	Maamilli karaa irratti isin dhaabe? Herrega ETEL isaa walitti hidhi, km waliigali, achii eegali.	ዓሚል ኣብ መገዲ ኣቋሪጹካ? ሕሳብ ኢትኤል ኣራኽብ፣ ኪሎ ሜትር ተሰማማዕ፣ ድሕሪኡ ጀምር።	Macmiil ayaa jidka kugu joojiyay? Ku xidh akoonkiisa ETEL, ku heshiiya km, kadibna bilow.	
+Phone, Etel Code, EtelID, FIN or card no.	ስልክ፣ የኢትኤል ኮድ፣ ኢትኤል መታወቂያ፣ FIN ወይም የካርድ ቁጥር	Bilbila, koodii Etel, EtelID, FIN yookaan lakkoofsa kaardii	ተሌፎን፣ ኮድ ኢትኤል፣ EtelID፣ FIN ወይ ቁጽሪ ካርድ	Taleefan, koodka Etel, EtelID, FIN ama lambarka kaarka	
+Scan EtelID QR instead	በምትኩ የኢትኤል መታወቂያ QR ይቃኙ	Ykn QR EtelID iskaan godhi	ከም ኣማራጺ QR EtelID ስካን ግበር	Halkii ka sawir QR-ka EtelID	
+Agreed distance	የተስማማ ርቀት	Fageenya waliigalame	ዝተሰማማዕካሉ ርሕቀት	Masaafada la isku raacay	
+Other km	ሌላ ኪሜ	Km biraa	ካልእ ኪሜ	Km kale	
+Agreed:	የተስማማ፦	Waliigalame:	ዝተሰማማዕካሉ፦	La isku raacay:	
+Open trip: the GPS meter counts the km as you drive.	ክፍት ጉዞ፦ ሲነዱ የጂፒኤስ መለኪያው ኪሎ ሜትሩን ይቆጥራል።	Imala banaa: mitiriin GPS yeroo ooftan km lakkaa'a.	ክፉት ጉዕዞ፦ ክትዝውር ከለኻ መለኪ GPS ኪሎ ሜትር ይቝጽር።	Safar furan: mitirka GPS ayaa tiriya km markaad wadayso.	
+Link customer	ደንበኛውን ያገናኙ	Maamila walitti hidhi	ዓሚል ኣራኽብ	Ku xidh macmiilka	
+Linking...	በማገናኘት ላይ...	Walitti hidhaa jira...	ይራኸብ ኣሎ...	Waa la xidhayaa...	
+QR scan is not supported here. Type the phone number.	የQR ቅኝት እዚህ አይደገፍም። የስልክ ቁጥሩን ይጻፉ።	Iskaanii QR asitti hin deeggaramu. Lakkoofsa bilbilaa barreessi.	ስካን QR ኣብዚ ኣይሰርሕን። ቁጽሪ ተሌፎን ጽሓፍ።	Sawirka QR halkan lama taageero. Qor lambarka taleefanka.	
+QR read.	QR ተነብቧል።	QR dubbifameera.	QR ተነቢቡ።	QR waa la akhriyay.	
+Enter the customer phone or scan their QR.	የደንበኛውን ስልክ ያስገቡ ወይም QR ይቃኙ።	Bilbila maamilaa galchi yookaan QR isaa iskaan godhi.	ተሌፎን ዓሚል ኣእቱ ወይ QR ኡ ስካን ግበር።	Geli taleefanka macmiilka ama ka sawir QR-kiisa.	
+Set the agreed km or tap Open for a GPS meter trip.	የተስማማውን ኪሜ ያዘጋጁ ወይም ለጂፒኤስ መለኪያ ጉዞ ክፍት ይንኩ።	Km waliigalame kaa'i yookaan imala mitiriin GPS ta'e Banaa tuqi.	ዝተሰማማዕካሉ ኪሜ ኣቐምጥ ወይ ን ጉዕዞ መለኪ GPS ክፉት ተንክፍ።	Dooro km la isku raacay ama taabo Furan safar mitir GPS ah.	
+Waiting for GPS location. Try again in a moment.	የጂፒኤስ አካባቢ በመጠበቅ ላይ። ትንሽ ቆይተው እንደገና ይሞክሩ።	Iddoo GPS eegaa jira. Yeroo xiqqoo booda irra deebi'ii yaali.	ቦታ GPS ይጽበ ኣሎ። ቁሩብ ደይብ ዳግም ፈትን።	Goobta GPS ayaa la sugayaa. Mar kale isku day wax yar kadib.	
+Weak signal. Trying again	ደካማ ምልክት። እንደገና በመሞከር ላይ	Mallattoon laafaa. Irra deebi'ee yaala	ድኹም ምልክት። ዳግም ይፍትን ኣሎ	Signal daciif ah. Mar kale ayaa la isku dayayaa	
+Linked:	ተገናኝቷል፦	Walitti hidhame:	ተራኺቡ፦	La xidhay:	
+customer	ደንበኛ	maamila	ዓሚል	macmiil	
+Customer linked. Press Start when you are moving.	ደንበኛው ተገናኝቷል። ሲንቀሳቀሱ ጀምርን ይጫኑ።	Maamilli walitti hidhameera. Yeroo sociitan Eegali tuqi.	ዓሚል ተራኺቡ። ምስ ተንቀሳቀስካ ጀምር ተጠውቕ።	Macmiilka waa la xidhay. Taabo Bilow marka aad dhaqaaqdo.	
+No connection. Check mobile data and try again.	ግንኙነት የለም። የሞባይል ዳታዎን ይፈትሹ እና እንደገና ይሞክሩ።	Walitti hidhamiinsi hin jiru. Daataa bilbilaa ilaali irra deebi'ii yaali.	ርክብ የለን። ዳታ ሞባይልካ ርአይ ዳግም ፈትን።	Xiriir ma jiro. Hubi xogta mobilka oo mar kale isku day.	
