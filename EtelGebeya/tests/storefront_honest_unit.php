@@ -42,10 +42,11 @@ list($st, $html) = eg_get($port, '/category/electronics');
 $text = eg_text($html);
 eg_ok($st === 200, 'category opens (200)');
 eg_ok(strpos($text, '0 products available') === false, 'does not say "0 products available" for a category with a product');
-eg_ok(strpos($text, 'Showing 1 of 1 products') !== false, 'says "Showing 1 of 1 products"');
+// E3 (approved look): the count is "Products: N, Shops: M".
+eg_ok(strpos($text, 'Products: 1 ') !== false, 'says "Products: 1"');
 list($st, $html) = eg_get($port, '/category/electronics?price=0-100');
 $text = eg_text($html);
-eg_ok(strpos($text, 'Showing 0 of 1') === false, 'a price filter counts only matching products');
+eg_ok(strpos($text, 'Products: 0 ') !== false, 'a price filter counts only matching products');
 list($st, $html) = eg_get($port, '/category/books');
 $text = eg_text($html);
 eg_ok(strpos($text, 'Showing 0 of 0') === false && $st === 200, 'an empty category shows the empty message, not "Showing 0 of 0"');

@@ -1190,5 +1190,19 @@
     "home.supplier": "From a supplier",
     "home.arrives": "Arrives in :days days",
     "home.save_item": "Save this item",
-    "home.how_checked": "How ETEL checks shops"
+    "home.how_checked": "How ETEL checks shops",
+    "list.count": "Products: :n · Shops: :m",
+    "list.sort": "Sort",
+    "list.none": "No :q in Hawassa shops yet",
+    "list.tell": "Tell me when it comes",
+    "list.saved": "Saved. ETEL will tell you when a shop adds it.",
+    "list.try": "Try these",
+    "list.popular": "Popular now",
+    "list.recent": "Recent searches",
+    "list.clear": "Clear",
+    "list.and_up": ":n and up",
+    "list.under": "Under ETB :n",
+    "list.over": "Over ETB :n",
+    "list.today": "Today in Hawassa",
+    "admin.nav.requests": "What buyers want"
 }

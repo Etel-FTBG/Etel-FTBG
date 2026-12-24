@@ -74,7 +74,8 @@ echo "Search page\n";
 list($proc, $port) = eg_start(eg_seed_live_like());
 list($st, $html) = eg_get($port, '/search?q=zzzz');
 eg_ok($st === 200 && strpos($html, ':q') === false, 'no literal ":q" on the no-results page');
-eg_ok(strpos($html, 'No products found for &quot;zzzz&quot;') !== false, 'it says No products found for "zzzz"');
+// E3 (approved look): the empty page says where it looked.
+eg_ok(strpos($html, 'No zzzz in Hawassa shops yet') !== false, 'it says No zzzz in Hawassa shops yet');
 list($st, $html) = eg_get($port, '/search?q=' . rawurlencode('<b>x</b>'));
 eg_ok(strpos($html, '<b>x</b>') === false && strpos($html, '&lt;b&gt;x&lt;/b&gt;') !== false, 'the search words are escaped');
 

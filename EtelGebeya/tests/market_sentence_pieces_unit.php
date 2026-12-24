@@ -70,11 +70,12 @@ eg_ok($st === 200 && preg_match('#I have read and accept:\s*<a#', $html) === 1 &
 $cat = '';
 foreach (array('/category/electronics', '/category/phones', '/categories') as $u) {
     list($st, $h) = eg_get($port, $u);
-    if ($st === 200 && strpos($h, 'results-info') !== false) { $cat = $h; break; }
+    if ($st === 200 && strpos($h, 'l-head') !== false) { $cat = $h; break; }
 }
 if ($cat === '' && preg_match('#href="([^"]*/category/[^"]+)"#', $html . eg_get($port, '/')[1], $cm)) {
     list($st, $cat) = eg_get($port, preg_replace('#^https?://[^/]+#', '', $cm[1]));
 }
-eg_ok(preg_match('#results-info">\s*Showing \d+ of [\d,]+ products in [^<]+\s*<#', $cat) === 1, 'category: "Showing N of M products in X" is one text');
+// E3 (approved look): the category count is one text under the title.
+eg_ok(preg_match('#<h1>[^<]+</h1><p>\s*Products: [\d,]+ . Shops: \d+\s*</p>#u', $cat) === 1, 'category: the count line is one text');
 
 eg_done();

@@ -50,6 +50,7 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <link rel="stylesheet" href="<?= View::asset('css/market-e0.css') ?>?v=1">
   <link rel="stylesheet" href="<?= View::asset('css/market-e1-fonts.css') ?>?v=1">
   <link rel="stylesheet" href="<?= View::asset('css/market-e1.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= View::asset('css/market-e3.css') ?>?v=1">
   <script>
   // Defined in <head> (not the footer) so it exists before any product image's
   // onerror can fire during initial parsing -- broken photo -> neutral placeholder.
@@ -244,6 +245,7 @@ function egToggleWishlist(id, btn) {
 }
 </script>
 <?= eg_tabs($cartCount) ?>
+<script src="<?= View::asset('js/market-e3.js') ?>?v=1" data-suggest="<?= View::url('/search/suggest') ?>" data-search="<?= View::url('/search') ?>" data-recent="<?= e(t('list.recent')) ?>" data-clear="<?= e(t('list.clear')) ?>" defer></script>
 <?= eg_more_sheet(eg_menu_links($user)) ?>
 <!-- Admin Health Monitor -- activates only when eg_admin_token present in localStorage -->
 <script src="<?= View::url('/health-monitor.js') ?>?v=1" defer></script>

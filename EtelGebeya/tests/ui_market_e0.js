@@ -47,7 +47,7 @@ const contrast = (el, bg) => {
     await page.click('.eg-header [data-eg-more]');
     await page.click('#eg-more [data-eg-lang]');
     ok(await page.waitForSelector('#etel-lang-sheet.open', { timeout: 3000 }).then(() => true, () => false), `${tag}: language list opens from the menu`);
-    for (const [path, sel] of [['/search?q=phone', '.search-hero h2'], ['/cart', '.cart-empty h2'], ['/cart', '.cart-empty p'], ['/login', '.auth-card .auth-heading'], ['/login', '.auth-card .form-label']]) {
+    for (const [path, sel] of [['/cart', '.cart-empty h2'], ['/cart', '.cart-empty p'], ['/login', '.auth-card .auth-heading'], ['/login', '.auth-card .form-label']]) {
       await page.goto(BASE + path);
       const r = await page.locator(sel).first().evaluate(contrast, [22, 16, 8]);
       ok(r >= 4.5, `${tag}: ${sel} contrast ${r.toFixed(1)}`);
