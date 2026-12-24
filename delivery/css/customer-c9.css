@@ -1,0 +1,91 @@
+/* Customer app C9 (Send a package). Loads late. The 4-step booking page, the booking-done page with its waybill, and the package details on the tracking page get the
+   same flat look as the rest of the app: ONE gold button (#F6C22B, navy text), selected things get a gold LINE and a light tint, controls 44px or bigger, inputs 48px at 16px,
+   nothing under 13px, no gradients, no glow. Same markup and actions as before (customer-package*.js are not changed). */
+#view-package { --c9-line: rgba(6,18,48,.12); background: var(--c0-bg, #F7F5EE) !important; color: var(--c0-text); }
+body.dark-theme #view-package { --c9-line: rgba(242,244,248,.16); background: #0D0F14 !important; }
+#view-package .pkg-head { background: var(--c0-surface) !important; border-bottom: 1px solid var(--c9-line); }
+#view-package .pkg-head-title { font-size: 16px; font-weight: 700; color: var(--c0-text) !important; }
+#view-package .pkg-head-ico { background: var(--c0-tint) !important; border: 0 !important; color: #8A6100 !important; }
+body.dark-theme #view-package .pkg-head-ico { color: #F6C22B !important; }
+
+/* language switch: 44px, the chosen one has a gold line and a tint, not a gold fill */
+#view-package .pkg-lang { padding: 0; background: transparent !important; border: 1px solid var(--c9-line) !important; }
+#view-package .pkg-lang-b { min-width: 44px; min-height: 44px; font-size: 14px; color: var(--c0-muted); }
+#view-package .pkg-lang-b.on { background: var(--c0-tint) !important; color: #8A6100 !important; box-shadow: none !important; border: 1.5px solid #B8860B; }
+body.dark-theme #view-package .pkg-lang-b.on { color: #F6C22B !important; border-color: #F6C22B; }
+
+/* the 4 steps */
+#view-package .pkg-step { font-size: 13px; color: var(--c0-text); }
+#view-package .pkg-step-n { border: 1.5px solid var(--c9-line) !important; background: var(--c0-surface); color: var(--c0-text); }
+#view-package .pkg-step.now .pkg-step-n { background: var(--c0-tint) !important; color: #8A6100 !important; border: 2px solid #B8860B !important; box-shadow: none !important; }
+body.dark-theme #view-package .pkg-step.now .pkg-step-n { color: #F6C22B !important; border-color: #F6C22B !important; }
+#view-package .pkg-step.done .pkg-step-n { color: #178A4A; border-color: #178A4A !important; background: rgba(23,138,74,.1); }
+#view-package .pkg-step:not(:last-child)::after { background: var(--c9-line); }
+#view-package .pkg-step.done:not(:last-child)::after { background: #178A4A; }
+
+/* cards, labels, fields */
+#view-package .pkg-card { background: var(--c0-surface) !important; border: 1px solid var(--c9-line) !important; box-shadow: none !important; border-radius: 16px !important; }
+#view-package .pkg-h { font-size: 16px; font-weight: 700; color: var(--c0-text); }
+#view-package .pkg-lbl { font-size: 14px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--c0-text) !important; }
+#view-package .pkg-stop-k { font-size: 14px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--c0-text); }
+#view-package .pkg-input { min-height: 48px !important; font-size: 16px !important; border: 1.5px solid var(--c9-line) !important; background: var(--c0-surface) !important; color: var(--c0-text) !important; box-shadow: none !important; }
+#view-package .pkg-input:focus { border-color: #B8860B !important; outline: 2px solid #B8860B; outline-offset: 1px; }
+body.dark-theme #view-package .pkg-input:focus { border-color: #F6C22B !important; outline-color: #F6C22B; }
+#view-package .pkg-bad, #view-package .pkg-input.pkg-bad { border-color: #C0392B !important; box-shadow: none !important; }
+#view-package .pkg-err { font-size: 14px; font-weight: 600; color: #B3261E; }
+body.dark-theme #view-package .pkg-err { color: #FF8A80; }
+#view-package .pkg-more summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: #8A6100; cursor: pointer; }
+body.dark-theme #view-package .pkg-more summary { color: #F6C22B; }
+
+/* A and B points and the rail between them */
+#view-package .pkg-dot.a { background: var(--c0-tint) !important; color: #8A6100 !important; border: 2px solid #B8860B; }
+body.dark-theme #view-package .pkg-dot.a { color: #F6C22B !important; border-color: #F6C22B; }
+#view-package .pkg-dot.b { background: #061230 !important; color: #fff !important; border: 2px solid #061230; }
+body.dark-theme #view-package .pkg-dot.b { background: #F2F4F8 !important; color: #061230 !important; border-color: #F2F4F8; }
+#view-package .pkg-line { background: var(--c9-line) !important; }
+
+/* chips, small buttons */
+#view-package .pkg-chip, #view-package .pkgh-all { min-height: 44px; font-size: 14px; border: 1.5px solid var(--c9-line) !important; background: var(--c0-surface) !important; color: var(--c0-text) !important; }
+#view-package .pkg-chip.on { background: var(--c0-tint) !important; border-color: #B8860B !important; color: #8A6100 !important; }
+body.dark-theme #view-package .pkg-chip.on { border-color: #F6C22B !important; color: #F6C22B !important; }
+#view-package .pkg-act, #view-package .pkg-act-map { min-height: 44px; font-size: 14px; background: transparent !important; border: 1.5px solid #B8860B !important; color: #8A6100 !important; box-shadow: none !important; }
+body.dark-theme #view-package .pkg-act, body.dark-theme #view-package .pkg-act-map { border-color: #F6C22B !important; color: #F6C22B !important; }
+
+/* choices: size, vehicle, speed, payment */
+#view-package .pkg-size, #view-package .pkg-veh, #view-package .pkg-pay { background: var(--c0-surface) !important; border: 1.5px solid var(--c9-line) !important; color: var(--c0-text) !important; box-shadow: none !important; }
+#view-package .pkg-size.on, #view-package .pkg-veh.on, #view-package .pkg-pay.on { background: var(--c0-tint) !important; border-color: #B8860B !important; box-shadow: none !important; }
+body.dark-theme #view-package .pkg-size.on, body.dark-theme #view-package .pkg-veh.on, body.dark-theme #view-package .pkg-pay.on { border-color: #F6C22B !important; }
+#view-package .pkg-veh { min-height: 72px; }
+#view-package .pkg-pay, #view-package .pkg-spd { min-height: 64px; }
+#view-package .pkg-veh-name { font-size: 16px; } #view-package .pkg-veh-sub, #view-package .pkg-pay-s { font-size: 14px; color: var(--c0-muted) !important; }
+#view-package .pkg-pay-t { font-size: 16px; }
+#view-package .pkg-veh-price { font-size: 16px; font-weight: 700; color: var(--c0-text); }
+#view-package .pkg-veh.off, #view-package .pkg-pay.off { opacity: .65; border-style: dashed !important; background: transparent !important; }
+#view-package .pkg-badge { font-style: normal; font-size: 13px; font-weight: 700; background: rgba(23,138,74,.12); color: #178A4A; padding: 2px 8px; border-radius: 999px; }
+body.dark-theme #view-package .pkg-badge { color: #4CD58A; }
+#view-package .pkg-check { background: transparent; border: 1.5px solid var(--c9-line); color: transparent; }
+#view-package .pkg-veh.on .pkg-check, #view-package .pkg-pay.on .pkg-check { background: #B8860B !important; border-color: #B8860B !important; color: #fff !important; }
+body.dark-theme #view-package .pkg-veh.on .pkg-check, body.dark-theme #view-package .pkg-pay.on .pkg-check { background: #2C2715 !important; border-color: #F6C22B !important; color: #F6C22B !important; }
+#view-package .pkg-pm { background: var(--c0-surface) !important; border: 1.5px solid var(--c9-line) !important; color: var(--c0-text) !important; }
+#view-package .pkg-ack { font-size: 14px; color: var(--c0-text); min-height: 56px; }
+#view-package .pkg-trip, #view-package .pkg-mini-t { font-size: 14px; color: var(--c0-muted); }
+
+/* the footer: ONE gold button, Back as an outline */
+#view-package .pkg-foot { background: var(--c0-surface) !important; border-top: 1px solid var(--c9-line) !important; }
+#view-package .pkg-foot button { min-height: 52px; font-size: 16px; border-radius: 14px; }
+#view-package .pkg-primary { background: #F6C22B !important; background-image: none !important; color: #061230 !important; font-size: 16px !important; font-weight: 700 !important; box-shadow: none !important; border: 0 !important; }
+#view-package .pkg-foot .pkg-ghost, #view-package .pkg-foot button:not(.pkg-primary) { background: transparent !important; border: 1.5px solid var(--c9-line) !important; color: var(--c0-text) !important; font-weight: 600; box-shadow: none !important; }
+#view-package .pkg-loading { font-size: 14px; color: var(--c0-muted); }
+
+/* history strip and address book */
+#view-package .pkgh-strip, #view-package .pkgc { box-shadow: none !important; }
+#view-package .pkgh-chip { min-height: 56px; background: var(--c0-surface) !important; border: 1.5px solid var(--c9-line) !important; color: var(--c0-text) !important; }
+
+/* done page and the waybill */
+#view-package .pkgw-d.a { background: var(--c0-tint) !important; color: #8A6100 !important; border: 2px solid #B8860B; }
+body.dark-theme #view-package .pkgw-d.a { color: #F6C22B !important; border-color: #F6C22B; }
+
+/* tracking page: the package details, journey and PINs */
+#track-package-card .pkg-card { background: var(--c0-surface) !important; border: 1px solid var(--c9-line, rgba(6,18,48,.12)) !important; box-shadow: none !important; }
+#track-package-card .pkg-pin-d { min-width: 44px; min-height: 52px; font-size: 28px; background: var(--c0-surface) !important; border: 1.5px solid #B8860B !important; color: var(--c0-text) !important; box-shadow: none !important; }
+body.dark-theme #track-package-card .pkg-pin-d { border-color: #F6C22B !important; }
