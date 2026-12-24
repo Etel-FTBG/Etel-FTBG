@@ -28,17 +28,17 @@
       key = els[i].getAttribute('data-sc');
       if (c[key]) setText(els[i], c[key].en, c[key].am);
     }
-    // headline = two lines, the second one gold
+    // headline = first part + the gold words
     var h1 = q('[data-sc-h1]');
     if (h1 && (c.hero_h1_a || c.hero_h1_b)) {
       var a = c.hero_h1_a || {}, b = c.hero_h1_b || {};
-      var curA = (h1.getAttribute('data-en') || '').split('<br>'), curB = (h1.getAttribute('data-am') || '').split('<br>');
-      function build(first, second, fallback) {
-        var f1 = first || (fallback[0] || ''), f2 = second ? '<span class=\'accent\'>' + esc(second) + '</span>' : (fallback[1] || '');
-        return (first ? esc(first) : f1) + '<br>' + f2;
-      }
-      h1.setAttribute('data-en', build(a.en, b.en, curA));
-      h1.setAttribute('data-am', build(a.am, b.am, curB));
+      var build = function (first, gold, cur) {
+        var p = cur.split('<span');
+        return (first ? esc(first) : (p[0] || '').trim()) + ' ' + (gold ? '<span class="accent">' + esc(gold) + '</span>' : (p[1] ? '<span' + p[1] : ''));
+      };
+      var curEn = h1.getAttribute('data-en') || '', curAm = h1.getAttribute('data-am') || '';
+      h1.setAttribute('data-en', build(a.en, b.en, curEn));
+      h1.setAttribute('data-am', build(a.am, b.am, curAm));
     }
     // social links (contact block + footer share the same button labels)
     var socials = { telegram: 'social_telegram', tiktok: 'social_tiktok', instagram: 'social_instagram', linkedin: 'social_linkedin', youtube: 'social_youtube' };

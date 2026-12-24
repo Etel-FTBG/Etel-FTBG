@@ -144,7 +144,7 @@
 <link rel="stylesheet" href="/EtelGroup/css/eg-legal.css?v=1">
 <link rel="stylesheet" href="/EtelGroup/css/eg-apps.css?v=4">
 <link rel="stylesheet" href="/EtelGroup/css/eg-companies-orb.css?v=5">
-<link rel="stylesheet" href="/EtelGroup/css/eg-master.css?v=2">
+<link rel="stylesheet" href="/EtelGroup/css/eg-master.css?v=3">
 <script src="/EtelGroup/js/eg-master-theme.js?v=2"></script>
 </head>
 <body>
@@ -226,88 +226,30 @@
 <!-- ════════════════════════════════════════
      HERO
 ════════════════════════════════════════ -->
-<section id="hero">
-
-  <svg class="corner corner-tl" viewBox="0 0 80 80" fill="none"><path d="M2 78L2 2L78 2" stroke="rgba(212,175,55,0.3)" stroke-width="1.5"/><path d="M2 2L18 2" stroke="#D4AF37" stroke-width="2"/><path d="M2 2L2 18" stroke="#D4AF37" stroke-width="2"/><circle cx="2" cy="2" r="3" fill="#D4AF37"/></svg>
-  <svg class="corner corner-tr" viewBox="0 0 80 80" fill="none"><path d="M2 78L2 2L78 2" stroke="rgba(212,175,55,0.3)" stroke-width="1.5"/><path d="M2 2L18 2" stroke="#D4AF37" stroke-width="2"/><path d="M2 2L2 18" stroke="#D4AF37" stroke-width="2"/><circle cx="2" cy="2" r="3" fill="#D4AF37"/></svg>
-  <svg class="corner corner-bl" viewBox="0 0 80 80" fill="none"><path d="M2 78L2 2L78 2" stroke="rgba(212,175,55,0.3)" stroke-width="1.5"/><path d="M2 2L18 2" stroke="#D4AF37" stroke-width="2"/><path d="M2 2L2 18" stroke="#D4AF37" stroke-width="2"/><circle cx="2" cy="2" r="3" fill="#D4AF37"/></svg>
-  <svg class="corner corner-br" viewBox="0 0 80 80" fill="none"><path d="M2 78L2 2L78 2" stroke="rgba(212,175,55,0.3)" stroke-width="1.5"/><path d="M2 2L18 2" stroke="#D4AF37" stroke-width="2"/><path d="M2 2L2 18" stroke="#D4AF37" stroke-width="2"/><circle cx="2" cy="2" r="3" fill="#D4AF37"/></svg>
-
-  <div class="location-badge">
-    <span class="location-dot"></span>
-    <span data-sc="hero_location">Hawassa, Ethiopia</span>
-  </div>
-
-  <div class="hero-inner">
-    <div class="coin-scene-wrap" id="coinWrap">
-      <div class="coin-perspective" id="coinPerspective">
-        <div class="coin-body" id="coinBody">
-          <div class="coin-face cf-front">
-            <img src="/EtelGroup/icons/brand/etel-group-master.webp?v=2" class="coin-logo-img" alt="ኢE Etel" draggable="false"/>
-            <div class="cf-shimmer"></div>
-            <div class="cf-bevel"></div>
-            <div class="cf-edge"></div>
-          </div>
-          <div class="coin-face cf-back">
-            <div class="cf-back-engrave">
-              <span class="cbe-eth">ኢ</span><span class="cbe-lat">E</span>
-            </div>
-            <div class="cf-back-ring"></div>
-            <div class="cf-shimmer"></div>
-            <div class="cf-edge"></div>
-          </div>
-          <div class="coin-rim"></div>
-        </div>
+<section id="hero" class="eg-hero">
+  <div class="eg-hero-grid">
+    <div class="eg-hero-text">
+      <p class="eg-live"><i aria-hidden="true"></i><span data-sc="hero_eyebrow" data-en="Live in Hawassa now" data-am="አሁን በሃዋሳ እየሰራ ነው">Live in Hawassa now</span></p>
+      <h1 data-sc-h1="1" data-en="Everything you need in Hawassa, in <span class='accent'>one app.</span>" data-am="በሃዋሳ የሚያስፈልግዎት ሁሉ፣ <span class='accent'>በአንድ መተግበሪያ።</span>">Everything you need in Hawassa, in <span class="accent">one app.</span></h1>
+      <p class="eg-lead" data-sc="hero_sub" data-en="Rides, food, packages and gas. One ETEL account, pay with cash, local help." data-am="ጉዞ፣ ምግብ፣ እቃ እና ጋዝ። አንድ የETEL መለያ፣ በጥሬ ገንዘብ ክፍያ፣ የአካባቢ እርዳታ።">Rides, food, packages and gas. One ETEL account, pay with cash, local help.</p>
+      <p class="eg-lead eg-lead-2" data-sc="hero_eth" data-en="ጉዞ፣ ምግብ፣ እቃ እና ጋዝ፣ በአንድ ETEL መተግበሪያ።" data-am="Rides, food, packages and gas in one ETEL app.">ጉዞ፣ ምግብ፣ እቃ እና ጋዝ፣ በአንድ ETEL መተግበሪያ።</p>
+      <div class="eg-ctas">
+        <a class="eg-btn eg-btn-gold" href="/delivery/apk/%E1%8A%A2E_Etel.apk" download data-egap-chip="etel"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-download"/></svg><span data-en="Get the ETEL app · Android" data-am="የETEL መተግበሪያ ያውርዱ · Android">Get the ETEL app · Android</span></a>
+        <a class="eg-btn eg-btn-line" href="/delivery/customer.html"><span data-en="Open in your browser" data-am="በአሳሽዎ ይክፈቱ">Open in your browser</span></a>
       </div>
-      <div class="co-ring co-ring-a"></div>
-      <div class="co-ring co-ring-b"></div>
-      <div class="co-ring co-ring-c"></div>
-      <canvas class="coin-spark-canvas" id="coinSparks"></canvas>
-      <div class="coin-ground-glow"></div>
+      <ul class="eg-trust">
+        <li class="eg-trust-item"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-shield"/></svg><span data-en="Trip PIN" data-am="የጉዞ ፒን">Trip PIN</span></li>
+        <li class="eg-trust-item"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-receipt"/></svg><span data-en="Price before you go" data-am="ከመሄድዎ በፊት ዋጋ">Price before you go</span></li>
+        <li class="eg-trust-item"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-wallet"/></svg><span data-en="Pay with cash" data-am="በጥሬ ገንዘብ ይክፈሉ">Pay with cash</span></li>
+        <li class="eg-trust-item"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-help"/></svg><span data-en="Help in Hawassa" data-am="እርዳታ በሃዋሳ">Help in Hawassa</span></li>
+      </ul>
     </div>
-
-    <p class="eyebrow" data-sc="hero_eyebrow" data-en="ኢትኤል ቡድን · Est. Hawassa · etel.et" data-am="ኢትኤል ቡድን · ሃዋሳ · etel.et">
-      ኢትኤል ቡድን &nbsp;·&nbsp; Est. Hawassa &nbsp;·&nbsp; etel.et
-    </p>
-
-    <h1 class="headline" data-sc-h1="1" data-en="One Group.<br><span class='accent'>Many Futures.</span>" data-am="አንድ ቡድን።<br><span class='accent'>ብዙ ወደፊት።</span>">
-      One Group.<br><span class="accent">Many Futures.</span>
-    </h1>
-
-    <p class="headline-eth" data-sc="hero_eth" data-en="አንድ ቡድን። ብዙ ወደፊት።" data-am="One Group. Many Futures.">
-      አንድ ቡድን። ብዙ ወደፊት።
-    </p>
-
-    <div class="divider"></div>
-
-    <p class="subhead" data-sc="hero_sub" data-en="Rides, delivery, gas and identity from one group in Hawassa." data-am="ጉዞ፣ ማድረሻ፣ ጋዝ እና መታወቂያ ከሃዋሳ አንድ ቡድን።">
-      Rides, delivery, gas and identity from one group in Hawassa.
-    </p>
-
-    <div class="cta-group">
-      <a href="/EtelId/etel-id/apply/" class="btn btn-primary">
-        <svg class="btn-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1.5C4.41 1.5 1.5 4.41 1.5 8S4.41 14.5 8 14.5 14.5 11.59 14.5 8 11.59 1.5 8 1.5zm0 3a2 2 0 110 4 2 2 0 010-4zm0 7.5c-2.33 0-4.31-1.46-4.83-3.5h9.66c-.52 2.04-2.5 3.5-4.83 3.5z" fill="currentColor"/></svg>
-        <span data-en="Apply for Etel-ID" data-am="ኤቴል-ኢዲ ያመልክቱ">Apply for Etel-ID</span>
-      </a>
-      <a href="/EtelId/etel-id/portal/" class="btn btn-secondary">
-        <svg class="btn-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5 7h6M5 9.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-        <span data-en="Member Portal" data-am="የአባል መግቢያ">Member Portal</span>
-      </a>
-      <a href="#services" class="btn btn-secondary">
-        <svg class="btn-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span data-en="Explore Group" data-am="ቡድኑን ያስሱ">Explore Group</span>
-      </a>
+    <div class="eg-hero-art">
+      <img class="eg-coin" src="/EtelGroup/icons/brand/etel-group-master.webp?v=2" width="442" height="442" alt="ETEL Group" fetchpriority="high" draggable="false">
+      <div class="eg-phone eg-phone-a"><img src="/EtelGroup/img/app-food.webp?v=1" width="390" height="842" alt="ETEL app preview: food and shops" loading="lazy" decoding="async"></div>
+      <div class="eg-phone eg-phone-b"><img src="/EtelGroup/img/app-track.webp?v=1" width="390" height="842" alt="ETEL app preview: order tracking" loading="lazy" decoding="async"></div>
     </div>
-
-    <!-- Android apps strip (/EtelGroup/js/eg-apps.js) -->
-    <div class="egap-hero" id="egap-hero"></div>
   </div>
-
-  <div class="scroll-hint">
-    <span data-en="Scroll" data-am="ወደታች">Scroll</span>
-    <div class="scroll-line"></div>
-  </div>
-
 </section>
 
 <!-- ════════════════════════════════════════
@@ -1175,10 +1117,10 @@
 <!-- ════════════════════════════════════════
      SCRIPTS
 ════════════════════════════════════════ -->
-<script src="/EtelGroup/js/main.js?v=3" defer></script>
+<script src="/EtelGroup/js/main.js?v=4" defer></script>
 <script src="/EtelGroup/js/eg-apps.js?v=2" defer></script>
 <script src="/EtelGroup/js/companies-r4.js?v=7" defer></script>
-<script src="/EtelGroup/js/site-content-r2.js?v=2" defer></script>
+<script src="/EtelGroup/js/site-content-r2.js?v=3" defer></script>
 <script>
   window.ETEL_GROUP_API = '/EtelGroup/api/boot.php';
   if ('serviceWorker' in navigator) {

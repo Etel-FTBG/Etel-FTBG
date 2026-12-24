@@ -23,11 +23,10 @@ function eg_site_content_schema(): array {
     $g = array();
     $g[] = array('id' => 'hero', 'title' => 'Hero (top of the page)', 'fields' => array(
         array('k' => 'hero_eyebrow', 'label' => 'Small line above the headline', 'type' => 'text', 'bi' => true),
-        array('k' => 'hero_h1_a',    'label' => 'Headline - first line',  'type' => 'text', 'bi' => true),
-        array('k' => 'hero_h1_b',    'label' => 'Headline - second line (gold)', 'type' => 'text', 'bi' => true),
-        array('k' => 'hero_eth',     'label' => 'Line under the headline', 'type' => 'text', 'bi' => true),
-        array('k' => 'hero_sub',     'label' => 'Intro paragraph', 'type' => 'area', 'bi' => true),
-        array('k' => 'hero_location','label' => 'Location badge (top right)', 'type' => 'text', 'bi' => false),
+        array('k' => 'hero_h1_a',    'label' => 'Headline - first part',  'type' => 'text', 'bi' => true),
+        array('k' => 'hero_h1_b',    'label' => 'Headline - gold words', 'type' => 'text', 'bi' => true),
+        array('k' => 'hero_eth',     'label' => 'Second line under the headline (other language)', 'type' => 'text', 'bi' => true),
+        array('k' => 'hero_sub',     'label' => 'Line under the headline', 'type' => 'area', 'bi' => true),
     ));
     $g[] = array('id' => 'contact', 'title' => 'Contact details', 'fields' => array(
         array('k' => 'contact_address', 'label' => 'Headquarters address', 'type' => 'text', 'bi' => false),
