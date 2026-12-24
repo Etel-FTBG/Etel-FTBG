@@ -39,6 +39,7 @@ for w in ('eval(', 'document.write', 'innerHTML'):
 need(ch, "location.hostname === 'admin.etel.et'", 'admin-choose.js: the screen is for admin.etel.et')
 need(ch, 'which=1', 'admin-choose.js: ?which=1 (for testing on other names) is missing')
 need(ch, 'choose=1', 'admin-choose.js: ?choose=1 (ask again) is missing')
+need(ch, "r === 'admin'", 'admin-choose.js: the staff role admin (the owner) must count as a FULL admin')
 need(ch, 'realRole(u)', 'admin-choose.js: a staff role must skip the screen')
 need(ch, "LANDING[r] || 'rides'", 'admin-choose.js: a full admin with no staff role keeps the rides landing')
 need(ch, 'String(c.uid) === String(u.id)', 'admin-choose.js: the remembered choice must belong to this account')
@@ -88,8 +89,8 @@ if any(ord(c) > 127 for c in sph[i:j]):
     bad.append('class-etelid-sso.php: ASCII only')
 
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", read('delivery/sw.js'))
-if not m or int(m.group(1)) < 444:
-    bad.append('delivery/sw.js: CACHE_NAME must be etel-v444 or higher')
+if not m or int(m.group(1)) < 445:
+    bad.append('delivery/sw.js: CACHE_NAME must be etel-v445 or higher')
 
 if bad:
     print('FAIL: %d problem(s)' % len(bad))

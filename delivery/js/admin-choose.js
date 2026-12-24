@@ -15,7 +15,8 @@
   ];
   var KEY = 'etel_admin_choice';
   function on() { return location.hostname === 'admin.etel.et' || /[?&]which=1(&|$)/.test(location.search); }
-  function realRole(u) { return (u && u.staff_role) ? String(u.staff_role).trim().toLowerCase() : ''; }
+  /* the owner account has the staff role "admin": that is a FULL admin, not a staff role (found on the live site, 24 Dec 2026) */
+  function realRole(u) { var r = (u && u.staff_role) ? String(u.staff_role).trim().toLowerCase() : ''; return (r === 'admin' || r === 'owner') ? '' : r; }
   /* Delivery Admin: a staff role lands on its own panel; a full admin with no staff role keeps the old rides landing */
   function deliveryUrl(u) { var r = realRole(u); return 'admin.html?landing=' + encodeURIComponent(LANDING[r] || 'rides'); }
   function urlOf(key, u) { for (var i = 0; i < ADMINS.length; i++) if (ADMINS[i].key === key) return ADMINS[i].url || deliveryUrl(u); return ''; }
