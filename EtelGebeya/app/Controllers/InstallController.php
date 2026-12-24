@@ -29,7 +29,7 @@ final class InstallController
     {
         // index() already refuses to show the install form once installed,
         // but that check was never repeated here -- a direct POST to
-        // /install could still re-run schema.sql/seed.sql against a live
+        // /install could still re-run deploy_schema.sql/seed.sql against a live
         // site and overwrite config/app.php with attacker-supplied DB
         // credentials plus a new admin password, even on an already
         // installed, in-production system. Same guard as index(), just
@@ -70,9 +70,9 @@ final class InstallController
             try {
                 $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
                 $pdo->exec("USE `{$dbName}`");
-                $schema = file_get_contents(__DIR__ . '/../../database/schema.sql');
+                $schema = file_get_contents(__DIR__ . '/../../database/deploy_schema.sql');
                 $seed   = file_get_contents(__DIR__ . '/../../database/seed.sql');
-                if (!$schema) $errors[] = 'schema.sql missing.';
+                if (!$schema) $errors[] = 'deploy_schema.sql missing.';
                 else {
                     // Run each statement separately; PDO exec is fine here.
                     foreach ($this->splitSql($schema) as $stmt) {
@@ -90,12 +90,12 @@ final class InstallController
         if (!$errors) {
             // Replace the admin placeholder hash with a real bcrypt of the chosen password.
             $hash = password_hash($adminPass, PASSWORD_BCRYPT, ['cost' => 12]);
-            $stmt = $pdo->prepare('UPDATE eg_users SET password_hash = ?, full_name = ?, email = ?, phone = ? WHERE id = 1');
+            $stmt = $pdo->prepare('UPDATE users SET password_hash = ?, full_name = ?, email = ?, phone = ? WHERE id = 1');
             $stmt->execute([$hash, $adminName, $adminEmail, '+251900000001']);
             // Grant admin role
-            $pdo->exec("INSERT IGNORE INTO eg_user_roles (user_id, role) VALUES (1, 'admin')");
+            $pdo->exec("INSERT IGNORE INTO user_roles (user_id, role) VALUES (1, 'admin')");
             // Make sure the vendor/customer roles for admin user also exist (optional)
-            $pdo->exec("INSERT IGNORE INTO eg_user_roles (user_id, role) VALUES (1, 'customer')");
+            $pdo->exec("INSERT IGNORE INTO user_roles (user_id, role) VALUES (1, 'customer')");
 
             // Persist new DB config back to config/app.php
             $this->writeConfig([

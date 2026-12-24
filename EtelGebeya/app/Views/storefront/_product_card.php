@@ -7,6 +7,16 @@
  */
 use App\Core\View;
 
+if (!function_exists('eg_save_etb')) {
+    /** "Save ETB 500": the real difference to the compare price, never a percent. */
+    function eg_save_etb($p): string
+    {
+        $diff = round((float)$p->comparePrice - (float)$p->price, 2);
+        $amount = number_format($diff, floor($diff) == $diff ? 0 : 2);
+        return t('storefront.product.save_etb', ['amount' => $amount]);
+    }
+}
+
 if (!function_exists('eg_product_card')) {
     function eg_product_card($p, string $locale = 'en'): string
     {
@@ -19,7 +29,7 @@ if (!function_exists('eg_product_card')) {
         $sold  = (int)$p->soldCount;
 
         $hasDisc  = $p->hasDiscount();
-        $disc     = $hasDisc ? $p->discountPct() : 0;
+        $save     = $hasDisc ? eg_save_etb($p) : '';
         $compare  = $hasDisc ? (number_format((float)$p->comparePrice, 2) . ' Br') : '';
 
         $rAvg   = (float)$p->ratingAvg;
@@ -44,7 +54,7 @@ if (!function_exists('eg_product_card')) {
         // Badges
         $badges = '';
         if ($isNew)   $badges .= '<span class="eg-badge-new">' . e(t('storefront.product_card.new')) . '</span>';
-        if ($disc > 0) $badges .= '<span class="eg-badge-disc">-' . $disc . '%</span>';
+        if ($hasDisc) $badges .= '<span class="eg-badge-disc">' . e($save) . '</span>';
 
         // Image -- falls back to a neutral placeholder if the source 404s
         // (several products still reference a since-removed image host)
