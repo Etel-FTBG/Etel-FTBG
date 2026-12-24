@@ -861,6 +861,15 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k7.py` (CI), `tests/ui_courier_k7.js` (by hand).
 - Next: K8 History + no signal (screen 11).
 
+### Courier K8 (History + no signal, DRAFT PR 24 Dec 2026)
+
+- No server change. Files: `css/courier-k8.css`, `js/courier-k8.js`, loaded after K7 on both courier pages. Phones only.
+- History: title, then the past deliveries by day (Today, Yesterday, dates). Each row: shop or pickup to drop-off, time, order code, cash or paid by app, and what the courier earned (delivery pay plus tip, never the order total). A line shows the total of the listed deliveries. Empty and error states (with Try again).
+- No signal: the offline kit's bar (saved list time, N waiting to send, Send now, Discard) is the real one, restyled. On History it moves to the top of the list. On other tabs it sits above the tab bar instead of covering it. The saved list and the waiting actions work as before.
+- Not built: how long each delivery took, a month filter.
+- Tests: `tests/ci/check_courier_k8.py` (CI), `tests/ui_courier_k8.js` (by hand).
+- Next: K9 Waiting for approval + documents (screen 12).
+
 
 
 ## Customer Delivery app (delivery/customer.html): APPROVED Premium look, build plan (20 Dec 2026)
