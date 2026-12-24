@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ActivityIndicator, Pressable, ScrollView, Switch, Linking } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Pressable, ScrollView, Switch } from 'react-native';
 import { Text, Alert, useLanguage } from '../i18n';
 import { isLockEnabled, isLockSupported, setLockEnabled } from '../security/appLock';
 import { useNavigation } from '@react-navigation/native';
@@ -44,8 +44,8 @@ export default function ProfileScreen() {
     else if (next) Alert.alert('Not enabled', 'Could not verify your fingerprint or screen lock, so the lock was left off.');
   }
 
-  function openPage(url: string) {
-    Linking.openURL(url).catch(() => Alert.alert('Cannot open the page', url));
+  function openPage(url: string, title: string) {
+    navigation.navigate('WebApp', { appKey: 'id', url, title });
   }
 
   function askDelete() {
@@ -142,8 +142,8 @@ export default function ProfileScreen() {
 
           <GoldBoxCard style={styles.sectionWrap}>
             <Text style={styles.sectionTitle}>Privacy and account</Text>
-            <MenuRow label="Privacy policy" onPress={() => openPage(PRIVACY_URL)} />
-            <MenuRow label="Terms of service" onPress={() => openPage(TERMS_URL)} />
+            <MenuRow label="Privacy policy" onPress={() => openPage(PRIVACY_URL, 'Privacy policy')} />
+            <MenuRow label="Terms of service" onPress={() => openPage(TERMS_URL, 'Terms of service')} />
             <MenuRow label="Delete my account" onPress={askDelete} last />
           </GoldBoxCard>
         </>

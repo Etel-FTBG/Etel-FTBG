@@ -1,13 +1,16 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, TextInput as RNTextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput as RNTextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Text, TextInput, translate } from '../i18n';
 import { typography } from '../theme/colors';
 import { useTheme } from '../theme/ThemeContext';
 import { ApiError } from '../api/client';
 import { hubSignIn } from '../hub/session';
 import { success } from '../utils/haptics';
+import { RootStackParamList } from '../navigation/types';
 
 const RESET_PASSWORD_URL = 'https://ethelmarket.com/EtelId/reset-password/';
 const JOIN_URL = 'https://ethelmarket.com/EtelId/';
@@ -19,6 +22,7 @@ const GOLD_LINE: [string, string, string] = ['#B8860B', '#F2CC6B', '#B8860B'];
 // The one place to sign in. The same EtelID opens every ETEL app, each by the account's own role.
 // The first box takes a phone number, an Etel Code (E1616), an EtelID, a FIN or a card number: the server works out which.
 export default function SignInCard() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { p } = useTheme();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -160,10 +164,10 @@ export default function SignInCard() {
         </Pressable>
 
         <View style={styles.links}>
-          <Pressable hitSlop={8} onPress={() => Linking.openURL(RESET_PASSWORD_URL).catch(() => {})}>
+          <Pressable hitSlop={8} onPress={() => navigation.navigate('WebApp', { appKey: 'id', url: RESET_PASSWORD_URL, title: 'Forgot password?' })}>
             <Text style={[styles.link, { color: p.textSecondary }]}>Forgot password?</Text>
           </Pressable>
-          <Pressable hitSlop={8} onPress={() => Linking.openURL(JOIN_URL).catch(() => {})}>
+          <Pressable hitSlop={8} onPress={() => navigation.navigate('WebApp', { appKey: 'id', url: JOIN_URL, title: 'Create an EtelID' })}>
             <Text style={[styles.link, { color: p.goldStrong }]}>Create an EtelID</Text>
           </Pressable>
         </View>

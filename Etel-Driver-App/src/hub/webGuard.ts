@@ -4,8 +4,17 @@
 // (its sign-in, "online", "offline"). Both must only ever happen on ETEL's own site. Before this file the browser
 // opened ANY https link inside the app and gave every page the sign-in and the camera.
 
-// ETEL's own site. The app's pages, EtelID, EtelPay and the master page all live on this domain.
-export const ETEL_HOSTS: string[] = ['ethelmarket.com', 'www.ethelmarket.com'];
+// The names that serve the Delivery and Ride web apps: the pages that get the person's sign-in and may message the app.
+// Exact names only, never "every name under etel.et". Since December 2026 the server forwards the old ethelmarket.com
+// addresses to the short names (docs/ETET_OLD_ADDRESSES.md, ETET_NAMES5.md), so a new app name must be added here.
+export const ETEL_HOSTS: string[] = [
+  'ethelmarket.com', 'www.ethelmarket.com',
+  'ride.etel.et', 'delivery.etel.et', 'driver.etel.et', 'agent.etel.et', 'equb.etel.et', 'staff.etel.et', 'admin.etel.et',
+];
+
+// Every other ETEL site (EtelID, ETEL Pay, Madeya, the Market, the master page) also opens INSIDE the app, but it has its own
+// sign-in: it gets no Delivery sign-in and its messages are ignored.
+const ETEL_FAMILY: string[] = ['etel.et'];
 
 // Payment pages that must open INSIDE the app so the person comes back to the trip or order after paying.
 // They get no sign-in and their messages are ignored (they are not ETEL's own site).
@@ -27,9 +36,14 @@ function hostIn(host: string, list: string[], withSubdomains: boolean): boolean 
   return list.some((h) => host === h || (withSubdomains && host.endsWith('.' + h)));
 }
 
-// True only for https pages on ETEL's own site (not http, not "ethelmarket.com.example.com").
+// True only for https pages on the names above (not http, not "ethelmarket.com.example.com").
 export function isEtelUrl(url: string): boolean {
   return hostIn(hostOf(url), ETEL_HOSTS, false);
+}
+
+// True for every ETEL page, with or without the sign-in. Only https, and not look-alikes such as "etel.et.example.com".
+export function isEtelFamilyUrl(url: string): boolean {
+  return isEtelUrl(url) || hostIn(hostOf(url), ETEL_FAMILY, true);
 }
 
 export function isPaymentUrl(url: string): boolean {
@@ -46,7 +60,7 @@ export function navDecision(url: string, isTopFrame: boolean = true): 'load' | '
   const u = String(url || '');
   if (/^(about:|blob:|data:)/i.test(u)) return 'load';
   if (EXTERNAL_APP.test(u)) return 'external';
-  if (isEtelUrl(u) || isPaymentUrl(u)) return 'load';
+  if (isEtelFamilyUrl(u) || isPaymentUrl(u)) return 'load';
   // A frame inside an ETEL page (a map, a video): it never gets the sign-in, so it may load.
   if (!isTopFrame && /^https:\/\//i.test(u)) return 'load';
   if (/^https?:\/\//i.test(u)) return 'external';

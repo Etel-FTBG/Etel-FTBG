@@ -57,9 +57,11 @@ async function onBridgeMessage(e: WebViewMessageEvent) {
   }
 }
 
-function Page({ appKey, active, top, bottom, loading, failed }: { appKey: string; active: boolean; top: number; bottom: number; loading: boolean; failed: boolean }) {
+function Page({ appKey, url, active, top, bottom, loading, failed }: { appKey: string; url: string; active: boolean; top: number; bottom: number; loading: boolean; failed: boolean }) {
   const app = HUB_APPS.find((a) => a.key === appKey);
   const web = useRef<WebHandle>(null);
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const { p } = useTheme();
   const { lang } = useLanguage();
   const pageSize = usePageSize();
@@ -73,7 +75,7 @@ function Page({ appKey, active, top, bottom, loading, failed }: { appKey: string
     <View style={[styles.page, active ? { top, bottom } : styles.hidden]} pointerEvents={active ? 'auto' : 'none'}>
       <WebView
         ref={web}
-        source={{ uri: app.url }}
+        source={{ uri: url || app.url }}
         style={[styles.web, { backgroundColor: p.bg }]}
         // The sign-in, settings and the message bridge are added only on ETEL's own site (onlyOnEtel checks inside the page).
         injectedJavaScriptBeforeContentLoaded={pageScaleJs(PAGE_SCALE[pageSize]) + onlyOnEtel((app.syncPrefs ? sessionJs(getSession()) + prefsJs(lang, p.mode) : '') + (isLowData() ? 'window.ETEL_LOW_DATA=true;' : '') + BRIDGE_JS)}
@@ -88,8 +90,9 @@ function Page({ appKey, active, top, bottom, loading, failed }: { appKey: string
         onShouldStartLoadWithRequest={(req: { url: string; isTopFrame?: boolean }) => {
           // ETEL pages and the payment pages stay inside the app; any other website opens in the phone's browser,
           // where it cannot see the person's sign-in. Phone, mail, maps and Telegram links open their own apps.
+          // Only the page on screen may do that: a page loading hidden in the background never opens anything by itself.
           const d = navDecision(req.url, req.isTopFrame !== false);
-          if (d === 'external') Linking.openURL(req.url).catch(() => {});
+          if (d === 'external' && activeRef.current) Linking.openURL(req.url).catch(() => {});
           return d === 'load';
         }}
         javaScriptEnabled
@@ -169,7 +172,7 @@ export default function WebHost() {
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {h.opened.map((k) => (
         // A new account, language or theme needs a fresh page (the login and preferences are injected as it loads).
-        <Page key={k + '|' + lastUser.current + '|' + lang + '|' + p.mode} appKey={k} active={h.active === k} top={h.top} bottom={insets.bottom} loading={h.pages[k]?.loading ?? true} failed={h.pages[k]?.failed ?? false} />
+        <Page key={k + '|' + lastUser.current + '|' + lang + '|' + p.mode + '|' + (h.urls[k] || '')} appKey={k} url={h.urls[k] || ''} active={h.active === k} top={h.top} bottom={insets.bottom} loading={h.pages[k]?.loading ?? true} failed={h.pages[k]?.failed ?? false} />
       ))}
     </View>
   );

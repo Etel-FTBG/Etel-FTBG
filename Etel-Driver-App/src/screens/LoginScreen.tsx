@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { View, Pressable, StyleSheet, ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, Linking } from 'react-native';
+import { View, Pressable, StyleSheet, ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Text, TextInput, useLanguage } from '../i18n';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/types';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../api/client';
 import { colors, typography } from '../theme/colors';
@@ -13,6 +16,7 @@ const RESET_PASSWORD_URL = 'https://ethelmarket.com/EtelId/reset-password/';
 const APPLY_URL = 'https://ethelmarket.com/EtelId/';
 
 export default function LoginScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { login } = useAuth();
   const { lang, toggle: toggleLang } = useLanguage();
   const [identifier, setIdentifier] = useState('');
@@ -100,7 +104,7 @@ export default function LoginScreen() {
 
             <Pressable
               style={styles.forgotLink}
-              onPress={() => Linking.openURL(RESET_PASSWORD_URL).catch(() => {})}
+              onPress={() => navigation.navigate('WebApp', { appKey: 'id', url: RESET_PASSWORD_URL, title: 'Forgot password?' })}
             >
               <Text style={styles.forgotLinkText}>Forgot password?</Text>
             </Pressable>
@@ -142,7 +146,7 @@ export default function LoginScreen() {
             <Text style={styles.applyPrompt}>Don't have a driver account?</Text>
             <Pressable
               style={styles.applyLinkRow}
-              onPress={() => Linking.openURL(APPLY_URL).catch(() => {})}
+              onPress={() => navigation.navigate('WebApp', { appKey: 'id', url: APPLY_URL, title: 'Apply to drive' })}
             >
               <Text style={styles.applyLink}>Apply to drive</Text>
               <Ionicons name="arrow-forward" size={14} color={colors.gold} style={{ marginLeft: 4 }} />

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { HUB_APPS } from './apps';
 import { EtelRole } from './session';
+import { isEtelFamilyUrl } from './webGuard';
 
 // The web apps live in one place (WebHost, mounted once above the navigator) instead of inside the screen, so an app that was
 // preloaded or opened before is still alive when you open it again, and opens at once.
@@ -14,11 +15,12 @@ interface Host {
   active: string | null; // the app the WebApp screen is showing right now
   top: number; // where the page starts, below the screen's bar
   pages: Record<string, PageState>;
+  urls: Record<string, string>; // a page to open instead of the app's own first page (Forgot password, Privacy ...)
 }
 
 const MAX = 3;
 const fresh = (): PageState => ({ loading: true, failed: false, canGoBack: false });
-let host: Host = { opened: [], active: null, top: 0, pages: {} };
+let host: Host = { opened: [], active: null, top: 0, pages: {}, urls: {} };
 const listeners = new Set<(h: Host) => void>();
 const handles: Record<string, { goBack(): void; reload(): void } | null> = {};
 
@@ -26,6 +28,8 @@ function set(next: Host) {
   host = next;
   listeners.forEach((l) => l(host));
 }
+
+export const hostSnapshot = (): Host => host;
 
 export function useWebHost(): Host {
   const [h, setH] = useState(host);
@@ -72,7 +76,13 @@ export function warmApp(key: string) {
   set({ ...host, opened, pages: { ...host.pages, [key]: fresh() } });
 }
 
-export function activateApp(key: string, top: number) {
+// `url` = one ETEL page to show in this app's place; without it the app opens on its own first page.
+export function activateApp(key: string, top: number, url?: string) {
+  const start = url && isEtelFamilyUrl(url) ? url : '';
+  if ((host.urls[key] || '') !== start) {
+    // A different first page: the view is made again (its key has the address in it), so its state starts fresh.
+    set({ ...host, urls: { ...host.urls, [key]: start }, pages: { ...host.pages, [key]: fresh() } });
+  }
   warmApp(key);
   set({ ...host, active: key, top });
 }
@@ -82,7 +92,7 @@ export function deactivateApp(key: string) {
 
 // Sign-out or a different account: nothing may stay alive with the old login.
 export function resetHost() {
-  set({ opened: [], active: host.active, top: host.top, pages: {} });
+  set({ opened: [], active: host.active, top: host.top, pages: {}, urls: {} });
 }
 
 // The app each role lands in most often; it is loaded in the background right after sign-in.
