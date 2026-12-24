@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ETEL Pay - PREMIUM mock-up (draft)</title>
+<style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; background: #DDE3EE; color: #061230; font-variant-numeric: tabular-nums; }
+.board { display: flex; flex-wrap: wrap; row-gap: 40px; width: 2250px; gap: 36px; padding: 40px 40px 28px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.cap { min-height: 86px; font-size: 16px; font-weight: 700; color: #061230; }
+.cap small { display: block; font-weight: 400; font-size: 13px; color: #4A5573; margin-top: 2px; max-width: 390px; line-height: 1.35; }
+.phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #0A1022, 0 18px 40px rgba(6,18,48,.25); background: var(--bg); color: var(--t); }
+.light { --bg:#F4F6FA; --s:#FFFFFF; --s2:#F0F3F8; --t:#061230; --t2:#4A5573; --t3:#6B7591; --b:#E3E7EF; --g:#B8860B; --gt:#8A6100; --tint:#FDF3D3; --ok:#0F7552; --okBg:#E5F5EE; }
+.dark { --bg:#0D0F14; --s:#161A23; --s2:#1C212C; --t:#EEF1F7; --t2:#A9B1C3; --t3:#8F99AD; --b:#272D39; --g:#F6C22B; --gt:#F6C22B; --tint:#2C2715; --ok:#4CC796; --okBg:#18302A; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 16px; height: 16px; }
+.status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 700; position: absolute; top: 0; left: 0; right: 0; z-index: 6; }
+.body { position: absolute; top: 44px; left: 0; right: 0; bottom: 64px; overflow: visible; }
+.body.full { bottom: 0; }
+.pad { padding: 0 16px; }
+.sp { flex: 1; }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--s); color: var(--t); display: inline-flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 2px 8px rgba(6,18,48,.08); flex: none; }
+.round em { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; border-radius: 10px; background: #F6C22B; color: #061230; font-style: normal; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+.ghead { display: flex; align-items: center; gap: 10px; padding: 6px 16px 0; height: 56px; }
+.ghead img { width: 40px; height: 40px; border-radius: 50%; }
+.ghead .who b { display: block; font-size: 16px; }
+.ghead .who span { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 2px; }
+.search { margin: 10px 16px 0; height: 48px; border-radius: 14px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--t3); font-size: 16px; white-space: nowrap; overflow: hidden; }
+.search .ic { color: var(--t2); }
+.hero { margin: 12px 16px 0; height: 170px; border-radius: 20px; overflow: hidden; position: relative; }
+.hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,18,48,.88) 0%, rgba(6,18,48,.55) 60%, rgba(6,18,48,.1) 100%); }
+.hero .ht { position: absolute; left: 16px; top: 16px; right: 110px; color: #fff; }
+.hero .k { font-size: 13px; font-weight: 700; color: #F6C22B; letter-spacing: .3px; }
+.hero h3 { font-size: 22px; line-height: 1.15; margin-top: 4px; }
+.hero p { font-size: 13px; color: #D6DCEA; margin-top: 4px; }
+.hero .hb { position: absolute; left: 16px; bottom: 14px; height: 36px; padding: 0 14px; border-radius: 18px; background: #F6C22B; color: #061230; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.dots3 { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 4px; } .dots3 i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.5); } .dots3 i:first-child { width: 16px; background: #F6C22B; }
+.cats { display: flex; gap: 12px; padding: 14px 16px 0; overflow: hidden; }
+.cat { width: 58px; flex: none; text-align: center; font-size: 13px; color: var(--t); }
+.cat img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; display: block; margin-bottom: 4px; border: 2px solid var(--s); box-shadow: 0 2px 8px rgba(6,18,48,.1); }
+.sec { display: flex; align-items: baseline; padding: 16px 16px 0; }
+.sec b { font-size: 18px; }
+.sec a { margin-left: auto; font-size: 14px; color: var(--gt); font-weight: 700; text-decoration: none; }
+.shops { display: flex; gap: 10px; padding: 10px 16px 0; overflow: hidden; }
+.shopc { width: 220px; flex: none; background: var(--s); border-radius: 16px; overflow: hidden; border: 1px solid var(--b); }
+.shopc .cv { height: 78px; position: relative; } .shopc .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.logo { width: 44px; height: 44px; border-radius: 12px; background: #061230; color: #F6C22B; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--s); }
+.shopc .logo { position: absolute; left: 10px; bottom: -20px; }
+.shopc .si { padding: 24px 10px 10px; }
+.shopc .si b { font-size: 14px; display: flex; align-items: center; gap: 4px; }
+.vt { color: var(--ok); display: inline-flex; }
+.shopc .si span { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 4px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 16px 0; }
+.pc { background: var(--s); border-radius: 16px; overflow: hidden; border: 1px solid var(--b); position: relative; }
+.pc .pi { height: 150px; background: #fff; position: relative; } .pc .pi img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc .fav { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.92); color: #061230; display: flex; align-items: center; justify-content: center; }
+.pc .badge { position: absolute; top: 8px; left: 8px; height: 24px; border-radius: 12px; background: #061230; color: #F6C22B; font-size: 13px; font-weight: 700; padding: 0 8px; display: flex; align-items: center; }
+.pc .pb { padding: 8px 10px 10px; }
+.pc .pn { font-size: 14px; line-height: 1.25; height: 35px; overflow: hidden; }
+.pc .pr { font-size: 16px; font-weight: 700; margin-top: 4px; }
+.pc .pr s { font-size: 13px; color: var(--t3); font-weight: 400; margin-left: 4px; }
+.pc .pm { font-size: 13px; color: var(--t2); margin-top: 4px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+.pc .pm .ic { color: var(--g); }
+.pc .del { font-size: 13px; color: var(--ok); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 5; }
+.tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--t3); position: relative; }
+.tabs div.on { color: var(--gt); font-weight: 700; } .tabs div.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--g); }
+.tabs em { position: absolute; top: 6px; left: 54%; min-width: 18px; height: 18px; border-radius: 9px; background: #F6C22B; color: #061230; font-style: normal; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; }
+.btn.gold { background: #F6C22B; color: #061230; }
+.btn.line { border: 1.5px solid var(--b); background: var(--s); color: var(--t); }
+.btn.navy { background: #061230; color: #fff; }
+h2 { font-size: 24px; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--t2); }
+.card { background: var(--s); border: 1px solid var(--b); border-radius: 16px; padding: 12px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.chip { height: 36px; border-radius: 18px; border: 1px solid var(--b); background: var(--s); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; white-space: nowrap; flex: none; }
+.chip.on { border-color: var(--g); background: var(--tint); color: var(--gt); font-weight: 700; }
+.chips { display: flex; gap: 8px; padding: 10px 16px 0; overflow: hidden; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; background: var(--s); border-top: 1px solid var(--b); padding: 10px 16px 16px; display: flex; gap: 10px; z-index: 5; }
+.trust { display: flex; gap: 12px; padding: 10px 0; align-items: flex-start; }
+.trust + .trust { border-top: 1px solid var(--b); }
+.trust .ti { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--gt); display: flex; align-items: center; justify-content: center; flex: none; }
+.trust b { font-size: 14px; display: block; } .trust span { font-size: 13px; color: var(--t2); }
+.soon { font-size: 13px; font-weight: 700; color: var(--t2); background: var(--s2); border-radius: 10px; padding: 2px 8px; }
+.pay { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-height: 56px; }
+.pay + .pay { border-top: 1px solid var(--b); }
+.pay .pl { width: 40px; height: 40px; border-radius: 10px; background: var(--s2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--t2); flex: none; }
+.radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--b); margin-left: auto; flex: none; }
+.radio.on { border: 7px solid var(--g); }
+.steps { display: flex; gap: 6px; margin-top: 10px; }
+.steps div { flex: 1; } .steps i { display: block; height: 4px; border-radius: 2px; background: var(--b); }
+.steps div.done i { background: var(--ok); } .steps div.now i { background: var(--g); }
+.steps span { display: block; font-size: 13px; color: var(--t3); margin-top: 4px; line-height: 1.2; } .steps div.now span { color: var(--t); font-weight: 700; }
+.am, .am * { font-family: 'Noto Sans Ethiopic', Outfit, sans-serif; }
+.foot { width: 2170px; font-size: 13px; color: #4A5573; padding: 0 40px 30px; line-height: 1.5; }
+.foot b { color: #061230; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 12px; }
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<div class="foot"><b>DRAFT for approval.</b> Colours: <span class="sw" style="background:#F6C22B"></span>gold = the ONE main button + money <span class="sw" style="background:#B8860B"></span>dark gold = selected, active tab, links (readable) <span class="sw" style="background:#0F7552"></span>green = money in, done, safe <span class="sw" style="background:#061230"></span>navy = text and base. Font Outfit + Noto Sans Ethiopic only. No emoji, no colour fades on buttons. Names, amounts and transactions are SAMPLES. The portrait is a sample photo from Unsplash. ETEL Pay keeps "Coming soon" in the other apps until it is approved. Amharic is a DRAFT for a native speaker.</div>
+<style>
+.bal { margin: 12px 16px 0; height: 200px; border-radius: 22px; background: #061230; color: #fff; position: relative; overflow: hidden; box-shadow: 0 18px 36px rgba(6,18,48,.32), 0 0 0 1px rgba(246,194,43,.35) inset; }
+.bal .gl { position: absolute; inset: 0; }
+.bal .wm { position: absolute; right: -40px; top: -20px; width: 200px; height: 200px; border-radius: 50%; opacity: .10; }
+.bal .holo { position: absolute; right: 70px; top: 0; bottom: 0; width: 22px; background: linear-gradient(180deg, rgba(255,120,200,0), rgba(255,120,200,.3) 20%, rgba(120,220,255,.35) 45%, rgba(246,194,43,.4) 70%, rgba(255,255,255,0)); opacity: .5; }
+.bal .flag { position: absolute; top: 0; left: 0; right: 0; height: 4px; display: flex; } .bal .flag i { flex: 1; }
+.bal .h { position: absolute; left: 18px; top: 16px; right: 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9D0E0; }
+.bal .h img { width: 28px; height: 28px; border-radius: 50%; } .bal .h b { color: #fff; font-size: 14px; }
+.bal .amt { position: absolute; left: 18px; top: 62px; }
+.bal .amt span { font-size: 13px; color: #A9B4CF; display: block; }
+.bal .amt b { font-size: 38px; color: #F6C22B; letter-spacing: -.5px; } .bal .amt small { font-size: 16px; color: #F6C22B; font-weight: 700; margin-left: 4px; }
+.bal .amt em { display: block; font-style: normal; font-size: 14px; color: #C9D0E0; margin-top: 2px; }
+.bal .ft { position: absolute; left: 18px; right: 18px; bottom: 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9D0E0; }
+.eye { position: absolute; right: 16px; top: 54px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.10); color: #fff; display: flex; align-items: center; justify-content: center; }
+.ok2 { display: inline-flex; align-items: center; gap: 4px; background: rgba(76,199,150,.18); color: #5BD6A2; border-radius: 10px; padding: 2px 8px; font-weight: 700; font-size: 13px; }
+.acts { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; padding: 14px 16px 0; }
+.acts div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.acts span { width: 58px; height: 58px; border-radius: 18px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; color: var(--gt); }
+.acts div.on span { background: #F6C22B; border-color: #F6C22B; color: #061230; }
+.svc { display: flex; gap: 10px; padding: 10px 16px 0; overflow: hidden; }
+.svc div { width: 66px; flex: none; text-align: center; font-size: 13px; } .svc img { width: 52px; height: 52px; border-radius: 16px; display: block; margin: 0 auto 4px; background: #061230; }
+.tx { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-height: 60px; } .tx + .tx { border-top: 1px solid var(--b); }
+.tx .ti { width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; font-weight: 700; font-size: 14px; }
+.tx .ti.in { background: var(--okBg); color: var(--ok); } .tx .ti.out { background: var(--s2); color: var(--t); } .tx .ti.wait { background: var(--tint); color: var(--gt); }
+.tx .tm { flex: 1; min-width: 0; } .tx .tm b { font-size: 15px; display: block; } .tx .tm span { font-size: 13px; color: var(--t2); }
+.tx .ta { text-align: right; font-weight: 700; font-size: 15px; } .tx .ta.in { color: var(--ok); } .tx .ta span { display: block; font-size: 13px; color: var(--t3); font-weight: 400; }
+.kp { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; padding: 0 16px; }
+.kp div { height: 56px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; border-radius: 14px; }
+.pin { display: flex; gap: 14px; justify-content: center; margin-top: 14px; }
+.pin i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--b); } .pin i.f { background: #061230; border-color: #061230; }
+.lim { height: 8px; border-radius: 4px; background: var(--b); margin-top: 8px; } .lim i { display: block; height: 8px; border-radius: 4px; background: #F6C22B; }
+.st { margin-left: auto; font-size: 13px; font-weight: 700; border-radius: 10px; padding: 3px 9px; white-space: nowrap; }
+.st.on { background: var(--okBg); color: var(--ok); } .st.wait { background: var(--s2); color: var(--t2); } .st.soon { background: var(--s2); color: var(--t3); }
+</style>
+<script>
+var U = '../../../delivery/img/etel-icons.svg#i-';
+function I(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '"><use href="' + U + n + '"/></svg>'; }
+function T(en, am, A) { return A ? am : en; }
+function status(c) { return '<div class="status"' + (c ? ' style="color:' + c + '"' : '') + '><span>9:41</span><span>4G &nbsp;80%</span></div>'; }
+function guil() { var s = '<svg class="gl" viewBox="0 0 358 200" preserveAspectRatio="none">'; for (var k = 0; k < 13; k++) { var d = 'M0 ' + (16 + k * 14); for (var x = 0; x <= 358; x += 6) d += ' L' + x + ' ' + (16 + k * 14 + Math.sin(x / 24 + k * .6) * 7 + Math.sin(x / 10 + k) * 2).toFixed(1); s += '<path d="' + d + '" fill="none" stroke="#F6C22B" stroke-opacity=".10"/>'; } return s + '</svg>'; }
+function qr() { var s = '<svg viewBox="0 0 25 25" width="100%" height="100%" shape-rendering="crispEdges"><rect width="25" height="25" fill="#fff"/>'; var seed = 5; function r() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; } for (var y = 0; y < 25; y++) for (var x = 0; x < 25; x++) { var f = (x < 7 && y < 7) || (x > 17 && y < 7) || (x < 7 && y > 17); if (f) { var a = x > 17 ? x - 18 : x, b = y > 17 ? y - 18 : y; if (a === 0 || a === 6 || b === 0 || b === 6 || (a > 1 && a < 5 && b > 1 && b < 5)) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#061230"/>'; } else if (x > 9 && x < 15 && y > 9 && y < 15) { } else if (r() > .5) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#061230"/>'; } return s + '<rect x="10" y="10" width="5" height="5" rx="1.2" fill="#F6C22B"/><text x="12.5" y="13.9" font-size="3.6" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#061230">E</text></svg>'; }
+function bal(A, hidden) {
+  return '<div class="bal">' + guil() + '<img class="wm" src="../../../EtelId/public/images/etel-master-coin-512.webp" alt=""><div class="holo"></div><div class="flag"><i style="background:#078930"></i><i style="background:#FCDD09"></i><i style="background:#DA121A"></i></div>' +
+    '<div class="h"><img src="../../../EtelId/public/images/etel-master-coin-512.webp" alt=""><b>ETEL Pay</b><span>· ' + T('Wallet', 'ዋሌት', A) + '</span></div><span class="eye">' + I('eye') + '</span>' +
+    '<div class="amt"><span>' + T('Your balance', 'ቀሪ ሂሳብ', A) + '</span><b>' + (hidden ? '••••••' : '2,450.00') + '</b><small>ETB</small><em>≈ 19.20 USD</em></div>' +
+    '<div class="ft"><span class="ok2">' + I('shield', 's') + T('PIN on', 'ፒን በርቷል', A) + '</span><span>+251 91 *** 3344 · ' + T('Level 2', 'ደረጃ 2', A) + '</span></div></div>';
+}
+function tabs(on, A) { var t = [['home', T('Home', 'መነሻ', A)], ['history', T('History', 'ታሪክ', A)], ['columns', T('Scan', 'ስካን', A)], ['receipt', T('Bills', 'ክፍያዎች', A)], ['user', T('Me', 'እኔ', A)]]; return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>'; }
+function head(t, s) { return '<div class="ghead"><span class="round">' + I('left') + '</span><div class="who"><b>' + t + '</b><span>' + s + '</span></div></div>'; }
+function tx(cls, ic, t, s, a, sub) { return '<div class="tx"><span class="ti ' + cls + '">' + ic + '</span><div class="tm"><b>' + t + '</b><span>' + s + '</span></div><div class="ta ' + (cls === 'in' ? 'in' : '') + '">' + a + '<span>' + sub + '</span></div></div>'; }
+function svc(img, n) { return '<div><img src="../../../EtelGroup/icons/brand/' + img + '.webp" alt="">' + n + '</div>'; }
+function home(A) {
+  return status() + '<div class="body' + (A ? ' am' : '') + '"><div class="ghead"><img src="../etelid/p/hana.jpg" alt="" style="object-fit:cover"><div class="who"><b>' + T('Hello, Hana', 'ሰላም፣ ሃና', A) + '</b><span>ETEL Pay · Hawassa</span></div><span class="sp"></span><span class="round">' + I('bell') + '<em>1</em></span></div>' + bal(A) +
+    '<div class="acts"><div class="on"><span>' + I('up-right') + '</span>' + T('Send', 'ላክ', A) + '</div><div><span>' + I('down-right') + '</span>' + T('Receive', 'ተቀበል', A) + '</div><div><span>' + I('plus') + '</span>' + T('Top up', 'ሙላ', A) + '</div><div><span>' + I('columns') + '</span>' + T('Pay', 'ክፈል', A) + '</div></div>' +
+    '<div class="sec"><b>' + T('Pay ETEL services', 'የETEL አገልግሎቶችን ይክፈሉ', A) + '</b></div><div class="svc">' + svc('etel-ride', 'Ride') + svc('etel-delivery', 'Delivery') + svc('etel-madeya', 'Madeya') + svc('etel-gebeya', 'Gebeya') + svc('etel-id', 'Etel-ID') + '</div>' +
+    '<div class="sec"><b>' + T('Recent', 'የቅርብ ጊዜ', A) + '</b><a href="#">' + T('See all', 'ሁሉንም', A) + '</a></div><div class="pad"><div class="card" style="padding:2px 12px">' +
+    tx('in', 'AM', 'Abel M.', T('Received · Today 10:20', 'ተቀብለዋል · ዛሬ', A), '+500.00', 'ETB') + tx('out', '<img src="../../../EtelGroup/icons/brand/etel-ride.webp" style="width:42px;height:42px;border-radius:14px">', 'ETEL Ride', T('Trip · Yesterday 18:02', 'ጉዞ · ትናንት', A), '−120.00', 'ETB') + '</div></div></div>' + tabs(0, A);
+}
+var SCR = [];
+SCR.push(['P1. Sign in', 'The same premium sign-in as every ETEL app: navy hero with the coin, ONE gold "Continue with Etel-ID" (the wallet already supports Etel-ID sign-in), or phone + password. The wallet PIN is asked later, only for money actions.', 'light', function () {
+  return status('#fff') + '<div class="body full"><div style="background:radial-gradient(circle at 50% 42%, rgba(246,194,43,.28) 0, rgba(246,194,43,.06) 34%, rgba(6,18,48,0) 60%), #061230;color:#fff;margin-top:-44px;padding:62px 20px 30px;text-align:center"><img src="../../../EtelId/public/images/etel-master-coin-512.webp" style="width:120px;height:120px;border-radius:50%;box-shadow:0 20px 40px rgba(0,0,0,.45)"><h2 style="margin-top:14px;font-size:28px">ETEL <span style="color:#F6C22B">Pay</span></h2><p style="color:#C9D0E0;font-size:14px;margin-top:4px">Your money for every ETEL service</p></div>' +
+  '<div class="pad" style="margin-top:-14px"><div class="card" style="padding:16px;border-radius:20px;box-shadow:0 10px 30px rgba(6,18,48,.10)"><div class="btn gold">' + I('idcard', 's') + 'Continue with Etel-ID</div><div class="row sub" style="margin:14px 0 4px;gap:10px"><span style="flex:1;height:1px;background:var(--b)"></span>or<span style="flex:1;height:1px;background:var(--b)"></span></div>' +
+  '<div class="sub">Phone number</div><div class="search" style="margin:6px 0 0;color:var(--t)"><b style="font-size:16px">+251</b><span style="width:1px;height:22px;background:var(--b)"></span>91 123 4567</div><div class="sub" style="margin-top:12px">Password</div><div class="search" style="margin:6px 0 0;color:var(--t)">' + I('lock') + '<b style="letter-spacing:3px">••••••••</b><span class="sp"></span>' + I('eye') + '</div><div class="btn line" style="margin-top:14px">Sign in</div></div>' +
+  '<div class="row sub" style="justify-content:center;margin-top:14px;gap:14px;font-size:13px"><span class="row" style="gap:4px">' + I('shield', 's') + 'PIN for every payment</span><span class="row" style="gap:4px">' + I('help', 's') + 'Help</span></div></div></div>';
+}]);
+SCR.push(['P2. Home (premium, light)', 'A premium balance card in the same art as the Etel-ID card (guilloche lines, coin watermark, hologram stripe), the eye to hide the balance, PIN status. 4 big actions, Send in gold. Pay ETEL services in one row. Recent payments with clear + and −.', 'light', function () { return home(false); }]);
+SCR.push(['P3. Home (dark)', 'Same page on carbon. Gold only on the balance and the main action.', 'dark', function () { return home(false); }]);
+SCR.push(['P4. Send money', 'Pick a person (recent, contacts, phone or Etel-ID). The name is checked with Etel-ID before you pay, so you see who gets it. Big amount, keypad, fee shown before you confirm.', 'light', function () {
+  return status() + '<div class="body full">' + head('Send money', 'From ETEL Pay · ETB 2,450.00') + '<div class="pad"><div class="card row" style="margin-top:4px"><div class="logo" style="width:44px;height:44px;border-radius:50%;font-size:14px">AM</div><div style="flex:1"><b style="font-size:15px;display:flex;align-items:center;gap:4px">Abel Mekonnen<span class="vt">' + I('check', 's') + '</span></b><div class="sub">+251 91 *** 8877 · Etel-ID verified</div></div><b style="color:var(--gt);font-size:14px">Change</b></div>' +
+  '<div style="text-align:center;margin-top:18px"><span class="sub">Amount</span><div style="font-size:48px;font-weight:700;margin-top:2px">350<span style="font-size:20px;color:var(--t2)"> ETB</span></div><div class="row" style="justify-content:center;gap:8px;margin-top:6px"><span class="chip">100</span><span class="chip">200</span><span class="chip">500</span></div><div class="sub" style="margin-top:8px">Fee ETB 0.00 · Note: Lunch</div></div></div>' +
+  '<div class="kp" style="margin-top:10px">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(function (k) { return '<div>' + k + '</div>'; }).join('') + '</div>' +
+  '<div class="bar"><div class="btn gold" style="flex:1">Continue · ETB 350</div></div></div>';
+}]);
+SCR.push(['P5. Confirm with PIN', 'A clear summary (to, amount, fee, total, from) and the 4-digit wallet PIN (already in the code, with lock-out after wrong tries). Nothing is sent before the PIN.', 'light', function () {
+  function r(l, v, b) { return '<div class="row" style="padding:8px 0;font-size:15px"><span class="sub" style="font-size:15px">' + l + '</span><span class="sp"></span>' + (b ? '<b>' + v + '</b>' : v) + '</div>'; }
+  return status() + '<div class="body full" style="background:rgba(6,18,48,.55)"><div style="position:absolute;left:0;right:0;bottom:0;background:var(--s);border-radius:24px 24px 0 0;padding:12px 18px 20px"><div style="width:40px;height:4px;border-radius:2px;background:var(--b);margin:0 auto 12px"></div><h2 style="text-align:center">Confirm payment</h2>' +
+  '<div class="card" style="margin-top:12px;padding:4px 14px">' + r('To', 'Abel Mekonnen', 1) + r('Amount', 'ETB 350.00', 1) + r('Fee', 'ETB 0.00') + r('Total', '<b style="color:var(--gt)">ETB 350.00</b>') + r('From', 'ETEL Pay · ETB 2,450.00') + '</div>' +
+  '<div style="text-align:center;margin-top:14px;font-weight:700">Enter your wallet PIN</div><div class="pin"><i class="f"></i><i class="f"></i><i></i><i></i></div><div class="sub" style="text-align:center;margin-top:8px">Forgot PIN?</div>' +
+  '<div class="kp" style="margin-top:8px;padding:0">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(function (k) { return '<div style="height:50px">' + k + '</div>'; }).join('') + '</div></div></div>';
+}]);
+SCR.push(['P6. Sent (receipt)', 'A calm success screen: amount, who, when, reference. Share the receipt (picture or link) and Done. The same receipt is saved in History.', 'light', function () {
+  return status() + '<div class="body full"><div style="text-align:center;padding-top:40px"><div style="width:96px;height:96px;border-radius:50%;background:var(--okBg);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto"><svg class="ic" style="width:48px;height:48px;stroke-width:2.6"><use href="' + U + 'check"/></svg></div><h2 style="margin-top:14px">Money sent</h2><div style="font-size:40px;font-weight:700;margin-top:6px">ETB 350.00</div><div class="sub" style="font-size:15px">to Abel Mekonnen</div></div>' +
+  '<div class="pad"><div class="card" style="margin-top:18px;padding:4px 14px">' + ['Date|24 Dec 2026, 10:32', 'Reference|EP-7F3K-21Q9', 'Fee|ETB 0.00', 'New balance|ETB 2,100.00'].map(function (x) { x = x.split('|'); return '<div class="row" style="padding:9px 0;font-size:15px"><span class="sub" style="font-size:15px">' + x[0] + '</span><span class="sp"></span><b>' + x[1] + '</b></div>'; }).join('') + '</div></div>' +
+  '<div class="bar"><div class="btn line" style="flex:1">' + I('share', 's') + 'Share receipt</div><div class="btn gold" style="flex:1">Done</div></div></div>';
+}]);
+SCR.push(['P7. Top up', 'Amount chips, then how: telebirr, CBE Birr, bank transfer, or cash at an ETEL agent. Chapa online payment shows "Coming soon" until it is live. Clear steps and what happens next.', 'light', function () {
+  function m(ic, t, s, right) { return '<div class="pay"><span class="pl">' + ic + '</span><div style="flex:1"><b style="font-size:15px">' + t + '</b><div class="sub">' + s + '</div></div>' + right + '</div>'; }
+  return status() + '<div class="body full">' + head('Top up', 'Add money to ETEL Pay') + '<div class="pad"><div style="text-align:center;margin-top:6px"><span class="sub">Amount</span><div style="font-size:44px;font-weight:700">1,000<span style="font-size:20px;color:var(--t2)"> ETB</span></div></div><div class="row" style="justify-content:center;gap:8px;margin-top:6px"><span class="chip">200</span><span class="chip">500</span><span class="chip on">1,000</span><span class="chip">2,000</span></div>' +
+  '<div class="sub" style="margin-top:16px">Pay with</div><div class="card" style="margin-top:6px;padding:2px 12px">' + m('tb', 'telebirr', 'Send to the ETEL number, then add the code', '<span class="radio on"></span>') + m('CBE', 'CBE Birr', 'Transfer, then upload the receipt', '<span class="radio"></span>') + m(I('wallet'), 'Bank transfer', 'Abyssinia or CBE account', '<span class="radio"></span>') + m(I('users'), 'Cash at an ETEL agent', 'Near you in Hawassa', '<span class="radio"></span>') + '<div style="opacity:.55">' + m(I('bolt'), 'Chapa (online)', 'Instant card and app payments', '<span class="st soon">Coming soon</span>') + '</div></div>' +
+  '<div class="row sub" style="margin-top:10px;gap:6px">' + I('clock', 's') + 'Checked by ETEL. You get a message when it is added.</div></div>' +
+  '<div class="bar"><div class="btn gold" style="flex:1">Continue · ETB 1,000</div></div></div>';
+}]);
+SCR.push(['P8. Receive (my QR)', 'A big QR with the ETEL "E", name and phone. Ask for a set amount, share as a picture or link. Payment links are already in the code.', 'light', function () {
+  return status() + '<div class="body">' + head('Receive money', 'Show this QR or share your link') + '<div class="pad"><div class="card" style="text-align:center;padding:20px;border-radius:22px"><img src="../etelid/p/hana.jpg" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #F6C22B"><b style="display:block;font-size:18px;margin-top:6px">Hana Bekele</b><span class="sub">+251 91 *** 3344</span><div style="width:220px;height:220px;margin:14px auto 0">' + qr() + '</div><div class="row" style="justify-content:center;gap:8px;margin-top:12px"><span class="chip on">' + I('plus', 's') + 'Ask for an amount</span></div></div>' +
+  '<div class="row" style="gap:8px;margin-top:12px"><div class="btn line" style="flex:1">' + I('share', 's') + 'Share link</div><div class="btn line" style="flex:1">' + I('download', 's') + 'Save picture</div></div></div></div>' + tabs(2);
+}]);
+SCR.push(['P9. History', 'This month at a glance (money in, money out), filters, and a clean list grouped by day with + and −. Pending top-ups are clear. Tap any row for the receipt.', 'light', function () {
+  return status() + '<div class="body"><div class="ghead"><div class="who"><b style="font-size:20px">History</b><span>December 2026</span></div><span class="sp"></span><span class="round">' + I('search') + '</span><span class="round">' + I('download') + '</span></div><div class="pad">' +
+  '<div class="row" style="gap:8px"><div class="card" style="flex:1"><span class="sub">Money in</span><b style="display:block;font-size:20px;color:var(--ok)">+1,500</b></div><div class="card" style="flex:1"><span class="sub">Money out</span><b style="display:block;font-size:20px">−470</b></div></div></div>' +
+  '<div class="chips"><span class="chip on">All</span><span class="chip">In</span><span class="chip">Out</span><span class="chip">Pending (1)</span></div><div class="pad">' +
+  '<div class="sub" style="margin-top:12px;font-weight:700">Today</div><div class="card" style="padding:2px 12px">' + tx('in', 'AM', 'Abel M.', 'Received · 10:20', '+500.00', 'ETB') + tx('wait', I('clock'), 'Top up · telebirr', 'Waiting for check · 09:40', '+1,000.00', 'Pending') + '</div>' +
+  '<div class="sub" style="margin-top:12px;font-weight:700">Yesterday</div><div class="card" style="padding:2px 12px">' + tx('out', '<img src="../../../EtelGroup/icons/brand/etel-ride.webp" style="width:42px;height:42px;border-radius:14px">', 'ETEL Ride', 'Trip · 18:02', '−120.00', 'ETB') + tx('out', '<img src="../../../EtelGroup/icons/brand/etel-delivery.webp" style="width:42px;height:42px;border-radius:14px">', 'ETEL Delivery', 'Order EG-2041 · 13:15', '−350.00', 'ETB') + '</div></div></div>' + tabs(1);
+}]);
+SCR.push(['P10. Limits and safety', 'Your verify level and what it allows (daily send limit with a bar). Wallet PIN, Etel-ID two-step, devices. "Verify with Etel-ID" raises the level in one step (already in the code). Report a problem is always one tap.', 'light', function () {
+  function lr(ic, t, s, right) { return '<div class="tx"><span class="ti wait">' + I(ic) + '</span><div class="tm"><b>' + t + '</b><span>' + s + '</span></div>' + right + '</div>'; }
+  return status() + '<div class="body"><div class="ghead"><div class="who"><b style="font-size:20px">Limits and safety</b><span>Keep your money safe</span></div></div><div class="pad">' +
+  '<div class="card" style="background:#061230;border-color:#061230;color:#fff"><div class="row"><b style="font-size:16px">Verify level 2</b><span class="sp"></span><span class="ok2">' + I('check', 's') + 'Etel-ID linked</span></div><div style="font-size:13px;color:#C9D0E0;margin-top:8px">Sent today: ETB 470 · daily limit set by ETEL</div><div class="lim" style="background:#2A3A66"><i style="width:5%"></i></div><div style="font-size:13px;color:#C9D0E0;margin-top:8px">Level 3 with Fayda raises your limits.</div></div>' +
+  '<div class="card" style="margin-top:10px;padding:2px 12px">' + lr('lock', 'Wallet PIN', '4 digits · asked for every payment', '<span class="st on">On</span>') + lr('shield', 'Two-step sign-in', 'From your Etel-ID', '<span class="st wait">Off</span>') + lr('phone', 'This phone', 'Trusted device · Hawassa', '<span class="st on">You</span>') + '</div>' +
+  '<div class="card row" style="margin-top:10px"><span style="color:#B3261E">' + I('alert') + '</span><div style="flex:1"><b style="font-size:15px">Report a problem</b><div class="sub">Wrong payment, lost phone, or fraud</div></div>' + I('right', 's') + '</div></div></div>' + tabs(4);
+}]);
+var board = document.getElementById('board');
+SCR.forEach(function (s) { var c = document.createElement('div'); c.className = 'col'; c.innerHTML = '<div class="cap">' + s[0] + '<small>' + s[1] + '</small></div><div class="phone ' + s[2] + '">' + s[3]() + '</div>'; board.appendChild(c); });
+</script>
+</body>
+</html>
