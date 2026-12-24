@@ -19,9 +19,9 @@
 }
 #eid-theme-pop[hidden] { display: none; }
 #eid-theme-pop .eid-tp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#eid-theme-pop .eid-tp-lbl { font: 600 12px/1.3 'Manrope', system-ui, sans-serif; letter-spacing: .3px; color: #F2CC6B; }
+#eid-theme-pop .eid-tp-lbl { font: 600 13px/1.3 'Outfit', system-ui, sans-serif; letter-spacing: .3px; color: #F2CC6B; }
 #eid-theme-pop .eid-tp-seg { display: inline-flex; border: 1.5px solid rgba(212, 175, 55, .5); border-radius: 10px; overflow: hidden; }
-#eid-theme-pop .eid-tp-seg button { min-width: 44px; min-height: 36px; padding: 4px 10px; cursor: pointer; border: 0; background: transparent; color: #F7EFD9; font: 800 13px/1 'Syne', 'Manrope', sans-serif; }
+#eid-theme-pop .eid-tp-seg button { min-width: 44px; min-height: 36px; padding: 4px 10px; cursor: pointer; border: 0; background: transparent; color: #F7EFD9; font: 800 13px/1 'Outfit', 'Outfit', sans-serif; }
 #eid-theme-pop .eid-tp-seg button + button { border-left: 1px solid rgba(212, 175, 55, .35); }
 #eid-theme-pop .eid-tp-seg button[aria-pressed="true"] { background: linear-gradient(135deg, #8A6500, #D4AF37); color: #1A0E00; }
 @media (min-width: 900px) { #eid-theme-fab { right: 22px; top: 18px; } }
@@ -45,10 +45,10 @@ html[data-eid-textsize="xl"] #eid-theme-fab { zoom: .794; }
    NFC CARD PAGE (body.eid-nfc)
    ============================================================================ */
 /* readable text floors, both themes (kicker 10.5px, badge 11px, footer 10px, service labels were tiny) */
-body.eid-nfc .card-kicker { font-size: 12px; letter-spacing: 1.8px; opacity: 1; }
-body.eid-nfc .badge { font-size: 12px; }
-body.eid-nfc .footer { font-size: 12px; letter-spacing: 1px; color: rgba(242, 232, 208, .6); }
-body.eid-nfc .nfc-field label, body.eid-nfc .nfc-services h2, body.eid-nfc .nfc-svc-role { font-size: 12px; }
+body.eid-nfc .card-kicker { font-size: 13px; letter-spacing: 1.8px; opacity: 1; }
+body.eid-nfc .badge { font-size: 13px; }
+body.eid-nfc .footer { font-size: 13px; letter-spacing: 1px; color: rgba(242, 232, 208, .6); }
+body.eid-nfc .nfc-field label, body.eid-nfc .nfc-services h2, body.eid-nfc .nfc-svc-role { font-size: 13px; }
 body.eid-nfc .brand-hero-tag { font-size: 13px; }
 
 /* light */
@@ -101,9 +101,9 @@ html[data-eid-theme="light"] body.eid-nfc .nfc-btn.primary:hover { background: l
    SIGN-IN / SIGN-UP PAGE (.eid-auth-page): readable text in both themes, plus a dark theme (the page was light only).
    The green brand panel on the left stays the same in both themes.
    ============================================================================ */
-.eid-auth-page .eid-af-label { font-size: 12px; letter-spacing: .8px; color: #7A5500; }
-.eid-auth-page .eid-auth-card-footer { font-size: 12px; letter-spacing: .5px; }
-.eid-auth-page .eid-auth-divider { font-size: 12px; color: rgba(26, 18, 0, .55); }
+.eid-auth-page .eid-af-label { font-size: 13px; letter-spacing: .8px; color: #7A5500; }
+.eid-auth-page .eid-auth-card-footer { font-size: 13px; letter-spacing: .5px; }
+.eid-auth-page .eid-auth-divider { font-size: 13px; color: rgba(26, 18, 0, .55); }
 .eid-auth-page .eid-af-input::placeholder { color: rgba(26, 18, 0, .48); }
 .eid-auth-page .eid-af-input-icon { color: #8A6500; opacity: .9; }
 .eid-auth-card a[href*="reset-password"] { color: #7A5500 !important; font-size: 13px !important; text-decoration: underline !important; }

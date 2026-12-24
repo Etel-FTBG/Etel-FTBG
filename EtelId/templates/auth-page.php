@@ -26,7 +26,7 @@ $regions         = EtelID_Generator::regions();
 $zones_by_region = EtelID_Generator::zones_by_region();
 $blood           = EtelID_Generator::blood_types();
 $org_name  = get_option( 'etelid_org_name', 'Etel Group' );
-$org_site  = get_option( 'etelid_org_website', 'etelgroup.com' );
+$org_site  = EtelID_Labels::site( get_option( 'etelid_org_website', 'etel.et' ) );
 $init_tab  = ( get_query_var('etelid_page') === 'signup' ) ? 'signup' : 'login';
 
 /* Minimal standalone HTML */
@@ -39,6 +39,7 @@ $init_tab  = ( get_query_var('etelid_page') === 'signup' ) ? 'signup' : 'login';
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Etel-ID — <?php echo $init_tab === 'signup' ? 'Create Account' : 'Sign In'; ?> · <?php echo esc_html($org_name); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-fonts.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-fonts.css' ) ); ?>">
+<?php echo EtelID_Labels::base_css_tag(); ?>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-icons.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-icons.css' ) ); ?>">
 <style><?php echo file_get_contents(ETELID_PATH.'public/css/etelid-auth.css'); ?></style>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-theme.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-theme.css' ) ); ?>">
@@ -83,8 +84,8 @@ $features = array(
       <div style="background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;text-align:left;">
         <i class="ti ti-shield-lock" style="font-size:22px;flex-shrink:0;color:var(--g5)" aria-hidden="true"></i>
         <div>
-          <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--ink);">Admin Access Required</div>
-          <div style="font-size:12px;color:var(--ink3);">Sign in with your admin Etel-ID to access WP Admin.</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:var(--ink);">Admin Access Required</div>
+          <div style="font-size:13px;color:var(--ink3);">Sign in with your admin Etel-ID to access WP Admin.</div>
         </div>
       </div>
       <?php endif; ?>
@@ -149,18 +150,18 @@ $features = array(
               <i class="ti ti-shield-lock eid-af-input-icon"></i>
               <input type="text" id="login-totp" class="eid-af-input" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="6-digit code">
             </div>
-            <div style="font-size:12px;color:var(--ink3);margin-top:6px;">From your authenticator app. Lost your phone? Type one of your backup codes.</div>
+            <div style="font-size:13px;color:var(--ink3);margin-top:6px;">From your authenticator app. Lost your phone? Type one of your backup codes.</div>
           </div>
         </div>
         <!-- Remember Me -->
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
           <input type="checkbox" id="login-remember" style="width:16px;height:16px;accent-color:var(--g5);cursor:pointer;">
-          <label for="login-remember" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink2);cursor:pointer;letter-spacing:.5px;">
+          <label for="login-remember" style="font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink2);cursor:pointer;letter-spacing:.5px;">
             Keep me signed in for 30 days
           </label>
         </div>
         <div style="text-align:right;margin-bottom:14px;">
-          <a href="<?php echo esc_url(home_url('/reset-password/')); ?>" style="color:var(--ag-lt);cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.3px;text-decoration:none;">Forgot password?</a>
+          <a href="<?php echo esc_url(home_url('/reset-password/')); ?>" style="color:var(--ag-lt);cursor:pointer;font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:.3px;text-decoration:none;">Forgot password?</a>
         </div>
         <button class="eid-auth-submit" id="login-btn" onclick="doLogin()">
           <i class="ti ti-login" style="margin-right:6px"></i> Sign In
@@ -172,7 +173,7 @@ $features = array(
         <div class="eid-auth-divider"><span>OR</span></div>
         <p style="text-align:center;font-size:13px;color:var(--at3)">
           Don't have an account?
-          <button onclick="switchTab('signup')" style="background:none;border:none;color:var(--ag-lt);cursor:pointer;font-family:'Syne',sans-serif;font-weight:800;font-size:13px">Create one →</button>
+          <button onclick="switchTab('signup')" style="background:none;border:none;color:var(--ag-lt);cursor:pointer;font-family:'Outfit',sans-serif;font-weight:800;font-size:13px">Create one →</button>
         </p>
       </div>
 
@@ -216,7 +217,7 @@ $features = array(
                 <span class="eid-pw-strength-lbl" id="pw-strength-lbl"></span>
               </div>
               <!-- Live requirements checklist -->
-              <div class="eid-pw-checklist" id="pw-checklist" style="display:none;font-size:11px;margin-top:6px;line-height:1.7;font-family:'JetBrains Mono',monospace">
+              <div class="eid-pw-checklist" id="pw-checklist" style="display:none;font-size:13px;margin-top:6px;line-height:1.7;font-family:'Outfit',sans-serif">
                 <div id="pwc-len" data-label="At least 8 characters" style="color:var(--ink3)">[ ] At least 8 characters</div>
                 <div id="pwc-upper" data-label="One uppercase letter (A-Z)" style="color:var(--ink3)">[ ] One uppercase letter (A-Z)</div>
                 <div id="pwc-lower" data-label="One lowercase letter (a-z)" style="color:var(--ink3)">[ ] One lowercase letter (a-z)</div>
@@ -253,7 +254,7 @@ $features = array(
                 <input type="text" id="reg-full-name" class="eid-af-input" placeholder="Latin name" oninput="document.getElementById('warn-reg-full-name').style.display='none'">
               </div>
               <div class="eid-af-err" id="err-reg-full-name"></div>
-              <div id="warn-reg-full-name" style="display:none;font-size:11px;color:#b45309;margin-top:4px;font-family:'JetBrains Mono',monospace"></div>
+              <div id="warn-reg-full-name" style="display:none;font-size:13px;color:#b45309;margin-top:4px;font-family:'Outfit',sans-serif"></div>
             </div>
             <div class="eid-af-field">
               <label class="eid-af-label">Amharic Name</label>
@@ -265,7 +266,7 @@ $features = array(
             <div class="eid-af-field">
               <label class="eid-af-label">Date of Birth <span class="req">*</span></label>
               <input type="date" id="reg-dob" class="eid-af-input no-icon" oninput="updateAgeHint(); document.getElementById('warn-reg-full-name').style.display='none';">
-              <div class="eid-af-age-hint" id="reg-age-hint" style="font-size:11px;color:var(--ink3);margin-top:4px;font-family:'JetBrains Mono',monospace"></div>
+              <div class="eid-af-age-hint" id="reg-age-hint" style="font-size:13px;color:var(--ink3);margin-top:4px;font-family:'Outfit',sans-serif"></div>
               <div class="eid-af-err" id="err-reg-dob"></div>
             </div>
             <div class="eid-af-field">
@@ -373,9 +374,9 @@ $features = array(
           </div>
         </div>
 
-        <p style="text-align:center;font-size:12px;color:var(--at3);margin-top:14px">
+        <p style="text-align:center;font-size:13px;color:var(--at3);margin-top:14px">
           Already have an account?
-          <button onclick="switchTab('login')" style="background:none;border:none;color:var(--ag-lt);cursor:pointer;font-family:'Syne',sans-serif;font-weight:800;font-size:12px">Sign in →</button>
+          <button onclick="switchTab('login')" style="background:none;border:none;color:var(--ag-lt);cursor:pointer;font-family:'Outfit',sans-serif;font-weight:800;font-size:13px">Sign in →</button>
         </p>
       </div>
 
@@ -383,7 +384,7 @@ $features = array(
 
     <!-- Footer -->
     <div class="eid-auth-card-footer">
-      <?php echo esc_html($org_name); ?> · <?php echo esc_html($org_site); ?> · v<?php echo ETELID_VERSION; ?>
+      <?php echo esc_html($org_name); ?> · <?php echo esc_html($org_site); ?>
     </div>
 
   </div><!-- /.eid-auth-card -->
@@ -1109,8 +1110,7 @@ document.addEventListener('keydown',function(e){
 </script>
 
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
+<?php echo EtelID_Labels::help_html(); ?>
 <?php etelid_langs_script(); ?>
 </body>
 </html>

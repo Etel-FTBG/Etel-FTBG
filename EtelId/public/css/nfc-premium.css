@@ -17,8 +17,8 @@
 .eid-nfc .nfc-services h2,
 .eid-nfc .nfc-links h3 {
   display: flex; align-items: center; gap: 12px; justify-content: center;
-  font-family: 'Syne', 'Manrope', sans-serif; font-weight: 800;
-  letter-spacing: 3px; text-transform: uppercase; font-size: 11.5px;
+  font-family: 'Outfit', 'Outfit', sans-serif; font-weight: 800;
+  letter-spacing: 3px; text-transform: uppercase; font-size: 13px;
   color: var(--np-gold-2);
 }
 .eid-nfc .nfc-services h2::before, .eid-nfc .nfc-services h2::after,
@@ -82,11 +82,11 @@ html body.eid-nfc .nfc-btn.primary.nfc-svc-row .nfc-svc-icon::after {
 }
 
 html body.eid-nfc .nfc-btn.primary.nfc-svc-row .nfc-svc-role {
-  font-family: 'JetBrains Mono', 'Manrope', monospace; font-size: 9.5px; letter-spacing: 1.6px;
+  font-family: 'Outfit', 'Outfit', sans-serif; font-size: 13px; letter-spacing: 1.6px;
   color: var(--np-ice-dim); margin-bottom: 3px;
 }
 html body.eid-nfc .nfc-btn.primary.nfc-svc-row .nfc-svc-title {
-  font-family: 'Syne', 'Manrope', sans-serif; font-size: 15px; font-weight: 800;
+  font-family: 'Outfit', 'Outfit', sans-serif; font-size: 15px; font-weight: 800;
   color: #fff; letter-spacing: .2px;
 }
 html body.eid-nfc .nfc-btn.primary.nfc-svc-row .nfc-svc-chevron {
@@ -100,7 +100,7 @@ html body.eid-nfc .nfc-btn.primary.nfc-svc-row.np-last { border-color: var(--np-
 html body.eid-nfc .nfc-btn.primary.nfc-svc-row.np-last::before {
   content: 'LAST USED'; position: absolute; top: 9px; right: 12px; z-index: 2;
   padding: 2px 8px; border-radius: 20px;
-  font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700; letter-spacing: 1.2px;
+  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1.2px;
   color: var(--np-navy-1); background: linear-gradient(135deg, var(--np-gold-3), var(--np-gold-1));
 }
 html body.eid-nfc .nfc-btn.primary.nfc-svc-row.np-last .nfc-svc-text { padding-top: 6px; }
@@ -132,10 +132,10 @@ html body.eid-nfc .nfc-btn.primary.nfc-svc-row.np-last .nfc-svc-text { padding-t
   border: 1px dashed rgba(246,194,43,.5); animation: np-spin 24s linear infinite; pointer-events: none;
 }
 .eid-nfc .nfc-link-label {
-  font-family: 'Syne', 'Manrope', sans-serif; font-size: 11px; font-weight: 800; color: #fff; max-width: 90px; margin-top: 4px;
+  font-family: 'Outfit', 'Outfit', sans-serif; font-size: 13px; font-weight: 800; color: #fff; max-width: 90px; margin-top: 4px;
 }
 .eid-nfc .nfc-link-sub {
-  font-size: 8.5px; letter-spacing: 1.1px; text-transform: uppercase; max-width: 90px;
+  font-size: 13px; letter-spacing: 1.1px; text-transform: uppercase; max-width: 90px;
   color: var(--np-gold-1); padding: 2px 8px; border-radius: 20px; background: rgba(246,194,43,.12);
 }
 
@@ -150,7 +150,7 @@ html body.eid-nfc .nfc-btn.primary.nfc-svc-row.np-last .nfc-svc-text { padding-t
 
 /* ---------- sign-in gate (first screen) ---------- */
 html body.eid-nfc #nfc-step-gate .nfc-field label {
-  font-family: 'JetBrains Mono', 'Manrope', monospace; font-size: 10.5px; letter-spacing: 1.8px; color: var(--np-gold-2);
+  font-family: 'Outfit', 'Outfit', sans-serif; font-size: 13px; letter-spacing: 1.8px; color: var(--np-gold-2);
 }
 html body.eid-nfc #nfc-step-gate .nfc-field input {
   height: 52px; padding: 0 16px; border-radius: 16px; font-size: 16px; font-weight: 600;
@@ -173,12 +173,12 @@ html body.eid-nfc #nfc-step-gate .np-eye {
 html body.eid-nfc #nfc-step-gate .np-eye svg { width: 100%; height: 100%; display: block; }
 html body.eid-nfc #nfc-step-gate .np-remember {
   display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; cursor: pointer;
-  font-family: 'Manrope', sans-serif; font-size: 12.5px; font-weight: 600; color: var(--np-ice-dim);
+  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; color: var(--np-ice-dim);
 }
 html body.eid-nfc #nfc-step-gate .np-remember input { width: 18px; height: 18px; accent-color: #d99a06; }
 html body.eid-nfc #nfc-step-gate .nfc-btn.primary {
   position: relative; overflow: hidden; height: 54px; border-radius: 16px; font-size: 15px; letter-spacing: 1.2px; text-transform: uppercase;
-  font-family: 'Syne', 'Manrope', sans-serif; font-weight: 800; color: var(--np-navy-1);
+  font-family: 'Outfit', 'Outfit', sans-serif; font-weight: 800; color: var(--np-navy-1);
   background: linear-gradient(135deg, var(--np-gold-3), var(--np-gold-1) 50%, var(--np-gold-2));
   box-shadow: 0 14px 26px -12px rgba(217,154,6,.8), inset 0 1px 0 rgba(255,255,255,.5);
 }

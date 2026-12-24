@@ -36,7 +36,7 @@ if ( $member ) {
 }
 
 $org_name    = get_option('etelid_org_name',    'Etel Group');
-$org_website = get_option('etelid_org_website', 'ethelmarket.com');
+$org_website = EtelID_Labels::site( get_option('etelid_org_website', 'etel.et') );
 $org_email   = get_option('etelid_org_email',   'info@ethelmarket.com');
 $logo_src    = ETELID_URL.'public/images/etel-master-coin-128.webp';
 $companies   = $member ? EtelID_DB::get_companies($member->id) : array();
@@ -141,7 +141,7 @@ body{
     linear-gradient(155deg,#2A1600 0%,#5A3A08 15%,#9A6818 30%,
                     #C8922A 44%,#D4AF37 50%,#C8922A 56%,
                     #9A6818 70%,#5A3A08 85%,#2A1600 100%);
-  font-family:'Cormorant Garamond',serif;
+  font-family:'Outfit',sans-serif;
   overflow-x:hidden;position:relative;
 }
 body::before{
@@ -178,14 +178,14 @@ body::before{
 .v-nav-logo{height:36px;width:auto;object-fit:contain;
   filter:brightness(1.2) drop-shadow(0 2px 8px rgba(0,0,0,.5));flex-shrink:0;}
 .v-nav-text{flex:1;}
-.v-nav-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--g1);}
-.v-nav-sub{font-family:'Noto Sans Ethiopic',sans-serif;font-size:9px;color:var(--g4);display:block;}
+.v-nav-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--g1);}
+.v-nav-sub{font-family:'Noto Sans Ethiopic',sans-serif;font-size:13px;color:var(--g4);display:block;}
 .v-nav-apply{
   display:inline-flex;align-items:center;gap:6px;
   padding:8px 16px;
   background:linear-gradient(135deg,var(--g8),var(--g5),var(--g4));
   color:var(--g1);border:none;border-radius:8px;
-  font-family:'Syne',sans-serif;font-size:12px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
   text-decoration:none;flex-shrink:0;
   box-shadow:0 3px 0 var(--g9),0 5px 14px rgba(80,40,0,.3);
   transition:all .15s;
@@ -221,7 +221,7 @@ body::before{
   color:<?php echo $result_color; ?>;
 }
 .v-result-title{
-  font-family:'Syne',sans-serif;font-size:18px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;
   color:var(--g1);line-height:1.2;
 }
 .v-result-am{
@@ -230,8 +230,8 @@ body::before{
   display:block;margin-top:3px;
 }
 .v-result-id{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:rgba(253,246,216,.5);
+  font-family:'Outfit',sans-serif;
+  font-size:13px;color:rgba(253,246,216,.5);
   letter-spacing:1.5px;margin-top:4px;display:block;
 }
 
@@ -264,8 +264,8 @@ body::before{
   display:flex;align-items:center;justify-content:center;
   font-size:15px;flex-shrink:0;
 }
-.v-card-head h3{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--g1);flex:1;margin:0;}
-.v-card-tip{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g5);letter-spacing:1px;}
+.v-card-head h3{font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:var(--g1);flex:1;margin:0;}
+.v-card-tip{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);letter-spacing:1px;}
 .v-card-body{padding:20px;}
 
 /* Card scene */
@@ -310,7 +310,7 @@ body::before{
   display:inline-flex;align-items:center;gap:7px;
   padding:9px 20px;background:rgba(212,175,55,.1);
   border:1.5px solid rgba(212,175,55,.3);border-radius:24px;
-  font-family:'JetBrains Mono',monospace;font-size:10px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:var(--g2);letter-spacing:1.5px;text-transform:uppercase;
   cursor:pointer;transition:all .2s;
 }
@@ -320,13 +320,13 @@ body::before{
   padding:9px 20px;
   background:linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
   color:var(--g1);border:none;border-radius:24px;
-  font-family:'Syne',sans-serif;font-size:12px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
   cursor:pointer;text-decoration:none;
   box-shadow:0 3px 0 var(--g9),0 5px 14px rgba(80,40,0,.3);
   transition:all .15s;
 }
 .v-print-btn:hover{transform:translateY(-1px);color:var(--g1);text-decoration:none;}
-.v-side-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(212,175,55,.4);letter-spacing:2px;text-transform:uppercase;}
+.v-side-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:rgba(212,175,55,.4);letter-spacing:2px;text-transform:uppercase;}
 
 /* ════════════════════════════════════════
    IDENTITY DETAILS
@@ -350,8 +350,8 @@ body::before{
   margin:14px 0;
 }
 .v-cn-item{display:flex;flex-direction:column;gap:2px;}
-.v-cn-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;}
-.v-cn-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--g1);letter-spacing:1.5px;}
+.v-cn-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;}
+.v-cn-val{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:var(--g1);letter-spacing:1.5px;}
 /* Details grid */
 .v-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 @media(max-width:480px){.v-grid{grid-template-columns:1fr;}}
@@ -362,16 +362,16 @@ body::before{
   border-radius:10px;transition:background .15s;
 }
 .v-field:hover{background:rgba(212,175,55,.1);}
-.v-field-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.v-field-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
 .v-field-val{font-size:14px;font-weight:700;color:var(--g1);}
-.v-field-val.mono{font-family:'JetBrains Mono',monospace;font-size:13px;}
+.v-field-val.mono{font-family:'Outfit',sans-serif;font-size:13px;}
 .v-field-val.lg{font-size:18px;color:var(--g2);}
-.v-field-val-am{font-family:'Noto Sans Ethiopic',sans-serif;font-size:12px;color:var(--g3);display:block;margin-top:2px;}
+.v-field-val-am{font-family:'Noto Sans Ethiopic',sans-serif;font-size:13px;color:var(--g3);display:block;margin-top:2px;}
 /* Status badge */
 .v-badge{
   display:inline-flex;align-items:center;gap:5px;
   padding:5px 13px;border-radius:20px;
-  font-family:'JetBrains Mono',monospace;font-size:11px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   font-weight:700;text-transform:uppercase;letter-spacing:1px;
 }
 .v-badge-active   {background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.28);}
@@ -384,7 +384,7 @@ body::before{
   display:inline-flex;align-items:center;gap:6px;
   padding:7px 12px;border-radius:8px;
   background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.18);
-  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--g2);
+  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g2);
 }
 .v-chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
 /* Scan count */
@@ -393,7 +393,7 @@ body::before{
   padding:11px 16px;margin-top:14px;
   background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.14);
   border-radius:8px;
-  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--g4);
+  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g4);
 }
 
 /* ════════════════════════════════════════
@@ -409,7 +409,7 @@ body::before{
   display:flex;align-items:center;justify-content:center;
   font-size:36px;margin:0 auto 20px;
 }
-.v-not-found-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--g1);margin-bottom:8px;}
+.v-not-found-title{font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:var(--g1);margin-bottom:8px;}
 .v-not-found-sub{font-size:15px;color:var(--g4);margin-bottom:28px;}
 /* Manual lookup box */
 .v-lookup-box{
@@ -417,14 +417,14 @@ body::before{
   background:var(--glass);border:1.5px solid var(--glass-border);
   border-radius:14px;padding:20px;backdrop-filter:blur(8px);
 }
-.v-lookup-box h4{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--g2);margin-bottom:12px;}
+.v-lookup-box h4{font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;color:var(--g2);margin-bottom:12px;}
 .v-lookup-row{display:flex;gap:8px;}
 .v-lookup-input{
   flex:1;padding:11px 14px;
   background:rgba(212,175,55,.08);
   border:1.5px solid rgba(212,175,55,.25);
   border-radius:9px;
-  font-size:14px;font-family:'JetBrains Mono',monospace;
+  font-size:14px;font-family:'Outfit',sans-serif;
   color:var(--g1);letter-spacing:.5px;
   transition:border-color .2s;
 }
@@ -434,7 +434,7 @@ body::before{
   padding:11px 18px;
   background:linear-gradient(135deg,var(--g8),var(--g5),var(--g4));
   color:var(--g1);border:none;border-radius:9px;
-  font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
   cursor:pointer;white-space:nowrap;
   box-shadow:0 3px 0 var(--g9);transition:all .15s;
 }
@@ -445,7 +445,7 @@ body::before{
 ════════════════════════════════════════ */
 .v-footer{
   text-align:center;padding:20px 0 0;
-  font-family:'JetBrains Mono',monospace;font-size:8px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:rgba(212,175,55,.28);letter-spacing:2px;text-transform:uppercase;
 }
 </style>
@@ -561,7 +561,7 @@ body::before{
         </div>
         <div class="v-cn-item">
           <span class="v-cn-lbl">Card Number</span>
-          <span class="v-cn-val" style="font-size:11px;letter-spacing:2px;"><?php echo esc_html($member->card_number); ?></span>
+          <span class="v-cn-val" style="font-size:13px;letter-spacing:2px;"><?php echo esc_html($member->card_number); ?></span>
         </div>
       </div>
 
@@ -590,7 +590,7 @@ body::before{
         </div>
         <div class="v-field">
           <div class="v-field-lbl">Issue Date</div>
-          <div class="v-field-val mono" style="font-size:12px;">
+          <div class="v-field-val mono" style="font-size:13px;">
             <?php echo esc_html($member->issue_date); ?>
             <?php if (!empty($member->issue_date_eth)): ?>
             <span class="v-field-val-am"><?php echo esc_html($member->issue_date_eth); ?></span>
@@ -599,7 +599,7 @@ body::before{
         </div>
         <div class="v-field">
           <div class="v-field-lbl">Expiry Date</div>
-          <div class="v-field-val mono" style="font-size:12px;<?php echo $is_expired?'color:#fdba74;':'' ?>">
+          <div class="v-field-val mono" style="font-size:13px;<?php echo $is_expired?'color:#fdba74;':'' ?>">
             <?php echo esc_html($member->expiry_date); ?>
             <?php if (!empty($member->expiry_date_eth)): ?>
             <span class="v-field-val-am"><?php echo esc_html($member->expiry_date_eth); ?></span>
@@ -628,7 +628,7 @@ body::before{
           <div class="v-chip-dot" style="background:<?php echo $cc; ?>;box-shadow:0 0 5px <?php echo $cc; ?>;"></div>
           <?php echo esc_html($co->company_name); ?>
           <?php if (!empty($co->role_at) && $co->role_at !== 'Member'): ?>
-          <span style="color:var(--g5);font-size:9px;">· <?php echo esc_html($co->role_at); ?></span>
+          <span style="color:var(--g5);font-size:13px;">· <?php echo esc_html($co->role_at); ?></span>
           <?php endif; ?>
         </div>
         <?php endforeach; ?>
@@ -665,7 +665,7 @@ body::before{
   <div class="v-footer">
     <?php echo esc_html($org_name); ?> · ኢትኤል ቡድን ·
     <?php echo esc_html($org_website); ?> ·
-    <?php echo esc_html($org_email); ?> · v<?php echo ETELID_VERSION; ?>
+    <?php echo esc_html($org_email); ?>
   </div>
 </div><!-- /v-wrap -->
 

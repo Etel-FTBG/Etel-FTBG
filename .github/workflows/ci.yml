@@ -88,6 +88,8 @@ jobs:
         run: php EtelId/tests/pay_sso_unit.php
       - name: EtelID portal - buttons for the other Etel systems
         run: php EtelId/tests/portal_apps_unit.php
+      - name: EtelId Premium I0 small fixes unit test
+        run: php EtelId/tests/premium_i0_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest

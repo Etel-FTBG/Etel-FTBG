@@ -23,7 +23,7 @@ if ( ! $member ) {
 
 $companies = EtelID_DB::get_companies( $member->id );
 $org_name  = get_option('etelid_org_name',    'Etel Group');
-$org_site  = get_option('etelid_org_website', 'etelgroup.com');
+$org_site  = EtelID_Labels::site( get_option('etelid_org_website', 'etel.et') );
 $logo_src  = ETELID_URL.'public/images/etel-master-coin-128.webp';
 $card_css  = file_get_contents(ETELID_PATH.'public/css/etelid-card.css');
 $print_css = file_get_contents(ETELID_PATH.'public/css/etelid-print.css');
@@ -51,7 +51,7 @@ $status_class = 'eid-print-status-' . ($member->status === 'active' ? 'active' :
   --g5:#C8922A;--g6:#A07020;--g7:#7A5518;--g8:#4A3210;--g9:#2A1A06;
   --ink:#1A0E00;--ink2:#3A2200;--ink3:#7A5520;
 }
-body{font-family:'Cormorant Garamond',serif;}
+body{font-family:'Outfit',sans-serif;}
 <?php echo $card_css; ?>
 <?php echo $print_css; ?>
 </style>
@@ -105,7 +105,7 @@ body{font-family:'Cormorant Garamond',serif;}
     <div class="<?php echo $status_class; ?> eid-print-status">
       <?php echo esc_html(ucfirst($member->status)); ?>
     </div>
-    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(212,175,55,.4);letter-spacing:.5px;text-align:right;">
+    <div style="font-family:'Outfit',sans-serif;font-size:9px;color:rgba(212,175,55,.4);letter-spacing:.5px;text-align:right;">
       Issue: <?php echo esc_html($member->issue_date); ?><br>
       Exp: <?php echo esc_html($member->expiry_date); ?>
     </div>
@@ -166,7 +166,7 @@ body{font-family:'Cormorant Garamond',serif;}
       </div>
 
       <!-- Sheet footer -->
-      <div style="font-family:'JetBrains Mono',monospace;font-size:6.5px;color:#bbb;letter-spacing:1px;text-align:center;margin-top:2mm;line-height:2;">
+      <div style="font-family:'Outfit',sans-serif;font-size:6.5px;color:#bbb;letter-spacing:1px;text-align:center;margin-top:2mm;line-height:2;">
         <?php echo esc_html($org_name); ?> &nbsp;·&nbsp;
         <?php echo esc_html($org_site); ?> &nbsp;·&nbsp;
         <?php echo esc_html($member->etel_id); ?> &nbsp;·&nbsp;
@@ -178,7 +178,7 @@ body{font-family:'Cormorant Garamond',serif;}
 
   <!-- Print guide -->
   <div style="margin-top:16px;padding:14px 18px;background:rgba(0,0,0,.2);border:1px solid rgba(212,175,55,.15);border-radius:12px;animation:slide-up .4s .3s ease both;">
-    <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:var(--g2);margin-bottom:10px;">📋 Professional Printing Guide</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;color:var(--g2);margin-bottom:10px;">📋 Professional Printing Guide</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
       <?php
       $guide = array(
@@ -192,7 +192,7 @@ body{font-family:'Cormorant Garamond',serif;}
       <div style="display:flex;gap:10px;padding:10px 12px;background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.12);border-radius:8px;">
         <span style="font-size:18px;flex-shrink:0;"><?php echo $g[0]; ?></span>
         <div>
-          <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:var(--g2);margin-bottom:2px;"><?php echo esc_html($g[1]); ?></div>
+          <div style="font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;color:var(--g2);margin-bottom:2px;"><?php echo esc_html($g[1]); ?></div>
           <div style="font-size:11px;color:var(--g5);"><?php echo esc_html($g[2]); ?></div>
         </div>
       </div>

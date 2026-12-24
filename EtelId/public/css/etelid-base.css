@@ -1,0 +1,6 @@
+/* EtelID style base (Premium v2). Small shared rules. Text is never smaller than 13px. */
+.eid-help-wrap{display:flex;justify-content:center;padding:14px 16px 28px;position:static}
+.eid-help-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;font:500 14px/1.2 'Outfit','Noto Sans Ethiopic',sans-serif;color:#8A6100;text-decoration:underline;text-underline-offset:3px;background:transparent}
+.eid-help-link:focus-visible{outline:3px solid #B8860B;outline-offset:2px}
+html[data-eid-theme="dark"] .eid-help-link{color:#F6C22B}
+@media print{.eid-help-wrap{display:none!important}}

@@ -32,12 +32,12 @@
 
   function steps() {
     if (isIOS) {
-      return '<ol style="margin:0 0 4px 18px;padding:0;font-size:12.5px;line-height:1.7;">'
+      return '<ol style="margin:0 0 4px 18px;padding:0;font-size:13px;line-height:1.7;">'
         + '<li>Open this page in <b>Safari</b>.</li>'
         + '<li>Tap the <b>Share</b> button (square with an arrow).</li>'
         + '<li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>';
     }
-    return '<ol style="margin:0 0 4px 18px;padding:0;font-size:12.5px;line-height:1.7;">'
+    return '<ol style="margin:0 0 4px 18px;padding:0;font-size:13px;line-height:1.7;">'
       + '<li>Open the browser menu (three dots).</li>'
       + '<li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>'
       + '<li>Tap <b>Add</b>.</li></ol>';
@@ -45,10 +45,10 @@
 
   function render() {
     if (standalone) {
-      body.innerHTML = '<p style="font-size:12.5px;color:var(--g5);margin:0;">You are already using EtelID from your home screen.</p>';
+      body.innerHTML = '<p style="font-size:13px;color:var(--g5);margin:0;">You are already using EtelID from your home screen.</p>';
       return;
     }
-    var h = '<p style="font-size:12px;color:var(--g5);margin:0 0 10px;">Put EtelID on your phone like an app. Open your card, wallet and services in one tap.</p>';
+    var h = '<p style="font-size:13px;color:var(--g5);margin:0 0 10px;">Put EtelID on your phone like an app. Open your card, wallet and services in one tap.</p>';
     if (deferred) {
       h += '<button type="button" class="p-pw-btn" id="p-a2hs-btn" style="width:100%;margin-bottom:12px;">Add EtelID to my home screen</button>';
     }

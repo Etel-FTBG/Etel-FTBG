@@ -25,6 +25,7 @@ $already_done = $kyc_level >= 2;
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
 <title>Verify Your Identity · Etel Pay · <?php echo esc_html($org_name); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-fonts.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-fonts.css' ) ); ?>">
+<?php echo EtelID_Labels::base_css_tag(); ?>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-icons.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-icons.css' ) ); ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -34,31 +35,31 @@ $already_done = $kyc_level >= 2;
   --glass:rgba(20,10,0,.55);--glass-border:rgba(212,175,55,.28);
   --ok:#22c55e;--err:#ef4444;
 }
-body{font-family:'JetBrains Mono',monospace;background:radial-gradient(circle at 20% 0%,#3a2400,#0c0700 70%);color:#FFFEF8;min-height:100vh;padding:24px 16px 60px;}
+body{font-family:'Outfit',sans-serif;background:radial-gradient(circle at 20% 0%,#3a2400,#0c0700 70%);color:#FFFEF8;min-height:100vh;padding:24px 16px 60px;}
 .wrap{max-width:560px;margin:0 auto;}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
 .head img{width:42px;height:42px;border-radius:10px;}
-.head h1{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--g3);}
-.head p{font-size:11px;color:var(--g6);}
+.head h1{font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:var(--g3);}
+.head p{font-size:13px;color:var(--g6);}
 .card{background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;padding:22px;backdrop-filter:blur(10px);margin-bottom:18px;}
-.card h2{font-family:'Syne',sans-serif;font-size:15px;color:var(--g3);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
-.card p.hint{font-size:12px;color:#cbbf9a;margin-bottom:14px;line-height:1.5;}
-label{display:block;font-size:11px;color:var(--g4);margin:12px 0 5px;letter-spacing:.04em;}
+.card h2{font-family:'Outfit',sans-serif;font-size:15px;color:var(--g3);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.card p.hint{font-size:13px;color:#cbbf9a;margin-bottom:14px;line-height:1.5;}
+label{display:block;font-size:13px;color:var(--g4);margin:12px 0 5px;letter-spacing:.04em;}
 input,select{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--glass-border);border-radius:8px;padding:10px 12px;color:#fff;font-family:inherit;font-size:13px;}
 input:focus,select:focus{outline:none;border-color:var(--g4);}
 .cam-box{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--glass-border);background:#000;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;}
 .cam-box video,.cam-box img,.cam-box canvas{width:100%;height:100%;object-fit:cover;display:block;}
-.cam-box.empty::after{content:'📷 Camera preview will appear here';color:#998;font-size:12px;}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:10px;padding:12px 18px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;width:100%;margin-top:10px;}
+.cam-box.empty::after{content:'📷 Camera preview will appear here';color:#998;font-size:13px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:10px;padding:12px 18px;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;cursor:pointer;width:100%;margin-top:10px;}
 .btn-gold{background:linear-gradient(135deg,var(--g3),var(--g5));color:#1A0E00;}
 .btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--glass-border);}
 .btn:disabled{opacity:.45;cursor:not-allowed;}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.msg{font-size:12px;border-radius:8px;padding:10px 12px;margin-top:10px;display:none;}
+.msg{font-size:13px;border-radius:8px;padding:10px 12px;margin-top:10px;display:none;}
 .msg.err{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.3);display:block;}
 .msg.ok{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.3);display:block;}
 .badge-ok{display:inline-flex;align-items:center;gap:8px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#86efac;border-radius:10px;padding:14px 16px;font-size:13px;}
-a.back{color:var(--g4);font-size:12px;text-decoration:none;}
+a.back{color:var(--g4);font-size:13px;text-decoration:none;}
 </style>
 </head>
 <body>
@@ -266,6 +267,6 @@ a.back{color:var(--g4);font-size:12px;text-decoration:none;}
 <?php endif; ?>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
+<?php echo EtelID_Labels::help_html(); ?>
 </body>
 </html>

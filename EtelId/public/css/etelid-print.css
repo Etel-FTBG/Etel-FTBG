@@ -15,7 +15,7 @@
    SCREEN — Premium dark preview
 ════════════════════════════════════════ */
 body {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Outfit', sans-serif;
   overflow-x: hidden;
   position: relative;
   background:
@@ -61,15 +61,15 @@ body::before {
 }
 .eid-print-nav-logo { height:36px;width:auto;object-fit:contain; filter:brightness(1.2) drop-shadow(0 2px 8px rgba(0,0,0,.5));flex-shrink:0; }
 .eid-print-nav-text { flex:1; }
-.eid-print-nav-title { font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#FDF6D8; }
-.eid-print-nav-id { font-family:'JetBrains Mono',monospace;font-size:9px;color:#D4AF37;letter-spacing:1.5px;display:block; }
+.eid-print-nav-title { font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;color:#FDF6D8; }
+.eid-print-nav-id { font-family:'Outfit',sans-serif;font-size:9px;color:#D4AF37;letter-spacing:1.5px;display:block; }
 .eid-print-nav-actions { display:flex;align-items:center;gap:8px; }
 
 /* Buttons */
 .eid-print-btn {
   display:inline-flex;align-items:center;gap:7px;
   padding:9px 18px;border-radius:9px;cursor:pointer;
-  font-family:'Syne',sans-serif;font-size:12px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:12px;font-weight:800;
   border:none;transition:all .15s;text-decoration:none;white-space:nowrap;
 }
 .eid-print-btn-gold {
@@ -96,7 +96,7 @@ body::before {
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:11px 16px;background:rgba(212,175,55,.08);
   border:1px solid rgba(212,175,55,.2);border-radius:10px;margin-bottom:22px;
-  font-family:'JetBrains Mono',monospace;font-size:10px;
+  font-family:'Outfit',sans-serif;font-size:10px;
   color:rgba(212,175,55,.7);letter-spacing:.5px;animation:slide-up .4s ease both;
 }
 .eid-print-tips i { font-size:14px;color:#D4AF37;flex-shrink:0; }
@@ -114,15 +114,15 @@ body::before {
   width:52px;height:52px;border-radius:50%;
   background:linear-gradient(135deg,#C8922A,#7A5518);
   border:2px solid #D4AF37;display:flex;align-items:center;justify-content:center;
-  font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#FDF6D8;
+  font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#FDF6D8;
   overflow:hidden;flex-shrink:0;box-shadow:0 0 0 4px rgba(212,175,55,.15);
 }
 .eid-print-member-av img { width:100%;height:100%;object-fit:cover;border-radius:50%; }
 .eid-print-member-info { flex:1;min-width:0; }
-.eid-print-member-name { font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#FDF6D8;line-height:1.2; }
-.eid-print-member-id { font-family:'JetBrains Mono',monospace;font-size:11px;color:#D4AF37;letter-spacing:1.5px;margin-top:2px;display:block; }
+.eid-print-member-name { font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:#FDF6D8;line-height:1.2; }
+.eid-print-member-id { font-family:'Outfit',sans-serif;font-size:11px;color:#D4AF37;letter-spacing:1.5px;margin-top:2px;display:block; }
 .eid-print-status { display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;
-  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px; }
+  font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px; }
 .eid-print-status-active    { background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.28); }
 .eid-print-status-suspended { background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.28); }
 
@@ -139,8 +139,8 @@ body::before {
   background:linear-gradient(135deg,#A07020,#4A3210);
   display:flex;align-items:center;justify-content:center;font-size:14px;
 }
-.eid-print-sheet-title { font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#FDF6D8; }
-.eid-print-sheet-sub { font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(212,175,55,.5);letter-spacing:1px;display:block;margin-top:1px; }
+.eid-print-sheet-title { font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:#FDF6D8; }
+.eid-print-sheet-sub { font-family:'Outfit',sans-serif;font-size:9px;color:rgba(212,175,55,.5);letter-spacing:1px;display:block;margin-top:1px; }
 
 /* A4 Sheet — white paper */
 .eid-print-sheet {
@@ -159,7 +159,7 @@ body::before {
 }
 .eid-sheet-label {
   position: absolute; top: 4px; left: 8px;
-  font-family:'JetBrains Mono',monospace;font-size:7px;color:#aaa;letter-spacing:1px;text-transform:uppercase;
+  font-family:'Outfit',sans-serif;font-size:7px;color:#aaa;letter-spacing:1px;text-transform:uppercase;
 }
 
 /* Card slot — 460×290 screen size */
@@ -183,11 +183,11 @@ body::before {
 /* Labels */
 .eid-slot-lbl {
   position:absolute;top:-16px;left:0;
-  font-family:'JetBrains Mono',monospace;font-size:7px;color:#aaa;letter-spacing:2px;text-transform:uppercase;
+  font-family:'Outfit',sans-serif;font-size:7px;color:#aaa;letter-spacing:2px;text-transform:uppercase;
 }
 .eid-slot-spec {
   position:absolute;bottom:-20px;right:0;
-  font-family:'JetBrains Mono',monospace;font-size:6.5px;color:#bbb;letter-spacing:.5px;text-align:right;line-height:1.6;
+  font-family:'Outfit',sans-serif;font-size:6.5px;color:#bbb;letter-spacing:.5px;text-align:right;line-height:1.6;
 }
 
 /* Trim box fills entire card slot */
@@ -204,7 +204,7 @@ body::before {
 .eid-orient-btn {
   display:inline-flex;align-items:center;gap:6px;
   padding:7px 14px;border-radius:8px;cursor:pointer;
-  font-family:'JetBrains Mono',monospace;font-size:10px;
+  font-family:'Outfit',sans-serif;font-size:10px;
   color:rgba(212,175,55,.6);letter-spacing:1px;text-transform:uppercase;
   background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.18);transition:all .15s;
 }

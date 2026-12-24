@@ -22,6 +22,7 @@ $ajax     = admin_url('admin-ajax.php');
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
 <title>Reset Your Password · <?php echo esc_html($org_name); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-fonts.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-fonts.css' ) ); ?>">
+<?php echo EtelID_Labels::base_css_tag(); ?>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-icons.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-icons.css' ) ); ?>">
 <style>.eid-print-nav-logo,.v-nav-logo,.af-nav-logo{width:36px!important;height:36px!important;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))!important}</style>
 <style>
@@ -53,7 +54,7 @@ $ajax     = admin_url('admin-ajax.php');
    PAGE
 ════════════════════════════════════ */
 body{
-  min-height:100vh;font-family:'Cormorant Garamond',serif;
+  min-height:100vh;font-family:'Outfit',sans-serif;
   overflow-x:hidden;position:relative;
   background:
     radial-gradient(ellipse at 18% 8%,  rgba(255,230,80,.22) 0%,transparent 40%),
@@ -95,13 +96,13 @@ body::before{
 .af-nav-logo{height:36px;width:auto;object-fit:contain;flex-shrink:0;
   filter:brightness(1.2) drop-shadow(0 2px 8px rgba(0,0,0,.5));}
 .af-nav-text{flex:1;}
-.af-nav-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--g1);}
-.af-nav-sub{font-family:'Noto Sans Ethiopic',sans-serif;font-size:9px;color:var(--g4);display:block;}
+.af-nav-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--g1);}
+.af-nav-sub{font-family:'Noto Sans Ethiopic',sans-serif;font-size:13px;color:var(--g4);display:block;}
 .af-nav-login{
   display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
   background:rgba(212,175,55,.1);border:1.5px solid rgba(212,175,55,.28);
-  border-radius:8px;color:var(--g2);font-family:'Syne',sans-serif;
-  font-size:11px;font-weight:800;text-decoration:none;flex-shrink:0;transition:all .15s;
+  border-radius:8px;color:var(--g2);font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:800;text-decoration:none;flex-shrink:0;transition:all .15s;
 }
 .af-nav-login:hover{background:rgba(212,175,55,.18);color:var(--g1);text-decoration:none;}
 
@@ -122,10 +123,10 @@ body::before{
 .af-step-dot{
   width:40px;height:40px;border-radius:50%;background:rgba(20,10,0,.6);
   border:2px solid rgba(212,175,55,.25);display:flex;align-items:center;justify-content:center;
-  font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:rgba(212,175,55,.4);
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;color:rgba(212,175,55,.4);
   transition:all .3s cubic-bezier(.22,.68,0,1.2);box-shadow:0 0 0 4px rgba(20,10,0,.4);
 }
-.af-step-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:rgba(212,175,55,.4);transition:color .3s;}
+.af-step-lbl{font-family:'Outfit',sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:rgba(212,175,55,.4);transition:color .3s;}
 .af-step.active .af-step-dot{
   background:linear-gradient(135deg,var(--g5),var(--g4));border-color:var(--g4);color:var(--g9);
   box-shadow:0 0 0 4px rgba(20,10,0,.4),0 0 0 6px rgba(212,175,55,.2),0 4px 14px rgba(100,60,0,.3);
@@ -143,7 +144,7 @@ body::before{
 .af-error{
   display:none;align-items:center;gap:10px;padding:12px 16px;border-radius:10px;
   background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28);
-  color:#fca5a5;font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:16px;
+  color:#fca5a5;font-family:'Outfit',sans-serif;font-size:13px;margin-bottom:16px;
 }
 .af-error.show{display:flex;animation:slide-up .25s ease both;}
 .af-info{
@@ -173,8 +174,8 @@ body::before{
   display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
   box-shadow:0 2px 10px rgba(0,0,0,.35);
 }
-.af-panel-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--g1);display:block;line-height:1.1;}
-.af-panel-sub{font-size:12px;color:var(--g5);display:block;margin-top:2px;}
+.af-panel-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--g1);display:block;line-height:1.1;}
+.af-panel-sub{font-size:13px;color:var(--g5);display:block;margin-top:2px;}
 .af-panel-body{padding:24px 22px;}
 
 /* ════════════════════════════════════
@@ -182,15 +183,15 @@ body::before{
 ════════════════════════════════════ */
 .af-field{display:flex;flex-direction:column;gap:5px;margin-bottom:16px;}
 .af-label{
-  font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;color:var(--g5);
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:var(--g5);
   text-transform:uppercase;letter-spacing:1.8px;display:flex;align-items:center;gap:4px;
 }
 .af-label .req{color:#f87171;}
-.af-hint{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g6);margin-top:3px;}
+.af-hint{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g6);margin-top:3px;}
 .af-input{
   width:100%;padding:12px 15px;background:rgba(212,175,55,.07);
   border:1.5px solid rgba(212,175,55,.22);border-radius:10px;
-  font-size:15px;font-family:'Cormorant Garamond',serif;color:var(--g1);
+  font-size:15px;font-family:'Outfit',sans-serif;color:var(--g1);
   transition:border-color .2s,box-shadow .2s,background .2s;
   -webkit-appearance:none;appearance:none;box-shadow:inset 0 2px 4px rgba(0,0,0,.15);
 }
@@ -208,19 +209,19 @@ body::before{
   display:flex;align-items:center;gap:7px;padding:10px 12px;cursor:pointer;
   background:rgba(212,175,55,.07);border:1.5px solid rgba(212,175,55,.22);
   border-radius:10px;transition:border-color .2s,background .2s;
-  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--g2);
+  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g2);
 }
 .af-channel-pill:hover{border-color:rgba(212,175,55,.4);}
 .af-channel-pill input{accent-color:var(--g4);width:14px;height:14px;flex-shrink:0;}
 .af-channel-pill.checked{border-color:var(--g4);background:rgba(212,175,55,.14);color:var(--g1);}
 .af-channel-pill i{font-size:15px;color:var(--g4);flex-shrink:0;}
 .af-channel-pill.pill-disabled{cursor:not-allowed;opacity:.45;}
-.af-soon{margin-left:auto;font-size:9px;letter-spacing:.02em;color:var(--g4);white-space:nowrap;}
+.af-soon{margin-left:auto;font-size:13px;letter-spacing:.02em;color:var(--g4);white-space:nowrap;}
 
 /* code entry - big, centered, letter-spaced */
 .af-code-input{
   width:100%;padding:16px 15px;text-align:center;
-  font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;letter-spacing:14px;
+  font-family:'Outfit',sans-serif;font-size:28px;font-weight:700;letter-spacing:14px;
   background:rgba(212,175,55,.07);border:1.5px solid rgba(212,175,55,.22);border-radius:12px;
   color:var(--g1);transition:border-color .2s,box-shadow .2s;
 }
@@ -238,7 +239,7 @@ body::before{
 /* strength meter */
 .af-strength{display:flex;gap:5px;margin-top:8px;}
 .af-strength-bar{flex:1;height:5px;border-radius:3px;background:rgba(212,175,55,.15);transition:background .25s;}
-.af-strength-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;margin-top:6px;letter-spacing:.5px;color:var(--g6);}
+.af-strength-lbl{font-family:'Outfit',sans-serif;font-size:13px;margin-top:6px;letter-spacing:.5px;color:var(--g6);}
 
 /* ════════════════════════════════════
    BUTTONS
@@ -247,7 +248,7 @@ body::before{
   width:100%;display:inline-flex;align-items:center;justify-content:center;gap:7px;
   padding:14px 24px;border:none;border-radius:10px;cursor:pointer;
   background:linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
-  color:var(--g1);font-family:'Syne',sans-serif;font-size:15px;font-weight:800;
+  color:var(--g1);font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;
   box-shadow:0 4px 0 var(--g9),0 6px 18px rgba(80,40,0,.3);
   transition:all .15s;position:relative;overflow:hidden;letter-spacing:.3px;margin-top:6px;
 }
@@ -261,7 +262,7 @@ body::before{
 
 .af-resend{
   display:block;text-align:center;margin-top:16px;background:none;border:none;cursor:pointer;
-  font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--g4);letter-spacing:.4px;
+  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g4);letter-spacing:.4px;
 }
 .af-resend:disabled{color:rgba(212,175,55,.35);cursor:not-allowed;}
 .af-resend:hover:not(:disabled){color:var(--g2);}
@@ -276,13 +277,13 @@ body::before{
   font-size:36px;color:#fff;box-shadow:0 0 0 8px rgba(34,197,94,.15),0 10px 28px rgba(22,101,52,.35);
   animation:badge-in .6s cubic-bezier(.22,.68,0,1.2) both;
 }
-.af-success-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--g1);margin-bottom:8px;}
+.af-success-title{font-family:'Outfit',sans-serif;font-size:26px;font-weight:800;color:var(--g1);margin-bottom:8px;}
 .af-success-sub{font-size:15px;color:var(--g4);margin-bottom:28px;}
 .af-success-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
 .af-btn-primary-lg{
   display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:10px;
   background:linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
-  color:var(--g1);font-family:'Syne',sans-serif;font-size:15px;font-weight:800;
+  color:var(--g1);font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;
   text-decoration:none;box-shadow:0 5px 0 var(--g9),0 8px 22px rgba(80,40,0,.3);transition:all .15s;
 }
 .af-btn-primary-lg:hover{transform:translateY(-1px);color:var(--g1);text-decoration:none;}
@@ -293,7 +294,7 @@ body::before{
    FOOTER
 ════════════════════════════════════ */
 .af-footer{
-  text-align:center;padding:24px 0 0;font-family:'JetBrains Mono',monospace;font-size:8px;
+  text-align:center;padding:24px 0 0;font-family:'Outfit',sans-serif;font-size:13px;
   color:rgba(212,175,55,.28);letter-spacing:2px;text-transform:uppercase;
 }
 </style>
@@ -637,7 +638,7 @@ document.getElementById('rp-identifier').addEventListener('keydown', function(e)
 document.getElementById('rp-code').addEventListener('input', function(e) { e.target.value = e.target.value.replace(/[^0-9]/g, ''); });
 document.getElementById('rp-confirm-password').addEventListener('keydown', function(e) { if (e.key === 'Enter') rpSetNewPassword(); });
 </script>
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
+<?php echo EtelID_Labels::help_html(); ?>
 <?php etelid_langs_script(); ?>
 </body>
 </html>

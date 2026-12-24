@@ -75,131 +75,13 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
 <title>My Etel-ID · <?php echo esc_html($member->full_name); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-fonts.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-fonts.css' ) ); ?>">
+<?php echo EtelID_Labels::base_css_tag(); ?>
+<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-portal-base.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-portal-base.css' ) ); ?>">
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-icons.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-icons.css' ) ); ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 <?php echo $card_css; ?>
 
-/* ════════════════════════════════════════════════
-   PORTAL v4.0 — ROOT VARIABLES
-════════════════════════════════════════════════ */
-:root{
-  --g1:#FDF6D8;--g2:#F5E6A3;--g3:#E8C84A;--g4:#D4AF37;
-  --g5:#C8922A;--g6:#A07020;--g7:#7A5518;--g8:#4A3210;--g9:#2A1A06;
-  --ink:#1A0E00;--ink2:#3A2200;--ink3:#7A5520;
-  --glass:rgba(20,10,0,.55);
-  --glass-border:rgba(212,175,55,.28);
-  --glass-head:linear-gradient(135deg,rgba(74,50,16,.95),rgba(26,14,0,.88));
-}
-
-/* ════════════════════════════════════════════════
-   ANIMATIONS
-════════════════════════════════════════════════ */
-@keyframes holo{0%{background-position:0 0}100%{background-position:300% 0}}
-@keyframes orb1{0%,100%{transform:translate(0,0)}33%{transform:translate(40px,-30px)}66%{transform:translate(-25px,20px)}}
-@keyframes orb2{0%,100%{transform:translate(0,0)}33%{transform:translate(-35px,20px)}66%{transform:translate(30px,-30px)}}
-@keyframes slide-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-@keyframes card-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
-@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 currentColor}50%{box-shadow:0 0 0 5px transparent}}
-@keyframes badge-in{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-
-/* ════════════════════════════════════════════════
-   PAGE
-════════════════════════════════════════════════ */
-body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
-.p-page{
-  min-height:100vh;
-  background:
-    radial-gradient(ellipse at 18% 8%,  rgba(255,230,80,.22) 0%,transparent 40%),
-    radial-gradient(ellipse at 82% 92%, rgba(60,30,0,.32)   0%,transparent 40%),
-    radial-gradient(ellipse at 50% 50%, rgba(200,146,42,.1)  0%,transparent 55%),
-    linear-gradient(155deg,#2A1600 0%,#5A3A08 15%,#9A6818 30%,#C8922A 44%,#D4AF37 50%,#C8922A 56%,#9A6818 70%,#5A3A08 85%,#2A1600 100%);
-  position:relative;
-}
-/* Guilloché overlay */
-.p-page::before{
-  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:
-    repeating-linear-gradient(30deg, transparent 0,transparent 24px,rgba(255,255,255,.022) 24px,rgba(255,255,255,.022) 25px),
-    repeating-linear-gradient(-30deg,transparent 0,transparent 24px,rgba(255,255,255,.022) 24px,rgba(255,255,255,.022) 25px);
-}
-/* Animated orbs */
-.p-orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(70px);}
-.p-orb-1{width:600px;height:600px;top:-180px;left:-180px;background:radial-gradient(circle,rgba(255,215,60,.18) 0%,transparent 70%);animation:orb1 14s ease-in-out infinite;}
-.p-orb-2{width:500px;height:500px;bottom:-120px;right:-120px;background:radial-gradient(circle,rgba(100,50,0,.22) 0%,transparent 70%);animation:orb2 18s ease-in-out infinite;}
-
-/* ════════════════════════════════════════════════
-   NAVIGATION
-════════════════════════════════════════════════ */
-.p-nav{
-  position:sticky;top:0;z-index:200;
-  background:linear-gradient(135deg,var(--g9),var(--g8) 40%,var(--g9));
-  border-bottom:2px solid var(--g4);
-  height:64px;padding:0 20px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  box-shadow:0 4px 32px rgba(15,8,0,.6);
-  backdrop-filter:blur(20px);
-}
-/* Holographic nav bottom line */
-.p-nav::after{
-  content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,transparent,var(--g5),var(--g2),var(--g1),var(--g2),var(--g5),transparent);
-  background-size:300% 100%;animation:holo 4s linear infinite;
-}
-.p-nav-brand{display:flex;align-items:center;gap:12px;flex-shrink:0;}
-.p-nav-logo{height:42px;width:auto;object-fit:contain;filter:brightness(1.2) drop-shadow(0 2px 10px rgba(0,0,0,.5));}
-.p-nav-text{display:flex;flex-direction:column;gap:1px;}
-.p-nav-main{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--g1);line-height:1;}
-.p-nav-sub{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--g4);letter-spacing:2px;text-transform:uppercase;}
-.p-nav-right{display:flex;align-items:center;gap:10px;}
-/* Member chip in nav */
-.p-nav-chip{
-  display:flex;align-items:center;gap:9px;
-  padding:6px 14px 6px 6px;
-  background:rgba(255,255,255,.07);
-  border:1px solid rgba(212,175,55,.3);
-  border-radius:30px;
-  backdrop-filter:blur(8px);
-}
-.p-nav-av{
-  width:38px;height:38px;border-radius:50%;
-  background:linear-gradient(135deg,var(--g5),var(--g7));
-  border:2px solid var(--g4);
-  display:flex;align-items:center;justify-content:center;
-  font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--g1);
-  overflow:hidden;flex-shrink:0;
-  box-shadow:0 0 0 3px rgba(212,175,55,.18);
-}
-.p-nav-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
-.p-nav-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--g1);line-height:1.2;}
-.p-nav-id{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--g3);letter-spacing:.5px;}
-.p-signout{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:8px 14px;background:rgba(220,38,38,.12);
-  color:#fca5a5;border:1px solid rgba(220,38,38,.28);border-radius:8px;
-  font-family:'Syne',sans-serif;font-size:11px;font-weight:800;cursor:pointer;
-  transition:all .2s;
-}
-.p-signout:hover{background:rgba(220,38,38,.22);color:#fecaca;}
-
-/* ════════════════════════════════════════════════
-   CONTENT WRAPPER
-════════════════════════════════════════════════ */
-.p-wrap{max-width:1020px;margin:0 auto;padding:24px 16px 60px;position:relative;z-index:1;}
-
-/* ════════════════════════════════════════════════
-   STATUS BAR
-════════════════════════════════════════════════ */
-.p-status{
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  padding:13px 18px;
-  background:rgba(255,255,255,.06);
-  border:1px solid rgba(212,175,55,.22);
-  border-radius:12px;margin-bottom:22px;
-  backdrop-filter:blur(8px);
-  animation:slide-up .4s ease both;
-}
 .p-status-dot{
   width:10px;height:10px;border-radius:50%;
   background:<?php echo $status_color; ?>;
@@ -208,14 +90,14 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   color:<?php echo $status_color; ?>;
   flex-shrink:0;
 }
-.p-status-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g3);letter-spacing:1.5px;text-transform:uppercase;}
-.p-status-val{font-family:'JetBrains Mono',monospace;font-size:13px;color:#fff;font-weight:700;letter-spacing:.5px;}
+.p-status-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g3);letter-spacing:1.5px;text-transform:uppercase;}
+.p-status-val{font-family:'Outfit',sans-serif;font-size:13px;color:#fff;font-weight:700;letter-spacing:.5px;}
 .p-status-sep{color:rgba(212,175,55,.25);font-size:18px;}
 .p-tier{
   display:inline-flex;align-items:center;gap:5px;
   padding:4px 12px;border-radius:20px;
   background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.3);
-  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g3);
+  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g3);
   text-transform:uppercase;letter-spacing:1px;
 }
 <?php if($expiry_warn): ?>
@@ -224,7 +106,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   padding:12px 16px;
   background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);
   border-radius:10px;margin-bottom:16px;
-  font-family:'JetBrains Mono',monospace;font-size:11px;color:#fcd34d;
+  font-family:'Outfit',sans-serif;font-size:13px;color:#fcd34d;
 }
 <?php endif; ?>
 
@@ -277,7 +159,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
 .p-action-icon.logo-icon{background:none;box-shadow:none;padding:1px;}
 .p-action-icon.logo-icon img{width:100%;height:100%;object-fit:contain;border-radius:10px;}
 .p-action-lbl{
-  font-family:'Syne',sans-serif;font-size:11px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
   color:var(--g2);letter-spacing:.3px;text-align:center;line-height:1.2;
 }
 /* Admin tools divider */
@@ -287,7 +169,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   border-top:1px solid rgba(212,175,55,.18);
 }
 .p-admin-label{
-  font-family:'JetBrains Mono',monospace;font-size:8px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:rgba(212,175,55,.4);letter-spacing:2.5px;text-transform:uppercase;
   margin-bottom:10px;display:block;
 }
@@ -335,7 +217,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   box-shadow:0 2px 8px rgba(0,0,0,.3);
 }
 .p-card-head h3{
-  font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
   color:var(--g1);flex:1;margin:0;letter-spacing:.3px;
 }
 .p-card-body{padding:20px;}
@@ -410,14 +292,14 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   margin-top:14px;flex-wrap:wrap;
 }
 .p-card-side{
-  font-family:'JetBrains Mono',monospace;font-size:9px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:rgba(212,175,55,.45);letter-spacing:2px;text-transform:uppercase;
 }
 .p-flip-btn{
   display:inline-flex;align-items:center;gap:7px;
   padding:9px 20px;background:rgba(212,175,55,.1);
   border:1.5px solid rgba(212,175,55,.3);border-radius:24px;
-  font-family:'JetBrains Mono',monospace;font-size:10px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:var(--g2);letter-spacing:1.5px;text-transform:uppercase;
   cursor:pointer;transition:all .2s;
 }
@@ -433,14 +315,14 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
 }
 .p-pw-panel.open{display:block;animation:slide-up .3s ease both;}
 .p-pw-label{
-  font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g5);
+  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);
   letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:6px;
 }
 .p-pw-input{
   width:100%;padding:11px 14px;
   background:rgba(212,175,55,.07);
   border:1.5px solid rgba(212,175,55,.25);
-  border-radius:8px;font-size:15px;font-family:'Cormorant Garamond',serif;
+  border-radius:8px;font-size:15px;font-family:'Outfit',sans-serif;
   color:var(--g1);margin-bottom:12px;
   transition:border-color .2s,box-shadow .2s;
 }
@@ -450,7 +332,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   display:inline-flex;align-items:center;gap:7px;
   padding:11px 22px;border:none;border-radius:9px;
   background:linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
-  color:var(--g1);font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  color:var(--g1);font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
   cursor:pointer;letter-spacing:.3px;
   box-shadow:0 4px 0 var(--g9),0 6px 18px rgba(80,40,0,.3);
   transition:all .15s;position:relative;overflow:hidden;
@@ -461,7 +343,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   animation:shimmer 2.5s infinite;
 }
 .p-pw-btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--g9),0 8px 22px rgba(80,40,0,.35);}
-.p-pw-msg{font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:10px;padding:8px 12px;border-radius:6px;}
+.p-pw-msg{font-family:'Outfit',sans-serif;font-size:13px;margin-top:10px;padding:8px 12px;border-radius:6px;}
 .p-pw-ok {background:rgba(34,197,94,.1);color:#86efac;border:1px solid rgba(34,197,94,.22);}
 .p-pw-err{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.22);}
 
@@ -478,13 +360,13 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
 }
 .p-detail:hover{background:rgba(212,175,55,.1);border-color:rgba(212,175,55,.3);}
 .p-detail-lbl{
-  font-family:'JetBrains Mono',monospace;font-size:8px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:var(--g5);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;
 }
 .p-detail-val{font-size:14px;font-weight:700;color:var(--g1);line-height:1.3;}
 .p-detail-val-am{
   font-family:'Noto Sans Ethiopic',sans-serif;
-  font-size:12px;color:var(--g3);display:block;margin-top:2px;
+  font-size:13px;color:var(--g3);display:block;margin-top:2px;
 }
 /* Company chips */
 .p-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;}
@@ -492,7 +374,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   display:inline-flex;align-items:center;gap:6px;
   padding:7px 12px;border-radius:8px;
   background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.2);
-  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--g2);
+  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g2);
   transition:all .15s;
 }
 .p-chip:hover{background:rgba(212,175,55,.13);border-color:rgba(212,175,55,.4);}
@@ -512,7 +394,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
 .p-qr-frame:hover{transform:translateY(-4px) scale(1.02);}
 .p-qr-frame img{display:block;border-radius:6px;}
 .p-qr-lbl{
-  font-family:'JetBrains Mono',monospace;font-size:8px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:var(--g5);letter-spacing:2px;text-transform:uppercase;
 }
 /* ID fields */
@@ -524,8 +406,8 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   border-radius:10px;transition:background .15s;
 }
 .p-id-field:hover{background:rgba(212,175,55,.1);}
-.p-id-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
-.p-id-val{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--g1);font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:6px;}
+.p-id-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.p-id-val{font-family:'Outfit',sans-serif;font-size:14px;color:var(--g1);font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:6px;}
 .p-id-val.lg{font-size:18px;color:var(--g2);}
 /* Copy button */
 .p-copy{background:none;border:none;color:var(--g5);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:4px;transition:all .15s;}
@@ -534,7 +416,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
 .p-badge{
   display:inline-flex;align-items:center;gap:5px;
   padding:5px 14px;border-radius:20px;
-  font-family:'JetBrains Mono',monospace;font-size:11px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   font-weight:700;text-transform:uppercase;letter-spacing:1px;
 }
 .p-badge-active   {background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.28);}
@@ -559,16 +441,16 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
   display:flex;align-items:center;justify-content:center;
   font-size:13px;flex-shrink:0;
 }
-.p-act-name{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--g2);font-weight:700;}
-.p-act-detail{font-size:11px;color:var(--g5);margin-top:1px;}
-.p-act-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g6);margin-top:1px;}
+.p-act-name{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g2);font-weight:700;}
+.p-act-detail{font-size:13px;color:var(--g5);margin-top:1px;}
+.p-act-time{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g6);margin-top:1px;}
 
 /* ════════════════════════════════════════════════
    FOOTER
 ════════════════════════════════════════════════ */
 .p-footer{
   text-align:center;padding:20px 0 0;
-  font-family:'JetBrains Mono',monospace;font-size:8px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:rgba(212,175,55,.28);letter-spacing:2px;text-transform:uppercase;
 }
 
@@ -576,7 +458,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
    SOCIAL & BANK ACCOUNTS (Connect & Pay on the NFC card)
 ════════════════════════════════════════════════ */
 .p-links-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
-.p-links-empty{font-size:12.5px;color:var(--g5);text-align:center;padding:14px 0;}
+.p-links-empty{font-size:13px;color:var(--g5);text-align:center;padding:14px 0;}
 .p-link-row{
   display:flex;align-items:center;gap:11px;
   padding:10px 12px;border-radius:10px;
@@ -585,11 +467,11 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
 .p-link-badge{
   width:34px;height:34px;border-radius:50%;flex:none;
   display:flex;align-items:center;justify-content:center;
-  font-family:'Syne',sans-serif;font-weight:800;font-size:10px;color:#fff;
+  font-family:'Outfit',sans-serif;font-weight:800;font-size:13px;color:#fff;
 }
 .p-link-body{flex:1 1 auto;min-width:0;}
-.p-link-name{font-family:'Manrope',sans-serif;font-size:12.5px;font-weight:700;color:var(--g1);}
-.p-link-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--g5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.p-link-name{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:var(--g1);}
+.p-link-val{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .p-link-del{
   flex:none;background:none;border:none;color:var(--g6);cursor:pointer;
   font-size:15px;padding:4px 6px;border-radius:6px;transition:all .15s;
@@ -598,7 +480,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
 .p-link-add-btn{
   width:100%;padding:10px;border-radius:10px;
   border:1.5px dashed rgba(212,175,55,.35);background:transparent;
-  color:var(--g2);font-family:'Manrope',sans-serif;font-size:12.5px;font-weight:700;
+  color:var(--g2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;
   cursor:pointer;transition:all .15s;
 }
 .p-link-add-btn:hover{border-color:rgba(212,175,55,.6);background:rgba(212,175,55,.06);}
@@ -610,7 +492,7 @@ body{margin:0;font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
 .p-link-type-btn{
   flex:1;padding:8px;border-radius:8px;text-align:center;cursor:pointer;
   border:1.5px solid rgba(212,175,55,.25);color:var(--g5);
-  font-family:'Manrope',sans-serif;font-size:11.5px;font-weight:700;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;
   transition:all .15s;
 }
 .p-link-type-btn.active{border-color:var(--g2);color:var(--g1);background:rgba(212,175,55,.12);}
@@ -688,7 +570,7 @@ $etelid_profile_incomplete = empty( $member->dob ) || '0000-00-00' === $member->
     <strong style="color:#F5B041;">Your Etel-ID is limited to Ride.</strong>
     Add your profile photo and both sides of your Fayda ID to unlock Delivery, Market, Pay and every other Etel service.
   </div>
-  <a href="<?php echo esc_url( home_url('/profile/') ); ?>" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:12px;padding:9px 16px;border-radius:8px;text-decoration:none;white-space:nowrap;">Add photo &amp; Fayda ID</a>
+  <a href="<?php echo esc_url( home_url('/profile/') ); ?>" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:13px;padding:9px 16px;border-radius:8px;text-decoration:none;white-space:nowrap;">Add photo &amp; Fayda ID</a>
 </div>
 <?php endif; ?>
 <?php
@@ -698,7 +580,7 @@ $etelid_pv = class_exists( 'EtelID_Phone_Verify' ) ? EtelID_Phone_Verify::portal
 if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etelid_pv['required'] ) ):
     $etelid_pv_labels = array( 'sms' => 'SMS', 'whatsapp' => 'WhatsApp' );
 ?>
-<div id="etelid-pv-banner" style="position:relative;z-index:42;max-width:1100px;margin:14px auto 0;padding:14px 18px;border-radius:12px;background:rgba(52,152,219,.13);border:1px solid rgba(52,152,219,.5);font-family:'JetBrains Mono',monospace;">
+<div id="etelid-pv-banner" style="position:relative;z-index:42;max-width:1100px;margin:14px auto 0;padding:14px 18px;border-radius:12px;background:rgba(52,152,219,.13);border:1px solid rgba(52,152,219,.5);font-family:'Outfit',sans-serif;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
     <div style="color:#FFFEF8;font-size:13px;line-height:1.5;">
       <strong style="color:#7FC4F5;">Verify your phone number.</strong>
@@ -706,17 +588,17 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
     </div>
     <div id="etelid-pv-send" style="display:flex;gap:8px;flex-wrap:wrap;">
       <?php if ( $etelid_pv['channels'] ) : foreach ( $etelid_pv['channels'] as $etelid_ch ) : ?>
-        <button type="button" data-pv-send="<?php echo esc_attr( $etelid_ch ); ?>" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:12px;padding:9px 16px;border:0;border-radius:8px;cursor:pointer;white-space:nowrap;">Send code by <?php echo esc_html( isset( $etelid_pv_labels[ $etelid_ch ] ) ? $etelid_pv_labels[ $etelid_ch ] : $etelid_ch ); ?></button>
+        <button type="button" data-pv-send="<?php echo esc_attr( $etelid_ch ); ?>" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:13px;padding:9px 16px;border:0;border-radius:8px;cursor:pointer;white-space:nowrap;">Send code by <?php echo esc_html( isset( $etelid_pv_labels[ $etelid_ch ] ) ? $etelid_pv_labels[ $etelid_ch ] : $etelid_ch ); ?></button>
       <?php endforeach; else : ?>
-        <span style="color:#cbbf9a;font-size:12px;">Codes cannot be sent yet. Please contact Etel support to verify your number.</span>
+        <span style="color:#cbbf9a;font-size:13px;">Codes cannot be sent yet. Please contact Etel support to verify your number.</span>
       <?php endif; ?>
     </div>
   </div>
   <div id="etelid-pv-code" style="display:none;margin-top:12px;gap:8px;align-items:center;flex-wrap:wrap;">
     <input type="text" id="etelid-pv-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" style="width:150px;background:rgba(255,255,255,.08);border:1px solid rgba(127,196,245,.5);border-radius:8px;padding:9px 12px;color:#fff;font-family:inherit;font-size:15px;letter-spacing:.2em;">
-    <button type="button" id="etelid-pv-check" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:12px;padding:9px 16px;border:0;border-radius:8px;cursor:pointer;">Confirm</button>
+    <button type="button" id="etelid-pv-check" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:13px;padding:9px 16px;border:0;border-radius:8px;cursor:pointer;">Confirm</button>
   </div>
-  <div id="etelid-pv-msg" role="status" style="margin-top:8px;font-size:12px;color:#cbbf9a;min-height:16px;"></div>
+  <div id="etelid-pv-msg" role="status" style="margin-top:8px;font-size:13px;color:#cbbf9a;min-height:16px;"></div>
 </div>
 <script>
 (function(){
@@ -750,51 +632,51 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 </script>
 <?php endif; ?>
 <?php if ( $etelid_profile_incomplete ): ?>
-<div id="etelid-complete-profile-banner" style="position:relative;z-index:40;max-width:1100px;margin:14px auto 0;padding:12px 18px;border-radius:12px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;">
+<div id="etelid-complete-profile-banner" style="position:relative;z-index:40;max-width:1100px;margin:14px auto 0;padding:12px 18px;border-radius:12px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:'Outfit',sans-serif;">
   <div style="display:flex;align-items:center;gap:10px;color:#FFFEF8;font-size:13px;">
     <i class="ti ti-user-exclamation" style="color:#D4AF37;font-size:18px;"></i>
     <span>Your profile is missing a few details (date of birth, address, and a password of your own). Add them any time.</span>
   </div>
   <div style="display:flex;gap:8px;">
-    <a href="<?php echo esc_url( home_url('/profile/') ); ?>" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:12px;padding:8px 14px;border-radius:8px;text-decoration:none;">Complete Now</a>
-    <button type="button" onclick="document.getElementById('etelid-complete-profile-banner').style.display='none';" style="background:transparent;border:1px solid rgba(212,175,55,.35);color:#D4AF37;border-radius:8px;font-size:12px;padding:8px 12px;cursor:pointer;">Later</button>
+    <a href="<?php echo esc_url( home_url('/profile/') ); ?>" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:13px;padding:8px 14px;border-radius:8px;text-decoration:none;">Complete Now</a>
+    <button type="button" onclick="document.getElementById('etelid-complete-profile-banner').style.display='none';" style="background:transparent;border:1px solid rgba(212,175,55,.35);color:#D4AF37;border-radius:8px;font-size:13px;padding:8px 12px;cursor:pointer;">Later</button>
   </div>
 </div>
 <?php endif; ?>
 
 <?php if ( $etelid_kyc_level < 2 && ! $etelid_must_change ): ?>
-<div id="etelid-pass2-banner" style="position:relative;z-index:40;max-width:1100px;margin:14px auto 0;padding:12px 18px;border-radius:12px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;">
+<div id="etelid-pass2-banner" style="position:relative;z-index:40;max-width:1100px;margin:14px auto 0;padding:12px 18px;border-radius:12px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:'Outfit',sans-serif;">
   <div style="display:flex;align-items:center;gap:10px;color:#FFFEF8;font-size:13px;">
     <i class="ti ti-shield-exclamation" style="color:#D4AF37;font-size:18px;"></i>
     <span>Etel Pay is locked. Finish the second verification step (face photo + a few details) to unlock it.</span>
   </div>
   <div style="display:flex;gap:8px;">
-    <a href="<?php echo esc_url( home_url('/verify-pass2/') ); ?>" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:12px;padding:8px 14px;border-radius:8px;text-decoration:none;">Verify now</a>
-    <button type="button" onclick="document.getElementById('etelid-pass2-banner').style.display='none';" style="background:transparent;border:1px solid rgba(212,175,55,.35);color:#D4AF37;border-radius:8px;font-size:12px;padding:8px 12px;cursor:pointer;">Later</button>
+    <a href="<?php echo esc_url( home_url('/verify-pass2/') ); ?>" style="background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-weight:700;font-size:13px;padding:8px 14px;border-radius:8px;text-decoration:none;">Verify now</a>
+    <button type="button" onclick="document.getElementById('etelid-pass2-banner').style.display='none';" style="background:transparent;border:1px solid rgba(212,175,55,.35);color:#D4AF37;border-radius:8px;font-size:13px;padding:8px 12px;cursor:pointer;">Later</button>
   </div>
 </div>
 <?php endif; ?>
 
 <?php if ( $etelid_must_change ): ?>
-<div id="etelid-mcp-overlay" style="position:fixed;inset:0;background:rgba(8,4,0,.86);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'JetBrains Mono',monospace;">
+<div id="etelid-mcp-overlay" style="position:fixed;inset:0;background:rgba(8,4,0,.86);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Outfit',sans-serif;">
   <div style="max-width:420px;width:100%;background:rgba(26,14,0,.95);border:1px solid rgba(212,175,55,.35);border-radius:16px;padding:26px;">
-    <h2 style="font-family:'Syne',sans-serif;color:#E8C84A;font-size:17px;margin-bottom:8px;display:flex;align-items:center;gap:8px;"><i class="ti ti-lock"></i> Set a new password</h2>
-    <p style="font-size:12px;color:#cbbf9a;margin-bottom:16px;line-height:1.5;">Your account was created with a temporary password. Please set your own password to continue.</p>
-    <label style="display:block;font-size:11px;color:#D4AF37;margin-bottom:5px;">Temporary password</label>
+    <h2 style="font-family:'Outfit',sans-serif;color:#E8C84A;font-size:17px;margin-bottom:8px;display:flex;align-items:center;gap:8px;"><i class="ti ti-lock"></i> Set a new password</h2>
+    <p style="font-size:13px;color:#cbbf9a;margin-bottom:16px;line-height:1.5;">Your account was created with a temporary password. Please set your own password to continue.</p>
+    <label style="display:block;font-size:13px;color:#D4AF37;margin-bottom:5px;">Temporary password</label>
     <input type="password" id="mcp-old" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.28);border-radius:8px;padding:10px 12px;color:#fff;font-family:inherit;font-size:13px;margin-bottom:10px;">
-    <label style="display:block;font-size:11px;color:#D4AF37;margin-bottom:5px;">New password (min 8 characters)</label>
+    <label style="display:block;font-size:13px;color:#D4AF37;margin-bottom:5px;">New password (min 8 characters)</label>
     <input type="password" id="mcp-new" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.28);border-radius:8px;padding:10px 12px;color:#fff;font-family:inherit;font-size:13px;margin-bottom:10px;">
-    <div id="mcp-pw-checklist" style="display:none;font-size:11px;margin:-4px 0 10px;line-height:1.7;">
+    <div id="mcp-pw-checklist" style="display:none;font-size:13px;margin:-4px 0 10px;line-height:1.7;">
       <div id="mcp-pwc-len" data-label="At least 8 characters" style="color:#cbbf9a;">[ ] At least 8 characters</div>
       <div id="mcp-pwc-upper" data-label="One uppercase letter (A-Z)" style="color:#cbbf9a;">[ ] One uppercase letter (A-Z)</div>
       <div id="mcp-pwc-lower" data-label="One lowercase letter (a-z)" style="color:#cbbf9a;">[ ] One lowercase letter (a-z)</div>
       <div id="mcp-pwc-num" data-label="One number (0-9)" style="color:#cbbf9a;">[ ] One number (0-9)</div>
       <div id="mcp-pwc-special" data-label="One special character (!@#$%...)" style="color:#cbbf9a;">[ ] One special character (!@#$%...)</div>
     </div>
-    <label style="display:block;font-size:11px;color:#D4AF37;margin-bottom:5px;">Confirm new password</label>
+    <label style="display:block;font-size:13px;color:#D4AF37;margin-bottom:5px;">Confirm new password</label>
     <input type="password" id="mcp-confirm" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.28);border-radius:8px;padding:10px 12px;color:#fff;font-family:inherit;font-size:13px;margin-bottom:14px;">
-    <button type="button" id="mcp-submit" style="width:100%;background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-family:'Syne',sans-serif;font-weight:700;border:none;border-radius:10px;padding:12px;cursor:pointer;font-size:13px;">Change Password &amp; Continue</button>
-    <div id="mcp-msg" style="font-size:12px;margin-top:10px;display:none;border-radius:8px;padding:9px 11px;"></div>
+    <button type="button" id="mcp-submit" style="width:100%;background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-family:'Outfit',sans-serif;font-weight:700;border:none;border-radius:10px;padding:12px;cursor:pointer;font-size:13px;">Change Password &amp; Continue</button>
+    <div id="mcp-msg" style="font-size:13px;margin-top:10px;display:none;border-radius:8px;padding:9px 11px;"></div>
   </div>
 </div>
 <script>
@@ -873,7 +755,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
     <span class="p-status-sep">|</span>
     <span class="p-tier">⭐ <?php echo esc_html(strtoupper($member->tier ?: 'Standard')); ?></span>
     <?php if ($expiry_warn): ?>
-    <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#fcd34d;">
+    <span style="margin-left:auto;font-family:'Outfit',sans-serif;font-size:13px;color:#fcd34d;">
       ⚠ Expires in <?php echo (int)$days_left; ?> days
     </span>
     <?php endif; ?>
@@ -1049,7 +931,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
         <div class="p-card-head">
           <div class="p-card-head-icon">🪪</div>
           <h3>Your Etel-ID Card</h3>
-          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g5);letter-spacing:1px;">CLICK TO FLIP</span>
+          <span style="font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);letter-spacing:1px;">CLICK TO FLIP</span>
         </div>
         <div class="p-card-body">
           <div class="p-card-scene" onclick="flipCard()">
@@ -1078,7 +960,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 
           <!-- Change password -->
           <div class="p-pw-panel" id="p-pw-panel">
-            <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--g2);margin-bottom:14px;">🔐 Change Password</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:var(--g2);margin-bottom:14px;">🔐 Change Password</div>
             <label class="p-pw-label">Current Password</label>
             <input type="password" class="p-pw-input" id="pw-old" placeholder="Your current password">
             <label class="p-pw-label">New Password</label>
@@ -1155,8 +1037,8 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
           <?php if ($member->primary_company || $member->role): ?>
           <div style="margin-top:13px;padding:11px 14px;background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.18);border-radius:10px;">
             <div class="p-detail-lbl" style="margin-bottom:5px;">Company & Role</div>
-            <div class="p-detail-val"><?php echo esc_html($member->primary_company); ?>
-              <?php if($member->role): ?> <span style="color:var(--g4);">·</span> <?php echo esc_html($member->role); ?><?php endif; ?>
+            <div class="p-detail-val"><?php echo esc_html( EtelID_Labels::company( '', $member->primary_company ) ); ?>
+              <?php if($member->role): ?> <span style="color:var(--g4);">·</span> <?php echo esc_html( EtelID_Labels::role( $member->role ) ); ?><?php endif; ?>
             </div>
           </div>
           <?php endif; ?>
@@ -1170,9 +1052,9 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
             ?>
             <div class="p-chip">
               <div class="p-chip-dot" style="background:<?php echo $cc; ?>;box-shadow:0 0 5px <?php echo $cc; ?>;"></div>
-              <?php echo esc_html($co->company_name); ?>
-              <?php if (!empty($co->role_at) && $co->role_at !== 'Member'): ?>
-              <span style="color:var(--g5);font-size:9px;">· <?php echo esc_html($co->role_at); ?></span>
+              <?php echo esc_html( EtelID_Labels::company( isset($co->company_slug) ? $co->company_slug : '', $co->company_name ) ); ?>
+              <?php if (!empty($co->role_at) && strtolower($co->role_at) !== 'member'): ?>
+              <span style="color:var(--g5);font-size:13px;">· <?php echo esc_html( EtelID_Labels::role( $co->role_at ) ); ?></span>
               <?php endif; ?>
             </div>
             <?php endforeach; ?>
@@ -1214,7 +1096,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
             </div>
             <div class="p-id-field">
               <div class="p-id-lbl">Card Number</div>
-              <div class="p-id-val" style="font-size:11px;letter-spacing:2px;"><?php echo esc_html($member->card_number); ?></div>
+              <div class="p-id-val" style="font-size:13px;letter-spacing:2px;"><?php echo esc_html($member->card_number); ?></div>
             </div>
             <div class="p-id-field">
               <div class="p-id-lbl">Status</div>
@@ -1269,14 +1151,14 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
           <button type="button" class="p-flip-btn" id="p-logos-admin-btn" style="display:none;margin-left:auto;" onclick="openPlatformLogosModal()">🖼 Platform Logos</button>
         </div>
         <div class="p-card-body">
-          <p style="font-size:11.5px;color:var(--g5);margin:0 0 12px;">Shown on your NFC card so a signed-in scanner can follow you or pay you instantly - no manual typing.</p>
+          <p style="font-size:13px;color:var(--g5);margin:0 0 12px;">Shown on your NFC card so a signed-in scanner can follow you or pay you instantly - no manual typing.</p>
           <div class="p-links-list" id="p-links-list">
             <div class="p-links-empty">Loading...</div>
           </div>
           <button type="button" class="p-link-add-btn" id="p-link-add-toggle" onclick="toggleLinkForm()">+ Add Social or Bank Account</button>
 
           <div class="p-link-form" id="p-link-form">
-            <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--g2);margin-bottom:12px;" id="p-link-form-title">Add Account</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:var(--g2);margin-bottom:12px;" id="p-link-form-title">Add Account</div>
             <div class="p-link-type-toggle">
               <div class="p-link-type-btn active" id="p-link-type-social" onclick="setLinkType('social')">📱 Social</div>
               <div class="p-link-type-btn" id="p-link-type-bank" onclick="setLinkType('bank')">🏦 Bank</div>
@@ -1335,7 +1217,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
   </div><!-- /grid -->
 
   <div class="p-footer">
-    <?php echo esc_html($org_name); ?> · ኢትኤል ቡድን · v<?php echo ETELID_VERSION; ?>
+    <?php echo esc_html($org_name); ?> · ኢትኤል ቡድን · <?php echo esc_html( EtelID_Labels::site( get_option('etelid_org_website','etel.et') ) ); ?>
   </div>
 </div><!-- /p-wrap -->
 </div><!-- /p-page -->
@@ -1580,7 +1462,7 @@ async function loadPlatformLogos() {
   var res = await _eidPanel('etelid_links_admin_logos_list', {});
   var grid = document.getElementById('p-logos-grid');
   if (!res.success) {
-    grid.innerHTML = '<div style="color:#ef9a9a;font-size:12.5px;">' + ((res.data && res.data.message) || 'Could not load.') + '</div>';
+    grid.innerHTML = '<div style="color:#ef9a9a;font-size:13px;">' + ((res.data && res.data.message) || 'Could not load.') + '</div>';
     return;
   }
   _PL.platforms = res.data.platforms || {};
@@ -1598,12 +1480,12 @@ function renderPlatformLogosGrid() {
       tile.style.cssText = 'border:1px solid rgba(212,175,55,.22);border-radius:10px;padding:10px;text-align:center;background:rgba(212,175,55,.04);';
 
       var preview = document.createElement('div');
-      preview.style.cssText = 'width:44px;height:44px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-family:Syne,sans-serif;font-weight:800;font-size:11px;color:#fff;overflow:hidden;' + (meta.logo ? '' : ('background:' + meta.color + ';'));
+      preview.style.cssText = 'width:44px;height:44px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-family:Outfit,sans-serif;font-weight:800;font-size:13px;color:#fff;overflow:hidden;' + (meta.logo ? '' : ('background:' + meta.color + ';'));
       preview.innerHTML = meta.logo ? ('<img src="' + meta.logo.replace(/"/g,'&quot;') + '" style="width:100%;height:100%;object-fit:cover;">') : meta.mono;
       tile.appendChild(preview);
 
       var lbl = document.createElement('div');
-      lbl.style.cssText = 'font-size:10.5px;color:var(--g2);font-weight:700;margin-bottom:8px;';
+      lbl.style.cssText = 'font-size:13px;color:var(--g2);font-weight:700;margin-bottom:8px;';
       lbl.textContent = meta.label;
       tile.appendChild(lbl);
 
@@ -1619,7 +1501,7 @@ function renderPlatformLogosGrid() {
       var upBtn = document.createElement('button');
       upBtn.type = 'button';
       upBtn.className = 'p-flip-btn';
-      upBtn.style.cssText = 'width:100%;justify-content:center;font-size:9px;padding:6px 8px;margin-bottom:4px;';
+      upBtn.style.cssText = 'width:100%;justify-content:center;font-size:13px;padding:6px 8px;margin-bottom:4px;';
       upBtn.textContent = meta.logo ? 'Replace' : 'Upload';
       upBtn.addEventListener('click', function () { fileInput.click(); });
       tile.appendChild(upBtn);
@@ -1628,7 +1510,7 @@ function renderPlatformLogosGrid() {
         var rmBtn = document.createElement('button');
         rmBtn.type = 'button';
         rmBtn.className = 'p-flip-btn';
-        rmBtn.style.cssText = 'width:100%;justify-content:center;font-size:9px;padding:6px 8px;color:#ef9a9a;border-color:rgba(239,68,68,.35);';
+        rmBtn.style.cssText = 'width:100%;justify-content:center;font-size:13px;padding:6px 8px;color:#ef9a9a;border-color:rgba(239,68,68,.35);';
         rmBtn.textContent = 'Remove';
         rmBtn.addEventListener('click', function () { removePlatformLogo(type, key); });
         tile.appendChild(rmBtn);
@@ -1819,7 +1701,7 @@ function doSignOut() {
     <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(212,175,55,.15);">
       <div>
         <div style="font-size:16px;font-weight:700;color:#D4AF37;">🔄 ኢE Updater</div>
-        <div style="font-size:11px;color:#666;margin-top:2px;">Drop any ZIP — manifest optional · auto-detects all files</div>
+        <div style="font-size:13px;color:#666;margin-top:2px;">Drop any ZIP — manifest optional · auto-detects all files</div>
       </div>
       <button onclick="closeUpdaterModal()" style="background:none;border:1px solid #333;color:#888;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;">✕</button>
     </div>
@@ -1829,8 +1711,8 @@ function doSignOut() {
 
       <!-- Mode tabs -->
       <div style="display:flex;gap:6px;margin-bottom:16px;">
-        <button type="button" id="upd-tab-zip" onclick="updSwitchTab('zip')" style="flex:1;padding:8px;border-radius:7px;border:1px solid #D4AF37;background:rgba(212,175,55,.1);color:#D4AF37;font-size:12px;cursor:pointer;">📦 ZIP</button>
-        <button type="button" id="upd-tab-multi" onclick="updSwitchTab('multi')" style="flex:1;padding:8px;border-radius:7px;border:1px solid #2a2a2a;background:#111;color:#998;font-size:12px;cursor:pointer;">📄 Multiple Files</button>
+        <button type="button" id="upd-tab-zip" onclick="updSwitchTab('zip')" style="flex:1;padding:8px;border-radius:7px;border:1px solid #D4AF37;background:rgba(212,175,55,.1);color:#D4AF37;font-size:13px;cursor:pointer;">📦 ZIP</button>
+        <button type="button" id="upd-tab-multi" onclick="updSwitchTab('multi')" style="flex:1;padding:8px;border-radius:7px;border:1px solid #2a2a2a;background:#111;color:#998;font-size:13px;cursor:pointer;">📄 Multiple Files</button>
       </div>
 
       <!-- ══ ZIP MODE ══ -->
@@ -1844,22 +1726,22 @@ function doSignOut() {
         style="border:2px dashed rgba(212,175,55,.25);border-radius:12px;padding:32px 20px;text-align:center;cursor:pointer;background:rgba(212,175,55,.03);transition:all .2s;margin-bottom:16px;">
         <div style="font-size:40px;margin-bottom:10px;">📦</div>
         <div style="font-size:15px;font-weight:700;color:#e8e2d4;margin-bottom:6px;">Drop ZIP patch here or click to select</div>
-        <div style="font-size:12px;color:#555;">Any ZIP — no manifest needed — all .php .css .js files auto-deployed</div>
-        <div id="upd-fname" style="display:none;margin-top:12px;font-family:monospace;font-size:12px;color:#D4AF37;"></div>
+        <div style="font-size:13px;color:#555;">Any ZIP — no manifest needed — all .php .css .js files auto-deployed</div>
+        <div id="upd-fname" style="display:none;margin-top:12px;font-family:monospace;font-size:13px;color:#D4AF37;"></div>
       </div>
       <input type="file" id="upd-file-input" accept=".zip" style="display:none" onchange="updFileSelected(this)">
 
       <!-- File list preview -->
       <div id="upd-preview" style="display:none;background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.15);border-radius:8px;padding:12px 14px;margin-bottom:14px;">
-        <div style="font-size:11px;color:#888;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;">Files in ZIP</div>
-        <div id="upd-preview-list" style="display:flex;flex-direction:column;gap:4px;font-family:monospace;font-size:11px;color:#aaa;max-height:140px;overflow-y:auto;"></div>
+        <div style="font-size:13px;color:#888;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;">Files in ZIP</div>
+        <div id="upd-preview-list" style="display:flex;flex-direction:column;gap:4px;font-family:monospace;font-size:13px;color:#aaa;max-height:140px;overflow-y:auto;"></div>
       </div>
 
       <!-- Progress -->
       <div id="upd-progress" style="display:none;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
-          <span style="font-size:11px;color:#888;" id="upd-prog-lbl">Deploying…</span>
-          <span style="font-size:11px;color:#555;" id="upd-prog-pct">0%</span>
+          <span style="font-size:13px;color:#888;" id="upd-prog-lbl">Deploying…</span>
+          <span style="font-size:13px;color:#555;" id="upd-prog-pct">0%</span>
         </div>
         <div style="height:5px;background:#1a1a1a;border-radius:3px;overflow:hidden;">
           <div id="upd-prog-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#C8960C,#D4AF37);border-radius:3px;transition:width .3s;"></div>
@@ -1893,7 +1775,7 @@ function doSignOut() {
           style="border:2px dashed rgba(212,175,55,.25);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;background:rgba(212,175,55,.03);margin-bottom:14px;">
           <div style="font-size:34px;margin-bottom:8px;">📄</div>
           <div style="font-size:14px;font-weight:700;color:#e8e2d4;margin-bottom:4px;">Drop one or more files, or click to select</div>
-          <div style="font-size:11px;color:#555;">No zipping needed — set the destination path for each file below</div>
+          <div style="font-size:13px;color:#555;">No zipping needed — set the destination path for each file below</div>
         </div>
         <input type="file" id="updm-file-input" multiple style="display:none" onchange="updmFilesSelected(this.files)">
 
@@ -1911,8 +1793,8 @@ function doSignOut() {
       </div><!-- /upd-mode-multi -->
 
       <div style="margin-top:14px;padding-top:14px;border-top:1px solid #1a1a1a;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:11px;color:#444;">Original files auto-backed up before replace</span>
-        <a href="<?php echo esc_url(admin_url('admin.php?page=etel-id-updater')); ?>" target="_blank" style="font-size:11px;color:#555;text-decoration:none;">Full history →</a>
+        <span style="font-size:13px;color:#444;">Original files auto-backed up before replace</span>
+        <a href="<?php echo esc_url(admin_url('admin.php?page=etel-id-updater')); ?>" target="_blank" style="font-size:13px;color:#555;text-decoration:none;">Full history →</a>
       </div>
     </div>
   </div>
@@ -1929,11 +1811,11 @@ function updSwitchTab(mode) {
   document.getElementById('upd-mode-zip').style.display   = zipOn ? 'block' : 'none';
   document.getElementById('upd-mode-multi').style.display = zipOn ? 'none' : 'block';
   document.getElementById('upd-tab-zip').style.cssText   = zipOn
-    ? 'flex:1;padding:8px;border-radius:7px;border:1px solid #D4AF37;background:rgba(212,175,55,.1);color:#D4AF37;font-size:12px;cursor:pointer;'
-    : 'flex:1;padding:8px;border-radius:7px;border:1px solid #2a2a2a;background:#111;color:#998;font-size:12px;cursor:pointer;';
+    ? 'flex:1;padding:8px;border-radius:7px;border:1px solid #D4AF37;background:rgba(212,175,55,.1);color:#D4AF37;font-size:13px;cursor:pointer;'
+    : 'flex:1;padding:8px;border-radius:7px;border:1px solid #2a2a2a;background:#111;color:#998;font-size:13px;cursor:pointer;';
   document.getElementById('upd-tab-multi').style.cssText = ! zipOn
-    ? 'flex:1;padding:8px;border-radius:7px;border:1px solid #D4AF37;background:rgba(212,175,55,.1);color:#D4AF37;font-size:12px;cursor:pointer;'
-    : 'flex:1;padding:8px;border-radius:7px;border:1px solid #2a2a2a;background:#111;color:#998;font-size:12px;cursor:pointer;';
+    ? 'flex:1;padding:8px;border-radius:7px;border:1px solid #D4AF37;background:rgba(212,175,55,.1);color:#D4AF37;font-size:13px;cursor:pointer;'
+    : 'flex:1;padding:8px;border-radius:7px;border:1px solid #2a2a2a;background:#111;color:#998;font-size:13px;cursor:pointer;';
 }
 
 /* ── Multi-file mode: known filename -> plugin-relative path guesses.
@@ -1983,9 +1865,9 @@ function updmRenderList() {
     var guess = updmGuessPath(f.name);
     var row = document.createElement('div');
     row.style.cssText = 'display:flex;gap:8px;align-items:center;background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.15);border-radius:8px;padding:8px 10px;';
-    row.innerHTML = '<span style="font-family:monospace;font-size:11px;color:#aaa;min-width:90px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + f.name + '">' + f.name + '</span>'
-      + '<input type="text" class="updm-path-input" data-idx="' + idx + '" value="' + guess + '" placeholder="e.g. includes/class-etelid-foo.php" style="flex:1;background:#111;border:1px solid #2a2a2a;color:#e8e2d4;border-radius:6px;padding:6px 8px;font-size:11px;font-family:monospace;">'
-      + '<button onclick="updmRemove(' + idx + ')" style="background:none;border:1px solid #333;color:#888;border-radius:5px;padding:4px 8px;cursor:pointer;font-size:11px;">✕</button>';
+    row.innerHTML = '<span style="font-family:monospace;font-size:13px;color:#aaa;min-width:90px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + f.name + '">' + f.name + '</span>'
+      + '<input type="text" class="updm-path-input" data-idx="' + idx + '" value="' + guess + '" placeholder="e.g. includes/class-etelid-foo.php" style="flex:1;background:#111;border:1px solid #2a2a2a;color:#e8e2d4;border-radius:6px;padding:6px 8px;font-size:13px;font-family:monospace;">'
+      + '<button onclick="updmRemove(' + idx + ')" style="background:none;border:1px solid #333;color:#888;border-radius:5px;padding:4px 8px;cursor:pointer;font-size:13px;">✕</button>';
     wrap.appendChild(row);
   });
   document.getElementById('updm-apply-btn').disabled = _updmFiles.length === 0;
@@ -2101,10 +1983,10 @@ function updClear() {
 <!-- ══ Fayda Quick Register Modal ═══════════════════════════════ -->
 <style>
 .pf-field{display:flex;flex-direction:column;gap:4px;}
-.pf-field label{font-size:11px;color:#998;text-transform:uppercase;letter-spacing:.04em;}
+.pf-field label{font-size:13px;color:#998;text-transform:uppercase;letter-spacing:.04em;}
 .pf-field input,.pf-field select{background:#111;border:1px solid #2a2a2a;color:#e8e2d4;border-radius:7px;padding:9px 10px;font-size:13px;}
 .pf-field input:focus,.pf-field select:focus{outline:none;border-color:#D4AF37;}
-.pf-section{grid-column:1/-1;font-size:11px;color:#D4AF37;text-transform:uppercase;letter-spacing:.06em;margin-top:8px;border-bottom:1px solid rgba(212,175,55,.15);padding-bottom:6px;}
+.pf-section{grid-column:1/-1;font-size:13px;color:#D4AF37;text-transform:uppercase;letter-spacing:.06em;margin-top:8px;border-bottom:1px solid rgba(212,175,55,.15);padding-bottom:6px;}
 .fayda-shot-box{position:relative;border:1.5px dashed rgba(212,175,55,.4);border-radius:12px;aspect-ratio:8/5;background:rgba(212,175,55,.05);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;}
 .fayda-shot-box img{width:100%;height:100%;object-fit:cover;}
 .fayda-shot-box.has-image{border-style:solid;border-color:#D4AF37;}
@@ -2115,14 +1997,14 @@ function updClear() {
     <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(212,175,55,.15);">
       <div>
         <div style="font-size:16px;font-weight:700;color:#D4AF37;">🪪 Fayda Quick Register</div>
-        <div style="font-size:11px;color:#666;margin-top:2px;">Photograph the Fayda ID, review, send credentials — all from here</div>
+        <div style="font-size:13px;color:#666;margin-top:2px;">Photograph the Fayda ID, review, send credentials — all from here</div>
       </div>
       <button onclick="closeFaydaModal()" style="background:none;border:1px solid #333;color:#888;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;">✕</button>
     </div>
 
     <div style="padding:20px;">
 
-      <div style="background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 12px;font-size:12px;color:#cbb;margin-bottom:16px;">
+      <div style="background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 12px;font-size:13px;color:#cbb;margin-bottom:16px;">
         Reads text from the photos in your browser only — nothing is uploaded during scanning. This is fast admin-assisted intake, not a government verification — check the fields before submitting.
       </div>
 
@@ -2130,16 +2012,16 @@ function updClear() {
         <div style="font-size:13px;font-weight:700;color:#e8e2d4;margin-bottom:10px;">1. Capture the Fayda ID</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
           <div>
-            <label style="font-size:11px;color:#998;">Front of card</label>
+            <label style="font-size:13px;color:#998;">Front of card</label>
             <div class="fayda-shot-box" id="pf-front-box" data-side="front" style="margin-top:5px;">
-              <span style="font-size:12px;color:#A07020;text-align:center;padding:10px;">📷 Tap to capture / upload front</span>
+              <span style="font-size:13px;color:#A07020;text-align:center;padding:10px;">📷 Tap to capture / upload front</span>
             </div>
             <input type="file" id="pf-front-file" accept="image/*" capture="environment" style="display:none;">
           </div>
           <div>
-            <label style="font-size:11px;color:#998;">Back of card</label>
+            <label style="font-size:13px;color:#998;">Back of card</label>
             <div class="fayda-shot-box" id="pf-back-box" data-side="back" style="margin-top:5px;">
-              <span style="font-size:12px;color:#A07020;text-align:center;padding:10px;">📷 Tap to capture / upload back (FIN &amp; address side)</span>
+              <span style="font-size:13px;color:#A07020;text-align:center;padding:10px;">📷 Tap to capture / upload back (FIN &amp; address side)</span>
             </div>
             <input type="file" id="pf-back-file" accept="image/*" capture="environment" style="display:none;">
           </div>
@@ -2148,7 +2030,7 @@ function updClear() {
           style="margin-top:14px;padding:10px 16px;border-radius:8px;border:none;background:linear-gradient(135deg,#C8960C,#D4AF37);color:#0d0d0d;font-weight:700;font-size:13px;cursor:pointer;opacity:.4;">
           🔍 Extract Info from Photos
         </button>
-        <span id="pf-extract-status" style="margin-left:10px;font-size:12px;color:#D4AF37;"></span>
+        <span id="pf-extract-status" style="margin-left:10px;font-size:13px;color:#D4AF37;"></span>
       </div>
 
       <form id="pf-form" style="margin-top:18px;">
@@ -2189,7 +2071,7 @@ function updClear() {
           <div class="pf-field"><label>Role</label><input type="text" id="pf_role" value="Member"></div>
 
           <div class="pf-section">Deliver Credentials Via</div>
-          <div style="grid-column:1/-1;display:flex;gap:14px;font-size:12px;color:#bbb;">
+          <div style="grid-column:1/-1;display:flex;gap:14px;font-size:13px;color:#bbb;">
             <label><input type="radio" name="pf_notify_channel" value="auto" checked> Auto</label>
             <label><input type="radio" name="pf_notify_channel" value="whatsapp"> WhatsApp only</label>
             <label><input type="radio" name="pf_notify_channel" value="telegram"> Telegram only</label>
@@ -2250,24 +2132,24 @@ function updApply() {
         res.style.color      = ok ? '#639922' : data.success ? '#D4AF37' : '#E24B4A';
         var msg = data.data && data.data.message ? data.data.message : (data.success ? 'Deployed!' : 'Error');
         res.innerHTML = '<strong>'+(ok?'✅ ':data.success?'⚠️ ':'❌ ')+msg+'</strong>';
-        if(data.data && data.data.version) res.innerHTML+='<div style="font-size:10px;margin-top:4px;opacity:.6">Version: '+data.data.version+'</div>';
+        if(data.data && data.data.version) res.innerHTML+='<div style="font-size:13px;margin-top:4px;opacity:.6">Version: '+data.data.version+'</div>';
         var html='';
         if(data.data && data.data.applied && data.data.applied.length) {
           data.data.applied.forEach(function(f){
             html+='<div style="display:flex;gap:7px;align-items:center;padding:5px 8px;background:rgba(99,153,34,.08);border:1px solid rgba(99,153,34,.15);border-radius:5px;">'
               +'<span style="color:#639922;font-size:13px;">✓</span>'
-              +'<span style="font-family:monospace;font-size:11px;color:#aaa;">'+f+'</span></div>';
+              +'<span style="font-family:monospace;font-size:13px;color:#aaa;">'+f+'</span></div>';
           });
         }
         if(data.data && data.data.failed && data.data.failed.length) {
           data.data.failed.forEach(function(f){
             html+='<div style="display:flex;gap:7px;align-items:center;padding:5px 8px;background:rgba(226,75,74,.08);border:1px solid rgba(226,75,74,.15);border-radius:5px;">'
               +'<span style="color:#E24B4A;font-size:13px;">✗</span>'
-              +'<span style="font-family:monospace;font-size:11px;color:#aaa;">'+f+'</span></div>';
+              +'<span style="font-family:monospace;font-size:13px;color:#aaa;">'+f+'</span></div>';
           });
         }
         if(html){ list.innerHTML=html; files.style.display='block'; }
-        if(ok){ res.innerHTML+='<div style="font-size:11px;margin-top:6px;opacity:.6">Reloading in 3s…</div>'; setTimeout(function(){location.reload();},3000); }
+        if(ok){ res.innerHTML+='<div style="font-size:13px;margin-top:6px;opacity:.6">Reloading in 3s…</div>'; setTimeout(function(){location.reload();},3000); }
         btn.disabled=false; btn.style.opacity='1'; btn.textContent='⚡ Deploy ZIP';
       },300);
     })
@@ -2632,11 +2514,11 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 }
 .eap-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(212,175,55,.15);position:sticky;top:0;background:linear-gradient(165deg,#130d05 0%,#0a0703 100%);z-index:2;}
 .eap-title{font-size:16px;font-weight:700;color:#D4AF37;}
-.eap-sub{font-size:11px;color:#666;margin-top:2px;}
+.eap-sub{font-size:13px;color:#666;margin-top:2px;}
 .eap-close{background:none;border:1px solid #333;color:#888;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;}
 .eap-body{padding:20px;}
 .eap-field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
-.eap-field label{font-size:11px;color:#998;text-transform:uppercase;letter-spacing:.04em;}
+.eap-field label{font-size:13px;color:#998;text-transform:uppercase;letter-spacing:.04em;}
 .eap-input{background:#111;border:1px solid #2a2a2a;color:#e8e2d4;border-radius:7px;padding:9px 10px;font-size:13px;width:100%;box-sizing:border-box;font-family:inherit;}
 .eap-input:focus{outline:none;border-color:#D4AF37;}
 .eap-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -2644,18 +2526,18 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 .eap-btn-ghost{padding:10px 16px;border-radius:8px;border:1px solid #333;background:none;color:#cbb;font-size:13px;cursor:pointer;}
 .eap-btn-danger{padding:10px 16px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.08);color:#ef9a9a;font-size:13px;cursor:pointer;}
 .eap-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
-.eap-tab{padding:7px 14px;border-radius:7px;border:1px solid #2a2a2a;background:#111;color:#998;font-size:12px;cursor:pointer;}
+.eap-tab{padding:7px 14px;border-radius:7px;border:1px solid #2a2a2a;background:#111;color:#998;font-size:13px;cursor:pointer;}
 .eap-tab.active{border-color:#D4AF37;color:#D4AF37;background:rgba(212,175,55,.08);}
 .eap-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(212,175,55,.08);font-size:13px;cursor:pointer;}
 .eap-row:hover{background:rgba(212,175,55,.04);}
-.eap-pill{font-size:10px;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.03em;}
+.eap-pill{font-size:13px;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.03em;}
 .eap-pill.active{background:rgba(34,197,94,.15);color:#6ee7a0;}
 .eap-pill.suspended{background:rgba(239,68,68,.15);color:#ef9a9a;}
 .eap-pill.expired,.eap-pill.revoked{background:rgba(150,150,150,.15);color:#aaa;}
 .eap-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;}
 .eap-media-item{position:relative;border:1px solid #2a2a2a;border-radius:8px;overflow:hidden;aspect-ratio:1/1;background:#111;}
 .eap-media-item img{width:100%;height:100%;object-fit:cover;}
-.eap-media-del{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);color:#ef9a9a;border:none;border-radius:5px;font-size:11px;padding:2px 6px;cursor:pointer;}
+.eap-media-del{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);color:#ef9a9a;border:none;border-radius:5px;font-size:13px;padding:2px 6px;cursor:pointer;}
 </style>
 
 <!-- ── Members Controller ── -->
@@ -2743,7 +2625,7 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
       <div id="eap-2fa-setup" style="display:none;">
         <p style="font-size:13px;color:#aaa;line-height:1.6;margin-bottom:10px;">1. Open your authenticator app and scan this code (or type the key). 2. Type the 6-digit code it shows.</p>
         <div id="eap-2fa-qr" style="background:#fff;border-radius:10px;padding:8px;width:fit-content;margin:0 auto 10px;"></div>
-        <div style="text-align:center;font-size:12px;color:#999;">Or type this key in the app:</div>
+        <div style="text-align:center;font-size:13px;color:#999;">Or type this key in the app:</div>
         <div id="eap-2fa-secret" style="text-align:center;font-family:monospace;font-size:14px;letter-spacing:2px;color:#F2CC6B;margin:4px 0 12px;word-break:break-all;"></div>
         <div class="eap-field"><label>6-digit code</label><input type="text" id="eap-2fa-code" class="eap-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div>
         <button class="eap-btn-gold" onclick="eapTwoFaEnable()">Turn on</button>
@@ -2757,7 +2639,7 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 
       <div id="eap-2fa-on" style="display:none;">
         <p style="font-size:13px;color:#6ee7a0;margin-bottom:6px;">Two-step sign-in is ON.</p>
-        <p id="eap-2fa-left" style="font-size:12px;color:#999;margin-bottom:12px;"></p>
+        <p id="eap-2fa-left" style="font-size:13px;color:#999;margin-bottom:12px;"></p>
         <div class="eap-field"><label>A code from your app (or a backup code), to change anything below</label><input type="text" id="eap-2fa-manage-code" class="eap-input" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></div>
         <button class="eap-btn-ghost" onclick="eapTwoFaNewCodes()">Get new backup codes</button>
         <button class="eap-btn-ghost" style="margin-left:8px;" onclick="eapTwoFaDisable()">Turn off</button>
@@ -2828,7 +2710,7 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
         </div>
         <button class="eap-btn-gold" onclick="eapCrSet()">Save</button>
       </div>
-      <div id="eap-cr-msg" style="font-size:12px;margin-bottom:12px;"></div>
+      <div id="eap-cr-msg" style="font-size:13px;margin-bottom:12px;"></div>
       <div id="eap-cr-list" style="max-height:56vh;overflow-y:auto;"><div style="color:#666;font-size:13px;padding:14px;">Loading…</div></div>
     </div>
   </div>
@@ -2880,7 +2762,7 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
       <div style="margin-bottom:14px;">
         <input type="file" id="eap-media-file" style="display:none;" onchange="eapMediaUpload()">
         <button class="eap-btn-gold" onclick="document.getElementById('eap-media-file').click()">⬆ Upload File</button>
-        <span id="eap-media-msg" style="margin-left:10px;font-size:12px;color:#D4AF37;"></span>
+        <span id="eap-media-msg" style="margin-left:10px;font-size:13px;color:#D4AF37;"></span>
       </div>
       <div id="eap-media-grid" class="eap-media-grid"><div style="color:#666;font-size:13px;">Loading…</div></div>
     </div>
@@ -2996,8 +2878,8 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
           <a id="eap-nfc-test-link" href="#" target="_blank" class="eap-btn-ghost" style="text-decoration:none;">Open / Test on This Phone</a>
           <button class="eap-btn-gold" onclick="eapNfcWrite(event)">Write to NFC Tag</button>
         </div>
-        <div id="eap-nfc-status" style="font-size:12px;color:#F2CC6B;margin-top:10px;min-height:16px;"></div>
-        <div style="font-size:11px;color:#777;margin-top:8px;line-height:1.5;">
+        <div id="eap-nfc-status" style="font-size:13px;color:#F2CC6B;margin-top:10px;min-height:16px;"></div>
+        <div style="font-size:13px;color:#777;margin-top:8px;line-height:1.5;">
           No physical tag yet? "Open / Test on This Phone" loads the exact page a tap will show later — confirms the link works before you buy NTAG213 cards.
         </div>
       </div>
@@ -3015,12 +2897,12 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
     <!-- Header -->
     <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(212,175,55,.12);flex-shrink:0;">
       <div>
-        <div style="font-size:15px;font-weight:700;color:#D4AF37;font-family:'Syne',sans-serif;">🔬 EtelID Diagnostic Console</div>
-        <div id="eid-diag-sub" style="font-size:11px;color:#444;margin-top:1px;">ethelmarket.com/EtelId · checking...</div>
+        <div style="font-size:15px;font-weight:700;color:#D4AF37;font-family:'Outfit',sans-serif;">🔬 EtelID Diagnostic Console</div>
+        <div id="eid-diag-sub" style="font-size:13px;color:#444;margin-top:1px;">ethelmarket.com/EtelId · checking...</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <span id="eid-diag-ver" style="font-size:10px;color:#555;background:#111;padding:2px 8px;border-radius:4px;border:1px solid #222;">v<?php echo ETELID_VERSION; ?></span>
-        <button onclick="closeEidDiag()" style="background:none;border:1px solid #333;color:#666;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;">✕</button>
+        <span id="eid-diag-ver" style="font-size:13px;color:#555;background:#111;padding:2px 8px;border-radius:4px;border:1px solid #222;">v<?php echo ETELID_VERSION; ?></span>
+        <button onclick="closeEidDiag()" style="background:none;border:1px solid #333;color:#666;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;">✕</button>
       </div>
     </div>
 
@@ -3046,16 +2928,16 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
     </div>
 
     <!-- Console -->
-    <div id="eid-diag-con" style="flex:1;overflow-y:auto;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;background:#050505;min-height:200px;max-height:360px;"></div>
+    <div id="eid-diag-con" style="flex:1;overflow-y:auto;padding:10px 12px;font-family:'Outfit',sans-serif;font-size:13px;background:#050505;min-height:200px;max-height:360px;"></div>
   </div>
 </div>
 
 <style>
 .eid-dstat{background:#0f0f0f;border:1px solid #1a1a1a;border-radius:5px;padding:7px 4px;text-align:center}
-.eid-dstat-n{font-size:14px;font-weight:700;color:#D4AF37;line-height:1;font-family:'JetBrains Mono',monospace}
-.eid-dstat-l{font-size:9px;color:#444;margin-top:2px}
+.eid-dstat-n{font-size:14px;font-weight:700;color:#D4AF37;line-height:1;font-family:'Outfit',sans-serif}
+.eid-dstat-l{font-size:13px;color:#444;margin-top:2px}
 .eid-dstat.ok .eid-dstat-n{color:#639922} .eid-dstat.err .eid-dstat-n{color:#E24B4A} .eid-dstat.warn .eid-dstat-n{color:#D4AF37}
-.eid-dbtn{padding:4px 10px;border-radius:5px;border:1px solid #222;background:#0f0f0f;color:#888;font-size:10px;font-family:'JetBrains Mono',monospace;cursor:pointer;transition:all .15s}
+.eid-dbtn{padding:4px 10px;border-radius:5px;border:1px solid #222;background:#0f0f0f;color:#888;font-size:13px;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .15s}
 .eid-dbtn:hover{border-color:#D4AF37;color:#D4AF37}
 </style>
 
@@ -3078,10 +2960,10 @@ function _eidLog(tag,msg,raw){
   var con=document.getElementById('eid-diag-con');
   var colors={ok:'#1a2a0a:#639922',er:'#3a1010:#E24B4A',wn:'#2a1a00:#D4AF37',in:'#0a1a2a:#60B4FF',rn:'#111:#555'};
   var cp=(colors[tag]||colors.in).split(':');
-  var rawHtml=raw!==undefined?'<pre style="background:#050505;padding:5px;border-radius:3px;margin-top:3px;white-space:pre-wrap;word-break:break-all;font-size:10px;color:#555;border:1px solid #111;max-height:100px;overflow-y:auto">'+JSON.stringify(raw,null,2)+'</pre>':'';
+  var rawHtml=raw!==undefined?'<pre style="background:#050505;padding:5px;border-radius:3px;margin-top:3px;white-space:pre-wrap;word-break:break-all;font-size:13px;color:#555;border:1px solid #111;max-height:100px;overflow-y:auto">'+JSON.stringify(raw,null,2)+'</pre>':'';
   con.innerHTML+='<div style="padding:3px 0;border-bottom:1px solid #0c0c0c;display:flex;gap:7px;align-items:flex-start">'
     +'<span style="color:#2a2a2a;min-width:60px;flex-shrink:0">'+_eidTs()+'</span>'
-    +'<span style="min-width:26px;flex-shrink:0;font-size:9px;padding:1px 4px;border-radius:2px;background:'+cp[0]+';color:'+cp[1]+';text-align:center;margin-top:1px">'+tag.toUpperCase()+'</span>'
+    +'<span style="min-width:26px;flex-shrink:0;font-size:13px;padding:1px 4px;border-radius:2px;background:'+cp[0]+';color:'+cp[1]+';text-align:center;margin-top:1px">'+tag.toUpperCase()+'</span>'
     +'<span style="flex:1;color:#b8afa0;line-height:1.5;word-break:break-all">'+msg+rawHtml+'</span></div>';
   con.scrollTop=con.scrollHeight;
 }
@@ -3229,7 +3111,7 @@ window.addEventListener('error',function(e){ _eidLog('er','JS: '+e.message+' ('+
 </script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
+<?php echo EtelID_Labels::help_html(); ?>
 <?php if (class_exists('Etelid_Code')) { /* this page has no wp_footer(), so load the Etel Code button here */ ?>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-nfc-card.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-nfc-card.js' ) ); ?>"></script>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-emergency.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-emergency.js' ) ); ?>"></script>

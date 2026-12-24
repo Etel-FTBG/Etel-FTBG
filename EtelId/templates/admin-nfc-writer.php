@@ -78,7 +78,7 @@ wp_localize_script('etelid-nfc-writer', 'EtelidNfcWriter', array(
     padding: 24px;
     max-width: 480px;
     color: #f2e8d0;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Outfit', sans-serif;
     position: relative;
     overflow: hidden;
   }
@@ -90,7 +90,7 @@ wp_localize_script('etelid-nfc-writer', 'EtelidNfcWriter', array(
     background: linear-gradient(90deg, #A07820, #D4AF37, #F2CC6B, #D4AF37, #A07820);
   }
   .etelid-nfc-title {
-    font-family: 'Syne', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 800;
     font-size: 18px;
     color: #fff;
@@ -138,7 +138,7 @@ wp_localize_script('etelid-nfc-writer', 'EtelidNfcWriter', array(
     border-top: 1px solid rgba(212,175,55,0.15);
   }
   .etelid-gold-btn, .etelid-gold-btn-outline {
-    font-family: 'Syne', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 700;
     font-size: 12px;
     letter-spacing: 0.5px;
