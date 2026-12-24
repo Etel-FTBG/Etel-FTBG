@@ -6,7 +6,7 @@ ob_start();
 $checks = [
   ['field' => 'store_name',     'label' => t('vendor.settings.check_store_name'),    'done' => trim($seller['store_name'] ?? '') !== ''],
   ['field' => 'store_name_am',  'label' => t('vendor.settings.check_store_name_am'), 'done' => trim($seller['store_name_am'] ?? '') !== ''],
-  ['field' => 'description',    'label' => t('vendor.settings.check_description'),   'done' => trim($seller['description'] ?? '') !== ''],
+  ['field' => 'description',    'label' => t('vendor.settings.check_description'),   'done' => trim($seller['description_en'] ?? '') !== ''],
   ['field' => 'phone',          'label' => t('vendor.settings.check_phone'),         'done' => trim($seller['phone'] ?? '') !== ''],
   ['field' => 'pickup_address', 'label' => t('vendor.settings.check_pickup'),        'done' => !empty($seller['pickup_lat']) && !empty($seller['pickup_lng'])],
 ];
@@ -86,7 +86,7 @@ $initial = mb_substr($seller['store_name'] ?? 'S', 0, 1, 'UTF-8');
 
           <div class="eg-field">
             <label for="f-description"><?= e(t('vendor.settings.description_label')) ?></label>
-            <textarea id="f-description" name="description" rows="4" placeholder="<?= e(t('vendor.settings.description_placeholder')) ?>" aria-describedby="h-description"><?= e($seller['description'] ?? '') ?></textarea>
+            <textarea id="f-description" name="description" rows="4" placeholder="<?= e(t('vendor.settings.description_placeholder')) ?>" aria-describedby="h-description"><?= e($seller['description_en'] ?? '') ?></textarea>
             <p class="eg-help" id="h-description"><?= e(t('vendor.settings.description_help')) ?></p>
           </div>
         </section>
@@ -161,6 +161,8 @@ $initial = mb_substr($seller['store_name'] ?? 'S', 0, 1, 'UTF-8');
 
     </div>
   </form>
+
+  <?php require __DIR__ . '/_shop_look.php'; ?>
 
   <div class="eg-mobile-savebar">
     <button type="button" class="btn-gold" id="eg-mobile-save"><i class="bi bi-check-lg"></i> <?= e(t('vendor.settings.save_changes')) ?></button>

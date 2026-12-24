@@ -142,6 +142,7 @@ $router->get('/vendor-panel/payouts',                  [\App\Controllers\VendorC
 $router->post('/vendor-panel/payouts/request',         [\App\Controllers\VendorController::class, 'requestPayout']);
 $router->get('/vendor-panel/questions',                [\App\Controllers\VendorController::class, 'questions']);
 $router->post('/vendor-panel/questions',               [\App\Controllers\VendorController::class, 'answerQuestion']);
+$router->post('/vendor-panel/shop-look',              [\App\Controllers\VendorController::class, 'saveShopLook']);
 $router->get('/vendor-panel/settings',                 [\App\Controllers\VendorController::class, 'settings']);
 $router->post('/vendor-panel/settings',                [\App\Controllers\VendorController::class, 'saveSettings']);
 $router->get('/vendor-panel/suppliers',                [\App\Controllers\VendorController::class, 'suppliers']);

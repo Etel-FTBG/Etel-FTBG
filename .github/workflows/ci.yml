@@ -171,6 +171,9 @@ jobs:
       - name: Market E4 product, reviews, questions and supplier items
         run: php EtelGebeya/tests/market_e4_unit.php
 
+      - name: Market E5 shop page, logo, cover and contact
+        run: php EtelGebeya/tests/market_e5_unit.php
+
   etelerp:
     runs-on: ubuntu-latest
     steps:

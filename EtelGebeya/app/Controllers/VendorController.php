@@ -849,7 +849,7 @@ final class VendorController
         $this->db->update('sellers', [
             'store_name'     => $storeName,
             'store_name_am'  => $storeNameAm ?: $storeName,
-            'description'    => $description,
+            'description_en' => $description,
             'phone'          => $phone,
             'pickup_address' => $pickupAddr,
             'pickup_lat'     => $pickupLat,
@@ -857,6 +857,26 @@ final class VendorController
         ], 'id = ?', [$sid]);
 
         $this->auth->flash('success', 'Store settings saved.');
+        redirect('/vendor-panel/settings');
+    }
+
+    /** E5: logo, cover, public phone, map and opening hours of the shop page. */
+    public function saveShopLook(): void
+    {
+        $seller = $this->requireVendor();
+        $this->requireCsrf('/vendor-panel/settings');
+        $sid = (int)$seller['id'];
+        $dir = dirname(__DIR__, 2) . '/public/uploads/shops';
+        $set = [];
+        foreach (['logo' => ['logo_url', 400], 'cover' => ['banner_url', 1600]] as $field => [$col, $max]) {
+            if (empty($_FILES[$field]['tmp_name']) || (int)$_FILES[$field]['error'] !== UPLOAD_ERR_OK) continue;
+            $name = \App\Core\Picture::save($_FILES[$field]['tmp_name'], (int)$_FILES[$field]['size'], $dir, $field . $sid, $max);
+            if ($name !== null) $set[$col] = '/EtelGebeya/public/uploads/shops/' . $name;
+        }
+        if ($set) $this->db->update('sellers', $set, 'id = ?', [$sid]);
+        $text = function (string $k): string { return is_string($_POST[$k] ?? null) ? $_POST[$k] : ''; };
+        $ok = \App\Models\ShopProfile::save($sid, $text('public_phone'), !empty($_POST['show_map']), $text('opens'), $text('closes'));
+        $this->auth->flash($ok ? 'success' : 'error', t($ok ? 'shop.saved' : 'p.ask_failed'));
         redirect('/vendor-panel/settings');
     }
 
