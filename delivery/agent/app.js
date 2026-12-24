@@ -243,7 +243,17 @@ function refLine(e) {
   return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px"><span>' + esc(t(e.kind === 'repeat3' ? 'rs.repeat' : 'rs.first')) + ' <b class="num">' + esc(fmt(e.amount)) + '</b></span><span class="chip ' + cls + '">' + esc(t('rs.' + e.status)) + '</span></div>' +
     (e.reason ? '<small class="sub">' + esc(t('why.' + e.reason) === 'why.' + e.reason ? t('why.default') : t('why.' + e.reason)) + '</small>' : '');
 }
+/* "My riders" (search, filters, progress bars): loaded on demand (riders.js). If it cannot load, the plain list below still works. */
+function loadRiders() {
+  if (S.ridersLoading) return; S.ridersLoading = true;
+  var sc = document.createElement('script'); sc.src = 'riders.js?v=1';
+  sc.onload = function () { S.ridersLoading = false; if (S.view === 'refs') render(); };
+  sc.onerror = function () { S.ridersLoading = false; S.ridersFail = true; if (S.view === 'refs') render(); };
+  document.body.appendChild(sc);
+}
 function vRefs() {
+  if (window.ETELRiders) return window.ETELRiders.view();
+  if (!S.ridersFail) { loadRiders(); return shell('<h1>' + esc(t('refs.title')) + '</h1>' + skel(4)); }
   var L = S.data.refs, h = '<h1>' + esc(t('refs.title')) + '</h1>';
   if (L === undefined) return shell(h + skel(4));
   if (L === null) return shell(h + '<div class="err" role="alert">' + esc(t('c.error')) + '</div><div style="margin-top:12px"><button class="btn primary" data-act="retry">' + esc(t('c.retry')) + '</button></div>');
@@ -406,6 +416,7 @@ document.addEventListener('click', function (e) {
   else if (act.indexOf('ds-') === 0 && window.ETELDash) window.ETELDash.act(act, b);
   else if (act.indexOf('bk-') === 0 && window.ETELBook) window.ETELBook.act(act, b);
   else if (act.indexOf('pt-') === 0 && window.ETELPartners) window.ETELPartners.act(act, b);
+  else if (act.indexOf('rd-') === 0 && window.ETELRiders) window.ETELRiders.act(act, b);
   else if (act === 'copy') { var done = function () { toast(t('c.copied')); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(a.code).then(done, done); else { var ta = document.createElement('textarea'); ta.value = a.code; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (x) { /* manual */ } ta.remove(); done(); } }
   else if (act === 'share') { var text = t('code.share_text', { code: a.code, link: rideLink() }); if (navigator.share) navigator.share({ text: text }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast(t('c.copied')); }); }
   else if (act === 'saveqr') { var c = document.createElement('canvas'); c.width = c.height = 800; var x2 = c.getContext('2d'); qrOn(x2, 0, 0, 800, 48); c.toBlob(function (bl) { saveBlob(bl, 'etel-qr-' + a.code + '.png'); }, 'image/png'); }

@@ -1,0 +1,27 @@
+/* ETEL Agent - A5: My riders. Search, three filters, and a card per rider with a progress bar. Loaded after agent-code.css.
+   Gold fill stays for money text only here (the bonus); lines and the bar use #B8860B. Plain list, nothing decorative. */
+.rdv{margin-top:12px}
+.rd-s{position:relative;display:block}
+.rd-s input{width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:400 16px var(--body)}
+.rd-s input:focus{outline:2px solid #B8860B;outline-offset:1px;border-color:#B8860B}
+.rd-chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+.rd-chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--body);cursor:pointer}
+.rd-chip b{margin-inline-start:4px;color:var(--ink2);font-weight:700}
+.rd-chip[aria-pressed=true]{border-color:#B8860B;background:var(--tint);color:var(--gold-t)}
+.rd-chip[aria-pressed=true] b{color:var(--gold-t)}
+.rd-chip:focus-visible{outline:2px solid #B8860B;outline-offset:2px}
+.rd-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.rd-row{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.rd-av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 16px var(--body);background:var(--tint);color:var(--gold-t)}
+.rd-m{flex:1;min-width:0}
+.rd-m>b{display:block;font:700 16px/1.3 var(--body);color:var(--ink)}
+.rd-m>small{display:block;margin-top:2px;font:400 13px/1.4 var(--body);color:var(--ink2)}
+.rd-bar{height:10px;margin-top:10px;border-radius:5px;background:var(--tint);border:1px solid var(--line);overflow:hidden}
+.rd-bar i{display:block;height:100%;border-radius:4px;background:#B8860B}
+.rd-pl{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font:400 13px/1.35 var(--body);color:var(--ink2)}
+.rd-pl b{font-weight:700;color:var(--ink)}
+.rd-bonus{margin-top:4px;font:700 14px var(--body);color:var(--gold-t)}
+.rd-e{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font:400 14px var(--body);color:var(--ink)}
+.rd-w{display:block;margin-top:4px;font:400 13px/1.4 var(--body);color:var(--ink2)}
+.rd-row .chip{margin-top:8px}.rd-e .chip{margin-top:0}
+.rd-none{margin-top:12px}
