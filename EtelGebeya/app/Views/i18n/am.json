@@ -1156,5 +1156,12 @@
     "shop.opens": "የሚከፈትበት",
     "shop.closes": "የሚዘጋበት",
     "shop.save": "የሱቅ ገጽ አስቀምጥ",
-    "shop.saved": "የሱቅ ገጽ ተቀምጧል።"
+    "shop.saved": "የሱቅ ገጽ ተቀምጧል።",
+    "pay.soon": "በቅርቡ",
+    "pay.wallet_soon": "ኢትኤል ፔይ ዋሌት (በቅርቡ)",
+    "pay.wallet_refused": "ኢትኤል ፔይ በቅርቡ ይመጣል። ሌላ የክፍያ መንገድ ይምረጡ።",
+    "cart.sold_by": "ሻጭ",
+    "checkout.courier": "የኢትኤል መልእክተኛ ማድረስ",
+    "checkout.courier_note": "በዚህ ትዕዛዝ ውስጥ ያሉ ሱቆች፦ :n። ዋጋው በካርታ ምልክትዎ ይወሰናል።",
+    "cart.delivery_estimate": "ማድረሻ (ግምት)"
 }

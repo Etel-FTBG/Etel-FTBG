@@ -26,7 +26,7 @@ if (!function_exists('eg_payment_methods')) {
      */
     function eg_payment_methods(): array {
         $pm  = '\\App\\Core\\PaymentMethods';
-        $out = [[t('policy.pay.etel_pay'), 'bi-wallet2']];
+        $out = [[$pm::walletOpen() ? t('policy.pay.etel_pay') : t('pay.wallet_soon'), 'bi-wallet2']];
         if ($pm::enabled('chapa'))    $out[] = [t('policy.pay.cards'), 'bi-credit-card'];
         if ($pm::enabled('telebirr')) $out[] = ['Telebirr', 'bi-phone'];
         if ($pm::enabled('cbe'))      $out[] = ['CBE Birr', 'bi-bank'];
