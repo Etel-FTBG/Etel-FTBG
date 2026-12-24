@@ -1202,3 +1202,74 @@ Order, one draft PR each:
 - Chats tab: flat list (Support, Pro news, Support notifications, From Etel Group, Warnings), small "New" pills, flat cards. Announcements keep their own sheet.
 - No server change. Not tested: a real phone, real photo upload, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next (D10b): the Street Hail pop-up and a full-screen driver-code QR. "Waiting for approval" needs the server to say whether a driver's application is waiting: Dagi decides.
+
+## Etel-ID (id.etel.et, EtelId plugin): APPROVED Premium v2 look, build plan (24 Dec 2026)
+
+Dagi approved on 24 Dec 2026: "Approve Premium v2". Colours navy + gold like every ETEL app (Dagi chose v2 over a
+forest-green version); the master coin stays the hero, shown once per screen.
+
+Pictures:
+- `docs/phase2-mockups/etelid-1.webp`: Premium v2, V1-V10 (Sign in with coin glow, Home light/dark with the premium
+  card, Card front/back, Show my QR full screen, Security center with shield, Public verify page, Lost card, Profile
+  and privacy, Home Amharic). Source `docs/phase2-mockups/etelid/index.html`.
+- `docs/phase2-mockups/etelid-desktop.webp`: desktop portal (1440 px). Source `etelid/desktop.html`.
+- `docs/phase2-mockups/etelid-v1.webp`: v1 set; use it ONLY for screens v2 does not redraw: I2 Create account (3 steps),
+  I8 Connected apps + "who looked at your details", I10 Emergency info. Source `etelid/v1.html`.
+- `docs/phase2-mockups/etelid-family.webp` (Delivery, Gebeya, Etel-ID side by side) and `etelid-before-after.webp`.
+- `etelid/p/hana.jpg` is a SAMPLE portrait (Unsplash, see `p/CREDITS.txt`), not a member. Never ship it.
+
+Review findings (24 Dec 2026; templates rendered locally with WordPress stubs, live data read-only):
+- Live: 21 members (7 in the last 30 days), 25 NFC cards, 89 KYC access log rows, ONLY 1 member with two-step sign-in,
+  0 passkeys.
+- Sign-in: a different look from all other ETEL apps (forest green, Syne / Cormorant / JetBrains Mono, gold gradient
+  button); the help button covers the card on phones; the footer says "etelgroup.com" (domain is etel.et) and "vx".
+- Portal: 3,713 px on a phone, 14 small tiles first (settings mixed with app shortcuts), every private detail listed
+  openly, 4+ fonts, about 87 gradients, about 90 texts under 13px, the coin twice in the header, raw "etel-delivery ·
+  member".
+- File sizes far over the 30KB rule: `templates/portal.php` 175KB, `apply-form.php` 78KB, `portal-main.js` 68KB,
+  `nfc-profile.php` 60KB, `auth-page.php` 56KB.
+- Strong engine to keep: ID card + QR + print, NFC cards + emergency + owner pages, public verify, two-step sign-in,
+  passkeys and biometric code, KYC access log, staff roles and Console, Telegram link, push, Fayda link.
+- Not reviewed: the staff Console and admin pages (no login), the live site (blocked from the session).
+
+The new look (keep all of it):
+- One premium card component (front + back) used on Home, My card, the print page and the NFC card art: guilloche
+  line pattern, coin watermark, hologram stripe + soft shine (move a little with device tilt, off when the person asks
+  for reduced motion), gold chip, real photo, flag micro-stripe, QR with the ETEL "E".
+- Sign in in the approved ETEL sign-in layout with the coin glow hero; "Use fingerprint" only when a passkey exists.
+- Home: card first, 4 actions (Show my QR, Print card, Save to phone, Share link), security score card with the next step,
+  Your ETEL apps (live ones bright, coming-soon ones faded), NFC status.
+- Show my QR full screen (white, big QR, name and photo, screen brightness up where the browser allows).
+- Security center: score from real states (password age, phone verified, two-step, passkey), devices signed in with
+  Sign out, recent activity. Push two-step sign-in everywhere (gold button).
+- Profile and privacy: each field shows who can see it (Public / Apps you allow / Only you / Emergency only); "Link
+  Fayda" for level 3.
+- Public verify page: green Verified with a drawn tick, photo, name, Etel-ID, status, valid until. NO private data.
+  A calm red "Not valid" page for blocked or expired cards.
+- Lost card: block the NFC card in one tap, say why, order a new card; the account keeps working.
+- Desktop: navy side menu, card + actions + apps left, security + connected apps + activity right.
+
+Rules for building:
+- EtelId is a WordPress plugin: PHP 5.6 compatible (no arrow functions, no `??`, no scalar type hints) and ASCII-only PHP.
+  Table prefix `Etelid_`. Keep every AJAX/REST action, the SSO / service API and the KYC rules the same.
+- SECURITY FIRST: the verify page, NFC tap pages and the service / KYC API must never show more than today; new privacy
+  settings may only HIDE more, never show more. No change to sign-in, sessions, tokens, two-step or passkey logic without
+  asking Dagi. Every security change gets a test.
+- Split the big templates and scripts into small files (under about 30KB) while restyling, step by step.
+- Outfit + Noto Sans Ethiopic only (self-hosted), sizes 13/14/16/20/24/32, navy `#061230`, gold `#F6C22B` = the ONE main
+  button, `#8A6100` gold text on white, green = verified / on, red = block / errors. Gradients only inside card art and
+  the soft hero light, never on buttons or text. Icons from the ETEL sprite. Bump `?v=`.
+- Amharic is a DRAFT until a native speaker checks it. EtelId is uploaded by hand: zip after each merge.
+
+Order, one draft PR each:
+- I0 fixes: footer domain etel.et, remove "vx", help button never over content, coin once, readable company/role names,
+  self-hosted fonts, text >= 13px; plan the file split.
+- I1 style base + Sign in + Create account (V1, v1 I2).
+- I2 the premium card component (front/back) + Home light/dark/Amharic (V2, V3, V10).
+- I3 My card + Show my QR full screen + print page in the same art (V4, V5).
+- I4 Security center + two-step nudges + passkey entry (V6).
+- I5 Profile and privacy with per-field visibility (V9). Ask Dagi before any change that touches what services can read.
+- I6 Connected apps + "who looked at your details" from the KYC access log (v1 I8).
+- I7 Public verify page + NFC tap page + Emergency info (V7, v1 I10).
+- I8 Lost card: block / reason / new card (V8).
+- I9 Desktop portal layout.
