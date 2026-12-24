@@ -114,6 +114,7 @@ $router->get('/account/orders',         [\App\Controllers\CustomerController::cl
 $router->get('/account/orders/{code}',  [\App\Controllers\CustomerController::class, 'order']);
 $router->post('/account/orders/{code}/cancel', [\App\Controllers\CustomerController::class, 'cancelOrder']);
 $router->post('/account/orders/{code}/confirm', [\App\Controllers\CustomerController::class, 'confirmReceived']);
+$router->get('/account/orders/{code}/return',   [\App\Controllers\CustomerController::class, 'returnForm']);
 $router->post('/account/orders/{code}/dispute', [\App\Controllers\CustomerController::class, 'fileDispute']);
 $router->get('/account/addresses',      [\App\Controllers\CustomerController::class, 'addresses']);
 $router->post('/account/addresses',     [\App\Controllers\CustomerController::class, 'saveAddress']);
@@ -166,6 +167,8 @@ $router->get('/admin/orders',                   [\App\Controllers\AdminControlle
 $router->get('/admin/payments',                 [\App\Controllers\AdminController::class, 'payments']);
 $router->post('/admin/payments/mark-paid',      [\App\Controllers\AdminController::class, 'markPaymentPaid']);
 $router->get('/admin/users',                    [\App\Controllers\AdminController::class, 'users']);
+$router->get('/admin/disputes',                  [\App\Controllers\AdminController::class, 'disputes']);
+$router->post('/admin/disputes/close',           [\App\Controllers\AdminController::class, 'closeDispute']);
 $router->get('/admin/requests',                  [\App\Controllers\AdminController::class, 'requests']);
 $router->get('/admin/categories',               [\App\Controllers\AdminController::class, 'categories']);
 $router->post('/admin/categories',              [\App\Controllers\AdminController::class, 'saveCategory']);

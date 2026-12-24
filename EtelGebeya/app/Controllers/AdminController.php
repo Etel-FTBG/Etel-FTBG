@@ -412,6 +412,34 @@ final class AdminController
     // Categories
     // -------------------------------------------------------
 
+    /** E7: buyers' problem reports, in full. */
+    public function disputes(): void
+    {
+        try {
+            $rows = $this->db->fetchAll(
+                "SELECT d.*, o.order_ref, o.payment_method, u.full_name, u.phone FROM disputes d
+                 LEFT JOIN orders o ON o.id = d.order_id LEFT JOIN users u ON u.id = d.user_id
+                 ORDER BY d.status NOT IN ('open','under_review'), d.id DESC LIMIT 200"
+            );
+        } catch (\Throwable $_) { $rows = []; }
+        $flash = $this->auth->takeFlash();
+        $this->render('admin-panel/disputes', compact('rows', 'flash'));
+    }
+
+    /** Closes a report on an order whose money ETEL does not hold. Moves no money. */
+    public function closeDispute(): void
+    {
+        $this->requireCsrf('/admin/disputes');
+        $id = (int)($_POST['id'] ?? 0);
+        $note = mb_substr(trim(is_string($_POST['note'] ?? null) ? $_POST['note'] : ''), 0, 300, 'UTF-8');
+        $r = $this->db->fetch('SELECT d.id, o.payment_method FROM disputes d JOIN orders o ON o.id = d.order_id WHERE d.id = ?', [$id]);
+        if ($r && $r['payment_method'] !== 'etel_pay') {
+            $this->db->query("UPDATE disputes SET status = 'resolved', resolution_note = ?, resolved_at = ? WHERE id = ? AND status IN ('open','under_review')", [$note, date('Y-m-d H:i:s'), $id]);
+            $this->auth->flash('success', 'Report closed.');
+        }
+        redirect('/admin/disputes');
+    }
+
     /** What buyers asked for with "Tell me when it comes". */
     public function requests(): void
     {

@@ -82,31 +82,34 @@ final class CustomerController
         $this->requireLogin();
         $uid    = $this->auth->id();
         $locale = $GLOBALS['__i18n']->locale();
-        $page   = max(1, (int)($_GET['page'] ?? 1));
-        $per    = 10;
-        $offset = ($page - 1) * $per;
-        $orders = [];
-        $total  = 0;
-
-        try {
-            $total  = (int)($this->db->fetchColumn("SELECT COUNT(*) FROM orders WHERE user_id = ?", [$uid]) ?: 0);
-            $orders = $this->db->fetchAll(
-                "SELECT *, order_ref AS code, total_amount AS total, delivery_fee AS shipping_fee,
-                         delivery_name AS full_name, delivery_phone AS phone, delivery_city AS city
-                   FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT $per OFFSET $offset",
-                [$uid]
-            );
-        } catch (\Throwable $_) {}
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $show = in_array($_GET['show'] ?? '', ['active', 'delivered', 'returns'], true) ? $_GET['show'] : '';
+        $per  = 10;
+        $list = \App\Models\OrderView::list((int)$uid, $show, $page, $per);
 
         View::render('customer/orders', [
-            'pageTitle' => 'My Orders',
-            'locale'    => $locale,
-            'user'      => $this->auth->user(),
-            'orders'    => $orders,
-            'total'     => $total,
-            'page'      => $page,
-            'per'       => $per,
-            'auth'      => $this->auth,
+            'locale' => $locale,
+            'orders' => $list['orders'],
+            'total'  => $list['total'],
+            'page'   => $page,
+            'per'    => $per,
+            'show'   => $show,
+        ]);
+    }
+
+    /** E7: the "report a problem" page. */
+    public function returnForm(string $code): void
+    {
+        $this->requireLogin();
+        $order = $this->db->fetch('SELECT * FROM orders WHERE order_ref = ? AND user_id = ?', [$code, $this->auth->id()]);
+        if (!$order) { redirect('/account/orders'); }
+        $order = (array)$order;
+        if (($order['status'] ?? '') === 'cancelled') { redirect('/account/orders/' . $code); }
+        View::render('customer/return', [
+            'locale'   => $GLOBALS['__i18n']->locale(),
+            'order'    => $order,
+            'daysLeft' => \App\Models\OrderView::daysLeft($order),
+            'reported' => \App\Models\OrderView::hasReport((int)$order['id']),
         ]);
     }
 
@@ -285,13 +288,20 @@ final class CustomerController
 
         try {
             $order = $this->db->fetch(
-                "SELECT id, total_amount FROM orders WHERE order_ref = ? AND user_id = ? LIMIT 1",
+                "SELECT id, total_amount, payment_method FROM orders WHERE order_ref = ? AND user_id = ? LIMIT 1",
                 [$code, $uid]
             );
             if (!$order) {
                 $this->auth->flash('error', 'Order not found.');
                 redirect('/account/orders');
             }
+            if (\App\Models\OrderView::hasReport((int)$order['id'])) {
+                $this->auth->flash('error', t('o.sent'));
+                redirect('/account/orders/' . $code);
+            }
+            $refundTo = mb_substr(trim(is_string($_POST['refund_to'] ?? null) ? $_POST['refund_to'] : ''), 0, 80, 'UTF-8');
+            if ($refundTo !== '') $description .= "\nMoney back to: " . $refundTo;
+            $photos = \App\Models\OrderView::savePhotos((int)$order['id'], $_FILES['photos'] ?? []);
             // Use the first seller on the order for the dispute record --
             // a customer with a problem contacts support, who can see all
             // items via the order itself in the admin panel.
@@ -306,12 +316,13 @@ final class CustomerController
                 'seller_id'    => $sellerId,
                 'issue_type'   => $issueType,
                 'description'  => $description,
+                'evidence_urls'=> $photos ? json_encode($photos) : null,
                 'amount'       => $order['total_amount'],
                 'resolution'   => 'pending',
                 'status'       => 'open',
                 'opened_at'    => date('Y-m-d H:i:s'),
             ]);
-            $this->auth->flash('success', 'Your report has been submitted -- our team will review it and your payment stays held until it\'s resolved.');
+            $this->auth->flash('success', t('o.sent') . (($order['payment_method'] ?? '') === 'etel_pay' ? ' ' . t('o.held') : ''));
         } catch (\Throwable $e) {
             error_log('[EG-Customer] fileDispute: ' . $e->getMessage());
             $this->auth->flash('error', 'Could not submit report. Please try again or contact support.');
