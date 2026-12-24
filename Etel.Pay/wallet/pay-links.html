@@ -6,7 +6,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ኢE Pay — Payment Links</title>
+<title>ETEL Pay — Payment Links</title>
 <link rel="manifest" href="manifest.php">
 <link rel="stylesheet" href="css/pay.css">
 <style>
@@ -20,11 +20,11 @@
 </style>
     <link rel="stylesheet" href="css/etel-design-v4.css?v=4.1">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
-<script src="js/pay-theme.js?v=2"></script>
-<script src="js/pay-desktop.js?v=1"></script>
+<script src="js/pay-theme.js?v=3"></script>
+<script src="js/pay-desktop.js?v=3"></script>
 <link rel="stylesheet" href="css/pay-polish.css?v=1">
 <script defer src="js/pay-icons.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
 <body>
@@ -74,10 +74,10 @@
 
 </div>
 <div id="ep-toast"></div>
-<script src="js/config.js?v=4.1"></script>
+<script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
-<script src="js/devpanel.js"></script>
+<script src="js/devpanel.js?v=2"></script>
 <script>
 EP_CORE.onReady(async function(){
   if(!EP_CORE.requireAuth()) return;
@@ -136,9 +136,9 @@ async function createLink(){
 }
 
 function copyLink(url){navigator.clipboard?navigator.clipboard.writeText(url).then(function(){EP_CORE.toast('Copied!','ok')}):EP_CORE.toast(url);}
-function shareLink(url,label){if(navigator.share){navigator.share({title:'Pay me via ኢE Pay',text:'Pay '+label,url});}else{copyLink(url);}}
+function shareLink(url,label){if(navigator.share){navigator.share({title:'Pay me via ETEL Pay',text:'Pay '+label,url});}else{copyLink(url);}}
 </script>
-<script src="js/desktop-shell.js"></script>
+<script src="js/desktop-shell.js?v=2"></script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>

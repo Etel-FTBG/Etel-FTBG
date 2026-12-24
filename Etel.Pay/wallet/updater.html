@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ኢE Pay — Updater</title>
+<title>ETEL Pay — Updater</title>
 <link rel="stylesheet" href="css/pay.css">
 <style>
 .upd-wrap{max-width:640px;margin:0 auto;padding:0 20px 40px}
@@ -28,9 +28,9 @@
 .upd-log .ok{color:#4ade80}.upd-log .err{color:#f87171}.upd-log .info{color:#60a5fa}.upd-log .warn{color:#fbbf24}
 .gap{margin-top:8px}
 </style>
-<script src="js/pay-theme.js?v=2"></script>
-<script src="js/pay-desktop.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<script src="js/pay-theme.js?v=3"></script>
+<script src="js/pay-desktop.js?v=3"></script>
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
 <body>
@@ -39,7 +39,7 @@
   <div class="upd-head safe-top">
     <button class="ep-icon-btn" onclick="EP_CORE.back()">←</button>
     <div style="flex:1">
-      <h1>⬆ ኢE Pay Updater</h1>
+      <h1>⬆ ETEL Pay Updater</h1>
       <div class="upd-ver">Version: <span id="upd-ver">—</span></div>
     </div>
   </div>
@@ -93,10 +93,10 @@
 </div>
 
 <div id="ep-toast"></div>
-<script src="js/config.js?v=2.0"></script>
+<script src="js/config.js?v=4.2"></script>
 <script src="js/api.js"></script>
 <script src="js/core.js"></script>
-<script src="js/devpanel.js"></script>
+<script src="js/devpanel.js?v=2"></script>
 <script>
 var _token = '';
 var _files = [];
@@ -315,6 +315,6 @@ function doSQL() {
   });
 }
 </script>
-<script src="js/desktop-shell.js"></script>
+<script src="js/desktop-shell.js?v=2"></script>
 </body>
 </html>

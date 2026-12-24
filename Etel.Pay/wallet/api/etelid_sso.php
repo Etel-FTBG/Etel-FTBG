@@ -1,5 +1,5 @@
 <?php
-/* EtelPay: what happens after EtelID has said who the member is. Plain ASCII.
+/* ETEL Pay: what happens after EtelID has said who the member is. Plain ASCII.
    Used by BOTH ways in: the password sign-in (ep_login_etelid) and the hand-off sign-in (ep_login_etelid_sso), so they cannot drift apart.
    The wallet PIN rules are not touched here: paying still needs the PIN (or the member's own choice). */
 
@@ -17,7 +17,7 @@ function etelid_sso_redeem($code, $state) {
    Finds or makes the wallet, opens a session, returns the array the page needs. Stops with ep_err() when not allowed. */
 function ep_etelid_finish_login($mm, $typed) {
     /* Limited (Ride-only) EtelID: EtelID already refuses it when `app` is sent, this is the safety net if that ever changes. */
-    if (!empty($mm['profile_limited'])) ep_err('Your Etel-ID is limited to Ride. Add your profile photo and both sides of your Fayda ID in the EtelID portal to unlock Etel Pay.', 403);
+    if (!empty($mm['profile_limited'])) ep_err('Your Etel-ID is limited to Ride. Add your profile photo and both sides of your Fayda ID in the EtelID portal to unlock ETEL Pay.', 403);
     /* Match by the last 9 digits so a different phone format can never make a second, empty wallet. */
     $canonical_phone = !empty($mm['phone']) ? $mm['phone'] : $typed;
     $digits = preg_replace('/[^0-9]/', '', $canonical_phone);

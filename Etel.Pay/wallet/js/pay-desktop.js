@@ -1,5 +1,5 @@
 /**
- * ኢE Pay - desktop web app layer (runs only on screens 1024px and wider; the phone layout is untouched).
+ * ETEL Pay - desktop web app layer (runs only on screens 1024px and wider; the phone layout is untouched).
  *  - marks the page (html[data-page]) so css/pay-desktop.css can lay each page out as a desktop screen
  *  - vector icons in the sidebar and the four quick actions (instead of emoji)
  *  - sign-in page: split screen (brand panel + form); the existing elements are moved, never copied, so language toggle and login keep working
@@ -54,7 +54,7 @@
     if (!medal) return;
     var side = document.createElement('div');
     side.className = 'ep-brand-side';
-    side.innerHTML = '<div class="ep-brand-medal"></div><div class="ep-brand-name">ኢE Pay</div><div class="ep-brand-tag">Ethiopia’s digital wallet</div><div class="ep-brand-trust"></div><div class="ep-brand-foot">Etel Group · Hawassa</div>';
+    side.innerHTML = '<div class="ep-brand-medal"></div><div class="ep-brand-name">ETEL Pay</div><div class="ep-brand-tag">Etel Group</div><div class="ep-brand-trust"></div><div class="ep-brand-foot">Etel Group · Hawassa</div>';
     side.querySelector('.ep-brand-medal').appendChild(medal);
     if (trust) side.querySelector('.ep-brand-trust').appendChild(trust);
     pg.insertBefore(side, pg.firstChild);

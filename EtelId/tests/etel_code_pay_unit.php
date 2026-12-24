@@ -91,7 +91,7 @@ check( 'resolve: a throttled sender gets HTTP 429', strpos( $resolve, 'Too many 
 check( 'resolve: shows the owner\'s NAME so the sender can check before paying', strpos( $resolve, "'name' => " ) !== false && strpos( $resolve, 'full_name' ) !== false );
 preg_match( "/ep_ok\(array\('kind' => 'code'.*?\)\);/s", $resolve, $ok );
 check( 'resolve: the answer for a code does NOT contain the phone number', ! empty( $ok[0] ) && strpos( $ok[0], 'phone' ) === false );
-check( 'resolve: a person with no active EtelPay wallet is refused', strpos( $resolve, 'no active Etel Pay wallet' ) !== false );
+check( 'resolve: a person with no active EtelPay wallet is refused', strpos( $resolve, 'no active ETEL Pay wallet' ) !== false );
 check( 'resolve: an unknown code answers "Etel Code not found" (404)', strpos( $resolve, "ep_err('Etel Code not found', 404)" ) !== false );
 
 $c = strpos( $src, "case 'etel_pay_send': {", $b ); $d = strpos( $src, 'Load sender', $c );

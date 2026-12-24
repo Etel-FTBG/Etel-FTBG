@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ኢE Pay — Wallet</title>
+<title>ETEL Pay — Wallet</title>
 <link rel="manifest" href="manifest.php">
 <link rel="stylesheet" href="css/pay.css">
 <style>
@@ -25,9 +25,6 @@
 .greeting-text h2{font-family:var(--fd);font-size:20px;font-weight:600;color:var(--text)}
 .greeting-text p{font-size:13px;color:var(--text-3);margin-top:2px}
 /* Live dot */
-.live-dot{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--ok);letter-spacing:.5px}
-.live-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);animation:livePulse 2s ease-in-out infinite}
-@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
 /* Rate ticker */
 .rate-bar{
   padding:8px 20px;
@@ -41,13 +38,13 @@
 </style>
     <link rel="stylesheet" href="css/etel-design-v4.css?v=4.1">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
-<script src="js/pay-theme.js?v=2"></script>
-<script src="js/pay-desktop.js?v=1"></script>
+<script src="js/pay-theme.js?v=3"></script>
+<script src="js/pay-desktop.js?v=3"></script>
 <link rel="stylesheet" href="css/pay-polish.css?v=1">
 <script defer src="js/pay-icons.js?v=1"></script>
 <script src="js/pay-balance.js?v=1"></script>
 <script defer src="js/pay-alerts.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
 <body>
@@ -56,7 +53,7 @@
   <!-- Greeting -->
   <div class="greeting safe-top" style="padding-top:max(18px,env(safe-area-inset-top,18px))">
     <div style="display:flex;align-items:center;gap:10px">
-      <img src="icons/logo.png" alt="ኢE" style="width:38px;height:38px;border-radius:10px;box-shadow:0 2px 10px rgba(212,168,67,.3)">
+      <img src="icons/logo.png" alt="ETEL Pay" style="width:38px;height:38px;border-radius:10px;box-shadow:0 2px 10px rgba(212,168,67,.3)">
       <div class="greeting-text">
         <h2 id="greet-name">Good day 👋</h2>
         <p id="greet-sub">ሀዋሳ · Hawassa</p>
@@ -64,7 +61,6 @@
     </div>
     <div style="display:flex;align-items:center;gap:10px">
       <span data-etel-lang-host style="display:inline-flex;align-items:center"></span>
-      <div class="live-dot" id="live-dot" style="display:none">LIVE</div>
       <button class="ep-icon-btn" id="upd-btn" onclick="EP_CORE.nav('updater')" style="display:none;font-size:16px" title="Updater">⬆</button>
       <button class="ep-avatar" id="avatar-btn" onclick="EP_CORE.nav('profile')">👤</button>
     </div>
@@ -225,7 +221,7 @@
 
 <div id="ep-toast"></div>
 
-<script src="js/config.js?v=4.1"></script>
+<script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
 <script>
@@ -241,7 +237,7 @@ EP_CORE.onReady(async function(){
   // Greeting
   const hr = new Date().getHours();
   const greetKeys = hr<12?'morning':hr<17?'afternoon':'evening';
-  const greets = {morning:{en:'Good morning 🌅',am:'እንደምን አደሩ 🌅'},afternoon:{en:'Good afternoon ☀️',am:'ጤና ይሁንልዎ ☀️'},evening:{en:'Good evening 🌙',am:'ጤና ይሁንልዎ 🌙'}};
+  const greets = {morning:{en:'Good morning',am:'እንደምን አደሩ'},afternoon:{en:'Good afternoon',am:'ጤና ይሁንልዎ'},evening:{en:'Good evening',am:'ጤና ይሁንልዎ'}};
   const gk = greets[greetKeys];
   document.getElementById('greet-name').textContent = gk[EP_CORE.getLang()]||gk.en;
 
@@ -270,7 +266,6 @@ async function loadBalance(){
       if(balEl){balEl.textContent=EP_CORE.numFmt(j.data.etb||j.data.balance_etb||0);balEl.classList.add('ep-data-fade');}
       if(usdEl){usdEl.textContent='≈ '+EP_CORE.numFmt(j.data.usd||j.data.balance_usd||0)+' USD';usdEl.classList.add('ep-data-fade');}
       document.getElementById('wallet-status').style.display='inline-flex';
-      document.getElementById('live-dot').style.display='flex';
       if(j.data.is_admin){
         document.getElementById('upd-btn').style.display='flex';
         document.getElementById('admin-topup-box').style.display='block';
@@ -378,8 +373,8 @@ async function adminTopup(){
   }catch(e){ restore(); EP_CORE.toast('Error','err'); }
 }
 </script>
-<script src="js/devpanel.js"></script>
-<script src="js/desktop-shell.js"></script>
+<script src="js/devpanel.js?v=2"></script>
+<script src="js/desktop-shell.js?v=2"></script>
     </div><!-- /app -->
   </div><!-- /ep-desktop-main -->
 </div><!-- /ep-desktop-wrap -->
@@ -429,7 +424,7 @@ EP_CORE.onReady(async function(){
   // Greeting
   const hr = new Date().getHours();
   const greetKeys = hr<12?'morning':hr<17?'afternoon':'evening';
-  const greets = {morning:{en:'Good morning 🌅',am:'እንደምን አደሩ 🌅'},afternoon:{en:'Good afternoon ☀️',am:'ጤና ይሁንልዎ ☀️'},evening:{en:'Good evening 🌙',am:'ጤና ይሁንልዎ 🌙'}};
+  const greets = {morning:{en:'Good morning',am:'እንደምን አደሩ'},afternoon:{en:'Good afternoon',am:'ጤና ይሁንልዎ'},evening:{en:'Good evening',am:'ጤና ይሁንልዎ'}};
   const gk = greets[greetKeys];
   document.getElementById('greet-name').textContent = gk[EP_CORE.getLang()]||gk.en;
 
@@ -458,7 +453,6 @@ async function loadBalance(){
       if(balEl){balEl.textContent=EP_CORE.numFmt(j.data.etb||j.data.balance_etb||0);balEl.classList.add('ep-data-fade');}
       if(usdEl){usdEl.textContent='≈ '+EP_CORE.numFmt(j.data.usd||j.data.balance_usd||0)+' USD';usdEl.classList.add('ep-data-fade');}
       document.getElementById('wallet-status').style.display='inline-flex';
-      document.getElementById('live-dot').style.display='flex';
       if(j.data.is_admin){
         document.getElementById('upd-btn').style.display='flex';
         document.getElementById('admin-topup-box').style.display='block';
@@ -566,8 +560,8 @@ async function adminTopup(){
   }catch(e){ restore(); EP_CORE.toast('Error','err'); }
 }
 </script>
-<script src="js/devpanel.js"></script>
-<script src="js/desktop-shell.js"></script>
+<script src="js/devpanel.js?v=2"></script>
+<script src="js/desktop-shell.js?v=2"></script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>

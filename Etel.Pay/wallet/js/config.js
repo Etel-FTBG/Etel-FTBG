@@ -1,10 +1,10 @@
 /**
- * ኢE Pay — Config
+ * ETEL Pay — Config
  * Single source of truth. Edit this file to change endpoints.
  */
 const EP_CONFIG = {
   version: '1.0.1',
-  name:    'ኢE Pay',
+  name:    'ETEL Pay',
   nameEn:  'ETEL Pay',
 
   // Base URL of this wallet folder (auto-detect)
@@ -60,7 +60,7 @@ const EP_CONFIG = {
       create_pin: 'Create PIN',
       confirm_pin:'Confirm PIN',
       already:    'Already have a wallet?',
-      new_wallet: 'New to ኢE Pay?',
+      new_wallet: 'New to ETEL Pay?',
       scan_qr:    'Scan QR',
       my_qr:      'My QR code',
       pay_request:'Payment request',

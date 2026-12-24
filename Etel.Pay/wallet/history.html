@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#D4A843">
-<title>ኢE Pay — History</title>
+<title>ETEL Pay — History</title>
 <link rel="manifest" href="manifest.php">
 <link rel="stylesheet" href="css/pay.css">
 <style>
@@ -216,11 +216,11 @@
 </style>
     <link rel="stylesheet" href="css/etel-design-v4.css?v=4.1">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
-<script src="js/pay-theme.js?v=2"></script>
-<script src="js/pay-desktop.js?v=1"></script>
+<script src="js/pay-theme.js?v=3"></script>
+<script src="js/pay-desktop.js?v=3"></script>
 <link rel="stylesheet" href="css/pay-polish.css?v=1">
 <script defer src="js/pay-icons.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
 <body>
@@ -316,7 +316,7 @@
 
 <div id="ep-toast"></div>
 
-<script src="js/config.js?v=4.1"></script>
+<script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -328,9 +328,9 @@ let _page     = 0;
 let _hasMore  = false;
 
 /* ── Cross-company linkage ──────────────────────────────────────
-   EtelPay is the shared wallet behind every Etel Group app. Some
+   ETEL Pay is the shared wallet behind every Etel Group app. Some
    transactions are pure wallet-to-wallet moves (send/receive/NFC
-   tap-to-pay), but others are settled on EtelPay's behalf by a
+   tap-to-pay), but others are settled on ETEL Pay's behalf by a
    sibling company through its own server-to-server bridge:
      - EtelGebeya's escrow release/refund (partner: gebeya/etelgebeya)
      - Delivery & Ride driver payouts / cashouts (partner: delivery)
@@ -347,9 +347,9 @@ const PARTNER_INFO = {
     svg:'<rect x="1" y="7" width="14" height="10" rx="1.5"/><path d="M15 10h4l3 3.5V17h-2"/><circle cx="6" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/>',
     note:'Settled by the Etel Delivery & Ride driver-payout bridge.' }
 };
-const PARTNER_DEFAULT = { cls:'co-pay', label:'EtelPay',
+const PARTNER_DEFAULT = { cls:'co-pay', label:'ETEL Pay',
   svg:'<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/>',
-  note:'Direct EtelPay wallet transfer — no other company involved.' };
+  note:'Direct ETEL Pay wallet transfer — no other company involved.' };
 
 function partnerInfo(tx){
   const key = (tx.partner||'').toLowerCase().trim();
@@ -541,7 +541,7 @@ function buildReceiptHtml(tx){
     <div class="rcpt-band">
       <div class="rcpt-mark">ኢE</div>
       <div class="rcpt-org">ETEL GROUP</div>
-      <div class="rcpt-sub">ኢE Pay — Wallet Transaction Receipt</div>
+      <div class="rcpt-sub">ETEL Pay — Wallet Transaction Receipt</div>
       <div class="rcpt-status">${EP_CORE.esc(receiptStatus(tx))}</div>
     </div>
     <div class="rcpt-body">
@@ -554,7 +554,7 @@ function buildReceiptHtml(tx){
       <div class="rcpt-sec-title">Company Information</div>
       <div class="rcpt-grid">
         <div class="rcpt-field"><b>Company</b>Etel Group</div>
-        <div class="rcpt-field"><b>Service</b>EtelPay Digital Wallet</div>
+        <div class="rcpt-field"><b>Service</b>ETEL Pay</div>
         <div class="rcpt-field"><b>Country / City</b>Ethiopia, Hawassa</div>
         <div class="rcpt-field"><b>Website</b>ethelmarket.com</div>
       </div>
@@ -589,7 +589,7 @@ function buildReceiptHtml(tx){
       </div></div>
     </div>
     <div class="rcpt-foot">
-      EtelPay — Etel Group's trusted digital wallet · ethelmarket.com<br>
+      ETEL Pay — Etel Group · ethelmarket.com<br>
       This is a system-generated receipt and requires no signature.
     </div>
   </div>`;
@@ -684,7 +684,7 @@ async function downloadReceiptPdf(){
   doc.setFont('helvetica','bold'); doc.setFontSize(18);
   doc.text('ETEL GROUP', pw/2, 40, {align:'center'});
   doc.setFont('helvetica','normal'); doc.setFontSize(11);
-  doc.text("EtelPay - Wallet Transaction Receipt", pw/2, 60, {align:'center'});
+  doc.text("ETEL Pay - Wallet Transaction Receipt", pw/2, 60, {align:'center'});
   doc.setFontSize(10);
   doc.text(receiptStatus(tx), pw/2, 78, {align:'center'});
 
@@ -721,7 +721,7 @@ async function downloadReceiptPdf(){
   const me = EP_CORE.getPhone() || '—';
   section('Company Information');
   field('Company', 'Etel Group');
-  field('Service', 'EtelPay Digital Wallet');
+  field('Service', 'ETEL Pay');
   field('Country / City', 'Ethiopia, Hawassa');
   field('Website', 'ethelmarket.com');
   y += 6;
@@ -764,14 +764,14 @@ async function downloadReceiptPdf(){
 
   doc.setFont('helvetica','normal'); doc.setFontSize(8);
   doc.setTextColor(154,131,82);
-  doc.text("EtelPay - Etel Group's trusted digital wallet - ethelmarket.com", pw/2, y+10, {align:'center'});
+  doc.text("ETEL Pay - Etel Group - ethelmarket.com", pw/2, y+10, {align:'center'});
   doc.text('This is a system-generated receipt and requires no signature.', pw/2, y+22, {align:'center'});
 
-  doc.save(`EtelPay-Receipt-${txReference(tx)}.pdf`);
+  doc.save(`ETEL-Pay-Receipt-${txReference(tx)}.pdf`);
 }
 </script>
-<script src="js/devpanel.js"></script>
-<script src="js/desktop-shell.js"></script>
+<script src="js/devpanel.js?v=2"></script>
+<script src="js/desktop-shell.js?v=2"></script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>

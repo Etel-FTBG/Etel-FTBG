@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "ኢE Pay — Ethiopia's Digital Wallet",
-  "short_name": "ኢE Pay",
+  "name": "ETEL Pay",
+  "short_name": "ETEL Pay",
   "description": "Fast, secure digital payments for Ethiopia. Send money, receive QR payments, manage your wallet.",
   "start_url": "login.html",
   "scope": "./",

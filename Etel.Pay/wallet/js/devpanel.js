@@ -1,5 +1,5 @@
 /**
- * ኢE Pay — DevPanel v1.0
+ * ETEL Pay — DevPanel v1.0
  * In-app console + network monitor (no DevTools needed)
  * Activated by tapping the ኢE logo 5× fast, or via EP_DEV.open()
  * PHP 5.6+ server — no transpilation needed on client side
@@ -120,10 +120,6 @@
       '.ep-net-dur{color:#888;font-size:11px;text-align:right}',
       '.ep-net-sz{color:#555;font-size:10px;text-align:right}',
       '.ep-dev-empty{text-align:center;padding:40px;color:#444;font-size:12px}',
-      '#ep-dev-badge{position:fixed;bottom:90px;right:14px;z-index:99998;width:32px;height:32px;',
-      'border-radius:50%;background:#D4A843;color:#000;font-size:11px;font-weight:900;',
-      'display:none;align-items:center;justify-content:center;cursor:pointer;',
-      'box-shadow:0 2px 12px rgba(212,168,67,.5);border:none}',
     ].join('');
     document.head.appendChild(style);
 
@@ -141,14 +137,6 @@
     ].join('');
     document.body.appendChild(_panel);
 
-    // Floating badge (error count) — starts hidden, shows only when errors exist
-    var badge = document.createElement('button');
-    badge.id = 'ep-dev-badge';
-    badge.title = 'Open DevPanel (errors detected)';
-    badge.innerHTML = '0';
-    badge.style.display = 'none';
-    badge.onclick = function() { EP_DEV.open(); };
-    document.body.appendChild(badge);
   }
 
   /* ── Render ───────────────────────────────────────────────── */
@@ -156,19 +144,6 @@
     if (!_panel) return;
     var body = document.getElementById('ep-dev-body');
     if (!body) return;
-
-    // Update badge
-    var errCount = _logs.filter(function(l){ return l.type === 'error'; }).length +
-                   _network.filter(function(n){ return n.ok === false; }).length;
-    var badge = document.getElementById('ep-dev-badge');
-    if (badge) {
-      if (errCount > 0) {
-        badge.style.display = 'flex';
-        badge.innerHTML = errCount > 99 ? '99+' : errCount;
-      } else {
-        badge.style.display = 'none';
-      }
-    }
 
     if (!_panel.classList.contains('open')) return;
 

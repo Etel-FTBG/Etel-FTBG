@@ -1,6 +1,6 @@
 <?php
 /**
- * ኢE Pay — Standalone Wallet API v1.0
+ * ETEL Pay — Standalone Wallet API v1.0
  * Pure PHP/MySQL · PHP 5.6+ · cPanel shared hosting
  * Mirrors the WP REST endpoints so the same JS frontend works
  * against BOTH this file and the WP plugin.
@@ -124,7 +124,7 @@ if (ep_is_placeholder(EP_DB_PASS)) {
     }
     echo json_encode(array(
         'success' => false,
-        'data'    => array('message' => 'ኢE Pay: Database not configured. Set DB_PASS in api/.env'),
+        'data'    => array('message' => 'ETEL Pay: Database not configured. Set DB_PASS in api/.env'),
         'diag'    => array(
             'env_file_present' => file_exists($_ep_env_file),
             'db_name'          => EP_DB_NAME  ?: '(empty)',
@@ -145,7 +145,7 @@ if (ep_is_placeholder(EP_SECRET)) {
     }
     echo json_encode(array(
         'success' => false,
-        'data'    => array('message' => 'EtelPay: EP_SECRET is not configured. Set EP_SECRET in api/.env'),
+        'data'    => array('message' => 'ETEL Pay: EP_SECRET is not configured. Set EP_SECRET in api/.env'),
     ));
     exit;
 }
@@ -411,6 +411,7 @@ require_once __DIR__ . '/etelid_kyc.php';   // EtelID bridge (must load before e
 require_once __DIR__ . '/chapa_lib.php';
 require_once __DIR__ . '/etelid_sso.php';   // what happens after EtelID says who the member is (password way and hand-off way)
 require_once __DIR__ . '/ep_pin.php';   // wallet PIN check + account lockout
+require_once __DIR__ . '/ep_limit.php';  // the daily send limit
 require_once __DIR__ . '/ep_r1.php';
 require_once __DIR__ . '/ep_r2.php';
 require_once __DIR__ . '/ep_r3.php';

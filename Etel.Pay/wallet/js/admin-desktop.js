@@ -1,5 +1,5 @@
 /**
- * ኢE Pay - admin console enhancements (additive; no change to any admin action or money logic).
+ * ETEL Pay - admin console enhancements (additive; no change to any admin action or money logic).
  *  - icons for the section tabs (vector, replacing emoji) and clearer names
  *  - on wide screens the tabs become a left rail (layout is in css/admin-desktop.css)
  *  - section titles, "Last updated" + Refresh, auto-refresh of the dashboard every 60 s while visible
@@ -51,7 +51,7 @@
     if (!$('adm-brand')) {
       var b = document.createElement('div');
       b.id = 'adm-brand';
-      b.innerHTML = '<img src="icons/logo.png" alt="" width="40" height="40"><div><b>ኢE Pay</b><span>Admin console</span></div>';
+      b.innerHTML = '<img src="icons/logo.png" alt="" width="40" height="40"><div><b>ETEL Pay</b><span>Admin console</span></div>';
       document.body.appendChild(b);
     }
     // header: last updated + refresh

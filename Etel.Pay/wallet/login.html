@@ -8,13 +8,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ኢE Pay">
-<title>ኢE Pay — Sign In</title>
-<meta name="description" content="Etel Pay is the Etel Group wallet. Sign in with your phone number or Etel code to send money, pay and see your history.">
+<meta name="apple-mobile-web-app-title" content="ETEL Pay">
+<title>ETEL Pay — Sign In</title>
+<meta name="description" content="ETEL Pay is the Etel Group wallet. Sign in with your phone number or Etel code to send money, pay and see your history.">
 <link rel="canonical" href="https://pay.etel.et/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Etel Pay">
-<meta property="og:title" content="Etel Pay - sign in">
+<meta property="og:site_name" content="ETEL Pay">
+<meta property="og:title" content="ETEL Pay - sign in">
 <meta property="og:description" content="The Etel Group wallet: send money, pay and see your history.">
 <meta property="og:url" content="https://pay.etel.et/">
 <link rel="manifest" href="manifest.php">
@@ -27,7 +27,7 @@
 
 <style>
 /* ════════════════════════════════════════════════════════
-   ኢE PAY — Premium Login v5.0
+   ETEL PAY — Premium Login v5.0
    World: Etel Group carbon+gold medallion (matches ETEL Driver)
    ════════════════════════════════════════════════════════ */
 
@@ -369,22 +369,23 @@ html, body { overflow-x:hidden; max-width:100%; }
 </style>
     <link rel="stylesheet" href="css/etel-design-v4.css?v=5.0">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
-<script src="js/pay-theme.js?v=2"></script>
-<script src="js/pay-desktop.js?v=2"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<script src="js/pay-theme.js?v=3"></script>
+<script src="js/pay-desktop.js?v=3"></script>
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
 <body>
 
 <div class="ep-auth-page">
-  <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Etel Pay - sign in to your wallet</h1>
+  <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">ETEL Pay - sign in to your wallet</h1>
   <div class="ep-glow"></div>
   <button class="ep-lang-btn" id="ep-lang-btn" type="button" aria-label="Change language">አማ</button>
+  <div class="ep-theme-slot" style="position:absolute;top:12px;left:14px;z-index:30"></div>
 
   <div class="ep-medal-wrap">
 
     <!-- ── Ornate gold medallion, drawn — echoes the ETEL Driver coin badge ── -->
-    <svg class="ep-medal" viewBox="0 0 300 300" role="img" aria-label="ኢE Pay coin emblem">
+    <svg class="ep-medal" viewBox="0 0 300 300" role="img" aria-label="ETEL Pay coin emblem">
       <defs>
         <path id="medalArcTop" d="M 40,150 A 110,110 0 0 1 260,150" fill="none"/>
         <path id="medalArcBot" d="M 260,160 A 110,110 0 0 1 40,160" fill="none"/>
@@ -437,12 +438,12 @@ html, body { overflow-x:hidden; max-width:100%; }
         <textPath href="#medalArcTop" startOffset="50%" text-anchor="middle">ETEL GROUP · HAWASSA</textPath>
       </text>
       <text font-family="Noto Sans Ethiopic, sans-serif" font-size="11" font-weight="700" fill="#C8960C">
-        <textPath href="#medalArcBot" startOffset="50%" text-anchor="middle">ኢትዮጵያ · ኢትኤል ክፍያ</textPath>
+        <textPath href="#medalArcBot" startOffset="50%" text-anchor="middle">ኢትዮጵያ · ETEL PAY</textPath>
       </text>
 
       <!-- center mark -->
       <text x="150" y="150" font-family="Noto Sans Ethiopic, sans-serif" font-size="58" font-weight="700"
-        fill="#F2CC6B" text-anchor="middle" dominant-baseline="central" opacity=".95">ኢE</text>
+        fill="#F2CC6B" text-anchor="middle" dominant-baseline="central" opacity=".95">ETEL</text>
       <text x="150" y="192" font-family="Syne, sans-serif" font-size="12" font-weight="800" letter-spacing="4"
         fill="#D4AF37" text-anchor="middle">PAY</text>
 
@@ -457,8 +458,8 @@ html, body { overflow-x:hidden; max-width:100%; }
       <div class="ep-auth-holo"></div>
 
       <div class="ep-auth-head">
-        <div class="ep-auth-org" id="auth-org">ኢE · Etel Group · Hawassa</div>
-        <div class="ep-auth-title" id="auth-title">ኢE Pay</div>
+        <div class="ep-auth-org" id="auth-org">Etel Group · Hawassa</div>
+        <div class="ep-auth-title" id="auth-title">ETEL Pay</div>
         <div class="ep-auth-subtitle" id="auth-subtitle">Sign in to your digital wallet</div>
       </div>
 
@@ -531,7 +532,7 @@ html, body { overflow-x:hidden; max-width:100%; }
       </div>
 
       <div class="ep-auth-foot">
-        ኢE Pay v2.0 · ethelmarket.com · Etel Group · <span id="foot-year">2026</span>
+        ETEL Pay v2.0 · ethelmarket.com · Etel Group · <span id="foot-year">2026</span>
       </div>
     </div>
   </div>
@@ -542,12 +543,12 @@ html, body { overflow-x:hidden; max-width:100%; }
 <div id="brand-desc" style="display:none"></div>
 
 <!-- Scripts -->
-<script src="js/config.js?v=4.1"></script>
+<script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.1"></script>
 <script src="js/etel-2fa.js?v=1"></script>
 <script src="js/core.js?v=4.3"></script>
 <script src="js/pay-sso.js?v=2"></script>
-<script src="js/desktop-shell.js"></script>
+<script src="js/desktop-shell.js?v=2"></script>
 
 <script>
 /* ── Surface any real JS error directly in the UI so it's visible
@@ -594,19 +595,19 @@ function showOk(msg) {
 var STRINGS = {
   en: {
     feat1:'Instant transfers across Ethiopia', feat2:'EtelID-secured, KYC-verified', feat3:'Telebirr & bank top-up',
-    org:'ኢE · Etel Group · Hawassa', title:'ኢE Pay', subtitle:'Sign in to your digital wallet',
+    org:'Etel Group · Hawassa', title:'ETEL Pay', subtitle:'Sign in to your digital wallet',
     tabLogin:'Sign In', tabReg:'Create Wallet',
     lblPhone:'Phone Number or Etel Code', lblPin:'EtelID Password',
     btnCreate:'Create Wallet', btnEtelId:'Sign in with EtelID',
-    brandDesc:"Ethiopia's trusted digital payment wallet — send, receive and top up instantly."
+    brandDesc:"Send, receive and top up."
   },
   am: {
     feat1:'ፈጣን ዝውውር በኢትዮጵያ', feat2:'በEtelID የተጠበቀ፣ KYC የተረጋገጠ', feat3:'ቴሌብር እና ባንክ ቅድሚያ ክፍያ',
-    org:'ኢE · ኢትኤል ቡድን · ሃዋሳ', title:'ኢE ክፍያ', subtitle:'ወደ ዲጂታል ቦርሳዎ ይግቡ',
+    org:'ኢትኤል ቡድን · ሃዋሳ', title:'ETEL Pay', subtitle:'ወደ ዲጂታል ቦርሳዎ ይግቡ',
     tabLogin:'ግባ', tabReg:'ቦርሳ ፍጠር',
     lblPhone:'ስልክ ቁጥር ወይም Etel Code', lblPin:'የEtelID የይለፍ ቃል',
     btnCreate:'ቦርሳ ፍጠር', btnEtelId:'በEtelID ግባ',
-    brandDesc:'የኢትዮጵያ ዲጂታል ክፍያ ቦርሳ — ቅጽበታዊ ዝውውር፣ ቅድሚያ ክፍያ።'
+    brandDesc:'ገንዘብ ይላኩ፣ ይቀበሉ፣ ይሙሉ።'
   }
 };
 

@@ -1,12 +1,12 @@
 /**
- * ኢE Pay Service Worker v1.1
+ * ETEL Pay Service Worker v1.1
  * Cache strategy:
  *   Shell (HTML/CSS/JS) → Cache-first
  *   API calls           → Network-first, no cache
  *   Navigation          → Network-first → offline.html fallback
  */
 
-const CACHE     = 'etelpay-v32';   // bumped: Etel apps button
+const CACHE     = 'etelpay-v33';   // bumped: Y0 (send limit, one name, no floating buttons)
 //   // bumped: PIN prompt + escaping in core.js/api.js, on top of the theme files
 const PRECACHE  = [
   './login',

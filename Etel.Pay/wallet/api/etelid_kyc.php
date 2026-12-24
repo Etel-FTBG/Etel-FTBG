@@ -1,6 +1,6 @@
 <?php
 /**
- * EtelPay - EtelID KYC Bridge v1.0
+ * ETEL Pay - EtelID KYC Bridge v1.0
  * PHP 5.6+ / cPanel - pure curl, zero WP dependency
  * Place at: Etel.Pay/wallet/api/etelid_kyc.php
  *
@@ -57,7 +57,7 @@ function etelid_authenticate($phone,$pin,$totp=''){
     if ($totp !== '') $req['totp_code'] = $totp;
     return etelid_call('service/authenticate',$req);
 }
-/* The member's own choice "Etel Pay asks for my PIN, not the 6-digit code" (EtelID service/pay_2fa_mode).
+/* The member's own choice "ETEL Pay asks for my PIN, not the 6-digit code" (EtelID service/pay_2fa_mode).
    mode: status | skip | ask. skip needs the password AND a valid code, ask needs only the password; EtelID checks both.
    Returns array(http status, array to send back as JSON). A missing code or a wrong one is answered like the sign-in does
    (401 with requires_2fa) so the payment boxes can ask for it. */
@@ -108,7 +108,7 @@ function ep_sync_etelid_kyc($uid,$phone){
     // Limited (Ride-only) EtelID: simplified Quick Register, no photo / Fayda ID on file yet.
     if(!empty($m['profile_limited'])) return array(
         'success'=>false,
-        'message'=>'Your Etel-ID is limited to Ride. Add your profile photo and both sides of your Fayda ID in the EtelID portal to unlock Etel Pay.',
+        'message'=>'Your Etel-ID is limited to Ride. Add your profile photo and both sides of your Fayda ID in the EtelID portal to unlock ETEL Pay.',
         'portal_url'=>'https://ethelmarket.com/EtelId/portal',
     );
     $st=strtolower(isset($m['status'])?$m['status']:'');

@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#D4A843">
-<title>ኢE Pay — Admin</title>
+<title>ETEL Pay — Admin</title>
 <link rel="manifest" href="manifest.php">
 <link rel="stylesheet" href="css/pay.css">
 <style>
@@ -21,9 +21,6 @@
 .admin-panel{display:none;padding:16px 20px 80px}
 .admin-panel.active{display:block}
 /* ── Live badge ─────────────────────────────────────────────── */
-.live-badge{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ok);letter-spacing:.5px}
-.live-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ok);animation:lp 2s ease-in-out infinite}
-@keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
 /* ── Users ──────────────────────────────────────────────────── */
 .user-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(212,168,67,.07);cursor:pointer}
 .user-row:last-child{border-bottom:none}.user-row:active{background:var(--glass)}
@@ -95,8 +92,8 @@
 </style>
     <link rel="stylesheet" href="css/etel-design-v4.css?v=4.1">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
-<script src="js/pay-theme.js?v=2"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<script src="js/pay-theme.js?v=3"></script>
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/admin-desktop.css?v=1">
 </head>
 <body>
@@ -106,7 +103,7 @@
   <div class="ep-header safe-top">
     <button class="ep-header-back" onclick="EP_CORE.nav('profile')">←</button>
     <span class="ep-header-title">Admin Panel</span>
-    <div class="live-badge">LIVE</div>
+    <div class="ep-theme-slot"></div>
   </div>
 
   <!-- Tabs -->
@@ -369,7 +366,7 @@
 
 <div id="ep-toast"></div>
 
-<script src="js/config.js?v=4.1"></script>
+<script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
 <script>
@@ -716,7 +713,7 @@ async function loadSettings(){
     const s=j.data||{};
     document.getElementById('settings-body').innerHTML=`
       <div class="ep-card">
-        <div class="ep-field"><label class="ep-label" for="s-name">Platform name</label><input class="ep-input" id="s-name"  type="text"  value="${EP_CORE.esc(s.platform_name||'ኢE Pay')}"></div>
+        <div class="ep-field"><label class="ep-label" for="s-name">Platform name</label><input class="ep-input" id="s-name"  type="text"  value="${EP_CORE.esc(s.platform_name||'ETEL Pay')}"></div>
         <div class="ep-field"><label class="ep-label" for="s-phone">Support phone</label><input class="ep-input" id="s-phone" type="tel"   value="${EP_CORE.esc(s.support_phone||'')}"></div>
         <div class="ep-field"><label class="ep-label" for="s-email">Support email</label><input class="ep-input" id="s-email" type="email" value="${EP_CORE.esc(s.support_email||'')}"></div>
         <div class="ep-field"><label class="ep-label" for="s-admins">Admin phones (comma-separated)</label><input class="ep-input" id="s-admins" type="text" value="${EP_CORE.esc(s.admin_phones||'')}"></div>
@@ -977,8 +974,8 @@ async function deleteBackup(name){
   }catch(e){EP_CORE.toast('Error','err');}
 }
 </script>
-<script src="js/devpanel.js"></script>
-<script src="js/desktop-shell.js"></script>
-<script src="js/admin-desktop.js?v=1"></script>
+<script src="js/devpanel.js?v=2"></script>
+<script src="js/desktop-shell.js?v=2"></script>
+<script src="js/admin-desktop.js?v=2"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ኢE Pay — Top Up</title>
+<title>ETEL Pay — Top Up</title>
 <link rel="manifest" href="manifest.php">
 <link rel="stylesheet" href="css/pay.css">
 <style>
@@ -14,6 +14,7 @@
 .tu-opt{display:flex;align-items:center;gap:14px;padding:16px;border:2px solid var(--gold-brd);
   border-radius:14px;cursor:pointer;transition:.2s;background:var(--glass)}
 .tu-opt.active,.tu-opt:hover{border-color:var(--gold);background:rgba(212,168,67,.08)}
+.tu-off{border-style:dashed;cursor:default}
 .tu-opt-icon{font-size:28px;width:44px;text-align:center;flex-shrink:0}
 .tu-opt-info h4{font-size:14px;font-weight:600;color:var(--text);margin:0 0 2px}
 .tu-opt-info p{font-size:12px;color:var(--text-3);margin:0}
@@ -33,11 +34,11 @@
 </style>
     <link rel="stylesheet" href="css/etel-design-v4.css?v=4.1">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
-<script src="js/pay-theme.js?v=2"></script>
-<script src="js/pay-desktop.js?v=1"></script>
+<script src="js/pay-theme.js?v=3"></script>
+<script src="js/pay-desktop.js?v=3"></script>
 <link rel="stylesheet" href="css/pay-polish.css?v=1">
 <script defer src="js/pay-icons.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
 <body>
@@ -69,10 +70,10 @@
       <!-- Method -->
       <div class="ep-label mb-8">Payment Method</div>
       <div class="tu-method">
-        <div class="tu-opt" id="m-chapa" onclick="selectMethod('chapa')">
+        <div class="tu-opt tu-off" id="m-chapa" aria-disabled="true" onclick="selectMethod('chapa')">
           <div class="tu-opt-icon">💳</div>
           <div class="tu-opt-info"><h4>Chapa</h4><p>Pay online: Telebirr, CBE Birr, banks, cards</p></div>
-          <span class="tu-badge">INSTANT</span>
+          <span class="tu-badge" id="chapa-badge">Coming soon</span>
         </div>
         <div class="tu-opt active" id="m-telebirr" onclick="selectMethod('telebirr')">
           <div class="tu-opt-icon">📱</div>
@@ -89,7 +90,7 @@
         </div>
         <div class="tu-opt" id="m-etelpay" onclick="selectMethod('etelpay')">
           <div class="tu-opt-icon">🤝</div>
-          <div class="tu-opt-info"><h4>ኢE Pay Admin</h4><p>Cash or in-person to an admin</p></div>
+          <div class="tu-opt-info"><h4>ETEL Pay Admin</h4><p>Cash or in-person to an admin</p></div>
         </div>
       </div>
 
@@ -123,19 +124,32 @@
 </div>
 
 <div id="ep-toast"></div>
-<script src="js/config.js?v=4.1"></script>
+<script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
-<script src="js/devpanel.js"></script>
+<script src="js/devpanel.js?v=2"></script>
 <script>
 var _method = 'telebirr';
 var _ref    = '';
 var _lang   = 'en';
+var _chapaLive = false;   // only the server can switch Chapa on
+
+async function loadTopupOptions() {
+  try {
+    var j = await EP_API.call('ep_topup_options');
+    if (!(j.success && j.data && j.data.chapa)) return;
+    _chapaLive = true;
+    var el = document.getElementById('m-chapa');
+    el.classList.remove('tu-off'); el.removeAttribute('aria-disabled');
+    document.getElementById('chapa-badge').style.display = 'none';
+  } catch (e) { /* stays Coming soon */ }
+}
 
 EP_CORE.onReady(function() {
   if (!EP_CORE.requireAuth()) return;
   _lang = EP_CORE.getLang();
   EP_CORE.initLangToggle();
+  loadTopupOptions();
   var cref = new URLSearchParams(window.location.search).get('chapa_ref');
   if (cref) checkChapa(cref, 0);
 });
@@ -163,6 +177,7 @@ async function checkChapa(ref, tries) {
 function setAmt(v) { document.getElementById('tu-amount').value = v; }
 
 function selectMethod(m) {
+  if (m === 'chapa' && !_chapaLive) { EP_CORE.toast('Chapa is coming soon'); return; }
   _method = m;
   ['chapa','telebirr','cbe','bank','etelpay'].forEach(function(x){
     document.getElementById('m-'+x).classList.toggle('active', x===m);
@@ -208,7 +223,7 @@ function getSteps(amt) {
     'Save your receipt and tap "I\'ve Sent the Money" below',
   ];
   if (_method==='etelpay') return [
-    'Meet or contact an ኢE Pay admin in person',
+    'Meet or contact an ETEL Pay admin in person',
     'Hand over <strong>ETB '+amt.toLocaleString()+'</strong> in cash (or agree on another way to pay them directly)',
     'Tell them your reference number: <strong>'+ref+'</strong>',
     'Once they have the cash, tap "I\'ve Sent the Money" below — an admin will verify and credit your wallet',
@@ -250,7 +265,7 @@ function resetForm() {
   document.getElementById('tu-btn').style.display='block';
 }
 </script>
-<script src="js/desktop-shell.js"></script>
+<script src="js/desktop-shell.js?v=2"></script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>
