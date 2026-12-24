@@ -107,7 +107,7 @@ foreach ( $more_apps as $h_ma ) {
   <a data-view="card" href="#card" onclick="return eidView('card')"><?php echo EtelID_UI::icon( 'idcard' ); ?><span>Card</span></a>
   <a data-view="apps" href="#eid-apps" onclick="return eidView('home','eid-apps')"><?php echo EtelID_UI::icon( 'grid' ); ?><span>Apps</span></a>
   <a data-view="security" href="#security" onclick="return eidView('security')"><?php echo EtelID_UI::icon( 'shield' ); ?><span>Security</span></a>
-  <a data-view="profile" href="<?php echo esc_url( home_url( '/profile/' ) ); ?>"><?php echo EtelID_UI::icon( 'user' ); ?><span>Profile</span></a>
+  <a data-view="profile" href="#profile" onclick="return eidView('profile')"><?php echo EtelID_UI::icon( 'user' ); ?><span>Profile</span></a>
 </nav>
 
 <?php $h_cd = EtelID_Card::data( $member, 'owner' ); ?>

@@ -6,20 +6,27 @@
     var a = document.querySelectorAll('.eid-home-tabs a');
     for (var i = 0; i < a.length; i++) a[i].classList.toggle('on', a[i].getAttribute('data-view') === view);
   }
-  var HASH = { card: '#card', security: '#security' };
+  var HASH = { card: '#card', security: '#security', profile: '#profile' };
   window.eidView = function (view, anchor) {
     root.setAttribute('data-eid-view', view);
     tabs(view);
     var h = HASH[view] || '';
     if (h) { if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h); }
-    else if (location.hash === '#card' || location.hash === '#security') history.replaceState(null, '', location.pathname + location.search);
+    else if (location.hash === '#card' || location.hash === '#security' || location.hash === '#profile') history.replaceState(null, '', location.pathname + location.search);
     var el = anchor ? document.getElementById(anchor) : null;
     if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
     return false;
   };
-  function fromHash() { return location.hash === '#card' ? 'card' : (location.hash === '#security' ? 'security' : 'home'); }
+  function fromHash() { return location.hash === '#card' ? 'card' : (location.hash === '#security' ? 'security' : (location.hash === '#profile' ? 'profile' : 'home')); }
   window.addEventListener('hashchange', function () { window.eidView(fromHash()); });
   if (fromHash() !== 'home') window.eidView(fromHash()); else tabs('home');
+
+  /* Open "More tools" and scroll to one of its parts (until those parts move into the new pages). */
+  window.eidOpenMore = function (id) {
+    window.eidView('home');
+    var m = document.getElementById('eid-more'); if (m) m.open = true;
+    var e = document.getElementById(id); if (e) e.scrollIntoView();
+  };
 
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.eidFlip = function () {

@@ -43,9 +43,7 @@ $days_left    = $expiry_ts ? max(0, round(($expiry_ts - time()) / 86400)) : 0;
 $expiry_warn  = $days_left > 0 && $days_left < 90;
 
 /* Admin check */
-/* Strict admin check — only the member whose ID matches
- * etelid_admin_member_id in Settings sees admin tools.
- * Uses EtelID_Auth::is_site_admin() as single source of truth. */
+/* Strict admin check: only the member set in Settings (etelid_admin_member_id). */
 $is_admin = EtelID_Auth::is_site_admin( $member );
 /* Data for the in-portal Fayda Quick Register modal (admin only — no
  * point loading these for the ~99% of visits that aren't the admin). */
@@ -733,7 +731,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">
 
-  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; ?>
+  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; ?>
 
   <details class="eid-more" id="eid-more"><summary>More tools</summary>
 
