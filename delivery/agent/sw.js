@@ -2,8 +2,8 @@
    Keeps the app shell, fonts and language files on the phone so the code and QR open without internet.
    API calls (api/boot.php) are NEVER cached: money and status always come from the server.
    Bump CACHE whenever any file in SHELL changes. */
-var CACHE = 'etel-agent-v37';
-var SHELL = ['./', 'index.html', 'app.css?v=12', 'app.js?v=32', 'premium.css?v=2', 'agent-frame.css?v=1', 'agent-home.css?v=1', 'agent-book.css?v=1', 'agent-code.css?v=1', 'agent-riders.css?v=1', 'agent-pay.css?v=1', 'pay.js?v=1', 'agent-partners.css?v=1', 'riders.js?v=1', 'dash.js?v=1', 'qr.js?v=1', '../js/etel-area.js?v=1', '../js/etel-2fa.js?v=3', '../js/etel-code-name.js?v=1', 'lang/am.json?v=32', 'lang/en.json?v=32', 'manifest.webmanifest', 'logo-128.webp', 'book.js?v=6', 'partners.js?v=8', 'logo-320.webp',
+var CACHE = 'etel-agent-v38';
+var SHELL = ['./', 'index.html', 'app.css?v=12', 'app.js?v=33', 'premium.css?v=2', 'agent-frame.css?v=1', 'agent-home.css?v=1', 'agent-book.css?v=1', 'agent-code.css?v=1', 'agent-riders.css?v=1', 'agent-pay.css?v=1', 'pay.js?v=1', 'agent-partners.css?v=1', 'agent-wait.css?v=1', 'wait.js?v=1', 'riders.js?v=1', 'dash.js?v=1', 'qr.js?v=1', '../js/etel-area.js?v=1', '../js/etel-2fa.js?v=3', '../js/etel-code-name.js?v=1', 'lang/am.json?v=33', 'lang/en.json?v=33', 'manifest.webmanifest', 'logo-128.webp', 'book.js?v=6', 'partners.js?v=8', 'logo-320.webp',
   '../icons/agent-icon-96.png', '../icons/agent-icon-192.png', '../icons/agent-icon-512.png', '../icons/agent-apple-touch-icon.png',
   '../fonts/noto-sans-ethiopic-400.woff2', '../fonts/noto-sans-ethiopic-700.woff2', '../fonts/outfit-400.woff2', '../fonts/outfit-700.woff2'];
 self.addEventListener('install', function (e) {

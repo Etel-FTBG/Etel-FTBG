@@ -152,7 +152,19 @@ function vApply() {
     '<p class="sub" style="margin-top:12px">' + esc(t('apply.age')) + '</p><div style="margin-top:16px"><button class="btn primary" type="submit" id="ab">' + ic('check') + esc(t('apply.send')) + '</button></div></form>' +
     '<div style="margin-top:12px"><button class="btn ghost" data-act="signout">' + esc(t('me.signout')) + '</button></div>');
 }
+/* "Application being checked" (timeline): loaded on demand (wait.js). Paused accounts and a failed load keep the plain card below. */
+function loadWait() {
+  if (S.waitLoading) return; S.waitLoading = true;
+  var sc = document.createElement('script'); sc.src = 'wait.js?v=1';
+  sc.onload = function () { S.waitLoading = false; if (S.view === 'wait') render(); };
+  sc.onerror = function () { S.waitLoading = false; S.waitFail = true; if (S.view === 'wait') render(); };
+  document.body.appendChild(sc);
+}
 function vWait() {
+  if (S.me.agent.status !== 'suspended') {
+    if (window.ETELWait) return window.ETELWait.view();
+    if (!S.waitFail) { loadWait(); return plain('<div class="stack" style="margin-top:24px"><div class="skel" style="height:40px"></div><div class="skel" style="height:220px"></div></div>'); }
+  }
   var st = S.me.agent.status, key = st === 'rejected' ? 'rejected' : (st === 'suspended' ? 'suspended' : 'pending');
   var off = key === 'pending' && S.me.program_enabled === false;
   return plain('<div class="card"><h1 style="margin-top:0">' + esc(t(off ? 'st.off.t' : 'st.' + key + '.t')) + '</h1><p class="sub">' + esc(t(off ? 'st.off.x' : 'st.' + key + '.x')) + '</p></div>' +
@@ -497,6 +509,6 @@ window.addEventListener('offline', function () { S.offline = true; if (S.me) ren
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.installEv = e; });
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* works without it */ }); });
 
-window.ETELAP = { API: API, api: api, t: t, esc: esc, ic: ic, S: S, shell: shell, toast: toast, fmt: fmt, count: count, render: render, when: when, closeSheet: closeSheet };
+window.ETELAP = { API: API, api: api, t: t, esc: esc, ic: ic, S: S, shell: shell, toast: toast, fmt: fmt, count: count, plain: plain, render: render, when: when, closeSheet: closeSheet };
 loadLang().then(function () { if (!ls(K.tok)) { S.view = 'login'; render(); } else loadMe(); }, function () { document.body.innerHTML = '<p style="padding:24px;color:#F5E6A3">Could not load. Please try again.</p>'; });
 })();
