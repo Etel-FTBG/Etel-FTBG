@@ -58,6 +58,7 @@
     else if (k === 'invite' && typeof window.openReferral === 'function') window.openReferral();
   }
   function openDoc(key) {
+    if (window.EtelDocs && typeof window.EtelDocs.open === 'function') { window.EtelDocs.open({ doc: key }); return; }   /* the new Documents pop-up (driver-docs.js) */
     if (typeof window.openComplianceDocuments !== 'function') return;
     try { window.openComplianceDocuments(); } catch (er) { return; }
     var tries = 0, tm = setInterval(function () {   /* the old list loads itself; press the Submit button of this document, once it is drawn */
