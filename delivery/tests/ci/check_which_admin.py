@@ -72,7 +72,7 @@ for f, app in (('EtelGebeya/admin-sso.js', 'gebeya'), ('EtelMadeya/assets/js/adm
     need(t, "Date.now() - last < 60000", f + ': no loop guard (once a minute)')
     need(t, 'else autoStart()', f + ': autoStart must run only when there is no code to redeem')
     need(t, 'app=' + app, f + ': wrong app')
-for f, v in (('EtelGebeya/admin.html', 'admin-sso.js?v=2'), ('EtelMadeya/admin/index.php', 'admin-sso.js?v=2'), ('Etel.Pay/wallet/login.html', 'pay-sso.js?v=2')):
+for f, v in (('EtelGebeya/admin.html', 'admin-sso.js?v=2'), ('EtelMadeya/admin/index.php', 'admin-sso.js?v=2'), ('Etel.Pay/wallet/login.html', 'pay-sso.js?v=3')):
     need(read(f), v, f + ': bump the script version to ' + v)
 mp = re.search(r"CACHE\s*=\s*'etelpay-v(\d+)'", read('Etel.Pay/wallet/sw.js'))
 if not mp or int(mp.group(1)) < 31:

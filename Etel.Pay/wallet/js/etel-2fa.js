@@ -23,7 +23,7 @@
                 'style="width:100%;box-sizing:border-box;min-height:52px;border-radius:14px;border:1px solid rgba(212,175,55,.5);background:#0B0C12;color:#F7F5EE;font-size:24px;letter-spacing:.3em;text-align:center">' +
                 '<div style="font-size:12px;color:#9A9AAE;margin:8px 2px 14px">Lost your phone? Type one of your backup codes instead.</div>' +
                 '<div style="display:flex;gap:8px"><button type="button" id="etel-2fa-cancel" style="flex:1;min-height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#C4C6D0;font-size:15px">Cancel</button>' +
-                '<button type="submit" style="flex:1.4;min-height:46px;border:0;border-radius:14px;background:linear-gradient(135deg,#F4D56A,#C89A24);color:#16120A;font-weight:800;font-size:15px">Verify</button></div>';
+                '<button type="submit" style="flex:1.4;min-height:46px;border:0;border-radius:14px;background:#F6C22B;color:#061230;font-weight:800;font-size:15px">Verify</button></div>';
             card.querySelector("#etel-2fa-msg").textContent = message || "Enter the code from your authenticator app.";
             el.appendChild(card);
             document.body.appendChild(el);

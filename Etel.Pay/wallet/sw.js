@@ -6,10 +6,17 @@
  *   Navigation          → Network-first → offline.html fallback
  */
 
-const CACHE     = 'etelpay-v33';   // bumped: Y0 (send limit, one name, no floating buttons)
+const CACHE     = 'etelpay-v34';   // bumped: Y1 (style base, new Sign in)
 //   // bumped: PIN prompt + escaping in core.js/api.js, on top of the theme files
 const PRECACHE  = [
   './login',
+  './css/ep-base.css',
+  './css/ep-signin.css',
+  './js/signin.js',
+  './img/coin.webp',
+  './img/etel-icons.svg',
+  './fonts/outfit-400.woff2',
+  './fonts/outfit-700.woff2',
   './wallet',
   './send',
   './history',

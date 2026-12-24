@@ -39,8 +39,10 @@
     } catch (e) { say('Could not finish the sign-in. Please try again.'); }
   }
   function addButton() {
+    var own = document.getElementById('ep-sso-btn');
+    if (own) { own.onclick = go; return; }   // the page draws the button itself (new sign-in)
     var b = document.getElementById('etelid-btn-hero');
-    if (!b || document.getElementById('ep-sso-btn')) return;
+    if (!b) return;
     var x = document.createElement('button');
     x.type = 'button'; x.id = 'ep-sso-btn'; x.className = b.className; x.style.width = '100%'; x.style.marginTop = '8px';
     x.style.background = 'transparent'; x.style.border = '1px solid rgba(212,175,55,.6)';
