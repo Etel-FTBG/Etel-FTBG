@@ -39,7 +39,7 @@ echo "No claim we cannot prove\n";
 foreach (array('en', 'am') as $l) {
     // Values only: an old key name may still say "nationwide".
     $json = implode("\n", array_filter(json_decode(file_get_contents($root . "/app/Views/i18n/$l.json"), true), 'is_string'));
-    eg_ok(!preg_match('/nationwide|all regions|across Ethiopia|በመላ ሀገ|ሁሉም ክልሎች|በመላው ኢትዮጵያ/iu', $json), "$l.json has no nationwide claim");
+    eg_ok(!preg_match('/nationwide|all regions|across Ethiopia|\x{1260}\x{1218}\x{120B} \x{1200}\x{1308}|\x{1201}\x{1209}\x{121D} \x{12AD}\x{120D}\x{120E}\x{127D}|\x{1260}\x{1218}\x{120B}\x{12CD} \x{12A2}\x{1275}\x{12EE}\x{1335}\x{12EB}/iu', $json), "$l.json has no nationwide claim");
 }
 
 echo "Savings in ETB, not percent\n";
