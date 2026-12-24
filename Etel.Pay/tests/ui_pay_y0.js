@@ -38,7 +38,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     if (w < 1024) {
       t('home: no floating theme button' + id, !(await shown(pg, '#ep-theme-btn')));
       t('home: the AI button does not sit on the bottom menu' + id, await pg.evaluate(() => { const a = document.querySelector('#etelai-bubble'), n = document.querySelector('.ep-nav'); return !a || !n || a.getBoundingClientRect().bottom <= n.getBoundingClientRect().top; }));
-    } else t('computer: the theme button is in the sidebar' + id, await shown(pg, '#ep-sidebar #ep-theme-btn'));
+    } else t('computer: no floating theme button' + id, !(await shown(pg, '#ep-theme-btn')));
     await pg.done();
 
     for (const page of ['profile', 'login']) {

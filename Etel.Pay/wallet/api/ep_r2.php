@@ -415,6 +415,24 @@ case 'ep_chapa_webhook': {
     ep_ok(array('result' => ep_chapa_settle($ref)));
 }
 
+/* For the Home card: has this member set a wallet PIN, and their Etel-ID verify level (read only).
+   The PIN itself or its hash is never sent. */
+case 'ep_home_status': {
+    $uid = ep_auth_id();
+    $pdo = ep_db();
+    $q = $pdo->prepare('SELECT pin_hash FROM ' . EP_TBL_USERS . ' WHERE id = ? LIMIT 1');
+    $q->execute(array($uid));
+    $row = $q->fetch();
+    if (!$row) ep_err('User not found', 404);
+    $level = 0;
+    try {
+        $l = $pdo->prepare('SELECT etelid_kyc_level FROM ' . EP_TBL_USERS . ' WHERE id = ? LIMIT 1');
+        $l->execute(array($uid));
+        $level = (int)$l->fetchColumn();
+    } catch (Exception $e) { /* the column appears after the first Etel-ID check */ }
+    ep_ok(array('has_pin' => ep_pin_has_pin($row['pin_hash']), 'level' => $level));
+}
+
 /* Which top-up ways are live (read only). */
 case 'ep_topup_options': {
     ep_auth_id();
