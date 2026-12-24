@@ -1,0 +1,74 @@
+/* ETEL Courier K10 - Profile, chat with the customer, goal sheet, fuel form, idle sign-out (Phase 2, same look, not drawn).
+   Phones only. Gold = the ONE main button of a screen and money. Blue = links and chosen items. Red = problems only. Flat surfaces only.
+   These are the real screens of the app (profile drawer, order chat, daily goal sheet, fuel form, idle logout); only their look changes. */
+@media (max-width: 899px) {
+/* ---- Profile (the drawer becomes a full screen) ---- */
+html[data-k10] body #profile-drop { background: var(--kf-s2) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; z-index: 9300 !important; }
+html[data-k10] body #cp-profile-panel { width: 100vw !important; max-width: none !important; background: var(--kf-s2) !important; background-image: none !important; border: 0 !important; box-shadow: none !important; color: var(--kf-t) !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif !important; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+html[data-k10] body #cp-profile-panel * { text-transform: none !important; letter-spacing: 0 !important; }
+/* the page keeps the profile panel dark in the light theme with a high-specificity rule; the new panel follows the theme */
+html[data-k10] body.etel-light #cp-profile-panel :not(button):not([style*="#2ECC71"]):not([style*="#E5C76B"]):not([style*="#A8A8B8"]) { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k10] body.etel-light #cp-profile-panel [style*="#A8A8B8"] { color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k10] body.etel-light #cp-profile-panel #cp-stat-earnings { color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k10] body #cp-profile-panel [style*="color:#F5F5F7"], html[data-k10] body #cp-profile-panel [style*="color: #F5F5F7"] { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k10] body #cp-profile-panel [style*="color:#A8A8B8"], html[data-k10] body #cp-profile-panel [style*="color: #A8A8B8"] { color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; font-size: 14px !important; }
+html[data-k10] body #cp-profile-panel [style*="rgba(255,255,255,.03)"], html[data-k10] body #cp-profile-panel [style*="rgba(255,255,255,.04)"] { background: var(--kf-s) !important; border: 1px solid var(--kf-b) !important; }
+html[data-k10] body #cp-profile-panel [style*="border-bottom:1px solid rgba(255,255,255"] { border-bottom-color: var(--kf-b) !important; }
+html[data-k10] body #cp-profile-panel [style*="width:34px;height:34px"] { background: var(--k2-blueBg) !important; color: var(--kf-blueT) !important; }
+html[data-k10] body #cp-profile-panel svg.k0-ic { color: var(--kf-blueT); }
+html[data-k10] body #cp-name { font-size: 24px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k10] body #cp-phone { font-size: 14px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k10] body #cp-avatar { background: var(--k2-blueBg) !important; background-image: none !important; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; border: 1px solid var(--kf-b) !important; box-shadow: none !important; }
+html[data-k10] body #cp-profile-panel [style*="border-radius:999px"] { background: var(--k2-blueBg) !important; border: 0 !important; }
+html[data-k10] body #cp-profile-panel [style*="border-radius:999px"] span { color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; font-size: 13px !important; }
+html[data-k10] body.etel-light #cp-profile-panel [style*="border-radius:999px"] span { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k10] body #cp-stat-earnings { color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; font-size: 16px !important; }
+html[data-k10] body #cp-profile-panel > div:first-child button { width: 44px !important; height: 44px !important; border-radius: 50% !important; border: 1px solid var(--kf-b) !important; background: var(--kf-s) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k10] body #cp-profile-panel [onclick] { min-height: 56px; box-sizing: border-box; }
+html[data-k10] body #cp-profile-panel .cp-kpi-period-btn { min-height: 44px; border: 1px solid var(--kf-b) !important; background: var(--kf-s) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 14px !important; border-radius: 12px !important; }
+html[data-k10] body #cp-profile-panel button[onclick="doLogout()"] { min-height: 52px; border: 1px solid var(--kf-b) !important; background: var(--kf-s) !important; background-image: none !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; border-radius: 14px !important; font-size: 16px !important; }
+html[data-k10] body #cp-profile-panel [onclick*="delete"], html[data-k10] body #cp-profile-panel [onclick*="Delete"] { color: var(--k10-red) !important; }
+html[data-k10] body #cp-profile-panel :focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+/* ---- Chat with the customer (order chat, courier page only) ---- */
+html[data-k10] body #eoc-overlay { background: rgba(6,18,48,.55) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; z-index: 9300 !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif !important; }
+html[data-k10] body #eoc-overlay .eoc-sheet { background: var(--kf-s) !important; background-image: none !important; color: var(--kf-t) !important; border: 1px solid var(--kf-b) !important; border-bottom: 0 !important; box-shadow: none !important; }
+html[data-k10] body #eoc-overlay * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k10] body #eoc-overlay .eoc-head { border-bottom: 1px solid var(--kf-b) !important; }
+html[data-k10] body #eoc-overlay .eoc-head b { font-size: 16px !important; color: var(--kf-t) !important; }
+html[data-k10] body #eoc-overlay .eoc-head small, html[data-k10] body #eoc-overlay .eoc-note, html[data-k10] body #eoc-overlay .eoc-time, html[data-k10] body #eoc-overlay .eoc-who { font-size: 13px !important; opacity: 1 !important; color: var(--kf-t2) !important; }
+html[data-k10] body #eoc-overlay .eoc-x { width: 44px; height: 44px; border: 1px solid var(--kf-b) !important; border-radius: 50%; opacity: 1 !important; color: var(--kf-t) !important; font-size: 20px; }
+html[data-k10] body #eoc-overlay .eoc-msg { font-size: 15px !important; background: var(--kf-s2) !important; color: var(--kf-t) !important; }
+html[data-k10] body #eoc-overlay .eoc-msg.mine { background: var(--k2-blueBg) !important; background-image: none !important; color: var(--kf-t) !important; border: 1px solid var(--kf-b); }
+html[data-k10] body #eoc-overlay .eoc-msg.mine .eoc-time, html[data-k10] body #eoc-overlay .eoc-msg.mine .eoc-who { color: var(--kf-t2) !important; }
+html[data-k10] body #eoc-overlay .eoc-quick button { min-height: 44px; padding: 0 14px !important; font-size: 14px !important; border: 1px solid var(--kf-b) !important; color: var(--kf-t) !important; background: var(--kf-s2) !important; }
+html[data-k10] body #eoc-overlay .eoc-form { border-top: 1px solid var(--kf-b) !important; }
+html[data-k10] body #eoc-overlay .eoc-form textarea { min-height: 48px; font-size: 16px !important; background: var(--kf-s2) !important; border: 1px solid var(--kf-b) !important; color: var(--kf-t) !important; font-family: inherit; }
+html[data-k10] body #eoc-overlay .eoc-form button { min-height: 48px; min-width: 64px; border-radius: 12px !important; background: var(--k2-gold) !important; background-image: none !important; color: var(--k2-goldT) !important; font-size: 15px !important; font-family: inherit; }
+html[data-k10] body #eoc-overlay .eoc-row { background: var(--kf-s2) !important; border: 1px solid var(--kf-b) !important; min-height: 56px; }
+html[data-k10] body #eoc-overlay .eoc-row .t b { font-size: 16px !important; color: var(--kf-t) !important; }
+html[data-k10] body #eoc-overlay .eoc-row .t span { font-size: 13px !important; opacity: 1 !important; color: var(--kf-t2) !important; }
+html[data-k10] body #eoc-overlay :focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+/* ---- Daily goal sheet ---- */
+html[data-k10] body #ch-sheet { background: rgba(6,18,48,.55) !important; z-index: 9300 !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif !important; }
+html[data-k10] body #ch-sheet .ch-box { background: var(--kf-s) !important; color: var(--kf-t) !important; border: 1px solid var(--kf-b) !important; border-bottom: 0 !important; }
+html[data-k10] body #ch-sheet .ch-box * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k10] body #ch-sheet h3 { font-size: 20px !important; color: var(--kf-t) !important; }
+html[data-k10] body #ch-sheet p { font-size: 14px !important; opacity: 1 !important; color: var(--kf-t2) !important; }
+html[data-k10] body #ch-sheet .ch-chips button { min-height: 48px; border: 1px solid var(--kf-b) !important; background: var(--k2-blueBg) !important; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; font-size: 16px !important; font-family: inherit; }
+html[data-k10] body.etel-light #ch-sheet .ch-chips button { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k10] body #ch-sheet .ch-box { box-shadow: none !important; }
+html[data-k10] body #ch-sheet .ch-box button:not(.ch-chips button) { min-height: 48px; font-family: inherit; font-size: 15px !important; box-shadow: none !important; background-image: none !important; background: var(--kf-s2) !important; border: 1px solid var(--kf-b) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k10] body #ch-sheet :focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+/* ---- Fuel fill-up form ---- */
+html[data-k10] body #courier-fuel-bg { background: rgba(6,18,48,.55) !important; backdrop-filter: none !important; z-index: 9300 !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif !important; }
+html[data-k10] body #courier-fuel-bg > div { background: var(--kf-s) !important; background-image: none !important; border: 1px solid var(--kf-b) !important; border-bottom: 0 !important; color: var(--kf-t) !important; }
+html[data-k10] body #courier-fuel-bg * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k10] body #courier-fuel-bg > div > div:first-child { font-size: 20px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k10] body #courier-fuel-bg p, html[data-k10] body #courier-fuel-bg label { font-size: 14px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k10] body #courier-fuel-bg input { min-height: 48px; box-sizing: border-box; background: var(--kf-s2) !important; border: 1px solid var(--kf-b) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 16px !important; font-family: inherit; }
+html[data-k10] body #courier-fuel-bg #courier-fuel-submit { min-height: 52px; border: 0 !important; border-radius: 16px !important; background: var(--k2-gold) !important; background-image: none !important; color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; font-size: 16px !important; font-family: inherit; box-shadow: none !important; }
+html[data-k10] body #courier-fuel-bg button:not(#courier-fuel-submit) { min-height: 48px; border: 1px solid var(--kf-b) !important; background: var(--kf-s2) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 15px !important; font-family: inherit; }
+html[data-k10] body #courier-fuel-bg :focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+}
+html body { --k10-red: #FF8A80; }
+html body.etel-light { --k10-red: #C62828; }
