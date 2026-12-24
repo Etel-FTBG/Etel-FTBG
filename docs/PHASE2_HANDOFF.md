@@ -870,6 +870,16 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k8.py` (CI), `tests/ui_courier_k8.js` (by hand).
 - Next: K9 Waiting for approval + documents (screen 12).
 
+### Courier K9 (Waiting for approval + documents, DRAFT PR 24 Dec 2026)
+
+- No server change. Files: `css/courier-k9.css`, `js/courier-k9.js`, loaded last on both courier pages (after courier-approval.js and courier-docs.js). Phones only.
+- The waiting card, the documents form, the fix banner and their buttons are the real ones, only re-dressed. Waiting card: "Almost ready", the admin's fix request in a red box, vehicle line, a list of documents with OK / Fix / Needed, one gold button ("Fix my documents" / "Send my documents" / "Change my documents") that opens the real form, Check again and Sign out as quiet buttons.
+- One extra call of the existing `courier_docs_get` (the same one courier-docs.js makes) feeds the list.
+- The form: bigger fields and buttons, fix fields in red, one gold Send. The banner for an approved courier with an open fix: red box, blue Fix now.
+- Not built: "Sent 12 Dec" dates and the vehicle picture (the API does not return them). Many form labels are not translated yet and stay English.
+- Tests: `tests/ci/check_courier_k9.py` (CI), `tests/ui_courier_k9.js` (by hand).
+- Next: K10 Profile, menu, chat with the customer (not drawn, same look).
+
 
 
 ## Customer Delivery app (delivery/customer.html): APPROVED Premium look, build plan (20 Dec 2026)

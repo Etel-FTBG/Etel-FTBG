@@ -1,0 +1,56 @@
+/* ETEL Courier K9 - Waiting for approval and documents. Phones only. Gold = the ONE main button. Green = OK. Red = problems only (a fix the admin asked for, a missing document). Flat surfaces only.
+   The waiting card (#cap-box), the documents banner (#cdx) and the documents form (#cdf) are the real ones from courier-approval.js and courier-docs.js, re-dressed here. */
+html body { --k9-red: #FF8A80; --k9-redbg: #3A1C1F; }
+html body.etel-light { --k9-red: #C62828; --k9-redbg: #FDECEC; }
+@media (max-width: 899px) {
+/* ---- the waiting card ---- */
+html[data-k9] body #cap-box { background: var(--kf-s2) !important; background-image: none !important; color: var(--kf-t) !important; align-items: flex-start !important; justify-content: center !important; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 28px) 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif !important; }
+html[data-k9] body #cap-box * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k9] body #cap-box > div { max-width: 440px !important; text-align: left !important; }
+html[data-k9] body #cap-box > div > div:first-child { display: none !important; }
+html[data-k9] body #cap-title { margin: 0 0 8px !important; font-size: 24px !important; line-height: 1.25; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k9] body #cap-box p { font-size: 14px !important; line-height: 1.5; opacity: 1 !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; margin: 0 0 12px !important; }
+html[data-k9] body #cap-box p b { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k9] body .k9-fixbox { display: block; margin: 0 0 12px; padding: 12px; border-radius: 14px; background: var(--k9-redbg); }
+html[data-k9] body .k9-fixbox b, html[data-k9] body .k9-fixbox span { display: block; font-size: 14px; line-height: 1.45; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k9] body .k9-fixbox b { font-size: 16px; color: var(--k9-red) !important; -webkit-text-fill-color: var(--k9-red) !important; }
+html[data-k9] body .k9-veh { margin: 0 0 12px; padding: 12px; border: 1px solid var(--kf-b); border-radius: 14px; background: var(--kf-s); }
+html[data-k9] body .k9-veh b { font-size: 16px; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k9] body .k9-h { margin: 12px 0 4px; font-size: 14px; font-weight: 600; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k9] body .k9-list { list-style: none; margin: 0 0 14px; padding: 0; border: 1px solid var(--kf-b); border-radius: 14px; background: var(--kf-s); }
+html[data-k9] body .k9-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 12px; border-top: 1px solid var(--kf-b); }
+html[data-k9] body .k9-list li:first-child { border-top: 0; }
+html[data-k9] body .k9-t { font-size: 16px; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k9] body .k9-s { font-size: 14px; font-weight: 700; }
+html[data-k9] body .k9-ok .k9-s { color: var(--kf-ok) !important; -webkit-text-fill-color: var(--kf-ok) !important; }
+html[data-k9] body .k9-fix .k9-s, html[data-k9] body .k9-need .k9-s { color: var(--k9-red) !important; -webkit-text-fill-color: var(--k9-red) !important; }
+/* the documents block of courier-docs.js: its words are replaced by the list above, only its button stays */
+html[data-k9] body #cap-box #cdx-cap { font-size: 0 !important; padding: 0 !important; margin: 0 0 10px !important; background: none !important; }
+html[data-k9] body #cap-box #cdx-cap b { display: none !important; }
+html[data-k9] body #cap-box #cdx-cap button, html[data-k9] body .k9-gold { box-sizing: border-box; width: 100% !important; min-height: 52px; margin: 0 !important; padding: 0 14px !important; border: 0 !important; border-radius: 16px !important; background: var(--k2-gold) !important; background-image: none !important; box-shadow: none !important; font-size: 16px !important; font-weight: 700 !important; cursor: pointer; color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; }
+html[data-k9] body #cap-again { box-sizing: border-box; min-height: 48px; border: 1px solid var(--kf-b) !important; border-radius: 14px !important; background: var(--kf-s) !important; background-image: none !important; font-size: 15px !important; font-weight: 700; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; box-shadow: none !important; }
+html[data-k9] body.etel-light #cap-again { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k9] body #cap-out { box-sizing: border-box; min-height: 48px; border: 0 !important; border-radius: 14px !important; background: none !important; font-size: 15px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k9] body #cap-box button:focus-visible, html[data-k9] body #cdf button:focus-visible, html[data-k9] body #cdx button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+/* ---- the "please fix your documents" banner ---- */
+html[data-k9] body #cdx { background: var(--k9-redbg) !important; background-image: none !important; border: 1px solid var(--k9-red) !important; box-shadow: none !important; color: var(--kf-t) !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif !important; font-size: 14px !important; top: calc(env(safe-area-inset-top, 0px) + 64px) !important; }
+html[data-k9] body #cdx b { font-size: 16px; color: var(--k9-red) !important; -webkit-text-fill-color: var(--k9-red) !important; }
+html[data-k9] body #cdx div { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 14px !important; }
+html[data-k9] body #cdx button[data-cdx-open] { min-height: 44px; padding: 0 16px !important; border: 0 !important; border-radius: 12px !important; background: #4D94FF !important; background-image: none !important; font-size: 15px !important; color: #061230 !important; -webkit-text-fill-color: #061230 !important; }
+html[data-k9] body.etel-light #cdx button[data-cdx-open] { background: #0B4CB3 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+/* ---- the documents form ---- */
+html[data-k9] body #cdf { background: var(--kf-s2) !important; color: var(--kf-t) !important; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif !important; }
+html[data-k9] body #cdf * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k9] body #cdf h2 { font-size: 24px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k9] body #cdf h3 { font-size: 16px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k9] body #cdf p, html[data-k9] body #cdf .cdf-l { font-size: 14px !important; opacity: 1 !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k9] body #cdf p b { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k9] body #cdf .cdf-f.fx { border-color: var(--k9-red) !important; background: var(--k9-redbg) !important; }
+html[data-k9] body #cdf .cdf-l em { color: var(--k9-red) !important; -webkit-text-fill-color: var(--k9-red) !important; font-size: 13px; }
+html[data-k9] body #cdf input:not([type=file]), html[data-k9] body #cdf select { min-height: 48px; background: var(--kf-s) !important; border: 1px solid var(--kf-b) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 16px !important; font-family: inherit; }
+html[data-k9] body #cdf .cdf-up { min-height: 52px; border: 1px dashed var(--kf-b) !important; border-radius: 12px !important; background: var(--kf-s) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 15px !important; font-family: inherit; }
+html[data-k9] body #cdf .cdf-go { min-height: 52px; border: 0 !important; border-radius: 16px !important; background: var(--k2-gold) !important; background-image: none !important; box-shadow: none !important; font-size: 16px !important; color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; font-family: inherit; }
+html[data-k9] body #cdf .cdf-x { min-height: 48px; border: 1px solid var(--kf-b) !important; border-radius: 14px !important; background: var(--kf-s) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 15px !important; font-family: inherit; }
+html[data-k9] body #cdf #cdf-msg { font-size: 14px !important; color: var(--k9-red) !important; -webkit-text-fill-color: var(--k9-red) !important; }
+html[data-k9] body #cap-again.k9-gold, html[data-k9] body.etel-light #cap-again.k9-gold { min-height: 52px; border: 0 !important; background: var(--k2-gold) !important; font-size: 16px !important; color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; }
+}
