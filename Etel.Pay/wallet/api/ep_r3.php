@@ -98,6 +98,7 @@ case 'ep_paylink_pay': {
         if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn() == 0) {
             throw new Exception('Insufficient balance (concurrent change)');
         }
+        ep_daily_limit_guard($pdo, $payer_uid, $pay_amount);
         $pdo->prepare('UPDATE ' . EP_TBL_USERS . ' SET balance_etb=balance_etb+? WHERE id=?')->execute(array($pay_amount,$link['user_id']));
         $ref = ep_gen_ref();
         $pdo->prepare('INSERT INTO ' . EP_TBL_TX . ' (tx_ref,type,sender_ep_id,receiver_ep_id,amount,currency,note,status,created_at) VALUES (?,?,?,?,?,?,?,?,NOW())')

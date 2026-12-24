@@ -1,5 +1,6 @@
 <?php
-/* ETEL Pay: the daily send limit. Plain ASCII.
+/* ETEL Pay: the daily limit on what a member pays out. Plain ASCII.
+   It covers Send, escrow hold, QR pay, payment links and NFC tap.
    Two places can set it: Admin > Settings > "Daily send limit" (saved as etel_pay_daily_limit),
    and EP_DAILY_LIMIT in config.php. The smaller limit that is set wins; 0 or empty means "not set". */
 function ep_daily_limit_pick($admin, $config) {
@@ -10,14 +11,29 @@ function ep_daily_limit_pick($admin, $config) {
     return min($a, $c);
 }
 
-/* The limit that applies now. If the setting cannot be read, the send is refused. */
-function ep_daily_limit($pdo) {
+/* Call INSIDE the money transaction, after the payer was debited and before the new row is written:
+   the debit locks the payer's row, so two payments at the same moment cannot both slip under the limit.
+   Returns array() when allowed, else array(message, http code). The caller then rolls back.
+   Admin debits (withdraw) and dispute refunds are not the member's own payments: not counted. */
+function ep_daily_limit_problem($pdo, $uid, $amount) {
     try {
         $q = $pdo->prepare('SELECT option_value FROM ' . EP_TBL_PREFIX . 'options WHERE option_name = ? LIMIT 1');
         $q->execute(array('etel_pay_daily_limit'));
-        $admin = $q->fetchColumn();
+        $limit = ep_daily_limit_pick($q->fetchColumn(), defined('EP_DAILY_LIMIT') ? EP_DAILY_LIMIT : 0);
+        if ($limit <= 0) return array();
+        $s = $pdo->prepare('SELECT COALESCE(SUM(amount),0) FROM ' . EP_TBL_TX . ' WHERE sender_ep_id = ? AND currency = "ETB" AND type NOT IN ("withdraw","refund") AND created_at >= CURDATE()');
+        $s->execute(array($uid));
+        if (round((float)$s->fetchColumn() + $amount, 2) > $limit) return array('Daily send limit reached (' . $limit . ' ETB)', 400);
+        return array();
     } catch (Exception $e) {
-        ep_err('Could not check the daily limit. Nothing was sent. Try again.', 503);
+        return array('Could not check the daily limit. Nothing was sent. Try again.', 503);
     }
-    return ep_daily_limit_pick($admin, EP_DAILY_LIMIT);
+}
+
+/* For the wallet API (not the NFC file): stop here, with the transaction undone, when the payment is over the limit. */
+function ep_daily_limit_guard($pdo, $uid, $amount) {
+    $p = ep_daily_limit_problem($pdo, $uid, $amount);
+    if (!$p) return;
+    $pdo->rollBack();
+    ep_err($p[0], $p[1]);
 }

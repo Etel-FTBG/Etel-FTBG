@@ -130,6 +130,7 @@ if ($payer['status'] !== 'active') snc_err('This wallet is not active.', 403);
 // The payer must also give their wallet PIN (EtelID sends it as payer_pin).
 // Wrong PINs are counted on the account and lock it (see ep_pin.php).
 require_once __DIR__ . '/ep_pin.php';
+require_once __DIR__ . '/ep_limit.php';
 $pinRes = ep_pin_check($pdo, $payer['id'], isset($body['payer_pin']) ? (string) $body['payer_pin'] : '');
 if (!$pinRes['ok']) snc_err($pinRes['message'], $pinRes['http']);
 
@@ -148,6 +149,8 @@ try {
     if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn() == 0) {
         throw new Exception('Insufficient balance (concurrent change)');
     }
+    $lim = ep_daily_limit_problem($pdo, $payer['id'], $amount);
+    if ($lim) { $pdo->rollBack(); snc_err($lim[0], $lim[1]); }
     $pdo->prepare('UPDATE ' . EP_TBL_USERS . ' SET balance_etb = balance_etb + ? WHERE id = ?')
         ->execute(array($amount, $receiver['id']));
     $pdo->prepare(

@@ -375,14 +375,6 @@ case 'etel_pay_send': {
     if ($currency !== 'ETB') ep_err('Only ETB transfers supported currently');
     if ((float)$sender['balance_etb'] < $amount) ep_err('Insufficient balance');
 
-    $limit = ep_daily_limit($pdo);
-    if ($limit > 0) {
-        $dlim = $pdo->prepare('SELECT COALESCE(SUM(amount),0) AS today FROM ' . EP_TBL_TX . ' WHERE sender_ep_id = ? AND currency = "ETB" AND created_at >= CURDATE()');
-        $dlim->execute(array($sender_uid));
-        $today = (float)$dlim->fetchColumn();
-        if ($today + $amount > $limit) ep_err('Daily send limit reached (' . $limit . ' ETB)');
-    }
-
     $tx_ref = ep_gen_ref();
 
     // Atomic transaction
@@ -399,6 +391,7 @@ case 'etel_pay_send': {
         if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn() == 0) {
             throw new Exception('Insufficient balance (concurrent change)');
         }
+        ep_daily_limit_guard($pdo, $sender_uid, $amount);
 
         // Credit receiver
         $pdo->prepare('UPDATE ' . EP_TBL_USERS . ' SET balance_etb = balance_etb + ? WHERE id = ?')
@@ -475,6 +468,7 @@ case 'ep_escrow_send': {
         if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn() == 0) {
             throw new Exception('Insufficient balance (concurrent change)');
         }
+        ep_daily_limit_guard($pdo, $sender_uid, $amount);
         $pdo->prepare(
             'INSERT INTO ' . EP_TBL_TX . ' (tx_ref, type, sender_ep_id, receiver_ep_id, amount, currency, note, status, created_at) ' .
             'VALUES (?, "send", ?, ?, ?, "ETB", ?, "pending", NOW())'
@@ -904,6 +898,7 @@ case 'etel_pay_qr_process': {
     $amount    = in_float('amount');
     $currency  = in_str('currency') ?: 'ETB';
     if (!$token) ep_err('QR token required');
+    if ($currency !== 'ETB') ep_err('Only ETB transfers supported currently');
 
     $pdo  = ep_db();
     // Adaptive: works whether table uses 'used' or 'status', 'user_id' or 'ep_user_id'
@@ -949,6 +944,7 @@ case 'etel_pay_qr_process': {
         if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn() == 0) {
             throw new Exception('Insufficient balance (concurrent change)');
         }
+        ep_daily_limit_guard($pdo, $payer_uid, $pay_amount);
         $pdo->prepare('UPDATE ' . EP_TBL_USERS . ' SET balance_etb = balance_etb + ? WHERE id = ?')
             ->execute(array($pay_amount, $owner_uid));
         $pdo->prepare(

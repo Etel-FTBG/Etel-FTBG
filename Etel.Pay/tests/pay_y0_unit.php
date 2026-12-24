@@ -12,15 +12,19 @@ if (isset($argv[1]) && $argv[1] === 'call') {
     define('EP_TBL_PREFIX', 'T_');
     define('EP_TBL_USERS', 'T_ep_users');
     define('EP_TBL_TX', 'T_ep_transactions');
+    define('EP_TBL_QR', 'T_ep_qr_codes');
+    define('EP_TBL_PAY_LINKS', 'T_ep_payment_links');
     define('EP_DAILY_LIMIT', (int)$req['config']);
     define('EP_VER', 't');
     class TestPDO extends PDO {
+        public static $db;
+        public function __construct(...$ignored) { parent::__construct('sqlite:' . self::$db); $this->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $this->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC); }
         private function sq($q) {
             if (stripos($q, 'CREATE TABLE') === 0) return 'SELECT 1';
             $q = str_replace(array('INSERT IGNORE', ' FOR UPDATE', 'SELECT ROW_COUNT()'), array('INSERT OR IGNORE', '', 'SELECT changes()'), $q);
             $q = str_replace('TIMESTAMPDIFF(SECOND, NOW(), locked_until)', 'secs_left(locked_until)', $q);
             $q = str_replace('IF(? > 0, DATE_ADD(NOW(), INTERVAL ? MINUTE), NULL)', 'lock_until(?, ?)', $q);
-            return $q;
+            return str_replace('RIGHT(phone, 9)', 'last_chars(phone, 9)', $q);
         }
         #[\ReturnTypeWillChange]
         public function prepare($q, $o = array()) { return parent::prepare($this->sq($q), $o); }
@@ -29,13 +33,16 @@ if (isset($argv[1]) && $argv[1] === 'call') {
         #[\ReturnTypeWillChange]
         public function exec($q) { return parent::exec($this->sq($q)); }
     }
-    $pdo = new TestPDO('sqlite:' . $argv[2]);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-    $pdo->sqliteCreateFunction('NOW', function () { return date('Y-m-d H:i:s'); }, 0);
-    $pdo->sqliteCreateFunction('CURDATE', function () { return date('Y-m-d'); }, 0);
-    $pdo->sqliteCreateFunction('secs_left', function ($t) { return $t ? strtotime($t) - time() : 0; }, 1);
-    $pdo->sqliteCreateFunction('lock_until', function ($m, $n) { return $m > 0 ? date('Y-m-d H:i:s', time() + 60 * $n) : null; }, 2);
+    TestPDO::$db = $argv[2];
+    $pdo = new TestPDO();
+    function test_sql_functions($p) {
+        $p->sqliteCreateFunction('NOW', function () { return date('Y-m-d H:i:s'); }, 0);
+        $p->sqliteCreateFunction('CURDATE', function () { return date('Y-m-d'); }, 0);
+        $p->sqliteCreateFunction('secs_left', function ($t) { return $t ? strtotime($t) - time() : 0; }, 1);
+        $p->sqliteCreateFunction('last_chars', function ($s, $n) { return substr((string)$s, -(int)$n); }, 2);
+        $p->sqliteCreateFunction('lock_until', function ($m, $n) { return $m > 0 ? date('Y-m-d H:i:s', time() + 60 * $n) : null; }, 2);
+}
+    test_sql_functions($pdo);
     function ep_db() { global $pdo; return $pdo; }
     function ep_out($ok, $msg, $data) { echo json_encode(array('success' => $ok, 'message' => $msg, 'data' => $data)); exit; }
     function ep_ok($d = null, $m = '') { ep_out(true, $m, $d); }
@@ -48,10 +55,25 @@ if (isset($argv[1]) && $argv[1] === 'call') {
     function ep_gen_ref() { return 'TX' . mt_rand(); }
     $_body = $req['body'];
     $W = $req['wallet'];
+    $action = $req['action'];
+    if ($action === 'nfc') {
+        /* a copy of the real NFC charge file beside a test config.php, connected to the test database */
+        $dir = $req['nfcdir'];
+        $code = str_replace('new PDO(', 'nfc_db(', (string)file_get_contents($W . '/api/service_nfc_charge.php'));
+        file_put_contents($dir . '/service_nfc_charge.php', $code);
+        file_put_contents($dir . '/config.php', '<?php define("EP_TBL_PREFIX", "T_"); define("ETELID_SERVICE_KEY", "test-key"); foreach (array("EP_DB_HOST","EP_DB_NAME","EP_DB_USER","EP_DB_PASS") as $c) define($c, "x");');
+        foreach (array('ep_pin.php', 'ep_limit.php') as $f) if (is_file($W . '/api/' . $f)) copy($W . '/api/' . $f, $dir . '/' . $f);
+        function nfc_db() { global $pdo; return $pdo; }
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['HTTP_X_ETEL_SERVICE_KEY'] = 'test-key';
+        $_POST = $_body;
+        require $dir . '/service_nfc_charge.php';
+        exit;
+    }
     require $W . '/api/ep_pin.php';
     if (is_file($W . '/api/ep_limit.php')) require $W . '/api/ep_limit.php';
-    require $W . '/api/ep_r1.php';
-    ep_route_part1('ep_send');
+    if ($action === 'ep_paylink_pay') { require $W . '/api/ep_r3.php'; ep_route_part3($action); }
+    else { require $W . '/api/ep_r1.php'; ep_route_part1($action); }
     exit;
 }
 
@@ -71,19 +93,37 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
         $p->exec('CREATE TABLE T_ep_pin_lock (ep_user_id INTEGER PRIMARY KEY, fails INTEGER, locked_until TEXT, updated_at TEXT)');
         $p->prepare('INSERT INTO T_ep_users VALUES (1, "+251900000001", "A", ?, 1000, 0, "active")')->execute(array(password_hash('1234', PASSWORD_BCRYPT, array('cost' => 4))));
         $p->exec('INSERT INTO T_ep_users VALUES (2, "+251900000002", "B", "x", 0, 0, "active")');
+        $p->exec('CREATE TABLE T_ep_qr_codes (token TEXT, owner_id INTEGER, type TEXT, amount REAL, label TEXT, status TEXT, expires_at TEXT)');
+        $p->exec('INSERT INTO T_ep_qr_codes VALUES ("qr1", 2, "static", NULL, "shop", "active", "2999-01-01 00:00:00")');
+        $p->exec('CREATE TABLE T_ep_payment_links (code TEXT, user_id INTEGER, amount REAL, label TEXT, status TEXT, expires_at TEXT, times_used INTEGER)');
+        $p->exec('INSERT INTO T_ep_payment_links VALUES ("L1", 2, NULL, "shop", "active", NULL, 0)');
         if ($withOptions) {
             $p->exec('CREATE TABLE T_options (option_id INTEGER PRIMARY KEY, option_name TEXT, option_value TEXT)');
             if ($setting !== null) $p->prepare('INSERT INTO T_options (option_name, option_value) VALUES ("etel_pay_daily_limit", ?)')->execute(array($setting));
         }
     }
-    function send($amount, $o = array()) {
+    function call($action, $body, $config = 0, $uid = 1) {
         global $db, $W;
-        $req = array('uid' => 1, 'config' => isset($o['config']) ? $o['config'] : 0, 'wallet' => $W,
-            'body' => array('pin' => isset($o['pin']) ? $o['pin'] : '1234', 'receiver' => isset($o['to']) ? $o['to'] : '+251900000002', 'amount' => $amount));
+        $dir = sys_get_temp_dir() . '/etelpay_nfc_' . getmypid();
+        if (!is_dir($dir)) mkdir($dir, 0700);
+        $req = array('uid' => $uid, 'config' => $config, 'wallet' => $W, 'action' => $action, 'nfcdir' => $dir, 'body' => $body);
         $out = shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . ' call ' . escapeshellarg($db) . ' ' . escapeshellarg(json_encode($req)) . ' 2>&1');
         $j = json_decode((string)$out, true);
-        return is_array($j) ? $j : array('success' => null, 'message' => 'BROKEN: ' . $out, 'data' => array('message' => $out));
+        if (!is_array($j)) return array('success' => null, 'message' => 'BROKEN: ' . $out, 'data' => array('message' => $out));
+        if (!isset($j['data']['message']) && isset($j['message'])) $j['data']['message'] = $j['message'];
+        return $j;
     }
+    function send($amount, $o = array()) {
+        return call('ep_send', array('pin' => isset($o['pin']) ? $o['pin'] : '1234', 'receiver' => isset($o['to']) ? $o['to'] : '+251900000002', 'amount' => $amount), isset($o['config']) ? $o['config'] : 0);
+    }
+    /* the other ways a member pays */
+    function pay($way, $amount, $pin = '1234', $extra = array()) {
+        if ($way === 'escrow') return call('ep_escrow_send', array('pin' => $pin, 'receiver' => '+251900000002', 'amount' => $amount) + $extra);
+        if ($way === 'qr') return call('ep_qr_process', array('pin' => $pin, 'token' => 'qr1', 'amount' => $amount) + $extra);
+        if ($way === 'link') return call('ep_paylink_pay', array('pin' => $pin, 'code' => 'L1', 'amount' => $amount) + $extra);
+        return call('nfc', array('payer_pin' => $pin, 'payer_phone' => '+251900000001', 'receiver_phone' => '+251900000002', 'amount' => $amount) + $extra);
+    }
+    function rows() { global $db; $p = new PDO('sqlite:' . $db); return (int)$p->query('SELECT COUNT(*) FROM T_ep_transactions')->fetchColumn(); }
     function bal($id) { global $db; $p = new PDO('sqlite:' . $db); return (float)$p->query('SELECT balance_etb FROM T_ep_users WHERE id = ' . (int)$id)->fetchColumn(); }
     function msg($r) { return isset($r['data']['message']) ? $r['data']['message'] : ''; }
 
@@ -123,6 +163,30 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     check('cannot send more than the balance', send(1001)['success'] === false && bal(1) == 1000);
     check('cannot send to yourself', send(10, array('to' => '+251900000001'))['success'] === false && bal(1) == 1000);
     check('amount must be positive', send(-5)['success'] === false && send(0)['success'] === false && bal(1) == 1000);
+    /* the same limit on every way of paying */
+    foreach (array('escrow' => 'escrow hold', 'qr' => 'QR pay', 'link' => 'payment link', 'nfc' => 'NFC tap') as $way => $name) {
+        reset_db('50');
+        $r = pay($way, 60);
+        check("$name over the limit is refused, nothing moves", $r['success'] === false && stripos(msg($r), 'Daily send limit') !== false && bal(1) == 1000 && bal(2) == 0 && rows() === 0);
+        check("$name under the limit still works", pay($way, 30)['success'] === true && bal(1) == 970 && rows() === 1);
+        check("$name counts what was already paid today", pay($way, 30)['success'] === false && bal(1) == 970);
+        reset_db('5000');
+        check("$name still needs the right PIN", pay($way, 10, '')['success'] === false && pay($way, 10, '9999')['success'] === false && bal(1) == 1000);
+        check("$name cannot take more than the balance", pay($way, 1001)['success'] === false && bal(1) == 1000);
+        reset_db('50', false);
+        check("$name: if the limit cannot be read, nothing moves", pay($way, 10)['success'] === false && bal(1) == 1000 && rows() === 0);
+    }
+    reset_db('50');
+    send(20); pay('qr', 10); pay('link', 10); pay('escrow', 5);
+    check('all ways add up to one daily total', pay('nfc', 10)['success'] === false && bal(1) == 955);
+    check('... and the rest of the day is still usable', pay('nfc', 5)['success'] === true && bal(1) == 950);
+    reset_db('50');
+    $p = new PDO('sqlite:' . $db);
+    $p->exec('INSERT INTO T_ep_transactions (type, sender_ep_id, amount, currency, status, created_at) VALUES ("withdraw", 1, 500, "ETB", "completed", "' . date('Y-m-d H:i:s') . '"), ("refund", 1, 500, "ETB", "completed", "' . date('Y-m-d H:i:s') . '")');
+    unset($p);
+    check('an admin debit or a dispute refund is not the member\'s own payment', send(30)['success'] === true);
+    reset_db('50');
+    check('QR pay in another currency is refused (it would not count towards the limit)', pay('qr', 60, '1234', array('currency' => 'USD'))['success'] === false && bal(1) == 1000);
     @unlink($db);
 } else {
     echo "SKIP: pdo_sqlite is missing (send tests not run)\n";
