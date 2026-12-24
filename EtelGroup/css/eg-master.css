@@ -1,4 +1,48 @@
-/* Master page redesign (new small file, loaded last). M0: hidden leader cards, two counters. */
+/* Master page redesign (new small file, loaded last). */
+@font-face { font-family: Outfit; src: url(/delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Outfit; src: url(/delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(/delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(/delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+:root:root { --font-head: Outfit, 'Noto Sans Ethiopic', sans-serif; --font-body: Outfit, 'Noto Sans Ethiopic', sans-serif; --font-mono: Outfit, 'Noto Sans Ethiopic', sans-serif;
+  --font-eth: 'Noto Sans Ethiopic', Outfit, sans-serif; --nav-h: 64px; }
+body, button, input, select, textarea { font-family: var(--font-body); }
+.eg-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* M0: hidden leader cards, two counters */
 .ldr-card[hidden] { display: none !important; }
 .ldr-grid:not(:has(.ldr-card:not([hidden]))) { display: none; }
 .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; margin-left: auto; margin-right: auto; }
+
+/* M1: navy top bar */
+html body nav#nav, html body nav#nav.scrolled { height: 64px; padding: 0 max(12px, calc((100% - 1200px) / 2)); gap: 8px; background: #061230; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; opacity: 1; transform: none; animation: none; }
+#nav .nav-logo { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; color: #fff; text-decoration: none; }
+#nav .eg-brand-coin { width: 40px; height: 40px; border-radius: 50%; }
+#nav .eg-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+#nav .eg-brand-text b { font: 700 20px var(--font-head); color: #fff; }
+#nav .eg-brand-text span { font-size: 13px; color: #C9D0E0; }
+html body #nav .nav-links { display: none; gap: 4px; margin: 0 auto 0 0; padding: 0; list-style: none; }
+html body #nav .nav-links li a { display: flex; align-items: center; min-height: 44px; padding: 0 10px; font: 400 16px var(--font-body); letter-spacing: 0; text-transform: none; color: #DDE3F0; white-space: nowrap; }
+html body #nav .nav-links li a:hover, html body #nav .nav-links li a.active { color: #fff; }
+html body #nav .nav-links a::after { display: none; }
+html body #nav .lang-toggle { display: flex; margin: 0; }
+html body #nav #etel-lang-btn { min-height: 44px; font-family: var(--font-body) !important; font-size: 14px !important; }
+html body #nav #etel-lang-btn span { font-family: var(--font-body) !important; font-size: 14px !important; }
+html body #nav #etel-lang-btn i { font-size: 13px !important; }
+html body #nav .theme-toggle { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; background: none; color: #fff; }
+.theme-toggle-mob { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: inherit; }
+html body #nav .egap-btn { display: none; width: auto; height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: 12px; background: #F6C22B; color: #061230; box-shadow: none; font: 700 16px var(--font-body); letter-spacing: 0; text-transform: none; align-items: center; gap: 8px; }
+html body #nav .egap-btn .egap-btn-t { display: inline; color: #061230; }
+html body #nav .hamburger { display: flex; flex: none; width: 44px; height: 44px; margin: 0; padding: 0; align-items: center; justify-content: center; background: none; border: 0; color: #fff; }
+html body #nav .hamburger .eg-ic { width: 24px; height: 24px; display: block; }
+@media (max-width: 359px) { #nav .eg-brand-text span { display: none; } }
+@media (min-width: 1100px) {
+  html body nav#nav, html body nav#nav.scrolled { padding: 0 max(20px, calc((100% - 1200px) / 2)); gap: 12px; }
+  #nav .nav-logo { margin-right: 24px; }
+  html body #nav .nav-links { display: flex; }
+  html body #nav .theme-toggle { display: flex; }
+  html body #nav .egap-btn { display: flex; }
+  html body #nav .hamburger { display: none; }
+}
+/* the location badge clears the solid bar */
+html body #hero .location-badge { top: 76px; }
+@media (max-width: 620px) { html body #hero .location-badge { display: none; } }

@@ -32,9 +32,11 @@ const probe = (sel) => {
     await p.goto(HOST + '/EtelGroup/index.html', { waitUntil: 'load' }); await p.waitForTimeout(2500);
     await p.evaluate(th => document.documentElement.setAttribute('data-theme', th), mode.theme);
     const n = mode.n + ': ';
-    if (mode.nowrap) t(n + 'the new button does not make the header menu words wrap', await p.evaluate(() => [].slice.call(document.querySelectorAll('.nav-links > li > a')).filter(a => a.getBoundingClientRect().height > 30).length === 0));
-    // header button
+    if (mode.nowrap) t(n + 'the new button does not make the header menu words wrap', await p.evaluate(() => [].slice.call(document.querySelectorAll('.nav-links > li > a')).filter(a => a.getBoundingClientRect().height > 50).length === 0));
+    // header button: desktop only since master page M1 (a phone has language + menu; the apps are listed in the menu)
     const btn = p.locator('#egap-nav-btn');
+    if (mode.w < 500) t(n + 'the phone bar has no apps button', !(await btn.isVisible()));
+    else {
     t(n + 'the header has the Apps button', (await btn.count()) === 1 && await btn.isVisible());
     t(n + 'the panel starts closed', await p.evaluate(() => !document.getElementById('egap-panel').classList.contains('open')) && (await btn.getAttribute('aria-expanded')) === 'false');
     await btn.click(); await p.waitForTimeout(500);
@@ -67,6 +69,7 @@ const probe = (sel) => {
     t(n + 'tapping outside closes it', await p.evaluate(() => !document.getElementById('egap-panel').classList.contains('open')));
     await btn.click(); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('#egap-panel [data-egap-close]').click()); await p.waitForTimeout(300);
     t(n + 'the X closes it', await p.evaluate(() => !document.getElementById('egap-panel').classList.contains('open')));
+    }
     // hero strip
     const chips = await p.evaluate(() => [].slice.call(document.querySelectorAll('#egap-hero .egap-chip')).map(a => a.innerText.replace(/\s+/g, ' ').trim()));
     t(n + 'the hero has a chip with the logo for every app, plus All apps', chips.length === 7 && chips[0] === 'ETEL' && chips[5] === 'ETEL Service', JSON.stringify(chips));
@@ -84,7 +87,7 @@ const probe = (sel) => {
       // Amharic
       await p.evaluate(() => setLang('am')); await p.waitForTimeout(300);
       const am = await p.evaluate(() => ({ dl: document.querySelector('#egap-footer .egap-dl:not([aria-disabled])').innerText.replace(/\s+/g, ' '), title: document.querySelector('#egap-footer .egap-title').textContent, btn: document.querySelector('#egap-nav-btn .egap-btn-t').textContent }));
-      t(n + 'Amharic: the download button, the title and the header button switch', /APK ያውርዱ/.test(am.dl) && /የETEL መተግበሪያዎችን/.test(am.title) && am.btn === 'መተግበሪያዎች', JSON.stringify(am));
+      t(n + 'Amharic: the download button, the title and the header button switch', /APK ያውርዱ/.test(am.dl) && /የETEL መተግበሪያዎችን/.test(am.title) && am.btn === 'መተግበሪያውን ያግኙ', JSON.stringify(am));
       await p.evaluate(() => setLang('en')); await p.waitForTimeout(300);
       t(n + 'and back to English', /Download APK/.test(await p.evaluate(() => document.querySelector('#egap-footer .egap-dl:not([aria-disabled])').innerText)));
     }

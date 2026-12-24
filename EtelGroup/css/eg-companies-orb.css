@@ -14,7 +14,7 @@
 .co-hub { display: flex; flex-direction: column; align-items: center; max-width: 1300px; margin: 0 auto 38px; position: relative; z-index: 2; }
 .co-hub-stage { position: relative; width: min(430px, 92vw); aspect-ratio: 1; display: grid; place-items: center; }
 .co-hub-img { position: relative; z-index: 1; width: 72%; height: auto; aspect-ratio: 1; filter: drop-shadow(0 22px 34px rgba(0,0,0,.5)) drop-shadow(0 0 34px rgba(212,175,55,.22)); }
-.co-hub-cap { margin: 6px 0 0; font-family: var(--font-mono, monospace); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-light, #F5E6A3); text-align: center; }
+.co-hub-cap { margin: 6px 0 0; font-family: var(--font-mono, monospace); font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-light, #F5E6A3); text-align: center; }
 
 /* ---- a company card: navy plate, picture in the ring, text underneath ---- */
 .co-card.co-orb-card { clip-path: none; border-radius: 26px; padding: 18px 14px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; color: #F5E6A3;
@@ -37,7 +37,7 @@ html .co-orb-card .co-desc, html[data-theme="light"] .co-orb-card .co-desc, html
 html[data-theme="light"] .co-orb-card .co-online-text.online { color: #4ade80; } html[data-theme="light"] .co-orb-card .co-online-text.offline { color: #f87171; }
 html[data-theme="light"] .co-orb-card .co-launch { color: #F5E6A3; }
 
-@media (max-width: 760px) { .co-hub { margin-bottom: 26px; } .co-orb-card .co-desc { font-size: 12.5px; margin-bottom: 10px; } html .co-orb-card .co-name { font-size: 15px; } .co-card.co-orb-card { padding: 14px 10px 16px; border-radius: 22px; } }
+@media (max-width: 760px) { .co-hub { margin-bottom: 26px; } .co-orb-card .co-desc { font-size: 13px; margin-bottom: 10px; } html .co-orb-card .co-name { font-size: 15px; } .co-card.co-orb-card { padding: 14px 10px 16px; border-radius: 22px; } }
 @media (prefers-reduced-motion: reduce) { .co-hub-ring, .co-orb-ring { animation: none; } }
 
 /* light theme: the text outside the dark plates turns dark; the big ring gets a darker gold */

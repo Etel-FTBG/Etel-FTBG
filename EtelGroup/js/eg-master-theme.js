@@ -6,10 +6,10 @@
   function paint(t) {
     document.documentElement.setAttribute('data-theme', t);
     if (document.body) document.body.classList.toggle('dark-theme', t === 'dark');
-    var mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.setAttribute('content', t === 'dark' ? '#1A0E00' : '#faf6ea');
+    var mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.setAttribute('content', '#061230');
     var btns = document.querySelectorAll('[data-theme-toggle]');
     for (var i = 0; i < btns.length; i++) {
-      btns[i].textContent = t === 'dark' ? '☀️' : '🌙';
+      btns[i].innerHTML = '<svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-' + (t === 'dark' ? 'sun' : 'moon') + '"/></svg>';
       var label = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
       btns[i].title = label; btns[i].setAttribute('aria-label', label);
     }
