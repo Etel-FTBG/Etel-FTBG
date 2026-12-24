@@ -270,6 +270,7 @@ jobs:
           python3 delivery/tests/ci/check_signin_g4.py
           python3 delivery/tests/ci/check_signin_g5.py
           python3 delivery/tests/ci/check_which_admin.py
+          python3 delivery/tests/ci/check_new_name_links.py
           python3 delivery/tests/ci/check_agent_a0.py
           python3 delivery/tests/ci/check_agent_a1.py
           python3 delivery/tests/ci/check_agent_a2.py

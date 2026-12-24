@@ -74,7 +74,9 @@ for f, app in (('EtelGebeya/admin-sso.js', 'gebeya'), ('EtelMadeya/assets/js/adm
     need(t, 'app=' + app, f + ': wrong app')
 for f, v in (('EtelGebeya/admin.html', 'admin-sso.js?v=2'), ('EtelMadeya/admin/index.php', 'admin-sso.js?v=2'), ('Etel.Pay/wallet/login.html', 'pay-sso.js?v=2')):
     need(read(f), v, f + ': bump the script version to ' + v)
-need(read('Etel.Pay/wallet/sw.js'), "etelpay-v31", 'Etel.Pay/wallet/sw.js: bump the cache to etelpay-v31')
+mp = re.search(r"CACHE\s*=\s*'etelpay-v(\d+)'", read('Etel.Pay/wallet/sw.js'))
+if not mp or int(mp.group(1)) < 31:
+    bad.append('Etel.Pay/wallet/sw.js: bump the cache to etelpay-v31 or higher')
 
 # --- EtelID: the staff and admin names are registered
 sph = read('EtelId/includes/class-etelid-sso.php')
