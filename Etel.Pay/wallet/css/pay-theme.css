@@ -6,10 +6,24 @@
    ============================================================================ */
 
 /* ---- display settings button + small panel (both themes) ---- */
-#ep-theme-fab {
-  position: fixed; right: 14px; bottom: calc(var(--nav-h, 66px) + 78px + env(safe-area-inset-bottom, 0px)); z-index: 90;
+#ep-theme-fab { display: none; }
+/* never floating over content: only in its own place (.ep-theme-slot, on Profile, Sign in, Admin) or the computer sidebar */
+.ep-theme-slot #ep-theme-fab, #ep-sidebar #ep-theme-fab {
+  position: relative;
   display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
 }
+.ep-theme-slot #ep-theme-pop { position: absolute; top: 52px; right: 0; z-index: 95; }
+.ep-theme-slot[style*="left"] #ep-theme-pop { right: auto; left: 0; }
+html.ep-desk .ep-display-row { display: none; }
+.ep-menu-open { overflow: visible !important; }                      /* the menu must not be cut by its card */
+.ep-display-row #ep-theme-pop { top: auto !important; bottom: 52px; }  /* opens upward, above the bottom menu */
+.ep-theme-slot #ep-theme-pop { width: max-content; max-width: calc(100vw - 28px); }
+#ep-theme-pop .ep-tp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#ep-theme-pop .ep-tp-lbl { white-space: nowrap; }
+#ep-theme-pop .ep-tp-seg { display: inline-flex; flex: 0 0 auto; }
+#ep-theme-pop .ep-tp-seg button[data-theme-set] { font-size: 13px !important; letter-spacing: 0; }
+#ep-sidebar #ep-theme-pop { width: 232px; min-width: 0; }              /* computer: stays inside the sidebar */
+#ep-sidebar #ep-theme-pop .ep-tp-row { flex-wrap: wrap; gap: 6px; }
 #ep-theme-btn {
   width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
   background: rgba(16, 8, 0, .86); color: #F2CC6B; border: 1.5px solid rgba(212, 175, 55, .6);
@@ -32,12 +46,6 @@
 }
 #ep-theme-pop .ep-tp-seg button + button { border-left: 1px solid rgba(212, 175, 55, .35); }
 #ep-theme-pop .ep-tp-seg button[aria-pressed="true"] { background: linear-gradient(135deg, #8A6500, #D4AF37); color: #1A0E00; }
-@media (min-width: 1024px) {
-  /* desktop shell: the free gutter between the sidebar and the phone frame, so the button never covers the info panel or the chat button */
-  #ep-theme-fab { right: auto; left: calc(var(--sb-w, 260px) + 14px); top: 14px; bottom: auto; align-items: flex-start; }
-  html.ep-admin #ep-theme-fab { left: auto; right: 22px; top: auto; bottom: 84px; align-items: flex-end; }
-}
-@media (min-width: 768px) and (max-width: 1023px) { #ep-theme-fab { right: 22px; bottom: 84px; } }
 
 /* ---- text sizes ---- */
 html[data-textsize="lg"] body { zoom: 1.12; }
@@ -262,3 +270,9 @@ html[data-theme="light"] .desk-quick-sub { color: rgba(26, 18, 0, .62) !importan
 html[data-theme="light"] .desk-rate-cur { color: rgba(26, 18, 0, .7) !important; }
 html[data-theme="light"] .desk-rate-val { color: #6B4A00 !important; }
 html[data-theme="light"] .desk-rate-item { border-color: rgba(26, 18, 0, .12) !important; }
+
+/* the shared AI button must not sit on the bottom menu (it covered "Profile") */
+@media (max-width: 1023px) {
+  body #etelai-bubble { bottom: calc(var(--nav-h, 66px) + 12px + env(safe-area-inset-bottom, 0px)) !important; }
+  body #etelai-panel, body #etelai-soon-card { bottom: calc(var(--nav-h, 66px) + 80px + env(safe-area-inset-bottom, 0px)) !important; }
+}

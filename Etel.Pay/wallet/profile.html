@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#D4A843">
-<title>ኢE Pay — Profile</title>
+<title>ETEL Pay — Profile</title>
 <link rel="manifest" href="manifest.php">
 <link rel="stylesheet" href="css/pay.css">
 <style>
@@ -149,11 +149,11 @@
 </style>
     <link rel="stylesheet" href="css/etel-design-v4.css?v=4.1">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
-<script src="js/pay-theme.js?v=2"></script>
-<script src="js/pay-desktop.js?v=1"></script>
+<script src="js/pay-theme.js?v=3"></script>
+<script src="js/pay-desktop.js?v=3"></script>
 <link rel="stylesheet" href="css/pay-polish.css?v=1">
 <script defer src="js/pay-icons.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
 <body>
@@ -290,7 +290,7 @@
     <!-- Preferences -->
     <div class="pf-group">
       <div class="pf-group-label">Preferences</div>
-      <div class="pf-menu">
+      <div class="pf-menu ep-menu-open">
         <div class="pf-menu-item" onclick="toggleLang()">
           <div class="pf-menu-icon blue">🌐</div>
           <div class="pf-menu-text">
@@ -298,6 +298,13 @@
             <div class="pf-menu-sub" id="lang-sub">English</div>
           </div>
           <span class="pf-menu-right">›</span>
+        </div>
+        <div class="pf-menu-item ep-display-row">
+          <div class="pf-menu-text">
+            <div class="pf-menu-label">Display</div>
+            <div class="pf-menu-sub">Light or dark, text size</div>
+          </div>
+          <div class="ep-theme-slot"></div>
         </div>
       </div>
     </div>
@@ -329,7 +336,7 @@
     <!-- Sign out -->
     <button class="pf-signout" onclick="doSignOut()">Sign out</button>
 
-    <div class="pf-version">ኢE Pay v2.0 · ethelmarket.com · Etel Group</div>
+    <div class="pf-version">ETEL Pay v2.0 · ethelmarket.com · Etel Group</div>
 
   </div><!-- /ep-body -->
 
@@ -394,10 +401,10 @@
 
 <div id="ep-toast"></div>
 
-<script src="js/config.js?v=4.1"></script>
+<script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
-<script src="js/devpanel.js"></script>
+<script src="js/devpanel.js?v=2"></script>
 <script>
 EP_CORE.onReady(async function(){
   if(!EP_CORE.requireAuth()) return;
@@ -542,11 +549,11 @@ function toggleLang(){
 }
 
 function doSignOut(){
-  if(!confirm('Sign out of ኢE Pay?')) return;
+  if(!confirm('Sign out of ETEL Pay?')) return;
   EP_CORE.signOut();
 }
 </script>
-<script src="js/desktop-shell.js"></script>
+<script src="js/desktop-shell.js?v=2"></script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>

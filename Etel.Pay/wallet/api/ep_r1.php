@@ -1,5 +1,5 @@
 <?php
-/* ኢE Pay Route Functions - Part 1 */
+/* ETEL Pay Route Functions - Part 1 */
 function ep_route_part1($action) {
   global $_body;
   switch($action) {
@@ -53,7 +53,7 @@ case 'ep_send_tg_otp': {
 
     if (!$chat_id) ep_err('Telegram not linked for this phone. Open @EtelDeliveryRideBot and send /start '.$phone, 404);
 
-    $msg = "💳 <b>ኢE Pay OTP</b>
+    $msg = "💳 <b>ETEL Pay OTP</b>
 
 Code: <code>".$otp."</code>
 Valid for 10 minutes.
@@ -331,7 +331,7 @@ case 'ep_resolve_recipient': {
     $q = $pdo->prepare('SELECT status FROM ' . EP_TBL_USERS . ' WHERE phone = ? LIMIT 1');
     $q->execute(array(ep_normalize_phone($cm['phone'])));
     $w = $q->fetch();
-    if (!$w || $w['status'] !== 'active') ep_err('This person has no active Etel Pay wallet yet', 404);
+    if (!$w || $w['status'] !== 'active') ep_err('This person has no active ETEL Pay wallet yet', 404);
     ep_ok(array('kind' => 'code', 'code' => strtoupper(preg_replace('/[\\s_-]+/', '', trim($in))), 'name' => isset($cm['full_name']) ? $cm['full_name'] : ''));
 }
 case 'ep_send':
@@ -367,21 +367,13 @@ case 'etel_pay_send': {
     $rstmt = $pdo->prepare('SELECT id, phone, balance_etb, balance_usd, status, full_name FROM ' . EP_TBL_USERS . ' WHERE phone = ? LIMIT 1');
     $rstmt->execute(array($receiver));
     $rcvr = $rstmt->fetch();
-    if (!$rcvr) ep_err('Recipient phone not found on ኢE Pay');
+    if (!$rcvr) ep_err('Recipient phone not found on ETEL Pay');
     if ($rcvr['status'] !== 'active') ep_err('Recipient account is not active');
     if ((int)$rcvr['id'] === $sender_uid) ep_err('Cannot send money to yourself');
 
     // ETB-only for now
     if ($currency !== 'ETB') ep_err('Only ETB transfers supported currently');
     if ((float)$sender['balance_etb'] < $amount) ep_err('Insufficient balance');
-
-    // Daily limit check
-    if (EP_DAILY_LIMIT > 0) {
-        $dlim = $pdo->prepare('SELECT COALESCE(SUM(amount),0) AS today FROM ' . EP_TBL_TX . ' WHERE sender_ep_id = ? AND currency = "ETB" AND created_at >= CURDATE()');
-        $dlim->execute(array($sender_uid));
-        $today = (float)$dlim->fetchColumn();
-        if ($today + $amount > EP_DAILY_LIMIT) ep_err('Daily send limit reached (' . EP_DAILY_LIMIT . ' ETB)');
-    }
 
     $tx_ref = ep_gen_ref();
 
@@ -399,6 +391,7 @@ case 'etel_pay_send': {
         if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn() == 0) {
             throw new Exception('Insufficient balance (concurrent change)');
         }
+        ep_daily_limit_guard($pdo, $sender_uid, $amount);
 
         // Credit receiver
         $pdo->prepare('UPDATE ' . EP_TBL_USERS . ' SET balance_etb = balance_etb + ? WHERE id = ?')
@@ -459,7 +452,7 @@ case 'ep_escrow_send': {
     $rstmt = $pdo->prepare('SELECT id, phone, status, full_name FROM ' . EP_TBL_USERS . ' WHERE phone = ? LIMIT 1');
     $rstmt->execute(array($receiver));
     $rcvr = $rstmt->fetch();
-    if (!$rcvr) ep_err('Recipient phone not found on ኢE Pay');
+    if (!$rcvr) ep_err('Recipient phone not found on ETEL Pay');
     if ($rcvr['status'] !== 'active') ep_err('Recipient account is not active');
     if ((int)$rcvr['id'] === $sender_uid) ep_err('Cannot send money to yourself');
     if ((float)$sender['balance_etb'] < $amount) ep_err('Insufficient balance');
@@ -475,6 +468,7 @@ case 'ep_escrow_send': {
         if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn() == 0) {
             throw new Exception('Insufficient balance (concurrent change)');
         }
+        ep_daily_limit_guard($pdo, $sender_uid, $amount);
         $pdo->prepare(
             'INSERT INTO ' . EP_TBL_TX . ' (tx_ref, type, sender_ep_id, receiver_ep_id, amount, currency, note, status, created_at) ' .
             'VALUES (?, "send", ?, ?, ?, "ETB", ?, "pending", NOW())'
@@ -590,8 +584,8 @@ case 'etel_pay_verify_tx': {
 /* ── Partner credit (server-to-server, for partner projects) ────
    Auth: X-Etel-Key header must match EP_SECRET_FINAL, same as ep_verify_tx.
    Lets a trusted partner (e.g. delivery paying out driver earnings)
-   credit a member's Etel Pay balance without a human Etel Pay admin
-   session -- distinct from ep_admin_credit, which is for the Etel Pay
+   credit a member's ETEL Pay balance without a human ETEL Pay admin
+   session -- distinct from ep_admin_credit, which is for the ETEL Pay
    admin UI. Safeguards (all enforced here, not just trusted from the
    caller):
      - partner_ref is REQUIRED and enforced unique per partner via a DB
@@ -652,7 +646,7 @@ case 'ep_partner_credit': {
     $u = $pdo->prepare('SELECT id, status FROM ' . EP_TBL_USERS . ' WHERE phone = ? LIMIT 1');
     $u->execute(array($phone));
     $user = $u->fetch();
-    if (!$user) ep_err('No Etel Pay account found for this phone number', 404);
+    if (!$user) ep_err('No ETEL Pay account found for this phone number', 404);
     if ($user['status'] !== 'active') ep_err('Recipient account is not active', 403);
 
     // Rolling 24h cap per partner (across all recipients).
@@ -702,7 +696,7 @@ case 'ep_partner_credit': {
    Unlike ep_partner_credit (which mints new balance from nowhere --
    fine for e.g. delivery driver cash payouts), this does a REAL
    debit(from_phone)/credit(to_phone) transfer between two existing
-   Etel Pay accounts. Built for EtelGebeya's escrow flow: money a
+   ETEL Pay accounts. Built for EtelGebeya's escrow flow: money a
    customer already paid into the platform's own wallet at checkout
    gets moved into the seller's wallet only once the customer confirms
    receipt (or the item auto-releases), or back to the customer if
@@ -768,13 +762,13 @@ case 'ep_platform_transfer': {
     $sstmt = $pdo->prepare('SELECT id, phone, balance_etb, status FROM ' . EP_TBL_USERS . ' WHERE phone = ? LIMIT 1');
     $sstmt->execute(array($fromPhone));
     $sender = $sstmt->fetch();
-    if (!$sender) ep_err('from_phone has no Etel Pay account', 404);
+    if (!$sender) ep_err('from_phone has no ETEL Pay account', 404);
     if ($sender['status'] !== 'active') ep_err('Sender account is not active', 403);
 
     $rstmt = $pdo->prepare('SELECT id, phone, status FROM ' . EP_TBL_USERS . ' WHERE phone = ? LIMIT 1');
     $rstmt->execute(array($toPhone));
     $rcvr = $rstmt->fetch();
-    if (!$rcvr) ep_err('to_phone has no Etel Pay account', 404);
+    if (!$rcvr) ep_err('to_phone has no ETEL Pay account', 404);
     if ($rcvr['status'] !== 'active') ep_err('Recipient account is not active', 403);
 
     if ((float)$sender['balance_etb'] < $amount) ep_err('Insufficient balance in from_phone wallet', 402);
@@ -904,6 +898,7 @@ case 'etel_pay_qr_process': {
     $amount    = in_float('amount');
     $currency  = in_str('currency') ?: 'ETB';
     if (!$token) ep_err('QR token required');
+    if ($currency !== 'ETB') ep_err('Only ETB transfers supported currently');
 
     $pdo  = ep_db();
     // Adaptive: works whether table uses 'used' or 'status', 'user_id' or 'ep_user_id'
@@ -949,6 +944,7 @@ case 'etel_pay_qr_process': {
         if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn() == 0) {
             throw new Exception('Insufficient balance (concurrent change)');
         }
+        ep_daily_limit_guard($pdo, $payer_uid, $pay_amount);
         $pdo->prepare('UPDATE ' . EP_TBL_USERS . ' SET balance_etb = balance_etb + ? WHERE id = ?')
             ->execute(array($pay_amount, $owner_uid));
         $pdo->prepare(

@@ -4,10 +4,10 @@ name: Delivery CI
 # the change would have broken something the tests cover - fix before merging.
 on:
   pull_request:
-    paths: ['delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', '.github/workflows/ci.yml']
+    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', '.github/workflows/ci.yml']
   push:
     branches: [main]
-    paths: ['delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', '.github/workflows/ci.yml']
+    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', '.github/workflows/ci.yml']
 
 jobs:
   etelid:
@@ -96,6 +96,17 @@ jobs:
         run: php EtelId/tests/premium_i2_unit.php
       - name: EtelId Premium I3 My card, QR and print unit test
         run: php EtelId/tests/premium_i3_unit.php
+
+  etelpay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_sqlite' }
+      - name: PHP syntax (ETEL Pay)
+        run: find Etel.Pay -name '*.php' -not -path '*/backups/*' -print0 | xargs -0 -n1 php -l >/dev/null
+      - name: ETEL Pay Y0 - daily send limit and PIN checks (real send code on a test database), one name, no floating buttons
+        run: php Etel.Pay/tests/pay_y0_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest

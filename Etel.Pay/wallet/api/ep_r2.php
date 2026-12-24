@@ -1,5 +1,5 @@
 <?php
-/* ኢE Pay Route Functions - Part 2 */
+/* ETEL Pay Route Functions - Part 2 */
 function ep_route_part2($action) {
   global $_body;
   switch($action) {
@@ -347,13 +347,13 @@ case 'ep_topup_initiate': {
         $sign_str  = 'appId=' . $TELEBIRR_APP_ID . '&appKey=' . $TELEBIRR_APP_KEY .
                      '&nonce=' . $nonce . '&notifyUrl=' . $TELEBIRR_NOTIFY_URL .
                      '&outTradeNo=' . $ref . '&returnUrl=' . $TELEBIRR_RETURN_URL .
-                     '&shortCode=' . $TELEBIRR_SHORT_CODE . '&subject=ኢE Pay Top-up' .
+                     '&shortCode=' . $TELEBIRR_SHORT_CODE . '&subject=ETEL Pay Top-up' .
                      '&timeoutExpress=60&timestamp=' . $ts . '&totalAmount=' . $amount;
         $sign = strtoupper(hash('sha256', $sign_str));
         $payload = array(
             'appId'=>$TELEBIRR_APP_ID, 'nonce'=>$nonce, 'notifyUrl'=>$TELEBIRR_NOTIFY_URL,
             'outTradeNo'=>$ref, 'returnUrl'=>$TELEBIRR_RETURN_URL, 'shortCode'=>$TELEBIRR_SHORT_CODE,
-            'subject'=>'ኢE Pay Top-up', 'timeoutExpress'=>60, 'timestamp'=>$ts,
+            'subject'=>'ETEL Pay Top-up', 'timeoutExpress'=>60, 'timestamp'=>$ts,
             'totalAmount'=>$amount, 'sign'=>$sign
         );
         $ch = curl_init('https://h5pay.trade.et/payment/v1/merchant/preOrder');
@@ -393,8 +393,8 @@ case 'ep_topup_initiate': {
                 'am' => 'ETB ' . $amount . ' ወደ CBE ሒሳብ 1000123456789 ያስተላልፉ። ማ: ' . $ref,
             ),
             'etelpay' => array(
-                'en' => 'Hand ETB ' . $amount . ' cash to an ኢE Pay admin in person, reference: ' . $ref,
-                'am' => 'ETB ' . $amount . ' ጥሬ ገንዘብ ለኢE Pay አስተዳዳሪ በአካል ያስረክቡ። ማጣቀሻ: ' . $ref,
+                'en' => 'Hand ETB ' . $amount . ' cash to an ETEL Pay admin in person, reference: ' . $ref,
+                'am' => 'ETB ' . $amount . ' ጥሬ ገንዘብ ለETEL Pay አስተዳዳሪ በአካል ያስረክቡ። ማጣቀሻ: ' . $ref,
             ),
         ),
         'confirm_url' => 'After payment, tap Confirm to notify us',
@@ -413,6 +413,12 @@ case 'ep_chapa_webhook': {
     $ref = is_array($evt) && isset($evt['tx_ref']) ? (string)$evt['tx_ref'] : '';
     if ($ref === '') ep_err('Missing tx_ref', 422);
     ep_ok(array('result' => ep_chapa_settle($ref)));
+}
+
+/* Which top-up ways are live (read only). */
+case 'ep_topup_options': {
+    ep_auth_id();
+    ep_ok(array('chapa' => ep_chapa_enabled()));
 }
 
 /* ── 1a'. Chapa: customer came back -- verify now, don't wait for webhook ── */

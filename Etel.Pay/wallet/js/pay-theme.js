@@ -57,7 +57,7 @@
         '<div class="ep-tp-row"><span class="ep-tp-lbl">Text size | መጠን</span>' +
           '<span class="ep-tp-seg"><button type="button" data-size-set="md" style="font-size:13px">A</button><button type="button" data-size-set="lg" style="font-size:16px">A</button><button type="button" data-size-set="xl" style="font-size:19px">A</button></span></div>' +
       '</div>';
-    (document.body || root).appendChild(box);
+    (document.querySelector('.ep-theme-slot') || document.body || root).appendChild(box);
     var btn = document.getElementById('ep-theme-btn'), pop = document.getElementById('ep-theme-pop');
     function open(v) { pop.hidden = !v; btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }
     btn.addEventListener('click', function (e) { e.stopPropagation(); open(pop.hidden); });

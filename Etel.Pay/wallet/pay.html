@@ -6,7 +6,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ኢE Pay — Payment</title>
+<title>ETEL Pay — Payment</title>
 <link rel="manifest" href="manifest.php">
 <link rel="stylesheet" href="css/pay.css">
 <style>
@@ -23,9 +23,9 @@
 .pay-result .big{font-size:64px;margin-bottom:16px}
 </style>
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
-<script src="js/pay-theme.js?v=2"></script>
-<script src="js/pay-desktop.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<script src="js/pay-theme.js?v=3"></script>
+<script src="js/pay-desktop.js?v=3"></script>
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
 <body>
@@ -67,7 +67,7 @@
         </div>
         <button class="ep-btn ep-btn-gold" onclick="doPayNow()" id="pay-now-btn">Pay Now</button>
         <p style="font-size:11px;color:var(--text-3);text-align:center;margin-top:8px">
-          Secured by ኢE Pay · Instant transfer
+          Secured by ETEL Pay · Instant transfer
         </p>
       </div>
 
@@ -75,7 +75,7 @@
       <div id="pay-action-guest" style="display:none">
         <div class="ep-card mb-12" style="border-color:var(--gold)">
           <p style="font-size:14px;color:var(--text-2);margin:0;line-height:1.6">
-            💡 You need an ኢE Pay account to send this payment.<br>It's free and takes 30 seconds.
+            💡 You need an ETEL Pay account to send this payment.<br>It's free and takes 30 seconds.
           </p>
         </div>
         <button class="ep-btn ep-btn-gold" onclick="EP_CORE.nav('register')">Create Free Account</button>
@@ -107,10 +107,10 @@
 
 </div>
 <div id="ep-toast"></div>
-<script src="js/config.js?v=2.0"></script>
+<script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
-<script src="js/devpanel.js"></script>
+<script src="js/devpanel.js?v=2"></script>
 <script>
 var _link = null;
 var _code  = '';
@@ -202,7 +202,7 @@ function show(which) {
   });
 }
 </script>
-<script src="js/desktop-shell.js"></script>
+<script src="js/desktop-shell.js?v=2"></script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
 <script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>

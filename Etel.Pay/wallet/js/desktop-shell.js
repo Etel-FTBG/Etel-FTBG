@@ -1,5 +1,5 @@
 /**
- * ኢE Pay — Desktop Shell v1.0
+ * ETEL Pay — Desktop Shell v1.0
  * Injects sidebar + info panel on ALL pages at 1024px+
  * No DOM corruption on mobile — only runs on desktop
  * Works on every page uniformly
@@ -65,8 +65,8 @@
     }
 
     return '<div class="sidebar-logo">' +
-        '<img src="' + base() + 'icons/logo.png" alt="ኢE" style="width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 4px 20px rgba(212,168,67,.3)">' +
-        '<div><div class="sidebar-logo-name">ኢE Pay</div><div class="sidebar-logo-sub">Ethiopia\'s Digital Wallet</div></div>' +
+        '<img src="' + base() + 'icons/logo.png" alt="ETEL Pay" style="width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 4px 20px rgba(212,168,67,.3)">' +
+        '<div><div class="sidebar-logo-name">ETEL Pay</div><div class="sidebar-logo-sub">Etel Group</div></div>' +
       '</div>' +
       '<div class="sidebar-section-label">Navigation</div>' +
       sections.nav.map(navItem).join('') +
@@ -110,7 +110,7 @@
         '<div style="font-family:\'Noto Sans Ethiopic\',sans-serif;font-size:38px;font-weight:700;' +
           'background:linear-gradient(135deg,#F0C84A,#D4A843);-webkit-background-clip:text;' +
           '-webkit-text-fill-color:transparent;background-clip:text;line-height:1">ኢE</div>' +
-        '<div style="font-size:10px;color:rgba(240,244,255,.22);letter-spacing:2px;text-transform:uppercase;margin-top:6px">Etel Pay · v2.0</div>' +
+        '<div style="font-size:10px;color:rgba(240,244,255,.22);letter-spacing:2px;text-transform:uppercase;margin-top:6px">ETEL Pay · v2.0</div>' +
       '</div>';
   }
 
@@ -188,7 +188,7 @@
         var nm = document.getElementById('sb-name');
         var ph = document.getElementById('sb-phone');
         if (ph) ph.textContent = phone;
-        if (nm && phone) nm.textContent = 'ኢE Pay User';
+        if (nm && phone) nm.textContent = 'ETEL Pay User';
       } catch (e) {}
 
       // Check admin & get profile via API if available

@@ -1,5 +1,5 @@
 <?php
-/* EtelPay Route Functions - Part 5: "how should Etel Pay check me when I pay" (the member's own choice, set in the app's profile).
+/* ETEL Pay Route Functions - Part 5: "how should ETEL Pay check me when I pay" (the member's own choice, set in the app's profile).
 
    Three choices, stored per wallet account (table <prefix>ep_pay_prefs, created on first use):
      pin      PIN only (the default). After ONE full sign-in on a phone (Etel-ID password, and the code when the account has one), that phone is
@@ -162,7 +162,7 @@ case 'ep_pay_auth_mode': {
     if (!function_exists('etelid_pay_code_mode')) ep_err('EtelID bridge not installed', 503);
     $pdo = ep_db();
     $user = ep_pd_wallet_user($pdo, $phone);
-    if (!$user) ep_err('No Etel Pay wallet for this phone yet. Pay once with your Etel-ID password first.', 404);
+    if (!$user) ep_err('No ETEL Pay wallet for this phone yet. Pay once with your Etel-ID password first.', 404);
     if ($user['status'] !== 'active') ep_err('Account suspended', 403);
     if ($mode === 'pin' && !ep_pin_has_pin(isset($user['pin_hash']) ? $user['pin_hash'] : '')) {
         http_response_code(400);

@@ -98,6 +98,7 @@ case 'ep_paylink_pay': {
         if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn() == 0) {
             throw new Exception('Insufficient balance (concurrent change)');
         }
+        ep_daily_limit_guard($pdo, $payer_uid, $pay_amount);
         $pdo->prepare('UPDATE ' . EP_TBL_USERS . ' SET balance_etb=balance_etb+? WHERE id=?')->execute(array($pay_amount,$link['user_id']));
         $ref = ep_gen_ref();
         $pdo->prepare('INSERT INTO ' . EP_TBL_TX . ' (tx_ref,type,sender_ep_id,receiver_ep_id,amount,currency,note,status,created_at) VALUES (?,?,?,?,?,?,?,?,NOW())')
@@ -343,7 +344,7 @@ case 'ep_etelid_resolve': {
     ));
 }
 
-/* -- EtelID: SSO login for EtelPay --------------------------- */
+/* -- EtelID: SSO login for ETEL Pay --------------------------- */
 case 'ep_login_etelid': {
     $phone = in_str('phone');
     $pin   = in_str('pin');
@@ -367,7 +368,7 @@ case 'ep_login_etelid_sso': {
     ep_ok(ep_etelid_finish_login($mm, ''));
 }
 
-/* -- The member's choice: Etel Pay asks for the PIN, not the 6-digit code --
+/* -- The member's choice: ETEL Pay asks for the PIN, not the 6-digit code --
    Same inputs as the sign-in (phone or code in "phone", the Etel-ID password in "pin") plus mode (status|skip|ask) and totp_code.
    EtelID checks the password (same lockout as a sign-in) and, for "skip", a valid code; this file only passes it on. */
 case 'ep_pay_code_mode': {

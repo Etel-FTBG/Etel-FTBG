@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ኢE Pay — Diagnostic Console</title>
+<title>ETEL Pay — Diagnostic Console</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0a0a0a;color:#e0d6c4;font-family:'SF Mono',Consolas,'JetBrains Mono',monospace;font-size:13px;min-height:100vh;padding:16px}
@@ -48,16 +48,16 @@ button.running{opacity:.6;pointer-events:none}
 
 .section-title{font-size:11px;color:#555;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.08em}
 </style>
-<script src="js/pay-theme.js?v=2"></script>
-<script src="js/pay-desktop.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=1">
+<script src="js/pay-theme.js?v=3"></script>
+<script src="js/pay-desktop.js?v=3"></script>
+<link rel="stylesheet" href="css/pay-theme.css?v=2">
 <link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
 <body>
 
 <div class="header">
   <div>
-    <div class="brand">ኢE Pay — Diagnostic Console</div>
+    <div class="brand">ETEL Pay — Diagnostic Console</div>
     <small id="hdr-sub">Loading...</small>
   </div>
   <div class="version" id="hdr-ver">v—</div>
@@ -295,7 +295,7 @@ async function testTelebirr() {
 
 async function runAll() {
   clearLog();
-  log('info','=== ኢE Pay Full Diagnostic Run ===');
+  log('info','=== ETEL Pay Full Diagnostic Run ===');
   await testPing();
   await testDB();
   await testAuth();
@@ -311,7 +311,7 @@ window.onerror = (msg,src,line) => {
 
 // Auto-run ping on load
 window.onload = () => {
-  log('info','ኢE Pay Diagnostic Console ready');
+  log('info','ETEL Pay Diagnostic Console ready');
   log('info','Server: <span class="key">ethelmarket.com/Etel.Pay/wallet/</span>');
   testPing();
 };

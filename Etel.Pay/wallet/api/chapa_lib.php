@@ -48,7 +48,7 @@ function ep_chapa_initialize($ref, $amount, $user, $return_url, $callback_url) {
         'tx_ref'       => $ref,
         'callback_url' => $callback_url,
         'return_url'   => $return_url,
-        'customization' => array('title' => 'Etel Pay', 'description' => 'Wallet top-up'),
+        'customization' => array('title' => 'ETEL Pay', 'description' => 'Wallet top-up'),
     ));
     if (isset($res['status']) && $res['status'] === 'success' && !empty($res['data']['checkout_url'])) {
         return $res['data']['checkout_url'];
