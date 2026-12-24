@@ -135,21 +135,17 @@
 </script>
 
 <!-- Performance hints -->
-<link rel="preconnect"  href="https://fonts.googleapis.com">
-<link rel="preconnect"  href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+Ethiopic:wght@300;400;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<noscript>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+Ethiopic:wght@300;400;600;700&display=swap" rel="stylesheet">
-</noscript>
+<link rel="preload" href="/delivery/fonts/outfit-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/delivery/fonts/outfit-700.woff2" as="font" type="font/woff2" crossorigin>
 
-<link rel="stylesheet" href="/EtelGroup/css/style.css">
-<link rel="stylesheet" href="/EtelGroup/css/eg-groups-r2.css?v=2">
-<link rel="stylesheet" href="/EtelGroup/css/eg-light-r2.css">
+<link rel="stylesheet" href="/EtelGroup/css/style.css?v=2">
+<link rel="stylesheet" href="/EtelGroup/css/eg-groups-r2.css?v=3">
+<link rel="stylesheet" href="/EtelGroup/css/eg-light-r2.css?v=2">
 <link rel="stylesheet" href="/EtelGroup/css/eg-legal.css?v=1">
-<link rel="stylesheet" href="/EtelGroup/css/eg-apps.css?v=3">
-<link rel="stylesheet" href="/EtelGroup/css/eg-companies-orb.css?v=4">
-<link rel="stylesheet" href="/EtelGroup/css/eg-master.css?v=1">
-<script src="/EtelGroup/js/eg-master-theme.js"></script>
+<link rel="stylesheet" href="/EtelGroup/css/eg-apps.css?v=4">
+<link rel="stylesheet" href="/EtelGroup/css/eg-companies-orb.css?v=5">
+<link rel="stylesheet" href="/EtelGroup/css/eg-master.css?v=2">
+<script src="/EtelGroup/js/eg-master-theme.js?v=2"></script>
 </head>
 <body>
 
@@ -160,70 +156,27 @@
      NAVIGATION
 ════════════════════════════════════════ -->
 <nav id="nav" role="navigation" aria-label="Main navigation">
-
-  <!-- Logo -->
   <a href="/" class="nav-logo" aria-label="Etel Group home">
-    <div class="nav-logo-mark nav-coin-wrap">
-      <img src="/EtelGroup/icons/brand/etel-group-master.webp?v=2" class="nav-coin-img" alt="ኢE Etel" draggable="false"/>
-    </div>
-    <div class="nav-logo-text">
-      <span class="nav-logo-name">Etel Group</span>
-      <span class="nav-logo-sub">ኢትኤል ቡድን</span>
-    </div>
+    <img src="/EtelGroup/icons/brand/etel-group-master.webp?v=2" class="eg-brand-coin" width="40" height="40" alt="">
+    <span class="eg-brand-text"><b>ETEL</b><span data-en="Etel Group · Hawassa" data-am="ኢትኤል ቡድን · ሃዋሳ">Etel Group · Hawassa</span></span>
   </a>
-
-  <!-- Desktop links -->
   <ul class="nav-links" role="list">
-
-    <li><a href="#hero" class="active">Home</a></li>
-
-    <!-- Companies dropdown -->
-    <li class="nav-has-dropdown">
-      <a href="#services" tabindex="0">
-        Companies <span class="nav-caret"></span>
-      </a>
-      <div class="nav-dropdown" role="menu" id="nav-dropdown-list"></div>
-    </li>
-
-    <li><a href="#about">About</a></li>
-    <li><a href="#leadership">Leadership</a></li>
-    <li><a href="#etel-id">Etel‑ID</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#platform">Platform</a></li>
-
+    <li><a href="#services" data-en="Services" data-am="አገልግሎቶች">Services</a></li>
+    <li><a href="#etel-id" data-en="Etel-ID" data-am="ኢትኤል-ኢዲ">Etel-ID</a></li>
+    <li><a href="#contact" data-en="Work with us" data-am="ከእኛ ጋር ይስሩ">Work with us</a></li>
+    <li><a href="#about" data-en="About" data-am="ስለ እኛ">About</a></li>
+    <li><a href="#contact" data-en="Contact" data-am="ያግኙን">Contact</a></li>
   </ul>
-
-  <!-- Language toggle -->
   <div class="lang-toggle" role="group" aria-label="Language">
     <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
     <button class="lang-btn"        id="btn-am" onclick="setLang('am')">አማ</button>
   </div>
-
-  <!-- Light / dark theme -->
-  <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode">☀️</button>
-
+  <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode"></button>
   <!-- Android apps (APK downloads): the panel is drawn by EtelGroup/js/eg-apps.js -->
-  <button type="button" class="egap-btn" id="egap-nav-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="egap-panel" aria-label="ETEL apps for Android (APK download)" title="ETEL apps for Android">
-    <span class="egap-dot" aria-hidden="true"></span>
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5a1.5 1.5 0 0 0 3 0V19h2v3.5a1.5 1.5 0 0 0 3 0V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8A1.5 1.5 0 0 0 2 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 3.5 8zm17 0A1.5 1.5 0 0 0 19 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 20.5 8zM15.53 2.16l1.3-1.3a.5.5 0 0 0-.7-.71l-1.48 1.48A5.97 5.97 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.7l1.31 1.32A5.99 5.99 0 0 0 6 7h12c0-1.99-.97-3.75-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg>
-    <span class="egap-btn-t" data-en="Apps" data-am="መተግበሪያዎች">Apps</span>
+  <button type="button" class="egap-btn" id="egap-nav-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="egap-panel">
+    <svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-download"/></svg><span class="egap-btn-t" data-en="Get the app" data-am="መተግበሪያውን ያግኙ">Get the app</span>
   </button>
-
-  <!-- Nav CTA -->
-  <a href="/EtelId/etel-id/apply/" class="nav-cta">
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-      <path d="M8 1.5C4.41 1.5 1.5 4.41 1.5 8S4.41 14.5 8 14.5 14.5 11.59 14.5 8 11.59 1.5 8 1.5zm0 3a2 2 0 110 4 2 2 0 010-4zm0 7.5c-2.33 0-4.31-1.46-4.83-3.5h9.66c-.52 2.04-2.5 3.5-4.83 3.5z" fill="currentColor"/>
-    </svg>
-    Get Etel‑ID
-  </a>
-
-  <!-- Hamburger -->
-  <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
-
+  <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false"><svg class="eg-ic" aria-hidden="true"><use href="/delivery/img/etel-icons.svg#i-menu"/></svg></button>
 </nav>
 
 <div class="egap-panel" id="egap-panel" role="dialog" aria-modal="false" aria-labelledby="egap-title" aria-hidden="true"></div>
@@ -234,13 +187,12 @@
 <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Mobile navigation">
 
   <p class="mob-section-label">Navigation</p>
-  <button type="button" class="theme-toggle theme-toggle-mob" data-theme-toggle aria-label="Switch to light mode">☀️</button>
-  <a class="mob-nav-link" href="#hero"    onclick="closeMob()">Home <span class="mob-arrow">→</span></a>
-  <a class="mob-nav-link" href="#about"   onclick="closeMob()">About <span class="mob-arrow">→</span></a>
-  <a class="mob-nav-link" href="#leadership" onclick="closeMob()">Leadership <span class="mob-arrow">→</span></a>
-  <a class="mob-nav-link" href="#etel-id" onclick="closeMob()">Etel‑ID <span class="mob-arrow">→</span></a>
-  <a class="mob-nav-link" href="#contact"  onclick="closeMob()">Contact <span class="mob-arrow">→</span></a>
-  <a class="mob-nav-link" href="#platform" onclick="closeMob()">Platform <span class="mob-arrow">→</span></a>
+  <button type="button" class="theme-toggle theme-toggle-mob" data-theme-toggle aria-label="Switch to light mode"></button>
+  <a class="mob-nav-link" href="#services" onclick="closeMob()"><span data-en="Services" data-am="አገልግሎቶች">Services</span> <span class="mob-arrow">→</span></a>
+  <a class="mob-nav-link" href="#etel-id" onclick="closeMob()"><span data-en="Etel-ID" data-am="ኢትኤል-ኢዲ">Etel-ID</span> <span class="mob-arrow">→</span></a>
+  <a class="mob-nav-link" href="#contact" onclick="closeMob()"><span data-en="Work with us" data-am="ከእኛ ጋር ይስሩ">Work with us</span> <span class="mob-arrow">→</span></a>
+  <a class="mob-nav-link" href="#about" onclick="closeMob()"><span data-en="About" data-am="ስለ እኛ">About</span> <span class="mob-arrow">→</span></a>
+  <a class="mob-nav-link" href="#contact" onclick="closeMob()"><span data-en="Contact" data-am="ያግኙን">Contact</span> <span class="mob-arrow">→</span></a>
 
   <p class="mob-section-label" style="margin-top:28px;">Live Projects</p>
   <div class="mob-companies" id="mobile-nav-list"></div>
@@ -708,7 +660,7 @@
           <!-- Tier -->
           <div class="card-tier" id="card-tier-display">
             Founding Member<br>
-            <span style="font-size:8px;opacity:0.5;letter-spacing:0.15em;">ETEL GROUP INTERNATIONAL</span>
+            <span style="font-size:13px;opacity:0.7;letter-spacing:0.15em;">ETEL GROUP INTERNATIONAL</span>
           </div>
 
           <!-- Company access dots -->
@@ -1077,7 +1029,7 @@
         <textarea class="cf-textarea" name="message" placeholder="Tell us about your inquiry..." required></textarea>
       </div>
 
-      <div class="cf-error" id="cf-error" style="display:none;color:#f87171;font-size:12px;margin-bottom:10px;"></div>
+      <div class="cf-error" id="cf-error" style="display:none;color:#f87171;font-size:13px;margin-bottom:10px;"></div>
 
       <button class="cf-submit" type="submit">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1223,7 +1175,7 @@
 <!-- ════════════════════════════════════════
      SCRIPTS
 ════════════════════════════════════════ -->
-<script src="/EtelGroup/js/main.js?v=2" defer></script>
+<script src="/EtelGroup/js/main.js?v=3" defer></script>
 <script src="/EtelGroup/js/eg-apps.js?v=2" defer></script>
 <script src="/EtelGroup/js/companies-r4.js?v=7" defer></script>
 <script src="/EtelGroup/js/site-content-r2.js?v=2" defer></script>

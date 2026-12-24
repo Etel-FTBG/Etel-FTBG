@@ -169,7 +169,7 @@ function switchTier(btn, tier, color, enLabel, amLabel) {
     card.style.borderColor = t.border;
   }
   if (tierEl) {
-    tierEl.innerHTML = `${t.label}<br><span style="font-size:8px;opacity:0.5;letter-spacing:0.15em;">${t.labelSub}</span>`;
+    tierEl.innerHTML = `${t.label}<br><span style="font-size:13px;opacity:0.5;letter-spacing:0.15em;">${t.labelSub}</span>`;
   }
   if (numberEl) {
     numberEl.textContent = `${t.numPrefix} \u2022 2025 \u2022 \u2588\u2588\u2588\u2588 \u2022 0001`;
