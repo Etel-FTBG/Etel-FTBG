@@ -75,10 +75,10 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
       t(tag + 'all text 13px+ (' + (L && L.small.join()) + ')', L && L.small.length === 0);
       t(tag + 'the other old rows are still there (' + (L && L.oldRows) + ')', L && L.oldRows >= 8, JSON.stringify(L && L.oldRows));
       t(tag + 'no sideways scroll', L && !L.scrollX);
-      await p.evaluate(() => { window.__calls = []; }); await p.click('[data-doc="insurance"]'); await p.waitForTimeout(1500);
-      let c = await p.evaluate(() => window.__calls.join()); t(tag + 'Insurance row opens the old form for Insurance (' + c + ')', /cd/.test(c) && /submit:insurance/.test(c), c);
-      await p.evaluate(() => { window.__calls = []; var e = document.getElementById('cd-body'); if (e) e.remove(); }); await p.click('#d8-veh'); await p.click('[data-act="invite"]'); await p.waitForTimeout(300);
-      c = await p.evaluate(() => window.__calls.join()); t(tag + 'vehicle card opens update vehicle info, Invite opens the referral (' + c + ')', /veh/.test(c) && /invite/.test(c), c);
+      await p.evaluate(() => { window.__calls = []; }); await p.click('[data-doc="insurance"]'); await p.waitForSelector('#d10-date', { timeout: 6000 }).catch(() => {});
+      const dform = await p.evaluate(() => { const h = document.querySelector('.d10-h3'); return !!document.getElementById('d10-date') && !!h && /Insurance|\u12a2\u1295\u1239\u122b\u1295\u1235/.test(h.textContent); }); t(tag + 'Insurance row opens the Documents form for Insurance', dform);
+      await p.evaluate(() => { window.__calls = []; closeDriverModal(); }); await p.click('#d8-veh'); await p.click('[data-act="invite"]'); await p.waitForTimeout(300);
+      const c = await p.evaluate(() => window.__calls.join()); t(tag + 'vehicle card opens update vehicle info, Invite opens the referral (' + c + ')', /veh/.test(c) && /invite/.test(c), c);
       t(tag + 'no page errors (' + r.errs.slice(0, 2).join(' | ') + ')', r.errs.length === 0);
     } catch (e) { t(tag + 'test run', false, String(e).slice(0, 220)); }
     await r.ctx.close();

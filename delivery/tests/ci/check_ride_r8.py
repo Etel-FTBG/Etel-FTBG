@@ -13,7 +13,7 @@ rcss = rd('css/ride-hail.css'); rjs = rd('js/ride-hail.js'); dcss = rd('css/driv
 lib = rd('api/lib/ride_hail_link.php'); ctl = rd('api/controllers/RideHailController.php')
 need('ride-hail.css?v=1' in idx and idx.find('ride-hail.css') > idx.find('ride-history.css'), 'ride/index.html must load ride-hail.css after ride-history.css')
 need('ride-hail.js?v=1' in idx and idx.find('ride-hail.js') > idx.find('ride-history.js'), 'ride/index.html must load ride-hail.js after ride-history.js')
-need('driver-hail-code.css?v=1' in didx and 'driver-hail-code.js?v=1' in didx, 'driver/index.html must load driver-hail-code.css and .js')
+need('driver-hail-code.css?v=1' in didx and 'driver-hail-code.js?v=2' in didx, 'driver/index.html must load driver-hail-code.css and .js')
 need("case 'driver_hail_code': case 'ride_hail_link':" in boot and 'RideHailController.php' in boot, 'boot.php must route driver_hail_code and ride_hail_link')
 for k in ('data-r8', 'ride_hail_link', 'switchRideTab', 'setManualKm', 'BarcodeDetector', 'jsQR', 'hail=', 'etel:lang', 'role="dialog"', 'aria-modal', 'role="radio"', 'role="alert"', 'getUserMedia', 'etel_hail_pending'):
     need(k in rjs, 'ride-hail.js is missing: ' + k)

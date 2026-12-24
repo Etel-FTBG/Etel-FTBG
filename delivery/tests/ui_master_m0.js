@@ -28,8 +28,8 @@ const json = d => ({ contentType: 'application/json', body: JSON.stringify({ suc
   }
   for (const [w, h] of [[390, 844], [1440, 900]]) for (const theme of ['dark', 'light']) for (const lang of ['en', 'am']) {
     const n = w + ' ' + theme + ' ' + lang + ': '; const { p, ctx, errs } = await open(w, h, theme, lang);
-    const d = await p.evaluate(() => ({ text: document.body.innerText, total: [...document.querySelectorAll('[data-co-count="total"]')].map(e => e.textContent), live: [...document.querySelectorAll('[data-co-count="live"]')].map(e => e.textContent), bars: document.querySelectorAll('.bar-item').length, leaders: [...document.querySelectorAll('.ldr-card')].filter(e => e.offsetParent).length, over: document.documentElement.scrollWidth - innerWidth, height: document.body.scrollHeight }));
-    t(n + 'total count is 11 from the list', d.total.length > 0 && d.total.every(x => x === '11'), JSON.stringify(d.total));
+    const d = await p.evaluate(() => ({ text: document.body.innerText, total: [...document.querySelectorAll('[data-co-count="soon"]')].map(e => e.textContent), live: [...document.querySelectorAll('[data-co-count="live"]')].map(e => e.textContent), bars: document.querySelectorAll('.bar-item').length, leaders: [...document.querySelectorAll('.ldr-card')].filter(e => e.offsetParent).length, over: document.documentElement.scrollWidth - innerWidth, height: document.body.scrollHeight }));
+    t(n + 'coming count comes from the list', d.total.length > 0 && d.total.every(x => x === String(LIST.filter(c => c.status !== 'live').length)), JSON.stringify(d.total));
     t(n + 'live count is 4 from the list', d.live.length > 0 && d.live.every(x => x === '4'), JSON.stringify(d.live));
     t(n + 'no typed counts or claims', !/\b(eight|six)\b|3 Active|ስምንት|ስድስት|most ambitious|Africa-Scale|Serving Africa|ትልቁ ኩባንያ/i.test(d.text), (d.text.match(/.{0,30}(\beight\b|\bsix\b|3 Active|ስምንት|ስድስት|ambitious|Africa).{0,20}/i) || [])[0]);
     t(n + 'no other cities', !/Addis Ababa|Dire Dawa|Bahir Dar|Mekelle|Jimma|East Africa/i.test(d.text));
@@ -42,7 +42,8 @@ const json = d => ({ contentType: 'application/json', body: JSON.stringify({ suc
     await ctx.close();
   }
   const { p, ctx } = await open(390, 844, 'dark', 'en', { lead1_name: { en: 'Test Person', am: '' } });
-  const lead = await p.evaluate(() => [...document.querySelectorAll('.ldr-card')].filter(e => e.offsetParent && +getComputedStyle(e).opacity > 0.9).map(e => e.querySelector('.ldr-name').textContent));
+  await p.goto(HOST + '/EtelGroup/about.html', { waitUntil: 'load' }); await p.waitForTimeout(1200);   // M5: the leader cards are on the About page
+  const lead = await p.evaluate(() => [...document.querySelectorAll('.ldr-card')].filter(e => e.offsetParent).map(e => e.querySelector('.ldr-name').textContent));
   t('a saved leader name shows that one card', lead.length === 1 && lead[0] === 'Test Person', JSON.stringify(lead));
   await ctx.close(); await b.close(); srv.close();
   console.log(pass + ' passed, ' + fails.length + ' failed'); if (fails.length) { console.log(fails.join('\n')); process.exit(1); }

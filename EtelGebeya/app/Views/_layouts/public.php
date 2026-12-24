@@ -6,6 +6,7 @@
 use App\Core\View;
 require_once __DIR__ . '/../storefront/_policy_links.php';
 require_once __DIR__ . '/_seo_head.php';
+require_once __DIR__ . '/_etel_more.php';
 header('Content-Type: text/html; charset=UTF-8');
 $locale = $GLOBALS['__i18n']->locale();
 $cfg    = $GLOBALS['__config'];
@@ -41,12 +42,13 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   <!-- Light theme (only active under html[data-theme="light"]) + the switch; loaded sync so the saved theme applies before first paint -->
   <link rel="stylesheet" href="<?= View::asset('css/etel-theme-light.css') ?>?v=1.4">
   <script src="<?= View::asset('js/etel-theme.js') ?>?v=1.2"></script>
-  <!-- Display size controller (floating Aa button): text / icon / button / logo size + boldness -->
+  <!-- Display size controller (opened from the header menu): text / icon / button / logo size + boldness -->
   <script>window.ETEL_DISPLAY_USER = <?= json_encode((string)($user['id'] ?? '')) ?>;</script>
   <?php if (!empty($user['id'])): ?>
   <script>window.ETEL_DISPLAY_SYNC = <?= json_encode(['url' => View::url('/display-prefs'), 'csrf' => \App\Core\Auth::getInstance()->csrfToken()]) ?>;</script>
   <?php endif; ?>
-  <script src="<?= View::asset('js/etel-display-settings.js') ?>?v=1.4" data-ns="gebeya" defer></script>
+  <script src="<?= View::asset('js/etel-display-settings.js') ?>?v=1.4" data-ns="gebeya" data-fab="off" defer></script>
+  <link rel="stylesheet" href="<?= View::asset('css/market-e0.css') ?>?v=1">
   <script>
   // Defined in <head> (not the footer) so it exists before any product image's
   // onerror can fire during initial parsing -- broken photo -> neutral placeholder.
@@ -102,6 +104,7 @@ $cartCount = (int)($_SESSION['cart_count'] ?? array_sum(array_column($_SESSION['
   </div>
 
   <div class="eg-header-actions">
+    <?= eg_more_button('eg-header-btn') ?>
     <button type="button" class="eg-header-btn" data-etel-theme-toggle title="Light mode" aria-label="Switch to light mode">
       <i class="bi bi-sun ico" data-keep="ico"></i>
       <span data-etel-theme-label>Light mode</span>
@@ -313,11 +316,11 @@ function egToggleWishlist(id, btn) {
   .catch(function(){});
 }
 </script>
+<?= eg_more_sheet() ?>
 <!-- Admin Health Monitor -- activates only when eg_admin_token present in localStorage -->
 <script src="<?= View::url('/health-monitor.js') ?>?v=1" defer></script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="/EtelAi/etel-ai-widget.js" data-project="gebeya"></script>
-<script src="/delivery/js/etel-help-fab.js" data-app="gebeya" defer></script>
 <script src="/delivery/js/etel-apps.js?v=3" data-app="gebeya" defer></script>
 <script src="/delivery/js/etel-langs.js?v=16" data-lang-url="<?= View::url('/lang/') ?>" data-old=".eg-lang"></script>
 </body>

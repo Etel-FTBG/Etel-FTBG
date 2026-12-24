@@ -42,9 +42,11 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <script>window.ETEL_DISPLAY_SYNC = <?= json_encode(['url' => View::url('/display-prefs'), 'csrf' => \App\Core\Auth::getInstance()->csrfToken()]) ?>;</script>
   <?php endif; ?>
   <script src="<?= View::asset('js/etel-display-settings.js') ?>?v=1.4" data-ns="gebeya" data-fab="off" defer></script>
+  <link rel="stylesheet" href="<?= View::asset('css/market-e0.css') ?>?v=1">
 </head>
 <body>
 
+<?php require_once __DIR__ . '/_etel_more.php'; ?>
 <div class="dash-wrapper">
 
   <!-- SIDEBAR -->
@@ -97,10 +99,6 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
 
       <div class="nav-section-label" style="margin-top:1rem;">Account</div>
 
-      <a href="#" class="nav-item" data-etel-display-open>
-        <i class="bi bi-fonts nav-icon"></i>
-        <span>Display size</span>
-      </a>
 
       <form action="<?= View::url('/logout') ?>" method="post" style="margin-top:.5rem;">
         <?= csrf() ?>
@@ -139,6 +137,7 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
         <a href="<?= View::url('/lang/' . ($locale === 'am' ? 'en' : 'am')) ?>" class="topbar-btn" title="Toggle language">
           <?= $locale === 'am' ? 'EN' : 'AM' ?>
         </a>
+        <?= eg_more_button('topbar-btn') ?>
         <div class="user-avatar" title="<?= e($user['full_name'] ?? 'User') ?>">
           <?= e(mb_substr($user['full_name'] ?? 'U', 0, 1, 'UTF-8')) ?>
         </div>
@@ -154,14 +153,14 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
 </div>
 
 <script>
-document.querySelectorAll('.nav-item:not([data-etel-display-open])').forEach(el => {
+document.querySelectorAll('.nav-item').forEach(el => {
   el.addEventListener('click', () => {
-    document.querySelectorAll('.nav-item:not([data-etel-display-open])').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     el.classList.add('active');
   });
 });
 </script>
-<script src="/delivery/js/etel-help-fab.js" data-app="gebeya" defer></script>
+<?= eg_more_sheet() ?>
 <script src="/delivery/js/etel-apps.js?v=3" data-app="gebeya" defer></script>
 <script src="/delivery/js/etel-langs.js?v=16" data-lang-url="<?= View::url('/lang/') ?>" data-old="a.topbar-btn[title='Toggle language']"></script>
 </body>

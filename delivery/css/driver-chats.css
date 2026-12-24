@@ -1,0 +1,26 @@
+/* ETEL Driver D10 - the Chats tab (Phase 2, screens not drawn yet). Loaded after driver-modal.css.
+   One flat list: the active ride chat first, the short "learn" cards, then Support, Pro news, Support notifications, From Etel Group, Warnings. Blue = icons and arrows.
+   Flat surfaces, Outfit, nothing under 13px, 44px+ rows. Dark is the default body of the driver app; light is body.light-mode. Reuses the D1 tokens (--df-*). */
+html body{--d10c-link:#8DB8FF;--d10c-newBg:#14284A;--d10c-new:#9CC2FF}
+html body.light-mode{--d10c-link:#0B4FB3;--d10c-newBg:#E4EEFF;--d10c-new:#0B4FB3}
+@media screen{
+html body #page-chats .chats-page{max-width:640px;margin:0 auto;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
+html body #page-chats .chats-page:not(#d10x) .money-label{margin:0 0 12px!important;font:700 24px/1.25 Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important;letter-spacing:0!important;text-transform:none!important}
+html body #page-chats #chats-active-ride{margin-bottom:12px!important}
+html body #page-chats #chats-active-ride>div:not(.chat-row){background:var(--df-s)!important;border:1px dashed var(--df-b)!important;border-radius:14px!important;padding:14px!important;text-align:start!important;font-size:14px!important;color:var(--df-t2)!important}
+html body #page-chats #chats-active-ride>.chat-row{background:var(--df-s)!important;border:1px solid var(--d10c-link)!important;border-radius:14px!important}
+html body #page-chats .news-carousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 8px;margin:0 0 12px;-webkit-overflow-scrolling:touch}
+html body #page-chats .news-card{position:relative;flex:0 0 168px;min-height:112px;box-sizing:border-box;padding:12px;border:1px solid var(--df-b)!important;border-radius:14px!important;background:var(--df-s)!important;background-image:none!important;box-shadow:none!important;scroll-snap-align:start;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+html body #page-chats .news-card-img{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--df-s2)!important;color:var(--d10c-link);font-size:22px}
+html body #page-chats .news-card-label{background:none!important;padding:0!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important;text-shadow:none!important}
+html body #page-chats .news-new-badge{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;width:auto!important;height:auto!important;transform:none!important;padding:2px 8px;border-radius:10px;background:var(--d10c-newBg)!important;color:var(--d10c-new)!important;font-size:13px!important;font-weight:600!important;line-height:1.4;box-shadow:none!important}
+html body #page-chats .chats-page>div:last-child{background:var(--df-s)!important;border:1px solid var(--df-b)!important;border-radius:14px!important}
+html body #page-chats .chat-row{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:8px 14px;border-bottom:1px solid var(--df-b);background:transparent;cursor:pointer}
+html body #page-chats .chat-row:last-child{border-bottom:0}
+html body #page-chats .chat-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--df-s2)!important;color:var(--d10c-link);font-size:20px}
+html body #page-chats .chat-row>div:nth-child(2){flex:1;min-width:0}
+html body #page-chats .chat-title{font-size:16px!important;font-weight:600!important;color:var(--df-t)!important;-webkit-text-fill-color:var(--df-t)!important}
+html body #page-chats .chat-sub{font-size:14px!important;color:var(--df-t2)!important;-webkit-text-fill-color:var(--df-t2)!important}
+html body #page-chats .chat-arrow{color:var(--d10c-link)!important;font-size:22px;line-height:1}
+html body #page-chats .chat-row:focus-visible,html body #page-chats .news-card:focus-visible{outline:2px solid var(--d10c-link);outline-offset:-2px}
+}

@@ -22,7 +22,7 @@ need('companies-grid-live' not in page and 'co-hub' not in page, 'the old live c
 need('id="eg-soon"' in page, 'coming-soon row (Notify me)')
 need('id="account"' in sec and 'Create your Etel-ID' in sec and 'href="/EtelId/etel-id/apply/"' in sec, 'one-account block')
 need('href="#account"' in page, 'the Etel-ID link in the top bar must open the new block')
-need('id="card-tier-display"' in page, 'card tiers must stay until the About page (M5)')
+need('id="card-tier-display"' in rd('about.html'), 'card tiers must be on the About page')
 need("data-svc" in rd('js/eg-master.js') and 'js/eg-master.js?v=' in page, 'tiles are not filled from the company list')
 if bad:
     print('FAIL:\n  ' + '\n  '.join(bad))

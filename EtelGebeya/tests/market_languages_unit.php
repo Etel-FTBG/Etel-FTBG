@@ -32,10 +32,12 @@ function eg_has3($table, $text) {
 }
 
 echo "Shopper texts in the shared table (om, ti, so)\n";
+// E0 (Dec 2026): the delivery and seller-banner lines now say Hawassa; their
+// Oromo, Tigrinya and Somali drafts are not written yet (English shows).
 $keys = array(
     'storefront.home.shop_by_category', 'storefront.home.shop_by_category_sub', 'storefront.home.featured_products',
     'storefront.home.hero_title_2', 'storefront.home.hero_sub', 'storefront.home.trust_buyer_protection',
-    'storefront.home.trust_nationwide_delivery', 'storefront.home.promo_sellers_sub', 'storefront.home.vendor_banner_sub',
+    'storefront.home.promo_sellers_sub',
     'storefront.catnav.all_products', 'storefront.catnav.home_living', 'storefront.topbar.sell_link',
     'storefront.cart.empty_title', 'storefront.cart.empty_sub', 'storefront.cart.start_shopping',
     'storefront.search.try_different_keywords', 'storefront.product.no_description', 'storefront.product.new_seller',

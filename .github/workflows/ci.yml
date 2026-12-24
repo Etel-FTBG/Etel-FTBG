@@ -154,6 +154,8 @@ jobs:
         run: php EtelGebeya/tests/market_delivery_recancel_unit.php
       - name: Market escrow rule (PIN release)
         run: php EtelGebeya/tests/market_escrow_rule_unit.php
+      - name: Market E0 - menu instead of floating buttons, honest claims, ETB savings, install files
+        run: php EtelGebeya/tests/market_e0_unit.php
 
   etelerp:
     runs-on: ubuntu-latest
@@ -272,6 +274,7 @@ jobs:
           python3 delivery/tests/ci/check_which_admin.py
           python3 delivery/tests/ci/check_agent_a3.py
           python3 delivery/tests/ci/check_agent_a5.py
+          python3 delivery/tests/ci/check_agent_a6.py
           python3 delivery/tests/ci/check_agent_a7.py
           python3 delivery/tests/ci/check_new_name_links.py
           python3 delivery/tests/ci/check_agent_a0.py
@@ -328,6 +331,7 @@ jobs:
           python3 delivery/tests/ci/check_master_m2.py
           python3 delivery/tests/ci/check_master_m3.py
           python3 delivery/tests/ci/check_master_m4.py
+          python3 delivery/tests/ci/check_master_m5.py
           python3 delivery/tests/ci/check_courier_docs.py
           python3 delivery/tests/ci/check_admin_boards.py
           python3 delivery/tests/ci/check_admin_nav.py
@@ -433,6 +437,8 @@ jobs:
           python3 delivery/tests/ci/check_driver_profile.py
           python3 delivery/tests/ci/check_service_manifest.py
           python3 delivery/tests/ci/check_driver_limit.py
+          python3 delivery/tests/ci/check_driver_docs.py
+          python3 delivery/tests/ci/check_driver_hail.py
           python3 delivery/tests/ci/check_ride_r10.py
           python3 delivery/tests/ci/check_ride_r11.py
           python3 delivery/tests/ci/check_ride_sms_other.py

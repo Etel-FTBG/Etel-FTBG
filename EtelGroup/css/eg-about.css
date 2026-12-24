@@ -1,0 +1,55 @@
+/* Etel Group About page: Outfit + Noto Sans Ethiopic, navy and gold, no gradients. */
+@font-face { font-family: Outfit; font-weight: 400; font-display: swap; src: url(/delivery/fonts/outfit-400.woff2) format('woff2'); }
+@font-face { font-family: Outfit; font-weight: 700; font-display: swap; src: url(/delivery/fonts/outfit-700.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Sans Ethiopic'; font-weight: 400; font-display: swap; src: url(/delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Sans Ethiopic'; font-weight: 700; font-display: swap; src: url(/delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); }
+:root { --bg: #fff; --fg: #061230; --t2: #4A5675; --line: #E3E6EE; --card: #fff; --gold: #8A6100; }
+html[data-theme="dark"] { --bg: #0D0F14; --fg: #fff; --t2: #C9D0E0; --line: #2A2F3C; --card: #171A22; --gold: #F6C22B; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.55 Outfit, 'Noto Sans Ethiopic', sans-serif; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+.eg-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.eg-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #061230; color: #fff; }
+.eg-brand { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; color: #fff; text-decoration: none; font-size: 20px; }
+.eg-brand img { border-radius: 50%; }
+button { font: 700 14px Outfit, 'Noto Sans Ethiopic', sans-serif; cursor: pointer; }
+.eg-lang button, .theme-toggle { min-width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.25); border-radius: 22px; background: none; color: #fff; }
+.eg-lang button[aria-pressed="true"] { background: #F6C22B; border-color: #F6C22B; color: #061230; }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; }
+h1 { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; font-size: 32px; line-height: 1.2; }
+section { padding: 24px 0; border-bottom: 1px solid var(--line); }
+.eg-wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+h2 { margin: 24px 0 10px; font-size: 24px; line-height: 1.25; }
+h3 { margin: 24px 0 8px; font-size: 20px; }
+blockquote { margin: 0; padding-left: 14px; border-left: 3px solid #F6C22B; font-size: 20px; }
+blockquote em, p em { color: var(--gold); font-style: normal; }
+.eg-am, .eg-note { color: var(--t2); }
+.eg-note { font-size: 14px; }
+.eg-list, .eg-tl, .eg-ben { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+.eg-list li, .eg-tl li, .eg-ben li, .ldr-card { display: grid; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.eg-list span, .eg-tl span, .eg-ben span { font-size: 14px; color: var(--t2); }
+.eg-tl small { font-size: 13px; font-weight: 700; color: var(--gold); }
+.ldr-grid { display: grid; gap: 10px; }
+.ldr-card p { margin: 2px 0; }
+.ldr-avatar { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: #061230 center / cover; color: #F6C22B; font-weight: 700; }
+.ldr-name { font-weight: 700; }
+.ldr-title, .ldr-bio-eth { font-size: 14px; color: var(--t2); }
+.eid-card { display: grid; gap: 6px; max-width: 360px; padding: 20px; border: 2px solid #F6C22B; border-radius: 18px; background: #061230; color: #fff; }
+.eid-card[data-tier="platinum"] { border-color: #E5E4E2; background: #26262C; }
+.eid-card[data-tier="obsidian"] { border-color: #4A90D9; background: #040816; }
+.eid-mark { font-size: 32px; font-weight: 700; color: #F6C22B; }
+.eid-num { font-size: 14px; color: #C9D0E0; }
+.eid-name { font-size: 20px; }
+.eid-tier { font-weight: 700; color: #F6C22B; }
+.eg-tiers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.eid-tier-btn { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: none; color: var(--fg); }
+.eid-tier-btn.active { background: #FDF3D3; border-color: #F6C22B; color: #061230; }
+.eg-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 12px; padding: 8px 24px; border-radius: 14px; font-weight: 700; text-decoration: none; }
+.eg-btn-navy { background: #061230; color: #fff; }
+.eg-btn-line { border: 1.5px solid var(--fg); color: var(--fg); }
+footer { display: flex; justify-content: center; gap: 24px; padding: 20px; background: #061230; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; color: #C9D0E0; }
+@media (min-width: 1000px) {
+  .ldr-grid { grid-template-columns: repeat(3, 1fr); }
+  .eg-list, .eg-ben { grid-template-columns: 1fr 1fr; }
+}

@@ -161,7 +161,7 @@ html body footer.eg-foot { margin: 0; padding: 24px 0; border: 0; background: #0
 .eg-apps-all .egap-footer { padding: 0 0 24px; }
 .eg-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .eg-cols > div:first-child { grid-column: 1 / -1; }
-.eg-foot h3 { margin: 0 0 4px; font: 700 14px var(--font-body); color: #fff; }
+.eg-foot .eg-cols h3 { margin: 0 0 4px; font: 700 14px var(--font-body); color: #fff; }
 .eg-foot ul { margin: 0; padding: 0; list-style: none; }
 .eg-foot p { margin: 0 0 6px; }
 .eg-foot ul a, .eg-socials a { display: flex; align-items: center; min-height: 44px; color: #C9D0E0; text-decoration: none; }
@@ -186,3 +186,9 @@ html[data-theme="dark"] .eg-wk .eg-ar, html[data-theme="dark"] .eg-row .eg-ic, h
 html body footer.eg-foot .egap-note a { display: inline-flex; align-items: center; min-height: 44px; }
 .eg-short { display: flex; flex-wrap: wrap; column-gap: 18px; margin: 16px 0 0 !important; }
 .eg-foot .eg-short a { display: inline-flex; align-items: center; min-height: 44px; color: #C9D0E0; }
+/* the light theme paints every footer cream (!important): ours stays navy */
+html[data-theme] body footer.eg-foot { background: #061230 !important; color: #C9D0E0; }
+html[data-theme] body footer.eg-foot .eg-cols h3, html[data-theme] body footer.eg-foot .eg-apps-all summary { color: #fff; }
+html[data-theme] body footer.eg-foot p, html[data-theme] body footer.eg-foot li a { color: #C9D0E0; }
+html[data-theme="light"] body footer.eg-foot .egap-footer-in, html[data-theme="light"] body footer.eg-foot .egap-footer-in .egap-steps li { color: #3a2608; }
+html[data-theme="light"] body footer.eg-foot .egap-footer-in { background: #FFFBF0; }

@@ -1194,3 +1194,18 @@ Order, one draft PR each:
 - Etel Pay, bank and cash top-ups wait for the admin or office to confirm, so the debt drops after that. Chapa credits at once. After the Top up closes, the app asks the server for the debt again.
 - No server change. Not tested: a real phone, real debt, live Chapa. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
 - Next: D10 the screens not drawn yet (Street Hail QR full view, Chats, waiting for approval / Fix my documents, menu, and the old document submit pop-up).
+
+## D10a Documents pop-up, Fix my documents, shared pop-up look, Chats (24 Dec 2026)
+- The old dark and gold "Compliance Documents" box is replaced by one clean list: Insurance, Technical inspection, Road fund, each with its end date and a status (OK, Soon, Expired, In review, Missing). Tap a row: end date, photo, "Send for review" (same server action and admin review as before). A document that waits for review cannot be sent again (as before).
+- Home shows one amber line "Fix my documents" when a document is Soon, Expired or Missing. It opens the list. The Profile document rows open the form directly.
+- Every old pop-up now has the same flat look (20px title, 44px close button, 14px text, flat gold button). The Top up pop-up keeps its own look.
+- Chats tab: flat list (Support, Pro news, Support notifications, From Etel Group, Warnings), small "New" pills, flat cards. Announcements keep their own sheet.
+- No server change. Not tested: a real phone, real photo upload, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+- Next (D10b): the Street Hail pop-up and a full-screen driver-code QR. "Waiting for approval" needs the server to say whether a driver's application is waiting: Dagi decides.
+
+## D10b Street Hail pop-up and driver code full screen (24 Dec 2026)
+- Bug found and fixed: the "Your driver code" card on Home was EMPTY for every driver since D2. Home treated its cache attribute as a label and wiped it each second. It now shows the code, the QR and three quiet buttons (only while online).
+- The QR is a button: tap it, or "Full screen", to see a big QR on white and the code in big letters (for a rider to scan from a short distance). Close or Escape. The screen stays awake while it is open.
+- Street Hail is one clean sheet: customer (phone, Etel Code, EtelID, FIN or card, or scan the QR), the agreed distance (2, 5, 10 km, your own number, or Open for the GPS meter), one gold "Link customer". Same server action and result as before.
+- The old price line "ETB 120 + 30/km" is gone: the server prices the trip from the distance and the vehicle type, so a fixed number on the screen could be wrong.
+- Not done: "Waiting for approval" (needs a server flag, Dagi decides). Not tested: the real camera scan, a real phone, the live site. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
