@@ -1280,3 +1280,9 @@ Order, one draft PR each:
 - I7 Public verify page + NFC tap page + Emergency info (V7, v1 I10).
 - I8 Lost card: block / reason / new card (V8).
 - I9 Desktop portal layout.
+
+## D11 Waiting for approval (24 Dec 2026)
+- CORRECTION: this screen already existed. A driver who sent every detail but is not approved yet sees a full-screen "Waiting for approval" card; when the admin asks for a fix it shows what is needed (amber), "Fix my documents" opens the right registration step or the vehicle pictures panel, "Check again" (also automatic every 45 seconds) reloads the app when approved, and a banner "Please fix your documents" reminds the driver. The registration box stays shut for a waiting driver. No server change is needed: the driver profile already carries what the app needs.
+- D11 gives these three pieces the new look (flat, light and dark, 24px title, 52px buttons, one gold button, amber for what the admin needs, no emoji, no gradient, no red). The behaviour is unchanged. The text now also has Oromo, Tigrinya and Somali drafts.
+- Not tested: a real admin request with a real driver, a real phone. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+- The Driver redesign D0 to D11 is now complete.
