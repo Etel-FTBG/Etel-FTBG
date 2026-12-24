@@ -83,3 +83,6 @@ EtelTrack/api/data/*.sqlite*
 # Etel Track backups and the local database (never commit data)
 EtelTrack/api/data/backups/
 EtelTrack/api/data/*.sqlite*
+
+# Updater backups stay on the server, never in git
+EtelGebeya/storage/backups/

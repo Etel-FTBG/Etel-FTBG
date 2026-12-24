@@ -9,7 +9,7 @@ bad = []
 def need(c, m):
     if not c: bad.append(m)
 js = rd('js/driver-profile.js'); css = rd('css/driver-profile.css'); idx = rd('driver/index.html'); sw = rd('sw.js'); xj = rd('js/driver-extra-job.js')
-need('driver-profile.css?v=1' in idx and 'driver-profile.js?v=1' in idx, 'driver/index.html must load driver-profile.css and driver-profile.js (pins ?v=1)')
+need('driver-profile.css?v=1' in idx and 'driver-profile.js?v=2' in idx, 'driver/index.html must load driver-profile.css and driver-profile.js (pins ?v=1)')
 need(idx.index('driver-profile.css') < idx.index('driver-contrast.css'), 'driver-profile.css must load before driver-contrast.css')
 need('driver-extra-job.js?v=4' in idx, 'driver/index.html must load driver-extra-job.js?v=4')
 for k in ('driver_get_compliance_status', 'openComplianceDocuments', 'openVehicleInfoEdit', 'openReferral', 'openReg', 'drv-xj', 'prof-reg-row', 'data-no-i18n', 'd8-old', 'requested_expiry_date', '<= 30'):

@@ -232,7 +232,7 @@ ob_start();
         <img src="<?= htmlspecialchars($mainImage, ENT_QUOTES) ?>" alt="<?= $name ?>" id="gallery-img"
              onerror="this.onerror=null;this.src='<?= View::asset('img/no-image.svg') ?>'">
         <div class="gallery-badge">
-          <?php if ($product->hasDiscount()): ?><span class="badge" style="background:var(--red);color:#fff">-<?= $product->discountPct() ?>%</span><?php endif; ?>
+          <?php if ($product->hasDiscount()): ?><span class="badge" style="background:var(--red);color:#fff"><?= e(eg_save_etb($product)) ?></span><?php endif; ?>
           <?php if ((time() - strtotime($product->createdAt)) < 7 * 86400): ?><span class="badge" style="background:var(--green);color:#fff">NEW</span><?php endif; ?>
           <?php if ($product->isFeatured): ?><span class="badge" style="background:var(--grad);color:#080604"><i class="bi bi-star-fill"></i> FEATURED</span><?php endif; ?>
         </div>
@@ -283,7 +283,7 @@ ob_start();
           <span class="price-current">Br <?= number_format($product->price, 2) ?></span>
           <?php if ($product->hasDiscount()): ?>
             <span class="price-compare">Br <?= number_format($product->comparePrice, 2) ?></span>
-            <span class="price-discount">-<?= $product->discountPct() ?>%</span>
+            <span class="price-discount"><?= e(eg_save_etb($product)) ?></span>
           <?php endif; ?>
         </div>
         <div class="price-birr"><?= t('site.currency') ?> * Ethiopian Birr</div>

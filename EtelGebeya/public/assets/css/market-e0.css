@@ -1,0 +1,52 @@
+/* E0: header menu and readable text. Loaded last. */
+
+/* The four floating buttons are in the menu now. */
+#etel-apps-btn, #etelai-bubble { display: none !important; }
+
+.eg-ico { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; }
+button.eg-more-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 44px; min-height: 44px; cursor: pointer; font: inherit; }
+button.eg-header-btn.eg-more-btn, button.topbar-btn.eg-more-btn { background: none; border: 0; color: inherit; }
+#eg-more { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; }
+#eg-more[hidden] { display: none; }
+.eg-more-sheet { width: 100%; max-width: 420px; background: #fff; color: #061230; border-radius: 16px 16px 0 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.eg-more-head { display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+.eg-more-x { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: inherit; cursor: pointer; }
+.eg-more-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 4px; background: none; border: 0; border-top: 1px solid #E6E8EE; color: #061230 !important; font: inherit; font-size: 16px; text-align: left; text-decoration: none; cursor: pointer; }
+.eg-more-item:focus-visible, .eg-more-x:focus-visible { outline: 3px solid #B8860B; outline-offset: -3px; }
+html:not([data-theme="light"]) .eg-more-sheet { background: #0D0F14; color: #fff; }
+html:not([data-theme="light"]) .eg-more-item { color: #fff !important; border-top-color: #2A2E38; }
+@media (min-width: 700px) { #eg-more { align-items: center; } .eg-more-sheet { border-radius: 16px; } }
+
+/* These boxes stay dark in the light theme, so their text must stay light. */
+html[data-theme="light"] .search-hero h2,
+html[data-theme="light"] .auth-card .auth-heading,
+html[data-theme="light"] .auth-card label,
+html[data-theme="light"] .auth-card .form-label,
+html[data-theme="light"] .auth-card .auth-logo-mobile span,
+html[data-theme="light"] .auth-card .auth-logo-text,
+html[data-theme="light"] .auth-card .role-title,
+html[data-theme="light"] .auth-card .terms-row,
+html[data-theme="light"] .auth-card p { color: #F7EFD9 !important; -webkit-text-fill-color: #F7EFD9; }
+html[data-theme="light"] .auth-card .auth-sub,
+html[data-theme="light"] .auth-card .auth-switch,
+html[data-theme="light"] .auth-card .role-desc { color: #C9B88A !important; -webkit-text-fill-color: #C9B88A; }
+html[data-theme="light"] .auth-card input:not([type="checkbox"]):not([type="radio"]) { background: #171208; color: #F7EFD9; }
+html[data-theme="light"] .auth-card input::placeholder { color: #B7A67A; }
+html[data-theme="light"] .auth-card .staff-toggle,
+html[data-theme="light"] .auth-card a { color: #E6C85A !important; -webkit-text-fill-color: #E6C85A; }
+.cart-empty h2, html[data-theme="light"] .cart-empty h2 { color: #F7EFD9 !important; }
+.cart-empty p, html[data-theme="light"] .cart-empty p { color: #C9B88A !important; }
+
+/* Phones: the search has its own row, so the menu button does not cut it off. */
+@media (max-width: 768px) {
+  .eg-header { flex-wrap: wrap; height: auto; padding-top: 6px; padding-bottom: 8px; row-gap: 6px; }
+  .eg-header .eg-header-actions { margin-left: auto; }
+  .eg-header .eg-search { order: 9; flex: 1 0 100%; max-width: none; }
+}
+
+/* Seller, courier and admin panels on a phone: the menu button stays on screen. */
+@media (max-width: 768px) {
+  .dash-topbar .topbar-stat, .dash-topbar a.topbar-btn[title="View storefront"] { display: none; }
+  .dash-topbar { flex-wrap: wrap; height: auto; min-height: 56px; row-gap: 6px; }
+  .dash-topbar .topbar-right { margin-left: auto; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+}

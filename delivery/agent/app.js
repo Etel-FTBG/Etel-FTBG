@@ -96,7 +96,7 @@ function loadView() {
   var v = S.view;
   if (v === 'book' && window.ETELBook && window.ETELBook.open) window.ETELBook.open();
   if (v === 'partners' && window.ETELPartners && window.ETELPartners.open) window.ETELPartners.open();
-  if (v === 'refs' && !S.data.refs) api('fa_agent_referrals').then(function (r) { S.data.refs = r.ok ? r.data.referrals : (r.net ? [] : null); S.data.refsErr = !r.ok && !r.net; if (S.view === 'refs') render(); });
+  if ((v === 'refs' || v === 'pay') && !S.data.refs) api('fa_agent_referrals').then(function (r) { S.data.refs = r.ok ? r.data.referrals : (r.net ? [] : null); S.data.refsErr = !r.ok && !r.net; if (S.view === 'refs' || S.view === 'pay') render(); });
   if (v === 'pay' && !S.data.pays) api('fa_agent_payouts').then(function (r) { S.data.pays = r.ok ? r.data.payouts : (r.net ? [] : null); S.data.paysErr = !r.ok && !r.net; if (S.view === 'pay') render(); });
 }
 
@@ -287,7 +287,17 @@ function vRefs() {
     return '<div class="li" style="align-items:flex-start"><div class="av" aria-hidden="true">' + esc(String(r.rider).replace(/\D/g, '').slice(0, 2) || '09') + '</div><div class="m"><b class="ltr num">' + esc(r.rider) + '</b><small>' + esc(when(r.claimed_at)) + '</small>' + body + '</div></div>';
   }).join('') + '</div>');
 }
+/* "Pay" (ready card, Telebirr number, next bonus, history): loaded on demand (pay.js). If it cannot load, the plain list below still works. */
+function loadPay() {
+  if (S.payLoading) return; S.payLoading = true;
+  var sc = document.createElement('script'); sc.src = 'pay.js?v=1';
+  sc.onload = function () { S.payLoading = false; if (S.view === 'pay') render(); };
+  sc.onerror = function () { S.payLoading = false; S.payFail = true; if (S.view === 'pay') render(); };
+  document.body.appendChild(sc);
+}
 function vPay() {
+  if (window.ETELPay) return window.ETELPay.view();
+  if (!S.payFail) { loadPay(); return shell('<h1>' + esc(t('pay.title')) + '</h1>' + skel(3)); }
   var L = S.data.pays, r = S.me.rules, h = '<h1>' + esc(t('pay.title')) + '</h1><p class="sub">' + esc(t('pay.how', { phone: S.me.agent.payout_phone, min: fmt(r.min_payout) })) + '</p>';
   if (L === undefined) return shell(h + skel(3));
   if (L === null) return shell(h + '<div class="err" role="alert">' + esc(t('c.error')) + '</div><div style="margin-top:12px"><button class="btn primary" data-act="retry">' + esc(t('c.retry')) + '</button></div>');
@@ -499,6 +509,6 @@ window.addEventListener('offline', function () { S.offline = true; if (S.me) ren
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.installEv = e; });
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* works without it */ }); });
 
-window.ETELAP = { API: API, api: api, t: t, esc: esc, ic: ic, S: S, shell: shell, toast: toast, fmt: fmt, plain: plain, render: render, when: when, closeSheet: closeSheet };
+window.ETELAP = { API: API, api: api, t: t, esc: esc, ic: ic, S: S, shell: shell, toast: toast, fmt: fmt, count: count, plain: plain, render: render, when: when, closeSheet: closeSheet };
 loadLang().then(function () { if (!ls(K.tok)) { S.view = 'login'; render(); } else loadMe(); }, function () { document.body.innerHTML = '<p style="padding:24px;color:#F5E6A3">Could not load. Please try again.</p>'; });
 })();
