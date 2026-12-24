@@ -73,6 +73,7 @@ const probe = (sel) => {
     // hero: since master page M2 one gold button downloads the all-in-one ETEL app (the chips are gone)
     t(n + 'the hero button downloads the ETEL app', (await p.getAttribute('#hero .eg-btn-gold', 'href')) === '/delivery/apk/' + FILES.etel);
     // footer band
+    await p.evaluate(() => { document.querySelector('.eg-apps-all').open = true; });   // M4: the list is folded
     await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('egap-footer').scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(900);
     const foot = await p.evaluate(() => ({ cards: document.querySelectorAll('#egap-footer .egap-card').length, steps: document.querySelectorAll('#egap-footer .egap-steps li').length, how: !!document.querySelector('#egap-footer a[href="/delivery/install.html"]') }));
     t(n + 'the footer band has the six apps, the three install steps and the install help link', foot.cards === 6 && foot.steps === 3 && foot.how, JSON.stringify(foot));

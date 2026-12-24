@@ -1,0 +1,24 @@
+/* ETEL Agent - A3: My code. Big QR with the Etel "E" in the middle, the code in big letters, Share (the ONE gold button), Copy, Save, then rows for the
+   A6 card and the badge. Loaded after agent-book.css. Plain card, nothing decorative. */
+.cdv{margin-top:14px;padding:18px 16px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);text-align:center}
+.cdv-qr{width:min(100%,300px);margin:0 auto;padding:10px;border-radius:16px;background:#fff;border:1px solid #CBD2DC}
+.cdv-qr svg{display:block;width:100%;height:auto}
+.cdv-k{margin-top:16px;font:500 14px var(--body);color:var(--ink2)}
+.cdv-code{margin-top:4px;font:700 32px/1.15 var(--body);letter-spacing:.14em;color:var(--ink);direction:ltr;overflow-wrap:anywhere}
+.cdv-link{margin-top:10px;font:400 13px/1.45 var(--body);color:var(--ink2);overflow-wrap:anywhere}
+.cdv-link span{font-weight:600;color:var(--gold-t)}
+.cdv-acts{margin-top:14px}
+.cdv-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cdv-two .btn{padding:var(--s3) 8px;font-size:14px}
+.cdv-rows{margin-top:14px;display:grid;gap:8px}
+.cdv-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.cdv-row i{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--gold-t)}
+.cdv-row svg{width:22px;height:22px}
+.cdv-row span{flex:1;min-width:0}
+.cdv-row b{display:block;font:600 16px/1.25 var(--body)}
+.cdv-row small{display:block;margin-top:2px;font:400 13px/1.35 var(--body);color:var(--ink2)}
+.cdv-row::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ink2);border-width:2px 2px 0 0;transform:rotate(45deg);margin-inline-end:4px}
+html[dir=rtl] .cdv-row::after{transform:rotate(-135deg)}
+.cdv-row:focus-visible{outline:2px solid #B8860B;outline-offset:2px}
+.cdv-row:active{background:var(--tint)}
+@media (max-width:360px){.cdv{padding:16px 12px}.cdv-qr{padding:8px}}

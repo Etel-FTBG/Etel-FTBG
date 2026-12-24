@@ -76,11 +76,11 @@
   function findWay(k) { var w = S.ways || []; for (var i = 0; i < w.length; i++) if (w[i].key === k) return w[i]; return null; }
   function done(t) { show('<div class="tw-wrap"><p class="tw-lead">' + esc(t) + '</p><button type="button" class="tw-btn tw-gold" data-act="close">' + esc(tx('ok')) + '</button></div>'); }
 
-  function openTopUp() {
+  function openTopUp(pre) {   /* pre = { way, amount }: the Over-the-limit card opens the form of the chosen way with the amount filled in */
     S.photo = null;
     show('<div class="tw-wrap"><p class="tw-note">' + esc(tx('loading')) + '</p></div>');
     if (typeof window.drvApi !== 'function') return;
-    window.drvApi('driver_topup_ways', {}, function (d) { S.ways = (d && d.ways) || []; show(list()); }, function (m) { show('<div class="tw-wrap"><p class="tw-msg bad">' + esc(m || '') + '</p></div>'); });
+    window.drvApi('driver_topup_ways', {}, function (d) { S.ways = (d && d.ways) || []; var w = pre && pre.way ? findWay(pre.way) : null; if (w) { show(form(w)); var a = $('tw-amt'); if (a && pre.amount > 0) a.value = String(pre.amount); } else show(list()); }, function (m) { show('<div class="tw-wrap"><p class="tw-msg bad">' + esc(m || '') + '</p></div>'); });
   }
   function amount() { var e = $('tw-amt'), v = e ? parseFloat(e.value) : NaN; return isFinite(v) && v > 0 ? v : 0; }
   function busy(on) { S.busy = on; var b = $('tw-go'); if (b) b.disabled = on; }

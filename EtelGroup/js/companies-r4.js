@@ -108,72 +108,24 @@
     return '<div class="co-icon co-orb-icon">' + iconSvg(c.icon_key, c.dot_color) + '</div>';
   }
 
-  // Coming soon = a surprise. The public list hides the real name, text, link and picture of these companies; they show as a blurred mystery card.
-  var TEASERS = ['A new chapter is on its way.', 'Built in Ethiopia. Revealed soon.', 'Not yet. Very soon.', 'Watch this space.', 'Something new is coming.'];
-  var SOON_COLORS = ['#D4AF37', '#E6C24F', '#C8922A', '#F2CC6B'];
-  function isSoon(c) { return c.status !== 'live'; }
   function blurTxt(t) { return '<span class="eg-blur" aria-hidden="true">' + esc(t) + '</span>'; }
-  function mysteryCardHtml(c, i) {
-    var extra = '';
-    if (c.launch_text) extra += '<span class="co-launch">' + esc(c.launch_text) + '</span>';
-    if (Number(c.notify_enabled) === 1) extra += '<button type="button" class="co-notify-btn" data-notify="' + esc(c.slug) + '" data-name="this surprise">Notify me</button>';
-    return '<div class="co-card co-orb-card js-card co-card-soon co-card-mystery" style="--co-color:' + SOON_COLORS[i % SOON_COLORS.length] + '" data-delay="' + Math.min(i, 9) + '">' +
-      '<div class="co-orb">' + ringHtml() + '<span class="co-mystery-pic" aria-hidden="true"><b>?</b></span></div>' +
-      '<p class="co-name">Surprise</p>' +
-      '<p class="co-category">' + blurTxt('Coming soon') + '</p>' +
-      '<p class="co-desc">' + TEASERS[i % TEASERS.length] + '</p>' +
-      '<div class="co-meta"><span class="co-badge co-badge-plan"><span class="co-badge-dot"></span>Coming Soon</span>' + extra + '</div>' +
-      '</div>';
-  }
-
-  function coCardHtml(c, i) {
-    if (isSoon(c)) return mysteryCardHtml(c, i);
-    var isLive = c.status === 'live';
-    var href = isLive ? esc(c.url) : '#';
-    var badgeClass = isLive ? 'co-badge-live' : 'co-badge-plan';
-    var badgeText = isLive ? 'Live' : 'Coming Soon';
-    var badge = badgeFor(c);
-    var hasLogo = !!logoPath(c);
-    var pic = orbPicHtml(c);
-    // Live: a real online/offline dot (same check the Platform launcher uses). Coming soon: launch text + "Notify me".
-    var extra = '';
-    if (isLive) {
-      extra = '<span class="co-online" title="Checked from your browser"><span class="lc-dot" id="cs-' + esc(c.slug) + '"></span><span class="co-online-text" id="cl-' + esc(c.slug) + '">checking...</span></span>';
-    } else {
-      if (c.launch_text) extra += '<span class="co-launch"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' + esc(c.launch_text) + '</span>';
-      if (Number(c.notify_enabled) === 1) extra += '<button type="button" class="co-notify-btn" data-notify="' + esc(c.slug) + '" data-name="' + esc(c.name) + '">Notify me</button>';
-    }
-    var tag = isLive ? 'a' : 'div';
-    return (
-      '<' + tag + (isLive ? ' href="' + href + '" target="_blank" rel="noopener"' : '') + ' class="co-card co-orb-card js-card' + (hasLogo ? ' co-card-has-logo' : '') + (badge ? ' co-card-badge' : '') + (isLive ? '' : ' co-card-soon') + '" style="--co-color:' + esc(c.dot_color) + '" data-delay="' + Math.min(i, 9) + '">' +
-      '<div class="co-orb">' + ringHtml() + pic + '</div>' +
-      '<p class="co-name">' + esc(c.name) + '</p>' +
-      '<p class="co-category">' + esc(c.tagline) + '</p>' +
-      '<p class="co-desc">' + esc(c.description_short) + '</p>' +
-      '<div class="co-meta"><span class="co-badge ' + badgeClass + '"><span class="co-badge-dot"></span>' + badgeText + '</span>' + extra + '</div>' +
-      (isLive ? '<span class="co-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M7 3l3 3-3 3" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round"/></svg></span>' : '') +
-      '</' + tag + '>'
-    );
-  }
-
-  // Two separate groups: the live companies first, then the ones that are still coming soon.
-  function renderCoCardGrid(companies) {
-    var liveEl = document.getElementById('companies-grid-live');
-    var soonEl = document.getElementById('companies-grid-soon');
-    if (!liveEl || !soonEl) return;
-    var live = companies.filter(function (c) { return c.status === 'live'; });
+  // "Coming next": one row. A coming-soon company the list names gets a chip; the ones it hides are only counted ("+ N surprises").
+  function notifyBtn(slug, name) { return '<button type="button" class="co-notify-btn" data-notify="' + esc(slug) + '" data-name="' + esc(name) + '">Notify me</button>'; }
+  function renderSoonRow(companies) {
+    var el = document.getElementById('eg-soon');
+    if (!el) return;
     var soon = companies.filter(function (c) { return c.status !== 'live'; });
-    liveEl.innerHTML = live.map(coCardHtml).join('');
-    soonEl.innerHTML = soon.map(coCardHtml).join('');
-    var gl = document.getElementById('co-group-live'), gs = document.getElementById('co-group-soon');
-    if (gl) gl.style.display = live.length ? '' : 'none';
-    if (gs) gs.style.display = soon.length ? '' : 'none';
-    var cl = document.getElementById('co-count-live'), cs = document.getElementById('co-count-soon');
-    if (cl) cl.textContent = live.length;
-    if (cs) cs.textContent = soon.length;
-    if (typeof window.egRecheckLauncherStatus === 'function') {
-      window.egRecheckLauncherStatus(live.map(function (c) { return { url: c.url, dot: 'cs-' + c.slug, label: 'cl-' + c.slug }; }));
+    var named = soon.filter(function (c) { return !c.mystery && c.name; });
+    var hidden = soon.filter(function (c) { return c.mystery || !c.name; });
+    var html = named.map(function (c) { return '<li class="eg-soon-chip">' + esc(c.name) + (Number(c.notify_enabled) === 1 ? notifyBtn(c.slug, c.name) : '') + '</li>'; }).join('');
+    if (hidden.length) {
+      var bell = hidden.filter(function (c) { return Number(c.notify_enabled) === 1; })[0];
+      html += '<li class="eg-soon-chip">+ ' + hidden.length + ' <span data-en="surprises" data-am="ድንገተኛ አገልግሎቶች">surprises</span>' + (bell ? notifyBtn(bell.slug, 'this surprise') : '') + '</li>';
     }
+    el.innerHTML = html;
+    var sec = document.getElementById('soon');
+    if (sec) sec.hidden = !soon.length;
+    if (typeof window.setLang === 'function' && typeof currentLang !== 'undefined') window.setLang(currentLang);
   }
 
   // ---- "Notify me" sign-up for coming-soon companies ----
@@ -214,63 +166,11 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNotify(); });
 
-  function renderLauncherGrid(companies) {
-    var el = document.getElementById('launcher-grid-list');
-    if (!el) return;
-    var live = companies.filter(function (c) { return c.status === 'live'; });
-    el.innerHTML = live.map(function (c, i) {
-      var num = String(i + 1).padStart(2, '0');
-      var tags = (c.tags || '').split(',').filter(Boolean).map(function (t) { return '<span>' + esc(t.trim()) + '</span>'; }).join('');
-      var hasLogo = !!logoPath(c);
-      return (
-        '<div class="launcher-card lc-orb-card js-lcard' + (hasLogo ? ' co-card-has-logo' : '') + (badgeFor(c) ? ' co-card-badge' : '') + '" style="--lc-color:' + esc(c.dot_color) + '" data-url="' + esc(c.url) + '" data-delay="' + Math.min(i, 9) + '">' +
-        '<div class="lc-status-bar">' +
-        '<span class="lc-dot" id="ls-' + esc(c.slug) + '"></span>' +
-        '<span class="lc-label" id="ll-' + esc(c.slug) + '">checking...</span>' +
-        '<span class="lc-tag lc-tag-live">' + esc(c.tagline) + '</span>' +
-        '</div>' +
-        '<div class="co-orb lc-orb">' + ringHtml() + orbPicHtml(c) + '</div>' +
-        '<div class="lc-body">' +
-        '<p class="lc-num">' + num + '</p>' +
-        '<p class="lc-name">' + esc(c.name) + '</p>' +
-        '<p class="lc-cat">' + esc(c.tagline) + (c.tagline_am ? ' &nbsp;\u00b7&nbsp; ' + esc(c.tagline_am) : '') + '</p>' +
-        '<p class="lc-desc">' + esc(c.description_long || c.description_short) + '</p>' +
-        '<div class="lc-tags">' + tags + '</div>' +
-        '</div>' +
-        '<a href="' + esc(c.url) + '" target="_blank" rel="noopener" class="lc-btn">Launch &nbsp;<svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>' +
-        '</div>'
-      );
-    }).join('');
-    // Re-run the live status checker (main.js) against this dynamic
-    // set now that the dot/label elements exist in the DOM.
-    if (typeof window.egRecheckLauncherStatus === 'function') {
-      window.egRecheckLauncherStatus(live.map(function (c) { return { url: c.url, dot: 'ls-' + c.slug, label: 'll-' + c.slug }; }));
-    }
-  }
-
-  // Was a 5th hand-maintained copy of the company list living directly in
-  // index.html, separate from the API-driven nav/grid/launcher above - it
-  // could silently disagree with reality the moment a company was added,
-  // renamed, or reordered in the admin panel. Now renders from the same
-  // fetch everything else on the page already uses.
-  function renderFooterCompanies(companies) {
-    var el = document.getElementById('footer-companies-list');
-    if (!el) return;
-    el.innerHTML = companies.map(function (c) {
-      var disabled = c.status !== 'live';
-      if (disabled) return '<a href="#" style="opacity:0.55;pointer-events:none;" class="footer-link"><span class="footer-link-dot" style="color:#D4AF37"></span>' + blurTxt('Surprise') + '</a>';
-      return '<a href="' + (disabled ? '#' : esc(c.url)) + '" ' +
-        (disabled ? 'style="opacity:0.45;pointer-events:none;"' : 'target="_blank" rel="noopener"') +
-        ' class="footer-link"><span class="footer-link-dot" style="color:' + esc(c.dot_color) + '"></span>' +
-        esc(c.name) + '</a>';
-    }).join('');
-  }
-
   // Every company number on the page comes from this list (never typed in the HTML).
   function renderCounts(companies) {
     var live = companies.filter(function (c) { return c.status === 'live'; }).length;
     var els = document.querySelectorAll('[data-co-count]');
-    for (var i = 0; i < els.length; i++) els[i].textContent = els[i].getAttribute('data-co-count') === 'live' ? live : companies.length;
+    for (var i = 0; i < els.length; i++) { var k = els[i].getAttribute('data-co-count'); els[i].textContent = k === 'live' ? live : (k === 'soon' ? companies.length - live : companies.length); }
   }
 
   async function init() {
@@ -284,9 +184,7 @@
       renderCounts(companies);
       renderNavDropdown(companies);
       renderMobileNav(companies);
-      renderCoCardGrid(companies);
-      renderLauncherGrid(companies);
-      renderFooterCompanies(companies);
+      renderSoonRow(companies);
       // The scroll-reveal IntersectionObserver and 3D tilt binding (see
       // main.js) already ran once by the time this async fetch resolves,
       // so newly-injected cards were never observed/bound - they'd sit

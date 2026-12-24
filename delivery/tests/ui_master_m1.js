@@ -57,7 +57,7 @@ const json = d => ({ contentType: 'application/json', body: JSON.stringify({ suc
     if (w === 390) {
       await p.click('#hamburger'); await p.waitForTimeout(700);
       const m = await p.evaluate(() => [...document.querySelectorAll('#mobile-menu .mob-nav-link')].map(a => a.getAttribute('href')));
-      t(n + 'menu has the five links', m.join(' ') === '#services #etel-id #contact #about #contact', m.join(' '));
+      t(n + 'menu has the five links', m.join(' ') === '#services #account #contact #about-card #contact', m.join(' '));
       if (SHOTS) await p.screenshot({ path: path.join(SHOTS, w + '-' + theme + '-' + lang + '-menu.png') });
     } else {
       await p.click('#egap-nav-btn'); await p.waitForTimeout(500);

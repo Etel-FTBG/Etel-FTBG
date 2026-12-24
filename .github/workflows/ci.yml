@@ -270,6 +270,7 @@ jobs:
           python3 delivery/tests/ci/check_signin_g4.py
           python3 delivery/tests/ci/check_signin_g5.py
           python3 delivery/tests/ci/check_which_admin.py
+          python3 delivery/tests/ci/check_agent_a3.py
           python3 delivery/tests/ci/check_new_name_links.py
           python3 delivery/tests/ci/check_agent_a0.py
           python3 delivery/tests/ci/check_agent_a1.py
@@ -323,6 +324,8 @@ jobs:
           python3 delivery/tests/ci/check_master_m0.py
           python3 delivery/tests/ci/check_master_m1.py
           python3 delivery/tests/ci/check_master_m2.py
+          python3 delivery/tests/ci/check_master_m3.py
+          python3 delivery/tests/ci/check_master_m4.py
           python3 delivery/tests/ci/check_courier_docs.py
           python3 delivery/tests/ci/check_admin_boards.py
           python3 delivery/tests/ci/check_admin_nav.py
@@ -427,6 +430,7 @@ jobs:
           python3 delivery/tests/ci/check_driver_offers.py
           python3 delivery/tests/ci/check_driver_profile.py
           python3 delivery/tests/ci/check_service_manifest.py
+          python3 delivery/tests/ci/check_driver_limit.py
           python3 delivery/tests/ci/check_ride_r10.py
           python3 delivery/tests/ci/check_ride_r11.py
           python3 delivery/tests/ci/check_ride_sms_other.py

@@ -95,6 +95,7 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
     window.addEventListener("etel:bundle-ready", function () { setTimeout(check, 500); });
     window.addEventListener("online", check);
+    window.addEventListener("etel:debt-check", check); /* the Over-the-limit card asks again after the Top up closes */
     window.addEventListener("etel:lang", paintAll);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

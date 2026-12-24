@@ -1,0 +1,26 @@
+/* ETEL Driver D9 - Over the cash limit (Phase 2, picture 12). Loaded after driver-profile.css.
+   RED is used here ONLY for "cash trips are paused" (the one place red is allowed besides SOS). Gold = the ONE main button, "Pay ETB X now". Blue = chosen way.
+   Flat surfaces, Outfit, nothing under 13px, 44px+ targets. Dark is the default body of the driver app; light is body.light-mode. Reuses the D1 tokens (--df-*). */
+html body{--d9-redBg:#3A1613;--d9-red:#FFA79E;--d9-redB:#7A2A22;--d9-link:#8DB8FF;--d9-gold:var(--brand-primary,#F6C22B);--d9-goldT:#16120A}
+html body.light-mode{--d9-redBg:#FCEAE8;--d9-red:#8E1F16;--d9-redB:#E7B4AE;--d9-link:#0B4FB3}
+@media screen{
+html body .d9[hidden]{display:none}
+html body .d9{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;padding:14px;border:1px solid var(--df-b);border-radius:16px;background:var(--df-s);color:var(--df-t);font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif}
+html body .d9 .d9-ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body .d9 .d9-note{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--d9-redB);border-radius:12px;background:var(--d9-redBg);color:var(--d9-red)}
+html body .d9 .d9-nt{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body .d9 .d9-nt b{font-size:16px;font-weight:700;color:var(--d9-red)}
+html body .d9 .d9-nt span{font-size:14px;line-height:1.4;color:var(--d9-red)}
+html body .d9 .d9-bar{height:8px;border-radius:4px;background:var(--df-s2);overflow:hidden}
+html body .d9 .d9-bar i{display:block;width:100%;height:100%;border-radius:4px;background:var(--d9-red);transform-origin:left;transform:scaleX(1)}
+html body .d9 .d9-lbl{font-size:14px;font-weight:600;color:var(--df-t2)}
+html body .d9 .d9-chips{display:flex;flex-wrap:wrap;gap:8px}
+html body .d9 .d9-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--df-b);border-radius:22px;background:var(--df-s);color:var(--df-t);font:500 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body .d9 .d9-chip .d9-ic{width:18px;height:18px;color:var(--d9-link)}
+html body .d9 .d9-chip.on{border-color:var(--d9-link);background:var(--df-s2);font-weight:700}
+html body .d9 .d9-none{margin:0;font-size:14px;color:var(--df-t2)}
+html body .d9 .d9-pay{position:sticky;bottom:8px;z-index:2;box-shadow:0 0 0 8px var(--df-s);display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--d9-gold);color:var(--d9-goldT);font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body .d9 .d9-chip:focus-visible,html body .d9 .d9-pay:focus-visible{outline:2px solid var(--d9-link);outline-offset:2px}
+html body.d9-blocked #etel-debt-note,html body.d9-blocked #etel-debt-note-money{display:none!important}
+html body.d9-blocked #d2-home [data-a="go"]{background:var(--df-s);color:var(--df-t);border:1px solid var(--df-b)}
+}

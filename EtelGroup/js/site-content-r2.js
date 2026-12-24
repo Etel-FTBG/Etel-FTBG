@@ -66,20 +66,16 @@
         else av.textContent = name.en.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
       }
     }
-    // the two counters (their numbers come from the company list; only the labels can be edited)
-    var blocks = document.querySelectorAll('.stat-block');
-    for (var sb = 0; sb < blocks.length && sb < 2; sb++) {
-      var lab = c['stat' + (sb + 1) + '_label'];
-      if (lab) { setText(q('.stat-label', blocks[sb]), lab.en, ''); if (lab.am) setText(q('.stat-sub', blocks[sb]), lab.am, ''); }
-    }
-    var ml = c.member_label; if (ml) { setText(q('.member-counter-label'), ml.en, ''); if (ml.am) setText(q('.member-counter-eth'), ml.am, ''); }
-    // region chips: lit ones first, dim ones after
-    var ra = c.regions_active, rs = c.regions_soon, rbox = q('.stats-regions');
-    if (rbox && ((ra && ra.en) || (rs && rs.en))) {
-      var lines = function (t) { return (t || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean); };
-      var html = lines(ra && ra.en).map(function (r) { return '<div class="region-chip active visible"><span class="region-dot"></span>' + esc(r) + '</div>'; }).join('') +
-        lines(rs && rs.en).map(function (r) { return '<div class="region-chip visible"><span class="region-dot" style="background:rgba(212,175,55,0.3); box-shadow:none;"></span>' + esc(r) + '</div>'; }).join('');
-      rbox.innerHTML = html;
+    // contact: the phone row and the founder block appear only when something is saved
+    var phone = q('.eg-row-phone');
+    if (phone && c.contact_phone && c.contact_phone.en) { phone.href = 'tel:' + c.contact_phone.en.replace(/[^0-9+]/g, ''); phone.hidden = false; }
+    var f = q('.eg-founder'), fn = c.lead1_name;
+    if (f && fn && fn.en) {
+      q('.eg-founder-name', f).textContent = fn.en;
+      if (c.lead1_title && c.lead1_title.en) q('.eg-founder-title', f).textContent = c.lead1_title.en;
+      var pic = q('.eg-founder-pic', f), ph = c.lead1_photo;
+      if (ph && ph.en) pic.style.backgroundImage = 'url("' + ph.en.replace(/"/g, '%22') + '")'; else pic.textContent = fn.en.charAt(0).toUpperCase();
+      f.hidden = false;
     }
     // governance principles + press line
     var vals = document.querySelectorAll('.ldr-value');
