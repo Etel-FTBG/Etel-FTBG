@@ -1,0 +1,65 @@
+/* ETEL Courier K7 - Money. Phones only. Gold = money. Blue = bars, goal bar and links. Flat surfaces only. Colours come from courier-frame.css / courier-k2.css. */
+html body #k7-head, html body #k7-week, html body #k7-fuel { display: none; }
+html body { --k7-bar: #28436F; --k7-barT: #4D94FF; }
+html body.etel-light { --k7-bar: #BBD3FF; --k7-barT: #1F7BFF; }
+@media (max-width: 899px) {
+html[data-k7][data-k1="money"] body #k7-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 0 2px; }
+html[data-k7][data-k1="money"] body #k7-week { display: block; margin: 0 0 12px; padding: 12px; border: 1px solid var(--kf-b); border-radius: 14px; background: var(--kf-s); color: var(--kf-t); font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; }
+html[data-k7][data-k1="money"] body #k7-fuel { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--kf-b); border-radius: 14px; background: var(--kf-s) !important; background-image: none !important; box-shadow: none !important; color: var(--kf-t); text-align: left; cursor: pointer; font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; }
+html[data-k7] body #k7-head *, html[data-k7] body #k7-week *, html[data-k7] body #k7-fuel * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k7] body #k7-head h2 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k7] body #k7-head .k7-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border: 1px solid var(--kf-blue); border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k7] body.etel-light #k7-head .k7-chip { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k7] body #k7-week .k7-lab, html[data-k7] body #k7-week .k7-sub, html[data-k7] body #k7-week .k7-note { display: block; margin: 0; font-size: 14px; line-height: 1.45; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k7] body #k7-week .k7-note:empty, html[data-k7] body #k7-week .k7-sub:empty { display: none; }
+html[data-k7] body #k7-week .k7-big { margin: 2px 0 2px; }
+html[data-k7] body .k7-money { display: inline-block; white-space: nowrap; padding: 0 10px; border-radius: 10px; background: var(--k2-money-bg); font-size: 28px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k7] body #k7-week .k7-bars { display: flex; gap: 6px; margin: 12px 0 2px; }
+html[data-k7] body #k7-week .k7-col { flex: 1; min-width: 0; text-align: center; }
+html[data-k7] body #k7-week .k7-bw { display: flex; align-items: flex-end; height: 72px; }
+html[data-k7] body #k7-week .k7-bw i { display: block; width: 100%; min-height: 3px; border-radius: 6px 6px 3px 3px; background: var(--k7-bar); }
+html[data-k7] body #k7-week .k7-col.now .k7-bw i { background: var(--k7-barT); }
+html[data-k7] body #k7-week .k7-col span { display: block; margin-top: 4px; font-size: 13px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k7] body #k7-week .k7-col.now span { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-weight: 700; }
+html[data-k7] body #k7-week .k7-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none !important; background-image: none !important; box-shadow: none !important; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k7] body #k7-week .k7-link span { color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; font-size: 14px !important; }
+html[data-k7] body.etel-light #k7-week .k7-link, html[data-k7] body.etel-light #k7-week .k7-link span { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k7] body #k7-week [hidden] { display: none !important; }
+html[data-k7] body #k7-fuel .k7-fi { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: var(--k2-blueBg); color: var(--kf-blueT); display: inline-flex; align-items: center; justify-content: center; }
+html[data-k7] body #k7-fuel svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-k7] body #k7-fuel > svg { color: var(--kf-t2); margin-left: auto; }
+html[data-k7] body #k7-fuel .k7-ft { flex: 1; min-width: 0; }
+html[data-k7] body #k7-fuel .k7-ft b { display: block; font-size: 16px; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k7][data-k1="money"] body .sidebar > * { flex-shrink: 0; }
+html[data-k7] body #k7-fuel .k7-ft span { font-weight: 400; display: block; font-size: 13px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k7] body #k7-week button:focus-visible, html[data-k7] body #k7-fuel:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+/* today's earnings with the daily goal: the old card, restyled flat */
+html[data-k7][data-k1="money"] body .sidebar .earn-card { margin: 0 0 12px !important; padding: 12px !important; border: 1px solid var(--kf-b) !important; border-radius: 14px !important; background: var(--kf-s) !important; background-image: none !important; box-shadow: none !important; }
+html[data-k7][data-k1="money"] body .sidebar .earn-card * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k7][data-k1="money"] body .earn-card .earn-label { font-size: 14px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k7][data-k1="money"] body .earn-card .earn-refresh { min-width: 44px; min-height: 44px; border-radius: 50%; border: 1px solid var(--kf-b) !important; background: none !important; font-size: 18px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k7][data-k1="money"] body .earn-card .earn-amount, html[data-k7][data-k1="money"] body .earn-card .earn-amount span { font-size: 28px !important; font-weight: 700 !important; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k7][data-k1="money"] body .earn-card .earn-amount { display: inline-flex; align-items: baseline; gap: 6px; padding: 0 10px; border-radius: 10px; background: var(--k2-money-bg); }
+html[data-k7][data-k1="money"] body .earn-card .earn-amount .cur { font-size: 16px !important; }
+html[data-k7][data-k1="money"] body .earn-card .ch-goal-row, html[data-k7][data-k1="money"] body .earn-card .ch-goal-row span, html[data-k7][data-k1="money"] body .earn-card .ch-note { font-size: 14px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k7][data-k1="money"] body .earn-card .ch-edit { min-height: 44px; padding: 0 8px; border: 0 !important; background: none !important; font-size: 14px !important; font-weight: 700; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k7][data-k1="money"] body.etel-light .earn-card .ch-edit { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k7][data-k1="money"] body .earn-card .ch-track { background: var(--k2-gbar) !important; height: 8px; border-radius: 4px; }
+html[data-k7][data-k1="money"] body .earn-card .ch-fill { background: var(--kf-blue) !important; background-image: none !important; border-radius: 4px; }
+html[data-k7][data-k1="money"] body .earn-card .ch-stats { border-top: 1px solid var(--kf-b); margin-top: 8px; }
+html[data-k7][data-k1="money"] body .earn-card .ch-stat b { font-size: 16px !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-k7][data-k1="money"] body .earn-card .ch-stat span { font-size: 13px !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+/* the weekly statement: the old card, restyled flat; every button 44px, no second gold button */
+html[data-k7][data-k1="money"] body #cst-card { margin: 0 0 12px !important; padding: 12px !important; border: 1px solid var(--kf-b) !important; border-radius: 14px !important; background: var(--kf-s) !important; background-image: none !important; color: var(--kf-t) !important; }
+html[data-k7][data-k1="money"] body #cst-card * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-k7][data-k1="money"] body #cst-card b, html[data-k7][data-k1="money"] body #cst-card .cst-line span { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 14px !important; }
+html[data-k7][data-k1="money"] body #cst-card b { font-size: 16px !important; }
+html[data-k7][data-k1="money"] body #cst-card .cst-sub, html[data-k7][data-k1="money"] body #cst-card .cst-mute, html[data-k7][data-k1="money"] body #cst-card .cst-day span { font-size: 13px !important; opacity: 1 !important; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-k7][data-k1="money"] body #cst-card .cst-big { font-size: 24px !important; color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k7][data-k1="money"] body #cst-card .cst-btn { min-height: 44px; min-width: 44px; padding: 0 14px !important; border: 1px solid var(--kf-b) !important; border-radius: 12px !important; background: none !important; font-size: 14px !important; color: var(--kf-blueT) !important; -webkit-text-fill-color: var(--kf-blueT) !important; }
+html[data-k7][data-k1="money"] body.etel-light #cst-card .cst-btn { color: #0B4CB3 !important; -webkit-text-fill-color: #0B4CB3 !important; }
+html[data-k7][data-k1="money"] body #cst-card .cst-btn.cst-gold { width: 100%; background: var(--k2-blueBg) !important; margin-top: 10px; }
+html[data-k7][data-k1="money"] body #cst-card .cst-day u { background: var(--kf-blue) !important; }
+html[data-k7][data-k1="money"] body #cst-card .cst-day i { background: var(--k2-gbar) !important; }
+html[data-k7][data-k1="money"] body #cst-card .cst-ord, html[data-k7][data-k1="money"] body #cst-card .cst-line { font-size: 14px !important; }
+}

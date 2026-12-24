@@ -851,6 +851,16 @@ traffic layer, chats, 2FA, account deletion, idle logout, APK badge). Never show
 - Tests: `tests/ci/check_courier_k6.py` (CI), `tests/ui_courier_k6.js` (by hand), `tests/courier_cash_held_smoke.py` (integration, local MariaDB).
 - Next: K7 Money (screen 10).
 
+### Courier K7 (Money, DRAFT PR 24 Dec 2026)
+
+- No server change. Files: `css/courier-k7.css`, `js/courier-k7.js`, loaded after K6 on both courier pages. Phones only.
+- Money tab, top to bottom: "Money" + "This week", the week card (ETB earned = delivery pay + tips, deliveries, tips, day streak, one bar per day), Cash you owe Etel (K6), today's earnings with the daily goal, the weekly statement, and a Fuel log row.
+- Numbers use the existing `courier_get_statement` and `courier_earnings_summary`. A failed refresh keeps the last numbers.
+- The old goal card and the weekly statement are the real ones, restyled (44px buttons, flat, no second gold button). The Fuel log row opens the real profile panel, where the fuel log lives (K10 restyles that panel).
+- Not built: a "Last week / This month" switch on the chip (it only labels the week), the fuel cost on the row (the profile panel has it).
+- Tests: `tests/ci/check_courier_k7.py` (CI), `tests/ui_courier_k7.js` (by hand).
+- Next: K8 History + no signal (screen 11).
+
 
 
 ## Customer Delivery app (delivery/customer.html): APPROVED Premium look, build plan (20 Dec 2026)
