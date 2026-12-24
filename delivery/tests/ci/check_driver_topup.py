@@ -21,7 +21,7 @@ need('chapa_enabled()' in ctl, 'Chapa is offered only when it is set up')
 need(all(ord(c) < 128 for c in ctl + cb + cr), 'PHP must be ASCII only')
 need(len(ctl.encode()) < 30000, 'controller too big')
 idx = rd('driver/index.html'); js = rd('js/driver-topup.js'); css = rd('css/driver-topup.css'); adm = rd('js/admin-topup-ways.js'); ah = rd('admin.html')
-need('driver-topup.css?v=2' in idx and 'driver-topup.js?v=1' in idx, 'driver/index.html must load driver-topup.css and driver-topup.js (pins ?v=2 / ?v=1)')
+need('driver-topup.css?v=2' in idx and 'driver-topup.js?v=2' in idx, 'driver/index.html must load driver-topup.css and driver-topup.js (pins ?v=2 / ?v=1)')
 need(idx.index('driver-topup.css') < idx.index('driver-contrast.css'), 'driver-topup.css must load before driver-contrast.css')
 for k in ('driver_topup_ways', 'driver_topup_chapa_init', 'driver_topup_cash_request', 'driver_topup_etel_money', 'driver_submit_manual_topup', 'etel:bundle-ready', 'openEtelMoneyTopup', 'openManualTopupModal'):
     need(k in js, 'driver-topup.js must use ' + k)
