@@ -30,6 +30,7 @@ $init  = substr($init,0,2);
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
 <title>Edit Profile · <?php echo esc_html($member->full_name); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-fonts.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-fonts.css' ) ); ?>">
+<?php echo EtelID_Labels::base_css_tag(); ?>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-icons.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-icons.css' ) ); ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -61,7 +62,7 @@ $init  = substr($init,0,2);
    PAGE
 ════════════════════════════════════════ */
 body{
-  min-height:100vh;font-family:'Cormorant Garamond',serif;
+  min-height:100vh;font-family:'Outfit',sans-serif;
   overflow-x:hidden;position:relative;
   background:
     radial-gradient(ellipse at 18% 8%,  rgba(255,230,80,.22) 0%,transparent 40%),
@@ -102,13 +103,13 @@ body::before{
 .pf-nav-logo{height:36px;width:auto;object-fit:contain;flex-shrink:0;
   filter:brightness(1.2) drop-shadow(0 2px 8px rgba(0,0,0,.5));}
 .pf-nav-text{flex:1;}
-.pf-nav-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--g1);}
-.pf-nav-sub{font-family:'Noto Sans Ethiopic',sans-serif;font-size:9px;color:var(--g4);display:block;}
+.pf-nav-title{font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;color:var(--g1);}
+.pf-nav-sub{font-family:'Noto Sans Ethiopic',sans-serif;font-size:13px;color:var(--g4);display:block;}
 .pf-nav-back{
   display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
   background:rgba(212,175,55,.1);border:1.5px solid rgba(212,175,55,.28);
-  border-radius:8px;color:var(--g2);font-family:'Syne',sans-serif;
-  font-size:11px;font-weight:800;text-decoration:none;flex-shrink:0;
+  border-radius:8px;color:var(--g2);font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:800;text-decoration:none;flex-shrink:0;
   transition:all .15s;
 }
 .pf-nav-back:hover{background:rgba(212,175,55,.18);color:var(--g1);text-decoration:none;}
@@ -135,13 +136,13 @@ body::before{
   background:linear-gradient(135deg,var(--g5),var(--g7));
   border:2.5px solid var(--g4);
   display:flex;align-items:center;justify-content:center;
-  font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--g1);
+  font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:var(--g1);
   overflow:hidden;flex-shrink:0;
   box-shadow:0 0 0 4px rgba(212,175,55,.15);
 }
 .pf-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
-.pf-member-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--g1);line-height:1.2;}
-.pf-member-id{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g4);letter-spacing:1.5px;margin-top:2px;display:block;}
+.pf-member-name{font-family:'Outfit',sans-serif;font-size:17px;font-weight:800;color:var(--g1);line-height:1.2;}
+.pf-member-id{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g4);letter-spacing:1.5px;margin-top:2px;display:block;}
 
 /* ════════════════════════════════════════
    SECTION CARDS
@@ -174,7 +175,7 @@ body::before{
   box-shadow:0 2px 8px rgba(0,0,0,.3);
 }
 .pf-section-head h3{
-  font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
   color:var(--g1);flex:1;margin:0;letter-spacing:.3px;
 }
 .pf-section-body{padding:20px;}
@@ -187,7 +188,7 @@ body::before{
 .pf-field{display:flex;flex-direction:column;gap:5px;}
 .pf-field.full{grid-column:1/-1;}
 .pf-label{
-  font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;
   color:var(--g5);text-transform:uppercase;letter-spacing:1.8px;
   display:flex;align-items:center;gap:4px;
 }
@@ -198,7 +199,7 @@ body::before{
   background:rgba(212,175,55,.07);
   border:1.5px solid rgba(212,175,55,.22);
   border-radius:10px;
-  font-size:15px;font-family:'Cormorant Garamond',serif;
+  font-size:15px;font-family:'Outfit',sans-serif;
   color:var(--g1);
   transition:border-color .2s,box-shadow .2s,background .2s;
   -webkit-appearance:none;appearance:none;
@@ -229,12 +230,12 @@ body::before{
   background:linear-gradient(135deg,var(--g7),var(--g8));
   border:2.5px solid var(--g4);overflow:hidden;
   display:flex;align-items:center;justify-content:center;
-  font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--g1);
+  font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:var(--g1);
   box-shadow:0 0 0 4px rgba(212,175,55,.15);
 }
 .pf-photo-preview img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
-.pf-photo-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px;}
-.pf-photo-sub{font-size:12px;color:var(--g5);}
+.pf-photo-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px;}
+.pf-photo-sub{font-size:13px;color:var(--g5);}
 
 /* ════════════════════════════════════════
    SUBMIT + MESSAGES
@@ -244,7 +245,7 @@ body::before{
   display:inline-flex;align-items:center;gap:8px;
   padding:13px 28px;border:none;border-radius:10px;
   background:linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
-  color:var(--g1);font-family:'Syne',sans-serif;font-size:15px;font-weight:800;
+  color:var(--g1);font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;
   cursor:pointer;letter-spacing:.3px;
   box-shadow:0 5px 0 var(--g9),0 8px 22px rgba(80,40,0,.3);
   transition:all .15s;position:relative;overflow:hidden;
@@ -260,13 +261,13 @@ body::before{
   display:inline-flex;align-items:center;gap:6px;
   padding:13px 20px;border-radius:10px;
   background:rgba(212,175,55,.08);border:1.5px solid rgba(212,175,55,.25);
-  color:var(--g4);font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  color:var(--g4);font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
   text-decoration:none;transition:all .15s;cursor:pointer;
 }
 .pf-cancel-btn:hover{background:rgba(212,175,55,.15);color:var(--g2);text-decoration:none;}
 .pf-msg{
   display:none;padding:12px 16px;border-radius:10px;
-  font-family:'JetBrains Mono',monospace;font-size:12px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   margin-top:14px;letter-spacing:.3px;
 }
 .pf-msg-ok {background:rgba(34,197,94,.1);color:#86efac;border:1px solid rgba(34,197,94,.25);}
@@ -280,7 +281,7 @@ body::before{
   padding:10px 14px;
   background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.15);
   border-radius:8px;margin-top:10px;
-  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g5);
+  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);
   letter-spacing:.5px;
 }
 
@@ -289,7 +290,7 @@ body::before{
 ════════════════════════════════════════ */
 .pf-footer{
   text-align:center;padding:20px 0 0;
-  font-family:'JetBrains Mono',monospace;font-size:8px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:rgba(212,175,55,.28);letter-spacing:2px;text-transform:uppercase;
 }
 </style>
@@ -325,7 +326,7 @@ body::before{
       <div class="pf-member-name" id="pf-display-name"><?php echo esc_html($member->full_name); ?></div>
       <span class="pf-member-id"><?php echo esc_html($member->etel_id); ?> · <?php echo esc_html(ucfirst($member->tier ?: 'Standard')); ?></span>
     </div>
-    <div style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(212,175,55,.4);text-align:right;">
+    <div style="margin-left:auto;font-family:'Outfit',sans-serif;font-size:13px;color:rgba(212,175,55,.4);text-align:right;">
       Issued: <?php echo esc_html($member->issue_date); ?><br>
       Expires: <?php echo esc_html($member->expiry_date); ?>
     </div>
@@ -340,7 +341,7 @@ body::before{
   <?php if ( $lim_on ) : ?>
   <div id="limited-card" style="background:rgba(230,126,34,.10);border:1px solid rgba(230,126,34,.45);border-radius:12px;padding:16px 18px;margin-bottom:18px;">
     <div style="font-size:14px;font-weight:700;color:#F5B041;margin-bottom:6px;">Your Etel-ID is limited to Ride</div>
-    <div style="font-size:12.5px;color:#E8D9B0;margin-bottom:12px;">
+    <div style="font-size:13px;color:#E8D9B0;margin-bottom:12px;">
       Add the items below to unlock Delivery, Market, Pay and every other Etel service. Ride keeps working in the meantime.
     </div>
     <?php
@@ -372,14 +373,14 @@ body::before{
     <?php else: ?>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;cursor:pointer;" onclick="fidToggle()">
         <div style="font-size:13px;color:#F2CC6B;">⚠️ Add your Fayda ID to pass verification 2 and unlock Etel Pay.</div>
-        <span style="font-size:11px;color:#D4AF37;text-decoration:underline;">Add Fayda ID →</span>
+        <span style="font-size:13px;color:#D4AF37;text-decoration:underline;">Add Fayda ID →</span>
       </div>
       <?php if ( $fid_status === 'rejected' && $fid_note ) : ?>
-      <div style="font-size:12px;color:#ef9a9a;margin-top:8px;">Last submission was rejected: <?php echo esc_html($fid_note); ?> — please retake the photos.</div>
+      <div style="font-size:13px;color:#ef9a9a;margin-top:8px;">Last submission was rejected: <?php echo esc_html($fid_note); ?> — please retake the photos.</div>
       <?php endif; ?>
       <div id="fid-upload" style="display:none;margin-top:14px;border-top:1px solid rgba(212,175,55,.2);padding-top:14px;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#fff;">
+          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fff;">
             <!-- capture="environment" removed - it forced the camera
                  open directly and skipped the browser's native picker,
                  so there was no way to choose an existing photo from
@@ -391,13 +392,13 @@ body::before{
                  from Library/Files" together) instead of forcing one. -->
             <input type="file" accept="image/*" id="fid-front" style="display:none;" onchange="fidPreview('front')">📷 Front of Fayda ID
           </label>
-          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#fff;">
+          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fff;">
             <input type="file" accept="image/*" id="fid-back" style="display:none;" onchange="fidPreview('back')">📷 Back of Fayda ID
           </label>
         </div>
         <div id="fid-preview" style="display:flex;gap:8px;margin-bottom:10px;"></div>
         <button type="button" id="fid-submit" disabled onclick="fidSubmit()" style="background:linear-gradient(135deg,#C8960C,#D4AF37);color:#0d0d0d;font-weight:700;border:none;border-radius:8px;padding:10px 18px;font-size:13px;cursor:pointer;opacity:.5;">Submit for Review</button>
-        <div id="fid-msg" style="font-size:12px;margin-top:8px;"></div>
+        <div id="fid-msg" style="font-size:13px;margin-top:8px;"></div>
       </div>
     <?php endif; ?>
   </div>
@@ -494,7 +495,7 @@ body::before{
             <input type="tel" class="pf-input" name="phone" readonly
               value="<?php echo esc_attr($member->phone); ?>"
               placeholder="+251 9XX XXX XXX" required>
-            <div style="font-size:11px;opacity:.7;margin-top:4px">Your phone number identifies you in every Etel service, so it can only be changed by Etel support after they check it is really you.</div>
+            <div style="font-size:13px;opacity:.7;margin-top:4px">Your phone number identifies you in every Etel service, so it can only be changed by Etel support after they check it is really you.</div>
           </div>
           <div class="pf-field">
             <label class="pf-label">Email</label>
@@ -584,7 +585,7 @@ body::before{
       <div class="pf-section-head">
         <div class="pf-section-icon">🪪</div>
         <h3>Identity Numbers</h3>
-        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(212,175,55,.4);letter-spacing:1px;">READ-ONLY</span>
+        <span style="font-family:'Outfit',sans-serif;font-size:13px;color:rgba(212,175,55,.4);letter-spacing:1px;">READ-ONLY</span>
       </div>
       <div class="pf-section-body">
         <div class="pf-grid">
@@ -636,7 +637,7 @@ body::before{
   </form>
 
   <div class="pf-footer">
-    <?php echo esc_html($org_name); ?> · ኢትኤል ቡድን · v<?php echo ETELID_VERSION; ?>
+    <?php echo esc_html($org_name); ?> · ኢትኤል ቡድን · <?php echo esc_html( EtelID_Labels::site( get_option('etelid_org_website','etel.et') ) ); ?>
   </div>
 </div><!-- /pf-wrap -->
 
@@ -803,7 +804,7 @@ document.getElementById('pf-form').addEventListener('submit', function(e) {
 </script>
 <!-- ETEL AI -- cross-company assistant widget -->
 <script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
+<?php echo EtelID_Labels::help_html(); ?>
 <?php etelid_langs_script(); ?>
 </body>
 </html>

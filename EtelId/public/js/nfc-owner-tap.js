@@ -11,10 +11,10 @@
       var box = document.createElement('div');
       box.id = 'nfc-own-box';
       box.style.cssText = 'margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(212,175,55,.5);text-align:center;';
-      box.innerHTML = '<div style="font-size:12px;margin:0 0 8px;opacity:.85;">This is your card. Lost it? Freeze it now.</div>'
+      box.innerHTML = '<div style="font-size:13px;margin:0 0 8px;opacity:.85;">This is your card. Lost it? Freeze it now.</div>'
         + '<button type="button" id="nfc-own-freeze" style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid #1f7bff;'
         + 'background:#1f4fd8;color:#fff;font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">'
-        + '\u2744\uFE0F Freeze my card</button><div id="nfc-own-msg" style="font-size:12.5px;margin-top:8px;"></div>';
+        + '\u2744\uFE0F Freeze my card</button><div id="nfc-own-msg" style="font-size:13px;margin-top:8px;"></div>';
       host.insertBefore(box, host.firstChild);
       var btn = document.getElementById('nfc-own-freeze');
       var msg = document.getElementById('nfc-own-msg');

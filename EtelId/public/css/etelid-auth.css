@@ -45,7 +45,7 @@
 .eid-auth-page {
   min-height: 100vh;
   display: flex;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Outfit', sans-serif;
 }
 
 /* ════════════════════════════════════════════════
@@ -108,14 +108,14 @@
   text-shadow: 0 2px 16px rgba(0,0,0,.4);
 }
 .eid-auth-brand-name {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Outfit', sans-serif;
   font-size: 22px; font-weight: 800;
   color: var(--g1); letter-spacing: .3px;
   text-shadow: 0 2px 10px rgba(0,0,0,.4);
 }
 .eid-auth-brand-sub {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px; color: var(--g4);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; color: var(--g4);
   letter-spacing: 2px; text-transform: uppercase;
 }
 .eid-auth-brand-desc {
@@ -194,7 +194,7 @@
   background: rgba(255,255,255,.07);
   border: 1px solid rgba(212,175,55,.2);
   border-radius: 10px;
-  font-size: 12px; color: rgba(253,246,216,.8);
+  font-size: 13px; color: rgba(253,246,216,.8);
   backdrop-filter: blur(6px);
 }
 .eid-auth-feature span:first-child { font-size: 16px; flex-shrink: 0; }
@@ -261,10 +261,10 @@
 }
 .eid-auth-org {
   font-family: 'Noto Sans Ethiopic', sans-serif;
-  font-size: 11px; color: var(--g5); letter-spacing: .5px;
+  font-size: 13px; color: var(--g5); letter-spacing: .5px;
 }
 .eid-auth-title {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Outfit', sans-serif;
   font-size: 22px; font-weight: 800;
   color: var(--ink); line-height: 1.2;
 }
@@ -281,7 +281,7 @@
 .eid-auth-tab {
   flex: 1; padding: 13px 8px;
   background: none; border: none;
-  font-family: 'Syne', sans-serif;
+  font-family: 'Outfit', sans-serif;
   font-size: 13px; font-weight: 800;
   color: var(--ink3); cursor: pointer;
   position: relative; transition: color .2s;
@@ -330,8 +330,8 @@
 }
 .eid-af-row-1 { margin-bottom: 0; }
 .eid-af-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9.5px; font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; font-weight: 700;
   color: var(--g5); text-transform: uppercase;
   letter-spacing: 1.5px; display: block;
   margin-bottom: 6px;
@@ -350,7 +350,7 @@
   background: rgba(212,175,55,.06);
   border: 1.5px solid rgba(212,175,55,.22);
   border-radius: 9px;
-  font-size: 15px; font-family: 'Cormorant Garamond', serif;
+  font-size: 15px; font-family: 'Outfit', sans-serif;
   color: var(--ink);
   transition: border-color .2s, box-shadow .2s, background .2s;
   -webkit-appearance: none; appearance: none;
@@ -376,8 +376,8 @@
 }
 .eid-pw-toggle:hover { color: var(--g4); }
 .eid-af-err {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px; color: #ef4444;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; color: #ef4444;
   max-height: 0; overflow: hidden; opacity: 0;
   transition: max-height .2s, opacity .2s;
   margin-top: 3px;
@@ -400,8 +400,8 @@
   width: 0; transition: width .3s, background .3s;
 }
 .eid-pw-strength-lbl {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px; letter-spacing: 1px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; letter-spacing: 1px;
   text-transform: uppercase; transition: color .3s;
 }
 
@@ -416,7 +416,7 @@
   background-size: 200% 100%;
   color: var(--g1);
   border: none; border-radius: 10px;
-  font-family: 'Syne', sans-serif;
+  font-family: 'Outfit', sans-serif;
   font-size: 15px; font-weight: 800;
   cursor: pointer; letter-spacing: .5px;
   box-shadow: 0 5px 0 var(--g9), 0 8px 22px rgba(80,40,0,.3);
@@ -440,7 +440,7 @@
 .eid-auth-divider {
   display: flex; align-items: center; gap: 12px;
   margin: 4px 0 12px; color: rgba(120,80,20,.35);
-  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  font-family: 'Outfit', sans-serif; font-size: 13px;
   letter-spacing: 1.5px; text-transform: uppercase;
 }
 .eid-auth-divider::before, .eid-auth-divider::after {
@@ -467,8 +467,8 @@
   border: 2px solid rgba(212,175,55,.2);
   flex: 1; position: relative; z-index: 1;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px; font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; font-weight: 700;
   color: rgba(212,175,55,.4);
   transition: all .3s;
   box-shadow: 0 0 0 4px var(--card-bg);
@@ -499,7 +499,7 @@
   flex: 1; padding: 12px 20px;
   background: linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
   color: var(--g1); border: none; border-radius: 9px;
-  font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800;
+  font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 800;
   cursor: pointer; transition: all .15s;
   box-shadow: 0 4px 0 var(--g9), 0 6px 16px rgba(80,40,0,.25);
 }
@@ -518,7 +518,7 @@
  * high-contrast color. This text never depends on that font, so the
  * button always shows something legible either way. */
 .eid-step-back-txt {
-  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
 }
 
 /* ════════════════════════════════════════════════
@@ -528,8 +528,8 @@
   padding: 12px 28px 20px;
   text-align: center;
   border-top: 1px solid var(--ab);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px; color: var(--ink3); letter-spacing: 1px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; color: var(--ink3); letter-spacing: 1px;
 }
 
 /* ════════════════════════════════════════════════
@@ -567,7 +567,7 @@
 .eid-cam-box video, .eid-cam-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .eid-cam-box::after {
   content: 'No image yet'; position: absolute; color: rgba(232,200,74,.4);
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; pointer-events: none;
+  font-family: 'Outfit', sans-serif; font-size: 13px; pointer-events: none;
 }
 .eid-cam-box.live::after, .eid-cam-box.filled::after { content: none; }
 .eid-cam-guide {
@@ -578,7 +578,7 @@
 .eid-cam-btn, .eid-cam-btn-ghost {
   flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 10px 14px; border-radius: 8px; cursor: pointer;
-  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
   transition: all .15s; border: 1.5px solid var(--ab);
 }
 .eid-cam-btn { background: linear-gradient(135deg, var(--g5), var(--g4)); color: var(--g9); border-color: var(--g4); }

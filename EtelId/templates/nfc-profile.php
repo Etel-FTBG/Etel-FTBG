@@ -78,7 +78,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
       radial-gradient(1100px 800px at 50% 112%, rgba(0,0,0,0.55), transparent 60%),
       linear-gradient(155deg,#1c1100 0%,#3d2705 14%,#7a5012 28%,#b98420 42%,#D4AF37 50%,#b98420 58%,#7a5012 72%,#3d2705 86%,#1c1100 100%);
     background-attachment: fixed;
-    font-family: 'Manrope', system-ui, sans-serif;
+    font-family: 'Outfit', system-ui, sans-serif;
     color: var(--nfc-ink);
     display: flex;
     flex-direction: column;
@@ -125,7 +125,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     filter: drop-shadow(0 10px 26px rgba(0,0,0,0.45));
   }
   .brand-hero-word {
-    font-family: 'Syne', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 800;
     font-size: clamp(22px, 6vw, 28px);
     letter-spacing: 4px;
@@ -135,8 +135,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   .brand-hero-word span { color: #fff; }
   .brand-hero-tag {
     margin-top: 6px;
-    font-family: 'Manrope', sans-serif;
-    font-size: 12.5px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 1.6px;
     text-transform: uppercase;
@@ -184,9 +184,9 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     background: linear-gradient(90deg, var(--gold-deep-1), var(--gold-2), var(--gold-3), var(--gold-2), var(--gold-deep-1));
   }
   .card-kicker {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 700;
-    font-size: 10.5px;
+    font-size: 13px;
     letter-spacing: 2.6px;
     text-transform: uppercase;
     color: var(--gold-3);
@@ -197,8 +197,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-family: 'Manrope', sans-serif;
-    font-size: 11px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.6px;
     padding: 7px 16px 7px 12px;
@@ -210,14 +210,14 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   }
   .badge svg { width: 13px; height: 13px; flex: none; }
   .invalid {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 22px;
     color: rgba(242,232,208,0.85);
     padding: 28px 0;
   }
   .footer {
     margin-top: 26px;
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 500;
     letter-spacing: 1.4px;
     text-transform: uppercase;
@@ -232,8 +232,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     text-align: left;
   }
   .nfc-services h2 {
-    font-family: 'Manrope', sans-serif;
-    font-size: 11px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 2.2px;
     text-transform: uppercase;
@@ -251,7 +251,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     border: 1px solid rgba(212,175,55,0.32);
     background: rgba(212,175,55,0.07);
     color: var(--gold-3);
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.1px;
@@ -298,8 +298,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   .nfc-svc-text { flex: 1 1 auto; min-width: 0; }
   .nfc-svc-role {
     display: block;
-    font-family: 'Manrope', sans-serif;
-    font-size: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 1.2px;
     text-transform: uppercase;
@@ -308,7 +308,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   }
   .nfc-svc-title {
     display: block;
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 14.5px;
     font-weight: 700;
     color: #1b1309;
@@ -328,8 +328,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   .nfc-field { margin-bottom: 14px; text-align: left; }
   .nfc-field label {
     display: block;
-    font-family: 'Manrope', sans-serif;
-    font-size: 10.5px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.8px;
     text-transform: uppercase;
@@ -343,7 +343,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     border: 1px solid rgba(212,175,55,0.35);
     background: rgba(0,0,0,0.28);
     color: var(--nfc-ink);
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 14px;
     transition: border-color 160ms ease, background 160ms ease;
   }
@@ -360,7 +360,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     border: 1px solid rgba(212,175,55,0.28);
     background: rgba(0,0,0,0.22);
     color: var(--nfc-ink);
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
@@ -368,7 +368,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   }
   .nfc-order:hover { border-color: var(--gold-2); background: rgba(0,0,0,0.32); transform: translateY(-1px); }
 
-  .nfc-msg { font-family: 'Manrope', sans-serif; font-size: 12.5px; font-weight: 500; margin-top: 10px; text-align: center; }
+  .nfc-msg { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 500; margin-top: 10px; text-align: center; }
   .nfc-msg.error { color: var(--bad); }
   .nfc-msg.ok { color: var(--ok); }
   .nfc-msg-loading { display: flex; align-items: center; justify-content: center; gap: 9px; }
@@ -390,8 +390,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     align-items: center;
     gap: 5px;
     margin-top: 8px;
-    font-family: 'Manrope', sans-serif;
-    font-size: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 600;
     color: var(--ink-faint);
     cursor: pointer;
@@ -404,8 +404,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    font-family: 'Manrope', sans-serif;
-    font-size: 12.5px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     padding: 9px 0;
     border-bottom: 1px solid rgba(212,175,55,0.14);
     text-align: left;
@@ -428,8 +428,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   }
   .nfc-receipt-link {
     display: block;
-    font-family: 'Manrope', sans-serif;
-    font-size: 11.5px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 600;
     color: #6FE0D6;
     text-decoration: underline;
@@ -476,14 +476,14 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   .nfc-card-loading {
     display: flex; align-items: center; justify-content: center;
     height: 100%; color: rgba(212,175,55,0.5);
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.4px;
+    font-family: 'Outfit', sans-serif; font-size: 13px; letter-spacing: 1.4px;
   }
   .nfc-card-controls {
     display: flex; align-items: center; justify-content: center; gap: 10px;
     margin: 12px 0 20px; flex-wrap: wrap;
   }
   .nfc-card-side {
-    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    font-family: 'Outfit', sans-serif; font-size: 13px;
     color: rgba(212,175,55,0.55); letter-spacing: 2px; text-transform: uppercase;
   }
   .nfc-flip-btn {
@@ -492,7 +492,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     background: rgba(212,175,55,0.1);
     border: 1.5px solid rgba(212,175,55,0.32);
     border-radius: 22px;
-    font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700;
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700;
     color: var(--gold-3); letter-spacing: 0.6px; text-transform: uppercase;
     cursor: pointer; transition: background 160ms ease, border-color 160ms ease;
   }
@@ -506,7 +506,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
      page. */
   .nfc-links { margin-top: 6px; }
   .nfc-links h3 {
-    font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700;
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700;
     letter-spacing: 2.2px; text-transform: uppercase; color: var(--ink-faint);
     margin: 0 0 12px; text-align: center;
   }
@@ -530,17 +530,17 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   .nfc-link-badge {
     width: 38px; height: 38px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 11px; color: #fff;
+    font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 13px; color: #fff;
     box-shadow: 0 4px 10px -4px rgba(0,0,0,0.6);
     flex: none;
   }
   .nfc-link-label {
-    font-family: 'Manrope', sans-serif; font-size: 10px; font-weight: 700;
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700;
     color: var(--ink-dim); line-height: 1.25;
     max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .nfc-link-sub {
-    font-family: 'JetBrains Mono', monospace; font-size: 8.5px;
+    font-family: 'Outfit', sans-serif; font-size: 13px;
     color: var(--ink-faint);
     max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
@@ -553,7 +553,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
     background: rgba(19,13,5,0.96);
     border: 1px solid rgba(212,175,55,0.4);
     color: var(--gold-3);
-    font-family: 'Manrope', sans-serif; font-size: 12.5px; font-weight: 700;
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700;
     z-index: 999;
     transition: opacity 200ms ease, transform 200ms ease;
   }
@@ -578,7 +578,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
 
     <?php if ($has_member) : ?>
       <div id="nfc-step-gate" class="nfc-step active">
-        <p class="nfc-role-label" style="font-family:'Manrope',sans-serif;font-size:13px;font-weight:500;color:var(--ink-dim);text-align:center;margin:0 0 18px;">Sign in with your own EtelID to view this card</p>
+        <p class="nfc-role-label" style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;color:var(--ink-dim);text-align:center;margin:0 0 18px;">Sign in with your own EtelID to view this card</p>
         <div class="nfc-field">
           <label>Your Phone or Etel-ID</label>
           <input type="text" id="nfc-gate-ident" placeholder="09... or EG-2026-00001" autocomplete="username">
@@ -1129,16 +1129,16 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
         + '.holo{height:4px;background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);background-size:300%;animation:holo 3s linear infinite}'
         + '@keyframes holo{to{background-position:300% 0}}'
         + '.body{padding:40px 36px 32px;text-align:center}'
-        + '.mark{font-family:"Syne",sans-serif;font-weight:800;font-size:13px;letter-spacing:3px;color:#8B6914;text-transform:uppercase;margin-bottom:6px}'
-        + 'h1{font-family:"Syne",sans-serif;font-weight:800;font-size:26px;'
+        + '.mark{font-family:"Outfit",sans-serif;font-weight:800;font-size:13px;letter-spacing:3px;color:#8B6914;text-transform:uppercase;margin-bottom:6px}'
+        + 'h1{font-family:"Outfit",sans-serif;font-weight:800;font-size:26px;'
         +   'background:linear-gradient(100deg,#C8960C,#D4AF37 45%,#fff6d9 55%,#D4AF37);'
         +   '-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:22px}'
         + 'table{width:100%;border-collapse:collapse;text-align:left}'
         + 'td{padding:14px 4px;border-bottom:1px solid rgba(212,175,55,.16);font-size:15px}'
         + 'td:first-child{color:#9a9a9a;font-weight:600;width:42%}'
-        + 'td:last-child{font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:.2px;text-align:right}'
+        + 'td:last-child{font-family:"Outfit",sans-serif;font-weight:700;letter-spacing:.2px;text-align:right}'
         + 'tr:last-child td{border-bottom:none}'
-        + '.foot{padding:18px 36px 26px;text-align:center;font-size:11px;color:#7a7a7a;border-top:1px solid rgba(212,175,55,.16)}'
+        + '.foot{padding:18px 36px 26px;text-align:center;font-size:13px;color:#7a7a7a;border-top:1px solid rgba(212,175,55,.16)}'
         + '.foot strong{color:#D4AF37}'
         + '</style></head><body>'
         + '<div class="receipt"><div class="holo"></div><div class="body">'

@@ -27,6 +27,7 @@ $ajax      = admin_url('admin-ajax.php');
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
 <title>Apply for Your Etel-ID · <?php echo esc_html($org_name); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-fonts.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-fonts.css' ) ); ?>">
+<?php echo EtelID_Labels::base_css_tag(); ?>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-icons.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-icons.css' ) ); ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -57,7 +58,7 @@ $ajax      = admin_url('admin-ajax.php');
    PAGE
 ════════════════════════════════════ */
 body{
-  min-height:100vh;font-family:'Cormorant Garamond',serif;
+  min-height:100vh;font-family:'Outfit',sans-serif;
   overflow-x:hidden;position:relative;
   background:
     radial-gradient(ellipse at 18% 8%,  rgba(255,230,80,.22) 0%,transparent 40%),
@@ -99,13 +100,13 @@ body::before{
 .af-nav-logo{height:36px;width:auto;object-fit:contain;flex-shrink:0;
   filter:brightness(1.2) drop-shadow(0 2px 8px rgba(0,0,0,.5));}
 .af-nav-text{flex:1;}
-.af-nav-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--g1);}
-.af-nav-sub{font-family:'Noto Sans Ethiopic',sans-serif;font-size:9px;color:var(--g4);display:block;}
+.af-nav-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--g1);}
+.af-nav-sub{font-family:'Noto Sans Ethiopic',sans-serif;font-size:13px;color:var(--g4);display:block;}
 .af-nav-login{
   display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
   background:rgba(212,175,55,.1);border:1.5px solid rgba(212,175,55,.28);
-  border-radius:8px;color:var(--g2);font-family:'Syne',sans-serif;
-  font-size:11px;font-weight:800;text-decoration:none;flex-shrink:0;transition:all .15s;
+  border-radius:8px;color:var(--g2);font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:800;text-decoration:none;flex-shrink:0;transition:all .15s;
 }
 .af-nav-login:hover{background:rgba(212,175,55,.18);color:var(--g1);text-decoration:none;}
 
@@ -136,13 +137,13 @@ body::before{
   background:rgba(20,10,0,.6);
   border:2px solid rgba(212,175,55,.25);
   display:flex;align-items:center;justify-content:center;
-  font-family:'Syne',sans-serif;font-size:14px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;
   color:rgba(212,175,55,.4);
   transition:all .3s cubic-bezier(.22,.68,0,1.2);
   box-shadow:0 0 0 4px rgba(20,10,0,.4);
 }
 .af-step-lbl{
-  font-family:'JetBrains Mono',monospace;font-size:9px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   text-transform:uppercase;letter-spacing:1px;
   color:rgba(212,175,55,.4);transition:color .3s;
 }
@@ -166,7 +167,7 @@ body::before{
   display:none;align-items:center;gap:10px;
   padding:12px 16px;border-radius:10px;
   background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28);
-  color:#fca5a5;font-family:'JetBrains Mono',monospace;font-size:12px;
+  color:#fca5a5;font-family:'Outfit',sans-serif;font-size:13px;
   margin-bottom:16px;
 }
 .af-error.show{display:flex;animation:slide-up .25s ease both;}
@@ -202,10 +203,10 @@ body::before{
   box-shadow:0 2px 10px rgba(0,0,0,.35);
 }
 .af-panel-title{
-  font-family:'Syne',sans-serif;font-size:16px;font-weight:800;
+  font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;
   color:var(--g1);display:block;line-height:1.1;
 }
-.af-panel-sub{font-size:12px;color:var(--g5);display:block;margin-top:2px;}
+.af-panel-sub{font-size:13px;color:var(--g5);display:block;margin-top:2px;}
 .af-panel-body{padding:24px 22px;}
 
 /* ════════════════════════════════════
@@ -216,19 +217,19 @@ body::before{
 .af-full{grid-column:1/-1;}
 .af-field{display:flex;flex-direction:column;gap:5px;}
 .af-label{
-  font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;
   color:var(--g5);text-transform:uppercase;letter-spacing:1.8px;
   display:flex;align-items:center;gap:4px;
 }
 .af-label .req{color:#f87171;}
-.af-hint{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g6);}
+.af-hint{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g6);}
 
 .af-input,.af-select{
   width:100%;padding:12px 15px;
   background:rgba(212,175,55,.07);
   border:1.5px solid rgba(212,175,55,.22);
   border-radius:10px;
-  font-size:15px;font-family:'Cormorant Garamond',serif;
+  font-size:15px;font-family:'Outfit',sans-serif;
   color:var(--g1);
   transition:border-color .2s,box-shadow .2s,background .2s;
   -webkit-appearance:none;appearance:none;
@@ -252,7 +253,7 @@ body::before{
   display:inline-flex;align-items:center;gap:8px;
   padding:9px 15px;border-radius:9px;
   background:rgba(212,175,55,.07);border:1.5px solid rgba(212,175,55,.2);
-  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--g2);
+  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g2);
   cursor:pointer;transition:all .2s;user-select:none;
 }
 .af-co-lbl:hover{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.4);}
@@ -272,7 +273,7 @@ body::before{
   flex-wrap:wrap;gap:10px;
 }
 .af-step-of{
-  font-family:'JetBrains Mono',monospace;font-size:10px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:rgba(212,175,55,.45);letter-spacing:1.5px;text-transform:uppercase;
 }
 .af-nav-btns{display:flex;gap:10px;}
@@ -280,7 +281,7 @@ body::before{
   display:inline-flex;align-items:center;gap:7px;
   padding:12px 24px;border:none;border-radius:10px;cursor:pointer;
   background:linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
-  color:var(--g1);font-family:'Syne',sans-serif;font-size:14px;font-weight:800;
+  color:var(--g1);font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;
   box-shadow:0 4px 0 var(--g9),0 6px 18px rgba(80,40,0,.3);
   transition:all .15s;position:relative;overflow:hidden;letter-spacing:.3px;
 }
@@ -295,7 +296,7 @@ body::before{
   display:inline-flex;align-items:center;gap:6px;
   padding:12px 18px;border-radius:10px;cursor:pointer;
   background:rgba(212,175,55,.08);border:1.5px solid rgba(212,175,55,.25);
-  color:var(--g4);font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  color:var(--g4);font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
   transition:all .15s;
 }
 .af-btn-back:hover{background:rgba(212,175,55,.15);border-color:rgba(212,175,55,.45);color:var(--g2);}
@@ -310,7 +311,7 @@ body::before{
   background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.18);
   border-radius:9px;
 }
-.af-review-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.af-review-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
 .af-review-val{font-size:14px;font-weight:700;color:var(--g1);}
 
 /* Terms box */
@@ -336,7 +337,7 @@ body::before{
   box-shadow:0 0 0 8px rgba(34,197,94,.15),0 10px 28px rgba(22,101,52,.35);
   animation:badge-in .6s cubic-bezier(.22,.68,0,1.2) both;
 }
-.af-success-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--g1);margin-bottom:8px;}
+.af-success-title{font-family:'Outfit',sans-serif;font-size:26px;font-weight:800;color:var(--g1);margin-bottom:8px;}
 .af-success-sub{font-size:15px;color:var(--g4);margin-bottom:28px;}
 .af-success-ids{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:28px;}
 .af-id-card{
@@ -344,16 +345,16 @@ body::before{
   border-radius:12px;padding:16px 24px;min-width:160px;
   box-shadow:0 4px 16px rgba(0,0,0,.25);
 }
-.af-id-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:6px;}
-.af-id-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:800;color:var(--g1);letter-spacing:1.5px;display:block;}
+.af-id-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:6px;}
+.af-id-val{font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:var(--g1);letter-spacing:1.5px;display:block;}
 .af-pw-box{display:flex;align-items:center;gap:8px;}
 .af-pw-input{
-  font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:800;color:var(--g1);
+  font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:var(--g1);
   letter-spacing:1.5px;background:transparent;border:none;padding:0;width:11ch;
 }
 .af-pw-copy{
   background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.4);border-radius:6px;
-  color:var(--g3);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  color:var(--g3);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;
   padding:5px 10px;cursor:pointer;flex-shrink:0;transition:background .15s;
 }
 .af-pw-copy:hover{background:rgba(212,175,55,.3);}
@@ -363,7 +364,7 @@ body::before{
   display:inline-flex;align-items:center;gap:8px;
   padding:14px 28px;border-radius:10px;
   background:linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
-  color:var(--g1);font-family:'Syne',sans-serif;font-size:15px;font-weight:800;
+  color:var(--g1);font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;
   text-decoration:none;box-shadow:0 5px 0 var(--g9),0 8px 22px rgba(80,40,0,.3);
   transition:all .15s;
 }
@@ -372,7 +373,7 @@ body::before{
   display:inline-flex;align-items:center;gap:7px;
   padding:14px 22px;border-radius:10px;
   background:rgba(212,175,55,.08);border:1.5px solid rgba(212,175,55,.3);
-  color:var(--g4);font-family:'Syne',sans-serif;font-size:14px;font-weight:800;
+  color:var(--g4);font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;
   text-decoration:none;transition:all .15s;
 }
 .af-btn-outline:hover{background:rgba(212,175,55,.15);color:var(--g2);text-decoration:none;}
@@ -382,7 +383,7 @@ body::before{
 ════════════════════════════════════ */
 .af-footer{
   text-align:center;padding:24px 0 0;
-  font-family:'JetBrains Mono',monospace;font-size:8px;
+  font-family:'Outfit',sans-serif;font-size:13px;
   color:rgba(212,175,55,.28);letter-spacing:2px;text-transform:uppercase;
 }
 </style>
@@ -420,7 +421,7 @@ body::before{
           style="text-align:left;cursor:pointer;background:rgba(212,175,55,.08);border:1.5px solid rgba(212,175,55,.28);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:16px;transition:all .15s;">
           <div style="font-size:28px;flex-shrink:0;">⚡</div>
           <div>
-            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--g1);">Quick Register</div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:16px;color:var(--g1);">Quick Register</div>
             <div style="font-size:13px;color:var(--g4);margin-top:2px;">Just your name and phone number - about 30 seconds. Ride works right away; add your photo and Fayda ID later to unlock every other Etel service.</div>
           </div>
         </button>
@@ -428,7 +429,7 @@ body::before{
           style="text-align:left;cursor:pointer;background:rgba(212,175,55,.08);border:1.5px solid rgba(212,175,55,.28);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:16px;transition:all .15s;">
           <div style="font-size:28px;flex-shrink:0;">📋</div>
           <div>
-            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--g1);">Full Registration</div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:16px;color:var(--g1);">Full Registration</div>
             <div style="font-size:13px;color:var(--g4);margin-top:2px;">Personal details, address, and ID verification in one go - about 4 minutes.</div>
           </div>
         </button>
@@ -715,7 +716,7 @@ body::before{
           <div id="eid-photo-preview" style="width:56px;height:56px;border-radius:50%;background:rgba(212,175,55,.12);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:22px;">📷</div>
           <div>
             <div style="font-size:13px;color:var(--g2);">No photo yet</div>
-            <div style="font-size:11px;color:var(--g4);">Use the camera directly, or choose one from your gallery</div>
+            <div style="font-size:13px;color:var(--g4);">Use the camera directly, or choose one from your gallery</div>
           </div>
         </div>
         <!-- Three explicit triggers instead of one ambiguous file picker.
@@ -726,23 +727,23 @@ body::before{
              plain file/photo browser with no camera permission
              involved. All three feed the same onchange handler. -->
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#fff;">
+          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fff;">
             <input type="file" id="eid-photo-front" accept="image/*" capture="user" style="display:none" onchange="etelIDPhotoFile(this)">🤳 Take Selfie (Front Camera)
           </label>
-          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#fff;">
+          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fff;">
             <input type="file" id="eid-photo-back" accept="image/*" capture="environment" style="display:none" onchange="etelIDPhotoFile(this)">📷 Take Photo (Back Camera)
           </label>
-          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#fff;">
+          <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fff;">
             <input type="file" id="eid-photo-gallery" accept="image/*" style="display:none" onchange="etelIDPhotoFile(this)">🖼️ Choose from Gallery
           </label>
         </div>
-        <div style="font-size:11px;color:var(--g4);margin-top:8px;">JPG, PNG or WebP · The camera buttons will ask for permission the first time - allow it to take the photo.</div>
+        <div style="font-size:13px;color:var(--g4);margin-top:8px;">JPG, PNG or WebP · The camera buttons will ask for permission the first time - allow it to take the photo.</div>
       </div>
 
       <!-- Fayda ID front/back -->
       <div class="af-field">
         <label class="af-label">Fayda National ID (optional now)</label>
-        <div style="font-size:11px;color:var(--g4);margin-bottom:10px;">
+        <div style="font-size:13px;color:var(--g4);margin-bottom:10px;">
           Add both sides now to speed up verification, or skip and add them later from your portal.
         </div>
         <!-- Camera + gallery per side, same reasoning as the Profile
@@ -752,23 +753,23 @@ body::before{
              no front-camera/selfie option here since that doesn't apply
              to photographing a document. -->
         <div style="margin-bottom:12px;">
-          <div style="font-size:11px;color:var(--g4);margin-bottom:6px;">Front of Fayda ID</div>
+          <div style="font-size:13px;color:var(--g4);margin-bottom:6px;">Front of Fayda ID</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#fff;">
+            <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fff;">
               <input type="file" accept="image/*" capture="environment" id="eid-fayda-front-cam" style="display:none;" onchange="etelIDFaydaFile('front', this)">📷 Take Photo
             </label>
-            <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#fff;">
+            <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fff;">
               <input type="file" accept="image/*" id="eid-fayda-front-gallery" style="display:none;" onchange="etelIDFaydaFile('front', this)">🖼️ Choose from Gallery
             </label>
           </div>
         </div>
         <div style="margin-bottom:10px;">
-          <div style="font-size:11px;color:var(--g4);margin-bottom:6px;">Back of Fayda ID</div>
+          <div style="font-size:13px;color:var(--g4);margin-bottom:6px;">Back of Fayda ID</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#fff;">
+            <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fff;">
               <input type="file" accept="image/*" capture="environment" id="eid-fayda-back-cam" style="display:none;" onchange="etelIDFaydaFile('back', this)">📷 Take Photo
             </label>
-            <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#fff;">
+            <label style="cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fff;">
               <input type="file" accept="image/*" id="eid-fayda-back-gallery" style="display:none;" onchange="etelIDFaydaFile('back', this)">🖼️ Choose from Gallery
             </label>
           </div>
@@ -866,8 +867,7 @@ body::before{
 
   <div class="af-footer">
     <?php echo esc_html($org_name); ?> · ኢትኤል ቡድን ·
-    <?php echo esc_html(get_option('etelid_org_website','ethelmarket.com')); ?> ·
-    v<?php echo ETELID_VERSION; ?>
+    <?php echo esc_html( EtelID_Labels::site( get_option('etelid_org_website','etel.et') ) ); ?>
   </div>
 
 </div><!-- /af-wrap -->
@@ -1642,8 +1642,7 @@ function etelIDSubmit() {
 }
 </script>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/delivery/js/etel-help-fab.js" data-app="id" defer></script>
+<?php echo EtelID_Labels::help_html(); ?>
 <?php etelid_langs_script(); ?>
 </body>
 </html>

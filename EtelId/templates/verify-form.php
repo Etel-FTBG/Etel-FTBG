@@ -84,7 +84,7 @@ if ($query) {
         );
         foreach ($rows as $r): ?>
         <div style="background:var(--p-carbon-3);border:.5px solid var(--p-border);border-radius:6px;padding:10px 14px">
-          <div style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--p-text-3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px"><?php echo esc_html($r[0]); ?></div>
+          <div style="font-family:'Outfit',sans-serif;font-size:13px;color:var(--p-text-3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px"><?php echo esc_html($r[0]); ?></div>
           <div style="font-size:14px;font-weight:600;color:var(--p-text)"><?php echo esc_html($r[1]); ?></div>
         </div>
         <?php endforeach; ?>

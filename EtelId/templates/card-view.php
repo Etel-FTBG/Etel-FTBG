@@ -54,7 +54,7 @@ $uid = 'eid_' . $member->id . '_' . substr(md5($member->etel_id), 0, 6);
 
   <?php if ($show_flip_btn): ?>
   <button onclick="etelIDFlip('<?php echo esc_js($uid); ?>')"
-    style="background:rgba(212,175,55,.1);border:1.5px solid rgba(212,175,55,.4);color:#D4AF37;padding:8px 22px;border-radius:20px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;">
+    style="background:rgba(212,175,55,.1);border:1.5px solid rgba(212,175,55,.4);color:#D4AF37;padding:8px 22px;border-radius:20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;">
     ↺ &nbsp; FLIP CARD
   </button>
   <?php endif; ?>
@@ -62,7 +62,7 @@ $uid = 'eid_' . $member->id . '_' . substr(md5($member->etel_id), 0, 6);
   <?php if ($show_print_btn): ?>
   <a href="<?php echo esc_url(home_url('/print/'.$member->etel_id)); ?>"
      target="_blank"
-     style="background:linear-gradient(135deg,#4A3210,#7A5518,#C8922A,#D4AF37);color:#FDF6D8;padding:10px 22px;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+     style="background:linear-gradient(135deg,#4A3210,#7A5518,#C8922A,#D4AF37);color:#FDF6D8;padding:10px 22px;border-radius:8px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
     🖨 Print Card
   </a>
   <?php endif; ?>

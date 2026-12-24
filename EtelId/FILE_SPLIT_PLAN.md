@@ -1,0 +1,18 @@
+# EtelId file split plan (rule: every file under about 30KB)
+
+Sizes after I0 (bytes): portal.php 168K, apply-form.php 78K, nfc-profile.php 60K, auth-page.php 56K, portal-main.js 68K.
+No file grew in I0. Split while restyling, one step at a time, never bigger:
+
+| Step | Split |
+|------|-------|
+| I0 | Portal root variables and top styles moved to `public/css/etelid-portal-base.css`. New shared `etelid-base.css`. |
+| I1 | `auth-page.php` -> `templates/auth/` partials: sign-in, create-account steps 1-3, shared head, and `public/js/auth-*.js` (login, signup wizard, passkey). |
+| I2 | `portal.php` -> `templates/portal/` partials: head, top bar, home (card, actions, apps), and one `card.php` card component used everywhere. |
+| I3 | print page and My card use the same card component. |
+| I4 | security center partial + `public/js/portal-security.js`. |
+| I5 | profile and privacy partial; `profile-update.php` (38K) split. |
+| I6 | connected apps partial. |
+| I7 | `nfc-profile.php` -> `templates/nfc/` partials (tap, owner, emergency); `verify.php` split. |
+| I8 | lost-card partial. |
+| I9 | desktop layout CSS `etelid-portal-desktop.css`; `apply-form.php` split into its steps. |
+| any | `portal-main.js` -> `portal-*.js` by feature (nfc, admin tools, profile, 2FA, fayda). |

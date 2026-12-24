@@ -309,7 +309,7 @@ foreach ( array_merge( glob( $root . '/templates/*.php' ), glob( $root . '/inclu
 check( 'no Google Fonts or script/icon CDN left in templates, includes, admin views or css', ! $bad, implode( ', ', $bad ) );
 $missing = array(); foreach ( array_keys( $used ) as $n ) { if ( $n !== 'spin' && strpos( $icon_css, '.ti-' . $n . '{' ) === false ) $missing[] = $n; }
 check( 'every ti-* icon used anywhere has a rule in etelid-icons.css', ! $missing, implode( ', ', $missing ) );
-foreach ( array( 'syne-latin-wght-normal', 'jetbrains-mono-latin-wght-normal', 'noto-sans-latin-wght-normal', 'cormorant-garamond-latin-wght-normal', 'noto-sans-ethiopic-ethiopic-wght-normal', 'oswald-latin-600-normal' ) as $ff ) {
+foreach ( array( 'outfit-400', 'outfit-700', 'noto-sans-ethiopic-ethiopic-wght-normal' ) as $ff ) {
     if ( ! file_exists( $root . '/public/fonts/' . $ff . '.woff2' ) ) $missing[] = $ff;
 }
 check( 'all self-hosted font files exist', ! $missing, implode( ', ', $missing ) );
