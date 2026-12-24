@@ -82,4 +82,12 @@ class EtelID_Labels {
         $u = function_exists( 'etelid_sites_root' ) ? etelid_sites_root() : '';
         return '<div class="eid-help-wrap"><a class="eid-help-link" href="' . esc_url( $u . '/delivery/help/?app=id' ) . '">Help and support &middot; &#x12A5;&#x1308;&#x12DB;</a></div>';
     }
+
+    /** A phone number with the middle hidden: "+251 ** *** 3344". Only the last 4 digits are shown. */
+    public static function mask_phone( $phone ) {
+        $d = preg_replace( '/[^0-9]/', '', (string) $phone );
+        if ( strlen( $d ) < 6 ) return '****';
+        $tail = substr( $d, -4 );
+        return ( substr( $d, 0, 3 ) === '251' && strlen( $d ) >= 12 ) ? '+251 ** *** ' . $tail : '*** ' . $tail;
+    }
 }

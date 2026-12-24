@@ -16,14 +16,7 @@ $print_url    = home_url('/print/'  . rawurlencode($member->etel_id));
 /* QR through the shared EtelID_QR method (local cache), 220px made, shown at 160px. */
 $qr_img = EtelID_QR::img( $member->etel_id, 220, '2A1A06', 'FFFEF8', 160, 6 );
 $org_name     = get_option('etelid_org_name','Etel Group');
-/* Quick-launch links to the group's other end-user apps. Configurable
- * options (not hardcoded) so these can be corrected from Settings in
- * one click if the actual URL differs, without needing a code deploy -
- * same pattern already used for etelid_tg_bot_username. Defaults are
- * best-guess based on the known Delivery/Ride site structure:
- * "Driver" -> the Ride system's driver console, "Rider" -> the Ride
- * system's passenger-facing app, "Customer" -> the Delivery ordering
- * app. Confirm/adjust these under Etel-ID > Settings if any are wrong. */
+/* Quick-launch links to the group's other apps. The addresses are options (Etel-ID > Settings), nothing is hardcoded. */
 $driver_app_url   = etelid_short_app_url( etelid_sibling_url( get_option('etelid_driver_app_url', '') ?: 'https://ethelmarket.com/delivery/driver/' ) );
 $rider_app_url    = etelid_short_app_url( etelid_sibling_url( get_option('etelid_ride_app_url', '') ?: 'https://ethelmarket.com/delivery/ride/' ) );
 $customer_app_url = etelid_short_app_url( etelid_sibling_url( get_option('etelid_customer_app_url', '') ?: 'https://ethelmarket.com/delivery/customer.html' ) );
@@ -740,7 +733,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">
 
-  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; ?>
+  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; ?>
 
   <details class="eid-more" id="eid-more"><summary>More tools</summary>
 

@@ -9,7 +9,7 @@ No file grew in I0. Split while restyling, one step at a time, never bigger:
 | I1 (done) | `auth-page.php` (56K) is now a 5K shell + `templates/auth/` (login, signup-1..3) + `public/js/auth-core|passkey|signup|camera.js`. |
 | I2 (done) | `templates/portal/home.php` (Home) + `includes/class-etelid-card.php` (one card component) + `etelid-card2.css`, `etelid-home.css`. The old tiles sit under "More tools" in `portal.php` until I3-I5 move them. |
 | I3 (done) | `templates/portal/mycard.php` + `portal-card.js` (views, flip, Save to phone) + `etelid-mycard.css`; `print-page.php` 10.8K -> 4.6K with `etelid-print2.css` + `print-card.js`. |
-| I4 | security center partial + `public/js/portal-security.js`. |
+| I4 (done) | `templates/portal/security.php` + `portal-security.js` + `etelid-security.css` + `includes/class-etelid-devices.php`. |
 | I5 | profile and privacy partial; `profile-update.php` (38K) split. |
 | I6 | connected apps partial. |
 | I7 | `nfc-profile.php` -> `templates/nfc/` partials (tap, owner, emergency); `verify.php` split. |

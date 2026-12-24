@@ -96,6 +96,8 @@ jobs:
         run: php EtelId/tests/premium_i2_unit.php
       - name: EtelId Premium I3 My card, QR and print unit test
         run: php EtelId/tests/premium_i3_unit.php
+      - name: EtelId Premium I4 Security center unit test
+        run: php EtelId/tests/premium_i4_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest
