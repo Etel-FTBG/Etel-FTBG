@@ -53,7 +53,7 @@ html[data-eid-theme="dark"] .eid-home-tabs a.on{color:#F6C22B}
 .eid-home-tabs a.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:#B8860B}
 html[data-eid-theme="dark"] .eid-home-tabs a.on::before{background:#F6C22B}
 /* full screen QR */
-.eid-qr-ov{position:fixed;inset:0;z-index:9000;background:#fff;color:#061230;display:flex;align-items:center;justify-content:center;padding:16px}
+.eid-qr-ov{position:fixed;inset:0;z-index:2147483000;background:#fff;color:#061230;display:flex;align-items:center;justify-content:center;padding:16px 16px 100px;overflow:auto}
 .eid-qr-ov[hidden]{display:none}
 .eid-qr-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #D5DAE5;background:#fff;color:#061230;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .eid-qr-box{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:420px;width:100%}
@@ -61,7 +61,12 @@ html[data-eid-theme="dark"] .eid-home-tabs a.on::before{background:#F6C22B}
 .eid-qr-av{width:88px;height:88px;font-size:24px}
 .eid-qr-img{width:min(78vw,340px);height:auto;aspect-ratio:1;display:block}
 .eid-qr-id{font-size:20px;font-weight:700;letter-spacing:1.5px;color:#8A6100}
-.eid-qr-hint{font-size:14px;color:#4A5573}
+.eid-qr-ok{display:flex;align-items:center;gap:12px;font-size:14px;color:#4A5573}
+.eid-qr-v{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:10px;background:#E5F5EE;color:#0F7552;font-weight:700}
+.eid-qr-v .eid-ic{width:16px;height:16px}
+.eid-qr-bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0));background:#fff;border-top:1px solid #D5DAE5}
+.eid-qr-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border:1.5px solid #D5DAE5;border-radius:14px;background:#fff;color:#061230;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.eid-qr-btn:focus-visible{outline:3px solid #B8860B;outline-offset:2px}
 /* the old tiles and details, kept under "More tools" until the next steps move them */
 .eid-more{margin-top:20px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s);padding:0 12px}
 .eid-more>summary{display:flex;align-items:center;min-height:52px;font-size:16px;font-weight:700;color:var(--eh-t);cursor:pointer;list-style:none}
