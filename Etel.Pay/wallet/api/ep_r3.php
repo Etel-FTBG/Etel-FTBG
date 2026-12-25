@@ -11,7 +11,7 @@ case 'ep_paylink_create': {
     $amount = in_float('amount');
     $label  = in_str('label') ?: 'Payment';
     $note   = in_str('note');
-    $expiry = in_str('expires_hours') ? (int)in_str('expires_hours') : 72;
+    $expiry = in_str('expires_hours') !== '' ? (int)in_str('expires_hours') : 72;   // 0 = never
     $pdo    = ep_db();
 
     $pdo->exec('CREATE TABLE IF NOT EXISTS ' . EP_TBL_PAY_LINKS . ' (
@@ -39,7 +39,7 @@ case 'ep_paylink_create': {
         'code'       => $code,
         'label'      => $label,
         'amount'     => $amount ?: null,
-        'pay_url'    => $base_url . '/Etel.Pay/pay/' . $code,
+        'pay_url'    => $base_url . '/Etel.Pay/wallet/pay.html?code=' . $code,
         'expires_at' => $expires,
     ), 'Payment link created');
 }

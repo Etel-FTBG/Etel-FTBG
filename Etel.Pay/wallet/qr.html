@@ -1,317 +1,109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#D4A843">
-<title>ETEL Pay — QR</title>
+<meta name="theme-color" content="#F4F6FA">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ETEL Pay — Receive</title>
 <link rel="manifest" href="manifest.php">
-<link rel="stylesheet" href="css/pay.css">
-<style>
-/* Tabs */
-.qr-tabs{display:flex;border-bottom:1px solid var(--gold-brd);flex-shrink:0}
-.qr-tab{flex:1;padding:14px 4px;font-size:13px;font-weight:600;color:var(--text-3);
-  background:none;border:none;cursor:pointer;
-  border-bottom:2px solid transparent;transition:color var(--fast),border-color var(--fast)}
-.qr-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
-.qr-panel{display:none;padding:20px}
-.qr-panel.active{display:block}
-/* QR display */
-.qr-center{display:flex;flex-direction:column;align-items:center;gap:20px}
-#qr-render{display:flex;align-items:center;justify-content:center;min-height:220px}
-.qr-box{background:#fff;border-radius:var(--r-lg);padding:20px;box-shadow:0 0 0 1px var(--gold-brd),var(--sh)}
-.qr-info-card{width:100%;background:var(--s1);border:1px solid var(--gold-brd);border-radius:var(--r-lg);padding:16px;text-align:center}
-.qr-phone{font-family:var(--fm);font-size:18px;color:var(--gold-lt);margin-bottom:4px}
-.qr-hint{font-size:13px;color:var(--text-3)}
-/* Dynamic QR form */
-.dyn-section{margin-top:24px;border-top:1px solid var(--gold-brd);padding-top:20px}
-.dyn-title{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:14px}
-/* Share button */
-.share-row{display:flex;gap:10px;width:100%}
-/* Scan tab */
-.scan-hero{text-align:center;padding:20px 0}
-.scan-icon{font-size:64px;margin-bottom:12px}
-.scan-title{font-size:17px;font-weight:600;margin-bottom:6px}
-.scan-sub{font-size:13px;color:var(--text-2);line-height:1.5}
-</style>
-    <link rel="stylesheet" href="css/etel-design-v4.css?v=4.1">
+<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
+<link rel="preload" href="fonts/outfit-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/ep-base.css?v=3">
+<link rel="stylesheet" href="css/ep-send.css?v=1">
+<link rel="stylesheet" href="css/ep-receive.css?v=1">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
 <script src="js/pay-theme.js?v=3"></script>
-<script src="js/pay-desktop.js?v=3"></script>
-<link rel="stylesheet" href="css/pay-polish.css?v=1">
-<script defer src="js/pay-icons.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=2">
-<link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
-<body>
-<div id="app">
+<body class="ep2">
+<div class="send">
+  <header class="hd">
+    <a class="hd-back" href="wallet" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-left"/></svg></a>
+    <div class="hd-who"><h1 data-w="title"></h1><span data-w="sub"></span></div>
+    <span data-etel-lang-host class="hd-lang"></span>
+    <div class="hd-apps" id="hd-apps"></div>
+  </header>
+  <div class="note note-err" id="off" role="status" hidden><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-alert"/></svg><span data-w="off">No internet. Check your connection.</span></div>
 
-  <div class="ep-header safe-top">
-    <button class="ep-header-back" onclick="EP_CORE.nav('wallet')">←</button>
-    <span class="ep-header-title" data-t="qr">QR Code</span>
-    <div style="width:36px"></div>
+  <div class="tabs" role="tablist">
+    <button type="button" id="tab-get-btn" role="tab" class="on" data-w="receive"></button>
+    <button type="button" id="tab-scan-btn" role="tab" data-w="scanPay"></button>
   </div>
 
-  <!-- Tabs -->
-  <div class="qr-tabs">
-    <button class="qr-tab active" onclick="switchTab('receive')">Receive</button>
-    <button class="qr-tab"       onclick="switchTab('request')">Request</button>
-    <button class="qr-tab"       onclick="switchTab('scan')">Scan / Pay</button>
-  </div>
-
-  <div class="ep-body">
-
-    <!-- ── Receive (static QR) ── -->
-    <div class="qr-panel active" id="tab-receive">
-      <div class="qr-center">
-        <div id="qr-render">
-          <div class="ep-dots"><span></span><span></span><span></span></div>
-        </div>
-        <div class="qr-info-card">
-          <div class="qr-phone" id="qr-phone-disp">—</div>
-          <div class="qr-hint" id="qr-hint">Scan to send money to this wallet</div>
-        </div>
-        <div class="share-row">
-          <button class="ep-btn ep-btn-ghost ep-btn-sm" onclick="shareQR()" style="flex:1">Share QR</button>
-          <button class="ep-btn ep-btn-ghost ep-btn-sm" onclick="downloadQR()" style="flex:1">Download</button>
-        </div>
-      </div>
+  <section id="tab-get">
+    <div class="card qr-card">
+      <span class="qr-av" id="me-av" data-no-i18n="1"></span>
+      <b class="qr-name" id="me-name" data-no-i18n="1"></b>
+      <span class="qr-phone" id="me-phone" data-no-i18n="1"></span>
+      <div class="qr-wrap"><div id="qr-box"></div><span class="qr-badge" id="qr-badge" data-no-i18n="1" hidden>E</span></div>
+      <p class="qr-amount" id="qr-amount" data-no-i18n="1" hidden></p>
+      <p class="hint qr-hint" id="qr-hint"></p>
+      <div class="note note-err" id="qr-err" role="alert" hidden><span data-w="qrErr"></span><button type="button" class="retry" id="qr-retry" data-w="retry"></button></div>
+      <button type="button" class="chip-btn" id="ask-btn"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-plus"/></svg><span data-w="ask" id="ask-t"></span></button>
     </div>
-
-    <!-- ── Payment request (dynamic QR) ── -->
-    <div class="qr-panel" id="tab-request">
-      <p class="text-dim mb-20" style="font-size:14px;line-height:1.6">Generate a QR code with a specific amount. Anyone who scans it will be prompted to pay exactly that amount.</p>
-      <div class="ep-field">
-        <label class="ep-label" for="dyn-amount">Amount (ETB)</label>
-        <input class="ep-input" id="dyn-amount" type="number" placeholder="e.g. 150.00" min="1" inputmode="decimal">
-      </div>
-      <div class="ep-field">
-        <label class="ep-label" data-t="label" for="dyn-label">Label / Description</label>
-        <input class="ep-input" id="dyn-label" type="text" placeholder="Rent, invoice #001…" maxlength="80">
-      </div>
-      <div class="ep-err-msg" id="dyn-err"></div>
-      <button class="ep-btn ep-btn-primary" id="dyn-btn" onclick="genDynQR()">Generate QR</button>
-
-      <div id="dyn-result" style="display:none;margin-top:24px">
-        <div class="qr-center">
-          <div id="dyn-qr-render" class="qr-box"></div>
-          <div class="qr-info-card">
-            <div class="qr-phone" id="dyn-amt-disp">—</div>
-            <div class="qr-hint" id="dyn-label-disp">Payment request</div>
-          </div>
-          <div class="share-row">
-            <button class="ep-btn ep-btn-ghost ep-btn-sm" onclick="shareDynQR()" style="flex:1">Share</button>
-            <button class="ep-btn ep-btn-ghost ep-btn-sm" onclick="document.getElementById('dyn-result').style.display='none'" style="flex:1">New</button>
-          </div>
-        </div>
-      </div>
+    <form class="card ask" id="ask" hidden novalidate>
+      <label class="lbl" for="ask-amount" data-w="amountEtb"></label>
+      <div class="field"><input id="ask-amount" type="text" inputmode="decimal" maxlength="9" autocomplete="off"></div>
+      <label class="lbl" for="ask-label" data-w="forWhat"></label>
+      <div class="field"><input id="ask-label" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="note note-err" id="ask-err" role="alert" hidden></div>
+      <button type="submit" class="btn btn-gold" id="ask-go" data-w="makeQr"></button>
+    </form>
+    <div class="two">
+      <button type="button" class="btn btn-line" id="share-link"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-share"/></svg><span data-w="shareLink"></span></button>
+      <button type="button" class="btn btn-line" id="save-pic"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-download"/></svg><span data-w="savePic"></span></button>
     </div>
+    <a class="btn btn-line link-row" href="pay-links"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-receipt"/></svg><span data-w="links"></span></a>
+  </section>
 
-    <!-- ── Scan / Paste ── -->
-    <div class="qr-panel" id="tab-scan">
-      <div class="scan-hero">
-        <div class="scan-icon">⊙</div>
-        <div class="scan-title">Pay by QR</div>
-        <div class="scan-sub">Paste a QR token below or enter the payment code you received.</div>
-      </div>
-      <div class="ep-field">
-        <label class="ep-label" for="scan-token">QR token / payment code</label>
-        <input class="ep-input" id="scan-token" type="text" placeholder="Paste token here…">
-      </div>
-      <div class="ep-field">
-        <label class="ep-label" for="scan-amount">Amount (ETB) — leave blank if preset</label>
-        <input class="ep-input" id="scan-amount" type="number" placeholder="Optional" min="1" inputmode="decimal">
-      </div>
-      <div class="ep-err-msg" id="scan-err"></div>
-      <button class="ep-btn ep-btn-primary" id="scan-btn" onclick="doScan()">Pay</button>
-    </div>
-
-  </div><!-- /ep-body -->
-
-  <!-- Bottom nav -->
-  <nav class="ep-nav">
-    <button class="ep-nav-btn" data-page="wallet" onclick="EP_CORE.nav('wallet')">
-      <span class="ep-nav-icon">🏠</span><span class="ep-nav-label">Home</span>
-    </button>
-    <button class="ep-nav-btn" data-page="history" onclick="EP_CORE.nav('history')">
-      <span class="ep-nav-icon">📋</span><span class="ep-nav-label">History</span>
-    </button>
-    <button class="ep-nav-btn active" data-page="qr">
-      <span class="ep-nav-icon">⬛</span><span class="ep-nav-label">QR</span>
-    </button>
-    <button class="ep-nav-btn" data-page="profile" onclick="EP_CORE.nav('profile')">
-      <span class="ep-nav-icon">👤</span><span class="ep-nav-label">Profile</span>
-    </button>
-  </nav>
-
+  <section id="tab-scan" hidden>
+    <p class="done-p" data-w="scanHelp"></p>
+    <label class="lbl" for="scan-token" data-w="token"></label>
+    <div class="field"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-columns"/></svg><input id="scan-token" type="text" autocomplete="off" spellcheck="false"></div>
+    <label class="lbl" for="scan-amount" data-w="scanAmount"></label>
+    <div class="field"><input id="scan-amount" type="text" inputmode="decimal" maxlength="9" autocomplete="off"></div>
+    <div class="note note-err" id="scan-err" role="alert" hidden></div>
+    <button type="button" class="btn btn-gold" id="scan-go" data-w="next"></button>
+  </section>
 </div>
 
-<!-- Success sheet -->
-<div id="sheet-scan-ok" class="ep-overlay">
-  <div class="ep-sheet" style="text-align:center">
-    <div class="ep-sheet-handle"></div>
-    <div style="font-size:56px;margin:8px 0 12px">✅</div>
-    <div class="ep-sheet-title" style="text-align:center">Payment sent!</div>
-    <div class="text-dim mb-20" id="scan-ok-sub" style="font-size:14px">—</div>
-    <button class="ep-btn ep-btn-primary" onclick="EP_CORE.nav('wallet')">Back to wallet</button>
-    <button class="ep-btn ep-btn-ghost" onclick="EP_CORE.closeSheet('sheet-scan-ok')" style="margin-top:10px">Done</button>
+<div class="veil" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head"><h2 id="sheet-title" data-w="confirm"></h2><button type="button" class="x" id="sheet-x" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-x"/></svg></button></div>
+    <dl class="card sum" id="sum"></dl>
+    <p class="pin-l" data-w="enterPin"></p>
+    <div class="pin-dots" id="pin-dots" aria-live="polite"><i></i><i></i><i></i><i></i></div>
+    <div class="note note-err" id="pin-err" role="alert" hidden></div>
+    <div class="keys" id="pinpad" data-no-i18n="1"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Delete">⌫</button></div>
+    <button type="button" class="btn btn-gold" id="pay" disabled><span class="spin" id="pay-spin" hidden></span><span data-w="pay"></span><span id="pay-sum" data-no-i18n="1"></span></button>
   </div>
 </div>
-
+<div class="done" id="paid" hidden>
+  <div class="done-in">
+    <span class="done-ok"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-check"/></svg></span>
+    <h2 data-w="paid"></h2>
+    <p class="done-amt" id="paid-amt" data-no-i18n="1"></p>
+    <p class="done-p" id="paid-ref" data-no-i18n="1"></p>
+    <a class="btn btn-gold" href="wallet" data-w="ok"></a>
+    <a class="done-link" href="history" data-w="history"></a>
+  </div>
+</div>
+<nav class="ep-nav" aria-label="Main">
+  <a class="ep-nav-btn" href="wallet"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-home"/></svg><span data-w="home"></span></a>
+  <a class="ep-nav-btn" href="history"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-history"/></svg><span data-w="histNav"></span></a>
+  <a class="ep-nav-btn on" href="qr#scan"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-columns"/></svg><span data-w="scan"></span></a>
+  <a class="ep-nav-btn" href="profile"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-user"/></svg><span data-w="me"></span></a>
+</nav>
 <div id="ep-toast"></div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
-<script>
-let _staticQRDone = false;
-let _dynQRData    = null;
-
-EP_CORE.onReady(async function(){
-  EP_CORE.initSheets();
-  if(!EP_CORE.requireAuth()) return;
-  // Jump to scan tab if #scan in URL
-  if(location.hash==='#scan') switchTab('scan');
-  else loadStaticQR();
-});
-
-// ── Tabs ─────────────────────────────────────────────────────
-function switchTab(name){
-  ['receive','request','scan'].forEach(t=>{
-    document.getElementById('tab-'+t).classList.toggle('active',t===name);
-    document.querySelectorAll('.qr-tab').forEach((btn,i)=>{
-      const names=['receive','request','scan'];
-      btn.classList.toggle('active',names[i]===name);
-    });
-  });
-  if(name==='receive'&&!_staticQRDone) loadStaticQR();
-}
-
-// ── Static QR ────────────────────────────────────────────────
-async function loadStaticQR(){
-  const phone = EP_CORE.getPhone();
-  document.getElementById('qr-phone-disp').textContent = phone;
-  document.getElementById('qr-hint').textContent       = EP_CORE.getLang()==='am'?'ይህን QR ቃኝ ገንዘብ ለኔ ላክ':'Scan to send money to this wallet';
-  try{
-    const j = await EP_API.qrGenerate('static');
-    if(j.success){
-      const data = j.data.qr_data||('etel-pay://pay?token='+j.data.token);
-      renderQR('qr-render', data);
-      _staticQRDone = true;
-    }
-  }catch(e){
-    // Fallback: encode phone as QR
-    renderQR('qr-render','etel-pay://pay?phone='+encodeURIComponent(phone));
-    _staticQRDone=true;
-  }
-}
-
-// ── Dynamic QR ────────────────────────────────────────────────
-async function genDynQR(){
-  const amt   = parseFloat(document.getElementById('dyn-amount').value)||0;
-  const label = document.getElementById('dyn-label').value.trim();
-  const errEl = document.getElementById('dyn-err');
-  const btn   = document.getElementById('dyn-btn');
-  errEl.textContent='';
-  if(amt<=0){ errEl.textContent='Enter an amount.'; return; }
-
-  const restore = EP_CORE.btnLoading(btn,'ep-spin-w');
-  try{
-    const j = await EP_API.qrGenerate('dynamic', amt, 'ETB', label);
-    if(j.success){
-      _dynQRData = j.data.qr_data||('etel-pay://pay?token='+j.data.token);
-      document.getElementById('dyn-result').style.display='block';
-      document.getElementById('dyn-amt-disp').textContent   = EP_CORE.numFmt(amt)+' ETB';
-      document.getElementById('dyn-label-disp').textContent = label||'Payment request';
-      document.getElementById('dyn-qr-render').innerHTML='';
-      drawQR('dyn-qr-render', _dynQRData);
-      EP_CORE.toast('QR generated','ok');
-    } else {
-      errEl.textContent=(j.data&&j.data.message)||'Failed to generate QR.';
-    }
-  }catch(e){ errEl.textContent='Error generating QR.'; }
-  restore();
-}
-
-// ── Scan / Pay ────────────────────────────────────────────────
-async function doScan(){
-  let token  = document.getElementById('scan-token').value.trim();
-  const amt  = parseFloat(document.getElementById('scan-amount').value)||null;
-  const err  = document.getElementById('scan-err');
-  const btn  = document.getElementById('scan-btn');
-  err.textContent='';
-  if(!token){ err.textContent='Paste a QR token.'; return; }
-  // Extract token from URI
-  if(token.startsWith('etel-pay://')){
-    const m=token.match(/token=([^&]+)/);
-    if(m) token=decodeURIComponent(m[1]);
-  }
-  const restore=EP_CORE.btnLoading(btn,'ep-spin-w');
-  try{
-    const j=await EP_CORE.withPin(function(pin){ return EP_API.qrProcess(token,amt,'ETB',pin); });
-    if(!j){ restore(); return; }
-    if(j.success){
-      document.getElementById('scan-ok-sub').textContent='ETB '+EP_CORE.numFmt(j.data.amount||amt||0)+' paid successfully.';
-      EP_CORE.openSheet('sheet-scan-ok');
-      document.getElementById('scan-token').value='';
-      document.getElementById('scan-amount').value='';
-    }else{
-      err.textContent=(j.data&&j.data.message)||'Payment failed.';
-      restore();
-    }
-  }catch(e){ err.textContent='Connection error.'; restore(); }
-}
-
-// ── QR render ────────────────────────────────────────────────
-function renderQR(containerId, data){
-  const wrap = document.getElementById(containerId);
-  wrap.innerHTML='<div class="qr-box" id="qrc-'+containerId+'"></div>';
-  drawQR('qrc-'+containerId, data);
-}
-function drawQR(id, data){
-  try{
-    new QRCode(document.getElementById(id),{
-      text:data, width:200, height:200,
-      colorDark:'#1a0e00', colorLight:'#ffffff',
-      correctLevel:QRCode.CorrectLevel.M
-    });
-  }catch(e){}
-}
-
-// ── Share ────────────────────────────────────────────────────
-function shareQR(){
-  const phone=EP_CORE.getPhone();
-  if(navigator.share){
-    navigator.share({title:'ETEL Pay',text:'Send money to '+phone+' via ETEL Pay',url:'https://ethelmarket.com/Etel.Pay/wallet/qr.html'}).catch(()=>{});
-  }else{
-    navigator.clipboard&&navigator.clipboard.writeText(phone).then(()=>EP_CORE.toast('Phone copied','ok'));
-  }
-}
-function shareDynQR(){
-  if(navigator.share&&_dynQRData){
-    navigator.share({title:'Payment request',text:_dynQRData}).catch(()=>{});
-  }else if(_dynQRData){
-    navigator.clipboard&&navigator.clipboard.writeText(_dynQRData).then(()=>EP_CORE.toast('QR data copied','ok'));
-  }
-}
-function downloadQR(){
-  const canvas=document.querySelector('#qr-render canvas');
-  if(!canvas){ EP_CORE.toast('QR not ready','err'); return; }
-  const a=document.createElement('a');
-  a.download='etelpay-qr.png';
-  a.href=canvas.toDataURL();
-  a.click();
-}
-</script>
-<script src="js/devpanel.js?v=2"></script>
-<script src="js/desktop-shell.js?v=2"></script>
-<!-- ETEL AI -- cross-company assistant widget -->
-<script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
-<script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>
+<script src="js/qrcode.min.js?v=1"></script>
+<script src="js/pin-sheet.js?v=1"></script>
+<script src="js/receive.js?v=1"></script>
 <script src="/delivery/js/etel-apps.js?v=3" data-app="pay" defer></script>
 </body>
 </html>
