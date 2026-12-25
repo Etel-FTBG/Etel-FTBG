@@ -61,7 +61,7 @@ $p_icons = array( 'name' => 'user', 'photo' => 'camera', 'etel_id' => 'idcard', 
       <div class="eid-pf-seen">
         <?php foreach ( EtelID_Privacy::chips( $r ) as $c ) : ?><span class="eid-chip eid-chip-<?php echo esc_attr( $c[0] ); ?>"><?php echo esc_html( $c[1] ); ?></span><?php endforeach; ?>
       </div>
-      <?php if ( $r['key'] === 'emergency' ) : ?><button type="button" class="eid-pf-edit" onclick="eidOpenMore('p-emerg-body')">Manage</button><?php endif; ?>
+      <?php if ( $r['key'] === 'emergency' ) : ?><button type="button" class="eid-pf-edit" onclick="return eidView('emergency')">Manage</button><?php endif; ?>
     </div>
     <?php endforeach; ?>
   </div>

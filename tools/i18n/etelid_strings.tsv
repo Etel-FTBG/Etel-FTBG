@@ -499,3 +499,26 @@ Nobody has looked at your details in the last 90 days.	ባለፉት 90 ቀናት
 Who looked at your details	ዝርዝርዎን ማን አየ
 Apps never receive your password. This list shows the last 90 days.	መተግበሪያዎች የይለፍ ቃልዎን አያገኙም። ይህ ዝርዝር የመጨረሻዎቹን 90 ቀናት ያሳያል።
 Open your ETEL apps	የETEL መተግበሪያዎችዎን ይክፈቱ
+Verified Etel-ID	የተረጋገጠ የኢትኤል መታወቂያ
+Checked now	አሁን ተረጋግጧል
+Not valid	ልክ አይደለም
+This Etel-ID is suspended.	ይህ የኢትኤል መታወቂያ ታግዷል።
+This Etel-ID has been cancelled.	ይህ የኢትኤል መታወቂያ ተሰርዟል።
+This Etel-ID is not active.	ይህ የኢትኤል መታወቂያ ንቁ አይደለም።
+This Etel-ID has expired.	የዚህ የኢትኤል መታወቂያ ጊዜ አልፏል።
+What to do:	ምን ማድረግ አለብዎት፦
+do not accept this ID. Ask the person for another ID, or contact	ይህን መታወቂያ አይቀበሉ። ሌላ መታወቂያ ይጠይቁ ወይም ያነጋግሩ
+ID not found	መታወቂያው አልተገኘም
+We have no Etel-ID with that number.	በዚያ ቁጥር የኢትኤል መታወቂያ የለንም።
+Verify an Etel-ID	የኢትኤል መታወቂያ ያረጋግጡ
+Type the Etel-ID number from the card.	ከካርዱ ላይ የኢትኤል መታወቂያ ቁጥሩን ይጻፉ።
+Private details are never shown here.	የግል ዝርዝሮች እዚህ ፈጽሞ አይታዩም።
+Shown when someone taps your card	ሰው ካርድዎን ሲነካ ይታያል
+If you are hurt, a first responder can tap your NFC card and see only what you switch on here. It is off until you turn it on.	ከተጎዱ፣ የመጀመሪያ እርዳታ ሰጪ የNFC ካርድዎን ነክቶ እዚህ ያበሩትን ብቻ ያያል። እስኪያበሩት ድረስ ጠፍቷል።
+Show emergency info	የአደጋ ጊዜ መረጃ አሳይ
+On the NFC tap page, no sign-in needed	በNFC መታ ገጽ ላይ፣ መግባት አያስፈልግም
+Allergies and conditions	አለርጂና የጤና ሁኔታዎች
+Saved. Emergency info is ON.	ተቀምጧል። የአደጋ ጊዜ መረጃ በርቷል።
+Saved. Emergency info is OFF.	ተቀምጧል። የአደጋ ጊዜ መረጃ ጠፍቷል።
+Could not save. Please try again.	ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።
+No connection. Please try again.	ግንኙነት የለም። እባክዎ እንደገና ይሞክሩ።

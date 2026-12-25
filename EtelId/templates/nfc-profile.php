@@ -45,7 +45,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
 <title>EtelID</title>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-fonts.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-fonts.css' ) ); ?>">
 <?php if (defined('ETELID_URL')) : ?>
-<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-card.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-card.css' ) ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-card2.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-card2.css' ) ); ?>">
 <?php endif; ?>
 <style>
   :root {
@@ -438,10 +438,8 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   }
 
   /* ------------------------ Full flip ID card --------------------
-     Reuses the exact same premium card design the member's own
-     portal renders (templates/card-front.php / card-back.php,
-     loaded via public/css/etelid-card.css above) - the tapped card
-     shown here is the real card, not a cut-down summary. */
+     The one premium card (EtelID_Card, etelid-card2.css): the owner sees their
+     own card, everyone else only the public card. */
   .nfc-card-scene {
     width: 100%;
     max-width: 520px;
@@ -451,7 +449,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   }
   .nfc-card-wrap {
     width: 100%;
-    aspect-ratio: 460 / 290;
+    aspect-ratio: 358 / 226;
     position: relative;
     filter: drop-shadow(0 16px 34px rgba(0,0,0,0.55));
     transform-style: preserve-3d;
@@ -471,8 +469,7 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   .nfc-card-face-back { opacity: 0; transform: scale(0.97); z-index: 1; pointer-events: none; }
   .nfc-card-wrap.flipped .nfc-card-face:first-child { opacity: 0; transform: scale(0.97); z-index: 1; pointer-events: none; }
   .nfc-card-wrap.flipped .nfc-card-face-back { opacity: 1; transform: scale(1); z-index: 2; pointer-events: auto; }
-  .nfc-card-face .eid-card-front,
-  .nfc-card-face .eid-card-back { position: absolute !important; inset: 0; border-radius: 10px; }
+  .nfc-card-face .eid-card { position: absolute !important; inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; border-radius: 12px; }
   .nfc-card-loading {
     display: flex; align-items: center; justify-content: center;
     height: 100%; color: rgba(212,175,55,0.5);
@@ -727,7 +724,6 @@ $logo_gebeya   = defined('ETELID_URL') ? ETELID_URL . 'public/images/etel-gebeya
   </div>
   <div class="nfc-toast" id="nfc-toast"></div>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
 <?php if ($has_member) : ?>
 <script>
 (function () {

@@ -727,7 +727,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">
 
-  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; ?>
+  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; include ETELID_PATH . 'templates/portal/emergency.php'; ?>
 
   <details class="eid-more" id="eid-more"><summary>More tools</summary>
 
@@ -1090,17 +1090,6 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
           <h3>Add to Home Screen</h3>
         </div>
         <div class="p-card-body" id="p-a2hs-body" data-icon192="<?php echo esc_url( ETELID_URL . 'public/images/etelid-icon-192.png?v=3' ); ?>" data-icon512="<?php echo esc_url( ETELID_URL . 'public/images/etelid-icon-512.png?v=3' ); ?>">
-          <div class="p-links-empty">Loading...</div>
-        </div>
-      </div>
-
-      <!-- Emergency info (opt-in): shown when someone taps the card -->
-      <div class="p-card">
-        <div class="p-card-head">
-          <div class="p-card-head-icon">&#127973;</div>
-          <h3>Emergency Info</h3>
-        </div>
-        <div class="p-card-body" id="p-emerg-body">
           <div class="p-links-empty">Loading...</div>
         </div>
       </div>
@@ -3076,7 +3065,6 @@ window.addEventListener('error',function(e){ _eidLog('er','JS: '+e.message+' ('+
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-home.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-home.js' ) ); ?>"></script>
 <?php if (class_exists('Etelid_Code')) { /* this page has no wp_footer(), so load the Etel Code button here */ ?>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-nfc-card.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-nfc-card.js' ) ); ?>"></script>
-<script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-emergency.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-emergency.js' ) ); ?>"></script>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-a2hs.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-a2hs.js' ) ); ?>"></script>
 <script>window.ETEL_CODE_API=<?php echo wp_json_encode(esc_url_raw(rest_url('etelid/v1/code/'))); ?>;</script>
 <script src="<?php echo esc_url(ETELID_URL . 'assets/etel-code-widget.js'); ?>?v=4" defer></script>

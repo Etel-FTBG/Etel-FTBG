@@ -56,6 +56,12 @@ class EtelID_Card {
         return $d;
     }
 
+    /** Both faces for an NFC tap: the OWNER sees their own full card, everyone else only the public card. */
+    public static function faces( $m, $is_owner ) {
+        $ctx = $is_owner ? 'owner' : 'public';
+        return array( 'front' => self::render( $m, 'front', $ctx ), 'back' => self::render( $m, 'back', $ctx ) );
+    }
+
     /** $face: 'front' | 'back'. Returns the HTML of one card face. */
     public static function render( $m, $face = 'front', $context = 'public' ) {
         $d = self::data( $m, $context );

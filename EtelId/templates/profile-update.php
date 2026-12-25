@@ -803,7 +803,6 @@ document.getElementById('pf-form').addEventListener('submit', function(e) {
 });
 </script>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
 <?php echo EtelID_Labels::help_html(); ?>
 <?php etelid_langs_script(); ?>
 </body>

@@ -102,6 +102,8 @@ jobs:
         run: php EtelId/tests/premium_i5_unit.php
       - name: EtelId Premium I6 Connected apps and access log unit test
         run: php EtelId/tests/premium_i6_unit.php
+      - name: EtelId Premium I7 verify page, NFC card and emergency info unit test
+        run: php EtelId/tests/premium_i7_unit.php
 
   etelpay:
     runs-on: ubuntu-latest

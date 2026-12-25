@@ -34,7 +34,7 @@ t(filesize("$root/templates/print-page.php") < 12000 && strlen($pc) < 12000, 'pr
 /* the print route keeps its security rule */
 t(strpos($rw, 'is_owner') !== false && strpos($rw, "'self-print'") !== false && strpos($rw, 'status_header( 403 )') !== false, 'print route still allows only the owner or an admin and still writes the access log');
 /* the old card files are still there for the verify and NFC pages (changed in I7) */
-t(is_file("$root/templates/card-front.php") && strpos(rd("$root/templates/verify.php"), 'card-front.php') !== false, 'verify page still uses its own card (not touched here)');
+t(is_file("$root/templates/card-front.php") && is_file("$root/templates/card-back.php"), 'the old card files are still there for the admin print view');
 
 /* --- My card --- */
 t($mc !== '' && strpos($portal, 'templates/portal/mycard.php') !== false, 'portal includes the My card view');
