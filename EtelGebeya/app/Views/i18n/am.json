@@ -628,7 +628,7 @@
   "vendor.catalog.empty_no_match": "ከፍለጋዎ ጋር የሚዛመድ የካታሎግ ንጥል የለም።",
   "vendor.catalog.empty_none": "እስካሁን የመድረክ ካታሎግ ንጥሎች የሉም -- በቅርቡ ይመልከቱ።",
   "vendor.catalog.ships_in": "በ:range ቀናት ውስጥ ይላካል",
-  "vendor.catalog.cost": "ዋጋ፦ ብር :amount",
+  "vendor.catalog.cost": "ዋጋ፦ ETB :amount",
   "vendor.catalog.imported": "ገብቷል -- ምርትን አርትዕ",
   "vendor.catalog.sale_price_label": "የእርስዎ የሽያጭ ዋጋ (ብር)",
   "vendor.catalog.import_button": "ወደ ሱቄ አስገባ",

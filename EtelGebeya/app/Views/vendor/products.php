@@ -128,19 +128,19 @@ ob_start();
             <span class="sp sp-featured" style="margin-top:.25rem"><i class="bi bi-star-fill" style="font-size:.6rem"></i> <?= e(t('vendor.products.featured')) ?></span>
           <?php endif; ?>
         </td>
-        <td>
+        <td data-label="<?= e(t('vendor.dashboard.col_price')) ?>">
           <div class="prod-price">ETB <?= number_format((float)$pr['price'],2) ?></div>
           <?php if (!empty($pr['compare_price']) && $pr['compare_price']>$pr['price']): ?>
             <div class="prod-price-compare">ETB <?= number_format((float)$pr['compare_price'],2) ?></div>
           <?php endif; ?>
         </td>
-        <td>
+        <td data-label="<?= e(t('vendor.products.col_stock')) ?>">
           <?php $qty=(int)$pr['stock_qty']; $alert=(int)($pr['low_stock_alert']??5); ?>
           <span class="<?= $qty<=0?'stock-low':($qty<=$alert?'stock-mid':'stock-ok') ?>">
             <?= $qty<=0 ? e(t('vendor.products.out_of_stock')) : e(t('vendor.products.units', ['count' => $qty])) ?>
           </span>
         </td>
-        <td><span class="sp sp-<?= $pr['status'] ?>"><?= e(t('status.'.$pr['status'])) ?></span></td>
+        <td data-label="<?= e(t('common.status')) ?>"><span class="sp sp-<?= $pr['status'] ?>"><?= e(t('status.'.$pr['status'])) ?></span></td>
         <td>
           <div class="act-btns">
             <a href="<?= View::url('/vendor-panel/products/'.$pr['id'].'/edit') ?>" class="act-btn act-edit">
@@ -149,7 +149,7 @@ ob_start();
             <form method="POST" action="<?= View::url('/vendor-panel/products/'.$pr['id'].'/delete') ?>"
                   onsubmit="return confirm('<?= e(addslashes(t('common.delete_confirm', ['name' => html_entity_decode($pr['name_en'],ENT_QUOTES,'UTF-8')]))) ?>')">
               <?= csrf() ?>
-              <button type="submit" class="act-btn act-del"><i class="bi bi-trash3"></i></button>
+              <button type="submit" class="act-btn act-del" aria-label="<?= e(t('vendor.pf.delete_product')) ?>"><i class="bi bi-trash3"></i></button>
             </form>
           </div>
         </td>

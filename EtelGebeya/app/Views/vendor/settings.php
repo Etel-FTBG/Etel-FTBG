@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .eg-card-head p{margin:0;font-size:.8rem;color:var(--dark-muted,#8888A8)}
 
 .eg-avatar-row{display:flex;align-items:center;gap:.9rem;margin-bottom:1.4rem}
-.eg-avatar{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#D4AF37,#E8C76B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.4rem;color:#1A1A2E;flex-shrink:0}
+.eg-avatar{width:56px;height:56px;border-radius:14px;background:var(--g2,#B8860B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.4rem;color:#1A1A2E;flex-shrink:0}
 .eg-avatar-name{font-weight:800;font-size:1rem;color:#fff;margin-bottom:.3rem}
 .eg-status-pill{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:700;color:#2ecc71}
 .eg-status-pill .dot{width:6px;height:6px;border-radius:50%;background:#2ecc71}
@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function () {
 /* readiness rail */
 .eg-set-aside{position:sticky;top:1.5rem}
 .eg-readiness{position:relative;overflow:hidden;background:var(--dark-card,rgba(9,7,3,.92));border:1.5px solid rgba(212,175,55,.32);border-radius:18px;padding:1.6rem 1.4rem;text-align:center}
-.eg-readiness::before{content:'';position:absolute;inset:-30% -30% auto -30%;height:65%;background:radial-gradient(closest-side,rgba(212,175,55,.18),transparent 72%);pointer-events:none}
+.eg-readiness::before{content:'';position:absolute;inset:-30% -30% auto -30%;height:65%;background:var(--g2,#B8860B);pointer-events:none}
 .eg-readiness > *{position:relative;z-index:1}
 .eg-ring{--pct:0;width:118px;height:118px;border-radius:50%;margin:0 auto 1.1rem;background:conic-gradient(var(--eg-gold,#D4AF37) calc(var(--pct)*1%), rgba(255,255,255,.08) 0);display:flex;align-items:center;justify-content:center;position:relative;transition:background .4s ease}
 .eg-ring::before{content:'';position:absolute;inset:11px;border-radius:50%;background:#0e0b06}

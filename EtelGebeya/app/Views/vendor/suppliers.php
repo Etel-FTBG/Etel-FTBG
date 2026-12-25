@@ -88,12 +88,12 @@ ob_start();
             <div class="sp-name"><?= e($s['name']) ?></div>
             <?php if (!empty($s['website'])): ?><a href="<?= e($s['website']) ?>" target="_blank" class="sp-muted" style="color:var(--gold)"><?= e($s['website']) ?></a><?php endif; ?>
           </td>
-          <td>
+          <td data-label="<?= e(t('vendor.suppliers.col_contact')) ?>">
             <?php if (!empty($s['contact_email'])): ?><div><?= e($s['contact_email']) ?></div><?php endif; ?>
             <?php if (!empty($s['contact_phone'])): ?><div class="sp-muted"><?= e($s['contact_phone']) ?></div><?php endif; ?>
             <?php if (empty($s['contact_email']) && empty($s['contact_phone'])): ?><span class="sp-muted">--</span><?php endif; ?>
           </td>
-          <td class="sp-muted" style="max-width:220px"><?= e(mb_substr($s['notes'] ?? '', 0, 80, 'UTF-8')) ?></td>
+          <td class="sp-muted" data-label="<?= e(t('vendor.suppliers.col_notes')) ?>"><?= e(mb_substr($s['notes'] ?? '', 0, 80, 'UTF-8')) ?></td>
           <td class="act-btns">
             <form method="POST" action="<?= View::url('/vendor-panel/suppliers/'.(int)$s['id'].'/delete') ?>" onsubmit="return confirm('<?= e(addslashes(t('vendor.suppliers.remove_confirm'))) ?>')">
               <?= csrf() ?>

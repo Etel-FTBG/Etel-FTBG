@@ -45,6 +45,7 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <link rel="stylesheet" href="<?= View::asset('css/market-e0.css') ?>?v=1">
   <link rel="stylesheet" href="<?= View::asset('css/market-e1-fonts.css') ?>?v=1">
 <?php if ($roleLabel === 'vendor'): ?>  <link rel="stylesheet" href="<?= View::asset('css/market-e10.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= View::asset('css/market-e11.css') ?>?v=1">
 <?php endif; ?></head>
 <body<?= $roleLabel === 'vendor' ? ' class="eg-seller"' : '' ?>>
 
