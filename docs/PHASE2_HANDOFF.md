@@ -1451,6 +1451,12 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
 - The first system splash (before the app's code runs) stays dark until a new APK: it is set in `app.base.json`.
 - `src/theme/colors.ts` is unchanged: the screens of E2 to E6 and the old driver screens still use it.
 
+### E2 done (25 Dec 2026, draft PR)
+- Sign in: `src/components/SignedOutHome.tsx` + `SignInCard.tsx`. Same fields, same code step. The theme and refresh buttons are not on this page (pull down to refresh).
+- Permission page: all 7 as before; words and counts in `src/permissions/setupWords.ts`. It draws its own status bar.
+- Help opens before sign in. Signed out it cannot write a request, and Admin contacts show only if the phone kept them (`get_hub_apps` needs a sign-in). Showing contacts to everyone needs a small server change: ask Dagi.
+- Test: `tests/signInSetup.test.js`.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi

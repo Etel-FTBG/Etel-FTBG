@@ -117,6 +117,8 @@ jobs:
         run: php Etel.Pay/tests/pay_y0_unit.php
       - name: ETEL Pay Y1 - style base and the new Sign in page
         run: php Etel.Pay/tests/pay_y1_unit.php
+      - name: ETEL Pay Y2 - the new Home, and the read-only PIN and verify answer
+        run: php Etel.Pay/tests/pay_y2_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest

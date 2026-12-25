@@ -71,11 +71,12 @@ function RootNavigator() {
       <Stack.Navigator initialRouteName="Hub" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Hub" component={HubScreen} />
         <Stack.Screen name="WebApp" component={WebAppScreen} options={{ animation: 'fade_from_bottom' }} />
+        {/* Help opens before signing in too. */}
+        <Stack.Screen name="Help" component={HelpScreen} />
         {/* For every signed-in account, right after the sign-in on the home screen. */}
         {session ? (
           <>
             <Stack.Screen name="Devices" component={DevicesScreen} />
-            <Stack.Screen name="Help" component={HelpScreen} />
             <Stack.Screen name="Support" component={SupportScreen} />
           </>
         ) : null}
