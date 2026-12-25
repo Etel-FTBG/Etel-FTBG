@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../i18n';
 import { useTheme } from '../theme/ThemeContext';
+import { font } from '../theme/fonts';
 import { success } from '../utils/haptics';
 import { isOnline } from '../online/onlineState';
 import { checkForUpdate, dismissUpdater, installUpdate, useUpdaterState } from '../updates/updater';
@@ -62,7 +63,6 @@ export default function UpdateBanner() {
   if (!step) return null;
 
   const pct = Math.max(0, Math.min(100, Math.round((downloadProgress ?? 0) * 100)));
-  const on = p.mode === 'dark' ? '#0a0703' : '#FFFFFF';
   const icon: keyof typeof Ionicons.glyphMap =
     step === 'current' ? 'checkmark-circle' : step === 'error' ? 'alert-circle' : step === 'ready' ? 'sparkles' : step === 'installing' ? 'construct' : 'cloud-download';
   const title =
@@ -79,20 +79,20 @@ export default function UpdateBanner() {
 
   return (
     <Animated.View pointerEvents="box-none" style={[styles.wrap, { top: Math.max(insets.top, 24) + 20, transform: [{ translateY: y }] }]}>
-      <View style={[styles.bar, { backgroundColor: p.surface, borderColor: step === 'error' ? '#E5484D' : p.gold }]}>
+      <View style={[styles.bar, { backgroundColor: p.surface, borderColor: step === 'error' ? p.danger : p.gold }]}>
         <View style={styles.row}>
-          <Ionicons name={icon} size={22} color={step === 'error' ? '#E5484D' : p.gold} />
+          <Ionicons name={icon} size={22} color={step === 'error' ? p.danger : p.gold} />
           <View style={styles.txt}>
             <Text style={[styles.title, { color: p.text }]}>{title}</Text>
             {sub ? <Text style={[styles.sub, { color: p.textSecondary }]} numberOfLines={2}>{sub}</Text> : null}
           </View>
           {step === 'ready' ? (
-            <Pressable onPress={installUpdate} style={[styles.btn, { backgroundColor: p.gold }]} accessibilityRole="button" accessibilityLabel="Install update">
-              <Text style={[styles.btnText, { color: on }]}>Install</Text>
+            <Pressable onPress={installUpdate} style={[styles.btn, { backgroundColor: p.goldFill }]} accessibilityRole="button" accessibilityLabel="Install update">
+              <Text style={[styles.btnText, { color: p.onGold }]}>Install</Text>
             </Pressable>
           ) : step === 'error' ? (
             <Pressable onPress={checkForUpdate} style={[styles.btn, { borderColor: p.gold, borderWidth: 1 }]} accessibilityRole="button" accessibilityLabel="Try again">
-              <Text style={[styles.btnText, { color: p.gold }]}>Retry</Text>
+              <Text style={[styles.btnText, { color: p.goldStrong }]}>Retry</Text>
             </Pressable>
           ) : null}
         </View>
@@ -117,10 +117,10 @@ const styles = StyleSheet.create({
   bar: { padding: 12, borderRadius: 16, borderWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
   txt: { flex: 1, marginLeft: 10 },
-  title: { fontSize: 14, fontWeight: '700' },
-  sub: { fontSize: 12, marginTop: 2 },
-  btn: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 12, marginLeft: 8 },
-  btnText: { fontWeight: '800', fontSize: 13 },
+  title: { fontSize: 15, lineHeight: 23, fontFamily: font.bold },
+  sub: { fontSize: 13, lineHeight: 20, marginTop: 2, fontFamily: font.regular },
+  btn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 14, marginLeft: 8 },
+  btnText: { fontSize: 14, fontFamily: font.bold },
   track: { height: 6, borderRadius: 3, marginTop: 10, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
   sweep: { width: 90 },
