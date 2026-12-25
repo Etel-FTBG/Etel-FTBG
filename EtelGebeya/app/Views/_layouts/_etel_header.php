@@ -83,7 +83,8 @@ if (!function_exists('eg_header')) {
         $link = function (string $path, string $icon, string $key): string {
             return '<a href="' . e(View::url($path)) . '" class="eg-more-item">' . eg_more_icon($icon) . '<span>' . e(t($key)) . '</span></a>';
         };
-        $h = $link('/sell', 'store', 'storefront.topbar.sell_link');
+        $h = $link('/deals', 'gift', 'd.deals') . $link('/account/wishlist', 'star', 'v.saved')
+            . $link('/sell', 'store', 'storefront.topbar.sell_link');
         if ($user) {
             if ($GLOBALS['__auth']->isVendor()) $h .= $link('/vendor-panel', 'store', 'storefront.catnav.my_store');
             if ($GLOBALS['__auth']->isAdmin()) $h .= $link('/admin', 'shield', 'storefront.catnav.admin');

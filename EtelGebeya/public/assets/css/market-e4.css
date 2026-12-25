@@ -87,3 +87,4 @@ html body .p-page .eg-policy-links a { display: inline-flex; align-items: center
   .p-cols { order: 1; } .p-top { order: 0; } .p-bar { order: 2; } .p-talk { order: 3; } .p-related { order: 4; }
   .p-said { bottom: 24px; max-width: 420px; margin: 0 auto; }
 }
+html body .p-info .p-deal { margin: 0; font-size: 14px; font-weight: 700; color: var(--gold-text); }

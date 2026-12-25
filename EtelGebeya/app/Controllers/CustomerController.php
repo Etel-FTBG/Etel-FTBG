@@ -511,13 +511,18 @@ final class CustomerController
             );
         } catch (\Throwable $_) {}
 
+        $items  = array_map(function ($r) { return (array)$r; }, $items);
+        $seen   = \App\Models\Saved::products(\App\Models\Saved::seen());
+        $like   = array_merge($seen, \App\Models\Saved::products(array_map(function ($r) { return (int)$r['product_id']; }, $items)));
+        $forYou = \App\Models\Saved::forYou($like);
         View::render('customer/wishlist', [
-            'pageTitle' => 'My Wishlist',
-            'locale'    => $locale,
-            'user'      => $this->auth->user(),
-            'items'     => $items,
-            'flash'     => $this->auth->takeFlash(),
-            'auth'      => $this->auth,
+            'locale'  => $locale,
+            'items'   => $items,
+            'was'     => \App\Models\Saved::prices((int)$uid),
+            'seen'    => $seen,
+            'forYou'  => $forYou,
+            'sellers' => \App\Models\Listing::sellersOf($forYou),
+            'flash'   => $this->auth->takeFlash(),
         ]);
     }
 
@@ -540,9 +545,11 @@ final class CustomerController
         if ($pid > 0) {
             try {
                 $this->db->query(
-                    "INSERT IGNORE INTO wishlist (user_id, product_id, created_at) VALUES (?,?,NOW())",
-                    [$uid, $pid]
+                    ($this->db->pdo()->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE')
+                        . " INTO wishlist (user_id, product_id, created_at) VALUES (?,?,?)",
+                    [$uid, $pid, date('Y-m-d H:i:s')]
                 );
+                \App\Models\Saved::rememberPrice((int)$uid, $pid);
                 $ok = true;
             } catch (\Throwable $_) {}
         }
@@ -565,6 +572,7 @@ final class CustomerController
         if ($pid > 0) {
             try {
                 $this->db->query("DELETE FROM wishlist WHERE user_id=? AND product_id=?", [$uid, $pid]);
+                \App\Models\Saved::forget((int)$uid, $pid);
                 $ok = true;
             } catch (\Throwable $_) {}
         }
@@ -661,5 +669,13 @@ final class CustomerController
         $ok = \App\Models\ProductTalk::ask($product->id, (int)$this->auth->id(), is_string($_POST['question'] ?? null) ? $_POST['question'] : '');
         $this->auth->flash($ok ? 'success' : 'error', t($ok ? 'p.asked' : 'p.ask_failed'));
         redirect('/product/' . $slug);
+    }
+
+    public function clearSeen(): void
+    {
+        $this->requireLogin();
+        $this->requireCsrf('/account/wishlist');
+        \App\Models\Saved::clearSeen();
+        redirect('/account/wishlist');
     }
 }

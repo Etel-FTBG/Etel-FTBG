@@ -87,6 +87,7 @@ final class CartController
         }
 
         $this->saveCart($cart);
+        $cart = self::getCart();
         $this->jsonOk([
             'count' => $this->cartCount($cart),
             'total' => $this->cartTotal($cart),
@@ -108,6 +109,7 @@ final class CartController
         }
 
         $this->saveCart($cart);
+        $cart = self::getCart();
         $this->jsonOk([
             'count'    => $this->cartCount($cart),
             'total'    => $this->cartTotal($cart),
@@ -128,7 +130,13 @@ final class CartController
     /* ?? static helpers ???????????????????????????????????? */
     public static function getCart(): array
     {
-        return $_SESSION['cart'] ?? [];
+        $cart = $_SESSION['cart'] ?? [];
+        // E8: the deal price while the deal runs, the normal price after it.
+        if ($cart && !empty($GLOBALS['__db'])) {
+            if (\App\Models\Deal::reprice($cart)) $_SESSION['deal_ended'] = 1;
+            $_SESSION['cart'] = $cart;
+        }
+        return $cart;
     }
 
     public static function cartCount(array $cart): int

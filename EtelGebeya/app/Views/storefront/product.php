@@ -41,7 +41,10 @@ if ($vendor) $vendor['shop_name'] = $shopName;
 $shopCity = trim((string)($vendor['city'] ?? ''));
 $shopUrl  = View::url('/vendor/' . (string)($vendor['store_slug'] ?? ''));
 $inStock  = $product->inStock();
-$price    = 'ETB ' . eg_etb((float)$product->price);
+$deal     = \App\Models\Deal::for((int)$product->id);
+$nowPrice = $deal ? $deal['price'] : (float)$product->price;
+$wasPrice = $deal ? $deal['normal'] : ($product->hasDiscount() ? (float)$product->comparePrice : 0.0);
+$price    = 'ETB ' . eg_etb($nowPrice);
 $min      = (int)$product->dropshipLeadDaysMin;
 $max      = max($min, (int)$product->dropshipLeadDaysMax);
 $cod      = \App\Core\PaymentMethods::enabled('cod');
@@ -52,7 +55,7 @@ $questions = \App\Models\ProductTalk::questions($product->id, (int)($user['id'] 
 ob_start();
 ?>
 <link rel="stylesheet" href="<?= View::asset('css/market-e2.css') ?>?v=1">
-<link rel="stylesheet" href="<?= View::asset('css/market-e4.css') ?>?v=1">
+<link rel="stylesheet" href="<?= View::asset('css/market-e4.css') ?>?v=2">
 <div class="p-page h-page">
   <div class="p-top">
     <a class="p-round" href="<?= View::url('/') ?>" aria-label="<?= e(t('storefront.catnav.home')) ?>"><?= eg_more_icon('left') ?></a>
@@ -78,7 +81,8 @@ ob_start();
       <?php elseif ($shopName !== ''): ?><a class="p-shopline" href="<?= e($shopUrl) ?>"><?= e($shopName) ?></a><?php endif; ?>
       <h1><?= $name ?></h1>
       <div class="p-price"><b><?= e($price) ?></b>
-        <?php if ($product->hasDiscount()): ?><s><?= eg_etb((float)$product->comparePrice) ?></s><span><?= e(eg_save_etb($product)) ?></span><?php endif; ?></div>
+        <?php if ($wasPrice > $nowPrice): ?><s><?= eg_etb($wasPrice) ?></s><span><?= e(t('storefront.product.save_etb', ['amount' => eg_etb($wasPrice - $nowPrice)])) ?></span><?php endif; ?></div>
+      <?php if ($deal): ?><p class="p-deal"><?= e(t('d.deal_ends', ['time' => date('D H:i', strtotime((string)$deal['ends_at']))])) ?> &middot; <?= e(t('d.sold', ['n' => $deal['sold'], 'm' => (int)$deal['qty']])) ?></p><?php endif; ?>
       <div class="p-meta">
         <?php if ((int)$product->ratingCount > 0): ?><a href="#reviews" data-p-reviews><?= eg_more_icon('star') ?><?= number_format($product->ratingAvg, 1) ?> (<?= e(t('storefront.product.n_reviews', ['n' => $product->ratingCount])) ?>)</a>
         <?php else: ?><span><?= e(t('storefront.product.no_reviews_short')) ?></span><?php endif; ?>

@@ -412,6 +412,20 @@ final class AdminController
     // Categories
     // -------------------------------------------------------
 
+    /** E8: every deal; ETEL can stop one. */
+    public function deals(): void
+    {
+        $rows = \App\Models\Deal::listAll() ?? [];
+        $this->render('admin-panel/deals', compact('rows'));
+    }
+
+    public function stopDeal(): void
+    {
+        $this->requireCsrf('/admin/deals');
+        \App\Models\Deal::stop((int)($_POST['id'] ?? 0));
+        redirect('/admin/deals');
+    }
+
     /** E7: buyers' problem reports, in full. */
     public function disputes(): void
     {

@@ -121,6 +121,29 @@ final class VendorController
         }
     }
 
+    /** E8: the shop's deals. */
+    public function deals(): void
+    {
+        $seller = $this->requireVendor();
+        $rows = \App\Models\Deal::listAll((int)$seller['id']);
+        $products = $this->db->fetchAll("SELECT id, name_en, price FROM products WHERE seller_id = ? AND status IN ('published','publish','active') AND stock_qty > 0 ORDER BY name_en", [$seller['id']]);
+        $flash = $this->auth->takeFlash();
+        $this->render('vendor/deals', compact('rows', 'products', 'seller', 'flash'));
+    }
+
+    public function saveDeal(): void
+    {
+        $seller = $this->requireVendor();
+        $this->requireCsrf('/vendor-panel/deals');
+        if (!empty($_POST['stop'])) {
+            \App\Models\Deal::stop((int)$_POST['stop'], (int)$seller['id']);
+        } else {
+            $err = \App\Models\Deal::create($seller, (int)($_POST['product_id'] ?? 0), (float)($_POST['price'] ?? 0), (int)($_POST['qty'] ?? 0), is_string($_POST['ends_at'] ?? null) ? $_POST['ends_at'] : '');
+            $this->auth->flash($err === '' ? 'success' : 'error', t($err === '' ? 'd.saved' : $err));
+        }
+        redirect('/vendor-panel/deals');
+    }
+
     /** E4: buyers' questions about this shop's products. */
     public function questions(): void
     {
