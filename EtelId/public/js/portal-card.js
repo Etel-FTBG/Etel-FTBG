@@ -6,18 +6,18 @@
     var a = document.querySelectorAll('.eid-home-tabs a');
     for (var i = 0; i < a.length; i++) a[i].classList.toggle('on', a[i].getAttribute('data-view') === view);
   }
-  var HASH = { card: '#card', security: '#security', profile: '#profile', apps: '#apps', emergency: '#emergency' };
+  var HASH = { card: '#card', security: '#security', profile: '#profile', apps: '#apps', emergency: '#emergency', lost: '#lost' };
   window.eidView = function (view, anchor) {
     root.setAttribute('data-eid-view', view);
     tabs(view);
     var h = HASH[view] || '';
     if (h) { if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h); }
-    else if (location.hash === '#card' || location.hash === '#security' || location.hash === '#profile' || location.hash === '#apps' || location.hash === '#emergency') history.replaceState(null, '', location.pathname + location.search);
+    else if (location.hash === '#card' || location.hash === '#security' || location.hash === '#profile' || location.hash === '#apps' || location.hash === '#emergency' || location.hash === '#lost') history.replaceState(null, '', location.pathname + location.search);
     var el = anchor ? document.getElementById(anchor) : null;
     if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
     return false;
   };
-  function fromHash() { return location.hash === '#card' ? 'card' : (location.hash === '#security' ? 'security' : (location.hash === '#profile' ? 'profile' : (location.hash === '#apps' ? 'apps' : (location.hash === '#emergency' ? 'emergency' : 'home')))); }
+  function fromHash() { return location.hash === '#card' ? 'card' : (location.hash === '#security' ? 'security' : (location.hash === '#profile' ? 'profile' : (location.hash === '#apps' ? 'apps' : (location.hash === '#emergency' ? 'emergency' : (location.hash === '#lost' ? 'lost' : 'home'))))); }
   window.addEventListener('hashchange', function () { window.eidView(fromHash()); });
   if (fromHash() !== 'home') window.eidView(fromHash()); else tabs('home');
 

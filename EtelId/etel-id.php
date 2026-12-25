@@ -71,6 +71,7 @@ $includes = array(
     'includes/class-etelid-devices.php',        /* Premium v2: devices signed in (own sessions only) */
     'includes/class-etelid-privacy.php',        /* Premium v2: who can see each detail (read only table) */
     'includes/class-etelid-access.php',         /* Premium v2: who looked at your details (own log, read only) */
+    'includes/class-etelid-card-block.php',     /* Premium v2: lost card, block in one tap */
     'includes/class-etelid-card.php',           /* Premium v2: the one premium card */
     'includes/class-etelid-score.php',          /* Premium v2: account safety score */
     'includes/class-etelid-labels.php',         /* readable company / role names, footer site */
@@ -153,6 +154,7 @@ function etelid_boot() {
     Etelid_Nfc::init();
     EtelID_NFC_Owner::init();
     EtelID_Devices::init();
+    EtelID_Card_Block::init();
     EtelID_NFC_Emergency::init();
     EtelID_Rewrite::init();
     EtelID_Updater::init();

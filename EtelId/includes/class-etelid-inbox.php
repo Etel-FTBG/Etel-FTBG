@@ -78,6 +78,12 @@ class EtelID_Inbox {
             } elseif ( $e === 'session_ip_changed' ) {
                 $out[] = self::item( 'log:' . (int) $r['id'], 'security', 'info', 'Session used from a new place',
                     $r['detail'], $r['created_at'], 'audit' );
+            } elseif ( $e === 'nfc_card_blocked' ) {
+                $out[] = self::item( 'log:' . (int) $r['id'], 'security', 'important', 'NFC card blocked',
+                    ( $r['etel_id'] !== '' ? $r['etel_id'] . ': ' : '' ) . $r['detail'], $r['created_at'], 'audit' );
+            } elseif ( $e === 'nfc_card_order' ) {
+                $out[] = self::item( 'log:' . (int) $r['id'], 'security', 'important', 'New NFC card requested',
+                    ( $r['etel_id'] !== '' ? $r['etel_id'] . ': ' : '' ) . $r['detail'], $r['created_at'], 'audit' );
             } elseif ( $e === 'twofa_staff_not_enrolled' ) {
                 $out[] = self::item( 'log:' . (int) $r['id'], 'security', 'info', 'Staff signed in without two-step',
                     $r['detail'], $r['created_at'], 'audit' );
@@ -200,7 +206,7 @@ class EtelID_Inbox {
         }
         if ( in_array( 'security', $src, true ) ) {
             $t = EtelID_DB::t_log(); $rows = array();
-            foreach ( (array) $wpdb->get_results( "SELECT id, event, etel_id, detail, created_at FROM {$t} WHERE event IN ('login_rate_limited','session_ip_changed','twofa_staff_not_enrolled') AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) ORDER BY id DESC LIMIT 40" ) as $r ) {
+            foreach ( (array) $wpdb->get_results( "SELECT id, event, etel_id, detail, created_at FROM {$t} WHERE event IN ('login_rate_limited','session_ip_changed','nfc_card_blocked','nfc_card_order','twofa_staff_not_enrolled') AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) ORDER BY id DESC LIMIT 40" ) as $r ) {
                 $rows[] = array( 'id' => $r->id, 'event' => $r->event, 'etel_id' => $r->etel_id, 'detail' => (string) $r->detail, 'created_at' => $r->created_at );
             }
             foreach ( (array) $wpdb->get_results( "SELECT etel_id, COUNT(*) AS n, MAX(created_at) AS t FROM {$t} WHERE event = 'login_failed' AND created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY) GROUP BY etel_id HAVING n >= 5 LIMIT 20" ) as $r ) {

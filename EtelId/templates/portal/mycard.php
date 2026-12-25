@@ -44,6 +44,7 @@ $m_card = ( is_array( $m_nfc ) && count( $m_nfc ) ) ? $m_nfc[0] : null;
     </div>
     <?php if ( $m_card ) : ?><span class="eid-pill <?php echo $m_card->status === 'active' ? 'eid-pill-on' : 'eid-pill-off'; ?>"><?php echo $m_card->status === 'active' ? 'Active' : 'Frozen'; ?></span><?php endif; ?>
   </section>
+  <a class="eid-mc-lost" href="#lost" onclick="return eidView('lost')"><?php echo EtelID_UI::icon( 'lock' ); ?><span>Lost your card? Block it now</span></a>
 
 </section>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/portal-card.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/portal-card.js' ) ); ?>" defer></script>
