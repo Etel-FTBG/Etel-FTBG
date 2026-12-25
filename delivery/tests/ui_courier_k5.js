@@ -9,8 +9,8 @@ const ROOT = process.env.ETEL_ROOT || path.join(__dirname, '..', '..'); const D 
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { const p = path.join(D, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(D) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', MIME[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(r); });
 
-const SHOP = { id: 21, order_code: 'LP-2041', status: 'picked_up', from_zone: 'Piassa', to_zone: 'Tabor', sg_business_name: 'Lewi Pizza', sg_address: 'Piassa, near the market', sg_lat: '7.05', sg_lng: '38.48', delivery_lat: '7.06', delivery_lng: '38.49', recipient_name: 'Hana T.', recipient_phone: '0936533606', recipient_address: 'Tabor, near the church', fare_total: 365, delivery_fee: 85, payment_method: 'cash' };
-const PKG = { id: 31, order_code: 'PK-7741', order_kind: 'package', status: 'picked_up', pkg_size: 'document', from_zone: 'Piassa', to_zone: 'Atote', pickup_address: 'Piassa', recipient_address: 'Atote, near the church', recipient_name: 'Abebe K.', recipient_phone: '0911222333', sender_name: 'Dawit', sender_phone: '0911000002', fare_total: 120, delivery_fee: 70, payment_method: 'cash', delivery_lat: '7.06', delivery_lng: '38.49', pkg_times: { accepted: Math.floor(Date.now() / 1000) - 1500, picked_up: Math.floor(Date.now() / 1000) - 600 } };
+const SHOP = { id: 21, order_code: 'LP-2041', status: 'picked_up', from_zone: 'Piassa', to_zone: 'Tabor', sg_business_name: 'Lewi Pizza', sg_address: 'Piassa, near the market', sg_lat: '7.05', sg_lng: '38.48', delivery_lat: '7.06', delivery_lng: '38.49', recipient_name: 'Hana T.', recipient_phone: '0936533606', recipient_address: 'Tabor, near the church', fare_total: 365, courier_pay: 85, courier_tip: 15, delivery_fee: 100, payment_method: 'cash' };
+const PKG = { id: 31, order_code: 'PK-7741', order_kind: 'package', status: 'picked_up', pkg_size: 'document', from_zone: 'Piassa', to_zone: 'Atote', pickup_address: 'Piassa', recipient_address: 'Atote, near the church', recipient_name: 'Abebe K.', recipient_phone: '0911222333', sender_name: 'Dawit', sender_phone: '0911000002', fare_total: 120, courier_pay: 60, courier_tip: 10, delivery_fee: 70, payment_method: 'cash', delivery_lat: '7.06', delivery_lng: '38.49', pkg_times: { accepted: Math.floor(Date.now() / 1000) - 1500, picked_up: Math.floor(Date.now() / 1000) - 600 } };
 async function load(b, HOST, page, W, theme, lang, mode) {
   const ctx = await b.newContext({ viewport: { width: W, height: 800 }, serviceWorkers: 'block', geolocation: { latitude: 7.04, longitude: 38.47 }, permissions: ['geolocation'] });
   await ctx.addInitScript(([lg, th]) => { localStorage.setItem('etel_lang', lg); localStorage.setItem('etel_token', 'T'); localStorage.setItem('etel_theme', th); localStorage.removeItem('etel_k2_home'); localStorage.removeItem('etel_courier_daily_goal');
@@ -117,6 +117,8 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
       const dn = await p.evaluate(`(${RECT.toString()})('#pkg-done-overlay')`);
       t(tag + 'package Delivered screen fills the phone', !!(dn && dn.vis && dn.w >= W - 1 && dn.h >= 790), JSON.stringify(dn));
       const dt = await p.evaluate(() => { const o = document.getElementById('pkg-done-overlay'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
+      const pk = await p.evaluate(() => { const e = document.querySelector('#pkg-done-overlay .k5-pkrows'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; });
+      t(tag + 'package Delivered screen: the tip rows show delivery pay 60.00, tip 10.00, you earned 70.00', /60\.00/.test(pk) && /10\.00/.test(pk) && /70\.00/.test(pk), pk);
       t(tag + 'package Delivered screen: shows the pay 70.00 (not 120) and Next job', /70\.00/.test(dt) && !/120/.test(dt) && (am ? /[\u1200-\u137f]/.test(dt) : /Next job/.test(dt)), dt);
       const ok = await p.evaluate(`(${RECT.toString()})('#pkg-done-ok')`);
       t(tag + 'package Delivered screen: gold Next job 52px+', !!(ok && ok.vis && ok.h >= 51.5), JSON.stringify(ok));
@@ -127,7 +129,7 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
       // ---- a shop order the customer confirmed: the same Delivered screen ----
       await p.evaluate(() => { if (typeof showToast === 'function') showToast('Delivery confirmed by customer! Great job!'); }); await p.waitForTimeout(600);
       const sd = await p.evaluate(`(${RECT.toString()})('#k5-done')`), st = await p.evaluate(() => { const o = document.getElementById('k5-done'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
-      t(tag + 'shop Delivered screen: pay is the delivery fee 85.00, never the order total 365', !!(sd && sd.vis) && /85\.00/.test(st) && !/365/.test(st), st);
+      t(tag + 'shop Delivered screen: delivery pay 85.00, tip 15.00, you earned 100.00, never the order total 365', !!(sd && sd.vis) && /85\.00/.test(st) && /15\.00/.test(st) && /100\.00/.test(st) && !/365/.test(st) && (am ? /[\u1200-\u137f]/.test(st) : /Tip/.test(st) && /You earned/.test(st)), st);
       const sg = await p.evaluate(`(${RECT.toString()})('#k5-next')`);
       t(tag + 'shop Delivered screen: gold Next job 52px+', !!(sg && sg.vis && sg.h >= 51.5), JSON.stringify(sg));
       const scs = await p.evaluate(`(${CONTRAST.toString()})(['#k5-dh','#k5-done .k5-sub','#k5-done .k5-rows span','.k5-money','#k5-next'])`) || [];
