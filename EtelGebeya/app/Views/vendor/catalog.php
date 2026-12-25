@@ -28,7 +28,7 @@ ob_start();
 .cg-import-form input{width:100%;padding:.5rem .7rem;background:rgba(255,255,255,.06);border:1.5px solid var(--dark-border);border-radius:8px;color:#f0f0f0;font-size:.82rem;font-family:inherit;outline:none;box-sizing:border-box}
 .cg-import-form input:focus{border-color:var(--gold)}
 .cg-import-form label{font-size:.68rem;color:var(--dark-muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.btn-import{width:100%;padding:.6rem;background:linear-gradient(135deg,var(--gold-br),var(--gold));color:#1A1A2E;font-weight:800;font-size:.82rem;border:none;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.btn-import{width:100%;padding:.6rem;background:var(--g2,#B8860B);color:#1A1A2E;font-weight:800;font-size:.82rem;border:none;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem}
 .btn-import:hover{opacity:.9}
 .cg-imported{width:100%;padding:.6rem;background:rgba(46,204,113,.1);color:#2ecc71;border:1.5px solid rgba(46,204,113,.25);font-weight:700;font-size:.8rem;border-radius:8px;text-align:center;text-decoration:none;display:block}
 
