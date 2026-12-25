@@ -1505,3 +1505,9 @@ a real phone, or with the real Google map: say so every time.
 - To prove a test fails on old code: `git worktree add <dir> origin/main`, copy the new test in, run it, remove the worktree.
 - A modal opened with `custShowModal` is `#cust-modal-bg`; the shared `openModal` (rating, report an issue) is `#modal`; the cart drawer is `#cart-overlay` (z-index 400) and the cart bar is `#cart-bar` (raised to 355 while the shop page is open).
 - The Place order message used to sit far above the sticky button (found on Dagi's phone after C5): checkout messages now also show right above the button.
+
+## Ride address search: near the rider, real place name first (25 Dec 2026)
+- Problem (real phone/PC screenshots): the search box looked at all of Ethiopia, so "cen" showed Addis Ababa places first, and a hotel was written as the street line "2FX9+57M, Piassa St, Awasa, Ethiopia". The driver and the rider did not see the name of the place.
+- Fix: the search now prefers places within about 25 km of the pickup (map centre, or Hawassa). A place picked from the list is written as "Name, code, Town", for example "Central Hotel Hawassa, 2FX9+57M, Hawassa". A tap on the map, or the pin screen, shows the nearest real place within 60 m ("Central Hotel Hawassa, 2FX9+57M, Hawassa"), otherwise the street, otherwise code and town. The booking sends the text in the box, so the driver sees the same name.
+- Also fixed: the script that names plus codes could lose its hook when other scripts replaced the setters; it now re-applies the hook every second.
+- Not tested: real Google Maps data (the name shown is the name Google knows for that spot), a real phone. No server change.

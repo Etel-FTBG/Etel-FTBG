@@ -138,7 +138,9 @@ function search(q) {
   if (!placesOk() || q.trim().length < 3) { S.results = []; render(); return; }
   try {
     var svc = sess || (sess = new google.maps.places.AutocompleteService());
-    svc.getPlacePredictions({ input: q, componentRestrictions: { country: 'et' } }, function (preds) {
+    var o = { input: q, componentRestrictions: { country: 'et' } };
+    try { var c = window.__etelPlaceSearchBias && window.__etelPlaceSearchBias(); if (c) o.locationBias = { center: { lat: c.lat, lng: c.lng }, radius: 30000 }; } catch (e) { /* search all of Ethiopia */ }   /* near the rider first */
+    svc.getPlacePredictions(o, function (preds) {
       if (my !== S.srch) return;
       S.results = (preds || []).slice(0, 5).map(function (p) { return { pid: p.place_id, a: p.description }; }); render();
     });

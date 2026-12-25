@@ -93,6 +93,8 @@
       if (!S || S.seq !== token) return;
       S.address = (st === 'OK' && res && res[0]) ? plain(res) : fallback;
       setAddr(S.address, 'ok');
+      /* the real name of the place first (Google Maps style), when the ride page's address script is there */
+      if (st === 'OK' && res && res.length && window.__etelPlaceLabel) window.__etelPlaceLabel(S.lat, S.lng, res, function (label) { if (!S || S.seq !== token || !label) return; S.address = label; setAddr(label, 'ok'); });
     });
   }
   /* ---- search ---- */
