@@ -255,6 +255,7 @@ case 'ep_admin_settings': {
 case 'ep_admin_save_settings': {
     _ep_require_admin();
     $pdo  = ep_db();
+    ep_topup_save_accounts($pdo);   // the accounts members pay into (api/ep_topup.php)
     $keys = array('platform_name', 'support_phone', 'support_email', 'daily_limit', 'platform_fee', 'admin_action_cap');
     foreach ($keys as $k) {
         $v = in_str($k);
@@ -380,21 +381,6 @@ case 'ep_topup_initiate': {
         'method'     => $method,
         'status'     => 'pending',
         'expires_at' => $expires,
-        'instructions' => array(
-            'telebirr' => array(
-                'en' => 'Send ETB ' . $amount . ' to short code ' . (defined('TELEBIRR_SHORT_CODE')?TELEBIRR_SHORT_CODE:'*127*6*2#') . ' with reference: ' . $ref,
-                'am' => 'ETB ' . $amount . ' ለ ' . (defined('TELEBIRR_SHORT_CODE')?TELEBIRR_SHORT_CODE:'*127*6*2#') . ' ቁጥር ላኩ። ማጣቀሻ: ' . $ref,
-            ),
-            'cbe' => array(
-                'en' => 'Transfer ETB ' . $amount . ' to CBE account 1000123456789 ref: ' . $ref,
-                'am' => 'ETB ' . $amount . ' ወደ CBE ሒሳብ 1000123456789 ያስተላልፉ። ማ: ' . $ref,
-            ),
-            'etelpay' => array(
-                'en' => 'Hand ETB ' . $amount . ' cash to an ETEL Pay admin in person, reference: ' . $ref,
-                'am' => 'ETB ' . $amount . ' ጥሬ ገንዘብ ለETEL Pay አስተዳዳሪ በአካል ያስረክቡ። ማጣቀሻ: ' . $ref,
-            ),
-        ),
-        'confirm_url' => 'After payment, tap Confirm to notify us',
     ), 'Top-up request created');
 }
 
@@ -438,7 +424,7 @@ case 'ep_home_status': {
 /* Which top-up ways are live (read only). */
 case 'ep_topup_options': {
     ep_auth_id();
-    ep_ok(array('chapa' => ep_chapa_enabled()));
+    ep_ok(array('chapa' => ep_chapa_enabled(), 'accounts' => ep_topup_accounts()));
 }
 
 /* ── 1a'. Chapa: customer came back -- verify now, don't wait for webhook ── */
@@ -468,7 +454,7 @@ case 'ep_topup_confirm': {
     if ($req['status'] === 'completed') ep_err('Already completed');
     if ($req['expires_at'] < date('Y-m-d H:i:s')) ep_err('Request expired');
     $pdo->prepare('UPDATE ' . EP_TBL_TOPUP . ' SET status="processing" WHERE ref=?')->execute(array($ref));
-    ep_ok(array('ref'=>$ref,'status'=>'processing'), 'Confirmation received — admin will verify and credit within minutes');
+    ep_ok(array('ref'=>$ref,'status'=>'processing'), 'Received. An admin will check it and add the money.');
 }
 
 /* Admin approve/reject top-up moved to ep_r4.php. */
