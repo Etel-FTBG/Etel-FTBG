@@ -522,3 +522,22 @@ Saved. Emergency info is ON.	ተቀምጧል። የአደጋ ጊዜ መረጃ �
 Saved. Emergency info is OFF.	ተቀምጧል። የአደጋ ጊዜ መረጃ ጠፍቷል።
 Could not save. Please try again.	ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።
 No connection. Please try again.	ግንኙነት የለም። እባክዎ እንደገና ይሞክሩ።
+Lost card	የጠፋ ካርድ
+Block your NFC card, order a new one	የNFC ካርድዎን ያግዱ፣ አዲስ ያዝዙ
+Block your card in one tap	ካርድዎን በአንድ መታ ያግዱ
+Block it now if it is lost, stolen or broken. Nobody can use it after that: no tap, no pay, no emergency info.	ካርዱ ከጠፋ፣ ከተሰረቀ ወይም ከተበላሸ አሁኑኑ ያግዱት። ከዚያ በኋላ ማንም መጠቀም አይችልም፤ መታ፣ ክፍያ ወይም የአደጋ ጊዜ መረጃ የለም።
+Your Etel-ID and your apps keep working on your phone.	የኤቴል መታወቂያዎ እና መተግበሪያዎችዎ በስልክዎ መስራታቸውን ይቀጥላሉ።
+Block my card	ካርዴን አግድ
+Your card is blocked	ካርድዎ ታግዷል
+It no longer works for taps, payments or emergency info.	ለመታ፣ ለክፍያ ወይም ለአደጋ ጊዜ መረጃ አይሰራም።
+Tell us what happened	ምን እንደተፈጠረ ይንገሩን
+Lost	ጠፍቷል
+Stolen	ተሰርቋል
+Broken	ተበላሽቷል
+Need a new card?	አዲስ ካርድ ይፈልጋሉ?
+Order a new card	አዲስ ካርድ ዘዝ
+We got your request. Our team will contact you.	ጥያቄዎን ተቀብለናል። ቡድናችን ያነጋግርዎታል።
+Lost your card? Block it now	ካርድዎ ጠፍቷል? አሁኑኑ ያግዱት
+When you get an NFC card, you can block it here in one tap.	የNFC ካርድ ሲያገኙ እዚህ በአንድ መታ ማገድ ይችላሉ።
+Could not do that. Please try again.	ማድረግ አልተቻለም። እባክዎ እንደገና ይሞክሩ።
+Something else	ሌላ

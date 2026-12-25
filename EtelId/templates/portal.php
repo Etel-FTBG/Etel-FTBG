@@ -20,7 +20,7 @@ $org_name     = get_option('etelid_org_name','Etel Group');
 $driver_app_url   = etelid_short_app_url( etelid_sibling_url( get_option('etelid_driver_app_url', '') ?: 'https://ethelmarket.com/delivery/driver/' ) );
 $rider_app_url    = etelid_short_app_url( etelid_sibling_url( get_option('etelid_ride_app_url', '') ?: 'https://ethelmarket.com/delivery/ride/' ) );
 $customer_app_url = etelid_short_app_url( etelid_sibling_url( get_option('etelid_customer_app_url', '') ?: 'https://ethelmarket.com/delivery/customer.html' ) );
-/* The group's other systems, same idea as the three buttons above. Addresses can be corrected under Settings (options), nothing is hardcoded in the page. */
+/* The group's other systems; addresses are options, nothing hardcoded. */
 $more_apps = array(
     array( 'EtelPay',     'etel-pay-badge.webp',     'etelid_pay_app_url',     'https://pay.etel.et/' ),
     array( 'EtelGebeya',  'etel-gebeya-badge.webp',  'etelid_gebeya_app_url',  'https://shop.etel.et/' ),
@@ -135,7 +135,7 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
   transition:transform .2s;
 }
 .p-action:hover .p-action-icon{transform:scale(1.1) rotate(4deg);}
-/* Real coin/badge logos: contain, no background, so the artwork is never cropped or muddied. */
+/* Real coin/badge logos: contain, never cropped. */
 .p-action-icon.logo-icon{background:none;box-shadow:none;padding:1px;}
 .p-action-icon.logo-icon img{width:100%;height:100%;object-fit:contain;border-radius:10px;}
 .p-action-lbl{
@@ -727,7 +727,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">
 
-  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; include ETELID_PATH . 'templates/portal/emergency.php'; ?>
+  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; include ETELID_PATH . 'templates/portal/emergency.php'; include ETELID_PATH . 'templates/portal/lost.php'; ?>
 
   <details class="eid-more" id="eid-more"><summary>More tools</summary>
 
