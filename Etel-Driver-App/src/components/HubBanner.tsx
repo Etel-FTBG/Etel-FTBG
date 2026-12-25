@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, useLanguage } from '../i18n';
 import { useTheme } from '../theme/ThemeContext';
+import { font } from '../theme/fonts';
 import { bannerText, getBanner } from '../hub/hubContent';
 
 // The home banner the owner sets in Admin (a picture, a title, a short text, optionally a link to one of the apps). The person can close it;
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
   box: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', marginBottom: 12 },
   img: { width: '100%', height: 120, resizeMode: 'cover' },
   body: { padding: 14, paddingRight: 36 },
-  title: { fontSize: 16, fontWeight: '700' },
-  text: { fontSize: 13, marginTop: 4, lineHeight: 19 },
+  title: { fontSize: 16, lineHeight: 24, fontFamily: font.bold },
+  text: { fontSize: 13, marginTop: 4, lineHeight: 20, fontFamily: font.regular },
   x: { position: 'absolute', top: 8, right: 8, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
 });

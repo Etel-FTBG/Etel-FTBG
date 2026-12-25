@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { StatusBar } from 'expo-status-bar';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, useLanguage } from '../i18n';
@@ -14,6 +13,7 @@ import { tap } from '../utils/haptics';
 import SignInCard from './SignInCard';
 import AppUpdateCard from './AppUpdateCard';
 import UpdateStatus from './UpdateStatus';
+import LightStatusIcons from './LightStatusIcons';
 
 // The first screen before signing in (approved picture A1): a navy top with the master logo, then the sign-in card.
 export default function SignedOutHome({ refreshing, onRefresh }: { refreshing: boolean; onRefresh: () => void }) {
@@ -21,15 +21,11 @@ export default function SignedOutHome({ refreshing, onRefresh }: { refreshing: b
   const insets = useSafeAreaInsets();
   const { p } = useTheme();
   const { lang, toggle } = useLanguage();
-  // Light status icons over the navy. Mounted one step late so it wins over the app's own status bar.
-  const focused = useIsFocused();
-  const [late, setLate] = useState(false);
-  useEffect(() => setLate(true), []);
   const top = Math.max(insets.top, 24);
 
   return (
     <View style={[styles.root, { backgroundColor: p.bg }]}>
-      {late && focused ? <StatusBar style="light" /> : null}
+      <LightStatusIcons />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}

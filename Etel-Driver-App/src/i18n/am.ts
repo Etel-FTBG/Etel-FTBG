@@ -23,6 +23,14 @@ export const AM: Record<string, string> = {
   'Help': 'እርዳታ',
   'Enter your Etel-ID and password.': 'የኢትኤል መታወቂያዎን እና የይለፍ ቃልዎን ያስገቡ።',
   'Sign in to write to ETEL support.': 'ለኢትኤል ድጋፍ ለመጻፍ ይግቡ።',
+  // Home and bottom bar (E3, first draft)
+  'Home': 'መነሻ',
+  'Where are you going?': 'ወዴት ይሄዳሉ?',
+  'Ride, food and more in Hawassa': 'ጉዞ፣ ምግብ እና ሌሎችም በሀዋሳ',
+  'Your apps': 'የእርስዎ መተግበሪያዎች',
+  'Etel-ID linked': 'Etel-ID ተገናኝቷል',
+  'Dark mode': 'ጨለማ ገጽታ',
+  'Tap to follow it live': 'በቀጥታ ለመከታተል ይንኩ',
   // Permission gate (first draft)
   'Allow what ETEL needs': 'ኢትኤል የሚፈልጋቸውን ፈቃዶች ይፍቀዱ', 'Camera': 'ካሜራ', 'Location': 'አካባቢ', 'Location all the time': 'አካባቢ ሁልጊዜ',
   'Display over other apps': 'በሌሎች አፕሊኬሽኖች ላይ አሳይ', 'Allow': 'ፍቀድ',
@@ -218,6 +226,8 @@ export const AM: Record<string, string> = {
 
 // Text with numbers in it.
 export const AM_RULES: Array<[RegExp, string]> = [
+  [/^(\d+) trips? in progress$/, '$1 ጉዞ በሂደት ላይ'],
+  [/^(\d+) orders? in progress$/, '$1 ትዕዛዝ በሂደት ላይ'],
   [/^(\d+) quick steps$/, '$1 ፈጣን ደረጃዎች'],
   [/^(\d+) of (\d+) done\. (\d+) left\.$/, 'ከ$2 $1 ተጠናቋል። $3 ቀርቷል።'],
   [/^Allow all (\d+)$/, 'ሁሉንም $1 ፍቀድ'],

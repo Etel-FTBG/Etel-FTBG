@@ -1457,6 +1457,16 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
 - Help opens before sign in. Signed out it cannot write a request, and Admin contacts show only if the phone kept them (`get_hub_apps` needs a sign-in). Showing contacts to everyone needs a small server change: ask Dagi.
 - Test: `tests/signInSetup.test.js`.
 
+### E3 done (25 Dec 2026, draft PR)
+- Bottom bar Home / Help / Account lives inside `HubScreen` (`components/TabBar.tsx`); Android back goes to Home first.
+- Customer and admin home: `HomeHeader`, `HomeHero` (Book a ride, green line from `hub_counts`), banner, `AppsGrid`. Rules in `src/hub/home.ts`.
+- A customer no longer sees "Try going online", so a customer can no longer turn on the golden light. Admin still has the card (bottom of Home).
+- Account tab holds the old profile card and Dark mode until E6. Help has the new colours; its layout is E6.
+- Devices and Support keep the old dark look until E6 (`LightStatusIcons` keeps the status icons readable).
+- E4 next: the home of people who work (today: old online card and companies, above the banner and grid).
+- `src/i18n/am.ts` is about 28 KB: put the next new words in a second file.
+- Test: `tests/customerHome.test.js`.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
