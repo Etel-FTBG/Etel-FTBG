@@ -68,6 +68,7 @@ $includes = array(
     'includes/etel-logo-b64.php',
     'includes/class-etelid-db.php',
     'includes/class-etelid-ui.php',             /* Premium v2: icons from the ETEL sprite */
+    'includes/class-etelid-devices.php',        /* Premium v2: devices signed in (own sessions only) */
     'includes/class-etelid-card.php',           /* Premium v2: the one premium card */
     'includes/class-etelid-score.php',          /* Premium v2: account safety score */
     'includes/class-etelid-labels.php',         /* readable company / role names, footer site */
@@ -149,6 +150,7 @@ function etelid_boot() {
     EtelID_Push_API::init();
     Etelid_Nfc::init();
     EtelID_NFC_Owner::init();
+    EtelID_Devices::init();
     EtelID_NFC_Emergency::init();
     EtelID_Rewrite::init();
     EtelID_Updater::init();

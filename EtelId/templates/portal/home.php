@@ -17,6 +17,7 @@ $h_next  = array(
     'phone'   => array( 'Verify your phone number', 'Verify now', 'href' ),
     'twofa'   => array( 'Turn on two-step sign-in', 'Turn on', 'openTwoFaModal(event)' ),
     'passkey' => array( 'Sign in with Face or fingerprint', 'Set up', 'openBioRegisterModal(event)' ),
+    'password' => array( 'Change your password', 'Change', 'eidChangePw()' ),
 );
 $h_nfc   = class_exists( 'EtelID_NFC_Owner' ) ? EtelID_NFC_Owner::cards_for( $member->id ) : array();
 $h_card  = ( is_array( $h_nfc ) && count( $h_nfc ) ) ? $h_nfc[0] : null;
@@ -56,7 +57,7 @@ foreach ( $more_apps as $h_ma ) {
 
   <section class="eid-home-score" id="eid-security">
     <span class="eid-home-score-ic"><?php echo EtelID_UI::icon( 'shield' ); ?></span>
-    <div class="eid-home-score-tx">
+    <a class="eid-home-score-tx" href="#security" onclick="return eidView('security')">
       <?php if ( $h_score['next'] !== '' ) : $n = $h_next[ $h_score['next'] ]; ?>
       <b>Your account is <?php echo $h_pct; ?>% safe</b>
       <span><?php echo esc_html( $n[0] ); ?></span>
@@ -64,7 +65,7 @@ foreach ( $more_apps as $h_ma ) {
       <b>Your account is fully protected</b>
       <span>Password, phone, two-step and passkey are on.</span>
       <?php endif; ?>
-    </div>
+    </a>
     <?php if ( $h_score['next'] !== '' ) : ?>
       <?php if ( $n[2] === 'href' ) : ?>
       <a class="eid-btn-gold" href="<?php echo esc_url( home_url( '/profile/' ) ); ?>"><?php echo esc_html( $n[1] ); ?></a>
@@ -105,7 +106,7 @@ foreach ( $more_apps as $h_ma ) {
   <a class="on" data-view="home" href="#eid-home" onclick="return eidView('home')"><?php echo EtelID_UI::icon( 'home' ); ?><span>Home</span></a>
   <a data-view="card" href="#card" onclick="return eidView('card')"><?php echo EtelID_UI::icon( 'idcard' ); ?><span>Card</span></a>
   <a data-view="apps" href="#eid-apps" onclick="return eidView('home','eid-apps')"><?php echo EtelID_UI::icon( 'grid' ); ?><span>Apps</span></a>
-  <a data-view="security" href="#eid-security" onclick="return eidView('home','eid-security')"><?php echo EtelID_UI::icon( 'shield' ); ?><span>Security</span></a>
+  <a data-view="security" href="#security" onclick="return eidView('security')"><?php echo EtelID_UI::icon( 'shield' ); ?><span>Security</span></a>
   <a data-view="profile" href="<?php echo esc_url( home_url( '/profile/' ) ); ?>"><?php echo EtelID_UI::icon( 'user' ); ?><span>Profile</span></a>
 </nav>
 

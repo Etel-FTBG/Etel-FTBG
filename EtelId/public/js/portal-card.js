@@ -6,17 +6,20 @@
     var a = document.querySelectorAll('.eid-home-tabs a');
     for (var i = 0; i < a.length; i++) a[i].classList.toggle('on', a[i].getAttribute('data-view') === view);
   }
+  var HASH = { card: '#card', security: '#security' };
   window.eidView = function (view, anchor) {
     root.setAttribute('data-eid-view', view);
     tabs(view);
-    if (view === 'card') { if (location.hash !== '#card') history.replaceState(null, '', location.pathname + location.search + '#card'); }
-    else if (location.hash === '#card') history.replaceState(null, '', location.pathname + location.search);
+    var h = HASH[view] || '';
+    if (h) { if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h); }
+    else if (location.hash === '#card' || location.hash === '#security') history.replaceState(null, '', location.pathname + location.search);
     var el = anchor ? document.getElementById(anchor) : null;
     if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
     return false;
   };
-  window.addEventListener('hashchange', function () { window.eidView(location.hash === '#card' ? 'card' : 'home'); });
-  if (location.hash === '#card') window.eidView('card'); else tabs('home');
+  function fromHash() { return location.hash === '#card' ? 'card' : (location.hash === '#security' ? 'security' : 'home'); }
+  window.addEventListener('hashchange', function () { window.eidView(fromHash()); });
+  if (fromHash() !== 'home') window.eidView(fromHash()); else tabs('home');
 
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.eidFlip = function () {
