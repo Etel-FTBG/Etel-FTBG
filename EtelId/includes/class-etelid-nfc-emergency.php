@@ -47,6 +47,10 @@ class EtelID_NFC_Emergency {
             'notes'   => $txt( 'notes', 200 ),
             'c_name'  => $txt( 'c_name', 60 ),
             'c_phone' => substr( trim( $phone ), 0, 20 ),
+            /* Per-field switches (Premium v2). Default and every old save = shown (as before); only the exact value 0 hides a field. */
+            'show_blood'   => ( isset( $in['show_blood'] )   && '0' === (string) $in['show_blood'] )   ? 0 : 1,
+            'show_notes'   => ( isset( $in['show_notes'] )   && '0' === (string) $in['show_notes'] )   ? 0 : 1,
+            'show_contact' => ( isset( $in['show_contact'] ) && '0' === (string) $in['show_contact'] ) ? 0 : 1,
         );
     }
 
@@ -66,9 +70,9 @@ class EtelID_NFC_Emergency {
         $v = self::get( $member_id );
         if ( empty( $v['on'] ) ) return null;
         $out = array();
-        if ( '' !== $v['blood'] )   $out['blood']   = $v['blood'];
-        if ( '' !== $v['notes'] )   $out['notes']   = $v['notes'];
-        if ( '' !== $v['c_phone'] ) {
+        if ( '' !== $v['blood'] && $v['show_blood'] )   $out['blood']   = $v['blood'];
+        if ( '' !== $v['notes'] && $v['show_notes'] )   $out['notes']   = $v['notes'];
+        if ( '' !== $v['c_phone'] && $v['show_contact'] ) {
             $out['c_phone'] = $v['c_phone'];
             if ( '' !== $v['c_name'] ) $out['c_name'] = $v['c_name'];
         }
@@ -96,6 +100,11 @@ class EtelID_NFC_Emergency {
             'c_name'  => isset( $_POST['c_name'] ) ? wp_unslash( $_POST['c_name'] ) : '',
             'c_phone' => isset( $_POST['c_phone'] ) ? wp_unslash( $_POST['c_phone'] ) : '',
         );
+        /* A switch that is not sent (an old page in a cache) keeps its stored value: a save can never un-hide a field by accident. */
+        $old = self::get( $m->id );
+        foreach ( array( 'show_blood', 'show_notes', 'show_contact' ) as $k ) {
+            $raw[ $k ] = isset( $_POST[ $k ] ) ? wp_unslash( $_POST[ $k ] ) : (string) $old[ $k ];
+        }
         $v = self::set( $m->id, $raw );
         if ( class_exists( 'EtelID_NFC_Owner' ) ) {
             EtelID_NFC_Owner::record( $m->id, 'emergency', $v['on'] ? 'Emergency info is ON' : 'Emergency info is OFF' );

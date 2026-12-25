@@ -266,7 +266,6 @@ a.back{color:var(--g4);font-size:13px;text-decoration:none;}
 </script>
 <?php endif; ?>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="<?php echo esc_url( etelid_sites_root() ); ?>/EtelAi/etel-ai-widget.js" data-project="etel-id"></script>
 <?php echo EtelID_Labels::help_html(); ?>
 </body>
 </html>

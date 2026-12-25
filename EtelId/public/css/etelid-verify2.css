@@ -1,0 +1,38 @@
+/* Etel-ID public verify page (Premium v2). Flat green = valid, calm red = not valid. Text 13px or more. */
+.ev{margin:0;background:#F4F6FA;color:#061230;font:400 16px/1.4 'Outfit','Noto Sans Ethiopic',system-ui,sans-serif}
+.ev *{box-sizing:border-box}
+.ev-main{max-width:520px;min-height:100vh;margin:0 auto;padding-bottom:28px}
+.ev-hero{padding:48px 20px 74px;text-align:center;color:#fff;background:#0F7552}
+.ev-bad .ev-hero{background:#B3261E}
+.ev-none .ev-hero{background:#061230}
+.ev-hero h1{margin:6px 0 0;font-size:32px;line-height:1.15}
+.ev-hero p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.85)}
+.ev-tick{display:block;margin:0 auto}
+.ev-check{stroke-dasharray:80;stroke-dashoffset:80;animation:ev-draw .6s .3s ease forwards}
+.ev-r1{transform-origin:75px 75px;animation:ev-pulse 2.4s ease-out infinite}
+.ev-r2{transform-origin:75px 75px;animation:ev-pulse 2.4s .4s ease-out infinite}
+@keyframes ev-draw{to{stroke-dashoffset:0}}
+@keyframes ev-pulse{0%{transform:scale(.92);opacity:.2}60%{opacity:1}100%{transform:scale(1.02);opacity:1}}
+.ev-bad .ev-tick{animation:none}
+.ev-card{position:relative;margin:-48px 16px 0;padding:24px 16px 20px;border-radius:20px;background:#fff;border:1px solid #D5DAE5;box-shadow:0 10px 30px rgba(6,18,48,.12);text-align:center}
+.ev-photo{display:block;width:112px;height:112px;margin:-58px auto 12px;border-radius:24px;object-fit:cover;border:3px solid #F6C22B;background:#061230}
+.ev-card h2{margin:0;font-size:24px;line-height:1.2}
+.ev-am{display:block;margin-top:2px;font-size:16px;color:#4A5573}
+.ev-id{margin-top:8px;font-size:20px;font-weight:700;letter-spacing:1.5px;color:#8A6100;overflow-wrap:anywhere}
+.ev-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.ev-chip{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:14px;background:#F0F3F8;color:#061230;font-size:13px;font-weight:700}
+.ev-chip-ok{background:#E5F5EE;color:#0F7552}
+.ev-todo{margin:14px 0 0;font-size:14px;color:#4A5573;text-align:left}
+.ev-lbl{display:block;margin:14px 0 6px;font-size:14px;font-weight:500;color:#4A5573;text-align:left}
+.ev-input{display:block;width:100%;min-height:48px;padding:0 14px;border:1px solid #D5DAE5;border-radius:12px;background:#fff;color:#061230;font:inherit;font-size:16px}
+.ev-input:focus{outline:none;border-color:#B8860B;box-shadow:0 0 0 3px rgba(246,194,43,.35)}
+.ev-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:#F6C22B;color:#061230;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.ev-btn:focus-visible{outline:3px solid #B8860B;outline-offset:2px}
+.ev-by{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 16px 0;font-size:14px;color:#4A5573}
+.ev-by img{width:32px;height:32px;border-radius:50%}
+.ev-lock{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 16px 0;font-size:13px;color:#5F6985}
+@media (prefers-reduced-motion:reduce){.ev-check{animation:none;stroke-dashoffset:0}.ev-r1,.ev-r2{animation:none}}
+
+.ev-ok .ev-hero{padding-bottom:140px}
+.ev-ok .ev-card{margin-top:-88px}
+.ev-chip{gap:4px}

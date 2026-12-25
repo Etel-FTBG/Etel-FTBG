@@ -49,7 +49,7 @@ function t(c, m) { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; }
         await p.click('.eid-pf-legend > summary'); await p.waitForTimeout(100);
         t(await p.evaluate(() => document.querySelector('.eid-pf-legend').open && document.querySelectorAll('.eid-pf-legend p').length === 5), tag + '"Who can see what?" opens with 5 lines');
         await p.click('[data-key="emergency"] .eid-pf-edit'); await p.waitForTimeout(200);
-        t(await p.evaluate(() => document.documentElement.getAttribute('data-eid-view') === 'home' && document.getElementById('eid-more').open), tag + 'Emergency "Manage" opens More tools');
+        t(await p.evaluate(() => document.documentElement.getAttribute('data-eid-view') === 'emergency'), tag + 'Emergency "Manage" opens the Emergency info view');
         await ctx.close();
       }
   await b.close(); process.exit(bad ? 1 : 0);
