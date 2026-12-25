@@ -36,6 +36,7 @@ export const AM: Record<string, string> = {
   'Deliveries': 'ማድረሶች',
   'alerts on': 'ማንቂያ በርቷል',
   'alerts off': 'ማንቂያ ጠፍቷል',
+  'Switch app': 'አፕሊኬሽን ቀይር', // E5, first draft
   // Permission gate (first draft)
   'Allow what ETEL needs': 'ኢትኤል የሚፈልጋቸውን ፈቃዶች ይፍቀዱ', 'Camera': 'ካሜራ', 'Location': 'አካባቢ', 'Location all the time': 'አካባቢ ሁልጊዜ',
   'Display over other apps': 'በሌሎች አፕሊኬሽኖች ላይ አሳይ', 'Allow': 'ፍቀድ',

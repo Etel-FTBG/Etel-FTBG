@@ -1474,6 +1474,13 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
 - E5 next: the bar of an open app. Ask Dagi first: page size (keep 62 percent, or Normal).
 - Test: `tests/workHome.test.js`.
 
+### E5 done (25 Dec 2026, draft PR)
+- `screens/WebAppScreen.tsx`: navy bar (back, logo, name, reload, grid). `components/AppSwitcher.tsx`: the sheet; it lists `homeApps(role, memberships)`.
+- Switching changes the screen's `appKey` only, so pages kept in `WebHost` do not reload. Of 3 kept pages, the one used longest ago is dropped.
+- Page size default is now Normal (Dagi). A saved choice is kept.
+- E6 next: Account, Devices, Help and Support in the same look.
+- Test: `tests/appBar.test.js`.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi

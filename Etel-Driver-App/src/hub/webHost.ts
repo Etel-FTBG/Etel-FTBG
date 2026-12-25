@@ -22,6 +22,7 @@ const MAX = 3;
 const fresh = (): PageState => ({ loading: true, failed: false, canGoBack: false });
 let host: Host = { opened: [], active: null, top: 0, pages: {}, urls: {} };
 const listeners = new Set<(h: Host) => void>();
+let used: string[] = []; // the apps in the order they were last shown, newest last
 const handles: Record<string, { goBack(): void; reload(): void } | null> = {};
 
 function set(next: Host) {
@@ -69,7 +70,9 @@ export function warmApp(key: string) {
   if (host.opened.includes(key)) return;
   let opened = [...host.opened, key];
   while (opened.length > MAX) {
-    const drop = opened.find((k) => k !== host.active && k !== key);
+    // The one shown longest ago goes (a page never shown counts as oldest). `opened` keeps its order: moving a view could reload it.
+    const idle = opened.filter((k) => k !== host.active && k !== key);
+    const drop = idle.sort((a, b) => used.indexOf(a) - used.indexOf(b))[0];
     if (!drop) break;
     opened = opened.filter((k) => k !== drop);
   }
@@ -83,6 +86,7 @@ export function activateApp(key: string, top: number, url?: string) {
     // A different first page: the view is made again (its key has the address in it), so its state starts fresh.
     set({ ...host, urls: { ...host.urls, [key]: start }, pages: { ...host.pages, [key]: fresh() } });
   }
+  used = [...used.filter((k) => k !== key), key];
   warmApp(key);
   set({ ...host, active: key, top });
 }
@@ -92,6 +96,7 @@ export function deactivateApp(key: string) {
 
 // Sign-out or a different account: nothing may stay alive with the old login.
 export function resetHost() {
+  used = [];
   set({ opened: [], active: host.active, top: host.top, pages: {}, urls: {} });
 }
 
