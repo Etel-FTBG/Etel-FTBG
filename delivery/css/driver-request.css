@@ -34,9 +34,10 @@ html body #requests-list .req-card.d3-ok .d3-dot.a{border-radius:50%;border:3px 
 html body #requests-list .req-card.d3-ok .d3-dot.b{background:var(--df-t)}
 html body #requests-list .req-card.d3-ok .d3-rider{display:flex;align-items:center;gap:10px;font:500 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
 html body #requests-list .req-card.d3-ok .d3-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--df-s2);border:1px solid var(--df-b);font:700 13px Outfit,system-ui,sans-serif;color:var(--df-t)}
-html body #requests-list .req-card.d3-ok .drc-tag{font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--d3-link)!important;background:none!important;border:0!important;padding:0!important}
+html body #requests-list .req-card.d3-ok .drc-tag{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px!important;border-radius:999px!important;border:1px solid var(--df-warn)!important;background:var(--df-warnBg)!important;color:var(--df-warn)!important;font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important}
+html body #requests-list .req-card.d3-ok .drc-tag b{color:var(--df-warn)!important;font-weight:700}
 html body #requests-list .req-card.d3-ok .drc-mine{font-size:14px!important;color:var(--df-t2)!important}
-html body #requests-list .req-card.d3-ok .drc-btn{min-height:44px;padding:0 4px!important;border:0!important;background:none!important;color:var(--d3-link)!important;font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;margin-left:auto;cursor:pointer}
+html body #requests-list .req-card.d3-ok .drc-btn{min-height:44px;padding:0 14px!important;border:1px solid var(--d3-link)!important;border-radius:12px!important;background:none!important;color:var(--d3-link)!important;font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;margin-left:auto;cursor:pointer}
 html body #requests-list .req-card.d3-ok .d3-dec{min-height:52px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);color:var(--df-t);font:600 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
 html body #requests-list .req-card.d3-ok .d3-acc{min-height:52px;border:0;border-radius:14px;background:var(--brand-primary,#F6C22B);color:#16120A;font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
 html body #requests-list .req-card.d3-ok .d3-acc:disabled{opacity:.7;cursor:progress}

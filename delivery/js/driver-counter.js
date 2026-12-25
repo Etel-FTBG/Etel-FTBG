@@ -58,7 +58,7 @@
             if (have) have.parentNode.removeChild(have);
             var bar = document.createElement('div');
             bar.className = 'drc-bar'; bar.setAttribute('data-sig', sig);
-            bar.innerHTML = '<span class="drc-tag">Rider\'s offer</span>' +
+            bar.innerHTML = '<span class="drc-tag">Rider\'s offer <b data-no-i18n>ETB ' + esc(x.offer) + '</b></span>' +
                 (x.mine > 0 ? '<span class="drc-mine">Your counter-offer <b data-no-i18n>ETB ' + esc(x.mine) + '</b> &middot; waiting for the rider</span>' : '') +
                 '<button type="button" class="drc-btn" data-id="' + id + '">' + (x.mine > 0 ? 'Change counter-offer' : 'Counter-offer') + '</button>';
             var wrap = card.querySelector('.slide-accept-wrap');

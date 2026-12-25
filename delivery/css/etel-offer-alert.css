@@ -1,0 +1,28 @@
+/* ETEL Offers pop-up (Ride and Driver apps): js/etel-offer-alert.js. Flat card at the top, price in big numbers, ONE gold button, a quiet Later.
+   Light and dark (data-th). Sizes 13/14/16/20/32, 52px buttons, flat, and no red (an offer is good news, not an alarm).
+   The old page styles paint headings pale gold and boxes see-through, so every rule starts with html body #eoa and the colours are !important. */
+html body #eoa{position:fixed;left:0;right:0;top:0;z-index:2147481500;display:flex;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;pointer-events:none;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;background:none!important}
+html body #eoa .eoa-card{pointer-events:auto;box-sizing:border-box;width:100%;max-width:440px;padding:16px;border-radius:20px;border:1px solid var(--eoa-b)!important;background:var(--eoa-s)!important;background-image:none!important;color:var(--eoa-t)!important;box-shadow:0 8px 28px rgba(6,18,48,.28);animation:eoa-in .22s ease-out both;outline:none}
+html body #eoa .eoa-card[data-th="light"]{--eoa-s:#FFFFFF;--eoa-t:#0B1736;--eoa-t2:#4A5878;--eoa-b:#C9D3EA;--eoa-link:#0B4FB3;--eoa-money:#7A5A00;--eoa-gold:var(--brand-primary,#F6C22B);--eoa-goldT:#16120A;--eoa-chip:#EEF3FF}
+html body #eoa .eoa-card[data-th="dark"]{--eoa-s:#101A33;--eoa-t:#F2F5FF;--eoa-t2:#B7C2DD;--eoa-b:#2A3A66;--eoa-link:#8DB8FF;--eoa-money:#F6C22B;--eoa-gold:var(--brand-primary,#F6C22B);--eoa-goldT:#16120A;--eoa-chip:#1A2850}
+html body #eoa .eoa-top{display:flex;align-items:center;gap:8px;margin:0 0 4px;background:none!important}
+html body #eoa .eoa-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--eoa-chip)!important;color:var(--eoa-link)!important}
+html body #eoa .eoa-ico svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body #eoa .eoa-k{font-size:14px!important;font-weight:600;color:var(--eoa-link)!important;-webkit-text-fill-color:var(--eoa-link)!important;text-transform:none!important;letter-spacing:0!important}
+html body #eoa .eoa-more{margin-left:auto;font-size:13px!important;font-weight:600;color:var(--eoa-t2)!important;-webkit-text-fill-color:var(--eoa-t2)!important}
+html body #eoa .eoa-price{font-size:32px!important;line-height:1.15;font-weight:700;color:var(--eoa-money)!important;-webkit-text-fill-color:var(--eoa-money)!important;margin:2px 0}
+html body #eoa .eoa-t{margin:0 0 4px!important;font:600 20px/1.25 Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--eoa-t)!important;-webkit-text-fill-color:var(--eoa-t)!important;text-shadow:none!important;background:none!important;text-transform:none!important;letter-spacing:0!important}
+html body #eoa .eoa-d p{margin:0 0 2px!important;font-size:14px!important;line-height:1.45;color:var(--eoa-t2)!important;-webkit-text-fill-color:var(--eoa-t2)!important;text-transform:none!important;letter-spacing:0!important;opacity:1!important}
+html body #eoa .eoa-bar{height:4px;margin:12px 0;border-radius:2px;background:var(--eoa-chip)!important;overflow:hidden}
+html body #eoa .eoa-bar i{display:block;height:100%;background:var(--eoa-link)!important;transform-origin:left center;animation:eoa-run 60s linear forwards}
+html body #eoa .eoa-row{display:flex;gap:10px}
+html body #eoa .eoa-row button{min-height:52px;border-radius:14px;font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;cursor:pointer;text-transform:none!important;letter-spacing:0!important;background-image:none!important;margin:0}
+html body #eoa .eoa-view{flex:2;border:0!important;background:var(--eoa-gold)!important;color:var(--eoa-goldT)!important;-webkit-text-fill-color:var(--eoa-goldT)!important;font-size:16px!important;font-weight:700!important}
+html body #eoa .eoa-later{flex:1;border:1px solid var(--eoa-b)!important;background:transparent!important;color:var(--eoa-t)!important;-webkit-text-fill-color:var(--eoa-t)!important}
+html body #eoa .eoa-row button:focus-visible{outline:3px solid var(--eoa-link);outline-offset:2px}
+.eoa-flash{outline:3px solid #1F7BFF!important;outline-offset:3px;animation:eoa-pulse 1.4s ease-out 2}
+@keyframes eoa-in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes eoa-run{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes eoa-pulse{from{outline-color:#1F7BFF}to{outline-color:transparent}}
+html body #eoa,html body #eoa *{font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important}
+@media (prefers-reduced-motion:reduce){html body #eoa .eoa-card{animation:none}.eoa-flash{animation:none}}
