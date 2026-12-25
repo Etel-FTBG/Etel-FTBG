@@ -19,6 +19,7 @@ const ONLINE_GAP_MS = 4000;
 let counts: LiveCounts = ZERO;
 let lastFetch = 0;
 let inflight = false;
+let answered = false; // the server has answered at least once, so zero means zero
 const listeners = new Set<(c: LiveCounts) => void>();
 
 function set(next: LiveCounts) {
@@ -46,7 +47,12 @@ export function subscribeCounts(l: (c: LiveCounts) => void): () => void {
   };
 }
 
+export function hasCounts(): boolean {
+  return answered;
+}
+
 export function resetCounts(): void {
+  answered = false;
   lastFetch = 0;
   set(ZERO);
 }
@@ -67,6 +73,7 @@ export async function refreshCounts(force = false): Promise<LiveCounts> {
     const n = (v: unknown) => (typeof v === 'number' && v > 0 ? Math.floor(v) : 0);
     const next = { trips: n(r.trips), requests: n(r.requests), orders: n(r.orders), deliveries: n(r.deliveries), total: 0 };
     next.total = next.trips + next.requests + next.orders + next.deliveries;
+    answered = true;
     set(next);
   } catch {
     // offline or a hiccup: keep showing the last known counts

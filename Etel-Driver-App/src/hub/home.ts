@@ -30,3 +30,12 @@ export function liveLines(c: { trips: number; deliveries: number }): LiveLine[] 
 export function showOnlineCard(role: EtelRole | undefined, online: boolean): boolean {
   return canGoOnline(role) || role === 'admin' || online;
 }
+
+// The three numbers on the card of people who work, all from the server (hub_counts). New orders (courier, service) are requests too.
+export function workCounts(c: { trips: number; requests: number; orders: number; deliveries: number }): { label: string; value: number }[] {
+  return [
+    { label: 'Requests', value: c.requests + c.orders },
+    { label: 'Trips', value: c.trips },
+    { label: 'Deliveries', value: c.deliveries },
+  ];
+}

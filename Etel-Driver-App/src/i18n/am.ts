@@ -31,6 +31,11 @@ export const AM: Record<string, string> = {
   'Etel-ID linked': 'Etel-ID ተገናኝቷል',
   'Dark mode': 'ጨለማ ገጽታ',
   'Tap to follow it live': 'በቀጥታ ለመከታተል ይንኩ',
+  // Home of people who work (E4, first draft)
+  'You are offline': 'ከመስመር ውጭ ነዎት',
+  'Deliveries': 'ማድረሶች',
+  'alerts on': 'ማንቂያ በርቷል',
+  'alerts off': 'ማንቂያ ጠፍቷል',
   // Permission gate (first draft)
   'Allow what ETEL needs': 'ኢትኤል የሚፈልጋቸውን ፈቃዶች ይፍቀዱ', 'Camera': 'ካሜራ', 'Location': 'አካባቢ', 'Location all the time': 'አካባቢ ሁልጊዜ',
   'Display over other apps': 'በሌሎች አፕሊኬሽኖች ላይ አሳይ', 'Allow': 'ፍቀድ',
@@ -43,7 +48,7 @@ export const AM: Record<string, string> = {
   'Go online everywhere': 'በሁሉም ቦታ መስመር ላይ ይግቡ', 'You are online': 'በመስመር ላይ ነዎት',
   'One slide puts you online in every ETEL company you belong to.': 'አንድ ማንሸራተት በሚገኙበት ሁሉም የኢትኤል ኩባንያዎች መስመር ላይ ያደርግዎታል።',
   'The golden ETEL light shows while you use other apps.': 'ሌሎች አፕሊኬሽኖችን ሲጠቀሙ ወርቃማው የኢትኤል ብርሃን ይታያል።',
-  'Online in: ': 'መስመር ላይ የሚገኙበት፦ ', 'Ride': 'ጉዞ', 'Delivery': 'ማድረስ', 'Services': 'አገልግሎቶች',
+  'Online in': 'መስመር ላይ የሚገኙበት', 'Ride': 'ጉዞ', 'Delivery': 'ማድረስ', 'Services': 'አገልግሎቶች',
   'Slide to go offline': 'ከመስመር ለመውጣት ያንሸራትቱ', 'Could not go online': 'መስመር ላይ መግባት አልተቻለም', 'Please try again.': 'እባክዎ እንደገና ይሞክሩ።',
   'Book a ride': 'ጉዞ ይዘዙ', 'Drive and earn': 'ይንዱ ይቀበሉ', 'Deliver orders': 'ትዕዛዞችን ያድርሱ', 'Order anything': 'ማንኛውንም ይዘዙ',
   'Service givers': 'አገልግሎት ሰጪዎች', 'Your digital identity': 'ዲጂታል መታወቂያዎ', 'Wallet and payments': 'የኪስ ቦርሳ እና ክፍያዎች',

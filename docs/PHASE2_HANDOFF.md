@@ -1467,6 +1467,13 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
 - `src/i18n/am.ts` is about 28 KB: put the next new words in a second file.
 - Test: `tests/customerHome.test.js`.
 
+### E4 done (25 Dec 2026, draft PR)
+- `components/WorkCard.tsx`: navy card, offline / online, Requests (ride requests + new orders), Trips, Deliveries from `hub_counts`, one slide. Admin and a still-online customer use it too (no counts).
+- Counts show only after the server answered (`hasCounts()` in `online/liveCounts.ts`).
+- `components/CompaniesCard.tsx`: one card per company, a bell (alerts) and a switch (online). Going online itself is unchanged.
+- E5 next: the bar of an open app. Ask Dagi first: page size (keep 62 percent, or Normal).
+- Test: `tests/workHome.test.js`.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
