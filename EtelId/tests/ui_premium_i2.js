@@ -51,7 +51,7 @@ async function open(b, w, h, theme, lang, reduce) {
         t(o.small.length === 0, tag + 'no text under 13px in Home ' + JSON.stringify(o.small.slice(0, 3)));
         t(o.tiny.length === 0, tag + 'touch targets 44px ' + JSON.stringify(o.tiny.slice(0, 3)));
         t(!o.overflowX, tag + 'no sideways scroll');
-        t(o.tabs === (vn === 'phone'), tag + 'bottom tabs ' + (vn === 'phone' ? 'shown' : 'hidden on desktop'));
+        t(o.tabs === true, tag + (vn === 'phone' ? 'bottom tabs shown' : 'menu shown (left side rail on desktop, since I9)'));
         t(o.gold === 'rgb(246, 194, 43)', tag + 'Show my QR is the gold main action');
         t(!o.fab, tag + 'no floating bubble over the page');
         t(/Outfit|Noto/.test(o.card2), tag + 'card font is Outfit');

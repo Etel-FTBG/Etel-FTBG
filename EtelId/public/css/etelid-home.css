@@ -76,7 +76,6 @@ html[data-eid-theme="dark"] .eid-home-tabs a.on::before{background:#F6C22B}
 .eid-more[open]>summary::after{content:"-"}
 .eid-more[open]{padding-bottom:12px}
 .p-wrap{max-width:560px}
-@media (min-width:900px){.eid-home-tabs{display:none}.eid-home{padding-bottom:40px}.p-wrap{max-width:1020px}.eid-home{max-width:560px}}
 @media (prefers-reduced-motion:reduce){.eid-act,.eid-btn-gold{transition:none}}
 @media print{.eid-home-tabs,.eid-qr-ov{display:none!important}}
 html{background:#F4F6FA}

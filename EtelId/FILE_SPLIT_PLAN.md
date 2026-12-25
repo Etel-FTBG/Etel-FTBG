@@ -14,5 +14,5 @@ No file grew in I0. Split while restyling, one step at a time, never bigger:
 | I6 (done) | `templates/portal/apps.php` + `etelid-apps.css` + `includes/class-etelid-access.php`. |
 | I7 (done) | `verify.php` 31K -> 4.6K (+ `etelid-verify2.css`, `verify-lookup.js`); `portal/emergency.php` + `portal-emerg.js` replace the old emergency card; `EtelID_Card::faces()` for the NFC tap. `nfc-profile.php` (60K) is split later. |
 | I8 (done) | new `class-etelid-card-block.php` (5.8K), `portal/lost.php`, `portal-lost.js`, `etelid-lost.css`; no big file grew. |
-| I9 | desktop layout CSS `etelid-portal-desktop.css`; `apply-form.php` split into its steps. |
+| I9 (done) | new `etelid-desktop.css` (3.9K); `home.php` +2 column wrappers; the old "hide the menu on desktop" rule is removed from `etelid-home.css`. No big file grew. |
 | any | `portal-main.js` -> `portal-*.js` by feature (nfc, admin tools, profile, 2FA, fayda). |
