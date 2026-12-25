@@ -106,6 +106,8 @@ jobs:
         run: php EtelId/tests/premium_i7_unit.php
       - name: EtelId Premium I8 lost card unit test
         run: php EtelId/tests/premium_i8_unit.php
+      - name: EtelId Premium I9 desktop layout unit test
+        run: php EtelId/tests/premium_i9_unit.php
 
   etelpay:
     runs-on: ubuntu-latest

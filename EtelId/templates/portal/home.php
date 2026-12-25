@@ -32,6 +32,7 @@ foreach ( $more_apps as $h_ma ) {
     $h_apps[] = array( strtolower( preg_replace( '/^Etel/i', '', $h_ma[0] ) ), preg_replace( '/^Etel/i', 'Etel ', $h_ma[0] ), $h_img . $h_ma[1], etelid_sibling_url( get_option( $h_ma[2], '' ) ? get_option( $h_ma[2], '' ) : $h_ma[3] ) );
 }
 ?>
+<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-desktop.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-desktop.css' ) ); ?>">
 <section class="eid-home" id="eid-home">
 
   <header class="eid-home-hd">
@@ -42,6 +43,7 @@ foreach ( $more_apps as $h_ma ) {
     </div>
   </header>
 
+  <div class="eid-home-l">
   <div class="eid-home-card" id="eid-card"><?php echo EtelID_Card::render( $member, 'front', 'owner' ); ?></div>
 
   <div class="eid-home-actions">
@@ -50,6 +52,9 @@ foreach ( $more_apps as $h_ma ) {
     <button type="button" class="eid-act" onclick="eidSaveCard()"><?php echo EtelID_UI::icon( 'download' ); ?><span>Save to phone</span></button>
     <button type="button" class="eid-act" onclick="eidShare()" data-url="<?php echo esc_url( $verify_url ); ?>" id="eid-share"><?php echo EtelID_UI::icon( 'share' ); ?><span>Share link</span></button>
   </div>
+  </div>
+
+  <div class="eid-home-r">
 
   <?php if ( $expiry_warn ) : ?>
   <div class="eid-home-warn" role="status"><?php echo EtelID_UI::icon( 'alert' ); ?><span>Your Etel-ID expires in <?php echo (int) $days_left; ?> days. Contact admin to renew.</span></div>
@@ -99,6 +104,7 @@ foreach ( $more_apps as $h_ma ) {
     </div>
     <?php if ( $h_card ) : ?><span class="eid-pill <?php echo $h_card->status === 'active' ? 'eid-pill-on' : 'eid-pill-off'; ?>"><?php echo $h_card->status === 'active' ? 'Active' : 'Frozen'; ?></span><?php endif; ?>
   </section>
+  </div>
 
 </section>
 

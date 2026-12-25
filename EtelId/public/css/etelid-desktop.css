@@ -1,0 +1,39 @@
+/* Etel-ID desktop portal (Premium v2, I9). Only for screens 900px and wider; the phone layout is not changed.
+   The bottom tabs become a left menu, the page gets wider, Home has two columns. Look only, no logic. */
+.eid-home-l,.eid-home-r{display:contents}
+@media (min-width:900px){
+  .p-page .p-wrap{max-width:1180px;display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:32px;align-items:start;padding-left:24px;padding-right:24px}
+  .p-wrap>*{grid-column:2}
+  .p-wrap>.eid-home-tabs{grid-column:1;grid-row:1/span 40;position:sticky;top:88px;left:auto;right:auto;bottom:auto;z-index:5;display:flex;flex-direction:column;gap:4px;height:auto;margin-top:8px;padding:8px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s)}
+  html[data-eid-theme="dark"] .p-wrap>.eid-home-tabs{background:var(--eh-s);border-color:var(--eh-b)}
+  .p-wrap>.eid-home-tabs a{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;border-radius:12px;font-size:16px}
+  .p-wrap>.eid-home-tabs a:hover{background:var(--eh-s2)}
+  .p-wrap>.eid-home-tabs a:focus-visible{outline:3px solid var(--eh-g);outline-offset:2px}
+  .p-wrap>.eid-home-tabs a.on{background:var(--eh-tint);color:var(--eh-gt)}
+  .p-wrap>.eid-home-tabs a.on::before{top:10px;bottom:10px;left:0;right:auto;width:3px;height:auto;border-radius:0 3px 3px 0}
+
+  /* Home: card and buttons on the left, the rest on the right */
+  .p-wrap .eid-home{max-width:none;margin:0;padding-bottom:40px;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);column-gap:28px;align-items:start}
+  .p-wrap .eid-home-hd{grid-column:1/-1}
+  .p-wrap .eid-home-l{display:block;grid-column:1}
+  .p-wrap .eid-home-r{display:block;grid-column:2}
+  .p-wrap .eid-home-r>:first-child{margin-top:0}
+  .p-wrap .eid-home-apps-row{flex-wrap:wrap;overflow:visible}
+  .p-wrap .eid-more{max-width:none}
+
+  /* the other pages: a readable width, left aligned next to the menu */
+  .p-wrap .eid-mycard,.p-wrap .eid-security-view,.p-wrap .eid-profile-view,.p-wrap .eid-apps-view,.p-wrap .eid-emerg-view,.p-wrap .eid-lost-view{max-width:720px;margin:0;padding-bottom:40px}
+
+  /* the two old banners above the page: same width as the page */
+  #etelid-pass2-banner,#etelid-complete-profile-banner{max-width:1132px!important}
+}
+
+/* the two old banners: flat colours and readable text (were pale text on pale gold) */
+#etelid-pass2-banner,#etelid-complete-profile-banner{background:#FDF3D3!important;border:1px solid #B8860B!important}
+#etelid-pass2-banner div,#etelid-pass2-banner span,#etelid-complete-profile-banner div,#etelid-complete-profile-banner span{color:#061230!important;font-size:14px!important}
+#etelid-pass2-banner i,#etelid-complete-profile-banner i{color:#8A6100!important}
+#etelid-pass2-banner a,#etelid-complete-profile-banner a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px!important;background:#F6C22B!important;color:#061230!important;font-size:14px!important}
+#etelid-pass2-banner button,#etelid-complete-profile-banner button{min-height:44px;padding:0 16px!important;font-size:14px!important;border-color:#B8860B!important;color:#8A6100!important}
+html[data-eid-theme="dark"] #etelid-pass2-banner,html[data-eid-theme="dark"] #etelid-complete-profile-banner{background:#2C2715!important;border-color:#F6C22B!important}
+html[data-eid-theme="dark"] #etelid-pass2-banner div,html[data-eid-theme="dark"] #etelid-pass2-banner span,html[data-eid-theme="dark"] #etelid-complete-profile-banner div,html[data-eid-theme="dark"] #etelid-complete-profile-banner span{color:#EEF1F7!important}
+html[data-eid-theme="dark"] #etelid-pass2-banner i,html[data-eid-theme="dark"] #etelid-complete-profile-banner i,html[data-eid-theme="dark"] #etelid-pass2-banner button,html[data-eid-theme="dark"] #etelid-complete-profile-banner button{color:#F6C22B!important;border-color:#F6C22B!important}
