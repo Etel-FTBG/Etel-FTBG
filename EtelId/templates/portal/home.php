@@ -76,7 +76,7 @@ foreach ( $more_apps as $h_ma ) {
   </section>
 
   <section class="eid-home-apps" id="eid-apps">
-    <div class="eid-home-sec"><b>Your ETEL apps</b></div>
+    <div class="eid-home-sec"><b>Your ETEL apps</b><a href="#apps" onclick="return eidView('apps')">Connected apps</a></div>
     <div class="eid-home-apps-row">
       <?php foreach ( $h_apps as $a ) : $soon = in_array( $a[0], $h_soon, true ); ?>
       <a class="eid-app<?php echo $soon ? ' eid-app-soon' : ''; ?>" href="<?php echo $soon ? '#eid-apps' : esc_url( $a[3] ); ?>"<?php echo $soon ? ' aria-disabled="true"' : ' target="_blank" rel="noopener"'; ?>>
@@ -105,7 +105,7 @@ foreach ( $more_apps as $h_ma ) {
 <nav class="eid-home-tabs" aria-label="Etel-ID">
   <a class="on" data-view="home" href="#eid-home" onclick="return eidView('home')"><?php echo EtelID_UI::icon( 'home' ); ?><span>Home</span></a>
   <a data-view="card" href="#card" onclick="return eidView('card')"><?php echo EtelID_UI::icon( 'idcard' ); ?><span>Card</span></a>
-  <a data-view="apps" href="#eid-apps" onclick="return eidView('home','eid-apps')"><?php echo EtelID_UI::icon( 'grid' ); ?><span>Apps</span></a>
+  <a data-view="apps" href="#apps" onclick="return eidView('apps')"><?php echo EtelID_UI::icon( 'grid' ); ?><span>Apps</span></a>
   <a data-view="security" href="#security" onclick="return eidView('security')"><?php echo EtelID_UI::icon( 'shield' ); ?><span>Security</span></a>
   <a data-view="profile" href="#profile" onclick="return eidView('profile')"><?php echo EtelID_UI::icon( 'user' ); ?><span>Profile</span></a>
 </nav>

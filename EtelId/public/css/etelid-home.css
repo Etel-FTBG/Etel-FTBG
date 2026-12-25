@@ -29,6 +29,7 @@ html[data-eid-theme="dark"] body{background:#0D0F14}
 .eid-btn-gold{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:#F6C22B;color:#061230;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;flex:none}
 .eid-home-sec{display:flex;align-items:baseline;padding:18px 2px 0}
 .eid-home-sec b{font-size:20px}
+.eid-home-sec a{margin-left:auto;min-height:44px;display:inline-flex;align-items:center;font-size:14px;font-weight:700;color:var(--eh-gt);text-decoration:none}
 .eid-home-apps-row{display:flex;gap:10px;padding:10px 0 0;overflow-x:auto;scrollbar-width:none}
 .eid-home-apps-row::-webkit-scrollbar{display:none}
 .eid-app{flex:none;width:72px;min-height:44px;text-align:center;font-size:13px;color:var(--eh-t);text-decoration:none}

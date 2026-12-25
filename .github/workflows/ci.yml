@@ -100,6 +100,8 @@ jobs:
         run: php EtelId/tests/premium_i4_unit.php
       - name: EtelId Premium I5 Profile and privacy unit test
         run: php EtelId/tests/premium_i5_unit.php
+      - name: EtelId Premium I6 Connected apps and access log unit test
+        run: php EtelId/tests/premium_i6_unit.php
 
   etelpay:
     runs-on: ubuntu-latest
