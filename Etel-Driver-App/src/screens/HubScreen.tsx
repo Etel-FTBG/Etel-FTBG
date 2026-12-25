@@ -1,18 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert as RNAlert, BackHandler, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert as RNAlert, BackHandler, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Text, translate } from '../i18n';
+import { translate } from '../i18n';
 import { useTheme } from '../theme/ThemeContext';
-import { font } from '../theme/fonts';
 import { RootStackParamList } from '../navigation/types';
 import { HUB_APPS, HubApp, hubVisible } from '../hub/apps';
 import { useHubConfig } from '../hub/appConfig';
 import { homeApps, liveLines, showOnlineCard } from '../hub/home';
 import { goOfflineEverywhere, goOnlineEverywhere, goOnlinePreview } from '../hub/masterOnline';
 import HubBanner from '../components/HubBanner';
-import SlideToConfirm from '../components/SlideToConfirm';
+import WorkCard from '../components/WorkCard';
 import AppUpdateCard from '../components/AppUpdateCard';
 import SignedOutHome from '../components/SignedOutHome';
 import CompaniesCard from '../components/CompaniesCard';
@@ -24,7 +23,7 @@ import AccountTab from '../components/AccountTab';
 import HelpScreen from './HelpScreen';
 import { success, tap } from '../utils/haptics';
 import { isOnline, subscribeOnline } from '../online/onlineState';
-import { getCounts, refreshCounts, subscribeCounts } from '../online/liveCounts';
+import { getCounts, hasCounts, refreshCounts, subscribeCounts } from '../online/liveCounts';
 import { canGoOnline, canOpen, useSession } from '../hub/session';
 import { checkForUpdate } from '../updates/updater';
 import { useMemberships } from '../hub/memberships';
@@ -62,13 +61,17 @@ export default function HubScreen({ navigation }: Props) {
     }, [tab])
   );
 
-  // The green line uses the same server counts as the golden light (hub_counts). Asked again while this screen is in front.
+  // The green line and the card of people who work use the same server counts as the golden light (hub_counts). Asked again while this screen is in front.
   const [counts, setCounts] = useState(getCounts());
+  const [countsKnown, setCountsKnown] = useState(hasCounts());
   useEffect(() => subscribeCounts(setCounts), []);
   useFocusEffect(
     useCallback(() => {
       if (!session?.id) return;
-      const ask = () => refreshCounts(true).then(setCounts);
+      const ask = () => refreshCounts(true).then((c) => {
+        setCounts(c);
+        setCountsKnown(hasCounts());
+      });
       ask();
       const timer = setInterval(ask, 30000);
       return () => clearInterval(timer);
@@ -142,46 +145,7 @@ export default function HubScreen({ navigation }: Props) {
   const ride = byKey('ride');
   const canRide = !!ride && ride.status === 'live' && hubVisible(ride, session.role) && canOpen('ride', session.role);
   const onlineCard = showOnlineCard(session.role, online) ? (
-      <View style={[styles.card, { backgroundColor: online ? p.okBg : p.surface, borderColor: online ? p.ok : p.border }]}>
-        <View style={styles.cardHead}>
-          <View style={[styles.dot, { backgroundColor: online ? p.ok : p.textMuted }]} />
-          <Text style={[styles.cardTitle, { color: p.text }]}>{online ? 'You are online' : working ? 'Go online everywhere' : 'Try going online'}</Text>
-        </View>
-        <Text style={[styles.cardSub, { color: p.textSecondary }]}>
-          {!working
-            ? online
-              ? 'The golden light shows while you use other apps, with your real counts (your own trips and orders).'
-              : 'Your account is not a driver, courier or service giver, so the golden light counts only your own live trip and your orders on the way.'
-            : online
-              ? where.length
-                ? translate('Online in: ') + where.map((w) => translate(w)).join(', ')
-                : 'The golden ETEL light shows while you use other apps.'
-              : 'One slide puts you online in every ETEL company you belong to.'}
-        </Text>
-        <View style={styles.slider}>
-          {busy ? (
-            <ActivityIndicator color={p.gold} />
-          ) : online ? (
-            <SlideToConfirm
-              key="offline"
-              label={translate('Slide to go offline')}
-              onConfirm={goOffline}
-              trackColor={'rgba(229,72,77,0.22)'}
-              thumbColor={'#E5484D'}
-              textColor={p.text}
-            />
-          ) : (
-            <SlideToConfirm
-              key="online"
-              label={translate('Slide to go online')}
-              onConfirm={goOnline}
-              trackColor={p.surfaceAlt}
-              thumbColor={p.gold}
-              textColor={p.text}
-            />
-          )}
-        </View>
-      </View>
+    <WorkCard working={working} online={online} busy={busy} where={where} counts={countsKnown ? counts : null} onOnline={goOnline} onOffline={goOffline} />
   ) : null;
 
   const openApp = (key: string) => {
@@ -224,10 +188,4 @@ export default function HubScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: 16, paddingBottom: 24 },
-  card: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 12 },
-  cardHead: { flexDirection: 'row', alignItems: 'center' },
-  dot: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
-  cardTitle: { fontSize: 18, lineHeight: 27, fontFamily: font.bold },
-  cardSub: { marginTop: 6, marginBottom: 14, lineHeight: 20, fontSize: 13, fontFamily: font.regular },
-  slider: { minHeight: 60, justifyContent: 'center' },
 });

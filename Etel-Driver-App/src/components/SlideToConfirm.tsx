@@ -10,6 +10,8 @@ interface Props {
   trackColor?: string;
   thumbColor?: string;
   textColor?: string;
+  iconColor?: string;
+  fontFamily?: string; // a bold custom font (never with fontWeight)
 }
 
 const THUMB_SIZE = 52;
@@ -26,6 +28,8 @@ export default function SlideToConfirm({
   trackColor = colors.surface3,
   thumbColor = colors.gold,
   textColor = colors.text,
+  iconColor = colors.bg,
+  fontFamily,
 }: Props) {
   const [trackWidth, setTrackWidth] = useState(0);
   const pan = useRef(new Animated.Value(0)).current;
@@ -78,12 +82,12 @@ export default function SlideToConfirm({
       style={[styles.track, { backgroundColor: trackColor, opacity: disabled ? 0.5 : 1 }]}
       onLayout={handleLayout}
     >
-      <Animated.Text style={[styles.label, { color: textColor, opacity }]}>{label}</Animated.Text>
+      <Animated.Text style={[fontFamily ? [styles.ownFont, { fontFamily }] : styles.label, { color: textColor, opacity }]}>{label}</Animated.Text>
       <Animated.View
         style={[styles.thumb, { backgroundColor: thumbColor, transform: [{ translateX: pan }] }]}
         {...panResponder.panHandlers}
       >
-        <Ionicons name="arrow-forward" size={22} color={colors.bg} />
+        <Ionicons name="arrow-forward" size={22} color={iconColor} />
       </Animated.View>
     </View>
   );
@@ -98,6 +102,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   label: { fontWeight: '600', fontSize: 15, position: 'absolute' },
+  ownFont: { fontSize: 15, position: 'absolute' },
   thumb: {
     position: 'absolute',
     left: 4,
