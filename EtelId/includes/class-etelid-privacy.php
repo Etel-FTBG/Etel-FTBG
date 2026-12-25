@@ -4,9 +4,9 @@
  * READ ONLY and display only: it changes nothing about what the public verify page, the NFC pages or the
  * services show. Every line of the table is checked against the real code by tests/premium_i5_unit.php,
  * so it cannot drift away from the truth.
- *   public    = the public verify page (anyone with the Etel-ID or QR): 'full', '' (hidden) or a short text for partly hidden
+ *   public    = the public verify page (anyone with the Etel-ID or QR): 'full' or '' (hidden). Since I7: name, photo, Etel-ID only
  *   apps      = the ETEL apps through the service / KYC answer: 'full' or ''
- *   nfc       = the card a signed-in member sees after tapping your NFC card and typing their own password: 'full' or ''
+ *   nfc       = the card a signed-in member (not you) sees after tapping your NFC card: the public card, so name, photo, Etel-ID only
  *   emergency = only if the member switches on emergency info
  * PHP 5.6 compatible, ASCII only.
  *
@@ -22,19 +22,19 @@ class EtelID_Privacy {
 
     public static function rows() {
         return array(
-            self::r( 'name',        'Full name',        'full',          'full', 'full' ),
-            self::r( 'photo',       'Photo',            'full',          'full', 'full' ),
-            self::r( 'etel_id',     'Etel-ID',          'full',          'full', 'full' ),
-            self::r( 'phone',       'Phone',            'last 3 digits', 'full', 'full' ),
-            self::r( 'email',       'Email',            '',              'full', '' ),
-            self::r( 'dob',         'Date of birth',    'year only',     'full', 'full' ),
-            self::r( 'sex',         'Sex',              'full',          'full', 'full' ),
-            self::r( 'nationality', 'Nationality',      'full',          'full', 'full' ),
-            self::r( 'region',      'Region and city',  'full',          '',     'full' ),
-            self::r( 'fin',         'National ID (FIN)', 'last 4 digits', 'full', 'full' ),
-            self::r( 'blood',       'Blood type',       '',              '',     'full' ),
-            self::r( 'company',     'Company and role', 'full',          'full', 'full' ),
-            self::r( 'emergency',   'Emergency info',   '',              '',     '', true ),
+            self::r( 'name',        'Full name',        'full', 'full', 'full' ),
+            self::r( 'photo',       'Photo',            'full', 'full', 'full' ),
+            self::r( 'etel_id',     'Etel-ID',          'full', 'full', 'full' ),
+            self::r( 'phone',       'Phone',            '',     'full', '' ),
+            self::r( 'email',       'Email',            '',     'full', '' ),
+            self::r( 'dob',         'Date of birth',    '',     'full', '' ),
+            self::r( 'sex',         'Sex',              '',     'full', '' ),
+            self::r( 'nationality', 'Nationality',      '',     'full', '' ),
+            self::r( 'region',      'Region and city',  '',     '',     '' ),
+            self::r( 'fin',         'National ID (FIN)', '',    'full', '' ),
+            self::r( 'blood',       'Blood type',       '',     '',     '' ),
+            self::r( 'company',     'Company and role', '',     'full', '' ),
+            self::r( 'emergency',   'Emergency info',   '',     '',     '', true ),
         );
     }
 

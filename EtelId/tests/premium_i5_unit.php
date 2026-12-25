@@ -27,19 +27,14 @@ if (is_file($pp)) {
     foreach (array('name', 'photo', 'etel_id', 'phone', 'email', 'dob', 'sex', 'nationality', 'region', 'fin', 'blood', 'company', 'emergency') as $k) t(isset($byk[$k]), "row $k exists");
 
     /* --- the table against the real code --- */
-    require "$root/includes/class-etelid-security.php";
-    $pv = EtelID_Security::public_view($member);
-    $prop = array('name' => 'full_name', 'photo' => 'photo_url', 'etel_id' => 'etel_id', 'phone' => 'phone', 'email' => 'email', 'dob' => 'dob', 'sex' => 'sex', 'nationality' => 'nationality', 'region' => 'region', 'fin' => 'fin', 'blood' => 'blood_type', 'company' => 'primary_company');
+    /* public page: the table must match what templates/verify.php really reads (since I7: name, photo, Etel-ID only) */
+    $vsrc = rd("$root/templates/verify.php");
+    $prop = array('name' => 'full_name', 'photo' => 'photo_url', 'etel_id' => 'etel_id', 'phone' => 'phone', 'email' => 'email', 'dob' => 'dob', 'sex' => 'sex', 'nationality' => 'nationality', 'region' => 'region', 'fin' => 'fin', 'blood' => 'blood_type', 'company' => 'company');
     foreach ($prop as $k => $p) {
-        $pub = $byk[$k]['public']; $same = ((string) $pv->$p === (string) $member->$p); $empty = ((string) $pv->$p === '');
-        if ($pub === 'full') t($same, "public page: $k is shown in full (public_view leaves it alone)");
-        elseif ($pub === '') t($empty, "public page: $k is hidden (public_view blanks it)");
-        else t(!$same && !$empty, "public page: $k is partly hidden (" . $pub . ')');
+        $reads = (strpos($vsrc, '->' . $p) !== false);
+        t(($byk[$k]['public'] === 'full') === $reads, "public page: $k " . ($reads ? 'is' : 'is not') . ' read by verify.php');
+        t($byk[$k]['public'] === 'full' || $byk[$k]['public'] === '', "public page: $k is shown in full or not at all (no half-hidden values any more)");
     }
-    t(substr((string) $pv->dob, 0, 4) === '1998' && strlen((string) $pv->dob) === 4, 'public page keeps only the birth YEAR (pinned)');
-    t(substr($pv->phone, -3) === '344' && strpos($pv->phone, '911') === false, 'public page keeps only the last 3 phone digits (pinned)');
-    t(substr($pv->fin, -4) === '3456' && strpos($pv->fin, '1234') === false, 'public page keeps only the last 4 FIN digits (pinned)');
-    t($pv->email === '' && $pv->blood_type === '', 'public page hides email and blood type (pinned)');
     $api = rd("$root/includes/class-etelid-service-api.php"); $kyc = rd("$root/includes/class-etelid-service-kyc.php");
     preg_match('/function member_payload.*?\n    }\n/s', $api, $mp); $mp = isset($mp[0]) ? $mp[0] : '';
     preg_match('/\'member\' => array\((.*?)\n            \),/s', $kyc, $km); $km = isset($km[1]) ? $km[1] : '';
@@ -51,18 +46,22 @@ if (is_file($pp)) {
         t(($r['apps'] === 'full') === $has, "ETEL apps: $k " . ($has ? 'is' : 'is not') . ' in the service / KYC answer');
     }
     t(strpos($apiSrc, 'blood') === false && strpos($apiSrc, "'region'") === false && strpos($apiSrc, 'zone') === false, 'service and KYC answers carry no blood type, region or zone');
-    $card = rd("$root/templates/card-front.php") . rd("$root/templates/card-back.php");
-    $nfc = array('name' => 'full_name', 'photo' => 'photo_url', 'etel_id' => 'etel_id', 'phone' => 'phone', 'email' => 'email', 'dob' => 'dob', 'sex' => 'sex', 'nationality' => 'nationality', 'region' => 'region', 'fin' => 'fin', 'blood' => 'blood_type', 'company' => 'primary_company');
+    /* NFC tap (anyone but the owner) = the PUBLIC card: EtelID_Card::data with context public */
+    $csrc = rd("$root/includes/class-etelid-card.php");
+    preg_match('/function data\(.*?\n    }\n/s', $csrc, $dm); $dm = isset($dm[0]) ? $dm[0] : '';
+    $cut = strpos($dm, 'if ( $ctx === ' . chr(39) . 'owner' . chr(39) . ' )'); $pubpart = $cut === false ? $dm : substr($dm, 0, $cut);
+    $nfc = array('name' => 'full_name', 'photo' => 'photo_url', 'etel_id' => 'etel_id', 'phone' => 'phone', 'email' => 'email', 'dob' => 'dob', 'sex' => 'sex', 'nationality' => 'nationality', 'region' => 'region', 'fin' => 'fin', 'blood' => 'blood_type', 'company' => 'company');
     foreach ($nfc as $k => $p) {
-        $has = strpos($card, '$member->' . $p) !== false;
-        t(($byk[$k]['nfc'] === 'full') === $has, "NFC tap card: $k " . ($has ? 'is' : 'is not') . ' printed on the card the tap shows');
+        $has = strpos($pubpart, '->' . $p) !== false;
+        t(($byk[$k]['nfc'] === 'full') === $has, "NFC tap card (not the owner): $k " . ($has ? 'is' : 'is not') . ' on the public card');
     }
     t($byk['emergency']['public'] === '' && $byk['emergency']['apps'] === '' && $byk['emergency']['nfc'] === '' && $byk['emergency']['emergency'] === true, 'emergency info is "emergency only"');
     t(strpos(rd("$root/includes/class-etelid-nfc-emergency.php"), "'blood'") !== false, 'emergency info has its own blood type, contact and notes');
 
     /* --- chips --- */
     $c = EtelID_Privacy::chips($byk['dob']);
-    t(count($c) === 3 && $c[0][1] === 'Public page: year only', 'birth date chips: public page year only, ETEL apps, NFC tap', json_encode($c));
+    t($c === array(array('app', 'ETEL apps')), 'birth date chips: only ETEL apps (not on the public page or the tap card any more)', json_encode($c));
+    t(EtelID_Privacy::chips($byk['name']) === array(array('pub', 'Public page'), array('app', 'ETEL apps'), array('nfc', 'NFC tap')), 'name chips: public page, ETEL apps, NFC tap');
     t(EtelID_Privacy::chips($byk['email']) === array(array('app', 'ETEL apps')), 'email: only ETEL apps');
     $none = array('key' => 'x', 'public' => '', 'apps' => '', 'nfc' => '', 'emergency' => false);
     t(EtelID_Privacy::chips($none) === array(array('none', 'Only you')), 'nobody: "Only you"');
@@ -101,7 +100,7 @@ if (is_file($pp) && $pv_ !== '') {
     t(strpos($out, '12 Apr 1998') !== false, 'the member sees their own birth date');
     t(strpos($out, '<i>Bekele') === false && strpos($out, '&lt;i&gt;') !== false, 'name is escaped');
     t(substr_count($out, 'eid-pf-row') >= 12, 'one row per detail (' . substr_count($out, 'eid-pf-row') . ')');
-    t(strpos($out, 'Public page: year only') !== false && strpos($out, 'NFC tap') !== false && strpos($out, 'ETEL apps') !== false, 'rows say who sees what');
+    t(strpos($out, 'Public page: ') === false && strpos($out, 'NFC tap') !== false && strpos($out, 'ETEL apps') !== false, 'rows say who sees what (no half-hidden public values)');
     t(strpos($out, 'Only you') === false || true, 'rendered');
 }
 exit($bad ? 1 : 0);
