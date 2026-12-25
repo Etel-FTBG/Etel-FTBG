@@ -30,7 +30,7 @@ ob_start();
 .thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--dark-border);background:rgba(255,255,255,.05)}
 .thumb-ph{width:40px;height:40px;border-radius:8px;border:1px solid var(--dark-border);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;color:var(--dark-muted);font-size:15px;flex-shrink:0}
 .btn-xs{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:opacity .12s;text-decoration:none}
-.btn-gold-xs{background:linear-gradient(135deg,var(--gold-br),var(--gold));color:#1A1A2E}
+.btn-gold-xs{background:var(--g2,#B8860B);color:#1A1A2E}
 .btn-ghost-xs{background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.2)}
 .btn-danger-xs{background:rgba(231,76,60,.12);color:var(--red);border:1px solid rgba(231,76,60,.2)}
 .btn-xs:hover{opacity:.8}

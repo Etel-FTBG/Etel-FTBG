@@ -223,6 +223,9 @@ jobs:
       - name: Market E11 the rest of the seller panel
         run: php EtelGebeya/tests/market_e11_unit.php
 
+      - name: Market E12 admin pages
+        run: php EtelGebeya/tests/market_e12_unit.php
+
   etelerp:
     runs-on: ubuntu-latest
     steps:

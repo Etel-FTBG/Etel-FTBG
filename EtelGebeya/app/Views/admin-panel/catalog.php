@@ -21,7 +21,7 @@ ob_start();
 .ag-txt{resize:vertical;min-height:60px}
 .ag-sel option{background:#0A0A1A}
 .btn-xs{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;border:none;transition:opacity .12s;text-decoration:none}
-.btn-gold-xs{background:linear-gradient(135deg,var(--gold-br),var(--gold));color:#1A1A2E}
+.btn-gold-xs{background:var(--g2,#B8860B);color:#1A1A2E}
 .btn-ghost-xs{background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.2)}
 .btn-danger-xs{background:rgba(231,76,60,.12);color:var(--red);border:1px solid rgba(231,76,60,.2)}
 .btn-xs:hover{opacity:.8}

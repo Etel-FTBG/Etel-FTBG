@@ -339,7 +339,7 @@ final class AdminController
         );
 
         $this->render('admin-panel/payments',
-            compact('orders', 'filter', 'page', 'total', 'summary'));
+            compact('orders', 'filter', 'page', 'total', 'summary') + ['flash' => $this->auth->takeFlash()]);
     }
 
     /**
@@ -399,13 +399,15 @@ final class AdminController
             "SELECT COUNT(*) FROM users WHERE $where", $params) ?? 0);
 
         $users = $this->db->fetchAll(
-            "SELECT id, full_name, email, phone, role, created_at
+            "SELECT id, full_name, email, phone, created_at,
+                    (SELECT ur.role FROM user_roles ur WHERE ur.user_id = users.id
+                      ORDER BY CASE ur.role WHEN 'admin' THEN 0 WHEN 'vendor' THEN 1 WHEN 'courier' THEN 2 ELSE 3 END LIMIT 1) AS role
              FROM users WHERE $where ORDER BY id DESC
              LIMIT {$this->perPage} OFFSET {$this->offset($page)}",
             $params);
 
         $this->render('admin-panel/users',
-            compact('users', 'search', 'page', 'total'));
+            compact('users', 'search', 'page', 'total') + ['flash' => $this->auth->takeFlash()]);
     }
 
     // -------------------------------------------------------

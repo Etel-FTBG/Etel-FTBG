@@ -63,13 +63,14 @@ foreach (array('name_en', 'name_am', 'price', 'compare_price', 'stock_qty', 'is_
     eg_ok(strpos($html, 'name="' . $f . '"') !== false, "field $f");
 }
 
-echo "Admin panel unchanged, Amharic\n";
+echo "Amharic and the layout\n";
 $am = json_decode(file_get_contents(eg_root() . '/app/Views/i18n/am.json'), true);
 $en = json_decode(file_get_contents(eg_root() . '/app/Views/i18n/en.json'), true);
 foreach (array('k.sales_today', 'k.yesterday', 'k.to_pack', 'k.low', 'k.ready', 'k.add', 'k.supplier', 'k.deal', 'k.sent', 'k.done', 'k.home', 'k.shop') as $k) {
     eg_ok(!empty($en[$k]) && !empty($am[$k]), "text $k in English and Amharic");
 }
 $dark = file_get_contents(eg_root() . '/app/Views/_layouts/dark.php');
-eg_ok(preg_match("#roleLabel === 'vendor'\s*\)[^\n]*market-e10\.css#", $dark) === 1, 'only the seller panel loads the new style');
+// E12: the admin panel shares the panel style now, the courier panel does not.
+eg_ok(preg_match('#isPanel = \$roleLabel === \'vendor\' \|\| \$roleLabel === \'admin\';#', $dark) === 1 && preg_match('#if \(\$isPanel\): \?>[^\n]*market-e10\.css#', $dark) === 1, 'only the seller and admin panels load the panel style');
 
 eg_done();

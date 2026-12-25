@@ -1,0 +1,42 @@
+/* E12: the admin pages. market-e10.css and market-e11.css load first (same panel style). */
+body.eg-admin .dash-content :is(.ag-bar-title, .page-title, td b, .kpi-val, .stat-val) { color: var(--k-text) !important; }
+body.eg-admin .dash-content .ag-bar-title { font-size: 20px !important; }
+body.eg-admin .dash-content :is(.ag-card, .data-section, .card, .kpi-card, .stat-card, .set-card, .form-card) { background: var(--k-card) !important; border: 1px solid var(--k-line) !important; border-radius: 16px !important; box-shadow: none !important; }
+/* Every word at least 13px and readable on its own box. */
+body.eg-admin .dash-content :is(div, p, a, span, label, th, td, button, input, select, textarea, li, small, strong, code, summary) { font-size: max(13px, 1em); letter-spacing: 0; }
+body.eg-admin .dash-content [style*="font-size:1"]:not([style*="font-size:18"]):not([style*="font-size:16"]), body.eg-admin .dash-content [style*="font-size:.7"], body.eg-admin .dash-content [style*="font-size:9"] { font-size: 13px !important; }
+body.eg-admin .dash-content :is(.badge, .btn-xs, .pg-link, th, .status-pill, .sp) { font-size: 13px !important; text-transform: none !important; }
+body.eg-admin .dash-content :is(th, label, .empty-s, p, small), body.eg-admin .dash-content [style*="--dark-muted"], body.eg-admin .dash-content td { color: var(--k-sub) !important; }
+body.eg-admin .dash-content :is(td[style*="--dark-text"], .prod-name, td strong) { color: var(--k-text) !important; }
+body.eg-admin .dash-content [style*="--gold"], body.eg-admin .dash-content [style*="color:#D4AF37"] { color: var(--k-gold-ink) !important; }
+body.eg-admin .dash-content [style*="color:#fff"], body.eg-admin .dash-content [style*="color: #fff"] { color: var(--k-text) !important; }
+body.eg-admin .dash-content :is(.badge, .status-pill, .sp) { background: var(--k-field) !important; border: 1px solid var(--k-line) !important; color: var(--k-text) !important; }
+body.eg-admin .dash-content :is(.badge-paid, .badge-active, .badge-delivered) { border-color: #2E9E6B !important; }
+body.eg-admin .dash-content :is(.badge-unpaid, .badge-pending, .badge-new) { border-color: #B8860B !important; }
+body.eg-admin .dash-content :is(.badge-cancelled, .badge-suspended, .badge-rejected) { border-color: #D64545 !important; }
+
+/* Fields and buttons */
+body.eg-admin .dash-content :is(.btn-xs, .btn, .pg-link, button) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; border-radius: 12px !important; font-weight: 700; box-shadow: none !important; }
+body.eg-admin .dash-content :is(.btn-xs, .btn, .pg-link):not([class*="gold"]):not([class*="primary"]) { background: var(--k-card) !important; border: 1px solid var(--k-line) !important; color: var(--k-text) !important; padding: 0 14px; }
+body.eg-admin .dash-content :is([class*="btn-gold"]:not([class*="ghost"]), .btn-primary) { background: #F6C22B !important; color: #061230 !important; border: 0 !important; padding: 0 16px; }
+body.eg-admin .dash-content [class*="danger"] { color: #FF8A80 !important; border-color: #D64545 !important; }
+html[data-theme="light"] body.eg-admin .dash-content [class*="danger"] { color: #B3261E !important; }
+body.eg-admin .dash-content a:not([class]) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--k-gold-ink) !important; }
+body.eg-admin .dash-content a.page-title, body.eg-admin .dash-content :is(.qa-btn, a[class*="card"]) { color: var(--k-text) !important; }
+
+/* Phones: one column; wide tables scroll inside their own box. */
+@media (max-width: 768px) {
+  body.eg-admin .dash-content :is(.ag-card, .data-section, .table-wrap) { overflow-x: auto !important; max-width: 100%; }
+  body.eg-admin .dash-content [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+  body.eg-admin .dash-content :is(form, .ag-inp, .ag-sel) { flex-wrap: wrap; max-width: 100%; }
+  body.eg-admin .dash-content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]), select, textarea) { width: 100%; min-width: 0; }
+  body.eg-admin .dash-content td { white-space: nowrap; }
+}
+/* Small green and code text read clearly in both themes. */
+body.eg-admin .dash-content [style*="--green"] { color: #4CC796 !important; }
+html[data-theme="light"] body.eg-admin .dash-content [style*="--green"] { color: #0F7552 !important; }
+body.eg-admin .dash-content code { color: var(--k-text) !important; background: var(--k-field) !important; }
+/* Dashboard numbers stay big. */
+body.eg-admin .dash-content .ag-stat-val { font-size: 28px !important; color: var(--k-text) !important; }
+body.eg-admin .dash-content .ag-stat-val[style] { font-size: 20px !important; color: var(--k-gold-ink) !important; }
+body.eg-admin .dash-content .ag-stat-lbl { color: var(--k-sub) !important; }

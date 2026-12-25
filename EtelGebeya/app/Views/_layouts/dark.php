@@ -44,10 +44,12 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <script src="<?= View::asset('js/etel-display-settings.js') ?>?v=1.4" data-ns="gebeya" data-fab="off" defer></script>
   <link rel="stylesheet" href="<?= View::asset('css/market-e0.css') ?>?v=1">
   <link rel="stylesheet" href="<?= View::asset('css/market-e1-fonts.css') ?>?v=1">
-<?php if ($roleLabel === 'vendor'): ?>  <link rel="stylesheet" href="<?= View::asset('css/market-e10.css') ?>?v=1">
+<?php $isPanel = $roleLabel === 'vendor' || $roleLabel === 'admin'; ?>
+<?php if ($isPanel): ?>  <link rel="stylesheet" href="<?= View::asset('css/market-e10.css') ?>?v=1">
   <link rel="stylesheet" href="<?= View::asset('css/market-e11.css') ?>?v=1">
+<?php endif; ?><?php if ($roleLabel === 'admin'): ?>  <link rel="stylesheet" href="<?= View::asset('css/market-e12.css') ?>?v=1">
 <?php endif; ?></head>
-<body<?= $roleLabel === 'vendor' ? ' class="eg-seller"' : '' ?>>
+<body<?= $isPanel ? ' class="eg-seller' . ($roleLabel === 'admin' ? ' eg-admin' : '') . '"' : '' ?>>
 
 <?php require_once __DIR__ . '/_etel_more.php'; ?>
 <div class="dash-wrapper">
@@ -166,6 +168,9 @@ document.querySelectorAll('.nav-item').forEach(el => {
 <?php $sellerMore = '';
 if ($roleLabel === 'vendor') {
     require __DIR__ . '/../vendor/_tabs.php';
+}
+if ($roleLabel === 'admin') {
+    require __DIR__ . '/../admin-panel/_tabs.php';
 }
 ?>
 <?= eg_more_sheet($sellerMore) ?>
