@@ -99,14 +99,14 @@
 <body>
 <div id="app">
 
-  <!-- Header -->
+
   <div class="ep-header safe-top">
     <button class="ep-header-back" onclick="EP_CORE.nav('profile')">←</button>
     <span class="ep-header-title">Admin Panel</span>
     <div class="ep-theme-slot"></div>
   </div>
 
-  <!-- Tabs -->
+
   <div class="admin-tabs">
     <button class="admin-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
     <button class="admin-tab"        onclick="switchTab('users')">👥 Users</button>
@@ -122,7 +122,7 @@
 
   <div class="ep-body">
 
-    <!-- ══ DASHBOARD ══ -->
+  
     <div class="admin-panel active" id="panel-dashboard">
       <div class="ep-stat-grid mb-16">
         <div class="ep-stat"><div class="ep-stat-label">Total Users</div>   <div class="ep-stat-value gold" id="st-users">—</div></div>
@@ -134,14 +134,14 @@
       <div id="dash-tx" class="ep-tx-list"><div class="ep-empty"><div class="ep-dots"><span></span><span></span><span></span></div></div></div>
     </div>
 
-    <!-- ══ USERS ══ -->
+  
     <div class="admin-panel" id="panel-users">
       <div class="ep-search mb-16"><span class="ep-search-icon">🔍</span><input type="text" id="user-search" placeholder="Search phone or name…" oninput="searchUsers()"></div>
       <div id="users-list"><div class="ep-empty"><div class="ep-dots"><span></span><span></span><span></span></div></div></div>
       <button class="ep-btn ep-btn-ghost" id="users-more" onclick="loadMoreUsers()" style="margin-top:14px;display:none">Load more</button>
     </div>
 
-    <!-- ══ TRANSACTIONS ══ -->
+  
     <div class="admin-panel" id="panel-transactions">
       <div class="ep-pills mb-16">
         <button class="ep-pill active" onclick="setTxFilter('all')">All</button>
@@ -977,5 +977,6 @@ async function deleteBackup(name){
 <script src="js/devpanel.js?v=2"></script>
 <script src="js/desktop-shell.js?v=2"></script>
 <script src="js/admin-desktop.js?v=2"></script>
+<script src="js/admin-accounts.js?v=1"></script>
 </body>
 </html>

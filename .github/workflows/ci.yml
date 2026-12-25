@@ -127,6 +127,8 @@ jobs:
         run: php Etel.Pay/tests/pay_y2_unit.php
       - name: ETEL Pay Y3 - the name check for a phone number, and the new Send page
         run: php Etel.Pay/tests/pay_y3_unit.php
+      - name: ETEL Pay Y4 - top up accounts come from Admin, none is made up
+        run: php Etel.Pay/tests/pay_y4_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest

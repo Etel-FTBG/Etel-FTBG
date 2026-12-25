@@ -1,0 +1,35 @@
+/* ETEL Pay Top up (P7). Header, summary and done screen come from ep-send.css. */
+.amt label { font-size: 14px; color: var(--t2); }
+.amt p { display: flex; justify-content: center; align-items: baseline; gap: 6px; }
+.amt input { width: 7.5ch; border: 0; border-bottom: 2px solid var(--b); background: transparent; text-align: center; font-size: 40px; font-weight: 700; outline: 0; }
+.amt input:focus { border-bottom-color: var(--gold-line); }
+.quick { margin-top: 10px; flex-wrap: wrap; }
+.ep2 .quick button.on { border-color: var(--gold-line); background: var(--tint); color: var(--gt); font-weight: 700; }
+.ways { padding: 2px 12px; }
+.way { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; cursor: pointer; }
+.way + .way { border-top: 1px solid var(--b); }
+.way[aria-disabled="true"] { cursor: default; }
+.way[aria-disabled="true"] .way-ic, .way[aria-disabled="true"] .way-t b { color: var(--t3); }
+.way[aria-disabled="true"] .way-r { visibility: hidden; }
+.way-ic { width: 40px; height: 40px; border-radius: 10px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; }
+.way-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.way-t b { font-size: 16px; }
+.way-t span { font-size: 13px; color: var(--t2); }
+.way-r { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--t3); flex: none; }
+.way.active .way-r { border: 7px solid var(--gold-line); }
+.soon { font-size: 13px; font-weight: 700; color: var(--t2); background: var(--bg); border-radius: 10px; padding: 2px 8px; white-space: nowrap; }
+.hint { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--t2); margin: 10px 0; }
+.hint .ic { width: 16px; height: 16px; }
+.steps { list-style: none; counter-reset: s; padding: 4px 12px; }
+.steps li { counter-increment: s; display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; font-size: 14px; }
+.steps li + li { border-top: 1px solid var(--b); }
+.steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--tint); color: var(--gt); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+.steps li > div { flex: 1; min-width: 0; }
+.acct { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.acct b { font-size: 20px; overflow-wrap: anywhere; }
+.ep2 .acct button, .ep2 .ref span { min-height: var(--tap); border-radius: 12px; border: 1px solid var(--b); background: var(--s); padding: 0 14px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; }
+.ep2 .ref { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; border-radius: 14px; border: 1.5px dashed var(--gold-line); background: var(--tint); padding: 8px 12px; cursor: pointer; }
+.ref b { font-size: 20px; letter-spacing: 1px; }
+#tu-instructions .btn-line { margin-top: 8px; }
+.done-ok.wait { background: var(--tint); color: var(--gt); }
+.done-p { font-size: 14px; color: var(--t2); margin: 8px 0 16px; }

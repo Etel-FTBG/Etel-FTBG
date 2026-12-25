@@ -61,12 +61,12 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
 
     pg = await open('topup', o);
     t('top up: Chapa is Coming soon' + id, (await pg.getAttribute('#m-chapa', 'aria-disabled')) === 'true' && await shown(pg, '#chapa-badge'));
-    await pg.click('#m-chapa');
+    await pg.click('#m-chapa', { force: true });   // a tap on a greyed row still arrives
     t('top up: Chapa cannot be chosen' + id, !(await pg.getAttribute('#m-chapa', 'class')).includes('active'));
     await pg.done();
   }
   const pg = await open('topup', { w: 390, theme: 'light', lang: 'en', chapa: true });
-  await pg.click('#m-chapa');
+  await pg.click('#m-chapa', { force: true });   // a tap on a greyed row still arrives
   t('top up: when the server says Chapa is live it can be chosen', (await pg.getAttribute('#m-chapa', 'class')).includes('active') && !(await shown(pg, '#chapa-badge')));
   await pg.done();
 

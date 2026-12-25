@@ -213,7 +213,7 @@ check('no emoji in the greeting', strpos($home, 'greet-name') !== false && !preg
 check('no "Ethiopia\'s digital wallet" claim', !preg_match('/Ethiopia(\'|\\\\\'|\x{2019})s (trusted )?digital|trusted digital/iu', $all) && strpos($all, "\xe1\x8b\xa8\xe1\x8a\xa2\xe1\x89\xb5\xe1\x8b\xae\xe1\x8c\xb5\xe1\x8b\xab \xe1\x8b\xb2\xe1\x8c\x82\xe1\x89\xb3\xe1\x88\x8d") === false);
 $tu = src('topup.html');
 check('Chapa says "Coming soon", not "INSTANT"', strpos($tu, '>INSTANT<') === false && preg_match('/id="m-chapa"[^>]*aria-disabled="true"/', $tu) && stripos($tu, 'Coming soon') !== false);
-check('Top up asks the server if Chapa is live', strpos($tu, 'ep_topup_options') !== false && strpos(src('api/ep_r2.php'), "case 'ep_topup_options'") !== false);
+check('Top up asks the server if Chapa is live', strpos($tu . src('js/topup.js'), 'ep_topup_options') !== false && strpos(src('api/ep_r2.php'), "case 'ep_topup_options'") !== false);
 $pt = src('css/pay-theme.css');
 check('the theme button is hidden unless it has its own place', preg_match('/#ep-theme-fab\s*\{\s*display:\s*none/', $pt) && strpos($pt, '.ep-theme-slot #ep-theme-fab') !== false);
 foreach (array('profile.html', 'login.html', 'admin.html') as $f) check("$f has a place for the theme button", strpos(src($f), 'ep-theme-slot') !== false);
