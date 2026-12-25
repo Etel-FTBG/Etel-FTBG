@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Alert as RNAlert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert as RNAlert, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Text, translate } from '../i18n';
+import { Text, translate, useLanguage } from '../i18n';
+import { font } from '../theme/fonts';
+import { PRIVACY_URL, TERMS_URL } from '../legal/links';
+import { Card, Label, Row } from './Rows';
 import { useTheme } from '../theme/ThemeContext';
 import { HubSession, ROLE_LABEL, hubSignOut } from '../hub/session';
 import { goOfflineEverywhere } from '../hub/masterOnline';
@@ -13,9 +16,10 @@ import { nextPageSize, PAGE_SIZE_LABEL, setPageSize, usePageSize } from '../hub/
 import { reloadOpenPages } from '../hub/webHost';
 import { useNavigation } from '@react-navigation/native';
 
-// Who is signed in, their role, the fingerprint-lock switch and sign out.
+// The Account page (approved picture A9): who is signed in, the app's settings, safety, and sign out.
 export default function ProfileCard({ session }: { session: HubSession }) {
-  const { p } = useTheme();
+  const { p, mode, toggle: toggleTheme } = useTheme();
+  const { lang, toggle: toggleLang } = useLanguage();
   const navigation = useNavigation<any>();
   const [lockOn, setLockOn] = useState(false);
   const [lockOk, setLockOk] = useState(false);
@@ -59,68 +63,56 @@ export default function ProfileCard({ session }: { session: HubSession }) {
   }
 
   const initial = (session.name || '?').trim().charAt(0).toUpperCase();
+  const sw = (on: boolean, run: () => void, label: string) => (
+    <Switch value={on} onValueChange={run} trackColor={{ false: p.border, true: p.ok }} thumbColor="#FFFFFF" accessibilityLabel={translate(label)} />
+  );
+  const legal = (url: string, title: string) => navigation.navigate('WebApp', { appKey: 'id', url, title });
   return (
-    <View style={[styles.card, { backgroundColor: p.surface, borderColor: p.border }]}>
-      <View style={styles.row}>
-        <View style={[styles.avatar, { backgroundColor: p.gold }]}>
-          <Text style={[styles.avatarText, { color: p.mode === 'dark' ? '#0a0703' : '#FFFFFF' }]}>{initial}</Text>
+    <View>
+      <View style={[styles.who, { backgroundColor: p.navy }]}>
+        <View style={[styles.avatar, { borderColor: p.goldFill }]}>
+          <Text style={[styles.initial, { color: p.goldFill }]}>{initial}</Text>
         </View>
-        <View style={styles.who}>
-          <Text style={[styles.name, { color: p.text }]} numberOfLines={1}>{session.name}</Text>
-          <Text style={[styles.meta, { color: p.textSecondary }]} numberOfLines={1}>
-            {translate(ROLE_LABEL[session.role] || session.role)}{session.etelId ? '  ·  ' + session.etelId : ''}
+        <View style={styles.words}>
+          <Text style={styles.name} numberOfLines={1}>{session.name}</Text>
+          <Text style={styles.meta} numberOfLines={1}>
+            {translate(ROLE_LABEL[session.role] || session.role)}{session.etelId ? ' · ' + session.etelId : ''}
           </Text>
         </View>
-        <Pressable onPress={signOut} style={[styles.out, { borderColor: p.border }]} accessibilityLabel="Sign out">
-          <Ionicons name="log-out-outline" size={18} color={p.textSecondary} />
-        </Pressable>
       </View>
-      <Pressable onPress={() => navigation.navigate('Devices')} style={[styles.lockRow, { borderTopColor: p.borderSoft }]} accessibilityRole="button" accessibilityLabel="Signed-in devices">
-        <Ionicons name="phone-portrait-outline" size={20} color={p.gold} />
-        <Text style={[styles.lockText, { color: p.text }]}>Signed-in devices</Text>
-        <Ionicons name="chevron-forward" size={18} color={p.textMuted} />
+
+      <Label>App</Label>
+      <Card>
+        <Row icon="globe-outline" title="Language" value={lang === 'am' ? 'አማርኛ' : 'English'} onPress={() => { tap(); toggleLang(); }} />
+        <Row icon="moon-outline" title="Dark mode" right={sw(mode === 'dark', () => { tap(); toggleTheme(); }, 'Dark mode')} />
+        <Row icon="search-outline" title="Page size" value={translate(PAGE_SIZE_LABEL[pageSize])} onPress={() => { tap(); setPageSize(nextPageSize(pageSize)); setTimeout(reloadOpenPages, 50); }} />
+        <Row icon="calendar-outline" title="Calendar" value={translate(cal === 'ethiopian' ? 'Ethiopian' : 'Gregorian')} onPress={() => { tap(); setCalendar(cal === 'ethiopian' ? 'gregorian' : 'ethiopian'); }} />
+        <Row icon="cellular-outline" title="Save mobile data" right={sw(lowOn, toggleLow, 'Save mobile data')} />
+      </Card>
+
+      <Label>Safety</Label>
+      <Card>
+        {lockOk ? <Row icon="finger-print" title="Fingerprint or face lock" right={sw(lockOn, toggleLock, 'Fingerprint or face lock')} /> : null}
+        <Row icon="phone-portrait-outline" title="Signed-in devices" onPress={() => navigation.navigate('Devices')} />
+        <Row icon="shield-checkmark-outline" title="Privacy policy" onPress={() => legal(PRIVACY_URL, 'Privacy policy')} />
+        <Row icon="document-text-outline" title="Terms of service" onPress={() => legal(TERMS_URL, 'Terms of service')} />
+      </Card>
+
+      <Pressable onPress={signOut} style={[styles.out, { borderColor: p.border, backgroundColor: p.surface }]} accessibilityRole="button" accessibilityLabel="Sign out">
+        <Ionicons name="log-out-outline" size={20} color={p.danger} />
+        <Text style={[styles.outText, { color: p.danger }]}>Sign out</Text>
       </Pressable>
-      <Pressable onPress={() => navigation.navigate('Help')} style={[styles.lockRow, { borderTopColor: p.borderSoft }]} accessibilityRole="button" accessibilityLabel="Help & Support">
-        <Ionicons name="help-circle-outline" size={20} color={p.gold} />
-        <Text style={[styles.lockText, { color: p.text }]}>Help & Support</Text>
-        <Ionicons name="chevron-forward" size={18} color={p.textMuted} />
-      </Pressable>
-      <Pressable onPress={toggleLow} style={[styles.lockRow, { borderTopColor: p.borderSoft }]} accessibilityRole="switch" accessibilityState={{ checked: lowOn }}>
-        <Ionicons name={lowOn ? 'cellular' : 'cellular-outline'} size={20} color={lowOn ? p.gold : p.textMuted} />
-        <Text style={[styles.lockText, { color: p.text }]}>Save mobile data</Text>
-        <Text style={[styles.lockState, { color: lowOn ? p.gold : p.textMuted }]}>{lowOn ? translate('On') : translate('Off')}</Text>
-      </Pressable>
-      <Pressable onPress={() => { tap(); setCalendar(cal === 'ethiopian' ? 'gregorian' : 'ethiopian'); }} style={[styles.lockRow, { borderTopColor: p.borderSoft }]} accessibilityRole="button" accessibilityLabel="Calendar">
-        <Ionicons name="calendar-outline" size={20} color={cal === 'ethiopian' ? p.gold : p.textMuted} />
-        <Text style={[styles.lockText, { color: p.text }]}>Calendar</Text>
-        <Text style={[styles.lockState, { color: cal === 'ethiopian' ? p.gold : p.textMuted }]}>{cal === 'ethiopian' ? translate('Ethiopian') : translate('Gregorian')}</Text>
-      </Pressable>
-      <Pressable onPress={() => { tap(); setPageSize(nextPageSize(pageSize)); setTimeout(reloadOpenPages, 50); }} style={[styles.lockRow, { borderTopColor: p.borderSoft }]} accessibilityRole="button" accessibilityLabel="Page size">
-        <Ionicons name="resize-outline" size={20} color={pageSize === 'normal' ? p.textMuted : p.gold} />
-        <Text style={[styles.lockText, { color: p.text }]}>Page size</Text>
-        <Text style={[styles.lockState, { color: pageSize === 'normal' ? p.textMuted : p.gold }]}>{translate(PAGE_SIZE_LABEL[pageSize])}</Text>
-      </Pressable>
-      {lockOk ? (
-        <Pressable onPress={toggleLock} style={[styles.lockRow, { borderTopColor: p.borderSoft }]} accessibilityRole="switch">
-          <Ionicons name={lockOn ? 'finger-print' : 'lock-open-outline'} size={20} color={lockOn ? p.gold : p.textMuted} />
-          <Text style={[styles.lockText, { color: p.text }]}>Fingerprint or face lock</Text>
-          <Text style={[styles.lockState, { color: lockOn ? p.gold : p.textMuted }]}>{lockOn ? translate('On') : translate('Off')}</Text>
-        </Pressable>
-      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 14, borderRadius: 20, borderWidth: 1, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 18, fontWeight: '800' },
-  who: { flex: 1, marginHorizontal: 12 },
-  name: { fontSize: 16, fontWeight: '700' },
-  meta: { fontSize: 12, marginTop: 2 },
-  out: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  lockRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTopWidth: 1 },
-  lockText: { flex: 1, marginLeft: 10, fontSize: 14 },
-  lockState: { fontSize: 13, fontWeight: '700' },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 14 },
+  avatar: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  initial: { fontSize: 18, fontFamily: font.bold },
+  words: { flex: 1 },
+  name: { color: '#FFFFFF', fontSize: 17, lineHeight: 26, fontFamily: font.bold },
+  meta: { color: '#C9D0E0', fontSize: 13, lineHeight: 20, fontFamily: font.regular },
+  out: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 52, borderRadius: 14, borderWidth: 1.5, marginTop: 12 },
+  outText: { fontSize: 16, lineHeight: 24, fontFamily: font.bold },
 });

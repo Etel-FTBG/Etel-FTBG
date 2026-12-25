@@ -1481,6 +1481,15 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
 - E6 next: Account, Devices, Help and Support in the same look.
 - Test: `tests/appBar.test.js`.
 
+### E6 done (25 Dec 2026, draft PR). E1 to E6 are all built.
+- Account (`components/ProfileCard.tsx`), Help, Devices, Support in the new look; shared pieces in `components/Rows.tsx`.
+- Common questions (`HELP_TOPICS` in `support/supportLogic.ts`) open a new support request with its title filled in.
+- New Amharic words go in `src/i18n/am_app.ts`.
+- Open questions for Dagi: a "Delete account" row on Account (the page exists: delivery/delete-account.html; Google Play asks for one in the app);
+  show Admin contacts before sign in (needs a small server change); may the old native driver screens be removed; an ETEL Driver logo;
+  still English in Amharic mode: "(1 new)", request status words, server messages.
+- Test: `tests/accountHelp.test.js`.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi

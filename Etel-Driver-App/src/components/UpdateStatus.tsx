@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import * as Updates from 'expo-updates';
 import { Text } from '../i18n';
 import { useTheme } from '../theme/ThemeContext';
+import { font } from '../theme/fonts';
 import { tap } from '../utils/haptics';
 import { checkForUpdate } from '../updates/updater';
 import { currentBuild } from '../updates/appUpdate';
@@ -34,5 +35,5 @@ export default function UpdateStatus() {
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', paddingVertical: 10 },
-  line: { fontSize: 11, textAlign: 'center', marginTop: 2 },
+  line: { fontSize: 13, lineHeight: 20, textAlign: 'center', marginTop: 2, fontFamily: font.regular },
 });

@@ -1,33 +1,43 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Text, TextInput, Alert, useLanguage } from '../i18n';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text, TextInput, Alert, translate, useLanguage } from '../i18n';
+import { ScreenHeader } from '../components/Rows';
+import { useSupportStyles } from './supportStyles';
 import { useCalendar } from '../calendar/calendarSetting';
 import { fmtStamp } from '../calendar/dateFormat';
-import { colors, typography } from '../theme/colors';
 import { useSession } from '../hub/session';
-import LightStatusIcons from '../components/LightStatusIcons';
-import GoldBoxCard from '../components/GoldBoxCard';
 import { SupMessage, SupMeta, SupTicket, supClose, supCreate, supGet, supMeta, supMyTickets, supRate, supReply } from '../api/support';
-import { SUPPORT_CATEGORIES, appForRole, canMarkSolved, statusLabel, validateReply, validateRequest } from '../support/supportLogic';
+import { HELP_TOPICS, SUPPORT_CATEGORIES, appForRole, canMarkSolved, statusLabel, validateReply, validateRequest } from '../support/supportLogic';
 
 type Mode = { kind: 'list' } | { kind: 'new' } | { kind: 'thread'; id: number };
 
 // Ask ETEL support from inside the app: write a request, read the answers, reply, mark it solved and rate it. These are the same requests the staff
 // see in Admin > Support desk (and the web Help page shows), so nothing is lost between the app and the desk.
 export default function SupportScreen() {
-  const [mode, setMode] = useState<Mode>({ kind: 'list' });
+  const { styles } = useSupportStyles();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
+  // A common question tapped on the Help page starts a new request with its title filled in.
+  const asked = (useRoute().params as { topic?: string } | undefined)?.topic;
+  const topic = HELP_TOPICS.find((q) => q.key === asked);
+  const [mode, setMode] = useState<Mode>(topic ? { kind: 'new' } : { kind: 'list' });
+  const back = () => (mode.kind === 'list' ? navigation.goBack() : setMode({ kind: 'list' }));
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <LightStatusIcons />
+    <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingTop: Math.max(insets.top, 24) + 12 }]} keyboardShouldPersistTaps="handled">
+      <ScreenHeader title={mode.kind === 'new' ? 'Ask for help' : 'Support'} sub={mode.kind === 'list' ? 'We answer here, in the app.' : undefined} onBack={back} />
       {mode.kind === 'list' && <ListView onNew={() => setMode({ kind: 'new' })} onOpen={(id) => setMode({ kind: 'thread', id })} />}
-      {mode.kind === 'new' && <NewView onBack={() => setMode({ kind: 'list' })} onSent={(id) => setMode({ kind: 'thread', id })} />}
-      {mode.kind === 'thread' && <ThreadView id={mode.id} onBack={() => setMode({ kind: 'list' })} />}
+      {mode.kind === 'new' && <NewView topic={topic} onSent={(id) => setMode({ kind: 'thread', id })} />}
+      {mode.kind === 'thread' && <ThreadView id={mode.id} />}
     </ScrollView>
   );
 }
 
 function ListView({ onNew, onOpen }: { onNew: () => void; onOpen: (id: number) => void }) {
   const cal = useCalendar();
+  const { styles, p } = useSupportStyles();
   const { lang: listLang } = useLanguage();
   const [tickets, setTickets] = useState<SupTicket[] | null>(null);
   const [meta, setMeta] = useState<SupMeta | null>(null);
@@ -47,19 +57,8 @@ function ListView({ onNew, onOpen }: { onNew: () => void; onOpen: (id: number) =
   useEffect(() => {
     load();
   }, [load]);
-  const unreadCount = (tickets || []).filter((t) => t.unread).length;
   return (
     <View>
-      <GoldBoxCard style={styles.hero}>
-        <View style={styles.heroRow}>
-          <View style={styles.heroIcon}><Text style={styles.heroIconText}>🎧</Text></View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.heroTitle}>Support</Text>
-            <Text style={styles.heroSub}>We answer here, in the app.</Text>
-          </View>
-          {unreadCount > 0 ? <View style={styles.badge}><Text style={styles.badgeText}>{String(unreadCount)}</Text></View> : null}
-        </View>
-      </GoldBoxCard>
       {meta && !meta.enabled ? (
         <View style={styles.card}>
           <Text style={styles.cardBody}>New requests are paused right now. Please try again later, or use the contacts on the Help page.</Text>
@@ -72,26 +71,26 @@ function ListView({ onNew, onOpen }: { onNew: () => void; onOpen: (id: number) =
       <Text style={styles.sectionTitle}>My requests</Text>
       {err ? <Text style={styles.error}>{err}</Text> : null}
       {tickets === null ? (
-        <ActivityIndicator color={colors.gold} style={{ marginTop: 20 }} />
+        <ActivityIndicator color={p.gold} style={{ marginTop: 20 }} />
       ) : tickets.length === 0 ? (
-        <GoldBoxCard style={styles.empty}>
-          <Text style={styles.emptyIcon}>💬</Text>
+        <View style={[styles.card, styles.empty]}>
+          <Ionicons name="chatbubble-ellipses-outline" size={32} color={p.goldStrong} />
           <Text style={styles.emptyTitle}>You have no requests yet.</Text>
           <Text style={styles.cardBody}>Tap a request to read the answers.</Text>
-        </GoldBoxCard>
+        </View>
       ) : (
         tickets.map((t) => (
           <Pressable key={t.id} onPress={() => onOpen(t.id)} accessibilityRole="button" accessibilityLabel={t.subject} style={styles.rowWrap}>
-            <GoldBoxCard radius={14}>
+            <View style={styles.ticket}>
               <View style={styles.row}>
-                <View style={[styles.statusDot, { backgroundColor: t.status === 'solved' || t.status === 'closed' ? colors.success : t.status === 'pending' ? colors.gold : colors.warning }]} />
+                <View style={[styles.statusDot, { backgroundColor: t.status === 'solved' || t.status === 'closed' ? p.ok : t.status === 'pending' ? p.gold : p.textMuted }]} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowTitle}>{t.subject}</Text>
                   <Text style={styles.rowSub}>{t.ref + ' - ' + statusLabel(t.status) + ' - ' + fmtStamp(t.updated_at, cal, listLang === 'am')}</Text>
                 </View>
                 {t.unread ? <View style={styles.dot} accessibilityLabel="New reply" /> : null}
               </View>
-            </GoldBoxCard>
+            </View>
           </Pressable>
         ))
       )}
@@ -102,11 +101,12 @@ function ListView({ onNew, onOpen }: { onNew: () => void; onOpen: (id: number) =
   );
 }
 
-function NewView({ onBack, onSent }: { onBack: () => void; onSent: (id: number) => void }) {
+function NewView({ topic, onSent }: { topic?: { category: string; title: string }; onSent: (id: number) => void }) {
   const session = useSession();
   const { lang } = useLanguage();
-  const [category, setCategory] = useState('other');
-  const [subject, setSubject] = useState('');
+  const { styles, p } = useSupportStyles();
+  const [category, setCategory] = useState(topic ? topic.category : 'other');
+  const [subject, setSubject] = useState(topic ? translate(topic.title, lang) : '');
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -124,8 +124,6 @@ function NewView({ onBack, onSent }: { onBack: () => void; onSent: (id: number) 
   }
   return (
     <View>
-      <Pressable onPress={onBack} accessibilityRole="button"><Text style={styles.linkText}>Back</Text></Pressable>
-      <Text style={styles.title}>Ask for help</Text>
       <Text style={styles.label}>What is it about?</Text>
       <View style={styles.chips}>
         {SUPPORT_CATEGORIES.map((c) => (
@@ -136,9 +134,9 @@ function NewView({ onBack, onSent }: { onBack: () => void; onSent: (id: number) 
       </View>
       {category === 'safety' ? <Text style={styles.warn}>In an emergency use the SOS button, it alerts staff at once.</Text> : null}
       <Text style={styles.label}>Short title</Text>
-      <TextInput style={styles.input} value={subject} onChangeText={setSubject} maxLength={160} placeholder="For example: My payout did not arrive" placeholderTextColor={colors.textMuted} />
+      <TextInput style={styles.input} value={subject} onChangeText={setSubject} maxLength={160} placeholder="For example: My payout did not arrive" placeholderTextColor={p.textMuted} />
       <Text style={styles.label}>What happened?</Text>
-      <TextInput style={[styles.input, styles.multiline]} value={body} onChangeText={setBody} maxLength={4000} multiline placeholder="Tell us what happened, with the date and the trip or order number if you have it." placeholderTextColor={colors.textMuted} textAlignVertical="top" />
+      <TextInput style={[styles.input, styles.multiline]} value={body} onChangeText={setBody} maxLength={4000} multiline placeholder="Tell us what happened, with the date and the trip or order number if you have it." placeholderTextColor={p.textMuted} textAlignVertical="top" />
       {err ? <Text style={styles.error}>{err}</Text> : null}
       <Pressable style={[styles.primary, busy && { opacity: 0.6 }]} onPress={send} disabled={busy} accessibilityRole="button">
         <Text style={styles.primaryText}>{busy ? 'Sending...' : 'Send'}</Text>
@@ -147,8 +145,9 @@ function NewView({ onBack, onSent }: { onBack: () => void; onSent: (id: number) 
   );
 }
 
-function ThreadView({ id, onBack }: { id: number; onBack: () => void }) {
+function ThreadView({ id }: { id: number }) {
   const cal = useCalendar();
+  const { styles, p } = useSupportStyles();
   const { lang: threadLang } = useLanguage();
   const [data, setData] = useState<{ ticket: SupTicket; messages: SupMessage[]; can_rate: boolean; can_reply: boolean } | null>(null);
   const [err, setErr] = useState('');
@@ -174,16 +173,10 @@ function ThreadView({ id, onBack }: { id: number; onBack: () => void }) {
   async function rate(n: number) {
     try { await supRate(id, n); await load(); } catch (e) { setErr(e instanceof Error && e.message ? e.message : 'Could not save your rating.'); }
   }
-  if (!data) return (
-    <View>
-      <Pressable onPress={onBack} accessibilityRole="button"><Text style={styles.linkText}>Back</Text></Pressable>
-      {err ? <Text style={styles.error}>{err}</Text> : <ActivityIndicator color={colors.gold} style={{ marginTop: 20 }} />}
-    </View>
-  );
+  if (!data) return err ? <Text style={styles.error}>{err}</Text> : <ActivityIndicator color={p.gold} style={{ marginTop: 20 }} />;
   const t = data.ticket;
   return (
     <View>
-      <Pressable onPress={onBack} accessibilityRole="button"><Text style={styles.linkText}>Back</Text></Pressable>
       <Text style={styles.title}>{t.subject}</Text>
       <Text style={styles.rowSub}>{t.ref + ' - ' + statusLabel(t.status)}</Text>
       <View style={{ marginTop: 12 }}>
@@ -198,7 +191,7 @@ function ThreadView({ id, onBack }: { id: number; onBack: () => void }) {
       {err ? <Text style={styles.error}>{err}</Text> : null}
       {data.can_reply ? (
         <View>
-          <TextInput style={[styles.input, styles.multiline, { minHeight: 80 }]} value={reply} onChangeText={setReply} maxLength={4000} multiline placeholder="Write a message" placeholderTextColor={colors.textMuted} textAlignVertical="top" />
+          <TextInput style={[styles.input, styles.multiline, { minHeight: 80 }]} value={reply} onChangeText={setReply} maxLength={4000} multiline placeholder="Write a message" placeholderTextColor={p.textMuted} textAlignVertical="top" />
           <Pressable style={[styles.primary, busy && { opacity: 0.6 }]} onPress={sendReply} disabled={busy} accessibilityRole="button"><Text style={styles.primaryText}>{busy ? 'Sending...' : 'Send'}</Text></Pressable>
         </View>
       ) : (
@@ -212,7 +205,7 @@ function ThreadView({ id, onBack }: { id: number; onBack: () => void }) {
           <Text style={styles.cardTitle}>How was our help?</Text>
           <View style={styles.stars}>
             {[1, 2, 3, 4, 5].map((n) => (
-              <Pressable key={n} onPress={() => rate(n)} accessibilityRole="button" accessibilityLabel={n + (n === 1 ? ' star' : ' stars')}><Text style={styles.star}>{'★'}</Text></Pressable>
+              <Pressable key={n} onPress={() => rate(n)} accessibilityRole="button" accessibilityLabel={n + (n === 1 ? ' star' : ' stars')}><Ionicons name="star-outline" size={32} color={p.goldStrong} /></Pressable>
             ))}
           </View>
         </View>
@@ -220,55 +213,3 @@ function ThreadView({ id, onBack }: { id: number; onBack: () => void }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  content: { paddingTop: 56, paddingHorizontal: 20, paddingBottom: 60 },
-  title: { ...typography.h1, color: colors.text, marginBottom: 14, marginTop: 8 },
-  sectionTitle: { color: colors.gold, fontWeight: '700', marginTop: 22, marginBottom: 8 },
-  card: { backgroundColor: colors.surface2, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: 16, marginBottom: 12 },
-  cardTitle: { color: colors.gold, fontWeight: '700', marginBottom: 6 },
-  cardBody: { color: colors.textSecondary, lineHeight: 20 },
-  primary: { backgroundColor: colors.gold, borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 10 },
-  primaryText: { color: '#1a1200', fontWeight: '700', fontSize: 16 },
-  secondary: { borderColor: colors.border, borderWidth: 1, borderRadius: 14, paddingVertical: 12, alignItems: 'center', marginTop: 14 },
-  secondaryText: { color: colors.text, fontWeight: '600' },
-  rowWrap: { marginBottom: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', padding: 14 },
-  statusDot: { width: 10, height: 10, borderRadius: 5, marginRight: 12 },
-  hero: { marginTop: 8, marginBottom: 6 },
-  heroRow: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
-  heroIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
-  heroIconText: { fontSize: 22 },
-  heroTitle: { ...typography.h1, color: colors.text },
-  heroSub: { color: colors.textSecondary, marginTop: 2 },
-  badge: { minWidth: 26, height: 26, borderRadius: 13, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
-  badgeText: { color: '#1a1200', fontWeight: '800' },
-  empty: { alignItems: 'center', padding: 24 },
-  emptyIcon: { fontSize: 38, marginBottom: 8 },
-  emptyTitle: { color: colors.text, fontWeight: '700', marginBottom: 4 },
-  rowTitle: { color: colors.text, fontWeight: '600' },
-  rowSub: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.gold, marginLeft: 10 },
-  link: { alignItems: 'center', paddingVertical: 14 },
-  linkText: { color: colors.gold, fontWeight: '600' },
-  label: { color: colors.textSecondary, marginTop: 14, marginBottom: 6, fontWeight: '600' },
-  input: { backgroundColor: colors.surface2, borderColor: colors.border, borderWidth: 1, borderRadius: 12, color: colors.text, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
-  multiline: { minHeight: 130 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderColor: colors.border, borderWidth: 1, borderRadius: 99, paddingVertical: 7, paddingHorizontal: 14 },
-  chipOn: { backgroundColor: colors.gold },
-  chipText: { color: colors.textSecondary },
-  chipTextOn: { color: '#1a1200', fontWeight: '700' },
-  warn: { color: colors.warning, marginTop: 8 },
-  error: { color: colors.danger, marginTop: 10 },
-  bubble: { borderRadius: 14, padding: 12, marginBottom: 8, borderWidth: 1 },
-  mine: { backgroundColor: colors.surface3, borderColor: colors.border, marginLeft: 30 },
-  theirs: { backgroundColor: colors.surface2, borderColor: colors.gold, marginRight: 30 },
-  system: { backgroundColor: 'transparent', borderColor: colors.border },
-  bubbleWho: { color: colors.gold, fontSize: 12, fontWeight: '700', marginBottom: 2 },
-  bubbleText: { color: colors.text, lineHeight: 20 },
-  bubbleTime: { color: colors.textMuted, fontSize: 11, marginTop: 4 },
-  stars: { flexDirection: 'row', gap: 10 },
-  star: { color: colors.gold, fontSize: 34 },
-});
