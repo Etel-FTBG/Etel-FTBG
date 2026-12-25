@@ -454,13 +454,9 @@ ob_start();
     <div class="pub-card" style="border-color:rgba(231,76,60,.2)">
       <div class="pub-head" style="color:#e74c3c"><i class="bi bi-exclamation-triangle"></i> <?= e(t('vendor.pf.danger_head')) ?></div>
       <div class="pub-body">
-        <form method="POST" action="<?= View::url('/vendor-panel/products/'.(int)($p['id'])  .'/delete') ?>"
-              onsubmit="return confirm('<?= e(addslashes(t('vendor.pf.delete_confirm'))) ?>')">
-          <?= csrf() ?>
-          <button type="submit" class="btn btn-danger" style="width:100%;justify-content:center">
-            <i class="bi bi-trash3"></i> <?= e(t('vendor.pf.delete_product')) ?>
-          </button>
-        </form>
+        <button type="submit" form="pf-delete" class="btn btn-danger" style="width:100%;justify-content:center">
+          <i class="bi bi-trash3"></i> <?= e(t('vendor.pf.delete_product')) ?>
+        </button>
       </div>
     </div>
     <?php endif; ?>
@@ -468,9 +464,13 @@ ob_start();
   </div><!-- /sidebar -->
 </div><!-- /grid -->
 </form>
+<?php if ($isEdit): ?>
+<form id="pf-delete" method="POST" action="<?= View::url('/vendor-panel/products/'.(int)($p['id']).'/delete') ?>"
+      onsubmit="return confirm('<?= e(addslashes(t('vendor.pf.delete_confirm'))) ?>')"><?= csrf() ?></form>
+<?php endif; ?>
 
 <script>
-const offSuffix=<?= json_encode(t('vendor.pf.off_suffix')) ?>;
+const saveText=<?= json_encode(t('storefront.product.save_etb', ['amount' => '%n'])) ?>;
 const stockMsg={
   out:<?= json_encode(t('vendor.pf.stock_out')) ?>,
   veryLow:<?= json_encode(str_replace(':n', '%n', t('vendor.pf.stock_very_low'))) ?>,
@@ -489,12 +489,11 @@ function updatePricePreview(){
   const wrap=document.getElementById('pricePreview');
   if(!p){wrap.style.display='none';return;}
   wrap.style.display='flex';
-  document.getElementById('ppMain').textContent='Br '+p.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('ppMain').textContent='ETB '+p.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
   if(c>p){
-    document.getElementById('ppCompare').textContent='Br '+c.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('ppCompare').textContent='ETB '+c.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
     document.getElementById('ppCompare').style.display='';
-    const disc=Math.round((1-p/c)*100);
-    document.getElementById('ppDiscount').textContent=disc+offSuffix;
+    document.getElementById('ppDiscount').textContent=saveText.replace('%n',(c-p).toLocaleString('en',{maximumFractionDigits:2}));
     document.getElementById('ppDiscount').style.display='';
   } else {
     document.getElementById('ppCompare').style.display='none';

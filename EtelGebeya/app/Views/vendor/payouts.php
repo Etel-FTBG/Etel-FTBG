@@ -20,12 +20,12 @@ ob_start();
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem">
     <div class="form-card">
       <div style="font-size:.78rem;color:var(--eg-text-dim,#aaa);font-weight:700;text-transform:uppercase;letter-spacing:.05em"><?= e(t('vendor.payouts.total_earned')) ?></div>
-      <div style="font-size:1.8rem;font-weight:900;color:#F7EFD9;margin-top:.3rem">Br <?= number_format($earned, 2) ?></div>
+      <div style="font-size:1.8rem;font-weight:900;color:#F7EFD9;margin-top:.3rem">ETB <?= number_format($earned, 2) ?></div>
       <div style="font-size:.75rem;color:var(--eg-text-dim,#aaa);margin-top:.2rem"><?= e(t('vendor.payouts.from_delivered')) ?></div>
     </div>
     <div class="form-card">
       <div style="font-size:.78rem;color:var(--eg-text-dim,#aaa);font-weight:700;text-transform:uppercase;letter-spacing:.05em"><?= e(t('vendor.payouts.available')) ?></div>
-      <div style="font-size:1.8rem;font-weight:900;color:var(--eg-gold,#D4AF37);margin-top:.3rem">Br <?= number_format($available, 2) ?></div>
+      <div style="font-size:1.8rem;font-weight:900;color:var(--eg-gold,#D4AF37);margin-top:.3rem">ETB <?= number_format($available, 2) ?></div>
       <div style="font-size:.75rem;color:var(--eg-text-dim,#aaa);margin-top:.2rem"><?= e(t('vendor.payouts.after_pending')) ?></div>
     </div>
   </div>
@@ -65,7 +65,7 @@ ob_start();
         <?php foreach ($history as $h): ?>
           <tr style="border-top:1px solid rgba(255,255,255,.06)">
             <td style="padding:.6rem 0"><?= date('M j, Y', strtotime($h['requested_at'])) ?></td>
-            <td>Br <?= number_format((float)$h['amount'], 2) ?></td>
+            <td>ETB <?= number_format((float)$h['amount'], 2) ?></td>
             <td>
               <span style="padding:.15rem .55rem;border-radius:99px;font-size:.7rem;font-weight:800;text-transform:uppercase;
                 background:<?= $h['status']==='completed'?'rgba(16,185,129,.15)':($h['status']==='rejected'?'rgba(239,68,68,.15)':'rgba(212,175,55,.15)') ?>;

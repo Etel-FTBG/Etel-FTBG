@@ -217,6 +217,9 @@ jobs:
       - name: Market E9 sell on ETEL Gebeya page
         run: php EtelGebeya/tests/market_e9_unit.php
 
+      - name: Market E10 seller panel
+        run: php EtelGebeya/tests/market_e10_unit.php
+
   etelerp:
     runs-on: ubuntu-latest
     steps:

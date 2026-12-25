@@ -129,9 +129,9 @@ ob_start();
           <?php endif; ?>
         </td>
         <td>
-          <div class="prod-price">Br <?= number_format((float)$pr['price'],2) ?></div>
+          <div class="prod-price">ETB <?= number_format((float)$pr['price'],2) ?></div>
           <?php if (!empty($pr['compare_price']) && $pr['compare_price']>$pr['price']): ?>
-            <div class="prod-price-compare">Br <?= number_format((float)$pr['compare_price'],2) ?></div>
+            <div class="prod-price-compare">ETB <?= number_format((float)$pr['compare_price'],2) ?></div>
           <?php endif; ?>
         </td>
         <td>

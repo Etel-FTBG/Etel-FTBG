@@ -1,5 +1,5 @@
 <?php
-// Gebeya vendor panel look: source wiring checks (the contrast and wrapping are tested by ui_vendor_look.js, run by hand).
+// Gebeya vendor panel look: source wiring checks (the contrast and wrapping are tested by ui_market_e10.js, run by hand).
 $P = 0; $F = 0;
 function t($ok, $name) { global $P, $F; if ($ok) { $P++; } else { $F++; echo "FAIL: $name\n"; } }
 $d = __DIR__ . '/..';
