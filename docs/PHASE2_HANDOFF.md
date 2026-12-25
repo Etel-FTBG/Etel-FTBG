@@ -1524,3 +1524,10 @@ a real phone, or with the real Google map: say so every time.
 - Fix: the search now prefers places within about 25 km of the pickup (map centre, or Hawassa). A place picked from the list is written as "Name, code, Town", for example "Central Hotel Hawassa, 2FX9+57M, Hawassa". A tap on the map, or the pin screen, shows the nearest real place within 60 m ("Central Hotel Hawassa, 2FX9+57M, Hawassa"), otherwise the street, otherwise code and town. The booking sends the text in the box, so the driver sees the same name.
 - Also fixed: the script that names plus codes could lose its hook when other scripts replaced the setters; it now re-applies the hook every second.
 - Not tested: real Google Maps data (the name shown is the name Google knows for that spot), a real phone. No server change.
+
+## Offers pop-up for rider and driver (25 Dec 2026)
+- Problem: price offers were not clear. The rider saw driver offers only in a list on the Searching screen, and only while that screen was open. The driver saw only a small "Rider's offer" tag on the request card.
+- Fix: a clear pop-up card at the top of the screen on both apps. It shows the price in big numbers, who and where, a countdown line, ONE gold "View" button and a quiet "Later". A short chime and a vibration help. Several offers wait in a queue ("+2 more"). The same offer is shown once.
+- Rider: a new driver offer pops up on any screen while the trip is searching; "View offers" opens the list where the rider accepts or declines. Driver: a new rider offer, or an offer the rider raised, pops up; "View offer" opens Home and marks the request card. Nothing is accepted by the pop-up itself.
+- The request card tag now says "Rider's offer ETB 300" in an amber pill, and Counter-offer is a clear bordered button.
+- Not tested: two real phones, real background notifications, real sound. No server change. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
