@@ -206,6 +206,9 @@ jobs:
       - name: Market E8 saved, recently viewed and deals
         run: php EtelGebeya/tests/market_e8_unit.php
 
+      - name: Market E9 sell on ETEL Gebeya page
+        run: php EtelGebeya/tests/market_e9_unit.php
+
   etelerp:
     runs-on: ubuntu-latest
     steps:
