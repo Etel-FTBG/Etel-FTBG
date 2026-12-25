@@ -33,7 +33,8 @@ for (const s of ['Devices', 'Support']) {
   t(s + ' is registered once', app.split('name="' + s + '"').length === 2);
 }
 t('App.tsx reads the hub session', /const session = useSession\(\)/.test(app));
-t('a button on the profile card opens Help', /navigate\('Help'\)/.test(rd('src/components/ProfileCard.tsx')));
+// E6: Help is its own place in the bottom bar (approved picture A9), so the Account page has no Help row any more.
+t('Help is in the bottom bar', /key: 'help'/.test(rd('src/components/TabBar.tsx')) && /<HelpScreen/.test(rd('src/screens/HubScreen.tsx')));
 
 const help = rd('src/screens/HelpScreen.tsx');
 t('the Help words fit every account, not only drivers', !/onboarding admin/.test(help) && !/Requests or Active/.test(help));

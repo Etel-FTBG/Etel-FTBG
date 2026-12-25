@@ -1,0 +1,20 @@
+// More Amharic words for the ETEL app (first draft, a native speaker should check them). am.ts is near 30 KB, so new words go here.
+export const AM_APP: Record<string, string> = {
+  'App': 'መተግበሪያ',
+  'Write to us or call': 'ይጻፉልን ወይም ይደውሉ',
+  'Support requests': 'የድጋፍ ጥያቄዎች',
+  'Write to us and follow the answer': 'ይጻፉልን እና መልሱን ይከታተሉ',
+  'Call ETEL': 'ወደ ኢትኤል ይደውሉ',
+  'Telegram': 'ቴሌግራም',
+  'Email': 'ኢሜይል',
+  'Chat with support': 'ከድጋፍ ጋር ይወያዩ',
+  'Common questions': 'ተደጋጋሚ ጥያቄዎች',
+  'This app': 'ይህ መተግበሪያ',
+  'Check for updates': 'አዲስ ስሪት ይፈልጉ',
+  'You have the newest version': 'አዲሱ ስሪት አለዎት',
+  'Checking for updates': 'አዲስ ስሪት በመፈለግ ላይ',
+  'I forgot my password': 'የይለፍ ቃሌን ረሳሁ',
+  'A problem with my trip': 'በጉዞዬ ላይ ችግር',
+  'A problem with my order': 'በትዕዛዜ ላይ ችግር',
+  'I do not get notifications': 'ማሳወቂያ አይደርሰኝም',
+};

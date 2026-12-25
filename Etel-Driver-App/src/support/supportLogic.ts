@@ -47,3 +47,11 @@ export const unreadText = (n: number) => (n > 0 ? ' (' + n + ' new)' : '');
 export function shortTime(t: string): string {
   return typeof t === 'string' ? t.substring(0, 16) : '';
 }
+
+// The common questions on the Help page. Each starts a new request with the category and a title filled in.
+export const HELP_TOPICS: { key: string; category: string; title: string; icon: 'lock-closed-outline' | 'car-outline' | 'cube-outline' | 'notifications-outline' }[] = [
+  { key: 'password', category: 'account', title: 'I forgot my password', icon: 'lock-closed-outline' },
+  { key: 'trip', category: 'trip', title: 'A problem with my trip', icon: 'car-outline' },
+  { key: 'order', category: 'order', title: 'A problem with my order', icon: 'cube-outline' },
+  { key: 'alerts', category: 'app', title: 'I do not get notifications', icon: 'notifications-outline' },
+];

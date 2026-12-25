@@ -8,7 +8,7 @@ function load(rel, stubs = {}) {
   const m = new Module(rel); m.paths = Module._nodeModulePaths(__dirname); const req = m.require.bind(m);
   m.require = (id) => (id in stubs ? stubs[id] : req(id)); m._compile(js, path.join(root, rel)); return m.exports;
 }
-const AM = load('src/i18n/am.ts'); const T = load('src/i18n/translate.ts', { './am': AM });
+const AM = load('src/i18n/am.ts', { './am_app': load('src/i18n/am_app.ts') }); const T = load('src/i18n/translate.ts', { './am': AM });
 const am = (s) => T.translate(s, 'am');
 
 // 1. The words of the permission page follow what is left

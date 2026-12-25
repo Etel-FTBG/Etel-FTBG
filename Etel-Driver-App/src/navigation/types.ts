@@ -9,7 +9,7 @@ export type RootStackParamList = {
   Wallet: undefined;
   Notifications: undefined;
   Help: undefined;
-  Support: undefined;
+  Support: undefined | { topic: string }; // topic: a common question from the Help page
   Statement: undefined;
   Devices: undefined;
 };

@@ -8,7 +8,7 @@ function load(rel, stubs = {}) {
   const m = new Module(rel); m.paths = Module._nodeModulePaths(__dirname); const req = m.require.bind(m);
   m.require = (id) => (/\.png$/.test(id) ? 1 : id in stubs ? stubs[id] : req(id)); m._compile(js, path.join(root, rel)); return m.exports;
 }
-const AM = load('src/i18n/am.ts'); const T = load('src/i18n/translate.ts', { './am': AM });
+const AM = load('src/i18n/am.ts', { './am_app': load('src/i18n/am_app.ts') }); const T = load('src/i18n/translate.ts', { './am': AM });
 const am = (s) => T.translate(s, 'am');
 const A = load('src/hub/apps.ts', { 'expo-constants': { default: { expoConfig: { extra: {} } } } });
 const C = load('src/hub/hubContent.ts', { './apps': A });
@@ -57,7 +57,8 @@ for (const f of ['TabBar', 'HomeHeader', 'HomeHero', 'AppsGrid', 'AccountTab']) 
   t(f + ': new look', !!s && !/LinearGradient|theme\/colors|fontWeight/.test(s) && /font\.(bold|regular)/.test(s) && !(s.match(/fontSize: (\d+)/g) || []).some((x) => Number(x.split(' ')[1]) < 13));
 }
 t('Help follows light and dark', /useTheme\(\)/.test(rd('src/screens/HelpScreen.tsx')));
-for (const f of ['DevicesScreen', 'SupportScreen']) t(f + ': light status icons on its dark page', /<LightStatusIcons \/>/.test(rd('src/screens/' + f + '.tsx')));
+// E6: Devices and Support follow light and dark, so the app's own status bar is right for them.
+for (const f of ['DevicesScreen', 'SupportScreen']) t(f + ': no dark page any more', !/theme\/colors/.test(rd('src/screens/' + f + '.tsx')));
 
 if (fails.length) { console.log(fails.length + ' FAILED (' + pass + ' passed):\n- ' + fails.join('\n- ')); process.exit(1); }
 console.log('customerHome: ' + pass + ' checks passed');

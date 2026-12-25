@@ -1,6 +1,8 @@
 // English -> Amharic (first draft; a native speaker should review before release).
 // Keys are the exact English text shown in the app. Leading/trailing emoji and arrows are ignored when matching,
 // so "🧭 Navigate" is found under 'Navigate'. Text with no entry stays English.
+import { AM_APP } from './am_app';
+
 export const AM: Record<string, string> = {
   // Sign in and set up (E2, first draft)
   'Set up ETEL': 'ኢትኤልን ያዘጋጁ',
@@ -231,6 +233,8 @@ export const AM: Record<string, string> = {
 };
 
 // Text with numbers in it.
+Object.assign(AM, AM_APP);
+
 export const AM_RULES: Array<[RegExp, string]> = [
   [/^(\d+) trips? in progress$/, '$1 ጉዞ በሂደት ላይ'],
   [/^(\d+) orders? in progress$/, '$1 ትዕዛዝ በሂደት ላይ'],
