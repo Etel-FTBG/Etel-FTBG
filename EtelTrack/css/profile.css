@@ -33,7 +33,7 @@
 .ph-pick { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
 .row-link { cursor: pointer; } .row-link:hover td { background: var(--panel-2); }
 @media (max-width: 900px) { .prof-grid { grid-template-columns: 1fr; } .kv { grid-template-columns: 110px 1fr; } .prof-ph { width: 84px; height: 84px; font-size: 30px; } }
-.attn .doc-row .nm a, .row-link a, .who a { color: var(--ink); text-decoration: none; }
+.attn .doc-row .nm a, .row-link a, .who a:not(.btn) { color: var(--ink); text-decoration: none; }
 .attn .doc-row .nm a:hover { color: var(--blue); text-decoration: underline; }
 .kv a, .doc-row a { color: var(--blue); } [data-theme="dark"] .kv a, [data-theme="dark"] .doc-row a { color: var(--gold); }
 

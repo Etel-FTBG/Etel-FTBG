@@ -130,6 +130,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await page.click('.prof-head a[href^="#/vehicle?id="]');
     await page.waitForFunction(() => /DEMO-/.test((document.querySelector('.prof-head h1') || {}).textContent || ''));   // wait for the NEW page, not the old one
     check('vehicle profile opens from the driver', /DEMO-/.test(await page.textContent('.prof-head h1')) && (await page.$$('.doc-row')).length >= 3);
+    check('the Profile button in the driver card has white text on the dark button (once it was dark on dark)', await page.$eval('a.btn[href^="#/driver?id="]', e => getComputedStyle(e).color === 'rgb(255, 255, 255)'));
     await page.screenshot({ path: shots + '/08d-vehicle-profile.png' });
     // Phase 4: score, trips and service reminders on the vehicle profile
     await page.waitForSelector('#care-score .card, #care-score .score-ring');
