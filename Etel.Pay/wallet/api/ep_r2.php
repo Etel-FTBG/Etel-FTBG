@@ -42,10 +42,7 @@ case 'ep_change_pin': {
     if (strlen($new_pin) < 4)  ep_err('PIN must be at least 4 digits');
 
     $pdo  = ep_db();
-    $stmt = $pdo->prepare('SELECT pin_hash FROM ' . EP_TBL_USERS . ' WHERE id = ? LIMIT 1');
-    $stmt->execute(array($uid));
-    $row  = $stmt->fetch();
-    if (!$row || !password_verify($old_pin, $row['pin_hash'])) ep_err('Current PIN is incorrect');
+    ep_require_pin($uid, $old_pin);   // wrong tries are counted and lock the account, the same as for payments
 
     $new_hash = password_hash($new_pin, PASSWORD_BCRYPT);
     $pdo->prepare('UPDATE ' . EP_TBL_USERS . ' SET pin_hash = ? WHERE id = ?')->execute(array($new_hash, $uid));
