@@ -458,3 +458,27 @@ Device signed out	መሣሪያ ወጥቷል
 Details updated	ዝርዝሮች ተዘምነዋል
 Set up Face or fingerprint	ፊት ወይም የጣት አሻራ ያዘጋጁ
 Change your password	የይለፍ ቃልዎን ይቀይሩ
+Verify level {n} of 2	የማረጋገጫ ደረጃ {n} ከ2
+Finish your verification	ማረጋገጫዎን ይጨርሱ
+Face photo and a few details unlock ETEL Pay.	የፊት ፎቶና ጥቂት ዝርዝሮች ኢትኤል ፔይን ይከፍታሉ።
+Photo	ፎቶ
+Region and city	ክልልና ከተማ
+National ID (FIN)	ብሔራዊ መታወቂያ (FIN)
+Company and role	ድርጅትና ሚና
+Emergency info	የአደጋ ጊዜ መረጃ
+On file	አለ
+Manage	አስተዳድር
+Public page	ይፋዊ ገጽ
+Public page: year only	ይፋዊ ገጽ፦ ዓመት ብቻ
+Public page: last 3 digits	ይፋዊ ገጽ፦ የመጨረሻ 3 ዲጂት
+Public page: last 4 digits	ይፋዊ ገጽ፦ የመጨረሻ 4 ዲጂት
+NFC tap	የNFC ንክኪ
+Emergency only	ለአደጋ ጊዜ ብቻ
+Only you	እርስዎ ብቻ
+Who can see what?	ማን ምን ያያል?
+Anyone who scans your QR or opens your verify link.	QR ኮድዎን የሚቃኝ ወይም የማረጋገጫ ሊንክዎን የሚከፍት ማንኛውም ሰው።
+ETEL Pay, Delivery, Ride and the other ETEL apps, through the secure service.	ኢትኤል ፔይ፣ ዴሊቨሪ፣ ራይድ እና ሌሎች የETEL መተግበሪያዎች፣ በአስተማማኝ አገልግሎት በኩል።
+A signed-in Etel-ID member who taps your NFC card and types their own password.	የገባ የኢትኤል መታወቂያ አባል የNFC ካርድዎን ነክቶ የራሱን የይለፍ ቃል የሚጽፍ።
+Shown only if you switch emergency info on.	የአደጋ ጊዜ መረጃን ካበሩ ብቻ ይታያል።
+Not shown anywhere else.	በሌላ ቦታ አይታይም።
+Edit my details	ዝርዝሮቼን አርም
