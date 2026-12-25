@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../i18n';
 import { useTheme } from '../theme/ThemeContext';
-import { colors, typography } from '../theme/colors';
+import { font } from '../theme/fonts';
 import { success, tap } from '../utils/haptics';
 import {
   AppUpdateState,
@@ -54,18 +53,20 @@ function TickRing({ progress, spinning, done, children }: { progress: number; sp
   const lit = Math.round(Math.max(0, Math.min(1, progress)) * TICKS);
   const ticks = [];
   for (let i = 0; i < TICKS; i++) {
-    let bg: string = 'rgba(212,175,55,0.16)';
+    let bg: string = p.border;
+    let fade = 1;
     let h = 12;
     if (done) {
-      bg = '#4ADE80';
+      bg = p.ok;
     } else if (spinning) {
       const d = (head - i + TICKS) % TICKS;
       if (d < 14) {
-        bg = `rgba(242,204,107,${1 - d / 14})`;
+        bg = p.gold;
+        fade = 1 - d / 14;
         h = 12 + (14 - d) * 0.5;
       }
     } else if (i < lit) {
-      bg = i === lit - 1 ? colors.goldLight : p.gold;
+      bg = p.gold;
       h = i === lit - 1 ? 18 : 12;
     }
     ticks.push(
@@ -73,7 +74,7 @@ function TickRing({ progress, spinning, done, children }: { progress: number; sp
         key={i}
         style={[
           styles.tick,
-          { height: h, backgroundColor: bg, transform: [{ rotate: (i * 360) / TICKS + 'deg' }, { translateY: -(RING / 2 - 12) }] },
+          { height: h, backgroundColor: bg, opacity: fade, transform: [{ rotate: (i * 360) / TICKS + 'deg' }, { translateY: -(RING / 2 - 12) }] },
         ]}
       />
     );
@@ -82,7 +83,7 @@ function TickRing({ progress, spinning, done, children }: { progress: number; sp
     <View style={styles.ring}>
       <Animated.View
         pointerEvents="none"
-        style={[styles.glow, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: done ? [0.35, 0.5] : [0.18, 0.5] }), backgroundColor: done ? '#4ADE80' : colors.gold }]}
+        style={[styles.glow, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }), backgroundColor: done ? p.okBg : p.tint }]}
       />
       {ticks}
       <View style={styles.ringCenter}>{children}</View>
@@ -109,9 +110,9 @@ function Steps({ phase }: { phase: AppUpdateState['phase'] }) {
                   styles.stepDot,
                   { borderColor: complete || active ? p.gold : p.borderSoft, backgroundColor: complete ? p.gold : 'transparent' },
                 ]}>
-                {complete ? <Ionicons name="checkmark" size={14} color="#0a0703" /> : <Text style={{ color: active ? p.gold : p.textMuted, fontSize: 12, fontWeight: '700' }}>{i + 1}</Text>}
+                {complete ? <Ionicons name="checkmark" size={14} color={p.navy} /> : <Text style={{ color: active ? p.goldStrong : p.textMuted, fontSize: 13, fontFamily: font.bold }}>{i + 1}</Text>}
               </View>
-              <Text style={{ color: complete || active ? p.text : p.textMuted, fontSize: 11, marginTop: 4 }}>{label}</Text>
+              <Text style={{ color: complete || active ? p.text : p.textMuted, fontSize: 13, marginTop: 4, fontFamily: font.regular }}>{label}</Text>
             </View>
           </React.Fragment>
         );
@@ -170,19 +171,17 @@ function Sheet({ s, onClose }: { s: AppUpdateState; onClose: () => void }) {
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={busy || info?.required ? undefined : onClose} />
         <Animated.View style={{ transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }], opacity: rise }}>
-          <LinearGradient
-            colors={['#1d1409', '#0e0905', '#0a0703']}
-            style={[styles.sheet, { borderColor: p.gold, paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+          <View style={[styles.sheet, { backgroundColor: p.surface, borderColor: p.border, paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
             <View style={[styles.grab, { backgroundColor: p.borderSoft }]} />
             <View style={styles.center}>
               <TickRing progress={pct} spinning={spinning} done={done}>
                 {failed ? (
-                  <Ionicons name="alert-circle" size={64} color="#E5484D" />
+                  <Ionicons name="alert-circle" size={64} color={p.danger} />
                 ) : done ? (
-                  <Ionicons name="checkmark" size={72} color="#4ADE80" />
+                  <Ionicons name="checkmark" size={72} color={p.ok} />
                 ) : s.phase === 'downloading' && s.total > 0 ? (
                   <>
-                    <Text style={styles.pct}>{Math.round(pct * 100)}<Text style={styles.pctSign}>%</Text></Text>
+                    <Text style={[styles.pct, { color: p.text }]}>{Math.round(pct * 100)}<Text style={styles.pctSign}>%</Text></Text>
                     <Text style={[styles.pctSub, { color: p.textMuted }]}>{mb(s.received)} / {mb(totalBytes)} MB</Text>
                   </>
                 ) : (
@@ -217,7 +216,7 @@ function Sheet({ s, onClose }: { s: AppUpdateState; onClose: () => void }) {
 
             {s.phase === 'available' && info?.notes?.length ? (
               <View style={[styles.notes, { borderColor: p.borderSoft }]}>
-                <Text style={[styles.notesHead, { color: p.gold }]}>WHAT'S NEW</Text>
+                <Text style={[styles.notesHead, { color: p.goldStrong }]}>WHAT'S NEW</Text>
                 {info.notes.map((n, i) => (
                   <View key={i} style={styles.noteRow}>
                     <Ionicons name="sparkles" size={13} color={p.gold} style={{ marginTop: 3 }} />
@@ -236,25 +235,25 @@ function Sheet({ s, onClose }: { s: AppUpdateState; onClose: () => void }) {
                   }}
                   accessibilityRole="button"
                   style={styles.primaryWrap}>
-                  <LinearGradient colors={[colors.goldLight, colors.gold, colors.goldDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.primary}>
-                    <Ionicons name={primary.icon} size={20} color="#0a0703" />
-                    <Text style={styles.primaryTxt}>{primary.label}</Text>
-                  </LinearGradient>
+                  <View style={[styles.primary, { backgroundColor: p.goldFill }]}>
+                    <Ionicons name={primary.icon} size={20} color={p.onGold} />
+                    <Text style={[styles.primaryTxt, { color: p.onGold }]}>{primary.label}</Text>
+                  </View>
                 </Pressable>
               ) : null}
               {busy ? (
                 s.phase === 'downloading' ? (
                   <Pressable onPress={cancelAppUpdate} style={[styles.ghost, { borderColor: p.borderSoft }]} accessibilityRole="button">
-                    <Text style={{ color: p.textSecondary, fontWeight: '600' }}>Cancel</Text>
+                    <Text style={[styles.ghostTxt, { color: p.textSecondary }]}>Cancel</Text>
                   </Pressable>
                 ) : null
               ) : !info?.required ? (
                 <Pressable onPress={onClose} style={[styles.ghost, { borderColor: p.borderSoft }]} accessibilityRole="button">
-                  <Text style={{ color: p.textSecondary, fontWeight: '600' }}>{done ? 'Close' : 'Later'}</Text>
+                  <Text style={[styles.ghostTxt, { color: p.textSecondary }]}>{done ? 'Close' : 'Later'}</Text>
                 </Pressable>
               ) : null}
             </View>
-          </LinearGradient>
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -287,9 +286,9 @@ export default function AppUpdateCard() {
         }}
         accessibilityRole="button"
         style={styles.cardWrap}>
-        <LinearGradient colors={['#2a1d0b', '#150e06']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, { borderColor: p.gold }]}>
-          <View style={[styles.cardIcon, { borderColor: p.gold }]}>
-            <Ionicons name={busy ? 'cloud-download' : 'rocket'} size={22} color={p.gold} />
+        <View style={[styles.card, { backgroundColor: p.surface, borderColor: p.gold }]}>
+          <View style={[styles.cardIcon, { backgroundColor: p.tint }]}>
+            <Ionicons name={busy ? 'cloud-download' : 'rocket'} size={22} color={p.goldStrong} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.cardTitle, { color: p.text }]}>{busy ? 'Downloading ' + pct + '%' : 'New ETEL version ' + (s.info.versionName || '')}</Text>
@@ -297,8 +296,8 @@ export default function AppUpdateCard() {
               {busy ? 'Tap to see progress' : (s.info.sizeBytes ? mb(s.info.sizeBytes) + ' MB · ' : '') + 'Tap to update'}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={p.gold} />
-        </LinearGradient>
+          <Ionicons name="chevron-forward" size={20} color={p.goldStrong} />
+        </View>
       </Pressable>
       {open ? <Sheet s={s} onClose={() => { dismissAppUpdate(); setOpen(false); }} /> : null}
     </>
@@ -307,38 +306,39 @@ export default function AppUpdateCard() {
 
 const styles = StyleSheet.create({
   cardWrap: { marginBottom: 14 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1 },
-  cardIcon: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(212,175,55,0.1)' },
-  cardTitle: { fontSize: 15, fontFamily: typography.h2.fontFamily },
-  cardSub: { fontSize: 12, marginTop: 2 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'flex-end' },
-  sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 1, borderBottomWidth: 0, paddingHorizontal: 22, paddingTop: 10 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1 },
+  cardIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { fontSize: 16, lineHeight: 24, fontFamily: font.bold },
+  cardSub: { fontSize: 13, lineHeight: 20, marginTop: 2, fontFamily: font.regular },
+  backdrop: { flex: 1, backgroundColor: 'rgba(6,18,48,0.72)', justifyContent: 'flex-end' },
+  sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, borderWidth: 1, borderBottomWidth: 0, paddingHorizontal: 20, paddingTop: 10 },
   grab: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, marginBottom: 14 },
   center: { alignItems: 'center' },
   ring: { width: RING, height: RING, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
-  glow: { position: 'absolute', width: RING - 56, height: RING - 56, borderRadius: RING, opacity: 0.25, transform: [{ scale: 1.1 }] },
+  glow: { position: 'absolute', width: RING - 56, height: RING - 56, borderRadius: RING },
   tick: { position: 'absolute', width: 3, borderRadius: 2 },
   ringCenter: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  pct: { color: colors.goldLight, fontSize: 46, fontFamily: typography.metric.fontFamily },
+  pct: { fontSize: 46, fontFamily: font.bold },
   pctSign: { fontSize: 20 },
-  pctSub: { fontSize: 11, marginTop: 2, fontFamily: typography.label.fontFamily },
-  title: { fontSize: 22, textAlign: 'center', marginTop: 18, fontFamily: typography.h2.fontFamily },
-  sub: { fontSize: 13.5, textAlign: 'center', marginTop: 6, lineHeight: 20, paddingHorizontal: 8 },
+  pctSub: { fontSize: 13, marginTop: 2, fontFamily: font.regular },
+  title: { fontSize: 22, lineHeight: 33, textAlign: 'center', marginTop: 16, fontFamily: font.bold },
+  sub: { fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 6, paddingHorizontal: 8, fontFamily: font.regular },
   stats: { flexDirection: 'row', gap: 10, marginTop: 20 },
-  stat: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 16, borderWidth: 1, backgroundColor: 'rgba(212,175,55,0.05)' },
-  statVal: { fontSize: 15, marginTop: 6, fontFamily: typography.metric.fontFamily },
-  statLbl: { fontSize: 10.5, marginTop: 2 },
+  stat: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 16, borderWidth: 1 },
+  statVal: { fontSize: 15, marginTop: 6, fontFamily: font.bold },
+  statLbl: { fontSize: 13, lineHeight: 20, marginTop: 2, fontFamily: font.regular },
   steps: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', marginTop: 20 },
-  step: { alignItems: 'center', width: 64 },
+  step: { alignItems: 'center', width: 72 },
   stepDot: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  stepLine: { height: 2, width: 44, marginTop: 12 },
-  notes: { marginTop: 18, padding: 14, borderRadius: 16, borderWidth: 1, backgroundColor: 'rgba(212,175,55,0.05)' },
-  notesHead: { fontSize: 11, letterSpacing: 1.6, marginBottom: 8, fontFamily: typography.label.fontFamily },
+  stepLine: { height: 2, width: 36, marginTop: 12 },
+  notes: { marginTop: 18, padding: 14, borderRadius: 16, borderWidth: 1 },
+  notesHead: { fontSize: 13, letterSpacing: 1, marginBottom: 8, fontFamily: font.bold },
   noteRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  noteTxt: { flex: 1, fontSize: 13.5, lineHeight: 19 },
+  noteTxt: { flex: 1, fontSize: 14, lineHeight: 21, fontFamily: font.regular },
   actions: { marginTop: 22, gap: 10 },
-  primaryWrap: { borderRadius: 18, overflow: 'hidden' },
-  primary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 16 },
-  primaryTxt: { color: '#0a0703', fontSize: 16, fontFamily: typography.h2.fontFamily },
-  ghost: { alignItems: 'center', paddingVertical: 14, borderRadius: 18, borderWidth: 1 },
+  primaryWrap: { borderRadius: 14, overflow: 'hidden' },
+  primary: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  primaryTxt: { fontSize: 16, fontFamily: font.bold },
+  ghost: { height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderWidth: 1 },
+  ghostTxt: { fontSize: 15, fontFamily: font.bold },
 });

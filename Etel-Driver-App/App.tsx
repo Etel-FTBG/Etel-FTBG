@@ -7,6 +7,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, Syne_700Bold, Syne_800ExtraBold } from '@expo-google-fonts/syne';
 import { JetBrainsMono_700Bold, JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
 import { CormorantGaramond_600SemiBold } from '@expo-google-fonts/cormorant-garamond';
+import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular';
+import { Outfit_700Bold } from '@expo-google-fonts/outfit/700Bold';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { NightModeProvider } from './src/context/NightModeContext';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
@@ -25,12 +27,12 @@ import DevicesScreen from './src/screens/DevicesScreen';
 import HubScreen from './src/screens/HubScreen';
 import WebAppScreen from './src/screens/WebAppScreen';
 import BackgroundBadge from './src/online/BackgroundBadge';
-import IntroSplash from './src/components/IntroSplash';
+import IntroSplash, { useSplashOn } from './src/components/IntroSplash';
 import WebHost from './src/components/WebHost';
 import UpdateBanner from './src/components/UpdateBanner';
 import { useSession } from './src/hub/session';
 import { RootStackParamList } from './src/navigation/types';
-import { colors } from './src/theme/colors';
+import { DARK } from './src/theme/palette';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import OfflineBanner from './src/components/OfflineBanner';
 import AppLockGate from './src/security/AppLockGate';
@@ -48,7 +50,8 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function ThemedStatusBar() {
   const { mode } = useTheme();
-  return <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />;
+  const splash = useSplashOn(); // the splash is navy in both modes
+  return <StatusBar style={splash || mode === 'dark' ? 'light' : 'dark'} />;
 }
 
 function RootNavigator() {
@@ -57,8 +60,8 @@ function RootNavigator() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.gold} size="large" />
+      <View style={{ flex: 1, backgroundColor: DARK.navy, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={DARK.goldFill} size="large" />
       </View>
     );
   }
@@ -104,6 +107,8 @@ export default function App() {
     JetBrainsMono_700Bold,
     JetBrainsMono_500Medium,
     CormorantGaramond_600SemiBold,
+    Outfit_400Regular,
+    Outfit_700Bold,
   });
   React.useEffect(() => {
     loadLowData();   // the "Save mobile data" switch
@@ -113,8 +118,8 @@ export default function App() {
 
   if (!fontsLoaded) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.gold} size="large" />
+      <View style={{ flex: 1, backgroundColor: DARK.navy, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={DARK.goldFill} size="large" />
       </View>
     );
   }

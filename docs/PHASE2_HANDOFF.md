@@ -1444,6 +1444,13 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
 - "Like the TWA" is now "Smallest" (same size, key `twa`). Help words fit every account. New Amharic is a DRAFT.
 - `.github/workflows/etel-app.yml` runs the types, all `tests/*.test.js` and the Android bundle on every PR that changes `Etel-Driver-App/**`. New tests go in `tests/` and are picked up by themselves.
 
+### E1 done (25 Dec 2026, draft PR)
+- Colours: `src/theme/palette.ts` (light and dark). A phone with no saved choice now starts LIGHT (Dagi's choice); a saved choice is kept.
+- Outfit: `src/theme/fonts.ts` (400 and 700 only). New steps use it; do not add `fontWeight`.
+- Navy splash, update card and sheet, update bar, offline bar. Test: `tests/styleBase.test.js`. Before and after: `docs/phase2-mockups/etelapp-steps/`.
+- The first system splash (before the app's code runs) stays dark until a new APK: it is set in `app.base.json`.
+- `src/theme/colors.ts` is unchanged: the screens of E2 to E6 and the old driver screens still use it.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
