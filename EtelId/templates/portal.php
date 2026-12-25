@@ -135,11 +135,7 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
   transition:transform .2s;
 }
 .p-action:hover .p-action-icon{transform:scale(1.1) rotate(4deg);}
-/* Real coin/badge logos (Driver/Ride/Delivery apps) - no gradient
- * background underneath, since these images already carry their own
- * rich circular artwork; a background would just muddy it. object-fit
- * contain (not cover) so nothing gets cropped - "ETEL DRIVER" etc. text
- * around the coin's edge needs to stay fully visible. */
+/* Real coin/badge logos: contain, no background, so the artwork is never cropped or muddied. */
 .p-action-icon.logo-icon{background:none;box-shadow:none;padding:1px;}
 .p-action-icon.logo-icon img{width:100%;height:100%;object-fit:contain;border-radius:10px;}
 .p-action-lbl{
@@ -731,7 +727,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">
 
-  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; ?>
+  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; ?>
 
   <details class="eid-more" id="eid-more"><summary>More tools</summary>
 

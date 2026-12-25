@@ -11,7 +11,7 @@ No file grew in I0. Split while restyling, one step at a time, never bigger:
 | I3 (done) | `templates/portal/mycard.php` + `portal-card.js` (views, flip, Save to phone) + `etelid-mycard.css`; `print-page.php` 10.8K -> 4.6K with `etelid-print2.css` + `print-card.js`. |
 | I4 (done) | `templates/portal/security.php` + `portal-security.js` + `etelid-security.css` + `includes/class-etelid-devices.php`. |
 | I5 (done) | `templates/portal/profile.php` + `etelid-profile.css` + `includes/class-etelid-privacy.php` (read-only table, checked against the code). `profile-update.php` (38K, the edit form) is split in a later step. |
-| I6 | connected apps partial. |
+| I6 (done) | `templates/portal/apps.php` + `etelid-apps.css` + `includes/class-etelid-access.php`. |
 | I7 | `nfc-profile.php` -> `templates/nfc/` partials (tap, owner, emergency); `verify.php` split. |
 | I8 | lost-card partial. |
 | I9 | desktop layout CSS `etelid-portal-desktop.css`; `apply-form.php` split into its steps. |
