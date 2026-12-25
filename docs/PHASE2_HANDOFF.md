@@ -1397,7 +1397,8 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
 
 ### What the review found (the real app code, run in a browser)
 - The home screen shows settings first; Ride and Delivery are below the first screen.
-- `assets/apps/ride.png`, `driver.png` and `customer.png` are the same file, so three apps have one logo. The new logos exist in
+- `assets/apps/ride.png`, `driver.png` and `customer.png` are the same file, so three apps have one logo (Dagi's choice of 27 Nov 2026,
+  replaced by the look approved on 24 Dec, where each app has its own). The new logos exist in
   `EtelGroup/icons/brand/` (ride, delivery, courier, service, madeya, id, pay, gebeya, agent, equb, investor, admin). There is no
   "Driver" logo: use `etel-taxi.webp` until Dagi sends one.
 - `HelpScreen` and `SupportScreen` exist but nothing on the home screen opens them.
@@ -1435,6 +1436,13 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
 | E4 | Home for people who work (A6, A7): online slider first, 3 real counts, companies with alerts |
 | E5 | An open app (A8): navy bar with the logo, reload, and a sheet to switch app |
 | E6 | Account (A9), Devices, Help (A10) and Support in the same look |
+
+### E0 done (24 Dec 2026, draft PR)
+- Logos: `tools/brand/make_launcher_icons.py` makes one PNG for each app; `check_launcher_icons.py` now demands that they differ. Driver = the Taxi badge for now.
+- `App.tsx`: Devices, Help and Support follow the hub session (`useSession`), not the old driver sign-in. A Help & Support row is on the profile card.
+- `needsDriverProfile(role)` in `src/hub/session.ts`: only driver and courier accounts call `driver_get_profile` at start. Other accounts still refresh their phone alerts.
+- "Like the TWA" is now "Smallest" (same size, key `twa`). Help words fit every account. New Amharic is a DRAFT.
+- `.github/workflows/etel-app.yml` runs the types, all `tests/*.test.js` and the Android bundle on every PR that changes `Etel-Driver-App/**`. New tests go in `tests/` and are picked up by themselves.
 
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 

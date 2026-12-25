@@ -1,0 +1,40 @@
+name: ETEL app CI
+
+# The tests of the ETEL Android app (Etel-Driver-App). They run only when the app changes. A merge sends the app to phones over the air,
+# so a red check here means: do not merge.
+on:
+  pull_request:
+    paths: ['Etel-Driver-App/**', '.github/workflows/etel-app.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Etel-Driver-App
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Etel-Driver-App/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Types
+        run: npx tsc --noEmit
+      - name: Browser for the two web page tests
+        run: npm install --no-save --ignore-scripts playwright@1 && npx playwright install --with-deps chromium
+      - name: App tests
+        run: |
+          bad=0
+          for f in tests/*.test.js; do
+            echo "== $f"
+            node "$f" || bad=1
+          done
+          exit $bad
+      - name: The app still bundles for Android
+        run: npx expo export --platform android --output-dir "$RUNNER_TEMP/bundle"
