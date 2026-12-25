@@ -44,8 +44,9 @@ $roleLabel = $role ?? ($user['roles'][0] ?? 'user');
   <script src="<?= View::asset('js/etel-display-settings.js') ?>?v=1.4" data-ns="gebeya" data-fab="off" defer></script>
   <link rel="stylesheet" href="<?= View::asset('css/market-e0.css') ?>?v=1">
   <link rel="stylesheet" href="<?= View::asset('css/market-e1-fonts.css') ?>?v=1">
-</head>
-<body>
+<?php if ($roleLabel === 'vendor'): ?>  <link rel="stylesheet" href="<?= View::asset('css/market-e10.css') ?>?v=1">
+<?php endif; ?></head>
+<body<?= $roleLabel === 'vendor' ? ' class="eg-seller"' : '' ?>>
 
 <?php require_once __DIR__ . '/_etel_more.php'; ?>
 <div class="dash-wrapper">
@@ -161,7 +162,12 @@ document.querySelectorAll('.nav-item').forEach(el => {
   });
 });
 </script>
-<?= eg_more_sheet() ?>
+<?php $sellerMore = '';
+if ($roleLabel === 'vendor') {
+    require __DIR__ . '/../vendor/_tabs.php';
+}
+?>
+<?= eg_more_sheet($sellerMore) ?>
 <script src="/delivery/js/etel-apps.js?v=3" data-app="gebeya" defer></script>
 <script src="/delivery/js/etel-langs.js?v=16" data-lang-url="<?= View::url('/lang/') ?>" data-old="a.topbar-btn[title='Toggle language']"></script>
 </body>

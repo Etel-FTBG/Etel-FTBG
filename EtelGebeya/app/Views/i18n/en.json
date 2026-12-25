@@ -1334,5 +1334,19 @@
     "w.fee": "The sales fee is agreed with you when your shop is approved.",
     "w.open": "Open my shop",
     "w.already": "Already selling?",
-    "w.signin": "Seller sign-in"
+    "w.signin": "Seller sign-in",
+    "k.sales_today": "Sales today",
+    "k.yesterday": "Orders today: :n · ETB :sum yesterday",
+    "k.to_pack": "Orders to pack",
+    "k.low": "Low in stock",
+    "k.ready": "Ready to request",
+    "k.ready_sub": "Delivered orders not yet paid to you",
+    "k.add": "Add product",
+    "k.supplier": "From supplier",
+    "k.deal": "Make a deal",
+    "k.sent": "On the way",
+    "k.done": "Done",
+    "k.home": "Today",
+    "k.shop": "Shop",
+    "k.no_orders": "Nothing here."
 }

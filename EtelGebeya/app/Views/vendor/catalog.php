@@ -84,7 +84,7 @@ ob_start();
         <?php if ($shipRange): ?><div class="cg-ship"><i class="bi bi-clock-history"></i> <?= e(t('vendor.catalog.ships_in', ['range' => $shipRange])) ?></div><?php endif; ?>
         <div class="cg-price-row">
           <span class="cg-cost"><?= e(t('vendor.catalog.cost', ['amount' => number_format((float)$it['cost_price'], 2)])) ?></span>
-          <span class="cg-suggested">Br <?= number_format($suggested, 2) ?></span>
+          <span class="cg-suggested">ETB <?= number_format($suggested, 2) ?></span>
         </div>
 
         <?php if ($productId): ?>

@@ -198,7 +198,7 @@ final class VendorController
             [$sid]
         );
 
-        $this->render('vendor/dashboard', [
+        $this->render('vendor/dashboard', \App\Models\SellerToday::numbers($this->db, $sid) + [
             'pageTitle'      => 'Vendor Dashboard',
             'seller'         => $seller,
             'productCount'   => $productCount,
