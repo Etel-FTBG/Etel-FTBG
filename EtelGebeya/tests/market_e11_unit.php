@@ -41,7 +41,7 @@ foreach (glob(eg_root() . '/app/Views/vendor/*.php') as $f) {
 }
 eg_ok(!$bad, 'no gradient in the seller pages ' . implode(',', $bad));
 $dark = file_get_contents(eg_root() . '/app/Views/_layouts/dark.php');
-eg_ok(preg_match("#roleLabel === 'vendor'\s*\)[^\n]*\n?[^\n]*market-e11\.css|market-e10\.css[^\n]*\n[^\n]*market-e11\.css#", $dark) === 1, 'only the seller loads the new style');
+eg_ok(preg_match('#if \(\$isPanel\): \?>[^\n]*market-e10\.css[^\n]*\n[^\n]*market-e11\.css#', $dark) === 1, 'only the seller and admin panels load the panel style');
 $en = json_decode(file_get_contents(eg_root() . '/app/Views/i18n/en.json'), true);
 eg_ok(strpos($en['vendor.catalog.cost'], 'ETB') !== false && strpos($en['vendor.catalog.cost'], 'Br ') === false, 'cost is written in ETB');
 

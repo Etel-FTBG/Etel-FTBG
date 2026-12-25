@@ -31,7 +31,7 @@ ob_start();
 .badge-paid{background:rgba(46,204,113,.15);color:var(--green);border:1px solid rgba(46,204,113,.25)}
 .badge-unpaid{background:rgba(212,175,55,.12);color:var(--gold);border:1px solid rgba(212,175,55,.2)}
 .btn-xs{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:opacity .12s;text-decoration:none}
-.btn-gold-xs{background:linear-gradient(135deg,var(--gold-br),var(--gold));color:#1A1A2E}
+.btn-gold-xs{background:var(--g2,#B8860B);color:#1A1A2E}
 .btn-ghost-xs{background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.2)}
 .btn-xs:hover{opacity:.8}
 .ag-pagination{display:flex;gap:5px;align-items:center;justify-content:center;padding:14px;border-top:1px solid var(--dark-border)}
