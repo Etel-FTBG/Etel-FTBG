@@ -5,6 +5,7 @@ import { useCalendar } from '../calendar/calendarSetting';
 import { fmtStamp } from '../calendar/dateFormat';
 import { colors, typography } from '../theme/colors';
 import { useSession } from '../hub/session';
+import LightStatusIcons from '../components/LightStatusIcons';
 import GoldBoxCard from '../components/GoldBoxCard';
 import { SupMessage, SupMeta, SupTicket, supClose, supCreate, supGet, supMeta, supMyTickets, supRate, supReply } from '../api/support';
 import { SUPPORT_CATEGORIES, appForRole, canMarkSolved, statusLabel, validateReply, validateRequest } from '../support/supportLogic';
@@ -17,6 +18,7 @@ export default function SupportScreen() {
   const [mode, setMode] = useState<Mode>({ kind: 'list' });
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <LightStatusIcons />
       {mode.kind === 'list' && <ListView onNew={() => setMode({ kind: 'new' })} onOpen={(id) => setMode({ kind: 'thread', id })} />}
       {mode.kind === 'new' && <NewView onBack={() => setMode({ kind: 'list' })} onSent={(id) => setMode({ kind: 'thread', id })} />}
       {mode.kind === 'thread' && <ThreadView id={mode.id} onBack={() => setMode({ kind: 'list' })} />}

@@ -1,29 +1,30 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert as RNAlert, Animated, Easing, Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert as RNAlert, BackHandler, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Text, translate, useLanguage } from '../i18n';
-import { typography } from '../theme/colors';
+import { Text, translate } from '../i18n';
 import { useTheme } from '../theme/ThemeContext';
+import { font } from '../theme/fonts';
 import { RootStackParamList } from '../navigation/types';
-import { HUB_GROUPS, HubApp, hubVisible } from '../hub/apps';
+import { HUB_APPS, HubApp, hubVisible } from '../hub/apps';
 import { useHubConfig } from '../hub/appConfig';
-import { appBadge, appSubtitle, appTitle, sortApps, textFor } from '../hub/hubContent';
-import AppTileIcon from '../components/AppTileIcon';
-import HubBanner from '../components/HubBanner';
+import { homeApps, liveLines, showOnlineCard } from '../hub/home';
 import { goOfflineEverywhere, goOnlineEverywhere, goOnlinePreview } from '../hub/masterOnline';
+import HubBanner from '../components/HubBanner';
 import SlideToConfirm from '../components/SlideToConfirm';
-import PillSwitch from '../components/PillSwitch';
-import Reveal from '../components/Reveal';
-import UpdateStatus from '../components/UpdateStatus';
 import AppUpdateCard from '../components/AppUpdateCard';
+import SignedOutHome from '../components/SignedOutHome';
+import CompaniesCard from '../components/CompaniesCard';
+import TabBar, { Tab } from '../components/TabBar';
+import HomeHeader from '../components/HomeHeader';
+import HomeHero from '../components/HomeHero';
+import AppsGrid from '../components/AppsGrid';
+import AccountTab from '../components/AccountTab';
+import HelpScreen from './HelpScreen';
 import { success, tap } from '../utils/haptics';
 import { isOnline, subscribeOnline } from '../online/onlineState';
-import SignedOutHome from '../components/SignedOutHome';
-import ProfileCard from '../components/ProfileCard';
-import CompaniesCard from '../components/CompaniesCard';
+import { getCounts, refreshCounts, subscribeCounts } from '../online/liveCounts';
 import { canGoOnline, canOpen, useSession } from '../hub/session';
 import { checkForUpdate } from '../updates/updater';
 import { useMemberships } from '../hub/memberships';
@@ -37,8 +38,7 @@ function greeting(): string {
 
 export default function HubScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const { p, mode, toggle: toggleTheme } = useTheme();
-  const { lang, toggle: toggleLang } = useLanguage();
+  const { p } = useTheme();
   const [online, setOnline] = useState(isOnline());
   const [busy, setBusy] = useState(false);
   const [where, setWhere] = useState<string[]>([]);
@@ -46,27 +46,51 @@ export default function HubScreen({ navigation }: Props) {
   const working = canGoOnline(session?.role);
   useEffect(() => subscribeOnline(setOnline), []);
 
-  // Refresh: reloads the profile and company cards (new key = fresh fetch) and looks for a new app version.
+  // Home, Help and Account. Android's back button goes to Home first.
+  const [tab, setTab] = useState<Tab>('home');
+  useEffect(() => setTab('home'), [session?.id]);
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (tab !== 'home') {
+          setTab('home');
+          return true;
+        }
+        return false;
+      });
+      return () => sub.remove();
+    }, [tab])
+  );
+
+  // The green line uses the same server counts as the golden light (hub_counts). Asked again while this screen is in front.
+  const [counts, setCounts] = useState(getCounts());
+  useEffect(() => subscribeCounts(setCounts), []);
+  useFocusEffect(
+    useCallback(() => {
+      if (!session?.id) return;
+      const ask = () => refreshCounts(true).then(setCounts);
+      ask();
+      const timer = setInterval(ask, 30000);
+      return () => clearInterval(timer);
+    }, [session?.id])
+  );
+
+  // Pull to refresh: reloads the companies and settings (new key = fresh fetch) and looks for a new app version.
   const [refreshing, setRefreshing] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const mem = useMemberships(session?.id, refreshKey);
   useHubConfig(!!session, refreshKey); // the owner's show / hide choices (Admin > ETEL app); draws the hub again when they arrive
-  const spin = useRef(new Animated.Value(0)).current;
   const refresh = useCallback(async () => {
     if (refreshing) return;
     tap();
     setRefreshing(true);
     setRefreshKey((k) => k + 1);
-    spin.setValue(0);
-    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 800, easing: Easing.linear, useNativeDriver: true }));
-    loop.start();
     try {
-      await Promise.all([checkForUpdate(), new Promise((r) => setTimeout(r, 700))]);
+      await Promise.all([checkForUpdate(), refreshCounts(true), new Promise((r) => setTimeout(r, 700))]);
     } finally {
-      loop.stop();
       setRefreshing(false);
     }
-  }, [refreshing, spin]);
+  }, [refreshing]);
 
   async function goOnline() {
     if (!working) {
@@ -111,69 +135,16 @@ export default function HubScreen({ navigation }: Props) {
     navigation.navigate('WebApp', { appKey: a.key });
   }
 
-  // The home banner can point at one of the apps: it opens only if that app is shown to this account.
-  function openByKey(key: string) {
-    const a = HUB_GROUPS.reduce<HubApp[]>((all, g) => all.concat(g.apps), []).find((x) => x.key === key);
-    if (a && a.status === 'live' && hubVisible(a, session?.role)) open(a);
-  }
+  const byKey = (key: string) => HUB_APPS.find((a) => a.key === key);
 
   if (!session) return <SignedOutHome refreshing={refreshing} onRefresh={refresh} />;
 
-  return (
-    <ScrollView
-      style={[styles.root, { backgroundColor: p.bg }]}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={p.gold} colors={[p.gold]} progressBackgroundColor={p.surface} />}
-      contentContainerStyle={[styles.content, { paddingTop: Math.max(insets.top, 24) + 24, paddingBottom: insets.bottom + 40 }]}>
-      <View style={styles.top}>
-        <PillSwitch
-          value={mode === 'light'}
-          onToggle={() => { tap(); toggleTheme(); }}
-          left={{ icon: 'moon' }}
-          right={{ icon: 'sunny' }}
-          accessibilityLabel="Light or dark"
-        />
-        <Pressable
-          onPress={refresh}
-          disabled={refreshing}
-          accessibilityRole="button"
-          accessibilityLabel="Refresh"
-          style={[styles.refresh, { backgroundColor: p.surface, borderColor: p.border }]}
-        >
-          <Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
-            <Ionicons name="refresh" size={19} color={p.gold} />
-          </Animated.View>
-        </Pressable>
-        <PillSwitch
-          value={lang === 'am'}
-          onToggle={() => { tap(); toggleLang(); }}
-          left={{ label: 'EN' }}
-          right={{ label: 'አማ' }}
-          accessibilityLabel="English or Amharic"
-        />
-      </View>
-
-      <Reveal delay={60} style={styles.brand}>
-        <View style={[styles.halo, { backgroundColor: p.glow, borderColor: p.border }]}>
-          <Image source={require('../../assets/etel-master.png')} style={styles.master} accessibilityLabel="ETEL" />
-        </View>
-        <Text style={[styles.wordmark, { color: p.gold }]}>ETEL</Text>
-        <Text style={[styles.tagline, { color: p.textSecondary }]}>{textFor('tagline', lang) || 'One account. One ecosystem.'}</Text>
-        <Text style={[styles.greet, { color: p.goldStrong }]}>{textFor('welcome_title', lang) || greeting()}</Text>
-      </Reveal>
-
-      <Reveal delay={160}>
-        <AppUpdateCard />
-        <ProfileCard key={refreshKey} session={session} />
-        <HubBanner onOpenApp={openByKey} />
-      </Reveal>
-
-      <Reveal delay={160}>
-      <LinearGradient
-        colors={online ? [p.glow, p.surface] : [p.surface, p.surface]}
-        style={[styles.card, { borderColor: online ? p.gold : p.border }]}
-      >
+  const ride = byKey('ride');
+  const canRide = !!ride && ride.status === 'live' && hubVisible(ride, session.role) && canOpen('ride', session.role);
+  const onlineCard = showOnlineCard(session.role, online) ? (
+      <View style={[styles.card, { backgroundColor: online ? p.okBg : p.surface, borderColor: online ? p.ok : p.border }]}>
         <View style={styles.cardHead}>
-          <View style={[styles.dot, { backgroundColor: online ? p.gold : p.textMuted }]} />
+          <View style={[styles.dot, { backgroundColor: online ? p.ok : p.textMuted }]} />
           <Text style={[styles.cardTitle, { color: p.text }]}>{online ? 'You are online' : working ? 'Go online everywhere' : 'Try going online'}</Text>
         </View>
         <Text style={[styles.cardSub, { color: p.textSecondary }]}>
@@ -210,127 +181,53 @@ export default function HubScreen({ navigation }: Props) {
             />
           )}
         </View>
-      </LinearGradient>
-      </Reveal>
+      </View>
+  ) : null;
 
-      {canGoOnline(session.role) ? (
-        <Reveal delay={200}>
-          <CompaniesCard key={refreshKey} role={session.role} />
-        </Reveal>
-      ) : null}
+  const openApp = (key: string) => {
+    const a = byKey(key);
+    if (a && a.status === 'live' && hubVisible(a, session.role)) open(a);
+  };
 
-      {/* EtelID first, then only the apps this account may open: its role's apps and the programmes (investor, Equb, agent) it
-          belongs to. Apps that are not open yet ('soon') are not shown. */}
-      {HUB_GROUPS
-        .map((g) => ({
-          ...g,
-          apps: sortApps(g.apps.filter((a) => a.status === 'live' && hubVisible(a, session?.role) && (a.membership ? mem[a.membership] : a.key === 'id' || canOpen(a.key, session?.role)))),
-        }))
-        .filter((g) => g.apps.length > 0)
-        .map((g, gi) => (
-        <Reveal key={g.title} delay={260 + gi * 120} style={styles.group}>
-          <Text style={[styles.groupTitle, { color: p.goldStrong }]}>{g.title}</Text>
-          <View style={styles.grid}>
-            {g.apps.map((a) => {
-              const soon = a.status === 'soon';
-              const allowed = !!a.membership || a.key === 'id' || (!!session && canOpen(a.key, session.role));
-              const wrongRole = !soon && !!session && !allowed;
-              return (
-                <Pressable
-                  key={a.key}
-                  disabled={soon}
-                  onPress={() => open(a)}
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: soon }}
-                  accessibilityLabel={appTitle(a, lang) + (soon ? ', coming soon' : '')}
-                  style={({ pressed }) => [
-                    styles.tile,
-                    { backgroundColor: p.surface, borderColor: soon ? p.borderSoft : p.border },
-                    mode === 'light' && styles.shadow,
-                    pressed && !soon && { transform: [{ scale: 0.97 }] },
-                  ]}
-                >
-                  <View style={soon || wrongRole ? styles.dim : !allowed ? styles.faded : undefined}>
-                    <AppTileIcon app={a} />
-                  </View>
-                  <Text style={[styles.tileTitle, { color: soon ? p.textMuted : p.text }]}>{appTitle(a, lang)}</Text>
-                  {appBadge(a) ? (
-                    <View style={[styles.badge, { borderColor: p.gold, backgroundColor: p.surfaceAlt, marginTop: 4 }]}>
-                      <Text style={[styles.badgeText, { color: p.goldStrong, marginLeft: 0 }]}>{appBadge(a)}</Text>
-                    </View>
-                  ) : null}
-                  {soon ? (
-                    <View style={[styles.badge, { borderColor: p.borderSoft, backgroundColor: p.surfaceAlt }]}>
-                      <Ionicons name="lock-closed" size={11} color={p.textMuted} />
-                      <Text style={[styles.badgeText, { color: p.textMuted }]}>Coming soon</Text>
-                    </View>
-                  ) : wrongRole ? (
-                    <View style={[styles.badge, { borderColor: p.borderSoft, backgroundColor: p.surfaceAlt }]}>
-                      <Ionicons name="lock-closed" size={11} color={p.textMuted} />
-                      <Text style={[styles.badgeText, { color: p.textMuted }]}>Other role</Text>
-                    </View>
-                  ) : (
-                    <Text style={[styles.tileSub, { color: p.textMuted }]}>{appSubtitle(a, lang)}</Text>
-                  )}
-                </Pressable>
-              );
-            })}
-          </View>
-        </Reveal>
-      ))}
-
-      <UpdateStatus />
-      <Text style={[styles.foot, { color: p.textMuted }]}>ETEL Family Technology and Business Group</Text>
-    </ScrollView>
+  return (
+    <View style={[styles.root, { backgroundColor: p.bg }]}>
+      <View style={styles.root}>
+        {tab === 'help' ? (
+          <HelpScreen />
+        ) : tab === 'account' ? (
+          <AccountTab session={session} refreshKey={refreshKey} />
+        ) : (
+          <ScrollView
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={p.gold} colors={[p.gold]} progressBackgroundColor={p.surface} />}
+            contentContainerStyle={[styles.content, { paddingTop: Math.max(insets.top, 24) + 8 }]}>
+            <HomeHeader session={session} />
+            <AppUpdateCard />
+            {working ? (
+              <>
+                {onlineCard}
+                <CompaniesCard key={refreshKey} role={session.role} />
+              </>
+            ) : (
+              <HomeHero canRide={canRide} lines={liveLines(counts)} onOpen={openApp} />
+            )}
+            <HubBanner onOpenApp={openApp} />
+            <AppsGrid apps={homeApps(session.role, mem)} onOpen={open} />
+            {working ? null : onlineCard}
+          </ScrollView>
+        )}
+      </View>
+      <TabBar tab={tab} onTab={setTab} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { padding: 20, paddingTop: 48, paddingBottom: 40 },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  refresh: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  brand: { alignItems: 'center', marginTop: 8, marginBottom: 20 },
-  halo: { width: 136, height: 136, borderRadius: 68, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  master: { width: 112, height: 112, resizeMode: 'contain' },
-  wordmark: { fontSize: 30, letterSpacing: 8, marginTop: 8, fontFamily: typography.h1.fontFamily },
-  tagline: { fontSize: 13, marginTop: 4, letterSpacing: 0.4 },
-  greet: { fontSize: 20, marginTop: 10, fontFamily: 'CormorantGaramond_600SemiBold' },
-  card: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 8 },
+  content: { paddingHorizontal: 16, paddingBottom: 24 },
+  card: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 12 },
   cardHead: { flexDirection: 'row', alignItems: 'center' },
-  dot: { width: 9, height: 9, borderRadius: 5, marginRight: 8 },
-  cardTitle: { fontSize: 17, fontFamily: typography.h2.fontFamily },
-  cardSub: { marginTop: 6, marginBottom: 14, lineHeight: 19, fontSize: 13 },
+  dot: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
+  cardTitle: { fontSize: 18, lineHeight: 27, fontFamily: font.bold },
+  cardSub: { marginTop: 6, marginBottom: 14, lineHeight: 20, fontSize: 13, fontFamily: font.regular },
   slider: { minHeight: 60, justifyContent: 'center' },
-  group: { marginTop: 18 },
-  groupTitle: { fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 10, fontWeight: '700' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  tile: {
-    width: '48%',
-    minHeight: 158,
-    marginBottom: 12,
-    padding: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  dim: { opacity: 0.38 },
-  faded: { opacity: 0.7 },
-  shadow: { shadowColor: '#8A6508', shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
-  logo: { width: 78, height: 78, resizeMode: 'contain' },
-  badgeIcon: { width: 78, height: 78, borderRadius: 39, alignItems: 'center', justifyContent: 'center' },
-  tileTitle: { fontSize: 15, marginTop: 8, textAlign: 'center', fontFamily: typography.h2.fontFamily },
-  tileSub: { fontSize: 12, marginTop: 2, textAlign: 'center' },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 6,
-    paddingVertical: 3,
-    paddingHorizontal: 9,
-    borderRadius: 10,
-    borderWidth: 1,
-  },
-  badgeText: { fontSize: 11, marginLeft: 4, fontWeight: '700' },
-  foot: { textAlign: 'center', fontSize: 11, marginTop: 20, letterSpacing: 0.5 },
 });

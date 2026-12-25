@@ -40,7 +40,7 @@ export const HUB_GROUPS: HubGroup[] = [
   {
     title: 'Identity',
     apps: [
-      mk({ key: 'id', title: 'EtelID', subtitle: 'Your digital identity', logo: require('../../assets/apps/id.png'), url: ID_SITE + '/', syncPrefs: false }),
+      mk({ key: 'id', title: 'Etel-ID', subtitle: 'Your digital identity', logo: require('../../assets/apps/id.png'), url: ID_SITE + '/', syncPrefs: false }),
     ],
   },
   {
@@ -77,9 +77,9 @@ export const HUB_GROUPS: HubGroup[] = [
     // Not open yet: kept here so they can be switched on later (the owner gives each its address in Admin > ETEL app), but the hub does not show 'soon' apps.
     title: 'Finance and trade',
     apps: [
-      mk({ key: 'pay', title: 'EtelPay', subtitle: 'Wallet and payments', logo: require('../../assets/apps/pay.png'), url: '', status: 'soon' }),
-      mk({ key: 'madeya', title: 'EtelMadeya', subtitle: 'Marketplace', logo: require('../../assets/apps/madeya.png'), url: '', status: 'soon' }),
-      mk({ key: 'gebeya', title: 'EtelGebeya', subtitle: 'Shops and trade', logo: require('../../assets/apps/gebeya.png'), url: '', status: 'soon' }),
+      mk({ key: 'pay', title: 'ETEL Pay', subtitle: 'Wallet and payments', logo: require('../../assets/apps/pay.png'), url: '', status: 'soon' }),
+      mk({ key: 'madeya', title: 'Etel-Madeya', subtitle: 'Marketplace', logo: require('../../assets/apps/madeya.png'), url: '', status: 'soon' }),
+      mk({ key: 'gebeya', title: 'Etel-Gebeya', subtitle: 'Shops and trade', logo: require('../../assets/apps/gebeya.png'), url: '', status: 'soon' }),
     ],
   },
 ];

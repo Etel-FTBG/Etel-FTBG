@@ -6,6 +6,7 @@ import { useCalendar } from '../calendar/calendarSetting';
 import { fmtDate } from '../calendar/dateFormat';
 import { colors, typography } from '../theme/colors';
 import GoldBoxCard from '../components/GoldBoxCard';
+import LightStatusIcons from '../components/LightStatusIcons';
 import { Device, myDevices, signOutDevice, signOutOtherDevices } from '../api/devices';
 import { ago, deviceIcon, ordered, othersCount } from '../devices/devicesLogic';
 
@@ -81,51 +82,54 @@ export default function DevicesScreen() {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.gold} onRefresh={() => { setRefreshing(true); load(); }} />}
-    >
-      <Text style={styles.title}>Signed-in devices</Text>
-      <Text style={styles.lead}>Phones and browsers where this account is signed in. If you lost a phone, sign it out here.</Text>
-      {err ? <Text style={styles.error}>{err}</Text> : null}
-      {list === null ? <ActivityIndicator color={colors.gold} style={{ marginTop: 24 }} /> : null}
-      {list && list.length === 0 && !err ? (
-        <GoldBoxCard style={styles.card}>
-          <View style={styles.empty}>
-            <Text style={styles.emptyIcon}>📱</Text>
-            <Text style={styles.emptyTitle}>No devices to show.</Text>
-          </View>
-        </GoldBoxCard>
-      ) : null}
-      {(list || []).map((d) => (
-        <GoldBoxCard key={d.id} style={styles.card} radius={14}>
-          <View style={styles.row}>
-            <View style={[styles.icon, d.current && styles.iconOn]}>
-              <Ionicons name={deviceIcon(d.label)} size={22} color={d.current ? '#1a1200' : colors.gold} />
+    <>
+      <LightStatusIcons />
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.gold} onRefresh={() => { setRefreshing(true); load(); }} />}
+      >
+        <Text style={styles.title}>Signed-in devices</Text>
+        <Text style={styles.lead}>Phones and browsers where this account is signed in. If you lost a phone, sign it out here.</Text>
+        {err ? <Text style={styles.error}>{err}</Text> : null}
+        {list === null ? <ActivityIndicator color={colors.gold} style={{ marginTop: 24 }} /> : null}
+        {list && list.length === 0 && !err ? (
+          <GoldBoxCard style={styles.card}>
+            <View style={styles.empty}>
+              <Text style={styles.emptyIcon}>📱</Text>
+              <Text style={styles.emptyTitle}>No devices to show.</Text>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.name}>{d.label}</Text>
-              <Text style={styles.sub}>
-                {(d.current ? translate('This phone') + ' - ' : '') + translate('Active') + ' ' + (when(d.last_seen) || '-') + (d.ip ? ' - ' + d.ip : '')}
-              </Text>
-              <Text style={styles.sub}>{translate('Signed in') + ' ' + (when(d.signed_in_at) || '-')}</Text>
+          </GoldBoxCard>
+        ) : null}
+        {(list || []).map((d) => (
+          <GoldBoxCard key={d.id} style={styles.card} radius={14}>
+            <View style={styles.row}>
+              <View style={[styles.icon, d.current && styles.iconOn]}>
+                <Ionicons name={deviceIcon(d.label)} size={22} color={d.current ? '#1a1200' : colors.gold} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.name}>{d.label}</Text>
+                <Text style={styles.sub}>
+                  {(d.current ? translate('This phone') + ' - ' : '') + translate('Active') + ' ' + (when(d.last_seen) || '-') + (d.ip ? ' - ' + d.ip : '')}
+                </Text>
+                <Text style={styles.sub}>{translate('Signed in') + ' ' + (when(d.signed_in_at) || '-')}</Text>
+              </View>
+              {!d.current ? (
+                <Pressable disabled={busy} onPress={() => signOutOne(d)} style={styles.out} accessibilityRole="button" accessibilityLabel={'Sign out ' + d.label}>
+                  <Text style={styles.outText}>Sign out</Text>
+                </Pressable>
+              ) : null}
             </View>
-            {!d.current ? (
-              <Pressable disabled={busy} onPress={() => signOutOne(d)} style={styles.out} accessibilityRole="button" accessibilityLabel={'Sign out ' + d.label}>
-                <Text style={styles.outText}>Sign out</Text>
-              </Pressable>
-            ) : null}
-          </View>
-        </GoldBoxCard>
-      ))}
-      {list && othersCount(list) > 0 ? (
-        <Pressable disabled={busy} onPress={signOutOthers} style={styles.primary} accessibilityRole="button">
-          <Text style={styles.primaryText}>Sign out all other devices</Text>
-        </Pressable>
-      ) : null}
-      <Text style={styles.foot}>If you do not recognise a device, sign it out and change your password.</Text>
-    </ScrollView>
+          </GoldBoxCard>
+        ))}
+        {list && othersCount(list) > 0 ? (
+          <Pressable disabled={busy} onPress={signOutOthers} style={styles.primary} accessibilityRole="button">
+            <Text style={styles.primaryText}>Sign out all other devices</Text>
+          </Pressable>
+        ) : null}
+        <Text style={styles.foot}>If you do not recognise a device, sign it out and change your password.</Text>
+      </ScrollView>
+    </>
   );
 }
 
