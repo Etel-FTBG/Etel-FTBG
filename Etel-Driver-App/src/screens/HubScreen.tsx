@@ -21,7 +21,7 @@ import UpdateStatus from '../components/UpdateStatus';
 import AppUpdateCard from '../components/AppUpdateCard';
 import { success, tap } from '../utils/haptics';
 import { isOnline, subscribeOnline } from '../online/onlineState';
-import SignInCard from '../components/SignInCard';
+import SignedOutHome from '../components/SignedOutHome';
 import ProfileCard from '../components/ProfileCard';
 import CompaniesCard from '../components/CompaniesCard';
 import { canGoOnline, canOpen, useSession } from '../hub/session';
@@ -117,6 +117,8 @@ export default function HubScreen({ navigation }: Props) {
     if (a && a.status === 'live' && hubVisible(a, session?.role)) open(a);
   }
 
+  if (!session) return <SignedOutHome refreshing={refreshing} onRefresh={refresh} />;
+
   return (
     <ScrollView
       style={[styles.root, { backgroundColor: p.bg }]}
@@ -161,11 +163,10 @@ export default function HubScreen({ navigation }: Props) {
 
       <Reveal delay={160}>
         <AppUpdateCard />
-        {session ? <ProfileCard key={refreshKey} session={session} /> : <SignInCard />}
-        {session ? <HubBanner onOpenApp={openByKey} /> : null}
+        <ProfileCard key={refreshKey} session={session} />
+        <HubBanner onOpenApp={openByKey} />
       </Reveal>
 
-      {session ? (
       <Reveal delay={160}>
       <LinearGradient
         colors={online ? [p.glow, p.surface] : [p.surface, p.surface]}
@@ -211,23 +212,16 @@ export default function HubScreen({ navigation }: Props) {
         </View>
       </LinearGradient>
       </Reveal>
-      ) : null}
 
-      {session && canGoOnline(session.role) ? (
+      {canGoOnline(session.role) ? (
         <Reveal delay={200}>
           <CompaniesCard key={refreshKey} role={session.role} />
         </Reveal>
       ) : null}
 
-      {/* Signed out: only the sign-in. Signed in: EtelID first, then only the apps this account may open: its role's apps and the
-          programmes (investor, Equb, agent) it belongs to. Apps that are not open yet ('soon') are not shown. */}
-      {!session ? (
-        <Reveal delay={240} style={styles.trust}>
-          <Ionicons name="lock-closed" size={13} color={p.textMuted} />
-          <Text style={[styles.trustText, { color: p.textMuted }]}>Secured by EtelID</Text>
-        </Reveal>
-      ) : null}
-      {(session ? HUB_GROUPS : [])
+      {/* EtelID first, then only the apps this account may open: its role's apps and the programmes (investor, Equb, agent) it
+          belongs to. Apps that are not open yet ('soon') are not shown. */}
+      {HUB_GROUPS
         .map((g) => ({
           ...g,
           apps: sortApps(g.apps.filter((a) => a.status === 'live' && hubVisible(a, session?.role) && (a.membership ? mem[a.membership] : a.key === 'id' || canOpen(a.key, session?.role)))),
@@ -308,8 +302,6 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 17, fontFamily: typography.h2.fontFamily },
   cardSub: { marginTop: 6, marginBottom: 14, lineHeight: 19, fontSize: 13 },
   slider: { minHeight: 60, justifyContent: 'center' },
-  trust: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 14 },
-  trustText: { fontSize: 12, marginLeft: 6, letterSpacing: 0.6 },
   group: { marginTop: 18 },
   groupTitle: { fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 10, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },

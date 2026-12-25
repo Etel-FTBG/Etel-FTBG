@@ -26,7 +26,9 @@ t('no logo is bigger than 100 KB', files.every((f) => fs.statSync(path.join(root
 
 // 2. Screens: inside the block that follows the hub session, not the old driver sign-in
 const app = rd('App.tsx'); const block = (app.match(/\{session \? \(([\s\S]*?)\) : null\}/) || ['', ''])[1];
-for (const s of ['Devices', 'Help', 'Support']) {
+// E2: Help also opens before signing in (approved picture A1), so it is registered outside the signed-in block.
+t('Help is registered once', app.split('name="Help"').length === 2);
+for (const s of ['Devices', 'Support']) {
   t(s + ' opens for every signed-in account', block.includes('name="' + s + '"'));
   t(s + ' is registered once', app.split('name="' + s + '"').length === 2);
 }
