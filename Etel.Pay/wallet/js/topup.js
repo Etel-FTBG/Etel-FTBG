@@ -4,20 +4,20 @@
   'use strict';
   var WORDS = {
     en: { title: 'Top up', sub: 'Add money to ETEL Pay', off: 'No internet. Check your connection.', amount: 'Amount', with: 'Pay with', tbSub: 'Send to the ETEL number, with your code', cbeSub: 'Send to the ETEL number, with your code',
-          bank: 'Bank transfer', bankSub: 'To the ETEL bank account', agent: 'Cash at an ETEL agent', agentSub: 'In person', chapaSub: 'Cards and apps, online', soon: 'Coming soon', notReady: 'Not ready yet',
+          bank: 'Bank transfer', bankSub: 'To the ETEL bank account', staff: 'Cash to ETEL staff', staffSub: 'In person', chapaSub: 'Cards and apps, online', soon: 'Coming soon', notReady: 'Not ready yet',
           checked: 'ETEL checks every top-up. You see the result on Home.', next: 'Continue', how: 'How to pay', yourRef: 'Your code', copy: 'Copy', copied: 'Copied', oneHour: 'Pay and tap the button within 1 hour. Keep your receipt.',
           sent: 'I have sent the money', over: 'Start over', waiting: 'Waiting for ETEL to check', waitingSub: 'The money is added after an admin checks your payment.', ok: 'Done', history: 'See history',
           home: 'Home', histNav: 'History', scan: 'Scan', me: 'Me', min: 'The smallest top-up is 10 ETB.', failed: 'It did not work. Try again.',
           s_open_tb: 'Open telebirr and choose Send money.', s_open_cbe: 'Open CBE Birr and choose Send money.', s_open_bank: 'Transfer from your bank app or at a branch.', s_to: 'Send {a} to:', s_bank: 'Send {a} to this account:',
-          s_holder: 'Name', s_code: 'Write your code (below) as the reason.', s_agent: 'Give {a} in cash to an ETEL agent.', s_tell: 'Tell them your code (below).', s_after: 'Then tap "I have sent the money".',
+          s_holder: 'Name', s_code: 'Write your code (below) as the reason.', s_cash: 'Give {a} in cash to a member of ETEL staff.', s_tell: 'Tell them your code (below).', s_after: 'Then tap "I have sent the money".',
           done: 'Top-up complete', doneSub: 'Chapa confirmed your payment. The money is in your wallet.', chapaWait: 'Still waiting for Chapa. The money is added when it confirms.', chapaFail: 'The Chapa payment was not completed.' },
     am: { title: 'ሙላ', sub: 'ወደ ETEL Pay ገንዘብ ይጨምሩ', off: 'ኢንተርኔት የለም። ግንኙነትዎን ያረጋግጡ።', amount: 'መጠን', with: 'የመክፈያ መንገድ', tbSub: 'ወደ ETEL ቁጥር ከኮድዎ ጋር ይላኩ', cbeSub: 'ወደ ETEL ቁጥር ከኮድዎ ጋር ይላኩ',
-          bank: 'የባንክ ዝውውር', bankSub: 'ወደ ETEL የባንክ ሂሳብ', agent: 'ጥሬ ገንዘብ ለETEL ወኪል', agentSub: 'በአካል', chapaSub: 'በካርድ እና መተግበሪያ፣ በኢንተርኔት', soon: 'በቅርቡ', notReady: 'ገና አልተዘጋጀም',
+          bank: 'የባንክ ዝውውር', bankSub: 'ወደ ETEL የባንክ ሂሳብ', staff: 'ጥሬ ገንዘብ ለETEL ሠራተኛ', staffSub: 'በአካል', chapaSub: 'በካርድ እና መተግበሪያ፣ በኢንተርኔት', soon: 'በቅርቡ', notReady: 'ገና አልተዘጋጀም',
           checked: 'ETEL እያንዳንዱን ሙሌት ያረጋግጣል። ውጤቱን በመነሻ ገጽ ያያሉ።', next: 'ቀጥል', how: 'እንዴት እንደሚከፍሉ', yourRef: 'የእርስዎ ኮድ', copy: 'ቅዳ', copied: 'ተቀድቷል', oneHour: 'በ1 ሰዓት ውስጥ ከፍለው ቁልፉን ይንኩ። ደረሰኝዎን ያስቀምጡ።',
           sent: 'ገንዘቡን ልኬያለሁ', over: 'እንደገና ጀምር', waiting: 'የETELን ማረጋገጫ በመጠበቅ ላይ', waitingSub: 'አስተዳዳሪ ክፍያዎን ካረጋገጠ በኋላ ገንዘቡ ይጨመራል።', ok: 'ጨርስ', history: 'ታሪክ ይመልከቱ',
           home: 'መነሻ', histNav: 'ታሪክ', scan: 'ስካን', me: 'እኔ', min: 'ዝቅተኛው ሙሌት 10 ብር ነው።', failed: 'አልተሳካም። እንደገና ይሞክሩ።',
           s_open_tb: 'ቴሌብርን ከፍተው ገንዘብ ላክን ይምረጡ።', s_open_cbe: 'CBE Birrን ከፍተው ገንዘብ ላክን ይምረጡ።', s_open_bank: 'ከባንክ መተግበሪያዎ ወይም በቅርንጫፍ ያስተላልፉ።', s_to: '{a} ወደዚህ ይላኩ፦', s_bank: '{a} ወደዚህ ሂሳብ ይላኩ፦',
-          s_holder: 'ስም', s_code: 'ከታች ያለውን ኮድ እንደ ምክንያት ይጻፉ።', s_agent: '{a} ጥሬ ገንዘብ ለETEL ወኪል ይስጡ።', s_tell: 'ከታች ያለውን ኮድ ይንገሯቸው።', s_after: 'ከዚያ "ገንዘቡን ልኬያለሁ" ይንኩ።',
+          s_holder: 'ስም', s_code: 'ከታች ያለውን ኮድ እንደ ምክንያት ይጻፉ።', s_cash: '{a} ጥሬ ገንዘብ ለETEL ሠራተኛ ይስጡ።', s_tell: 'ከታች ያለውን ኮድ ይንገሯቸው።', s_after: 'ከዚያ "ገንዘቡን ልኬያለሁ" ይንኩ።',
           done: 'ሙሌቱ ተጠናቋል', doneSub: 'Chapa ክፍያዎን አረጋግጧል። ገንዘቡ ዋሌትዎ ውስጥ ነው።', chapaWait: 'Chapaን በመጠበቅ ላይ። ሲያረጋግጥ ገንዘቡ ይጨመራል።', chapaFail: 'የChapa ክፍያው አልተጠናቀቀም።' }
   };
   var IDS = ['telebirr', 'cbe', 'bank', 'etelpay', 'chapa'];
@@ -82,7 +82,7 @@
   function steps(a) {
     var list = $('tu-steps'), sum = 'ETB ' + money(a), rows = [];
     list.textContent = '';
-    if (method === 'etelpay') rows = [step(w('s_agent').replace('{a}', sum)), step(w('s_tell')), step(w('s_after'))];
+    if (method === 'etelpay') rows = [step(w('s_cash').replace('{a}', sum)), step(w('s_tell')), step(w('s_after'))];
     else if (method === 'bank') rows = [step(w('s_open_bank')), step(w('s_bank').replace('{a}', sum), acc.bank_account, acc.bank_name + (acc.bank_holder ? ' · ' + w('s_holder') + ': ' + acc.bank_holder : '')), step(w('s_code')), step(w('s_after'))];
     else rows = [step(w(method === 'cbe' ? 's_open_cbe' : 's_open_tb')), step(w('s_to').replace('{a}', sum), method === 'cbe' ? acc.cbe : acc.telebirr), step(w('s_code')), step(w('s_after'))];
     rows.forEach(function (r) { list.appendChild(r); });

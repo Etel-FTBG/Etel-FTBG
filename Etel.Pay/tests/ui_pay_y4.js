@@ -58,7 +58,7 @@ const NONE = { telebirr: '', cbe: '', bank_name: '', bank_account: '', bank_hold
 
   let o = await open({ accounts: NONE }); let pg = o.pg;
   t('no account set: telebirr, CBE and bank cannot be chosen', await pg.evaluate(() => ['telebirr', 'cbe', 'bank'].every(x => { const e = document.querySelector('#m-' + x); return e && e.getAttribute('aria-disabled') === 'true'; })));
-  t('... and cash at an agent is chosen for you', (await pg.locator('#m-etelpay.active').count()) === 1);
+  t('... and cash to staff is chosen for you', (await pg.locator('#m-etelpay.active').count()) === 1);
   await click(pg, '#m-bank'); await fill(pg, '#tu-amount', '50'); await click(pg, '#tu-btn'); await pg.waitForTimeout(500);
   t('... a tap on an unready way does not choose it', o.of('ep_topup_initiate').length === 1 && o.of('ep_topup_initiate')[0].method === 'etelpay');
   await o.ctx.close();

@@ -87,7 +87,8 @@ $page = src('topup.html'); $css = src('css/ep-topup.css'); $js = src('js/topup.j
 check('the new files are there', $css !== '' && $js !== '' && $adm !== '' && src('api/ep_topup.php') !== '');
 check('no made-up account, code or claim in the page or server', !preg_match('/1000123456789|XXXX|ETEL GROUP PLC|\*127\*|INSTANT|POPULAR|within minutes/', $page . $js . src('api/ep_r2.php')));
 check('the new style base', strpos($page, 'css/ep-base.css') !== false && !preg_match('#css/(pay\.css|pay-theme|pay-desktop|etel-design)|fonts\.googleapis#', $page));
-check('five ways: telebirr, CBE Birr, bank, cash at an agent, Chapa', preg_match_all('/id="m-(telebirr|cbe|bank|etelpay|chapa)"/', $page) === 5);
+check('cash is for ETEL staff only: agents are not named', strpos($page, 'Cash to ETEL staff') !== false && !preg_match('/agent|\xe1\x8b\x88\xe1\x8a\xaa\xe1\x88\x8d/i', $page . $js));
+check('five ways: telebirr, CBE Birr, bank, cash to staff, Chapa', preg_match_all('/id="m-(telebirr|cbe|bank|etelpay|chapa)"/', $page) === 5);
 check('one gold button on each step', preg_match_all('/class="btn btn-gold"/', $page) <= 3 && strpos($page, 'id="tu-btn"') !== false && strpos($page, 'id="confirm-btn"') !== false);
 check('no script or click code written inside the page', $page !== '' && !preg_match('#<script(?![^>]*\ssrc=)[^>]*>|\son(click|load|change)=#i', $page));
 check('no AI or Help bubble; the apps button has its place', !preg_match('#etel-ai-widget|etel-help-fab#', $page) && strpos($page, 'id="hd-apps"') !== false);
