@@ -123,6 +123,8 @@ jobs:
         run: php Etel.Pay/tests/pay_y1_unit.php
       - name: ETEL Pay Y2 - the new Home, and the read-only PIN and verify answer
         run: php Etel.Pay/tests/pay_y2_unit.php
+      - name: ETEL Pay Y3 - the name check for a phone number, and the new Send page
+        run: php Etel.Pay/tests/pay_y3_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest

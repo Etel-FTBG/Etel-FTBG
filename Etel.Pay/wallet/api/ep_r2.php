@@ -430,7 +430,12 @@ case 'ep_home_status': {
         $l->execute(array($uid));
         $level = (int)$l->fetchColumn();
     } catch (Exception $e) { /* the column appears after the first Etel-ID check */ }
-    ep_ok(array('has_pin' => ep_pin_has_pin($row['pin_hash']), 'level' => $level));
+    $out = array('has_pin' => ep_pin_has_pin($row['pin_hash']), 'level' => $level);
+    if (function_exists('_ep_get_settings')) {           // the Admin fee setting, for the Send page
+        $s = _ep_get_settings();
+        $out['fee'] = isset($s['platform_fee']) ? (float)$s['platform_fee'] : 0;
+    }
+    ep_ok($out);
 }
 
 /* Which top-up ways are live (read only). */
