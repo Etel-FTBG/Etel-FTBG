@@ -37,7 +37,7 @@ function t(c, m) { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; }
         });
         t(o.view === 'profile' && o.show && !o.home && o.tab === 'profile', tag + '#profile opens the Profile (Home hidden, tab active)');
         t(o.rows === 13, tag + 'one row per detail (13)');
-        t(o.chips.length === 3 && (lang === 'am' || /year only/.test(o.chips[0])) && o.emailChips.length === 1, tag + 'birth date: 3 chips (public page year only, apps, NFC); email: 1 chip');
+        t(o.chips.length === 1 && o.emailChips.length === 1, tag + 'birth date: 1 chip (ETEL apps only); email: 1 chip');
         t(!/hana\.bekele@example/.test(o.txt) && /\*\*\*@example\.et/.test(o.txt), tag + 'email is shown partly hidden');
         t(!/1234567890123456/.test(o.txt) && /\*{4} 3456/.test(o.txt), tag + 'FIN is shown partly hidden');
         t(!/\+2519/.test(o.txt) && /\*\* \*\*\* /.test(o.txt), tag + 'phone is shown partly hidden');

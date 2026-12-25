@@ -20,6 +20,7 @@ t(substr_count($home, '<nav class="eid-home-tabs"') === 1 && substr_count($home,
 foreach (array('home', 'card', 'apps', 'security', 'profile') as $v) t(strpos($home, "eidView('$v')") !== false, "menu link $v still calls eidView");
 t(preg_match('/min-height:\s*4[4-9]px|min-height:\s*5\d px/', $css) === 1, 'menu links are at least 44px high');
 t(strpos($css, ':focus-visible') !== false && strpos($css, ':hover') !== false, 'menu has focus and hover states');
+t(preg_match('/\.eid-home-score-tx\{[^}]*min-height:44px/', $hc) === 1, 'the Home security text link is a 44px target (the final check found it was 35px)');
 t(strpos($css, 'transition') === false && strpos($css, 'animation') === false, 'the desktop layout adds no motion (so nothing to reduce)');
 t(strpos($css, 'gradient') === false && !preg_match('#https?://#', $css) && !preg_match('/Syne|Cormorant|JetBrains|Manrope|Poppins|Oswald/', $css), 'no gradient, no outside host, no old font');
 $small = 0; if (preg_match_all('/font-size:\s*(\d+(?:\.\d+)?)px/', $css, $fm)) foreach ($fm[1] as $x) if ((float) $x < 13) $small++;
