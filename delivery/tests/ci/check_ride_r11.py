@@ -11,7 +11,7 @@ def need(c, m):
 idx = rd('ride/index.html'); boot = rd('api/boot.php'); sw = rd('sw.js'); ctl = rd('api/controllers/RideChangeDropController.php')
 css = rd('css/ride-drop.css'); js = rd('js/ride-drop.js'); trip = rd('js/ride-trip.js')
 need('ride-drop.css?v=1' in idx and idx.find('ride-drop.css') > idx.find('ride-lost.css'), 'ride/index.html must load ride-drop.css after ride-lost.css')
-need('ride-drop.js?v=1' in idx and idx.find('ride-drop.js') > idx.find('ride-lost.js'), 'ride/index.html must load ride-drop.js after ride-lost.js')
+need('ride-drop.js?v=2' in idx and idx.find('ride-drop.js') > idx.find('ride-lost.js'), 'ride/index.html must load ride-drop.js after ride-lost.js')
 need(re.search(r'ride-trip.js\?v=([2-9]|\d{2})', idx), 'ride/index.html must load ride-trip.js v2 or newer (Change drop-off link)')
 need("case 'ride_change_dropoff':" in boot and 'RideChangeDropController.php' in boot, 'boot.php must route ride_change_dropoff')
 for k in ('data-r11', 'ride_change_dropoff', 'etelChangeDrop', 'expect_fare', 'price_moved', 'customer_get_addresses', 'customer_add_address', 'customer_update_address', 'etel_ride_recent', 'AutocompleteService', 'etel:lang', "'dialog'", 'aria-modal', 'role="alert"', 'Escape', 'data-no-i18n'):
