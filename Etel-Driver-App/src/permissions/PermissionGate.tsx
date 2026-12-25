@@ -2,8 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
 import { Text } from '../i18n';
-import { colors, typography } from '../theme/colors';
+import { useTheme } from '../theme/ThemeContext';
+import { font } from '../theme/fonts';
+import { SHORT_WHY, setupWords } from './setupWords';
 import { PermKey, PermState, askPerm, checkAll, permsFor } from './permissions';
 import { useSession } from '../hub/session';
 import { featureOn } from '../hub/apps';
@@ -16,6 +19,7 @@ import { useHubConfig } from '../hub/appConfig';
 // The owner can switch this off, or limit it to admins, in Admin > ETEL app > Features ("Force the phone permissions").
 export default function PermissionGate({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
+  const { p: c } = useTheme();
   const session = useSession();
   useHubConfig(!!session, 0);                 // loads the owner's switch (kept on the phone from the last time)
   const role = session?.role;
@@ -53,73 +57,87 @@ export default function PermissionGate({ children }: { children: React.ReactNode
     }
   };
 
+  const bar = <StatusBar style={c.mode === 'dark' ? 'light' : 'dark'} />;
   if (!state) {
     return (
-      <View style={[styles.root, styles.center]}>
-        <ActivityIndicator color={colors.gold} size="large" />
+      <View style={[styles.root, styles.center, { backgroundColor: c.bg }]}>
+        {bar}
+        <ActivityIndicator color={c.gold} size="large" />
       </View>
     );
   }
   if (!force || !missing.length) return <>{children}</>;
 
+  const done = list.length - missing.length;
+  const words = setupWords(done, list.length);
   return (
-    <View style={[styles.root, { paddingTop: Math.max(insets.top, 24) + 8, paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <View style={[styles.root, { backgroundColor: c.bg, paddingTop: Math.max(insets.top, 24) + 14 }]}>
+      {bar}
       <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.badge}>
-          <Ionicons name="shield-checkmark" size={34} color={colors.gold} />
+        <Text style={[styles.h1, { color: c.text }]}>Set up ETEL</Text>
+        <Text style={[styles.sub, { color: c.textSecondary }]}>{words.line}</Text>
+        <View style={styles.steps}>
+          {list.map((p, i) => (
+            <View key={p.key} style={[styles.step, { backgroundColor: i < done ? c.ok : c.border }]} />
+          ))}
         </View>
-        <Text style={styles.h1}>Allow what ETEL needs</Text>
-        <Text style={styles.sub}>
-          To take photos of your papers, find trips near you, follow a trip in the background and wake your phone for new requests, ETEL needs the permissions below. Photos and files from your gallery open through Android's own picker, so they need no permission.
-        </Text>
-        {list.map((p) => {
-          const st = state[p.key];
-          const ok = st === 'granted' || st === 'na';
-          return (
-            <View key={p.key} style={[styles.row, ok && styles.rowOk]}>
-              <View style={[styles.ico, ok && styles.icoOk]}>
-                <Ionicons name={(ok ? 'checkmark' : p.icon) as keyof typeof Ionicons.glyphMap} size={20} color={ok ? colors.bg : colors.gold} />
+        <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }]}>
+          {list.map((p, i) => {
+            const st = state[p.key];
+            const ok = st === 'granted' || st === 'na';
+            return (
+              <View key={p.key} style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
+                <View style={[styles.ico, { backgroundColor: ok ? c.okBg : c.tint }]}>
+                  <Ionicons name={(ok ? 'checkmark' : p.icon) as keyof typeof Ionicons.glyphMap} size={20} color={ok ? c.ok : c.goldStrong} />
+                </View>
+                <View style={styles.words}>
+                  <Text style={[styles.rt, { color: c.text }]}>{p.title}</Text>
+                  <Text style={[styles.rw, { color: c.textSecondary }]}>{SHORT_WHY[p.key]}</Text>
+                </View>
+                {!ok ? (
+                  <Pressable style={styles.allow} onPress={() => askPerm(p.key).then(refresh)} accessibilityRole="button" accessibilityLabel={'Allow ' + p.title}>
+                    <View style={[styles.pill, { borderColor: c.gold }]}>
+                      <Text style={[styles.allowT, { color: c.goldStrong }]}>{p.key === 'autostart' ? 'Open' : st === 'settings' ? 'Settings' : 'Allow'}</Text>
+                    </View>
+                  </Pressable>
+                ) : null}
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.rt}>{p.title}</Text>
-                <Text style={styles.rw}>{p.why}</Text>
-              </View>
-              {!ok ? (
-                <Pressable style={styles.allow} onPress={() => askPerm(p.key).then(refresh)} accessibilityLabel={'Allow ' + p.title}>
-                  <Text style={styles.allowT}>{p.key === 'autostart' ? 'Open' : st === 'settings' ? 'Settings' : 'Allow'}</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          );
-        })}
+            );
+          })}
+        </View>
       </ScrollView>
-      <Pressable style={[styles.cta, busy && { opacity: 0.6 }]} onPress={allowAll} disabled={busy}>
-        <Text style={styles.ctaT}>{busy ? 'Please wait…' : 'Allow everything (' + missing.length + ' left)'}</Text>
-      </Pressable>
-      <Pressable onPress={() => Linking.openSettings().catch(() => {})} style={styles.link}>
-        <Text style={styles.linkT}>Open the phone's app settings</Text>
-      </Pressable>
+      <View style={[styles.bottom, { backgroundColor: c.surface, borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <Pressable style={[styles.cta, { backgroundColor: c.goldFill }, busy && { opacity: 0.6 }]} onPress={allowAll} disabled={busy} accessibilityRole="button">
+          <Text style={[styles.ctaT, { color: c.onGold }]}>{busy ? 'Please wait…' : words.button}</Text>
+        </Pressable>
+        <Pressable onPress={() => Linking.openSettings().catch(() => {})} style={styles.link} accessibilityRole="button">
+          <Text style={[styles.linkT, { color: c.textSecondary }]}>Open phone settings</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 18 },
+  root: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
-  scroll: { paddingBottom: 16 },
-  badge: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 14 },
-  h1: { ...typography.h2, color: colors.text, textAlign: 'center' },
-  sub: { ...typography.secondary, color: colors.textSecondary, textAlign: 'center', marginTop: 8, marginBottom: 16, lineHeight: 19 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 12, marginBottom: 10 },
-  rowOk: { opacity: 0.65 },
-  ico: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface3, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  icoOk: { backgroundColor: colors.successLight, borderColor: colors.successLight },
-  rt: { color: colors.text, fontWeight: '700', fontSize: 15 },
-  rw: { color: colors.textMuted, fontSize: 12, marginTop: 2, lineHeight: 16 },
-  allow: { borderWidth: 1, borderColor: colors.gold, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12 },
-  allowT: { color: colors.gold, fontWeight: '700', fontSize: 13 },
-  cta: { backgroundColor: colors.gold, borderRadius: 16, paddingVertical: 16, alignItems: 'center' },
-  ctaT: { color: colors.bg, fontWeight: '800', fontSize: 16 },
-  link: { alignItems: 'center', paddingVertical: 12 },
-  linkT: { color: colors.textMuted, fontSize: 13, textDecorationLine: 'underline' },
+  scroll: { paddingHorizontal: 16, paddingBottom: 16 },
+  h1: { fontSize: 24, lineHeight: 36, fontFamily: font.bold },
+  sub: { fontSize: 14, lineHeight: 21, marginTop: 4, fontFamily: font.regular },
+  steps: { flexDirection: 'row', gap: 6, marginTop: 10 },
+  step: { flex: 1, height: 4, borderRadius: 2 },
+  card: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 2, marginTop: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, paddingVertical: 8 },
+  ico: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  words: { flex: 1 },
+  rt: { fontSize: 15, lineHeight: 23, fontFamily: font.bold },
+  rw: { fontSize: 13, lineHeight: 20, fontFamily: font.regular },
+  allow: { minHeight: 44, justifyContent: 'center' },
+  pill: { minHeight: 34, borderWidth: 1.5, borderRadius: 17, paddingHorizontal: 12, justifyContent: 'center' },
+  allowT: { fontSize: 14, lineHeight: 21, fontFamily: font.bold },
+  bottom: { borderTopWidth: 1, paddingHorizontal: 16, paddingTop: 10 },
+  cta: { minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  ctaT: { fontSize: 16, lineHeight: 24, fontFamily: font.bold },
+  link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  linkT: { fontSize: 14, lineHeight: 21, fontFamily: font.bold },
 });

@@ -9,18 +9,21 @@ import { useHubConfig } from '../hub/appConfig';
 import { RootStackParamList } from '../navigation/types';
 import { supMeta } from '../api/support';
 import { unreadText } from '../support/supportLogic';
+import { useSession } from '../hub/session';
 
 // The support contacts (phone, Telegram, email) are the ones the owner types in Admin > ETEL app > Names, icons and texts. Until the owner sets
 // them, this screen shows no contact (nothing is invented).
 export default function HelpScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [unread, setUnread] = useState(0);
+  const session = useSession();
   useEffect(() => {
+    if (!session) return;
     const load = () => supMeta().then((m) => setUnread(m.unread)).catch(() => {});
     load();
     return navigation.addListener('focus', load);          // coming back from the support screens refreshes the count
-  }, [navigation]);
-  useHubConfig(true, 0);                         // loads the owner's texts and draws this screen again when they arrive
+  }, [navigation, session]);
+  useHubConfig(!!session, 0);                    // loads the owner's texts and draws this screen again when they arrive
   const c = supportContacts();
   const rows: { icon: string; label: string; url: string }[] = [];
   if (c.phone) rows.push({ icon: 'Call', label: c.phone, url: 'tel:' + c.phone.replace(/[^+0-9]/g, '') });
@@ -37,14 +40,16 @@ export default function HelpScreen() {
         </Text>
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Message ETEL support</Text>
-        <Text style={styles.cardBody}>Write a request in the app and read the answer here. Staff see it in the Support desk.</Text>
-        <Pressable onPress={() => navigation.navigate('Support')} accessibilityRole="button" accessibilityLabel="Open support requests" style={styles.contact}>
-          <Text style={styles.contactKind}>{'My requests' + unreadText(unread)}</Text>
-          <Text style={styles.contactVal}>Open</Text>
-        </Pressable>
-      </View>
+      {session ? (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Message ETEL support</Text>
+          <Text style={styles.cardBody}>Write a request in the app and read the answer here. Staff see it in the Support desk.</Text>
+          <Pressable onPress={() => navigation.navigate('Support')} accessibilityRole="button" accessibilityLabel="Open support requests" style={styles.contact}>
+            <Text style={styles.contactKind}>{'My requests' + unreadText(unread)}</Text>
+            <Text style={styles.contactVal}>Open</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Account issues</Text>
@@ -60,7 +65,7 @@ export default function HelpScreen() {
           </>
         ) : (
           <Text style={styles.cardBody}>
-            Write a request above. ETEL support answers here in the app.
+            {session ? 'Write a request above. ETEL support answers here in the app.' : 'Sign in to write to ETEL support.'}
           </Text>
         )}
       </View>

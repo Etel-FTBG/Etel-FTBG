@@ -2,6 +2,27 @@
 // Keys are the exact English text shown in the app. Leading/trailing emoji and arrows are ignored when matching,
 // so "🧭 Navigate" is found under 'Navigate'. Text with no entry stays English.
 export const AM: Record<string, string> = {
+  // Sign in and set up (E2, first draft)
+  'Set up ETEL': 'ኢትኤልን ያዘጋጁ',
+  'No battery limits': 'የባትሪ ገደብ የለም',
+  'Auto-start and background activity': 'በራስ መጀመር እና ከበስተጀርባ መሥራት',
+  'Open phone settings': 'የስልኩን ቅንብር ክፈት',
+  'Photos of your ID and papers': 'የመታወቂያዎ እና ወረቀቶችዎ ፎቶ',
+  'Trips, shops and orders near you': 'በአቅራቢያዎ ያሉ ጉዞዎች፣ ሱቆች እና ትዕዛዞች',
+  'Choose "Allow all the time"': '"ሁልጊዜ ፍቀድ" ይምረጡ',
+  'Know when a trip or order arrives': 'ጉዞ ወይም ትዕዛዝ ሲመጣ ይወቁ',
+  'Shows the golden ETEL light': 'ወርቃማውን የኢትኤል ብርሃን ያሳያል',
+  'So alerts are not late. Find ETEL in the list and choose "Don\'t optimise".': 'ማንቂያዎች እንዳይዘገዩ። በዝርዝሩ ETELን ፈልገው "Don\'t optimise" ይምረጡ።',
+  'For Tecno, Infinix, Xiaomi': 'ለTecno፣ Infinix፣ Xiaomi',
+  'Allow the last one': 'የመጨረሻውን ፍቀድ',
+  'One account for every ETEL app': 'ለሁሉም የኢትኤል አፕሊኬሽኖች አንድ አካውንት',
+  'Sign in with Etel-ID': 'በኢትኤል መታወቂያ ይግቡ',
+  'Phone, Etel Code, Etel-ID, FIN or card number': 'ስልክ፣ ኢትኤል ኮድ፣ የኢትኤል መታወቂያ፣ FIN ወይም የካርድ ቁጥር',
+  'Create an Etel-ID': 'የኢትኤል መታወቂያ ይፍጠሩ',
+  'Secured by Etel-ID': 'በኢትኤል መታወቂያ የተጠበቀ',
+  'Help': 'እርዳታ',
+  'Enter your Etel-ID and password.': 'የኢትኤል መታወቂያዎን እና የይለፍ ቃልዎን ያስገቡ።',
+  'Sign in to write to ETEL support.': 'ለኢትኤል ድጋፍ ለመጻፍ ይግቡ።',
   // Permission gate (first draft)
   'Allow what ETEL needs': 'ኢትኤል የሚፈልጋቸውን ፈቃዶች ይፍቀዱ', 'Camera': 'ካሜራ', 'Location': 'አካባቢ', 'Location all the time': 'አካባቢ ሁልጊዜ',
   'Display over other apps': 'በሌሎች አፕሊኬሽኖች ላይ አሳይ', 'Allow': 'ፍቀድ',
@@ -197,6 +218,10 @@ export const AM: Record<string, string> = {
 
 // Text with numbers in it.
 export const AM_RULES: Array<[RegExp, string]> = [
+  [/^(\d+) quick steps$/, '$1 ፈጣን ደረጃዎች'],
+  [/^(\d+) of (\d+) done\. (\d+) left\.$/, 'ከ$2 $1 ተጠናቋል። $3 ቀርቷል።'],
+  [/^Allow all (\d+)$/, 'ሁሉንም $1 ፍቀድ'],
+  [/^Allow the next (\d+)$/, 'ቀጣዮቹን $1 ፍቀድ'],
   [/^(\d+) trips?$/, '$1 ጉዞዎች'],
   [/^(\d+(?:\.\d+)?) km$/, '$1 ኪ.ሜ'],
   [/^~(\d+) min$/, '~$1 ደቂቃ'],
