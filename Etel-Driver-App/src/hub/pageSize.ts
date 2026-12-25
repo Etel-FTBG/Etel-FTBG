@@ -7,7 +7,7 @@ export type PageSize = 'normal' | 'smaller' | 'twa';
 export const PAGE_SIZES: PageSize[] = ['normal', 'smaller', 'twa'];
 export const PAGE_SCALE: Record<PageSize, number> = { normal: 1, smaller: 0.8, twa: 0.62 };
 export const PAGE_SIZE_LABEL: Record<PageSize, string> = { normal: 'Normal', smaller: 'Smaller', twa: 'Smallest' };
-export const DEFAULT_PAGE_SIZE: PageSize = 'twa';
+export const DEFAULT_PAGE_SIZE: PageSize = 'normal'; // Dagi, E5. A saved choice is kept.
 
 const KEY = 'etel_page_size';
 type Listener = (s: PageSize) => void;

@@ -53,5 +53,5 @@ const P = load('src/hub/pageSize.ts', { react: {}, 'expo-secure-store': {} });
 const am = rd('src/i18n/am.ts');
 t('no internal word in the page sizes', Object.values(P.PAGE_SIZE_LABEL).every((l) => !/TWA/i.test(l)), Object.values(P.PAGE_SIZE_LABEL).join(','));
 t('every page size has an Amharic word', Object.values(P.PAGE_SIZE_LABEL).every((l) => am.includes("'" + l + "':")) && !/TWA/.test(am));
-t('the size itself did not change', P.DEFAULT_PAGE_SIZE === 'twa' && P.PAGE_SCALE.twa === 0.62);
+t('the sizes themselves did not change (the default became Normal in E5)', P.PAGE_SCALE.twa === 0.62 && P.PAGE_SCALE.smaller === 0.8);
 console.log(fails.length ? 'FAILED:\n' + fails.join('\n') : 'ok'); console.log('PASSED: ' + pass + ' FAILED: ' + fails.length); process.exit(fails.length ? 1 : 0);

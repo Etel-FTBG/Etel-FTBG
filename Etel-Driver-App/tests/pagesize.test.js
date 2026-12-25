@@ -11,8 +11,8 @@ let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fai
 const host = fs.readFileSync(path.join(root, 'src/components/WebHost.tsx'), 'utf8');
 t('the WebView honours the page\'s viewport (scalesPageToFit on: Android useWideViewPort), or the Page size choice does nothing', /\n\s+scalesPageToFit\n/.test(host) && !/scalesPageToFit=\{false\}/.test(host));
 t('three choices, in this order', P.PAGE_SIZES.join() === 'normal,smaller,twa');
-t('the default is "Like the TWA" (what the owner asked for)', P.DEFAULT_PAGE_SIZE === 'twa' && P.PAGE_SCALE.twa < P.PAGE_SCALE.smaller && P.PAGE_SCALE.normal === 1);
-t('a saved word is read back; anything else falls back to the default', P.parsePageSize('normal') === 'normal' && P.parsePageSize('smaller') === 'smaller' && P.parsePageSize('x') === 'twa' && P.parsePageSize(null) === 'twa');
+t('the default is Normal (the owner\'s choice in E5)', P.DEFAULT_PAGE_SIZE === 'normal' && P.PAGE_SCALE.twa < P.PAGE_SCALE.smaller && P.PAGE_SCALE.normal === 1);
+t('a saved word is read back; anything else falls back to the default', P.parsePageSize('normal') === 'normal' && P.parsePageSize('smaller') === 'smaller' && P.parsePageSize('x') === 'normal' && P.parsePageSize(null) === 'normal');
 t('tapping the row cycles normal -> smaller -> twa -> normal', P.nextPageSize('normal') === 'smaller' && P.nextPageSize('smaller') === 'twa' && P.nextPageSize('twa') === 'normal');
 (async () => {
   const b = await chromium.launch();
