@@ -323,7 +323,7 @@ case 'ep_resolve_recipient': {
     // Who owns this Etel Code? Shown to the sender to confirm before paying. The phone number is never returned.
     $uid = ep_auth_id();
     $in  = in_str('identifier');
-    if (!ep_looks_like_code($in)) { ep_ok(array('kind' => 'phone', 'phone' => ep_normalize_phone($in))); }
+    if (!ep_looks_like_code($in)) { ep_ok(ep_phone_recipient($uid, $in)); }
     if (ep_resolve_throttled($uid)) ep_err('Too many look-ups. Wait a minute and try again.', 429);
     $cm = ep_code_member($in);
     if (!$cm) ep_err('Etel Code not found', 404);

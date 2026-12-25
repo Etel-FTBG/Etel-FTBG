@@ -85,7 +85,9 @@ $a = strpos( $src, "case 'ep_resolve_recipient': {" ); $b = strpos( $src, "case 
 check( 'found the ep_resolve_recipient case', $a !== false && $b !== false );
 $resolve = substr( $src, $a, $b - $a );
 check( 'resolve: needs a signed-in sender', strpos( $resolve, 'ep_auth_id()' ) !== false );
-check( 'resolve: a phone number is answered locally (EtelID is not asked)', preg_match( "/if \(!ep_looks_like_code\(\\\$in\)\) \{ ep_ok\(array\('kind' => 'phone'/", $resolve ) === 1 );
+$phone = (string) @file_get_contents( __DIR__ . '/../../Etel.Pay/wallet/api/ep_resolve.php' );   // ETEL Pay Y3: the name behind a phone number is now checked with Etel-ID
+check( 'resolve: a phone number goes to the throttled phone look-up', preg_match( "/if \(!ep_looks_like_code\(\\\$in\)\) \{ ep_ok\(ep_phone_recipient\(/", $resolve ) === 1 );
+check( 'resolve: phone look-ups are throttled BEFORE EtelID is asked', ( $pt = strpos( $phone, 'ep_phone_lookup_throttled($uid))' ) ) !== false && $pt < strpos( $phone, 'etelid_resolve(' ) );
 check( 'resolve: look-ups are throttled BEFORE EtelID is asked', ( $t = strpos( $resolve, 'ep_resolve_throttled(' ) ) !== false && $t < strpos( $resolve, 'ep_code_member(' ) );
 check( 'resolve: a throttled sender gets HTTP 429', strpos( $resolve, 'Too many look-ups' ) !== false && strpos( $resolve, '429' ) !== false );
 check( 'resolve: shows the owner\'s NAME so the sender can check before paying', strpos( $resolve, "'name' => " ) !== false && strpos( $resolve, 'full_name' ) !== false );
