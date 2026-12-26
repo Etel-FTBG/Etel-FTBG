@@ -21,14 +21,20 @@ const CODE = 'a'.repeat(64);
   t('no session key: the normal page', (await open(null, f)) === null && calls.length === 1);
   answer = { code: 'bad_session', message: 'no' }; t('server says no: the normal page', (await open('tok', f)) === null);
   answer = { ok: true, code: '<script>' }; t('a strange code is not used', (await open('tok', f)) === null);
+  const ID = 'https://id.etel.et/wp-json/etelid/v1/app/open';
+  answer = { ok: true, code: CODE, open: ID }; const s2 = await open('tok', f);
+  t('the server says where to open the code (id.etel.et is the official address)', s2 && s2.uri === ID, s2 && s2.uri);
+  answer = { ok: true, code: CODE, open: 'https://evil.example/open' }; const s3 = await open('tok', f);
+  t('never an address outside ETEL', s3 && s3.uri === API + '/open', s3 && s3.uri);
   down = true; t('no network: the normal page, no crash', (await open('tok', f)) === null);
 
   const end = S.endEtelId || (async () => {});
   down = false; calls.length = 0; await end('tok', f);
   t('sign-out ends the app session on EtelID', calls[0] && calls[0].url === API + '/end' && JSON.parse(calls[0].init.body).token === 'tok');
   t('and signs the Etel-ID page out (works before the server upload too)', calls[1] && calls[1].url === 'https://ethelmarket.com/EtelId/logout/' && calls[1].init.credentials === 'include');
+  t('and the page on id.etel.et too: its cookie is separate', calls[2] && calls[2].url === 'https://id.etel.et/logout/' && calls[2].init.credentials === 'include');
   calls.length = 0; down = true; await end(null, f);
-  t('never stops the sign-out', calls.length === 1);
+  t('never stops the sign-out', calls.length === 2);
 
   const sess = rd('src/hub/session.ts'); const host = rd('src/components/WebHost.tsx');
   t('hub sign-out calls it before it forgets the session', sess.indexOf('endEtelId(') > 0 && sess.indexOf('endEtelId(') < sess.indexOf('current = null;\n  emit'));

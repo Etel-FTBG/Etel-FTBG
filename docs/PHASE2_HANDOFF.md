@@ -1600,6 +1600,7 @@ Order, one draft PR each:
 
 ### Etel-ID signs in by itself in the app (26 Dec 2026, draft PR)
 - Server: `EtelId/includes/class-etelid-app-handoff.php` (upload it and `etel-id.php`). App: `src/hub/etelIdSignIn.ts`, `WebHost.tsx`.
+- The live site has the official-address switch ON (pages move to id.etel.et), so the code is opened there and sign-out calls both addresses.
 - Before the upload the app still works: the page asks for the sign-in. App sign-out now signs the Etel-ID page out.
 - Noticed, not changed: the app and Delivery keep the EtelID session key in web page storage (`etel_sso`). Worth a look later.
 

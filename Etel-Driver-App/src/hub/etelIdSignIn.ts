@@ -3,6 +3,9 @@
 // one-time code by POST and EtelID sets its own cookie. If anything fails, the normal page opens and asks for the sign-in.
 const ID_SITE = 'https://ethelmarket.com/EtelId';
 const API = ID_SITE + '/wp-json/etelid/v1/app';
+// The official Etel-ID address (a switch in Etel-ID settings). It has its own cookie, apart from ethelmarket.com's.
+const OFFICIAL = 'https://id.etel.et';
+const OPEN_AT = [OFFICIAL + '/wp-json/etelid/v1/app/open', API + '/open'];
 const WAIT_MS = 6000;
 
 export interface PostSource {
@@ -27,8 +30,8 @@ export async function etelIdSource(token: string | null | undefined, f: typeof f
   if (!token) return null;
   try {
     const r = await call(f, API + '/start', post(token));
-    const j = (await r.json()) as { ok?: boolean; code?: string };
-    return r.ok && j.ok && /^[a-f0-9]{64}$/.test(j.code || '') ? { uri: API + '/open', method: 'POST', body: 'code=' + j.code } : null;
+    const j = (await r.json()) as { ok?: boolean; code?: string; open?: string };
+    return r.ok && j.ok && /^[a-f0-9]{64}$/.test(j.code || '') ? { uri: OPEN_AT.includes(j.open || '') ? (j.open as string) : API + '/open', method: 'POST', body: 'code=' + j.code } : null;
   } catch {
     return null;
   }
@@ -39,4 +42,5 @@ export async function etelIdSource(token: string | null | undefined, f: typeof f
 export async function endEtelId(token: string | null | undefined, f: typeof fetch = fetch): Promise<void> {
   if (token) await call(f, API + '/end', post(token)).catch(() => {});
   await call(f, ID_SITE + '/logout/', { credentials: 'include' }).catch(() => {});
+  await call(f, OFFICIAL + '/logout/', { credentials: 'include' }).catch(() => {});
 }

@@ -36,6 +36,15 @@ class EtelID_App_Handoff {
             $token_hash, (int) $member_id, date( 'Y-m-d H:i:s' ) ) );
     }
 
+    /* Where the page is signed in: the official address (id.etel.et) when that switch is on, because a cookie belongs to one address. */
+    private static function site() {
+        return class_exists( 'EtelID_Official' ) ? EtelID_Official::base() : untrailingslashit( home_url() );
+    }
+
+    public static function open_address() {
+        return self::site() . '/wp-json/etelid/v1/app/open';
+    }
+
     /** A one-time code for the holder of this session key, or a WP_Error. */
     public static function issue( $token ) {
         $m = self::member_of( $token );
@@ -53,7 +62,7 @@ class EtelID_App_Handoff {
 
     /** Use the code and sign the page in. Always answers the portal address: without a sign-in the portal asks for one. */
     public static function open_target( $code, $server ) {
-        $portal = home_url( '/portal/' );
+        $portal = self::site() . '/portal/';
         $code = (string) $code;
         if ( ! self::from_app( $server ) || ! preg_match( '/^[a-f0-9]{64}$/', $code ) ) return $portal;
         $k = self::key( $code );
@@ -100,10 +109,10 @@ class EtelID_App_Handoff {
         if ( self::too_many() ) return new WP_Error( 'rate_limited', 'Too many attempts. Try again in a minute.', array( 'status' => 429 ) );
         nocache_headers();
         $code = self::issue( (string) $request->get_param( 'token' ) );
-        return is_wp_error( $code ) ? $code : rest_ensure_response( array( 'ok' => true, 'code' => $code ) );
+        return is_wp_error( $code ) ? $code : rest_ensure_response( array( 'ok' => true, 'code' => $code, 'open' => self::open_address() ) );
     }
     public static function rest_open( $request ) {
-        $to = self::too_many() ? home_url( '/portal/' ) : self::open_target( (string) $request->get_param( 'code' ), $_SERVER );
+        $to = self::too_many() ? self::site() . '/portal/' : self::open_target( (string) $request->get_param( 'code' ), $_SERVER );
         nocache_headers();
         header( 'Referrer-Policy: no-referrer' );
         header( 'Location: ' . $to, true, 303 );
