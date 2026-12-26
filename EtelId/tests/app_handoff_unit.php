@@ -40,7 +40,8 @@ function rest_ensure_response( $x ) { return $x; }
 function get_transient( $k ) { return isset( $GLOBALS['__transients'][ $k ] ) ? $GLOBALS['__transients'][ $k ] : false; }
 function set_transient( $k, $v, $t = 0 ) { $GLOBALS['__transients'][ $k ] = $v; return true; }
 function delete_transient( $k ) { unset( $GLOBALS['__transients'][ $k ] ); return true; }
-function home_url( $p = '' ) { return 'https://id.etel.et' . $p; }
+function home_url( $p = '' ) { return 'https://ethelmarket.com/EtelId' . $p; }
+function untrailingslashit( $s ) { return rtrim( $s, '/' ); }
 function wp_unslash( $x ) { return $x; }
 function wp_json_encode( $v ) { return json_encode( $v ); }
 function esc_sql( $s ) { return str_replace( "'", "''", (string) $s ); }
@@ -69,13 +70,14 @@ require __DIR__ . '/../includes/class-etelid-service-api.php';
 $file = __DIR__ . '/../includes/class-etelid-app-handoff.php';
 if ( ! file_exists( $file ) ) { echo "FAIL: includes/class-etelid-app-handoff.php does not exist\n"; exit( 1 ); }
 require $file;
+require __DIR__ . '/../includes/class-etelid-official.php';
 
 $pass = 0; $fail = 0;
 function ok( $name, $cond ) { global $pass, $fail; if ( $cond ) $pass++; else { $fail++; echo "FAIL: $name\n"; } }
 function rows() { global $wpdb; return (int) $wpdb->pdo->query( 'SELECT COUNT(*) FROM wp_etelid_sessions' )->fetchColumn(); }
 function fresh() { $GLOBALS['__transients'] = array(); unset( $_COOKIE['etelid_session'] ); }
 $app = array( 'HTTP_SEC_FETCH_SITE' => 'none' );          /* what a WebView sends for a page the app itself opens */
-$portal = 'https://id.etel.et/portal/';
+$portal = 'https://ethelmarket.com/EtelId/portal/';
 $mk = function ( $name, $phone ) { return etc_member( $name, $phone, array( 'pin_hash' => password_hash( 'x', PASSWORD_BCRYPT, array( 'cost' => 4 ) ) ) ); };
 $a = $mk( 'Person A', '0911000001' ); $b = $mk( 'Person B', '0911000002' );
 
@@ -135,6 +137,15 @@ ok( 'and nothing else', null !== EtelID_Auth::member_from_token( $other ) );
 fresh(); $tokA = EtelID_Auth::create_session( $a );
 $wpdb->pdo->exec( "UPDATE wp_etelid_members SET status = 'suspended' WHERE id = $a" );
 ok( 'a suspended account gets no code', is_wp_error( EtelID_App_Handoff::issue( $tokA ) ) );
+
+/* the live site: id.etel.et is the official address, so the cookie must be made there (a cookie of ethelmarket.com is not sent to it) */
+$addr = method_exists( 'EtelID_App_Handoff', 'open_address' ) ? array( 'EtelID_App_Handoff', 'open_address' ) : function () { return ''; };
+ok( 'switch off: the code is opened on this site', call_user_func( $addr ) === 'https://ethelmarket.com/EtelId/wp-json/etelid/v1/app/open' );
+$GLOBALS['__opts']['etelid_official_id_host'] = 1;
+ok( 'switch on: the code is opened on id.etel.et', call_user_func( $addr ) === 'https://id.etel.et/wp-json/etelid/v1/app/open' );
+$wpdb->pdo->exec( "UPDATE wp_etelid_members SET status = 'active' WHERE id = $a" );
+fresh(); $code = EtelID_App_Handoff::issue( EtelID_Auth::create_session( $a ) );
+ok( 'and the portal is the one on id.etel.et', EtelID_App_Handoff::open_target( (string) $code, $app ) === 'https://id.etel.et/portal/' );
 
 $main = file_get_contents( __DIR__ . '/../etel-id.php' );
 ok( 'the plugin loads the file', false !== strpos( $main, "'includes/class-etelid-app-handoff.php'" ) );
