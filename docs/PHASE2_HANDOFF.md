@@ -1666,6 +1666,47 @@ a real phone, or with the real Google map: say so every time.
 - Also fixed: the script that names plus codes could lose its hook when other scripts replaced the setters; it now re-applies the hook every second.
 - Not tested: real Google Maps data (the name shown is the name Google knows for that spot), a real phone. No server change.
 
+## Ride and Driver windows + trip reliability: APPROVED look, build plan (26 Dec 2026)
+
+Dagi approved on 26 Dec 2026: "Approve Ride windows" (asked together with "GPS first").
+
+Pictures (names, prices, codes and account numbers are samples, the maps are drawn):
+- `docs/phase2-mockups/ride-windows-1.webp`: RW1-RW10, rider windows.
+- `docs/phase2-mockups/ride-windows-2.webp`: DW1-DW10, driver windows.
+- `docs/phase2-mockups/ride-windows-before-after.webp`: five real screens of today against the new look.
+- Source `docs/phase2-mockups/ride-windows/index.html` (`?s=B` = driver).
+
+Review result (26 Dec 2026): the main screens (R0-R11, D0-D11) match the approved look. The small windows behind them did not
+get it: Tip, Schedule, Cancel, Saved places, Settings, Report a problem, the shared trip page, driver News, Vehicle, Fuel,
+ETEL Money info, Help and Invite. Some are dark in the light theme with text that cannot be read.
+
+Rules for building:
+- Rider: gold line `#B8860B` and tint `#FDF3D3` for what is chosen. Driver: blue for what is chosen, as approved on 14 Dec. In both, gold
+  `#F6C22B` = the ONE main button. Red = danger, SOS and cancel only. SOS stays visible above a window during a trip.
+- Outfit + Noto Sans Ethiopic, self-hosted from `delivery/fonts/`. Nothing under 13px, 44px touch, AA contrast, no emoji, light and dark.
+- NEW additive files `css/ride-wN.css`, `js/ride-wN.js`, `css/driver-wN.css`, `js/driver-wN.js`, loaded last. They wrap the existing functions.
+  Do NOT edit `js/driver.js`, `js/ride.js` or a bundle for this work: phones load the bundle from `js/releases/<app>/<version>/`
+  (driver v27, ride v16, chosen in Admin > Releases), so an edit in `js/` alone never reaches a phone.
+- Screen tests must answer `get_patch_info` with the live version (v27 / v16). Without it the loader falls back to the very old v1.
+- Money rules, fares, commission and the trip PIN do not change. No fee percent on any driver or rider screen.
+- A cancel reason is never chosen for the rider. Driver reasons show only when a driver is assigned.
+
+Order, one draft PR each:
+- RW0a Trip reliability, server: the GPS watch in `api/lib/ride_monitor.php` reads the last report of the phone (`ride_drivers.last_seen`),
+  not the last movement; the driver is asked "Is the trip finished?" after 10 minutes without movement; the ride status and the shared
+  trip answer say how old the position is.
+- RW0b Trip reliability, driver app: DW1 location check, DW2 GPS stopped, DW3 "Is the trip finished?", DW8 Help with the real contacts
+  from Admin > ETEL app. No contact saved = no button.
+  The ETEL app has no link scheme yet, so a button in Chrome cannot open it for sure: DW1 first shows the steps and the download page. A
+  scheme comes with the next APK build, then the button opens the app.
+- RW1 Rider: RW5 "Last seen", RW3 and RW4 Cancel, RW1 Tip (light and RW10 dark), RW2 Schedule.
+- RW2 Rider: RW6 Saved places, RW7 Settings, RW8 Report a problem, invite friends, driver card.
+- RW3 Shared trip page (RW9).
+- RW4 Driver: DW4 News, DW5 Vehicle (DW10 dark), DW6 Fuel, DW7 ETEL Money words, DW9 Invite, the "New" badge in dark Chats.
+- RW5 Speed: small WebP vehicle pictures with the PNG kept as a fallback, no Google Fonts requests.
+- RW6 Tests: bring `ui_ride_r0`, `r1`, `r3`, `r8`, `ui_ride_for_other` and `ui_driver_d0` up to date with the gold accent and newer
+  screens; split `ui_ride_r10` and `r11`, which need more than 9 minutes.
+
 ## Offers pop-up for rider and driver (25 Dec 2026)
 - Problem: price offers were not clear. The rider saw driver offers only in a list on the Searching screen, and only while that screen was open. The driver saw only a small "Rider's offer" tag on the request card.
 - Fix: a clear pop-up card at the top of the screen on both apps. It shows the price in big numbers, who and where, a countdown line, ONE gold "View" button and a quiet "Later". A short chime and a vibration help. Several offers wait in a queue ("+2 more"). The same offer is shown once.

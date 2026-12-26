@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>ETEL Ride windows mock-up</title><style>
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Outfit; src: url(../../../delivery/fonts/outfit-700.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Ethiopic'; src: url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2) format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Outfit, 'Noto Sans Ethiopic', system-ui, sans-serif; background: #DDE3EE; color: #061230; font-variant-numeric: tabular-nums; }
+.board { display: flex; flex-wrap: wrap; row-gap: 40px; width: 2250px; gap: 36px; padding: 40px 40px 28px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.cap { min-height: 86px; font-size: 16px; font-weight: 700; color: #061230; }
+.cap small { display: block; font-weight: 400; font-size: 13px; color: #4A5573; margin-top: 2px; max-width: 390px; line-height: 1.35; }
+.phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #0A1022, 0 18px 40px rgba(6,18,48,.25); }
+
+/* themes */
+.light { --bg:#F2F5FA; --s:#FFFFFF; --s2:#F2F5FA; --t:#061230; --t2:#4A5573; --t3:#6B7591; --b:#E1E6F0; --blue:#1F7BFF; --blueT:#1368E8; --blueBg:#E3EEFF; --ok:#0F7552; --okBg:#E5F5EE; --warn:#8A5A00; --warnBg:#FFF4DB; --bad:#C62828; --badBg:#FDECEC; --gold:#F6C22B; --goldInk:#6B4E00; --navy:#061230;
+  --land:#EEF0EC; --water:#BFD8F2; --road:#FFFFFF; --road2:#E3E6E1; --park:#D6E9CF; --lab:#6B7591; }
+.dark { --bg:#0D0F14; --s:#151922; --s2:#1A1F2A; --t:#EEF1F7; --t2:#A9B1C3; --t3:#8F99AD; --b:#262C38; --blue:#4D94FF; --blueT:#7DB1FF; --blueBg:#172743; --ok:#4CC796; --okBg:#18302A; --warn:#F2B24C; --warnBg:#312A1C; --bad:#F48A80; --badBg:#352022; --gold:#F6C22B; --goldInk:#F6C22B; --navy:#061230;
+  --land:#161B24; --water:#10273F; --road:#2A3242; --road2:#212835; --park:#17261C; --lab:#8F99AD; }
+.phone { background: var(--bg); color: var(--t); }
+.status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 14px; font-weight: 700; color: var(--t); position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.s { width: 16px; height: 16px; }
+
+/* map */
+.map { position: absolute; left: 0; right: 0; top: 0; }
+.top { position: absolute; top: 52px; left: 12px; right: 12px; display: flex; align-items: center; gap: 6px; z-index: 4; }
+.pill { white-space: nowrap; height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font-weight: 700; font-size: 15px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.pill img { width: 32px; height: 32px; border-radius: 50%; }
+.chip { height: 44px; border-radius: 22px; background: var(--s); color: var(--t); display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; font-size: 14px; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); }
+.chip .ic { color: var(--blue); }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--s); color: var(--t); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(6,18,48,.14); border: 1px solid var(--b); flex: none; }
+.sp { flex: 1; }
+.sos { position: absolute; right: 14px; z-index: 4; height: 44px; border-radius: 22px; background: #C62828; color: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-weight: 700; font-size: 14px; box-shadow: 0 2px 10px rgba(198,40,40,.3); }
+.loc { position: absolute; right: 14px; z-index: 4; }
+
+/* sheet */
+.sheet { position: absolute; left: 0; right: 0; bottom: 64px; background: var(--s); border-radius: 24px 24px 0 0; padding: 10px 18px 14px; box-shadow: 0 -6px 24px rgba(6,18,48,.12); z-index: 3; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--b); margin: 0 auto 12px; }
+h2 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--t2); }
+.field { border: 1px solid var(--b); border-radius: 16px; background: var(--s); margin-top: 12px; }
+.frow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 56px; }
+.frow + .frow { border-top: 1px solid var(--b); }
+.dotA { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--blue); flex: none; margin: 0 6px; }
+.dotB { width: 12px; height: 12px; border-radius: 2px; background: var(--t); flex: none; margin: 0 6px; }
+.fmain { flex: 1; min-width: 0; }
+.fmain b { display: block; font-size: 16px; font-weight: 700; }
+.fmain span { display: block; font-size: 13px; color: var(--t3); }
+.ph { font-size: 16px; color: var(--t3); }
+.place { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-height: 56px; }
+.place + .place { border-top: 1px solid var(--b); }
+.pico { width: 44px; height: 44px; border-radius: 12px; background: var(--s2); display: flex; align-items: center; justify-content: center; color: var(--t2); flex: none; }
+.chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tag { height: 36px; border-radius: 18px; border: 1px solid var(--b); background: var(--s); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; color: var(--t); }
+.tag .ic { color: var(--blueT); }
+.more { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--s2); min-height: 48px; font-size: 14px; }
+.more b { font-size: 14px; }
+.more span { color: var(--t2); font-size: 13px; }
+.seg { display: flex; background: var(--s2); border-radius: 12px; padding: 4px; gap: 4px; margin-top: 12px; }
+.seg div { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; color: var(--t2); }
+.seg .on { background: var(--s); color: var(--t); font-weight: 700; box-shadow: 0 1px 3px rgba(6,18,48,.12); border: 1px solid var(--b); }
+.lbl { font-size: 13px; color: var(--t3); margin-top: 12px; }
+.veh { display: flex; align-items: center; gap: 10px; border: 1px solid var(--b); border-radius: 14px; padding: 6px 12px 6px 6px; margin-top: 8px; min-height: 64px; background: var(--s); }
+.veh.sel { border: 2px solid var(--blue); background: var(--blueBg); padding: 5px 11px 5px 5px; }
+.veh img { width: 72px; height: 52px; object-fit: contain; flex: none; }
+.vm { flex: 1; min-width: 0; }
+.vm b { font-size: 16px; display: block; }
+.vm span { font-size: 13px; color: var(--t2); }
+.vp { text-align: right; }
+.vp b { display: block; font-size: 16px; font-weight: 700; }
+.vp span { font-size: 13px; color: var(--ok); }
+.veh.off { opacity: 1; }
+.veh.off img { filter: grayscale(1); opacity: .55; }
+.veh.off .vp span { color: var(--t3); }
+.money { display: inline-block; background: #FDF3D3; color: #6B4E00; border-radius: 8px; padding: 1px 6px; }
+.dark .money { background: #2C2715; color: #F6C22B; }
+.payrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+.payrow .ic { color: var(--t2); }
+.payrow a { margin-left: auto; color: var(--blueT); font-weight: 700; text-decoration: none; }
+.btn { height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; margin-top: 12px; width: 100%; border: 0; }
+.btn.gold { background: #F6C22B; color: #061230; }
+.btn.quiet { background: var(--s); color: var(--t); border: 1px solid var(--b); }
+.note { display: flex; gap: 10px; padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; margin-top: 12px; }
+.note.info { background: var(--blueBg); color: var(--t); }
+.note.info .ic { color: var(--blueT); }
+.note.warn { background: var(--warnBg); color: var(--t); }
+.note.warn .ic { color: var(--warn); }
+.note b { display: block; }
+
+/* tabs */
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--s); border-top: 1px solid var(--b); display: flex; z-index: 4; }
+.tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--t3); position: relative; }
+.tabs .on { color: var(--blueT); font-weight: 700; }
+.tabs .on::before { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--blue); }
+
+/* trip */
+.drv { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.av { width: 52px; height: 52px; border-radius: 50%; background: var(--blueBg); color: var(--blueT); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex: none; }
+.plate { margin-left: auto; border: 2px solid var(--t); border-radius: 8px; padding: 4px 8px; font-weight: 700; font-size: 14px; }
+.pin { display: flex; align-items: center; gap: 12px; background: var(--s2); border-radius: 14px; padding: 12px; margin-top: 12px; }
+.pin .d { display: flex; gap: 6px; margin-left: auto; }
+.pin .d span { width: 40px; height: 48px; border-radius: 10px; background: var(--s); border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+.acts { display: flex; gap: 8px; margin-top: 12px; }
+.acts div { flex: 1; height: 56px; border-radius: 14px; border: 1px solid var(--b); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--t2); }
+.foot a { margin-left: auto; color: var(--bad); font-weight: 700; text-decoration: none; }
+.rsum { display:flex; align-items:center; gap:8px; font-size:14px; } .rsum .ic { color: var(--blueT); } .rsum span { margin-left:auto; color: var(--t2); }
+.peek { font-size:13px; color: var(--blueT); text-align:center; margin-top:6px; }
+.bar { height:6px; border-radius:3px; background: var(--s2); margin-top:12px; overflow:hidden; } .bar i { display:block; width:40%; height:100%; background: var(--blue); border-radius:3px; }
+.stars { display:flex; gap:8px; margin-top:6px; } .stars span { width:44px; height:44px; display:flex; align-items:center; justify-content:center; color: var(--b); } .stars span .ic { width:32px; height:32px; } .stars .on { color:#F6C22B; } .stars .on .ic { fill:#F6C22B; }
+.tag.on2 { border:2px solid var(--blue); background: var(--blueBg); font-weight:700; }
+.plain { position:absolute; top:44px; left:0; right:0; bottom:64px; padding:8px 18px; overflow:hidden; }
+.ptop { display:flex; align-items:center; gap:10px; justify-content:space-between; margin:8px 0 12px; } .ptop b { font-size:18px; }
+.card { background: var(--s); border:1px solid var(--b); border-radius:16px; padding:14px; }
+.rrow { display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-bottom:1px solid var(--b); } .rrow.tot { font-size:16px; border:0; } .rrow span { color: var(--t2); } .rrow.tot span { color: var(--t); font-weight:700; }
+.hrow { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--b); min-height:64px; }
+.hrow .fmain span, .place .fmain span { font-size:13px; color: var(--t3); }
+.st.ok { color: var(--ok); } .st.bad { color: var(--bad); } .vp .st { font-size:13px; }
+.inp { border:1px solid var(--b); border-radius:14px; padding:8px 12px; margin-top:10px; min-height:56px; display:flex; flex-direction:column; justify-content:center; } .inp b { font-size:16px; } .inp.tall { min-height:84px; justify-content:flex-start; }
+.offer { display:flex; align-items:center; justify-content:center; gap:22px; margin:16px 0 6px; } .offer b { font-size:32px; } .offer .round { font-size:24px; font-weight:700; }
+.qr { border:2px dashed var(--blue); border-radius:16px; height:170px; margin-top:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color: var(--blueT); } .qr .ic { width:40px; height:40px; } .qr b { color: var(--t); font-size:16px; }
+.or { text-align:center; color: var(--t3); font-size:13px; margin-top:10px; }
+.wal { display:flex; align-items:center; justify-content:space-between; background: var(--s2); border-radius:16px; padding:12px 14px; margin:14px 0 6px; } .wal b { display:block; font-size:20px; }
+.legend { padding: 0 40px 36px; font-size: 13px; color: #4A5573; max-width: 1900px; line-height: 1.5; }
+.legend b { color: #061230; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; }
+
+button{font-family:inherit}
+.light{--ac:#8A6100;--acb:#B8860B;--acbg:#FDF3D3}.dark{--ac:#F6C22B;--acb:#F6C22B;--acbg:#2C2715}
+.drv0{--ac:var(--blueT);--acb:var(--blue);--acbg:var(--blueBg)}
+.tabs .on{color:var(--ac)}.tabs .on::before{background:var(--acb)}
+.chip .ic,.tag .ic{color:var(--ac)}
+.board{width:2250px}.cap{min-height:96px}
+.shade{position:absolute;inset:0;background:rgba(6,18,48,.45);z-index:6}.dark .shade{background:rgba(0,0,0,.6)}
+.win{position:absolute;left:0;right:0;bottom:0;z-index:7;background:var(--s);border-radius:24px 24px 0 0;padding:10px 18px 22px;box-shadow:0 -6px 24px rgba(6,18,48,.18)}
+.wh{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}.wh h2{font-size:22px}.wh>div{flex:1}.wh .x{width:44px;height:44px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;flex:none}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk{height:48px;border-radius:14px;border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;background:var(--s)}.pk.on{border:2px solid var(--acb);background:var(--acbg)}
+.l{font-size:14px;color:var(--t2);margin:14px 0 6px;display:block}.l b{color:var(--t)}
+.in{min-height:50px;border:1px solid var(--b);border-radius:14px;padding:0 14px;display:flex;align-items:center;font-size:16px;gap:10px;background:var(--s)}.in.p{color:var(--t3)}.in .ic{color:var(--t2)}
+.bank{display:flex;align-items:center;gap:12px;border:1px solid var(--b);border-radius:14px;padding:10px 12px}.bank+.bank{margin-top:8px}.bank div{flex:1}.bank b{font-size:15px}.bank .n{font-size:19px;font-weight:700;letter-spacing:.5px}.cp{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--b);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ac)}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0}.row+.row{border-top:1px solid var(--b)}.row .m{flex:1;min-width:0}.row .m b{display:block;font-size:16px}.row .m span{font-size:13px;color:var(--t2)}.row>.ic:last-child{color:var(--t3)}
+.radio{width:24px;height:24px;border-radius:50%;border:2px solid var(--t3);flex:none}.radio.on{border:7px solid var(--acb)}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--b);position:relative;flex:none}.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw.on{background:#0F7552}.sw.on::after{left:23px}
+.link{color:var(--ac);font-weight:700;font-size:15px;text-align:center;margin-top:12px;min-height:32px}
+.red{color:var(--bad);font-weight:700}
+.btn.redb{background:var(--s);color:var(--bad);border:1px solid var(--b)}
+.good{background:var(--okBg)!important}.good .ic{color:var(--ok)!important}.badn{background:var(--badBg)!important}.badn .ic{color:var(--bad)!important}
+.code{font-size:32px;font-weight:700;letter-spacing:4px;text-align:center}.cbox{background:#FDF3D3;color:#061230;border-radius:16px;padding:16px;margin-top:12px;text-align:center}
+.full{position:absolute;inset:0;background:var(--bg);z-index:6;padding:52px 18px 0}.fh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.fh b{font-size:20px}
+.veht{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vt{border:1px solid var(--b);border-radius:14px;padding:8px 4px;text-align:center;font-size:14px;background:var(--s)}.vt img{width:72px;height:46px;object-fit:contain;display:block;margin:0 auto 4px}.vt.on{border:2px solid var(--acb);background:var(--acbg);font-weight:700}
+.news{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:14px;margin-bottom:10px}.news b{font-size:16px;display:block;margin:4px 0}.news p{font-size:14px;color:var(--t2);line-height:1.4}.bdg{display:inline-block;font-size:13px;font-weight:700;background:#FDF3D3;color:#6B4E00;border-radius:8px;padding:2px 8px}
+.steps{margin-top:10px}.steps div{display:flex;gap:12px;align-items:center;min-height:44px;font-size:15px}.steps i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#F6C22B;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}.dark .steps i{background:#F6C22B;color:#061230}
+.status{z-index:9}.win~.sos,.sos.up{z-index:8}.big{font-size:30px;font-weight:700}
+</style></head><body style="width:2250px"><h1 id=t style="font-size:36px;padding:34px 40px 0"></h1><div class=board id=b></div><div style="padding:0 40px 34px;font-size:15px"><b>DRAFT for approval.</b> Test names, prices and account numbers. Drawn map. Gold = the one main button. Red = danger, SOS and cancel only.</div><script>var U = '../../../delivery/img/etel-icons.svg#i-';
+function I(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '"><use href="' + U + n + '"/></svg>'; }
+function map(h, route, car, pulse) {
+  var s = '<svg class="map" width="390" height="' + h + '" viewBox="0 0 390 ' + h + '">' +
+    '<rect width="390" height="' + h + '" fill="var(--land)"/>' +
+    '<path d="M0 0 H70 C95 120 60 220 90 330 C110 420 70 520 85 ' + h + ' H0Z" fill="var(--water)"/>' +
+    '<rect x="250" y="110" width="110" height="90" rx="14" fill="var(--park)"/>' +
+    '<g stroke="var(--road2)" stroke-width="5" fill="none"><path d="M100 160 H390 M110 300 H390 M95 440 H390 M150 0 V' + h + ' M215 0 V' + h + ' M330 0 V' + h + '"/></g>' +
+    '<g stroke="var(--road)" stroke-width="12" fill="none" stroke-linecap="round"><path d="M260 -10 V' + (h + 10) + '"/><path d="M90 230 C160 222 300 236 400 228"/></g>' +
+    '<g fill="var(--lab)" font-size="13" font-family="Outfit"><text x="275" y="285">Piassa</text><text x="268" y="96">University</text><text x="12" y="390">Lake Hawassa</text><text x="275" y="420">Tabor</text></g>';
+  if (route) s += '<path d="M150 150 C150 215 170 232 232 238 C262 242 268 300 300 360" stroke="var(--blue)" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="300" cy="360" r="9" fill="var(--s)" stroke="var(--blue)" stroke-width="5"/>' +
+    '<path d="M150 158 c-11-15-16-21-16-29a16 16 0 0 1 32 0c0 8-5 14-16 29z" fill="var(--t)"/><circle cx="150" cy="129" r="6" fill="#F6C22B"/>';
+  else s += '<circle cx="290" cy="330" r="26" fill="var(--blue)" opacity=".18"/><circle cx="290" cy="330" r="9" fill="var(--blue)" stroke="#fff" stroke-width="3"/>';
+  if (pulse) s += '<circle cx="290" cy="330" r="70" fill="var(--blue)" opacity=".10"/><circle cx="290" cy="330" r="40" fill="var(--blue)" opacity=".14"/>' + [[200,250],[340,200],[230,420],[350,420]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="var(--navy)" stroke="#fff" stroke-width="2"/>';}).join('');
+  if (car) s += '<circle cx="245" cy="241" r="20" fill="var(--navy)" stroke="#fff" stroke-width="3"/><path d="M237 247 h16 l-2 -10 h-12z" fill="#F6C22B"/>';
+  return s + '</svg>';
+}
+function topBar(am) {
+  return '<div class="top"><span class="pill"><img src="../img/ride-icon-192.png" alt="">ETEL Ride</span><span class="sp"></span>' +
+    '<span class="chip">' + I('pin', 's') + (am ? 'ሀዋሳ' : 'Hawassa') + '</span>' +
+    '<span class="chip" aria-label="Language">' + (am ? 'አማ' : 'EN') + '</span>' +
+    '<span class="round" aria-label="Menu">' + I('menu') + '</span></div>';
+}
+function tabs(am, on) {
+  var t = am ? [['car', 'ይዘዙ'], ['signal', 'መንገድ ላይ'], ['pin', 'ንቁ'], ['history', 'ታሪክ']] : [['car', 'Book'], ['signal', 'Street Hail'], ['pin', 'Active'], ['history', 'History']];
+  return '<div class="tabs">' + t.map(function (x, i) { return '<div class="' + (i === on ? 'on' : '') + '">' + I(x[0]) + x[1] + '</div>'; }).join('') + '</div>';
+}
+function status() { return '<div class="status"><span>9:41</span><span>4G &nbsp;80%</span></div>'; }
+
+
+function mapB(r,c,p){return map(844,r,c,p)}
+function back(){return '<div class="top"><span class="round">'+I('left')+'</span></div><span class="sos" style="top:52px">'+I('shield','s')+'SOS</span>'}
+function win(t,sub,body){return '<div class="shade"></div><div class="win"><div class="grab"></div><div class="wh"><div><h2>'+t+'</h2>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><span class="x">'+I('x')+'</span></div>'+body+'</div>'}
+function base(am,on){return status()+mapB(true)+topBar(am)+tabs(am,on||0)}
+function dbase(st,on){return status()+mapB(true)+topBar().replace('ETEL Ride','<span style="width:10px;height:10px;border-radius:50%;background:'+(st=='Offline'?'#8F99AD':'#0F7552')+'"></span>'+st)+dt(on||0)}
+function dt(on){return '<div class="tabs">'+[['home','Home'],['bolt','Offers'],['wallet','Money'],['message','Chats'],['user','Profile']].map(function(x,i){return '<div class="'+(i===on?'on':'')+'">'+I(x[0])+x[1]+'</div>'}).join('')+'</div>'}
+function row(ic,t,s,end){return '<div class="row"><span class="pico">'+I(ic)+'</span><div class="m"><b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>'+(end===undefined?I('right'):end)+'</div>'}
+function pickR(t,on){return '<div class="row"><div class="m"><b style="font-weight:'+(on?700:400)+'">'+t+'</b></div><span class="radio'+(on?' on':'')+'"></span></div>'}
+function full(t,b){return status()+'<div class="full"><div class="fh"><span class="round">'+I('left')+'</span><b>'+t+'</b></div>'+b+'</div>'}
+function lab(t){return '<span class="l">'+t+'</span>'}
+function inp(t,p,ic){return '<div class="in'+(p?' p':'')+'">'+(ic?I(ic):'')+t+'</div>'}
+var note=function(c,ic,b,t){return '<div class="note '+c+'">'+I(ic)+'<div><b>'+b+'</b>'+t+'</div></div>'};
+var A=[],B=[];
+function tip(){return base(0,3)+win('Tip Tesfaye','Tesfaye gets all of it, after Etel confirms the money.',
+ '<div class="four"><div class="pk">ETB 10</div><div class="pk on">ETB 20</div><div class="pk">ETB 50</div><div class="pk">ETB 100</div></div>'+lab('Or another amount')+inp('ETB',1)+
+ lab('<b>1.</b> Send the money to one of these')+'<div class="bank"><div><b>CBE</b><br><span class="sub">Etel Group</span><br><span class="n">1000 0000 0000</span></div><span class="cp">Copy</span></div>'+
+ '<div class="bank"><div><b>Abyssinia</b><br><span class="sub">Etel Group</span><br><span class="n">2000 0000</span></div><span class="cp">Copy</span></div>'+
+ lab('<b>2.</b> Write the reference from your bank message')+inp('Example: FT2436ABCD',1)+'<button class="btn gold">Send ETB 20 tip</button>')}
+A.push(['1. Tip your driver','White window. The account number is big and easy to copy. The button says the amount. Account numbers here are examples.','light',tip]);
+A.push(['2. Schedule a ride','The trip shows first. Pick the day and time with taps. Your booked rides are below.','light',function(){return base()+win('Schedule a ride','We find your driver at that time.',
+ '<div class="note" style="background:var(--s2)">'+I('route')+'<div><b>Tecno Campus to Haile Resort</b>4.1 km, about 14 min</div></div>'+lab('Day')+'<div class="four" style="margin-top:0"><div class="pk">Today</div><div class="pk on">Sun 27</div><div class="pk">Mon 28</div><div class="pk">'+I('calendar')+'</div></div>'+
+ lab('Pickup time')+'<div class="two"><div class="pk on" style="height:60px;font-size:24px">7:30</div><div class="two"><div class="pk on" style="height:60px">AM</div><div class="pk" style="height:60px">PM</div></div></div>'+
+ '<button class="btn gold">Schedule for Sun 7:30 AM</button>'+lab('Your scheduled rides')+row('clock','Mon 28 Dec, 6:00 AM','Home to Bus station','<span class="red">Cancel</span>'))}]);
+A.push(['3. Cancel: no driver yet','Only fair reasons, and none is chosen for the rider. It never blames a driver when there is no driver.','light',function(){return base(0,2)+win('Cancel this request?','No driver yet. You pay nothing.',
+ '<div style="margin-top:6px">'+pickR('I waited too long')+pickR('My plans changed')+pickR('Wrong pickup or drop-off')+pickR('The price is too high')+pickR('I found another ride')+'</div>'+
+ '<button class="btn gold">Keep looking</button><button class="btn redb" style="margin-top:8px">Cancel request</button>')}]);
+A.push(['4. Cancel: driver is coming','Here the driver reasons show. A safety problem goes straight to help.','light',function(){return base(0,2)+'<span class="sos up" style="top:108px">'+I('shield','s')+'SOS</span>'+win('Cancel this ride?','Tesfaye is 2 min away.',
+ '<div style="margin-top:6px">'+pickR('Driver is not moving',1)+pickR('Driver does not answer')+pickR('Driver asked for more money')+pickR('Driver asked me to cancel')+pickR('My plans changed')+'</div>'+
+ '<div class="note badn">'+I('shield')+'<div><b>Do you feel unsafe?</b>Press SOS or call Etel. Do not wait.</div></div>'+
+ '<button class="btn gold">Keep my ride</button><button class="btn redb" style="margin-top:8px">Cancel ride</button>')}]);
+A.push(['5. When GPS is late (new)','The rider sees the truth: how old the position is, and what to do. Today the car just stops moving.','light',function(){return status()+map(844,true,true).replace('fill="var(--navy)" stroke="#fff" stroke-width="3"','fill="#6B7591" stroke="#fff" stroke-width="3"')+back()+
+ '<div class="sheet"><div class="grab"></div><h2>On the way to Haile Resort</h2><div class="note warn">'+I('clock')+'<div><b>Last seen 2 min ago</b>The driver phone lost its signal. The car can be further than the map shows.</div></div>'+
+ '<div class="drv"><span class="av" style="background:var(--acbg);color:var(--ac)">TM</span><div><b style="font-size:16px">Tesfaye M.</b><div class="sub">Blue Bajaj</div></div><span class="plate">3-B 45218</span></div>'+
+ '<div class="acts"><div>'+I('phone')+'Call</div><div>'+I('message')+'Message</div><div>'+I('share')+'Share trip</div></div></div>'+tabs(0,2)}]);
+A.push(['6. Saved places','One page for places and routes. Gold button adds a new one. (Today: 4 separate windows.)','light',function(){return full('Saved places',
+ '<div class="card">'+row('home','Home','Tabor, near the church')+row('store','Work','Piassa, main street')+'</div>'+lab('Your routes')+'<div class="card">'+row('route','Home to Work','2.8 km','<span class="cp">Book</span>')+'</div>'+
+ lab('Add a place')+'<div class="card"><div class="two"><div class="pk on">Home</div><div class="pk">Other</div></div>'+lab('Name')+inp('Example: Mother\'s house',1)+lab('Where is it?')+inp('Search or pick on the map',1,'pin')+'</div><button class="btn gold">Save place</button>')}]);
+A.push(['7. Settings','Real switches, 44px rows. Password and data are clear rows. Delete is quiet red text, last.','light',function(){return full('Settings',
+ '<div class="card">'+row('globe','Language','English')+row('moon','Dark screen','','<span class="sw"></span>')+'</div>'+lab('Notifications')+'<div class="card">'+row('bell','Ride updates','Driver, arrival, receipt','<span class="sw on"></span>')+row('tag','Offers','Promo codes','<span class="sw"></span>')+'</div>'+
+ lab('Privacy and security')+'<div class="card">'+row('lock','Change password','')+row('download','Get my data','')+row('file','Privacy and terms','')+'</div><div class="link red" style="color:var(--bad)">Delete my account</div>')}]);
+A.push(['8. Report a problem','Choose the trip problem, add a few words, send. A safety problem shows Call first.','light',function(){return base(0,3)+win('Report a problem','Trip to Haile Resort, today',
+ '<div style="margin-top:6px">'+pickR('The price is wrong',1)+pickR('Wrong route')+pickR('Driver did not come')+pickR('Driver behaviour')+pickR('I did not feel safe')+pickR('Something else')+'</div>'+lab('Tell us more (you can skip this)')+'<div class="in p" style="min-height:76px;align-items:flex-start;padding-top:12px">What happened?</div><button class="btn gold">Send to Etel</button>')}]);
+A.push(['9. Shared trip page','For the family who opens the link. Light, clear, no phone number and no price. The ETEL logo builds trust.','light',function(){return status()+map(844,true,true)+'<div class="top"><span class="pill"><img src="../img/ride-icon-192.png">ETEL Ride</span></div>'+
+ '<div class="sheet" style="bottom:0;padding-bottom:26px"><div class="grab"></div><h2>Selam is on the way</h2><div class="sub">To Haile Resort. Arrives about 9:55</div>'+
+ '<div class="note good" style="align-items:center">'+I('pin')+'<div><b>Position is live</b>Updated 5 seconds ago</div></div>'+
+ '<div class="drv"><span class="av" style="background:var(--acbg);color:var(--ac)">TM</span><div><b style="font-size:16px">Tesfaye M.</b><div class="sub">4.8, Blue Bajaj</div></div><span class="plate">3-B 45218</span></div>'+
+ '<div class="field"><div class="frow"><span class="dotA" style="border-color:var(--acb)"></span><div class="fmain"><b>Tecno Campus</b></div></div><div class="frow"><span class="dotB"></span><div class="fmain"><b>Haile Resort</b></div></div></div>'+
+ '<div class="sub" style="margin-top:12px;text-align:center">This link stops when the trip ends.</div></div>'}]);
+A.push(['10. Tip (dark)','The same window in the true dark theme. Everything is easy to read.','dark',tip]);
+
+B.push(['1. Location check (new)','Before Go online in Chrome. It says why, and opens the ETEL app. This is the GPS fix the driver sees.','light',function(){return dbase('Offline')+win('Use the ETEL app for trips','Chrome stops your location when the screen sleeps.',
+ note('warn','alert','You can lose money','When GPS stops, the app cannot count all your kilometres.')+
+ '<div class="steps"><div><i>1</i>Open the ETEL app</div><div><i>2</i>Set location to "Allow all the time"</div><div><i>3</i>Go online there</div></div>'+
+ '<button class="btn gold">Open the ETEL app</button><button class="btn quiet" style="margin-top:8px">Stay in Chrome, keep screen on</button>')}]);
+B.push(['2. GPS stopped in a trip (new)','A clear red warning while the trip runs. One button fixes it.','light',function(){return status()+mapB(true,true)+topBar().replace('ETEL Ride','<span style="width:10px;height:10px;border-radius:50%;background:#C62828"></span>No GPS')+
+ '<div class="sheet"><div class="grab"></div><h2>Trip with Selam</h2><div class="note badn">'+I('alert')+'<div><b>GPS stopped 40 seconds ago</b>Your kilometres are not counted now. Turn location on.</div></div>'+
+ '<div class="rrow" style="margin-top:8px"><span>Distance so far</span><b>3.2 km</b></div><div class="rrow" style="border:0"><span>Time</span><b>9 min</b></div><button class="btn gold">Turn location on</button><button class="btn quiet" style="margin-top:8px">End trip</button></div>'+dt(0)}]);
+B.push(['3. Did you forget End trip? (new)','Comes after 10 minutes without moving, with a sound. Today a trip can stay open for hours.','light',function(){return dbase('On trip')+win('Is the trip finished?','The car has not moved for 10 minutes.',
+ '<div class="card" style="margin-top:12px"><div class="rrow"><span>Rider</span><b>Selam</b></div><div class="rrow"><span>Distance</span><b>4.1 km</b></div><div class="rrow" style="border:0"><span>Price now</span><b><span class="money">ETB 305</span></b></div></div><button class="btn gold">Yes, end the trip</button><button class="btn quiet" style="margin-top:8px">No, I am waiting</button>')}]);
+B.push(['4. News','White page, easy to read. A small gold badge shows what is new.','light',function(){return full('News',
+ '<div class="four" style="grid-template-columns:repeat(3,1fr);margin:0 0 14px"><div class="pk on">All</div><div class="pk">Etel</div><div class="pk">Partners</div></div>'+
+ '<div class="news"><span class="bdg">New</span><b>Use the ETEL app for trips</b><p>Your location stays on when the screen sleeps.</p><p style="margin-top:6px">Today</p></div><div class="news"><b>Keep your papers ready</b><p>Add insurance, inspection and road fund in Profile.</p><p style="margin-top:6px">24 Dec</p></div><div class="news"><b>Trip PIN is on</b><p>Ask the rider for the 4 numbers before you start.</p><p style="margin-top:6px">20 Dec</p></div>')}]);
+function veh(){return full('Vehicle',lab('Type')+'<div class="veht">'+[['bajaj','Bajaj'],['qute','Qute',1],['car','Car'],['moto','Moto'],['ev_car','EV Bajaj'],['minibus','Minibus']].map(function(x){return '<div class="vt'+(x[2]?' on':'')+'"><img src="../../../delivery/img/vehicles/'+x[0]+'.png">'+x[1]+'</div>'}).join('')+'</div>'+
+ lab('Make and model')+inp('Bajaj Qute')+'<div class="two"><div>'+lab('Colour')+inp('Blue')+'</div><div>'+lab('Year')+inp('2023')+'</div></div>'+lab('Plate number')+inp('3-B 45218')+note('info','shield','Your licence is safe','Only the vehicle changes here.')+'<button class="btn gold">Save vehicle</button>')}
+B.push(['5. Vehicle','Dark labels that can be read. The list shows the vehicle types the server gives, with Qute.','light',veh]);
+B.push(['6. Fuel log','Three simple boxes. It shows your real cost for each km.','light',function(){return dbase('Offline',2)+win('Add fuel','See what each km really costs you.',
+ '<div class="two"><div>'+lab('Liters')+inp('9')+'</div><div>'+lab('You paid')+inp('ETB 1,170')+'</div></div>'+lab('Km on the dashboard (you can skip this)')+inp('18,240')+note('good','check','Your cost: ETB 6.40 for each km','From your last 3 fill-ups.')+'<button class="btn gold">Save fuel</button>')}]);
+B.push(['7. ETEL Money, true words','No percent. It says what the app really does at the limit. (Today it says "nothing is blocked".)','light',function(){return dbase('Offline',2)+win('How ETEL Money works','',
+ '<div style="margin-top:4px">'+row('wallet','What it is','Money you keep with Etel for your trips','')+row('cash','Cash trips','You take the cash. What you owe Etel shows in Money.','')+row('alert','The limit is ETB 500','At the limit, cash trips pause until you pay.','')+row('phone','Trips paid in the app','These still come, also at the limit.','')+row('clock','Top up','Etel checks each payment before it shows.','')+'</div><button class="btn gold">Top up now</button>')}]);
+B.push(['8. Help','Real support numbers from Admin. If no number is saved, the button does not show. Never a fake number.','light',function(){return dbase('On trip',4)+'<span class="sos up" style="top:108px">'+I('shield','s')+'SOS</span>'+win('Help','Choose how to reach us.',
+ '<button class="btn gold">'+I('phone')+'Call Etel</button><div style="margin-top:10px">'+row('message','Telegram','Write to the Etel team')+row('alert','Problem on this trip','Send it with the trip number')+row('file','Driver guides','Safety, service, tax')+'</div><div class="note badn">'+I('shield')+'<div><b>In danger?</b>Press SOS first.</div></div>')}]);
+B.push(['9. Invite a driver','Your code in a big gold box. One button to share.','light',function(){return dbase('Offline',4)+win('Invite a driver','More drivers means more rides for Hawassa.',
+ '<div class="cbox"><div class="sub">Your code</div><div class="code">DRV3B45</div></div><div class="card" style="margin-top:12px"><div class="rrow" style="border:0;padding:2px 0"><span>Drivers who joined</span><b>2</b></div></div><button class="btn gold">'+I('share')+'Share my code</button><button class="btn quiet" style="margin-top:8px">Copy code</button>')}]);
+B.push(['10. Vehicle (dark)','The same page in the true dark theme for night work.','dark',veh]);
+var S=new URLSearchParams(location.search).get('s')==='B';
+document.getElementById('b').innerHTML=(S?B:A).map(function(x){return '<div class="col"><div class="cap">'+x[0]+'<small>'+x[1]+'</small></div><div class="phone '+x[2]+(S?' drv0':'')+'">'+x[3]()+'</div></div>'}).join('');
+document.getElementById('t').textContent=S?'ETEL Driver: the windows, premium look':'ETEL Ride: the windows, premium look';
+</script></body></html>
