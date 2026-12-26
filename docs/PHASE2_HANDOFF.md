@@ -1490,6 +1490,66 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
   still English in Amharic mode: "(1 new)", request status words, server messages.
 - Test: `tests/accountHelp.test.js`.
 
+## Etel-Madeya (gas.etel.et, EtelMadeya): APPROVED premium look, build plan (26 Dec 2026)
+
+Dagi approved on 26 Dec 2026: "Approve Madeya look" (asked together with the two rules below, and bugs first).
+
+Pictures:
+- `docs/phase2-mockups/etelmadeya-1.webp`: M1-M10 (Home, My turn, Stations map, One station, My cars dark, Staff: Now, Add a car,
+  Fuel and end of day, Admin overview, First visit). Source `docs/phase2-mockups/etelmadeya/index.html`.
+- `docs/phase2-mockups/etelmadeya-before-after.webp`: today's real screens against the new look.
+- Stations, plates and numbers in the pictures are samples.
+
+Rules Dagi agreed to:
+- Queue order: first come, first served for ALL vehicle types together. VIP and waiting stay as they are.
+- Same region + number with another plate category (1-SD-20001 and 3-SD-20001): warn the staff and let them confirm, because it can be
+  a different car. Never refuse it silently, never accept it silently. The confirm is saved with the staff name.
+
+Review findings (25 Dec 2026; real code run on a private copy, database shaped like live; live data read only):
+- My Cars fails: `migration_add_driver_vehicles.sql` (NFC: phone, phone_last9) and `includes/driver_account.php` (EtelID: member_key,
+  nickname) both use the table name `driver_vehicles`. Live has the NFC shape, so every My Cars action answers "Server error".
+- Order: `position` is counted per vehicle type but the list is sorted by `position` over all types. A private car that came 4th was shown 2nd.
+- `check_position` with digits only returns the newest match: two regions with the same number show one car. A VIP or waiting car also gets a
+  position counted against the normal queue.
+- "Get notified" and "SMS/Alert notifications" are on the pages; no driver alert exists in the code.
+- Admin "Fuel Stock Snapshot" reads the table `fuel_stock`; nothing writes to it. The real value is `madeyaFuelStatus()`.
+- Phone: driver pages are wider than the screen (429px on 390px), the header wraps, floating buttons cover content, About is English only.
+  Staff must scroll past the fuel and end-of-day boxes to register or serve. No manifest is linked, so it cannot be installed.
+- `pwa/sw.js` and `pwa/manifest.json` are left from the old WordPress plugin and are not used.
+- Good, keep: EtelID sign-in with two-step, transaction + row lock on register, plate registry with undo log, fuel deliveries, day closing,
+  wait estimate from real serving speed, odd/even rule, NFC register, vehicle pictures.
+
+The new look (keep all of it):
+- Name on screen: "Etel-Madeya". Gold = the one main button and "your turn"; navy hero; blue and green for information and good news.
+- Driver tabs: Home, Stations, My cars, Account. Staff tabs: Now, Queue, Fuel, Reports. Admin: Overview, Stations, Queue, More.
+- A real plate drawing (category color, region, number) everywhere a plate is shown.
+- Wait times and fuel words only from `madeyaWaitEstimate()` and `madeyaFuelStatus()`. No data = no number, never a guess.
+- The public pages never show liters left, only "Fuel is enough", "Fuel may run out" or "No fuel" (as the API does today).
+
+Rules for building:
+- PHP is ASCII only for new code, files under about 30KB: split `api/index.php` (52KB), `admin/api.php` (50KB), `controller-app-r15.js`
+  (69KB) and `admin-app-r14.js` (77KB) as they are touched; never make them bigger.
+- Never change `includes/config.php` on the live server from a zip: it holds the real keys. It is NEVER in a zip.
+- Repo folder `EtelMadeya`, live folder `Etel-Madeya` (with a hyphen): zip paths start with `Etel-Madeya/`.
+- Outfit + Noto Sans Ethiopic, self-hosted. No emoji. 44px touch targets. Light default, dark available.
+- New tables and columns are made by the self-healing `ensure...()` functions. Never drop or rename a live table.
+
+Order, one draft PR each:
+- G0a small server fixes: the list is in the Sonnet prompt Dagi has.
+- G0b bugs: My Cars gets its own table `driver_saved_cars` (NFC keeps `driver_vehicles`; also fix `admin/api.php`, which reads and deletes by plate); order by
+  `batch_id`, then `id`, everywhere a place is shown; Check asks which region when two match and
+  gives no normal place to VIP / waiting cars; the untrue alert words go away; the public "Admin" link is hidden for visitors.
+- G1 style base + frame: fonts, colors, plate drawing, header, bottom tabs, no sideways scroll (M1 frame, M10).
+- G2 Home + Check + My turn, refreshing by itself (M1, M2 without the alert).
+- G3 Stations map + one station (M3, M4).
+- G4 My cars + history (M5).
+- G5 Staff: Now + Queue (M6). "Not here" moves the car to waiting; "Other liters" records the real liters.
+- G6 Staff: Add a car with the can-fuel answer before saving (M7).
+- G7 Staff: Fuel, deliveries, end of day, reports (M8).
+- G8 Admin overview and the other admin pages in the same look; "Fuel left" from the real tank (M9).
+- G9 "Tell me when 3 cars are left": ask Dagi first how to send it (phone alert or SMS, SMS costs money). Then install (manifest + a new
+  service worker for `/Etel-Madeya/` only).
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
