@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ETEL: drive and earn in Hawassa</title>
+<style>
+@page{size:1920px 1080px;margin:0}
+@font-face{font-family:Outfit;font-weight:400;src:url(../../../delivery/fonts/outfit-400.woff2)}
+@font-face{font-family:Outfit;font-weight:700;src:url(../../../delivery/fonts/outfit-700.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:400;src:url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:700;src:url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#061230;font-family:Outfit,"Noto Sans Ethiopic",sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;page-break-after:always;break-after:page;background:#061230}
+.slide>*{position:absolute}
+.slide svg.bg{left:0;top:0}
+.h{font-weight:700;letter-spacing:-.02em;line-height:1.06}
+.h b{color:#F6C22B}
+.sub{color:#C9D3EC;font-weight:400}
+.k{font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:#F6C22B;font-weight:700}
+.bul{display:flex;flex-direction:column;gap:30px}
+.bul div{display:flex;gap:22px;align-items:flex-start;font-size:46px;line-height:1.2;font-weight:400}
+.bul svg{flex:none;margin-top:6px}
+.card{border:2px solid rgba(246,194,43,.55);background:rgba(255,255,255,.05);border-radius:30px}
+.num{width:92px;height:92px;border-radius:50%;background:#F6C22B;color:#061230;font-weight:700;font-size:56px;display:flex;align-items:center;justify-content:center;flex:none}
+.row{display:flex;gap:34px;align-items:center;padding:0 40px}
+.row b{display:block;font-size:50px;line-height:1.1;font-weight:700}
+.row span{display:block;font-size:35px;line-height:1.25;color:#C9D3EC;margin-top:8px}
+.ph{padding:8px;border-radius:50px;background:#05080F;width:406px;height:860px;
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.2),0 0 0 3px rgba(5,8,15,.9),0 60px 70px -18px rgba(0,0,0,.7),0 22px 30px rgba(0,0,0,.4)}
+.ph img{display:block;width:390px;height:844px;border-radius:42px}
+.btn{background:#F6C22B;color:#061230;font-weight:700;text-align:center;border-radius:60px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.cap{font-size:38px;font-weight:700;text-align:center;line-height:1.15}
+.cap i{display:block;font-style:normal;font-weight:400;font-size:30px;color:#C9D3EC;margin-top:6px}
+.foot{font-size:22px;color:#8F9CC0}
+.pg{right:60px;bottom:34px;font-size:24px;color:#8F9CC0}
+.slogo{left:60px;bottom:26px;width:64px;height:64px;object-fit:contain}
+.blank{border:2px dashed rgba(246,194,43,.35);border-radius:24px}
+</style></head><body><div id="deck"></div>
+<script>
+var Q=new URLSearchParams(location.search),L=Q.get('l')||'en';
+var CHK='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F6C22B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var LOGO='../../../EtelGroup/icons/brand/etel-group-master.webp',SC='../showcase/screens/';
+var T={
+en:{
+ s1:{k:'For Hawassa shops and restaurants',h:['Sell with','<b>ETEL Delivery.</b>'],sub:'No cost to join.'},
+ s2:{k:'What is ETEL Delivery?',h:['Customers order.','A courier <b>brings it.</b>'],b:['Customers browse Hawassa shops in the app','They choose your items from photos','A courier brings the order to their door']},
+ s3:{k:'Your shop',h:['Your shop,','<b>in the app.</b>'],b:['A big cover photo and your logo','Your popular items first','Your opening hours and delivery price']},
+ s4:{k:'Your items',h:['Every item','has a <b>photo.</b>'],b:['A big photo and a short description','Your own price, and extras like extra cheese','Ideas of what is often ordered together']},
+ s5:{k:'For shops',h:['Join in <b>3 steps.</b>'],st:[['Tell us about your shop','Name, logo, cover photo and opening hours.'],['Add your items','Photos, short descriptions and your prices.'],['Start getting orders','Customers in Hawassa can find you in the app.']]},
+ s6:{k:'One order',h:['An order, <b>step by step.</b>'],c:[['The customer orders','Chooses items from photos'],['The courier comes to you','Shows a QR, you confirm'],['On the way to the door','The customer sees the courier live']]},
+ s7:{k:'Trust',h:['A handover','you can <b>trust.</b>'],bd:[['QR at pickup','The courier shows a QR to the shop'],['Live tracking','The customer sees the courier on the map'],['Delivery price shown','The customer sees it before ordering'],['QR at the door','The customer scans the courier QR']]},
+ s8:{k:'Customers',h:['Be seen','in <b>Hawassa.</b>'],b:['Shown with photos on the Home screen','Found in Food, Market, Pharmacy, Coffee and Bakery','Customers can order again in one tap']},
+ s9:{k:'Join us',h:['No cost','<b>to join.</b>'],st:[['You choose your items','Add what you sell, when you are ready.'],['You set your prices','Your price is on the item page.'],['We help you start','Questions? Ask us. We are in Hawassa.']]},
+ s10:{h:['Sell with <b>ETEL Delivery.</b>'],btn:'Open your shop',q:'Questions? Ask us now.',l1:'App link / QR',l2:'Support phone'},
+ note:'Screens show sample data. Shop names and photos are samples.'},
+am:{
+ s1:{k:'ለሀዋሳ ሱቆች እና ምግብ ቤቶች',h:['በ<b>ኢትኤል ዴሊቨሪ</b>','ይሽጡ።'],sub:'ለመቀላቀል ምንም ክፍያ የለም።'},
+ s2:{k:'ኢትኤል ዴሊቨሪ ምንድን ነው?',h:['ደንበኛ ያዛል።','ተላላኪ <b>ያመጣል።</b>'],b:['ደንበኞች የሀዋሳ ሱቆችን በመተግበሪያው ያያሉ','ዕቃዎችዎን ከፎቶ ይመርጣሉ','ተላላኪ ትዕዛዙን እስከ ደጃፋቸው ያመጣል']},
+ s3:{k:'ሱቅዎ',h:['ሱቅዎ','<b>በመተግበሪያው ውስጥ።</b>'],b:['ትልቅ የሽፋን ፎቶ እና አርማዎ','ተወዳጅ ዕቃዎችዎ መጀመሪያ','የሥራ ሰዓትዎ እና የማድረሻ ዋጋ']},
+ s4:{k:'ዕቃዎችዎ',h:['እያንዳንዱ ዕቃ','<b>ፎቶ</b> አለው።'],b:['ትልቅ ፎቶ እና አጭር መግለጫ','የራስዎ ዋጋ፣ እና ተጨማሪዎች እንደ ተጨማሪ አይብ','በአንድ ላይ የሚታዘዙ ዕቃዎች ሐሳብ']},
+ s5:{k:'ለሱቆች',h:['በ<b>3 ደረጃ</b> ይቀላቀሉ።'],st:[['ስለ ሱቅዎ ይንገሩን','ስም፣ አርማ፣ የሽፋን ፎቶ እና የሥራ ሰዓት።'],['ዕቃዎችዎን ያክሉ','ፎቶዎች፣ አጭር መግለጫ እና ዋጋዎ።'],['ትዕዛዝ መቀበል ይጀምሩ','በሀዋሳ ያሉ ደንበኞች በመተግበሪያው ያገኙዎታል።']]},
+ s6:{k:'አንድ ትዕዛዝ',h:['ትዕዛዝ <b>ደረጃ በደረጃ።</b>'],c:[['ደንበኛው ያዛል','ዕቃዎችን ከፎቶ ይመርጣል'],['ተላላኪው ወደ እርስዎ ይመጣል','QR ያሳያል፣ እርስዎ ያረጋግጣሉ'],['ወደ ደጃፍ እየሄደ ነው','ደንበኛው ተላላኪውን በቀጥታ ያያል']]},
+ s7:{k:'እምነት',h:['የሚታመን','<b>ርክክብ።</b>'],bd:[['ሲወስድ QR','ተላላኪው ለሱቁ QR ያሳያል'],['ቀጥታ ክትትል','ደንበኛው ተላላኪውን በካርታው ያያል'],['የማድረሻ ዋጋ ይታያል','ደንበኛው ከማዘዙ በፊት ያየዋል'],['ደጃፍ ላይ QR','ደንበኛው የተላላኪውን QR ይቃኛል']]},
+ s8:{k:'ደንበኞች',h:['በ<b>ሀዋሳ</b>','ይታዩ።'],b:['በመነሻ ገጽ ላይ በፎቶ ይታያሉ','በምግብ፣ ገበያ፣ ፋርማሲ፣ ቡና እና ዳቦ ቤት ክፍል ይገኛሉ','ደንበኞች በአንድ ጠቅታ እንደገና ሊያዙ ይችላሉ']},
+ s9:{k:'ይቀላቀሉን',h:['ለመቀላቀል','<b>ምንም ክፍያ የለም።</b>'],st:[['ዕቃዎችዎን እርስዎ ይመርጣሉ','ዝግጁ ሲሆኑ የሚሸጡትን ያክሉ።'],['ዋጋዎን እርስዎ ያወጣሉ','ዋጋዎ በዕቃው ገጽ ላይ ይታያል።'],['እንዲጀምሩ እንረዳዎታለን','ጥያቄ አለዎት? ይጠይቁን። ሀዋሳ ውስጥ ነን።']]},
+ s10:{h:['በ<b>ኢትኤል ዴሊቨሪ</b> ይሽጡ።'],btn:'ሱቅዎን ይክፈቱ',q:'ጥያቄ አለዎት? አሁን ይጠይቁ።',l1:'የመተግበሪያ ሊንክ / QR',l2:'የድጋፍ ስልክ'},
+ note:'ማያ ገጾቹ ናሙና መረጃ ያሳያሉ። የሱቆች ስም እና ፎቶ ናሙና ናቸው።'}
+}[L];
+var HS=L==='am'?.84:1,N=0,out='';
+function bg(v){var s='<svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="g'+v+'" cx="'+(v%2?'70%':'30%')+'" cy="45%" r="80%"><stop offset="0" stop-color="#14306B"/><stop offset=".55" stop-color="#0A1B45"/><stop offset="1" stop-color="#040B1F"/></radialGradient><linearGradient id="l'+v+'" x1="0" x2="1"><stop offset="0" stop-color="#F6C22B" stop-opacity="0"/><stop offset=".5" stop-color="#F6C22B" stop-opacity=".7"/><stop offset="1" stop-color="#B8860B" stop-opacity="0"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g'+v+')"/>';
+ s+='<path d="M0 '+(860+v*6)+' H1920" stroke="#F6C22B" stroke-opacity=".4" stroke-width="1.5"/>';
+ for(var i=1;i<=4;i++)s+='<path d="M200 '+(860+i*i*9+8)+' H1720" stroke="url(#l'+v+')" stroke-width="1" opacity="'+(.5-i*.08)+'"/>';
+ s+='<path d="M-40 '+(300+v*20)+' C600 '+(160+v*10)+' 1200 '+(620)+' 1960 '+(260+v*15)+'" stroke="url(#l'+v+')" stroke-width="2" fill="none" opacity=".4"/></svg>';return s}
+function slide(inner,v,nologo){N++;out+='<div class="slide">'+bg(v||N)+inner+(nologo?'':'<img class="slogo" src="'+LOGO+'">')+'<div class="pg">'+N+' / 10</div></div>'}
+function head(d,x,y,w,fs){return (d.k?'<div class="k" style="left:'+x+'px;top:'+(y-70)+'px">'+d.k+'</div>':'')+'<div class="h" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;font-size:'+fs*HS+'px">'+d.h.join('<br>')+'</div>'}
+function bullets(b,x,y,w,fs){return '<div class="bul" style="left:'+x+'px;top:'+y+'px;width:'+w+'px">'+b.map(function(t){return '<div style="font-size:'+(fs||46)*(L==='am'?.88:1)+'px">'+CHK+'<span>'+t+'</span></div>'}).join('')+'</div>'}
+function ph(name,cx,cy,s,r,z){return '<div class="ph" style="left:'+(cx-203)+'px;top:'+(cy-430)+'px;transform:scale('+s+') rotate('+r+'deg);z-index:'+z+'"><img src="'+SC+name+'.webp"></div>'}
+function fan(list,cx,cy,s){var o=[-1,0,1],sc=[.86,1,.86],r=[-5,0,5],h='';list.forEach(function(n,i){var a=Math.abs(o[i]);h+=ph(n,cx+o[i]*406*s*.86,cy+a*28,sc[i]*s,r[i],10-a)});return h}
+function steps(st,x,y,w,gap,hh){var h='';st.forEach(function(s,i){h+='<div class="card row" style="left:'+x+'px;top:'+(y+i*(hh+gap))+'px;width:'+w+'px;height:'+hh+'px"><div class="num">'+(i+1)+'</div><div><b style="font-size:'+50*(L==='am'?.82:1)+'px">'+s[0]+'</b><span style="font-size:'+35*(L==='am'?.86:1)+'px">'+s[1]+'</span></div></div>'});return h}
+var t=T;
+slide('<img src="'+LOGO+'" style="left:100px;top:90px;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">'+head(t.s1,100,360,900,108)+'<div class="sub" style="left:100px;top:'+(L==='am'?700:690)+'px;width:860px;font-size:'+50*(L==='am'?.86:1)+'px;color:#F6C22B;font-weight:700">'+t.s1.sub+'</div>'+fan(['cust-home','cust-shop','cust-item'],1390,540,.92),1,1);
+slide(head(t.s2,100,230,900,96)+bullets(t.s2.b,100,560,780,44)+ph('cust-home',1330,540,.88,-4,5)+ph('cust-track',1650,600,.8,5,4)+'<div class="foot" style="left:150px;top:1010px">'+t.note+'</div>');
+slide(head(t.s3,100,230,900,100)+bullets(t.s3.b,100,560,780,44)+ph('cust-shop',1330,540,.9,-3,5)+ph('cust-home',1650,610,.78,5,4)+'<div class="foot" style="left:150px;top:1010px">'+t.note+'</div>');
+slide(head(t.s4,100,230,900,100)+bullets(t.s4.b,100,560,780,44)+ph('cust-item',1330,540,.9,-3,5)+ph('cust-shop',1650,610,.78,5,4)+'<div class="foot" style="left:150px;top:1010px">'+t.note+'</div>');
+slide(head(t.s5,100,200,1000,100)+steps(t.s5.st,100,370,1000,26,180)+ph('cust-shop',1560,540,.9,3,5)+'<div class="foot" style="left:150px;top:1010px">'+t.note+'</div>');
+(function(){var h=head(t.s6,0,150,1920,88).replace('class="h" style="left:0px','class="h" style="text-align:center;left:0px').replace('class="k" style="left:0px','class="k" style="text-align:center;width:1920px;left:0px');
+ var names=['cust-item','cou-pickup','cust-track'],cx=[480,960,1440];
+ names.forEach(function(n,i){h+=ph(n,cx[i],620,.7,0,5)+'<div class="cap" style="left:'+(cx[i]-250)+'px;top:935px;width:500px;font-size:'+36*(L==='am'?.86:1)+'px">'+t.s6.c[i][0]+'<i style="font-size:'+28*(L==='am'?.86:1)+'px">'+t.s6.c[i][1]+'</i></div>'});
+ slide(h)})();
+(function(){var h=head(t.s7,100,230,900,100),g='';t.s7.bd.forEach(function(b,i){var x=100+(i%2)*540,y=500+Math.floor(i/2)*270;
+ g+='<div class="card" style="left:'+x+'px;top:'+y+'px;width:510px;height:240px;padding:30px 32px"><div style="font-size:'+46*(L==='am'?.84:1)+'px;font-weight:700;color:#F6C22B;line-height:1.1">'+b[0]+'</div><div style="font-size:'+33*(L==='am'?.86:1)+'px;color:#E6ECFA;margin-top:12px;line-height:1.25">'+b[1]+'</div></div>'});
+ slide(h+g+ph('cust-track',1560,540,.92,3,5))})();
+slide(head(t.s8,100,230,900,100)+bullets(t.s8.b,100,540,780,42)+ph('cust-home-dark',1330,540,.9,-3,5)+ph('cust-home',1650,610,.78,5,4)+'<div class="foot" style="left:150px;top:1010px">'+t.note+'</div>');
+slide(head(t.s9,100,200,1000,100)+steps(t.s9.st,100,455,1000,22,160)+ph('cust-item',1560,540,.9,3,5));
+slide('<img src="'+LOGO+'" style="left:885px;top:70px;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">'+head({h:t.s10.h},0,260,1920,104).replace('class="h" style="left:0px','class="h" style="text-align:center;left:0px')+
+ '<div class="btn" style="left:'+(960-300)+'px;top:520px;width:600px;height:120px;line-height:120px;font-size:'+54*(L==='am'?.86:1)+'px">'+t.s10.btn+'</div>'+
+ '<div class="blank" style="left:260px;top:700px;width:640px;height:190px"></div><div class="blank" style="left:1020px;top:700px;width:640px;height:190px"></div>'+
+ '<div class="foot" style="left:260px;top:900px;width:640px;text-align:center;font-size:26px">'+t.s10.l1+'</div><div class="foot" style="left:1020px;top:900px;width:640px;text-align:center;font-size:26px">'+t.s10.l2+'</div>'+
+ '<div class="sub" style="left:0;width:1920px;text-align:center;top:965px;font-size:'+40*(L==='am'?.86:1)+'px">'+t.s10.q+'</div>',10,1);
+document.getElementById('deck').innerHTML=out;
+document.fonts.ready.then(function(){var im=[].slice.call(document.images),k=0;im.forEach(function(i){if(i.complete)k++;else i.onload=i.onerror=function(){if(++k===im.length)document.title='ready'}});if(k===im.length)document.title='ready'});
+</script></body></html>

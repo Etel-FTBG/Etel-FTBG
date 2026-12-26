@@ -1,7 +1,7 @@
 // Renders 3 extra app screens for the deck into ../showcase/screens (needs: python3 -m http.server 8765 in the repo root).
 // Star ratings are removed, same as for the posters.
 const {chromium}=require('playwright');const OUT=__dirname+'/../showcase/screens/';
-const J=[['driver',1,[[3,'drv-pickup'],[4,'drv-pin']]]];
+const J=[['driver',1,[[3,'drv-pickup'],[4,'drv-pin']]],['courier',1,[[4,'cou-pickup']]]];
 (async()=>{const b=await chromium.launch();
 for(const [f,s,list] of J){const p=await b.newPage({viewport:{width:2200,height:1100},deviceScaleFactor:3});
  await p.goto('http://localhost:8765/docs/phase2-mockups/'+f+'/index.html?set='+s);await p.waitForTimeout(900);
