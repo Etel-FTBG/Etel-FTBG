@@ -116,6 +116,8 @@ jobs:
         run: php EtelId/tests/premium_pass2_unit.php
       - name: EtelId Premium Reset password page unit test
         run: php EtelId/tests/premium_reset_unit.php
+      - name: EtelId Premium application form unit test
+        run: php EtelId/tests/premium_apply_unit.php
 
   etelpay:
     runs-on: ubuntu-latest

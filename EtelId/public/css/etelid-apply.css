@@ -1,0 +1,80 @@
+/* Etel-ID application form (Premium v2). Builds on etelid-auth.css (hero, card, fields, notices, step buttons). Flat colours, no motion. */
+.eid-ap-hero{padding:40px 20px 52px}
+.eid-ap-coin{width:88px;height:88px;border-radius:50%;display:block;margin:0 auto;box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 0 4px rgba(246,194,43,.12)}
+.eid-apply .eid-auth-title{font-size:24px}
+.eid-apply .af-off{display:none}
+.eid-apply .eid-auth-card{max-width:560px}
+.eid-ap-h{margin:0 0 6px;font-size:20px;line-height:1.25;font-weight:700;color:var(--t)}
+.eid-ap-hint{margin:0 0 16px;font-size:14px;color:var(--t2)}
+.eid-ap-terms{margin:4px 0 16px;padding:12px;border-radius:12px;background:var(--s2);font-size:13px;line-height:1.5;color:var(--t2)}
+.eid-ap-terms strong{color:var(--t)}
+
+/* mode choice */
+.eid-ap-mode{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin-bottom:12px;padding:12px 14px;border:1.5px solid var(--b);border-radius:16px;background:var(--s);color:var(--t);text-align:left;font:inherit;cursor:pointer}
+.eid-ap-mode:hover{border-color:var(--g)}
+.eid-ap-mode:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.eid-ap-mode-ic{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--gt)}
+.eid-ap-mode-tx{flex:1;min-width:0}
+.eid-ap-mode-tx b{display:block;font-size:16px}
+.eid-ap-mode-tx span{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--t2)}
+.eid-ap-mode-go{flex:none;color:var(--t3)}
+
+/* fields */
+.eid-apply .af-grid{display:grid;grid-template-columns:1fr;gap:0 14px}
+.eid-apply .af-full{grid-column:1/-1}
+.eid-apply .eid-af-help{display:block}
+.eid-apply .eid-af-input[readonly]{background:var(--s2)}
+
+/* full registration step bar (JS sets the class: af-step, active, done) */
+.eid-apply .af-steps{display:flex;gap:8px;margin-bottom:18px}
+.eid-apply .af-step{flex:1;min-width:0}
+.eid-apply .af-step i{display:block;height:4px;border-radius:2px;background:var(--b)}
+.eid-apply .af-step span{display:block;margin-top:6px;font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eid-apply .af-step.active i{background:var(--g)}
+.eid-apply .af-step.active span{color:var(--gt);font-weight:700}
+.eid-apply .af-step.done i{background:var(--ok)}
+.eid-apply .af-step.done span{color:var(--ok)}
+.eid-apply .af-step-of{flex:none;align-self:center;font-size:13px;color:var(--t3)}
+.eid-apply .eid-step-nav{align-items:center}
+.eid-apply .eid-step-nav .eid-step-next{flex:1}
+
+/* photo and ID pickers */
+.eid-apply .af-photo-picker{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px;border:1.5px dashed var(--b);border-radius:14px}
+.eid-apply .af-photo-picker b{display:block;font-size:14px}
+.eid-apply .af-photo-picker span{display:block;font-size:13px;color:var(--t2)}
+.eid-apply .af-photo-prev{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--s2);color:var(--t3)}
+.eid-apply .af-prev-photo{width:100%;height:100%;object-fit:cover;display:block}
+.eid-apply .af-picks{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}
+.eid-apply .af-pick{position:relative;margin-top:0;cursor:pointer}
+.eid-apply .af-file{display:none}
+.eid-apply .af-side{margin:12px 0 4px;font-size:14px;font-weight:700;color:var(--t)}
+.eid-apply .af-fayda-prev{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.eid-apply .af-prev-fayda{max-width:140px;max-height:96px;border-radius:8px;border:1px solid var(--b)}
+
+/* review rows (made by the page code) */
+.eid-apply .af-review-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+.eid-apply .af-review-item{padding:10px 12px;border:1px solid var(--b);border-radius:12px;background:var(--s)}
+.eid-apply .af-review-lbl{font-size:13px;color:var(--t3)}
+.eid-apply .af-review-val{margin-top:2px;font-size:16px;font-weight:600;color:var(--t);word-break:break-word}
+
+/* results */
+.eid-ap-done{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:4px 0 16px}
+.eid-ap-done b{font-size:20px}
+.eid-ap-done>span:not(.eid-ap-done-ic){font-size:14px;color:var(--t2)}
+.eid-ap-done-ic{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--ok)}
+.eid-ap-done-ic .eid-ic{width:32px;height:32px}
+.eid-apply .af-id-card{margin-bottom:10px;padding:12px;border:1px solid var(--b);border-radius:12px;background:var(--s)}
+.eid-apply .af-id-lbl{display:block;font-size:13px;color:var(--t3)}
+.eid-apply .af-id-val{display:block;margin-top:2px;font-size:20px;font-weight:700;color:var(--gt);word-break:break-all}
+.eid-apply .af-pw-box{display:flex;gap:8px;margin-top:6px}
+.eid-apply .af-pw-input{flex:1;min-width:0;font-weight:700;letter-spacing:1px}
+.eid-apply .af-pw-copy{flex:none;min-width:72px;min-height:48px;padding:0 14px;border:1.5px solid var(--b);border-radius:12px;background:var(--s);color:var(--t);font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+.eid-apply .af-pw-copy.copied{border-color:var(--ok);color:var(--ok)}
+.eid-apply .af-pw-copy:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.eid-apply .af-linkbtn{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;text-decoration:none;width:100%}
+
+@media (min-width:640px){
+  .eid-apply .af-grid{grid-template-columns:1fr 1fr}
+  .eid-apply .af-picks{grid-template-columns:1fr 1fr}
+  .eid-apply .af-review-grid{grid-template-columns:1fr 1fr}
+}
