@@ -1,0 +1,37 @@
+/* ETEL Courier L4 - the Problem button and its sheet. Phones only (max-width 899px). Red is for problems only (the Problem button). Flat colours, 13px minimum, 44px targets, one gold main button (Send report). */
+html body { --l4-red: #FF8A80; }
+html body.etel-light { --l4-red: #B42318; }
+html body #l4-scrim, html body #l4-sheet { display: none; }
+@media (max-width: 899px) {
+html[data-l4] body .l4-row { margin: 12px 0 0; }
+html[data-l4] body .l4-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--l4-red); background: none !important; background-image: none !important; box-shadow: none !important; font: 600 14px/1.3 'Outfit','Noto Sans Ethiopic',sans-serif; text-transform: none; letter-spacing: 0; cursor: pointer; }
+html[data-l4] body .l4-btn, html[data-l4] body .l4-btn span, html[data-l4] body.etel-light #active-content .job-card .l4-row .l4-btn, html[data-l4] body.etel-light #active-content .job-card .l4-row .l4-btn span { color: var(--l4-red) !important; -webkit-text-fill-color: var(--l4-red) !important; }
+html[data-l4] body .l4-btn svg, html[data-l4] body #l4-sheet svg, html[data-l4] body.etel-light #active-content .job-card .l4-row .l4-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor !important; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-l4] body .l4-btn svg, html[data-l4] body .l4-btn svg use, html[data-l4] body.etel-light #active-content .job-card .l4-row .l4-btn svg, html[data-l4] body.etel-light #active-content .job-card .l4-row .l4-btn svg use { color: var(--l4-red) !important; stroke: var(--l4-red) !important; }
+html[data-l4] body #l4-sheet .l4-opt svg, html[data-l4] body #l4-sheet #l4-x svg { color: inherit; }
+html[data-l4] body #l4-scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 9600; background: rgba(6,18,48,.55); }
+html[data-l4] body #l4-sheet:not([hidden]) { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9601; max-height: 90vh; overflow-y: auto; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--kf-s); border: 1px solid var(--kf-b); border-bottom: 0; color: var(--kf-t); font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; }
+html[data-l4] body #l4-sheet * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-l4] body #l4-sheet .l4-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--kf-b); margin: 0 auto 8px; }
+html[data-l4] body #l4-sheet .l4-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html[data-l4] body #l4-sheet h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-l4] body #l4-x { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--kf-b); background: none !important; color: var(--kf-t) !important; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+html[data-l4] body #l4-sheet .l4-opts { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+html[data-l4] body #l4-sheet .l4-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--kf-b); background: var(--kf-s2) !important; background-image: none !important; box-shadow: none !important; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+html[data-l4] body #l4-sheet .l4-opt, html[data-l4] body #l4-sheet .l4-opt span { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-l4] body #l4-sheet .l4-opt svg { visibility: hidden; color: var(--kf-blueT); }
+html[data-l4] body #l4-sheet .l4-opt[aria-pressed="true"] { border: 2px solid var(--kf-blue); }
+html[data-l4] body #l4-sheet .l4-opt[aria-pressed="true"] svg { visibility: visible; }
+html[data-l4] body #l4-sheet #l4-note { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--kf-b); background: var(--kf-s) !important; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font: 400 16px/1.4 'Outfit','Noto Sans Ethiopic',sans-serif; }
+html[data-l4] body #l4-sheet .l4-hint { margin: 8px 0 12px; font-size: 14px; color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; }
+html[data-l4] body #l4-sheet .l4-msg { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--l4-red) !important; -webkit-text-fill-color: var(--l4-red) !important; }
+html[data-l4] body #l4-sheet .l4-msg[hidden] { display: none; }
+html[data-l4] body #l4-sheet .l4-ok { display: flex; gap: 10px; align-items: center; margin: 16px 0; font-size: 16px; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html[data-l4] body #l4-sheet .l4-ok svg { color: var(--kf-ok); }
+html[data-l4] body #l4-sheet .l4-gold { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border: 0; border-radius: 16px; background: var(--k2-gold) !important; background-image: none !important; box-shadow: none !important; font-size: 16px; font-weight: 700; cursor: pointer; }
+html[data-l4] body #l4-sheet .l4-gold, html[data-l4] body #l4-sheet .l4-gold span { color: var(--k2-goldT) !important; -webkit-text-fill-color: var(--k2-goldT) !important; }
+html[data-l4] body #l4-sheet .l4-gold:disabled { opacity: .45; cursor: default; }
+html[data-l4] body #l4-sheet .l4-cancel { display: block; width: 100%; min-height: 44px; margin-top: 10px; border-radius: 12px; border: 1px solid var(--kf-b); background: none !important; background-image: none !important; box-shadow: none !important; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; }
+html.l4-open body { overflow: hidden; }
+}
+@media (min-width: 900px) { html body .l4-row, html body #l4-scrim, html body #l4-sheet { display: none !important; } }

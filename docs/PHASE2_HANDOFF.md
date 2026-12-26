@@ -1587,3 +1587,12 @@ a real phone, or with the real Google map: say so every time.
 - Files: `js/courier-k2.js?v=2`, `css/courier-k2.css?v=2`. Tests: `tests/ci/check_courier_l3.py`, `tests/ui_courier_k2.js`.
 - The zone names are the app's own zones (Stadium, Mehal Ketema, Tabor ...). The mockup's "Piassa" is not one of them.
 - Next: L4 Problem button.
+
+### Courier L4 (Problem button, DRAFT PR 26 Dec 2026)
+
+- No new table and no new admin screen. A report is saved in the existing `order_issues` table, so staff already see it in Admin > Order issues and in the notification centre (Deliveries tab).
+- Server: new action `courier_report_problem` (`api/controllers/OrderController.php`, routed in `api/boot.php`, throttled 20 per 10 minutes). Only the courier of an order that is in progress. Four reasons: shop closed or not ready, customer not answering, wrong address, accident or vehicle broke. The same reason twice in 10 minutes is saved once. It never changes the order: the courier keeps it and staff decide. Upload `OrderController.php` and `boot.php` BEFORE the app files.
+- Test first: `tests/courier_problem_smoke.py` (18 checks, in `run_integration.sh`).
+- App: `js/courier-l4.js?v=1`, `css/courier-l4.css?v=1`, loaded on both pages after K10. A red-outline "Problem" button at the end of each accepted order card; a sheet with the four reasons, an optional note and a gold "Send report". No signal: a plain message, nothing is queued.
+- Tests: `tests/ci/check_courier_l4.py`, `tests/ui_courier_l4.js`.
+- Next: nothing planned from the "not built" list. Open: cash limit decision, Amharic check by a native speaker, real-phone test.
