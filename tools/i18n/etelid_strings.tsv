@@ -576,3 +576,23 @@ Trade / Sales	ንግድ / ሽያጭ
 Remittance from family	ከቤተሰብ የሚላክ ገንዘብ
 Savings	ቁጠባ
 Full name	ሙሉ ስም
+Reset your password	የይለፍ ቃልዎን ዳግም ያስጀምሩ
+Get a code, then choose a new password	ኮድ ያግኙ፣ ከዚያ አዲስ የይለፍ ቃል ይምረጡ
+Verify it is you	እርስዎ መሆንዎን ያረጋግጡ
+We send a 6-digit code to your email or Telegram if you linked either. Otherwise we send it to your phone by SMS.	ኢሜይልዎን ወይም ቴሌግራምዎን ካገናኙ ባለ6 አኃዝ ኮድ እንልካለን። ካልሆነ በኤስኤምኤስ ወደ ስልክዎ እንልካለን።
+Send my code by	ኮዴን በዚህ ላክ
+"Any available" tries email first, then Telegram, then SMS to your phone. Pick one if you prefer it.	"የሚገኝ ማንኛውም" መጀመሪያ ኢሜይል፣ ከዚያ ቴሌግራም፣ ከዚያ ኤስኤምኤስ ወደ ስልክዎ ይሞክራል። ከፈለጉ አንዱን ይምረጡ።
+Send reset code	የዳግም ማስጀመሪያ ኮድ ላክ
+Back to sign in	ወደ መግቢያ ተመለስ
+Create a new password	አዲስ የይለፍ ቃል ይፍጠሩ
+Resend code	ኮዱን እንደገና ላክ
+Updating...	በማዘመን ላይ...
+At least 6 characters	ቢያንስ 6 ቁምፊዎች
+Re-enter your new password	አዲሱን የይለፍ ቃልዎን እንደገና ያስገቡ
+Set new password	አዲስ የይለፍ ቃል አስቀምጥ
+Password updated	የይለፍ ቃል ተዘምኗል
+Sign in to portal	ወደ ፖርታል ግባ
+Weak	ደካማ
+Strong	ጠንካራ
+Enter your phone number or Etel-ID.	ስልክ ቁጥርዎን ወይም ኤቴል መታወቂያዎን ያስገቡ።
+Could not resend the code.	ኮዱን እንደገና መላክ አልተቻለም።
