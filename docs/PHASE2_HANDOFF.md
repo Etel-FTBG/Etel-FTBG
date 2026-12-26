@@ -1598,6 +1598,11 @@ Order, one draft PR each:
 - TR6 Fleet and Manage pages in the same look: vehicles, papers, drivers, zones, team, integrations, audit log.
 - TR7 Sign in and shared link (T4, T10), full Amharic draft.
 
+### Etel-ID signs in by itself in the app (26 Dec 2026, draft PR)
+- Server: `EtelId/includes/class-etelid-app-handoff.php` (upload it and `etel-id.php`). App: `src/hub/etelIdSignIn.ts`, `WebHost.tsx`.
+- Before the upload the app still works: the page asks for the sign-in. App sign-out now signs the Etel-ID page out.
+- Noticed, not changed: the app and Delivery keep the EtelID session key in web page storage (`etel_sso`). Worth a look later.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi

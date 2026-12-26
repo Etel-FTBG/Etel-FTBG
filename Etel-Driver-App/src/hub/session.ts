@@ -4,6 +4,7 @@ import { boot, setToken, clearToken } from '../api/client';
 import { stopDriverLocationTracking } from '../location/backgroundLocationTask';
 import { unregisterPushNotifications, registerForPushNotifications } from '../notifications/registerPush';
 import { setOnlineState } from '../online/onlineState';
+import { endEtelId } from './etelIdSignIn';
 
 // One EtelID sign-in for the whole hub. The backend's etelid_login finds the member's account and returns its
 // token plus its role (customer, driver, courier, service_giver or admin). The hub keeps that here and hands the
@@ -87,6 +88,7 @@ export async function hubSignIn(identifier: string, password: string, totp?: str
 export async function hubSignOut(): Promise<void> {
   await stopDriverLocationTracking().catch(() => {});
   await unregisterPushNotifications().catch(() => {});
+  void endEtelId(current?.ssoToken); // the Etel-ID page signs out too; in the background, so a slow network never holds the sign-out
   await clearToken().catch(() => {});
   await SecureStore.deleteItemAsync(KEY).catch(() => {});
   setOnlineState(false);

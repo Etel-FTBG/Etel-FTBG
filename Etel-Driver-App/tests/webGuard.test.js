@@ -11,7 +11,7 @@ function load(rel, stubs) {
 }
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
 const G = load('src/hub/webGuard.ts');
-const S = load('src/hub/session.ts', { 'expo-secure-store': { getItemAsync: async () => null, setItemAsync: async () => {}, deleteItemAsync: async () => {} }, react: { useState: () => [], useEffect: () => {} }, '../api/client': { boot: async () => ({}), setToken: async () => {}, clearToken: async () => {} }, '../location/backgroundLocationTask': { stopDriverLocationTracking: async () => {} }, '../notifications/registerPush': { unregisterPushNotifications: async () => {}, registerForPushNotifications: async () => {} }, '../online/onlineState': { setOnlineState: () => {} } });
+const S = load('src/hub/session.ts', { './etelIdSignIn': {}, 'expo-secure-store': { getItemAsync: async () => null, setItemAsync: async () => {}, deleteItemAsync: async () => {} }, react: { useState: () => [], useEffect: () => {} }, '../api/client': { boot: async () => ({}), setToken: async () => {}, clearToken: async () => {} }, '../location/backgroundLocationTask': { stopDriverLocationTracking: async () => {} }, '../notifications/registerPush': { unregisterPushNotifications: async () => {}, registerForPushNotifications: async () => {} }, '../online/onlineState': { setOnlineState: () => {} } });
 const host = fs.readFileSync(path.join(root, 'src/components/WebHost.tsx'), 'utf8');
 
 t('the guard file exists (src/hub/webGuard.ts)', !!G);

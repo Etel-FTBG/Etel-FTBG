@@ -104,6 +104,7 @@ $includes = array(
     'includes/class-etelid-admin-panels.php',  /* NEW v3.11.0 — in-portal Members/Pages/Media/Menus/Branding controller */
     'includes/class-etelid-service-api.php',   /* NEW v3.9.1 - SSO service endpoints */
     'includes/class-etelid-sso.php',           /* hand-off sign-in: one-time code from the signed-in EtelID to an app */
+    'includes/class-etelid-app-handoff.php',    /* signs the Etel-ID page inside the ETEL app in (one-time code) */
     'includes/class-etelid-service-kyc.php',   /* v3.10.0 — fixed & wired up: EtelPay/Delivery/Ride eligibility */
     'includes/class-etelid-login-interceptor.php',
     'includes/class-etelid-updater.php',
