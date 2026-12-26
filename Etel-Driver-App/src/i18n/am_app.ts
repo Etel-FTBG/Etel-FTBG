@@ -17,4 +17,12 @@ export const AM_APP: Record<string, string> = {
   'A problem with my trip': 'በጉዞዬ ላይ ችግር',
   'A problem with my order': 'በትዕዛዜ ላይ ችግር',
   'I do not get notifications': 'ማሳወቂያ አይደርሰኝም',
+  'Delete my account?': 'መለያዬ ይሰረዝ?',
+  'This sends a request to the ETEL team. After they confirm it is you, your account and personal data are deleted. Trip and payment records are kept only as long as the law requires. Finish active trips and spend your wallet balance first.': 'ይህ ጥያቄ ወደ ኢትኤል ቡድን ይላካል። እርስዎ መሆንዎን ካረጋገጡ በኋላ መለያዎ እና የግል መረጃዎ ይሰረዛሉ። የጉዞ እና የክፍያ መዝገቦች ሕግ የሚጠይቀውን ጊዜ ብቻ ይቀመጣሉ። መጀመሪያ ያልተጠናቀቁ ጉዞዎችን ይጨርሱ፤ የቦርሳዎን ቀሪ ገንዘብ ይጠቀሙ።',
+  'Send request': 'ጥያቄ ላክ',
+  'Request sent': 'ጥያቄው ተልኳል',
+  'We will contact you within 5 business days to confirm it is you.': 'እርስዎ መሆንዎን ለማረጋገጥ በ5 የሥራ ቀናት ውስጥ እናገኝዎታለን።',
+  'Could not send': 'መላክ አልተቻለም',
+  'Check your connection and try again, or open the deletion page.': 'ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ፣ ወይም የመሰረዣ ገጹን ይክፈቱ።',
+  'Open the page': 'ገጹን ክፈት',
 };

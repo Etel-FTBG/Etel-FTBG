@@ -1485,8 +1485,8 @@ Names and counts in the pictures are SAMPLES. The Amharic is a DRAFT.
 - Account (`components/ProfileCard.tsx`), Help, Devices, Support in the new look; shared pieces in `components/Rows.tsx`.
 - Common questions (`HELP_TOPICS` in `support/supportLogic.ts`) open a new support request with its title filled in.
 - New Amharic words go in `src/i18n/am_app.ts`.
-- Open questions for Dagi: a "Delete account" row on Account (the page exists: delivery/delete-account.html; Google Play asks for one in the app);
-  show Admin contacts before sign in (needs a small server change); may the old native driver screens be removed; an ETEL Driver logo;
+- "Delete my account" is on the Account page now (`src/account/deleteAccount.ts`): it sends the same request as before; staff decide in Admin.
+- Open questions for Dagi: show Admin contacts before sign in (needs a small server change); may the old native driver screens be removed; an ETEL Driver logo;
   still English in Amharic mode: "(1 new)", request status words, server messages.
 - Test: `tests/accountHelp.test.js`.
 
