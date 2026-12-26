@@ -6,6 +6,10 @@
 // ============================================================
 
 require_once __DIR__ . '/connect.php';
+require_once __DIR__ . '/schema.php';
+
+define('TRK_OUTBOX_MAX_AGE', 86400);   // a message older than this is not sent any more
+define('TRK_CLAIM_SEC', 300);          // one worker holds a message this long; after that another may take it
 
 function trk_sev_rank($s) {
     if ($s === 'critical') { return 3; }
@@ -145,9 +149,17 @@ function trk_mail_send($to, $subject, $body, $att) {
 }
 
 // ---- Queue ----
-function trk_outbox_add($uid, $channel, $dest, $subject, $body) {
-    q('INSERT INTO trk_outbox (user_id, channel, dest, subject, body, ts) VALUES (?,?,?,?,?,?)',
-        array((int)$uid, $channel, clean_str($dest, 190), clean_str($subject, 190), (string)$body, time()));
+function trk_outbox_add($uid, $channel, $dest, $subject, $body, $sev = 'info') {
+    trk_ensure_profile();
+    q('INSERT INTO trk_outbox (user_id, channel, dest, subject, body, ts, sev) VALUES (?,?,?,?,?,?,?)',
+        array((int)$uid, $channel, clean_str($dest, 190), clean_str($subject, 190), (string)$body, time(), trk_sev_rank($sev)));
+}
+
+// How many messages are waiting to be sent.
+function trk_outbox_waiting($where, $args) {
+    trk_ensure_profile();
+    $args[] = time() - TRK_OUTBOX_MAX_AGE;
+    return (int)q_val('SELECT COUNT(*) FROM trk_outbox WHERE ' . $where . ' AND sent_ts = 0 AND tries < 3 AND ts > ?', $args);
 }
 
 function trk_alert_text($type, $sev, $msg, $lat, $lng, $ts) {
@@ -169,27 +181,32 @@ function trk_notify_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
     foreach ($rows as $n) {
         $min = $n['min_sev'] === 'all' ? 1 : ($n['min_sev'] === 'critical' ? 3 : 2);
         if ($rank < $min) { continue; }
-        // Flood guard: a person with a long unsent queue gets no more until it clears
-        if ((int)q_val('SELECT COUNT(*) FROM trk_outbox WHERE user_id = ? AND sent_ts = 0 AND tries < 3', array((int)$n['user_id'])) >= 40) { continue; }
-        if ((int)$n['tg_on'] === 1 && $n['tg_chat'] !== '') { trk_outbox_add($n['user_id'], 'telegram', $n['tg_chat'], '', $text); }
+        // Flood guard for warnings and info
+        if ($sev !== 'critical' && trk_outbox_waiting('user_id = ?', array((int)$n['user_id'])) >= 40) { continue; }
+        if ((int)$n['tg_on'] === 1 && $n['tg_chat'] !== '') { trk_outbox_add($n['user_id'], 'telegram', $n['tg_chat'], '', $text, $sev); }
         if ((int)$n['mail_on'] === 1 && trk_real_email($n['email'])) {
-            trk_outbox_add($n['user_id'], 'email', $n['email'], '[Etel Track] ' . strtoupper($sev) . ': ' . $msg, $text);
+            trk_outbox_add($n['user_id'], 'email', $n['email'], '[Etel Track] ' . strtoupper($sev) . ': ' . $msg, $text, $sev);
         }
     }
 }
 
-// Send what is waiting. Each message gets up to 3 tries and is dropped after 24 hours.
+// Send what is waiting: emergencies first, then the oldest. Each message gets up to 3 tries and is dropped after 24 hours.
+// Two workers may run at the same time: a message is taken (claim_ts) just before it is sent, so only one of them sends it.
+// If a worker dies, the claim runs out after TRK_CLAIM_SEC and the next run tries again.
 function trk_outbox_run($max, $userId) {
-    $w = 'sent_ts = 0 AND tries < 3 AND ts > ?'; $a = array(time() - 86400);
+    trk_ensure_profile();
+    $w = 'sent_ts = 0 AND tries < 3 AND ts > ? AND claim_ts < ?'; $a = array(time() - TRK_OUTBOX_MAX_AGE, time() - TRK_CLAIM_SEC);
     if ($userId > 0) { $w .= ' AND user_id = ?'; $a[] = (int)$userId; }
-    $rows = q_all('SELECT * FROM trk_outbox WHERE ' . $w . ' ORDER BY id LIMIT ' . (int)$max, $a);
+    $rows = q_all('SELECT * FROM trk_outbox WHERE ' . $w . ' ORDER BY sev DESC, ts, id LIMIT ' . (int)$max, $a);
     $sent = 0; $failed = 0;
     foreach ($rows as $r) {
-        q('UPDATE trk_outbox SET tries = tries + 1 WHERE id = ?', array((int)$r['id']));
+        $mine = q('UPDATE trk_outbox SET tries = tries + 1, claim_ts = ? WHERE id = ? AND sent_ts = 0 AND tries = ? AND claim_ts < ?',
+            array(time(), (int)$r['id'], (int)$r['tries'], time() - TRK_CLAIM_SEC))->rowCount();
+        if ($mine !== 1) { continue; }   // another worker has it
         if ($r['channel'] === 'webhook') { $res = trk_hook_deliver($r); }
         else { $res = $r['channel'] === 'telegram' ? trk_tg_send($r['dest'], $r['body']) : trk_mail_send($r['dest'], $r['subject'], $r['body'], null); }
         if ($res[0]) { q('UPDATE trk_outbox SET sent_ts = ?, err = ? WHERE id = ?', array(time(), '', (int)$r['id'])); $sent++; }
-        else { q('UPDATE trk_outbox SET err = ? WHERE id = ?', array(clean_str($res[1], 160), (int)$r['id'])); $failed++; }
+        else { q('UPDATE trk_outbox SET err = ?, claim_ts = 0 WHERE id = ?', array(clean_str($res[1], 160), (int)$r['id'])); $failed++; }
     }
     return array('sent' => $sent, 'failed' => $failed);
 }

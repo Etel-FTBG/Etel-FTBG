@@ -79,6 +79,8 @@ function trk_migrate() {
         id $id, user_id INT NOT NULL, channel VARCHAR(10) NOT NULL, dest VARCHAR(190) NOT NULL,
         subject VARCHAR(190) NOT NULL DEFAULT '', body TEXT NOT NULL, ts INT NOT NULL,
         tries INT NOT NULL DEFAULT 0, sent_ts INT NOT NULL DEFAULT 0, err VARCHAR(160) NOT NULL DEFAULT '')$eng";
+    // Small facts the system keeps about itself (when the worker and the backup last ran)
+    $t[] = "CREATE TABLE IF NOT EXISTS trk_state (k VARCHAR(40) NOT NULL PRIMARY KEY, v INT NOT NULL DEFAULT 0)$eng";
 
     // Fleet care (Phase 4): service reminders and the daily numbers behind trips and driver score.
     $t[] = "CREATE TABLE IF NOT EXISTS trk_maint (
@@ -143,6 +145,10 @@ function trk_migrate() {
     // Phase 2: the EtelID a person signs in with
     try { $pdo->exec("ALTER TABLE trk_users ADD COLUMN etel_id VARCHAR(40) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
 
+    // Alert queue: how urgent a message is (3 = emergency) and which worker holds it
+    try { $pdo->exec('ALTER TABLE trk_outbox ADD COLUMN sev INT NOT NULL DEFAULT 1'); } catch (Exception $e) { }
+    try { $pdo->exec('ALTER TABLE trk_outbox ADD COLUMN claim_ts INT NOT NULL DEFAULT 0'); } catch (Exception $e) { }
+
     // Indexes: MySQL has no IF NOT EXISTS, so ignore "already there".
     $idx = array(
         array('trk_positions', 'ix_pos_vt', 'vehicle_id, ts'),
@@ -165,6 +171,14 @@ function trk_migrate() {
         try { $pdo->exec('CREATE INDEX ' . $i[1] . ' ON ' . $i[0] . ' (' . $i[2] . ')'); } catch (Exception $e) { }
     }
     return true;
+}
+
+// Times the system keeps about itself. 0 = never.
+function trk_state_get($k) { trk_ensure_profile(); return (int)q_val('SELECT v FROM trk_state WHERE k = ?', array($k)); }
+function trk_state_set($k, $v) {
+    trk_ensure_profile();
+    if (q_val('SELECT COUNT(*) FROM trk_state WHERE k = ?', array($k))) { q('UPDATE trk_state SET v = ? WHERE k = ?', array((int)$v, $k)); return; }
+    try { q('INSERT INTO trk_state (k, v) VALUES (?,?)', array($k, (int)$v)); } catch (Exception $e) { q('UPDATE trk_state SET v = ? WHERE k = ?', array((int)$v, $k)); }
 }
 
 // Called before any profile action. Old installs (made before Phase 1) get the new tables and columns once.
@@ -190,6 +204,8 @@ function trk_ensure_profile() {
         q_val('SELECT COUNT(*) FROM trk_apikeys');
         q_val('SELECT COUNT(*) FROM trk_hooks');
         q_val('SELECT imei, temp_max, sens_json FROM trk_vehicles LIMIT 1');
+        q_val('SELECT sev, claim_ts FROM trk_outbox LIMIT 1');
+        q_val('SELECT COUNT(*) FROM trk_state');
     } catch (Exception $e) {
         trk_migrate();
     }

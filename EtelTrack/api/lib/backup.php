@@ -110,6 +110,8 @@ function trk_backup_run() {
     else { rename($tmp, $final); }
     @chmod($final, 0640);
     trk_backup_prune((int)TRK_BACKUP_KEEP);
+    require_once __DIR__ . '/schema.php';
+    trk_state_set('backup_last', time());
     return array('file' => basename($final), 'size' => filesize($final), 'rows' => array_sum($counts), 'tables' => $counts);
 }
 

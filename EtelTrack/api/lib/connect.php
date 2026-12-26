@@ -71,9 +71,10 @@ function trk_hooks_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
         $min = $h['min_sev'] === 'critical' ? 3 : ($h['min_sev'] === 'warning' ? 2 : 1);
         if ($rank < $min) { continue; }
         if ($h['types'] !== '' && !in_array($type, explode(',', $h['types']), true)) { continue; }
-        if ((int)q_val("SELECT COUNT(*) FROM trk_outbox WHERE channel = 'webhook' AND dest = ? AND sent_ts = 0 AND tries < 3", array((string)$h['id'])) >= 100) { continue; }
+        if ($sev !== 'critical' && trk_outbox_waiting("channel = 'webhook' AND dest = ?", array((string)$h['id'])) >= 100) { continue; }
+        $known = abs((float)$lat) > 0.0001 || abs((float)$lng) > 0.0001;   // 0,0 means "place not known"
         $body = json_encode(array('event' => 'alert', 'time' => time(), 'data' => array('type' => $type, 'severity' => $sev, 'message' => $msg,
-            'vehicle_id' => (int)$v['id'], 'plate' => $v['plate'], 'lat' => (float)$lat, 'lng' => (float)$lng, 'ts' => (int)$ts)));
-        trk_outbox_add(0, 'webhook', (string)$h['id'], 'alert', $body);
+            'vehicle_id' => (int)$v['id'], 'plate' => $v['plate'], 'lat' => $known ? (float)$lat : null, 'lng' => $known ? (float)$lng : null, 'ts' => (int)$ts)));
+        trk_outbox_add(0, 'webhook', (string)$h['id'], 'alert', $body, $sev);
     }
 }

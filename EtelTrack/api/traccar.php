@@ -54,21 +54,22 @@ try {
         $v = q_one("SELECT * FROM trk_vehicles WHERE active = 1 AND imei <> '' AND imei = ?", array($uid));
         if (!$v) { $v = q_one('SELECT * FROM trk_vehicles WHERE active = 1 AND device_code = ?', array($uid)); }
         if (!$v) { $unknown++; continue; }
-        if (isset($pos['valid']) && !$pos['valid']) { continue; }   // no GPS fix
-        $lat = tc_num($pos, 'latitude'); $lng = tc_num($pos, 'longitude');
-        if ($lat === null || $lng === null) { continue; }
+        $a = isset($pos['attributes']) && is_array($pos['attributes']) ? $pos['attributes'] : array();
+        $sos = (isset($a['alarm']) && $a['alarm'] === 'sos') ? 1 : 0;
+        $fix = !(isset($pos['valid']) && !$pos['valid']);
+        $lat = $fix ? tc_num($pos, 'latitude') : null; $lng = $fix ? tc_num($pos, 'longitude') : null;
+        if (!$sos && ($lat === null || $lng === null)) { continue; }
+        // Time of the point
         $ts = 0;
-        foreach (array('fixTime', 'deviceTime', 'serverTime') as $k) {
+        foreach (($fix ? array('fixTime', 'deviceTime', 'serverTime') : array('deviceTime', 'serverTime')) as $k) {
             if ($ts <= 0 && !empty($pos[$k])) { $x = strtotime((string)$pos[$k]); if ($x) { $ts = (int)$x; } }
         }
-        if ($ts > 0 && $ts < time() - 259200) { continue; }
-        $a = isset($pos['attributes']) && is_array($pos['attributes']) ? $pos['attributes'] : array();
         $sp = tc_num($pos, 'speed');
         $p = array('ts' => $ts, 'lat' => $lat, 'lng' => $lng, 'spd' => $sp === null ? 0 : round($sp * 1.852, 1),   // Traccar speed is in knots
             'hdg' => (int)(tc_num($pos, 'course') === null ? 0 : tc_num($pos, 'course')),
             'ign' => isset($a['ignition']) ? ($a['ignition'] ? 1 : 0) : '',
             'bat' => tc_num($a, 'batteryLevel') === null ? '' : tc_num($a, 'batteryLevel'),
-            'sos' => (isset($a['alarm']) && $a['alarm'] === 'sos') ? 1 : 0);
+            'sos' => $sos);
         $x = tc_num($a, 'power'); if ($x !== null) { $p['pwr'] = $x; }
         $x = tc_num($a, 'fuel'); if ($x === null) { $x = tc_num($a, 'fuelLevel'); } if ($x !== null) { $p['fuel'] = $x; }
         $x = tc_num($a, 'temp1'); if ($x === null) { $x = tc_num($a, 'temperature'); } if ($x !== null) { $p['temp'] = $x; }
