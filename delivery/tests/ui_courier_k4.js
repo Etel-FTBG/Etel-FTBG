@@ -9,7 +9,7 @@ const ROOT = process.env.ETEL_ROOT || path.join(__dirname, '..', '..'); const D 
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { const p = path.join(D, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(D) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', MIME[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(r); });
 
-const ACT = { id: 21, order_code: 'LP-2041', status: 'assigned', from_zone: 'Piassa', to_zone: 'Tabor', sg_business_name: 'Lewi Pizza', sg_address: 'Piassa, near the market', sg_lat: '7.05', sg_lng: '38.48', delivery_lat: '7.06', delivery_lng: '38.49', recipient_name: 'Hana T.', recipient_phone: '0936533606', recipient_address: 'Tabor, near the church', fare_total: 250, delivery_fee: 85, payment_method: 'cash' };
+const ACT = { id: 21, order_code: 'LP-2041', status: 'assigned', from_zone: 'Piassa', to_zone: 'Tabor', sg_business_name: 'Lewi Pizza', sg_address: 'Piassa, near the market', sg_phone: '0911222333', sg_lat: '7.05', sg_lng: '38.48', delivery_lat: '7.06', delivery_lng: '38.49', recipient_name: 'Hana T.', recipient_phone: '0936533606', recipient_address: 'Tabor, near the church', fare_total: 250, delivery_fee: 85, payment_method: 'cash' };
 async function load(b, HOST, page, W, theme, lang, mode) {
   const ctx = await b.newContext({ viewport: { width: W, height: 800 }, serviceWorkers: 'block', geolocation: { latitude: 7.04, longitude: 38.47 }, permissions: ['geolocation'] });
   await ctx.addInitScript(([lg, th]) => { localStorage.setItem('etel_lang', lg); localStorage.setItem('etel_token', 'T'); localStorage.setItem('etel_theme', th); localStorage.removeItem('etel_k2_home'); localStorage.removeItem('etel_courier_daily_goal');
@@ -62,6 +62,8 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
       t(tag + 'exactly one gold button on the card', ng === 1, String(ng));
       const bh = await p.evaluate(() => [...document.querySelectorAll('#active-content .k4-acts button')].map(e => e.getBoundingClientRect().height));
       t(tag + 'Open route, Message, Ask the shop are all there and 44px+', !!bh && bh.length === 4 && bh.every(h => h >= 43.5), JSON.stringify(bh));
+      const cs0 = await p.evaluate(() => { const a = document.querySelector('#active-content .job-card[data-k4] a.k4-tile'); return a ? [a.getAttribute('href'), a.getBoundingClientRect().height, a.innerText.replace(/\s+/g, ' ')] : null; });
+      t(tag + 'Call shop is a real tel: link, 44px+, from the shop phone', !!cs0 && cs0[0] === 'tel:0911222333' && cs0[1] >= 43.5 && (am ? /[\u1200-\u137f]/.test(cs0[2]) : /Call shop/.test(cs0[2])), JSON.stringify(cs0));
       const small = await p.evaluate(() => [...document.querySelectorAll('#active-content .job-card[data-k4], #active-content .job-card[data-k4] *')].filter(e => e.children.length === 0 && (e.textContent || '').trim() && getComputedStyle(e).display !== 'none' && e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12.99).length);
       t(tag + 'nothing under 13px on the card', small === 0, String(small));
       const grad = await p.evaluate(() => [...document.querySelectorAll('#active-content .job-card[data-k4], #active-content .job-card[data-k4] *')].filter(e => /gradient/.test(getComputedStyle(e).backgroundImage)).length);

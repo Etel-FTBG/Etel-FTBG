@@ -1570,3 +1570,11 @@ a real phone, or with the real Google map: say so every time.
 - After K10 Dagi picked the "not built" list: tip row and trip time, Call shop, Busy now chip, Problem button. Plan: L1 tip row (no server change), L2 Call shop + trip time (read-only server additions to the courier's own orders: shop phone and accepted_at), L3 Busy now (area names in the demand data), L4 Problem (needs a design talk first).
 - L1: the Delivered screens (shop order and package) show Delivery pay, Tip (only when there is a tip) and You earned. The courier's own orders already carry `courier_pay`, `courier_tip` and `delivery_fee` (= pay + tip), so there is no server change. The app asks the delivered list once more because the tip can arrive when the customer confirms.
 - Files: `js/courier-k5.js?v=3`, `css/courier-k5.css?v=2`. Tests: `tests/ci/check_courier_k5.py`, `tests/ui_courier_k5.js`.
+
+### Courier L2 (Call shop + trip time, DRAFT PR 26 Dec 2026)
+
+- Server (read-only): `api/controllers/OrderController.php`, the courier's own order list (`courier_get_my_orders`) now also returns `courier_accepted_at` and `sg_phone`. `sg_phone` is the shop owner's account phone and only comes while the order is assigned, picked up or in transit. It is never sent for a delivered order, on the open-jobs list, or to another courier. Upload this server file BEFORE the app files.
+- Test first: `tests/courier_shop_phone_smoke.py` (runs in `run_integration.sh`).
+- App: a "Call shop" tile (a real phone link) on the To the shop card; "Trip time N min" on the Delivered screens; "N min" in each History row. Trip time is accepted to delivered, shown only when it is between 1 and 600 minutes.
+- Files: `js/courier-k4.js?v=3`, `css/courier-k4.css?v=4`, `js/courier-k5.js?v=4`, `js/courier-k8.js?v=2`. Tests: `tests/ci/check_courier_l2.py`, `tests/ui_courier_k4.js`, `ui_courier_k5.js`, `ui_courier_k8.js`.
+- Next: L3 Busy now chip, L4 Problem button.

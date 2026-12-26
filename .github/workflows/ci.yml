@@ -505,6 +505,7 @@ jobs:
           python3 delivery/tests/ci/check_courier_k8.py
           python3 delivery/tests/ci/check_courier_k9.py
           python3 delivery/tests/ci/check_courier_k10.py
+          python3 delivery/tests/ci/check_courier_l2.py
           python3 delivery/tests/ci/check_driver_d1.py
           python3 delivery/tests/ci/check_driver_d2.py
           python3 delivery/tests/ci/check_driver_d3.py

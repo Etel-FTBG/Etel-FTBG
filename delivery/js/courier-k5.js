@@ -9,7 +9,7 @@
     var s = document.querySelector('script[src*="courier-k5.js"]');
     return ((s && s.getAttribute('src')) || '../js/courier-k5.js').replace(/js\/courier-k5\.js.*$/, 'img/etel-icons.svg');
   })();
-  var AM = { 'Deliver to': '\u1208\u12da\u1205 \u12eb\u12f5\u122d\u1231\u1366', 'Collect cash': '\u1325\u122c \u1308\u1295\u12d8\u1265 \u12ed\u1240\u1260\u1209', 'Take this amount from the customer.': '\u12ed\u1205\u1295 \u1218\u1320\u1295 \u12a8\u12f0\u1295\u1260\u129b\u12cd \u12ed\u12cd\u1230\u12f1\u1362', 'I am at the door': '\u1260\u1229 \u120b\u12ed \u12f0\u122d\u123b\u1208\u1201', 'Open route': '\u1218\u1295\u1308\u12f5 \u12ad\u1348\u1275', 'Call': '\u12f0\u12cd\u120d', 'Message': '\u1218\u120d\u12a5\u12ad\u1275', 'Ask the customer to confirm in their app': '\u12f0\u1295\u1260\u129b\u12cd \u1260\u1218\u1270\u130d\u1260\u122a\u12eb\u12cd \u12a5\u1295\u12f2\u12eb\u1228\u130b\u130d\u1325 \u12ed\u1320\u12ed\u1241', 'On the way': '\u1260\u1218\u1295\u1308\u12f5', 'Pick up': '\u1218\u12cd\u1230\u12f5', 'Delivered': '\u12f0\u122d\u1237\u120d', 'order': '\u1275\u12d5\u12db\u12dd', 'Ask {n} for the delivery PIN': '{n}\u1295 \u12e8\u121b\u12f5\u1228\u123b \u1352\u1295 \u12ed\u1320\u12ed\u1241', 'Ask {n} for the pickup PIN': '{n}\u1295 \u12e8\u1218\u12cd\u1230\u1303 \u1352\u1295 \u12ed\u1320\u12ed\u1241', 'the recipient': '\u1270\u1240\u1263\u12e9\u1295', 'the sender': '\u120b\u12aa\u12cd\u1295', 'Package': '\u12a5\u123d\u130d', 'collect': '\u1325\u122c \u1308\u1295\u12d8\u1265 \u12ed\u1240\u1260\u1209', 'Next job': '\u1240\u1323\u12ed \u1225\u122b', 'You earned': '\u12eb\u1308\u1299\u1275', 'Delivery pay': '\u12e8\u121b\u12f5\u1228\u123b \u12ad\u134d\u12eb', 'Tip': '\u1309\u122d\u123b' };
+  var AM = { 'Trip time': '\u12e8\u1309\u12de \u130a\u12dc', 'min': '\u12f0\u1242\u1243', 'Deliver to': '\u1208\u12da\u1205 \u12eb\u12f5\u122d\u1231\u1366', 'Collect cash': '\u1325\u122c \u1308\u1295\u12d8\u1265 \u12ed\u1240\u1260\u1209', 'Take this amount from the customer.': '\u12ed\u1205\u1295 \u1218\u1320\u1295 \u12a8\u12f0\u1295\u1260\u129b\u12cd \u12ed\u12cd\u1230\u12f1\u1362', 'I am at the door': '\u1260\u1229 \u120b\u12ed \u12f0\u122d\u123b\u1208\u1201', 'Open route': '\u1218\u1295\u1308\u12f5 \u12ad\u1348\u1275', 'Call': '\u12f0\u12cd\u120d', 'Message': '\u1218\u120d\u12a5\u12ad\u1275', 'Ask the customer to confirm in their app': '\u12f0\u1295\u1260\u129b\u12cd \u1260\u1218\u1270\u130d\u1260\u122a\u12eb\u12cd \u12a5\u1295\u12f2\u12eb\u1228\u130b\u130d\u1325 \u12ed\u1320\u12ed\u1241', 'On the way': '\u1260\u1218\u1295\u1308\u12f5', 'Pick up': '\u1218\u12cd\u1230\u12f5', 'Delivered': '\u12f0\u122d\u1237\u120d', 'order': '\u1275\u12d5\u12db\u12dd', 'Ask {n} for the delivery PIN': '{n}\u1295 \u12e8\u121b\u12f5\u1228\u123b \u1352\u1295 \u12ed\u1320\u12ed\u1241', 'Ask {n} for the pickup PIN': '{n}\u1295 \u12e8\u1218\u12cd\u1230\u1303 \u1352\u1295 \u12ed\u1320\u12ed\u1241', 'the recipient': '\u1270\u1240\u1263\u12e9\u1295', 'the sender': '\u120b\u12aa\u12cd\u1295', 'Package': '\u12a5\u123d\u130d', 'collect': '\u1325\u122c \u1308\u1295\u12d8\u1265 \u12ed\u1240\u1260\u1209', 'Next job': '\u1240\u1323\u12ed \u1225\u122b', 'You earned': '\u12eb\u1308\u1299\u1275', 'Delivery pay': '\u12e8\u121b\u12f5\u1228\u123b \u12ad\u134d\u12eb', 'Tip': '\u1309\u122d\u123b' };
   function lang() { try { return (localStorage.getItem('etel_lang') || 'en').indexOf('am') === 0 ? 'am' : 'en'; } catch (e) { return 'en'; } }
   function T(s) { return lang() === 'am' && AM[s] ? AM[s] : s; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -79,12 +79,19 @@
     var base = (o.courier_pay != null && o.courier_pay !== '') ? parseFloat(o.courier_pay) : (total - tip);
     return { base: base, tip: tip, total: total };
   }
+  /* Minutes from the courier accepting to the delivery (both stamps come from the same database clock). Nothing when a stamp is missing or the number is silly. */
+  function tripMin(o) {
+    var a = o && o.courier_accepted_at, d = o && o.delivered_at; if (!a || !d) return 0;
+    var m = Math.round((new Date(String(d).replace(' ', 'T')) - new Date(String(a).replace(' ', 'T'))) / 60000);
+    return (m >= 1 && m <= 600) ? m : 0;
+  }
   /* Delivery pay, the customer's tip (only when there is one) and what you earned. Never the order total. */
   function payRows(o) {
     var p = payOf(o);
     return '<div><span>' + esc(T('Delivery pay')) + '</span><b>' + esc(money(p.base)) + '</b></div>' +
       (p.tip > 0 ? '<div><span>' + esc(T('Tip')) + '</span><b>' + esc(money(p.tip)) + '</b></div>' : '') +
-      '<div class="k5-tot"><span>' + esc(T('You earned')) + '</span><b class="k5-money">ETB ' + esc(money(p.total)) + '</b></div>';
+      '<div class="k5-tot"><span>' + esc(T('You earned')) + '</span><b class="k5-money">ETB ' + esc(money(p.total)) + '</b></div>' +
+      (tripMin(o) ? '<div><span>' + esc(T('Trip time')) + '</span><b>' + tripMin(o) + ' ' + esc(T('min')) + '</b></div>' : '');
   }
   /* The tip can arrive when the customer confirms: ask for the delivered list once and use the final numbers. */
   function finalOrder(code, cb) {
@@ -105,7 +112,7 @@
     var pk = LASTPKG;
     if (pk) {
       var box = document.createElement('div'); box.className = 'k5-rows k5-pkrows'; box.hidden = true; ok.parentNode.insertBefore(box, ok);
-      var paint = function (o) { if ((parseFloat(o.courier_tip) || 0) > 0) { box.innerHTML = payRows(o); box.hidden = false; } };
+      var paint = function (o) { if ((parseFloat(o.courier_tip) || 0) > 0 || tripMin(o)) { box.innerHTML = payRows(o); box.hidden = false; } };
       paint(pk); finalOrder(pk.order_code, paint);
     }
   }
