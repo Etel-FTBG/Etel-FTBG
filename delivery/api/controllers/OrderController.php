@@ -246,6 +246,57 @@ case 'customer_get_order_issues': {
     break;
 }
 
+case 'courier_report_problem': {
+    // The courier's "Problem" button (26 Dec 2026). The report goes to ADMIN ONLY: it is saved in the existing order_issues table, so staff see it in the
+    // Order issues list and the notification centre (Deliveries tab). The courier KEEPS the order; staff decide what happens next. Nothing about the order changes.
+    // Only the courier of an order that is still in progress may report; the same problem twice within 10 minutes is saved once.
+    $pdo = db();
+    $courier_user = require_courier($pdo);
+    $courier = get_or_create_courier_profile($pdo, $courier_user['id']);
+    if (!$courier) fail('Courier profile could not be created. Contact admin.', 500);
+    $kinds = array('shop_closed' => array('courier: shop closed', 'Shop is closed or not ready'),
+                   'no_answer' => array('courier: customer no answer', 'Customer is not answering'),
+                   'wrong_address' => array('courier: wrong address', 'Wrong address'),
+                   'accident' => array('courier: accident/vehicle', 'Accident or vehicle broke down'));
+    $kind = isset($body['kind']) ? trim((string) $body['kind']) : '';
+    if (!isset($kinds[$kind])) fail('Invalid problem type', 400);
+    $order_id = isset($body['order_id']) ? intval($body['order_id']) : 0;
+    if ($order_id < 1) fail('order_id required', 400);
+    $note = isset($body['note']) ? trim(substr((string) $body['note'], 0, 300)) : '';
+    try {
+        $chk = $pdo->prepare("SELECT id FROM orders WHERE id = ? AND courier_id = ? AND status IN ('assigned','picked_up','in_transit')");
+        $chk->execute(array($order_id, $courier['id']));
+        if (!$chk->fetch()) fail('Order not found', 404);
+        $pdo->exec(
+            "CREATE TABLE IF NOT EXISTS order_issues (
+                id INT(11) NOT NULL AUTO_INCREMENT,
+                order_id INT(11) DEFAULT NULL,
+                reporter_id INT(11) NOT NULL,
+                category VARCHAR(30) NOT NULL,
+                details VARCHAR(2000) DEFAULT NULL,
+                status VARCHAR(20) NOT NULL DEFAULT 'open',
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                resolved_at DATETIME DEFAULT NULL,
+                PRIMARY KEY (id),
+                KEY idx_order (order_id),
+                KEY idx_reporter (reporter_id),
+                KEY idx_status (status)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+        );
+        $dup = $pdo->prepare("SELECT id FROM order_issues WHERE order_id = ? AND reporter_id = ? AND category = ? AND status = 'open' AND created_at > DATE_SUB(NOW(), INTERVAL 10 MINUTE) LIMIT 1");
+        $dup->execute(array($order_id, $courier_user['id'], $kinds[$kind][0]));
+        $old = $dup->fetch();
+        if ($old) ok(array('message' => 'Report sent - the team will follow up', 'id' => intval($old['id']), 'already' => 1));
+        $details = $kinds[$kind][1] . ($note !== '' ? ' - ' . $note : '');
+        $s = $pdo->prepare('INSERT INTO order_issues (order_id, reporter_id, category, details, status) VALUES (?, ?, ?, ?, "open")');
+        $s->execute(array($order_id, $courier_user['id'], $kinds[$kind][0], $details));
+        ok(array('message' => 'Report sent - the team will follow up', 'id' => intval($pdo->lastInsertId())));
+    } catch (Exception $e) {
+        fail_ex($e, 'Could not send the report', 500);
+    }
+    break;
+}
+
 case 'courier_get_available_orders': {
     $pdo = db();
     $courier_user = require_courier($pdo);
