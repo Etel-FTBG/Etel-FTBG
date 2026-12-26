@@ -1,6 +1,6 @@
 # EtelId file split plan (rule: every file under about 30KB)
 
-Sizes after I0 (bytes): portal.php 168K, apply-form.php 78K, nfc-profile.php 60K, auth-page.php 56K, portal-main.js 68K.
+Sizes after I0 (bytes): portal.php 168K, apply-form.php 78K (now 20K + apply-core.js, apply-photos.js, apply-flow.js, etelid-apply.css), nfc-profile.php 60K, auth-page.php 56K, portal-main.js 68K.
 No file grew in I0. Split while restyling, one step at a time, never bigger:
 
 | Step | Split |

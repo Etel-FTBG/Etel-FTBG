@@ -596,3 +596,38 @@ Weak	ደካማ
 Strong	ጠንካራ
 Enter your phone number or Etel-ID.	ስልክ ቁጥርዎን ወይም ኤቴል መታወቂያዎን ያስገቡ።
 Could not resend the code.	ኮዱን እንደገና መላክ አልተቻለም።
+An account with this name and date of birth already exists. Please sign in instead, or contact support if this is an error.	በዚህ ስም እና የትውልድ ቀን አካውንት አስቀድሞ አለ። እባክዎ በምትኩ ይግቡ፣ ስህተት ከሆነ ድጋፍን ያነጋግሩ።
+An account with this phone number already exists. Please sign in instead.	በዚህ ስልክ ቁጥር አካውንት አስቀድሞ አለ። እባክዎ በምትኩ ይግቡ።
+Apply for your Etel-ID	የኤቴል መታወቂያዎን ይጠይቁ
+By submitting, you confirm all information is accurate. Your Etel-ID will be issued immediately with a temporary password - you'll be asked to set your own right after you sign in. Company assignment will be set up by an administrator afterward. This card is the property of Etel Group.	ሲልኩ መረጃው ትክክል መሆኑን ያረጋግጣሉ። የኤቴል መታወቂያዎ ወዲያውኑ በጊዜያዊ የይለፍ ቃል ይሰጣል - ከገቡ በኋላ የራስዎን እንዲያስቀምጡ ይጠየቃሉ። የኩባንያ ምደባ በኋላ በአስተዳዳሪ ይዘጋጃል። ይህ ካርድ የኤቴል ቡድን ንብረት ነው።
+Copied!	ተቀድቷል!
+Date of birth cannot be in the future.	የትውልድ ቀን ወደፊት ሊሆን አይችልም።
+Enter a valid Ethiopian phone number, e.g. 0912345678 or +251123456789.	ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ፣ ለምሳሌ 0912345678 ወይም +251123456789።
+Enter a valid date of birth.	ትክክለኛ የትውልድ ቀን ያስገቡ።
+Enter a valid email address, or leave it blank.	ትክክለኛ ኢሜይል ያስገቡ፣ ወይም ባዶ ይተዉት።
+Enter your full name in Amharic script (at least two real words, not repeated), or leave that field blank.	ሙሉ ስምዎን በአማርኛ ፊደል ያስገቡ (ቢያንስ ሁለት እውነተኛ ቃላት፣ ያልተደጋገሙ)፣ ወይም ያንን መስክ ባዶ ይተዉት።
+Full name and phone number are required.	ሙሉ ስም እና ስልክ ቁጥር ያስፈልጋሉ።
+Just your name and phone number - about 30 seconds. Ride works right away; add your photo and Fayda ID later to unlock everything else.	ስምዎ እና ስልክ ቁጥርዎ ብቻ - ወደ 30 ሰከንድ። ራይድ ወዲያውኑ ይሰራል፤ ሌላውን ሁሉ ለመክፈት ፎቶዎን እና ፋይዳ መታወቂያዎን በኋላ ያክሉ።
+No zones available	ምንም ዞን የለም
+Not provided	አልተሰጠም
+One account for every ETEL service	አንድ አካውንት ለእያንዳንዱ የኤቴል አገልግሎት
+Photo & Fayda ID	ፎቶ እና ፋይዳ መታወቂያ
+Please add both sides of your Fayda ID, or skip this step entirely for now.	እባክዎ የፋይዳ መታወቂያዎን ሁለቱንም ጎኖች ያክሉ፣ ወይም ይህን ደረጃ ለአሁኑ ሙሉ በሙሉ ይዝለሉ።
+Please fill in all required fields (marked with *).	እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ (በ * የተመለከቱ)።
+Please select an image file (JPG, PNG, WebP).	እባክዎ የምስል ፋይል ይምረጡ (JPG, PNG, WebP)።
+Please select your zone/city.	እባክዎ ዞንዎን/ከተማዎን ይምረጡ።
+Region is required.	ክልል ያስፈልጋል።
+Registering...	በመመዝገብ ላይ...
+Registration failed. Please try again.	ምዝገባ አልተሳካም። እባክዎ እንደገና ይሞክሩ።
+Ride now - add photo + Fayda ID later for everything else	ራይድ አሁን - ለሌላው ሁሉ ፎቶ + ፋይዳ መታወቂያ በኋላ ያክሉ
+Select a region first	መጀመሪያ ክልል ይምረጡ
+Select a zone/city that belongs to the chosen region.	የተመረጠው ክልል የሆነ ዞን/ከተማ ይምረጡ።
+Sign in	ግባ
+Skipped (can add later from your portal)	ተዘሏል (በኋላ ከፖርታልዎ ማከል ይችላሉ)
+Submission failed. Please try again.	መላክ አልተሳካም። እባክዎ እንደገና ይሞክሩ።
+Take Photo (Back Camera)	ፎቶ አንሳ (የኋላ ካሜራ)
+Take Selfie (Front Camera)	ሰልፊ አንሳ (የፊት ካሜራ)
+That date is in the future.	ያ ቀን ወደፊት ነው።
+That photo looks blank or too blurry to be useful. Please retake it in better light, holding the camera steady, or upload a clearer photo.	ፎቶው ባዶ ወይም በጣም የደበዘዘ ይመስላል። እባክዎ በተሻለ ብርሃን ካሜራውን ቀጥ አድርገው እንደገና ያንሱ፣ ወይም ግልጽ ፎቶ ይጫኑ።
+This email is already registered. Please use a different email, or sign in instead.	ይህ ኢሜይል አስቀድሞ ተመዝግቧል። እባክዎ ሌላ ኢሜይል ይጠቀሙ፣ ወይም በምትኩ ይግቡ።
+You must be at least 10 years old to register.	ለመመዝገብ ቢያንስ 10 ዓመት መሆን አለበት።
