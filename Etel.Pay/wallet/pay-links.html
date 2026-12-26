@@ -1,147 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ETEL Pay — Payment Links</title>
+<meta name="theme-color" content="#F4F6FA">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ETEL Pay — Payment links</title>
 <link rel="manifest" href="manifest.php">
-<link rel="stylesheet" href="css/pay.css">
-<style>
-.pl-item{background:var(--glass);border:1px solid var(--gold-brd);border-radius:14px;padding:16px;margin-bottom:12px}
-.pl-item-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.pl-code{font-family:var(--fm);font-size:11px;color:var(--text-3);background:var(--surface);padding:2px 8px;border-radius:6px}
-.pl-url{font-size:12px;color:var(--gold);word-break:break-all;margin:6px 0}
-.pl-meta{display:flex;gap:10px;font-size:11px;color:var(--text-3)}
-.pl-actions{display:flex;gap:8px;margin-top:10px}
-.pl-actions button{flex:1;padding:7px;font-size:12px}
-</style>
-    <link rel="stylesheet" href="css/etel-design-v4.css?v=4.1">
+<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
+<link rel="preload" href="fonts/outfit-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/ep-base.css?v=3">
+<link rel="stylesheet" href="css/ep-send.css?v=1">
+<link rel="stylesheet" href="css/ep-receive.css?v=1">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
 <script src="js/pay-theme.js?v=3"></script>
-<script src="js/pay-desktop.js?v=3"></script>
-<link rel="stylesheet" href="css/pay-polish.css?v=1">
-<script defer src="js/pay-icons.js?v=1"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=2">
-<link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
-<body>
-<div id="app">
-  <div class="ep-body safe-top" style="padding-top:max(28px,env(safe-area-inset-top,28px))">
+<body class="ep2">
+<div class="send">
+  <header class="hd">
+    <a class="hd-back" href="qr" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-left"/></svg></a>
+    <div class="hd-who"><h1 data-w="linksT"></h1><span data-w="linksSub"></span></div>
+    <span data-etel-lang-host class="hd-lang"></span>
+    <div class="hd-apps" id="hd-apps"></div>
+  </header>
+  <div class="note note-err" id="off" role="status" hidden><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-alert"/></svg><span data-w="off">No internet. Check your connection.</span></div>
 
-    <div style="display:flex;align-items:center;gap:12px;padding:0 20px 16px">
-      <button class="ep-icon-btn" onclick="EP_CORE.back()">←</button>
-      <div style="flex:1">
-        <h2 style="font-family:var(--fd);font-size:20px;color:var(--text);margin:0">Payment Links</h2>
-        <p style="font-size:12px;color:var(--text-3);margin:0">Share a link · anyone can pay you instantly</p>
-      </div>
-      <button class="ep-btn ep-btn-gold" style="padding:8px 14px;font-size:13px" onclick="EP_CORE.openSheet('sheet-create')">+ New</button>
-    </div>
-
-    <div style="padding:0 20px 80px" id="links-list">
-      <div class="ep-empty"><div class="ep-dots"><span></span><span></span><span></span></div></div>
-    </div>
-
-  </div>
-
-  <!-- Create sheet -->
-  <div id="sheet-create" class="ep-overlay">
-    <div class="ep-sheet">
-      <div class="ep-sheet-handle"></div>
-      <div class="ep-sheet-title">Create Payment Link</div>
-      <div class="ep-field"><label class="ep-label" for="pl-label">Label / Purpose</label>
-        <input class="ep-input" id="pl-label" placeholder="e.g. Freelance payment, Service fee…"></div>
-      <div class="ep-field"><label class="ep-label" for="pl-amount">Amount (leave blank for open amount)</label>
-        <input class="ep-input" id="pl-amount" type="number" placeholder="0.00 = any amount" inputmode="decimal" min="0"></div>
-      <div class="ep-field"><label class="ep-label" for="pl-note">Note (optional)</label>
-        <input class="ep-input" id="pl-note" placeholder="Add a note…"></div>
-      <div class="ep-field"><label class="ep-label" for="pl-expires">Expires in</label>
-        <select class="ep-input" id="pl-expires">
-          <option value="24">24 hours</option>
-          <option value="72" selected>3 days</option>
-          <option value="168">1 week</option>
-          <option value="720">30 days</option>
-          <option value="0">Never</option>
-        </select>
-      </div>
-      <div class="ep-err-msg" id="pl-err"></div>
-      <button class="ep-btn ep-btn-gold" onclick="createLink()" id="pl-create-btn" style="margin-top:14px">Create Link</button>
-      <button class="ep-btn ep-btn-ghost" onclick="EP_CORE.closeSheet('sheet-create')" style="margin-top:8px">Cancel</button>
-    </div>
-  </div>
-
+  <button type="button" class="btn btn-gold" id="new-btn"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-plus"/></svg><span data-w="newLink"></span></button>
+  <form class="card ask" id="pl-form" hidden novalidate>
+    <label class="lbl" for="pl-label" data-w="name"></label>
+    <div class="field"><input id="pl-label" type="text" maxlength="80" autocomplete="off"></div>
+    <label class="lbl" for="pl-amount" data-w="anyAmount"></label>
+    <div class="field"><input id="pl-amount" type="text" inputmode="decimal" maxlength="9" autocomplete="off"></div>
+    <label class="lbl" for="pl-note" data-w="note"></label>
+    <div class="field"><input id="pl-note" type="text" maxlength="200" autocomplete="off"></div>
+    <label class="lbl" for="pl-expires" data-w="expiresIn"></label>
+    <div class="field"><select id="pl-expires"><option value="24" data-w="h24"></option><option value="72" selected data-w="d3"></option><option value="168" data-w="w1"></option><option value="720" data-w="d30"></option><option value="0" data-w="never"></option></select></div>
+    <div class="note note-err" id="pl-err" role="alert" hidden></div>
+    <button type="submit" class="btn btn-gold" id="pl-go" data-w="create"></button>
+  </form>
+  <div id="links-list" aria-live="polite"><span class="skel skel-card"></span></div>
+  <div class="note note-err" id="list-err" role="alert" hidden><span data-w="listErr"></span><button type="button" class="retry" id="list-retry" data-w="retry"></button></div>
 </div>
+
+<nav class="ep-nav desk-only" aria-label="Main">
+  <a class="ep-nav-btn" href="wallet"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-home"/></svg><span data-w="home"></span></a>
+  <a class="ep-nav-btn" href="history"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-history"/></svg><span data-w="histNav"></span></a>
+  <a class="ep-nav-btn" href="qr#scan"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-columns"/></svg><span data-w="scan"></span></a>
+  <a class="ep-nav-btn" href="profile"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-user"/></svg><span data-w="me"></span></a>
+</nav>
 <div id="ep-toast"></div>
 <script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
-<script src="js/devpanel.js?v=2"></script>
-<script>
-EP_CORE.onReady(async function(){
-  if(!EP_CORE.requireAuth()) return;
-  EP_CORE.initSheets();
-  await loadLinks();
-});
-
-async function loadLinks(){
-  try{
-    var j = await EP_API.call('ep_paylink_list');
-    var c = document.getElementById('links-list');
-    if(!j.success||!j.data.links.length){
-      c.innerHTML='<div class="ep-empty"><div class="ep-empty-icon">🔗</div>No payment links yet.<br>Create one to start accepting payments.</div>';
-      return;
-    }
-    c.innerHTML=j.data.links.map(function(l){
-      var url=EP_CONFIG.BASE.replace('/Etel.Pay/wallet/','/Etel.Pay/pay/')+l.code;
-      return '<div class="pl-item">'+
-        '<div class="pl-item-head"><strong style="font-size:14px;color:var(--text)">'+EP_CORE.esc(l.label)+'</strong>'+
-        '<span class="pl-code">'+EP_CORE.esc(l.code)+'</span></div>'+
-        (l.amount?'<div style="font-size:18px;font-family:var(--fm);color:var(--gold)">ETB '+EP_CORE.numFmt(l.amount)+'</div>':
-          '<div style="font-size:12px;color:var(--text-3)">Open amount</div>')+
-        '<div class="pl-url">'+EP_CORE.esc(url)+'</div>'+
-        '<div class="pl-meta">'+
-          '<span>Used: '+l.times_used+'×</span>'+
-          '<span>'+EP_CORE.esc(l.status)+'</span>'+
-          (l.expires_at?'<span>Expires: '+EP_CORE.dateFmt(l.expires_at)+'</span>':'<span>No expiry</span>')+
-        '</div>'+
-        '<div class="pl-actions">'+
-          '<button class="ep-btn ep-btn-ghost" data-url="'+EP_CORE.esc(url)+'" onclick="copyLink(this.dataset.url)">📋 Copy</button>'+
-          '<button class="ep-btn ep-btn-ghost" data-url="'+EP_CORE.esc(url)+'" data-label="'+EP_CORE.esc(l.label)+'" onclick="shareLink(this.dataset.url,this.dataset.label)">↗ Share</button>'+
-        '</div>'+
-      '</div>';
-    }).join('');
-  }catch(e){document.getElementById('links-list').innerHTML='<div class="ep-empty">Could not load links</div>';}
-}
-
-async function createLink(){
-  var label=document.getElementById('pl-label').value.trim();
-  if(!label){document.getElementById('pl-err').textContent='Label required';return;}
-  var amt=parseFloat(document.getElementById('pl-amount').value)||0;
-  var note=document.getElementById('pl-note').value.trim();
-  var exp=parseInt(document.getElementById('pl-expires').value);
-  var btn=document.getElementById('pl-create-btn');
-  var restore=EP_CORE.btnLoading(btn);
-  try{
-    var j=await EP_API.call('ep_paylink_create',{label,amount:amt||null,note,expires_hours:exp});
-    restore();
-    if(j.success){
-      EP_CORE.closeSheet('sheet-create');
-      EP_CORE.toast('Link created!','ok');
-      shareLink(j.data.pay_url, label);
-      await loadLinks();
-    }else{document.getElementById('pl-err').textContent=(j.data&&j.data.message)||'Error';}
-  }catch(e){restore();document.getElementById('pl-err').textContent='Error';}
-}
-
-function copyLink(url){navigator.clipboard?navigator.clipboard.writeText(url).then(function(){EP_CORE.toast('Copied!','ok')}):EP_CORE.toast(url);}
-function shareLink(url,label){if(navigator.share){navigator.share({title:'Pay me via ETEL Pay',text:'Pay '+label,url});}else{copyLink(url);}}
-</script>
-<script src="js/desktop-shell.js?v=2"></script>
-<!-- ETEL AI -- cross-company assistant widget -->
-<script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
-<script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>
+<script src="js/paylinks.js?v=1"></script>
 <script src="/delivery/js/etel-apps.js?v=3" data-app="pay" defer></script>
 </body>
 </html>

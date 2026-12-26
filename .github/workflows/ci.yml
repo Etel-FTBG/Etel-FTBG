@@ -137,6 +137,8 @@ jobs:
         run: php Etel.Pay/tests/pay_y3_unit.php
       - name: ETEL Pay Y4 - top up accounts come from Admin, none is made up, cash to staff only
         run: php Etel.Pay/tests/pay_y4_unit.php
+      - name: ETEL Pay Y5 - payment link address and expiry, Receive and pay-a-link pages
+        run: php Etel.Pay/tests/pay_y5_unit.php
 
   etelgebeya:
     runs-on: ubuntu-latest
