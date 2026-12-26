@@ -1578,3 +1578,12 @@ a real phone, or with the real Google map: say so every time.
 - App: a "Call shop" tile (a real phone link) on the To the shop card; "Trip time N min" on the Delivered screens; "N min" in each History row. Trip time is accepted to delivered, shown only when it is between 1 and 600 minutes.
 - Files: `js/courier-k4.js?v=3`, `css/courier-k4.css?v=4`, `js/courier-k5.js?v=4`, `js/courier-k8.js?v=2`. Tests: `tests/ci/check_courier_l2.py`, `tests/ui_courier_k4.js`, `ui_courier_k5.js`, `ui_courier_k8.js`.
 - Next: L3 Busy now chip, L4 Problem button.
+
+### Courier L3 (Busy now chip, DRAFT PR 26 Dec 2026)
+
+- Server (read-only): `courier_get_demand` in `api/controllers/OrderController.php` now adds `area` (the nearest zone name, for example Stadium or Tabor) to each hot area. Counts and a public place name only. Upload this server file BEFORE the app files.
+- Test first: a new check in `tests/courier_demand_smoke.py`.
+- App: Home (offline) shows a chip "Busy now: <area>" when the busiest area is medium or high. Nothing shows when it is quiet or the call fails.
+- Files: `js/courier-k2.js?v=2`, `css/courier-k2.css?v=2`. Tests: `tests/ci/check_courier_l3.py`, `tests/ui_courier_k2.js`.
+- The zone names are the app's own zones (Stadium, Mehal Ketema, Tabor ...). The mockup's "Piassa" is not one of them.
+- Next: L4 Problem button.

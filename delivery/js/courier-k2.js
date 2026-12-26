@@ -15,6 +15,7 @@
     return ((s && s.getAttribute('src')) || '../js/courier-k2.js').replace(/js\/courier-k2\.js.*$/, 'img/etel-icons.svg');
   })();
   var AM = {
+    'Busy now': '\u1235\u122b \u12e8\u1260\u12db\u1260\u1275',
     'Earned today': '\u12db\u122c \u12eb\u1308\u1291\u1275', 'Change goal': '\u130d\u1265 \u12ed\u1240\u12ed\u1229', 'Deliveries': '\u121b\u12f5\u1228\u123b\u12ce\u127d',
     'Online': '\u1260\u1218\u1235\u1218\u122d', 'Streak': '\u1270\u12a8\u1273\u1273\u12ed \u1240\u1295', 'Go online': '\u1218\u1235\u1218\u122d \u120b\u12ed \u12ed\u1308\u1261',
     'Refresh': '\u12a0\u12f5\u1235', 'All': '\u1201\u1209\u121d', 'Shop orders': '\u12e8\u1231\u1260 \u1275\u12d5\u12db\u12dd\u127d', 'Packages': '\u12a5\u123d\u1303\u12ce\u127d', 'Best pay': '\u12a8\u134d\u12a8\u1348 \u12ad\u134d\u12eb',
@@ -43,7 +44,8 @@
     var h = $('k2-home');
     if (!h) {
       h = document.createElement('section'); h.id = 'k2-home'; h.setAttribute('aria-busy', 'true');
-      h.innerHTML = '<div class="k2-earn"><div><span class="k2-sub" data-k2-l="Earned today">Earned today</span><b><span class="k2-money" id="k2-amt">ETB 0</span></b></div>' +
+      h.innerHTML = '<span class="k2-busy" id="k2-busy" hidden>' + ic('flame') + '<span id="k2-busyt"></span></span>' +
+        '<div class="k2-earn"><div><span class="k2-sub" data-k2-l="Earned today">Earned today</span><b><span class="k2-money" id="k2-amt">ETB 0</span></b></div>' +
         '<button type="button" class="k2-link" id="k2-goal"><span data-k2-l="Change goal">Change goal</span>' + ic('right') + '</button></div>' +
         '<div class="k2-bar" id="k2-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div class="k2-sub" id="k2-pct"></div>' +
         '<div class="k2-kpis"><div><span class="k2-sub" data-k2-l="Deliveries">Deliveries</span><b id="k2-dl">-</b></div><div><span class="k2-sub" data-k2-l="Online">Online</span><b id="k2-hr">-</b></div>' +
@@ -73,10 +75,18 @@
     $('k2-err').hidden = state !== 'error'; h.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false'); h.setAttribute('data-state', state);
     labels();
   }
+  /* "Busy now: <area>": the busiest area from the existing hot-areas data (courier_get_demand); nothing shown when it is quiet */
+  function busyNow() {
+    api('courier_get_demand').then(function (r) {
+      var a = (r && r.success && r.data && r.data.areas && r.data.areas[0]) || null, el = $('k2-busy'), t = $('k2-busyt'); if (!el || !t) return;
+      if (a && a.area && (a.level === 'high' || a.level === 'med') && (+a.requests || 0) > 0) { t.textContent = T('Busy now') + ': ' + a.area; el.hidden = false; } else { el.hidden = true; }
+    }).catch(function () { var el = $('k2-busy'); if (el) el.hidden = true; });
+  }
   var waitApi = 0;
   function loadHome() {
     if (typeof apiGet !== 'function' && waitApi++ < 80) { setTimeout(loadHome, 250); return; }   /* the app code loads a moment after the page */
     if (state !== 'ok') { state = 'loading'; paint(); }
+    busyNow();
     Promise.all([api('courier_earnings_summary'), api('courier_get_kpi_summary', { period: 'today' }).catch(function () { return null; })]).then(function (r) {
       var e = r[0], k = r[1];
       if (!(e && e.success && e.data && e.data.today)) throw new Error('bad');
