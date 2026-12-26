@@ -127,3 +127,15 @@ html[data-k5] body #k5-done .k5-gold { box-sizing: border-box; display: flex; al
 html[data-k5] body #k5-done button:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
 html[data-k5] body #k5-done .k5-sub { margin: 0; }
 }
+@media (max-width: 899px) {
+/* Delivered (package): delivery pay, the customer's tip and what you earned, only when there is a tip */
+html[data-k5] body #pkg-done-overlay .k5-pkrows { margin: 12px 0; text-align: left; border: 1px solid var(--kf-b); border-radius: 14px; background: var(--kf-s); font-family: 'Outfit','Noto Sans Ethiopic',sans-serif; }
+html[data-k5] body #pkg-done-overlay .k5-pkrows[hidden] { display: none; }
+html[data-k5] body #pkg-done-overlay .k5-pkrows > div { display: flex; justify-content: space-between; align-items: center; padding: 12px; min-height: 48px; border-top: 1px solid var(--kf-b); font-size: 16px; }
+html[data-k5] body #pkg-done-overlay .k5-pkrows > div:first-child { border-top: 0; }
+html[data-k5] body #pkg-done-overlay .k5-pkrows span { color: var(--kf-t2) !important; -webkit-text-fill-color: var(--kf-t2) !important; font-size: 16px !important; }
+html[data-k5] body #pkg-done-overlay .k5-pkrows b { color: var(--kf-t) !important; -webkit-text-fill-color: var(--kf-t) !important; font-size: 16px !important; }
+html[data-k5] body #pkg-done-overlay .k5-pkrows b.k5-money { color: var(--k2-money-t) !important; -webkit-text-fill-color: var(--k2-money-t) !important; }
+html[data-k5] body #pkg-done-overlay:has(.k5-pkrows:not([hidden])) > div > div:nth-child(4) { display: none; }
+html[data-k5] body #k5-done .k5-rows .k5-tot b.k5-money { font-size: 20px; }
+}

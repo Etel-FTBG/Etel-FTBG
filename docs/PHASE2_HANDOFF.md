@@ -1564,3 +1564,9 @@ a real phone, or with the real Google map: say so every time.
 - Rider: a new driver offer pops up on any screen while the trip is searching; "View offers" opens the list where the rider accepts or declines. Driver: a new rider offer, or an offer the rider raised, pops up; "View offer" opens Home and marks the request card. Nothing is accepted by the pop-up itself.
 - The request card tag now says "Rider's offer ETB 300" in an amber pill, and Counter-offer is a clear bordered button.
 - Not tested: two real phones, real background notifications, real sound. No server change. Amharic, Oromo, Tigrinya and Somali words are DRAFTS.
+
+### Courier L1 (tip row on Delivered, DRAFT PR 25 Dec 2026)
+
+- After K10 Dagi picked the "not built" list: tip row and trip time, Call shop, Busy now chip, Problem button. Plan: L1 tip row (no server change), L2 Call shop + trip time (read-only server additions to the courier's own orders: shop phone and accepted_at), L3 Busy now (area names in the demand data), L4 Problem (needs a design talk first).
+- L1: the Delivered screens (shop order and package) show Delivery pay, Tip (only when there is a tip) and You earned. The courier's own orders already carry `courier_pay`, `courier_tip` and `delivery_fee` (= pay + tip), so there is no server change. The app asks the delivered list once more because the tip can arrive when the customer confirms.
+- Files: `js/courier-k5.js?v=3`, `css/courier-k5.css?v=2`. Tests: `tests/ci/check_courier_k5.py`, `tests/ui_courier_k5.js`.

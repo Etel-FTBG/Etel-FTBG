@@ -74,23 +74,52 @@
   }
 
   /* ---- 3. Delivered ---- */
+  function payOf(o) {
+    var tip = parseFloat(o.courier_tip) || 0, total = parseFloat(o.delivery_fee) || 0;
+    var base = (o.courier_pay != null && o.courier_pay !== '') ? parseFloat(o.courier_pay) : (total - tip);
+    return { base: base, tip: tip, total: total };
+  }
+  /* Delivery pay, the customer's tip (only when there is one) and what you earned. Never the order total. */
+  function payRows(o) {
+    var p = payOf(o);
+    return '<div><span>' + esc(T('Delivery pay')) + '</span><b>' + esc(money(p.base)) + '</b></div>' +
+      (p.tip > 0 ? '<div><span>' + esc(T('Tip')) + '</span><b>' + esc(money(p.tip)) + '</b></div>' : '') +
+      '<div class="k5-tot"><span>' + esc(T('You earned')) + '</span><b class="k5-money">ETB ' + esc(money(p.total)) + '</b></div>';
+  }
+  /* The tip can arrive when the customer confirms: ask for the delivered list once and use the final numbers. */
+  function finalOrder(code, cb) {
+    if (typeof apiGet !== 'function') return;
+    try {
+      apiGet('courier_get_my_orders', { status: 'delivered' }).then(function (res) {
+        var l = (res && res.success && res.data && res.data.orders) || [];
+        for (var i = 0; i < l.length; i++) if (String(l[i].order_code) === String(code)) { cb(l[i]); return; }
+      }, function () { /* the numbers we had stay */ });
+    } catch (e) { /* the numbers we had stay */ }
+  }
   function done(ov) {
     if (ov.getAttribute('data-k5')) return; ov.setAttribute('data-k5', '1');
     ov.setAttribute('data-k5cash', LASTPKG && String(LASTPKG.payment_method || '').toLowerCase() === 'cash' ? '1' : '0');
     var ok = $('pkg-done-ok'); if (!ok) return;
     set(ok, 'package', 'Next job');
     ok.addEventListener('click', function () { var t = document.querySelector('#k1-tabs [data-k1t="jobs"]'); if (t) t.click(); });
+    var pk = LASTPKG;
+    if (pk) {
+      var box = document.createElement('div'); box.className = 'k5-rows k5-pkrows'; box.hidden = true; ok.parentNode.insertBefore(box, ok);
+      var paint = function (o) { if ((parseFloat(o.courier_tip) || 0) > 0) { box.innerHTML = payRows(o); box.hidden = false; } };
+      paint(pk); finalOrder(pk.order_code, paint);
+    }
   }
   function shopDone(o) {
     if ($('k5-done')) return;
     var ov = document.createElement('div'); ov.id = 'k5-done'; ov.setAttribute('data-k5cash', String(o.payment_method || '').toLowerCase() === 'cash' ? '1' : '0'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'k5-dh');
     ov.innerHTML = '<div class="k5-okc">' + ic('check') + '</div><h2 id="k5-dh">' + esc(T('Delivered')) + '</h2><p class="k5-sub">' + esc(o.order_code || '') + '</p>' +
-      '<div class="k5-rows"><div><span>' + esc(T('Delivery pay')) + '</span><b>' + esc(money(o.delivery_fee)) + '</b></div><div class="k5-tot"><span>' + esc(T('You earned')) + '</span><b class="k5-money">ETB ' + esc(money(o.delivery_fee)) + '</b></div></div>' +
+      '<div class="k5-rows" id="k5-pay">' + payRows(o) + '</div>' +
       '<button type="button" id="k5-next" class="k5-gold">' + ic('package') + '<span>' + esc(T('Next job')) + '</span></button>';
     document.body.appendChild(ov);
     $('k5-next').addEventListener('click', function () { ov.remove(); var t = document.querySelector('#k1-tabs [data-k1t="jobs"]'); if (t) t.click(); });
     ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); ov.remove(); } });
     $('k5-next').focus();
+    finalOrder(o.order_code, function (f) { var r = $('k5-pay'); if (r) r.innerHTML = payRows(f); });
   }
   function hook() {
     var f = window.showToast;

@@ -12,14 +12,15 @@ def need(c, m):
 css, js, sw = rd('css/courier-k5.css'), rd('js/courier-k5.js'), rd('sw.js')
 for page in ('courier/index.html', 'courier/courier-index.html'):
     t = rd(page)
-    need('courier-k5.css?v=1' in t and 'courier-k5.js?v=2' in t, page + ' must load courier-k5.css and courier-k5.js')
+    need('courier-k5.css?v=2' in t and 'courier-k5.js?v=3' in t, page + ' must load courier-k5.css and courier-k5.js')
     need(t.index('courier-k4.js') < t.index('courier-k5.js'), page + ': courier-k5 must load after courier-k4')
 for s in ('button[onclick^="showOrderQR("]', 'button[onclick^="requestDeliveryConfirmation("]', '.nav-btn-customer', 'EtelOrderChat', '_activeOrders', 'pkg-pin-overlay', 'pkg-done-overlay', 'pkg-done-ok', 'showToast'):
     need(s in js, 'courier-k5.js: must use the real ' + s)
 for s in ('k5-head', 'k5-gold', 'k5-cash', 'k5-done', 'k5-steps', 'tel:'):
     need(s in js, 'courier-k5.js: ' + s)
+need('courier_tip' in js and 'payRows' in js and 'finalOrder' in js, 'courier-k5.js: the Delivered screens show delivery pay, the tip (only when there is one) and what you earned, and refresh from the delivered list')
 need('fare_total' in js and 'delivery_fee' in js, 'courier-k5.js: cash to collect is fare_total, pay is delivery_fee')
-need(re.search(r"shopDone\(o\)", js) and "esc(money(o.delivery_fee))" in js, 'courier-k5.js: the Delivered screen shows the delivery fee only')
+need(re.search(r"shopDone\(o\)", js) and "esc(money(p.total))" in js and "o.delivery_fee" in js, 'courier-k5.js: the Delivered screen total is the delivery pay plus tip (delivery_fee), never the order total')
 need("'role', 'dialog'" in js and 'Escape' in js, 'courier-k5.js: Delivered is a dialog with Escape')
 need('etel-icons.svg' in js, 'courier-k5.js: icons come from the sprite')
 need('confirm(' not in js and 'onclick=' not in js, 'no confirm() and no inline handlers in the script')
