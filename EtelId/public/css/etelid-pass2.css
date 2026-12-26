@@ -1,0 +1,22 @@
+/* Etel-ID second verification (Premium v2). Builds on etelid-auth.css (hero, card, fields, camera box, buttons). Flat colours. */
+.eid-p2-hero{padding:40px 20px 52px}
+.eid-p2-coin{width:88px;height:88px;border-radius:50%;display:block;margin:0 auto;box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 0 4px rgba(246,194,43,.12)}
+.eid-p2 .eid-auth-title{font-size:24px}
+.eid-p2 [hidden]{display:none!important}
+.eid-p2-h{margin:0 0 6px;font-size:20px;line-height:1.25;font-weight:700;color:var(--t)}
+.eid-p2-hint{margin:0 0 16px;font-size:14px;color:var(--t2)}
+.eid-p2 .eid-cam-box.round{max-width:240px;border-style:solid}
+.eid-p2 .eid-cam-box.live,.eid-p2 .eid-cam-box.filled{border-color:var(--g)}
+.eid-p2 .eid-cam-box video{transform:scaleX(-1)}
+.eid-p2 .eid-cam-btns{margin-top:14px}
+.eid-p2 .eid-cam-btn-ghost{margin-top:8px}
+.eid-p2 .eid-af-select{background:var(--s)}
+.eid-p2 .eid-step-nav{margin-top:18px}
+.eid-p2 a.eid-step-back,.eid-p2 a.eid-step-next{text-decoration:none}
+.eid-p2-done{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:8px 0}
+.eid-p2-done b{font-size:20px}
+.eid-p2-done>span:not(.eid-p2-done-ic){font-size:14px;color:var(--t2)}
+.eid-p2-done-ic{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--ok)}
+.eid-p2-done-ic .eid-ic{width:32px;height:32px}
+.eid-p2-done .eid-step-next{margin-top:12px;align-self:stretch}
+@media (min-width:640px){.eid-p2 .eid-auth-card{max-width:560px}.eid-p2 .eid-af-row{grid-template-columns:1fr 1fr;gap:14px}}
