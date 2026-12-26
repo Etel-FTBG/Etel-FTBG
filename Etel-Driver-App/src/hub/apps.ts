@@ -40,7 +40,7 @@ export const HUB_GROUPS: HubGroup[] = [
   {
     title: 'Identity',
     apps: [
-      mk({ key: 'id', title: 'Etel-ID', subtitle: 'Your digital identity', logo: require('../../assets/apps/id.png'), url: ID_SITE + '/', syncPrefs: false }),
+      mk({ key: 'id', title: 'Etel-ID', subtitle: 'Your digital identity', logo: require('../../assets/apps/id.png'), url: ID_SITE + '/portal/', syncPrefs: false }), // the front page is the registration form
     ],
   },
   {
