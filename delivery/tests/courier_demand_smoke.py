@@ -108,6 +108,7 @@ def main():
     cells = [h for h in d.get("hexes", []) if h.get("q") == 0 and h.get("r") == 0]
     c = cells[0] if cells else {}
     check("one hexagon (q 0, r 0) holds the three jobs, two of them waiting, no courier near", len(cells) == 1 and c.get("requests") == 3 and c.get("waiting") == 2 and c.get("idle_drivers") == 0, d.get("hexes"))
+    check("the area carries the NAME of the nearest zone (Stadium for this point), for the Busy now chip", c.get("area") == "Stadium" and (d.get("areas") or [{}])[0].get("area") == "Stadium", c)
     check("it is a high level cell, bright (heat 0.85 or more), score (3 + 2x2) / 1 = 7", c.get("level") == "high" and (c.get("heat") or 0) >= 0.85 and c.get("score") == 7.0, c)
     check("the list (areas) and the map cells (hexes) agree on the top cell", (d.get("areas") or [{}])[0].get("q") == 0 and (d.get("areas") or [{}])[0].get("heat") == c.get("heat"), d.get("areas"))
     check("the distance from the courier is given when the courier sends a position", isinstance(c.get("distance_km"), (int, float)) and 0.5 < c["distance_km"] < 3, c)

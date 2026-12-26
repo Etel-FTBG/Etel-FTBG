@@ -33,6 +33,7 @@ async function load(b, HOST, page, W, theme, lang, mode) {
     else if (a === 'courier_go_online') on = true;
     else if (a === 'courier_get_my_orders') data = { orders: [] };
     else if (a === 'courier_earnings_summary') data = { today: { earned: 420, deliveries: 5 }, week: { earned: 900 }, streak_days: 4 };
+    else if (a === 'courier_get_demand') data = { areas: mode === 'quiet' ? [{ area: 'Stadium', level: 'low', requests: 1 }] : [{ area: 'Stadium', level: 'high', requests: 3, waiting: 2 }], hexes: [] };
     else if (a === 'courier_get_kpi_summary') data = { online_hours: 3.33, completed_deliveries: 5, earnings: 420 };
     else if (a === 'get_patch_info') data = { version: 'v15' };
     r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data }) }); });
@@ -66,6 +67,10 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
       t(tag + 'Home shows ETB 420 (or Amharic word) and 42%', /420/.test(txt) && /42%/.test(txt), txt.slice(0, 160));
       t(tag + 'Home shows deliveries 5, hours 3 h 20, streak 4', /\b5\b/.test(txt) && /3 h 20/.test(txt) && /4/.test(txt), txt.slice(0, 200));
       if (am) t(tag + 'Home text is Amharic', /[\u1200-\u137f]/.test(txt));
+      const bz = await p.evaluate(() => { const e = document.getElementById('k2-busy'); return e && !e.hidden ? e.innerText.replace(/\s+/g, ' ') : ''; });
+      t(tag + 'Busy now chip shows the busiest area (Stadium)', /Stadium/.test(bz) && (am ? /[\u1200-\u137f]/.test(bz) : /Busy now: Stadium/.test(bz)), bz);
+      const bcs = await p.evaluate(`(${CONTRAST.toString()})(['#k2-busyt'])`) || [];
+      t(tag + 'Busy now chip contrast 4.5:1 and 13px+', bcs.length && bcs.every(x => x[1] >= 4.5) && await p.evaluate(() => parseFloat(getComputedStyle(document.getElementById('k2-busyt')).fontSize) >= 13), JSON.stringify(bcs));
       const go = await p.evaluate(`(${RECT.toString()})('#k2-go')`);
       t(tag + 'one gold Go online button, 52px+, inside the screen', go && go.vis && go.h >= 51.5 && go.r <= W + 0.5, JSON.stringify(go));
       const gold = await p.evaluate(() => [...document.querySelectorAll('#k2-home button')].filter(b => { const c = getComputedStyle(b).backgroundColor; return /rgb\(246, 194, 43\)/.test(c); }).length);
@@ -126,6 +131,9 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
   // states (one width, dark, English): error with Try again, empty list
   for (const page of ['index.html', 'courier-index.html']) {
     if (F[0] && F[0] !== page) continue;
+    const q1 = await load(b, HOST, page, 390, 'dark', 'en', 'quiet'); await q1.p.waitForTimeout(500);
+    t(page + ' quiet: no Busy now chip when the busiest area is only low', await q1.p.evaluate(() => { const e = document.getElementById('k2-busy'); return !e || e.hidden || e.getBoundingClientRect().height === 0; }));
+    await q1.ctx.close();
     const e1 = await load(b, HOST, page, 390, 'dark', 'en', 'error'); const eb = await e1.p.evaluate(() => { const e = document.getElementById('k2-err'); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; });
     t(page + ' error state: the message and Try again show when the numbers fail', eb);
     const rt = await e1.p.evaluate(() => { const e = document.getElementById('k2-retry'); return !!e && e.getBoundingClientRect().height >= 43.5; }); t(page + ' error state: Try again is 44px+', rt);

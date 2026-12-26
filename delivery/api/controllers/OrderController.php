@@ -543,6 +543,7 @@ case 'courier_get_demand': {
         } catch (Exception $e) {}
     }
     require_once __DIR__ . '/../lib/shop_first.php';
+    require_once __DIR__ . '/../lib/zones.php';
     $cells = array();
     $idleCouriers = array();
     try {
@@ -596,7 +597,8 @@ case 'courier_get_demand': {
         }
         $out[] = array('lat' => round($lat, 5), 'lng' => round($lng, 5), 'requests' => $c['n'], 'waiting' => $c['waiting'],
                        'idle_drivers' => $c['idle'], 'score' => round($score, 1), 'level' => $level, 'distance_km' => $km,
-                       'q' => $c['q'], 'r' => $c['r'], 'heat' => round($heat, 2));
+                       'q' => $c['q'], 'r' => $c['r'], 'heat' => round($heat, 2),
+                       'area' => etel_zone_nearest($lat, $lng));   // the NAME of the nearest zone (a public place name), for the "Busy now" chip
     }
     usort($out, function ($a, $b) {
         if ($a['score'] != $b['score']) return $a['score'] < $b['score'] ? 1 : -1;
