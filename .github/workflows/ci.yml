@@ -12,10 +12,19 @@ on:
 jobs:
   etelid:
     runs-on: ubuntu-latest
+    services:
+      mariadb:   # for the Etel Madeya rules test
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root_pw
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.3', extensions: 'gd, exif, pdo_sqlite, curl' }
+        with: { php-version: '8.3', extensions: 'gd, exif, pdo_sqlite, pdo_mysql, curl, mbstring' }
       - name: PHP syntax (EtelID plugin)
         run: find EtelId -name '*.php' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
       - name: Security unit tests
@@ -38,6 +47,9 @@ jobs:
         run: php EtelMadeya/tests/login_2fa_unit.php
       - name: Etel Madeya admin hand-off (Continue with EtelID)
         run: php EtelMadeya/tests/sso_unit.php
+      - name: Etel Madeya rules for adding cars and for sign-in (G0a, real database)
+        env: { MADEYA_TEST_DB_PORT: '3306', MADEYA_TEST_DB_PASS: root_pw }
+        run: php EtelMadeya/tests/madeya_g0a_unit.php
       - name: Etel-ID language switcher files are up to date
         run: python3 tools/i18n/build_etelid_langs.py --check
       - name: Etel-ID page words are in the Amharic dictionary

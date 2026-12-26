@@ -24,6 +24,7 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
     <link rel="stylesheet" href="assets/css/madeya-limits.css">
     <link rel="stylesheet" href="assets/css/madeya-liters.css">
     <link rel="stylesheet" href="assets/css/madeya-alerts-r5.css">
+    <link rel="stylesheet" href="assets/css/madeya-confirm-r1.css?v=1">
     <script src="assets/js/madeya-pro-r2.js"></script>
     <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
     <link rel="apple-touch-icon" href="assets/images/madeya-apple-touch-icon.png?v=2">
@@ -477,6 +478,9 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
     <script src="assets/js/madeya-vehicles-r4.js"></script>
     <script src="assets/js/madeya-plates-r2.js"></script>
     <script src="assets/js/icons.js"></script>
-    <script src="assets/js/controller-app-r15.js"></script>
+    <script src="assets/js/controller-app-r15.js?v=2"></script>
+    <script src="assets/js/madeya-confirm-r1.js?v=1"></script>
+    <script src="assets/js/controller-register-r1.js?v=1"></script>
+    <script src="assets/js/controller-import-r1.js?v=1"></script>
 </body>
 </html>
