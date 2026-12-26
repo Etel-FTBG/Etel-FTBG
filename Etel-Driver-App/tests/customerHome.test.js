@@ -12,7 +12,7 @@ const AM = load('src/i18n/am.ts', { './am_app': load('src/i18n/am_app.ts') }); c
 const am = (s) => T.translate(s, 'am');
 const A = load('src/hub/apps.ts', { 'expo-constants': { default: { expoConfig: { extra: {} } } } });
 const C = load('src/hub/hubContent.ts', { './apps': A });
-const S = load('src/hub/session.ts', { react: {}, 'expo-secure-store': {}, '../api/client': {}, '../notifications/registerPush': {}, '../location/backgroundLocationTask': {}, '../online/onlineState': {} });
+const S = load('src/hub/session.ts', { './etelIdSignIn': {}, react: {}, 'expo-secure-store': {}, '../api/client': {}, '../notifications/registerPush': {}, '../location/backgroundLocationTask': {}, '../online/onlineState': {} });
 const H = load('src/hub/home.ts', { './apps': A, './hubContent': C, './session': S });
 
 // 1. Which apps, in which order

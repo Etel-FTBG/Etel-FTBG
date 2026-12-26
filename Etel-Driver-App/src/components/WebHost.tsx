@@ -1,5 +1,5 @@
 import { isLowData } from '../data/lowData';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, PixelRatio, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview';
@@ -14,6 +14,7 @@ import { patchPage, primaryAppFor, registerHandle, resetHost, hostReload, useWeb
 import BrandLoader from './BrandLoader';
 import { Text } from '../i18n';
 import { colors } from '../theme/colors';
+import { etelIdSource } from '../hub/etelIdSignIn';
 import { useTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../i18n';
 import { setToken } from '../api/client';
@@ -65,17 +66,30 @@ function Page({ appKey, url, active, top, bottom, loading, failed }: { appKey: s
   const { p } = useTheme();
   const { lang } = useLanguage();
   const pageSize = usePageSize();
+  // The Etel-ID tile signs in by itself: first a one-time code, then the page opens it. `null` while asking.
+  const signIn = appKey === 'id' && !url;
+  const [source, setSource] = useState<{ uri: string; method?: 'POST'; body?: string } | null>(null);
+  useEffect(() => {
+    if (!signIn) return;
+    let live = true;
+    etelIdSource(getSession()?.ssoToken).then((s) => live && setSource(s || { uri: app ? app.url : '' }));
+    return () => {
+      live = false;
+    };
+  }, [signIn]);
+  const ready = !signIn || !!source;
   useEffect(() => {
     registerHandle(appKey, web.current);
     return () => registerHandle(appKey, null);
-  }, [appKey]);
+  }, [appKey, ready]);
   if (!app) return null;
   // Hidden pages keep their full size (so they lay out and load normally) but are invisible and ignore touches.
   return (
     <View style={[styles.page, active ? { top, bottom } : styles.hidden]} pointerEvents={active ? 'auto' : 'none'}>
+      {ready ? (
       <WebView
         ref={web}
-        source={{ uri: url || app.url }}
+        source={signIn && source ? source : { uri: url || app.url }}
         style={[styles.web, { backgroundColor: p.bg }]}
         // The sign-in, settings and the message bridge are added only on ETEL's own site (onlyOnEtel checks inside the page).
         injectedJavaScriptBeforeContentLoaded={pageScaleJs(PAGE_SCALE[pageSize]) + onlyOnEtel((app.syncPrefs ? sessionJs(getSession()) + prefsJs(lang, p.mode) : '') + (isLowData() ? 'window.ETEL_LOW_DATA=true;' : '') + BRIDGE_JS)}
@@ -127,6 +141,7 @@ function Page({ appKey, url, active, top, bottom, loading, failed }: { appKey: s
         startInLoadingState={false}
         originWhitelist={['https://*', 'http://localhost*']}
       />
+      ) : null}
       {active && failed ? (
         <View style={[styles.cover, styles.center, { backgroundColor: p.bg }]}>
           <Text style={[styles.msg, { color: p.textSecondary }]}>Could not load. Check your connection.</Text>

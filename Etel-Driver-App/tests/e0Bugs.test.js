@@ -41,7 +41,7 @@ t('the Help words fit every account, not only drivers', !/onboarding admin/.test
 for (const w of ["For an emergency during a trip, use the SOS button in ETEL Ride or ETEL Driver. It alerts ETEL support with your location.", 'Write a request above. ETEL support answers here in the app.']) t('Amharic for: ' + w.slice(0, 30), rd('src/i18n/am.ts').includes("'" + w + "':") && help.replace(/\s+/g, ' ').includes(w));
 
 // 3. Driver profile only for drivers and couriers (the server makes a driver row for whoever asks)
-const S = load('src/hub/session.ts', { react: {}, 'expo-secure-store': {}, '../api/client': {}, '../notifications/registerPush': {}, '../location/backgroundLocationTask': {}, '../online/onlineState': {} });
+const S = load('src/hub/session.ts', { './etelIdSignIn': {}, react: {}, 'expo-secure-store': {}, '../api/client': {}, '../notifications/registerPush': {}, '../location/backgroundLocationTask': {}, '../online/onlineState': {} });
 const need = S.needsDriverProfile || (() => undefined);
 t('driver and courier accounts ask for the driver profile', need('driver') === true && need('courier') === true);
 t('customer, service giver, admin and signed-out do not', ['customer', 'service_giver', 'admin', undefined].every((r) => need(r) === false));
