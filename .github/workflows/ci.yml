@@ -110,6 +110,8 @@ jobs:
         run: php EtelId/tests/premium_i9_unit.php
       - name: EtelId public pages never look up a member by National ID (FIN)
         run: php EtelId/tests/fin_lookup_unit.php
+      - name: EtelId Premium second verification page unit test
+        run: php EtelId/tests/premium_pass2_unit.php
 
   etelpay:
     runs-on: ubuntu-latest
