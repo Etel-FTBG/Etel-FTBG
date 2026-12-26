@@ -59,7 +59,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await sleep(900);
     check('12 vehicles in the list', (await page.$$eval('.vrow', r => r.length)) === 12);
     check('12 markers on the map', (await page.$$eval('.vm', r => r.length)) === 12);
-    check('markers are small vehicle pictures, not big circles (a page style once made them 90 px circles)', await page.$$eval('.vm', r => r.every(e => e.getBoundingClientRect().width <= 70 && e.querySelector('.veh svg') && e.querySelector('.veh svg').getBoundingClientRect().height < 64)));
+    check('markers are small vehicle pictures, not big circles (a page style once made them 90 px circles)', await page.$$eval('.vm', r => r.every(e => e.getBoundingClientRect().width <= 70 && e.querySelector('.veh svg') && parseFloat(getComputedStyle(e.querySelector('.veh svg')).height) < 64)));
     check('different vehicle types have different pictures (car, bus, ambulance, motorbike, truck)', (await page.$$eval('.vm .veh svg', r => new Set(r.map(e => e.innerHTML)).size)) >= 5);
     check('KPI strip shows totals', /12/.test(await page.textContent('#lv-kpis')));
     await page.screenshot({ path: shots + '/03-live.png' });

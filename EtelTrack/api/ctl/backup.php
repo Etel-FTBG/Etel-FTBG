@@ -17,7 +17,12 @@ function act_backup_list($u) {
     trk_ensure_profile();
     $l = trk_backup_list();
     $ret = q_one("SELECT ts, detail FROM trk_audit WHERE action = 'retention' ORDER BY id DESC LIMIT 1");
-    ok(array('backups' => $l, 'encrypted_on' => trk_backup_key() !== '', 'keep' => (int)TRK_BACKUP_KEEP, 'positions_days' => (int)TRK_BACKUP_POSITIONS_DAYS,
+    // "System check": did the every-minute job run, and when was the last good backup
+    $cron = trk_state_get('cron_last');
+    $bk = trk_state_get('backup_last');
+    if ($bk === 0 && $l) { $bk = $l[0]['ts']; }   // backups made before this was saved
+    $sys = array('cron_last' => $cron, 'cron_late' => (!$cron || time() - $cron > 300), 'backup_last' => $bk, 'backup_late' => (!$bk || time() - $bk > 36 * 3600));
+    ok(array('system' => $sys, 'backups' => $l, 'encrypted_on' => trk_backup_key() !== '', 'keep' => (int)TRK_BACKUP_KEEP, 'positions_days' => (int)TRK_BACKUP_POSITIONS_DAYS,
         'last_ts' => $l ? $l[0]['ts'] : 0, 'stale' => (!$l || time() - $l[0]['ts'] > 36 * 3600),
         'retention' => array('positions' => defined('TRK_KEEP_DAYS') ? (int)TRK_KEEP_DAYS : 90, 'alerts' => (int)TRK_KEEP_ALERTS_DAYS,
             'audit' => (int)TRK_KEEP_AUDIT_DAYS, 'daily' => (int)TRK_KEEP_DAILY_DAYS, 'last_run' => $ret ? (int)$ret['ts'] : 0)));

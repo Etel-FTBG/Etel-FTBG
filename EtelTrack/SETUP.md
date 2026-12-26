@@ -77,6 +77,8 @@ How it works: an alert is written to a waiting list. A small worker, `api/cron.p
 
 Use the PHP path cPanel shows next to the box if it is different. Without this job alerts are queued but never sent.
 
+To see that it works: wait 2 minutes, sign in as a national admin and open **My security**. The card **System check** shows the last run of the job and the last good backup, with a red line when the job has not run for 5 minutes.
+
 **2. Email, from your own mailbox (recommended).** Plain server mail often lands in spam or never arrives. A real mailbox on your domain is much better.
 - cPanel > **Email Accounts** > Create. Example `alerts@etel.et`, a strong password (keep it private, never in chat).
 - Next to the new mailbox press **Connect Devices**. Under "Mail Client Manual Settings" copy the **Outgoing Server** name and the **SSL port (465)**.
