@@ -5,6 +5,7 @@ import { Text, translate, useLanguage } from '../i18n';
 import { font } from '../theme/fonts';
 import { PRIVACY_URL, TERMS_URL } from '../legal/links';
 import { Card, Label, Row } from './Rows';
+import { askDeleteAccount } from '../account/deleteAccount';
 import { useTheme } from '../theme/ThemeContext';
 import { HubSession, ROLE_LABEL, hubSignOut } from '../hub/session';
 import { goOfflineEverywhere } from '../hub/masterOnline';
@@ -96,6 +97,7 @@ export default function ProfileCard({ session }: { session: HubSession }) {
         <Row icon="phone-portrait-outline" title="Signed-in devices" onPress={() => navigation.navigate('Devices')} />
         <Row icon="shield-checkmark-outline" title="Privacy policy" onPress={() => legal(PRIVACY_URL, 'Privacy policy')} />
         <Row icon="document-text-outline" title="Terms of service" onPress={() => legal(TERMS_URL, 'Terms of service')} />
+        <Row icon="trash-outline" title="Delete my account" onPress={() => askDeleteAccount(session, { alert: RNAlert.alert, translate, openPage: legal })} />
       </Card>
 
       <Pressable onPress={signOut} style={[styles.out, { borderColor: p.border, backgroundColor: p.surface }]} accessibilityRole="button" accessibilityLabel="Sign out">
