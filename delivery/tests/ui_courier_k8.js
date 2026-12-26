@@ -13,7 +13,7 @@ const SHOP = { id: 21, order_code: 'LP-2041', status: 'picked_up', from_zone: 'P
 const PKG = { id: 31, order_code: 'PK-7741', order_kind: 'package', status: 'picked_up', pkg_size: 'document', from_zone: 'Piassa', to_zone: 'Atote', pickup_address: 'Piassa', recipient_address: 'Atote, near the church', recipient_name: 'Abebe K.', recipient_phone: '0911222333', sender_name: 'Dawit', sender_phone: '0911000002', fare_total: 120, delivery_fee: 70, payment_method: 'cash', delivery_lat: '7.06', delivery_lng: '38.49', pkg_times: { accepted: Math.floor(Date.now() / 1000) - 1500, picked_up: Math.floor(Date.now() / 1000) - 600 } };
 const fdt = (d, h, m) => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' + h + ':' + m + ':00';
 const NOW = new Date(), YES = new Date(Date.now() - 86400000);
-const DEL = [{ id: 1, order_code: 'LP-2041', from_zone: 'Piassa', to_zone: 'Tabor', sg_business_name: 'Lewi Pizza', payment_method: 'wallet', fare_total: 999, delivery_fee: 100, placed_at: fdt(NOW, '09', '55'), delivered_at: fdt(NOW, '10', '20') },
+const DEL = [{ id: 1, order_code: 'LP-2041', from_zone: 'Piassa', to_zone: 'Tabor', sg_business_name: 'Lewi Pizza', payment_method: 'wallet', fare_total: 999, delivery_fee: 100, courier_accepted_at: fdt(NOW, '09', '58'), placed_at: fdt(NOW, '09', '55'), delivered_at: fdt(NOW, '10', '20') },
   { id: 2, order_code: 'PK-7741', order_kind: 'package', pickup_address: 'Piassa', to_zone: 'Atote', payment_method: 'cash', fare_total: 888, delivery_fee: 70, placed_at: fdt(NOW, '08', '40'), delivered_at: fdt(NOW, '09', '05') },
   { id: 3, order_code: 'BP-9', from_zone: 'Bete', to_zone: 'Tula', sg_business_name: 'Bete Pharmacy', payment_method: 'cash', fare_total: 777, delivery_fee: 95, placed_at: fdt(YES, '18', '10'), delivered_at: fdt(YES, '18', '40') }];
 async function load(b, HOST, page, W, theme, lang, mode, histMode) {
@@ -80,6 +80,7 @@ const CONTRAST = (sels) => { const P = s => { const m = String(s).match(/rgba?\(
       t(tag + 'never the order total (999, 888, 777)', !/\b(999|888|777)\b/.test(lt), lt);
       t(tag + 'the total ETB 265.00 for the three', /265\.00/.test(lt), lt);
       t(tag + 'each row shows the time and from to drop-off (10:20, Lewi Pizza, Tabor)', /10:20/.test(lt) && /Lewi Pizza/.test(lt) && /Tabor/.test(lt) && /18:40/.test(lt), lt);
+      t(tag + 'a row shows the trip time where the data has it (22 min)', /22/.test(lt) && (am || /22 min/.test(lt)), lt);
       t(tag + 'the old History cards are hidden', await p.evaluate(() => [...document.querySelectorAll('#history-content > :not(#k8-list)')].every(e => getComputedStyle(e).display === 'none')));
       const rows = await p.evaluate(() => [...document.querySelectorAll('#k8-list .k8-row')].map(e => { const r = e.getBoundingClientRect(); return { h: r.height, r: r.right, x: r.left }; }));
       t(tag + 'rows are 44px+ and inside the screen', rows.length === 3 && rows.every(x => x.h >= 43.5 && x.r <= W + 0.5 && x.x >= -0.5), JSON.stringify(rows));

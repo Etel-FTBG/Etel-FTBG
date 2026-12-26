@@ -11,7 +11,7 @@ def need(c, m):
 css, js, sw = rd('css/courier-k8.css'), rd('js/courier-k8.js'), rd('sw.js')
 for page in ('courier/index.html', 'courier/courier-index.html'):
     t = rd(page)
-    need('courier-k8.css?v=1' in t and 'courier-k8.js?v=1' in t, page + ' must load courier-k8.css and courier-k8.js')
+    need('courier-k8.css?v=1' in t and 'courier-k8.js?v=2' in t, page + ' must load courier-k8.css and courier-k8.js')
     need(t.index('courier-k7.js') < t.index('courier-k8.js'), page + ': courier-k8 must load after courier-k7')
 for s in ('courier_get_my_orders', 'delivery_fee', 'k8-list', 'k8-head', 'k8-slot', 'eof-bar', 'k8-retry', 'Yesterday', 'No completed deliveries yet', 'Could not load your history.'):
     need(s in js, 'courier-k8.js: ' + s)

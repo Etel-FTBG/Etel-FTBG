@@ -847,15 +847,17 @@ case 'courier_get_my_orders': {
         $s = $pdo->prepare("
             SELECT o.id, o.order_code, o.from_zone, o.to_zone, o.package_type, o.delivery_tier,
                    o.recipient_name, o.recipient_phone, o.fare_total, o.delivery_fee, o.status,
-                   o.placed_at, o.delivered_at, o.notes,
+                   o.placed_at, o.delivered_at, o.courier_accepted_at, o.notes,
                    o.recipient_address, o.delivery_photo_url, o.payment_method,
                    o.delivery_lat, o.delivery_lng$pkg_my_cols,
                    sg.lat  AS sg_lat,  sg.lng  AS sg_lng,
                    sg.business_name AS sg_business_name,
-                   sg.address       AS sg_address
+                   sg.address       AS sg_address,
+                   CASE WHEN o.status IN ('assigned','picked_up','in_transit') THEN su.phone ELSE NULL END AS sg_phone
             FROM orders o
             LEFT JOIN order_assignments oa ON oa.order_id = o.id
             LEFT JOIN service_givers    sg ON sg.id = oa.service_giver_id
+            LEFT JOIN users             su ON su.id = sg.user_id
             $where ORDER BY o.placed_at DESC LIMIT 50
         ");
         $s->execute($params);
