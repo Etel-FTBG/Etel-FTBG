@@ -8,7 +8,7 @@
  * @since      2.0.0
  *
  * Inline ID lookup widget used by [etelid_verify] shortcode.
- * Accepts Etel-ID, FIN, or 16-digit card number via GET param eid_q.
+ * Accepts Etel-ID or 16-digit card number via GET param eid_q (never the National ID / FIN).
  * Shows member summary + link to full verify page on match.
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -17,7 +17,6 @@ $query  = isset($_GET['eid_q']) ? sanitize_text_field(wp_unslash($_GET['eid_q'])
 $member = null;
 if ($query) {
     $member = EtelID_DB::get_by_etel_id($query);
-    if (!$member) $member = EtelID_DB::get_by_fin($query);
     if (!$member) $member = EtelID_DB::get_by_card($query);
     if ($member) {
         EtelID_DB::increment_scan($member->id);
@@ -34,13 +33,13 @@ if ($query) {
 
     <div class="eid-verify-lookup">
       <h2>Verify an Etel-ID</h2>
-      <p>Enter an Etel-ID number, FIN, or 16-digit card number to verify its authenticity</p>
+      <p>Enter an Etel-ID number or 16-digit card number to verify its authenticity</p>
       <form method="get" action="">
         <div class="eid-verify-input-row">
           <div class="eid-verify-input-wrap">
-            <label class="eid-verify-input-label">Etel-ID / FIN / Card Number</label>
+            <label class="eid-verify-input-label">Etel-ID / Card Number</label>
             <input type="text" name="eid_q" value="<?php echo esc_attr($query); ?>"
-              class="eid-pub-input" placeholder="EG-2025-00001 · 3580-1754-1932 · 6408 3195 8602 8154">
+              class="eid-pub-input" placeholder="EG-2025-00001">
           </div>
           <button type="submit" class="eid-pub-btn eid-btn-primary">
             <i class="ti ti-search" aria-hidden="true"></i> Verify
