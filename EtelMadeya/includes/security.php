@@ -3,32 +3,48 @@
 // ETEL MADEYA - SECURITY FUNCTIONS
 // ═══════════════════════════════════════════════════════════════════
 
+// Problems go to the error log, never onto a page (whatever config.php says).
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 /**
- * Rate limiting for login attempts
+ * Sign-in limit, counted on the server. Two counts for each time window: one for this internet address + account ($maxAttempts tries)
+ * and a wider one for the address alone, because many phones can share one address. Without an account only the address counts.
  */
-function checkRateLimit($identifier, $maxAttempts = 5, $timeWindow = 900) {
-    $key = 'rate_limit_' . md5($identifier);
-    
-    if (!isset($_SESSION[$key])) {
-        $_SESSION[$key] = ['count' => 0, 'first_attempt' => time()];
+function rateLimitKeys($scope, $account) {
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    if (strpos($ip, ':') !== false && ($bin = @inet_pton($ip)) !== false) $ip = bin2hex(substr($bin, 0, 8));   // IPv6: one home or phone = one /64
+    $keys = ['ip' => hash('sha256', $scope . '|' . $ip)];
+    if ($account !== null) {
+        $digits = preg_replace('/\D+/', '', (string)$account);
+        $who = strlen($digits) >= 9 && !preg_match('/[a-z]/i', (string)$account) ? substr($digits, -9) : strtoupper(preg_replace('/[^a-z0-9]/i', '', (string)$account));
+        $keys['account'] = hash('sha256', $scope . '|' . $ip . '|' . $who);
     }
-    
-    $data = $_SESSION[$key];
-    
-    // Reset if time window has passed
-    if (time() - $data['first_attempt'] > $timeWindow) {
-        $_SESSION[$key] = ['count' => 1, 'first_attempt' => time()];
-        return true;
+    return $keys;
+}
+
+function checkRateLimit($scope, $maxAttempts = 5, $timeWindow = 900, $account = null) {
+    db()->query("CREATE TABLE IF NOT EXISTS rate_limits (
+        k CHAR(64) NOT NULL PRIMARY KEY, hits INT UNSIGNED NOT NULL, started INT UNSIGNED NOT NULL, INDEX idx_rl_started (started)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $now = time(); $old = $now - (int)$timeWindow;
+    if (random_int(1, 50) === 1) db()->query("DELETE FROM rate_limits WHERE started < ?", [$now - 86400]);
+    $ok = true;
+    foreach (rateLimitKeys($scope, $account) as $kind => $k) {
+        db()->query("INSERT INTO rate_limits (k, hits, started) VALUES (?, 1, ?)
+                     ON DUPLICATE KEY UPDATE hits = IF(started <= ?, 1, hits + 1), started = IF(started <= ?, ?, started)", [$k, $now, $old, $old, $now]);
+        $max = $kind === 'ip' && $account !== null ? max(20, $maxAttempts * 4) : $maxAttempts;
+        if ((int)db()->fetchOne("SELECT hits FROM rate_limits WHERE k = ?", [$k])['hits'] > $max) $ok = false;
     }
-    
-    // Check if limit exceeded
-    if ($data['count'] >= $maxAttempts) {
-        return false;
+    return $ok;
+}
+
+/** After a good sign-in: this account starts again at zero and the try does not count for the address. */
+function clearRateLimit($scope, $account = null) {
+    foreach (rateLimitKeys($scope, $account) as $kind => $k) {
+        if ($kind === 'account') db()->query("DELETE FROM rate_limits WHERE k = ?", [$k]);
+        else db()->query("UPDATE rate_limits SET hits = hits - 1 WHERE k = ? AND hits > 0", [$k]);
     }
-    
-    // Increment counter
-    $_SESSION[$key]['count']++;
-    return true;
 }
 
 /**
