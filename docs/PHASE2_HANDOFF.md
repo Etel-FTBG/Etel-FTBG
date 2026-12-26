@@ -1550,6 +1550,54 @@ Order, one draft PR each:
 - G9 "Tell me when 3 cars are left": ask Dagi first how to send it (phone alert or SMS, SMS costs money). Then install (manifest + a new
   service worker for `/Etel-Madeya/` only).
 
+## Etel Track (track.etel.et, EtelTrack): APPROVED premium look, build plan (26 Dec 2026)
+
+Dagi approved on 26 Dec 2026: "Approve Track look" (asked together with "the emergency and alert fixes first").
+
+Pictures (plates, people and numbers are samples, the maps are drawn):
+- `docs/phase2-mockups/eteltrack-1.webp`: T1-T4, computer (Live map, Alerts, Reports, Sign in).
+- `docs/phase2-mockups/eteltrack-2.webp`: T5-T10, phone (Live map, One vehicle, Emergency, Replay a day, More in dark, Shared link).
+- `docs/phase2-mockups/eteltrack-before-after.webp`: today's real screens against the new look. Source `docs/phase2-mockups/eteltrack/index.html`.
+
+Review findings (25-26 Dec 2026, real code run on a private copy; live data read only):
+- `tests/api_test.js` 300 passed; `tests/ui_test.js` 91 passed, 1 failed (vehicle picture size, looks like a weak test). Neither is in ci.yml.
+- Messages, emergency handling and the every-minute job need fixes first. The details are in the Sonnet prompt Dagi has.
+- Reports stop at 40,000 points per vehicle with no warning: a 7-day test gave 2,224 km, the real total was 3,341 km. The same limit
+  is in `api/lib/report.php`, `act_history` (`api/ctl/fleet.php`) and `trk_vehicle_stats` (`api/ctl/profile.php`).
+- A tracker without an engine wire can stay "Engine on, stopped" and never becomes Parked.
+- Zones have no vehicle type: "restricted for trucks" also alerts for ambulances and police.
+- Phone: 13 menu icons with no names, Alerts and Reports wider than the screen, text of 11-12px, many buttons under 44px, vehicles on
+  top of each other. "Inter" is named in the css but no font file is loaded. Amharic is only partly translated.
+- Good, keep: roles and agency separation, audit log, two-step login, EtelID sign-in, share links with an end time, signed webhooks,
+  backups code, Traccar link, vehicle pictures, driving score, papers with end dates, the 300 tests.
+
+The new look (keep all of it):
+- Navy side menu, gold = the ONE main button, blue and green for information and good news, red only for an emergency or an error.
+- Computer menu: Live map, Alerts, Fleet, Replay, Reports, Manage. Phone tabs: Map, Alerts, Fleet, Reports, More. Every old page stays reachable.
+- The numbers on the map are also the filters. One vehicle opens in one card (computer) or one sheet (phone).
+- An emergency stays on top until a person presses "I am handling it"; everybody sees who and when.
+- The same small alert many times is one line with a count. An emergency is never grouped or hidden.
+- "System check" shows if messages and backups really work. It reads real times, never a fixed "All good".
+- Places in Replay and Alerts come only from the fleet's own zones. No zone = show the time only, never a guessed place name.
+
+Rules for building:
+- Etel Track is on its own site: zip paths are relative to the folder of track.etel.et, NOT public_html. `api/config.php` is NEVER in a zip.
+- PHP is ASCII only, files under about 30KB. Bump `?v=` on changed files and `CACHE` in `sw.js`.
+- Outfit + Noto Sans Ethiopic, self-hosted inside `EtelTrack/`. No emoji. 44px touch targets. Light default, dark available.
+- New tables and columns are made by the self-healing schema code. Never drop, rename or empty a live table.
+- Never weaken roles, agency separation, device keys, two-step login or the audit log.
+
+Order, one draft PR each:
+- TR0a messages, emergency and every-minute job fixes (list in the Sonnet prompt). `api_test.js` goes into ci.yml.
+- TR0b other bugs: full reports, Parked without an engine wire, zones by vehicle type, demo battery alerts, small points.
+- TR1 style base + frame: fonts, colors, computer menu, phone tabs with names, no sideways scroll (T1 and T5 frame, T9).
+- TR2 Live map + one vehicle, computer and phone, with grouped vehicles (T1, T5, T6).
+- TR3 Alerts: emergency screen, "I am handling it", grouping (T2, T7).
+- TR4 Replay as trips (T8).
+- TR5 Reports (T3), PDF and Excel file.
+- TR6 Fleet and Manage pages in the same look: vehicles, papers, drivers, zones, team, integrations, audit log.
+- TR7 Sign in and shared link (T4, T10), full Amharic draft.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
