@@ -1,0 +1,110 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ETEL: drive and earn in Hawassa</title>
+<style>
+@page{size:1920px 1080px;margin:0}
+@font-face{font-family:Outfit;font-weight:400;src:url(../../../delivery/fonts/outfit-400.woff2)}
+@font-face{font-family:Outfit;font-weight:700;src:url(../../../delivery/fonts/outfit-700.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:400;src:url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:700;src:url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#061230;font-family:Outfit,"Noto Sans Ethiopic",sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;page-break-after:always;break-after:page;background:#061230}
+.slide>*{position:absolute}
+.slide svg.bg{left:0;top:0}
+.h{font-weight:700;letter-spacing:-.02em;line-height:1.06}
+.h b{color:#F6C22B}
+.sub{color:#C9D3EC;font-weight:400}
+.k{font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:#F6C22B;font-weight:700}
+.bul{display:flex;flex-direction:column;gap:30px}
+.bul div{display:flex;gap:22px;align-items:flex-start;font-size:46px;line-height:1.2;font-weight:400}
+.bul svg{flex:none;margin-top:6px}
+.card{border:2px solid rgba(246,194,43,.55);background:rgba(255,255,255,.05);border-radius:30px}
+.num{width:92px;height:92px;border-radius:50%;background:#F6C22B;color:#061230;font-weight:700;font-size:56px;display:flex;align-items:center;justify-content:center;flex:none}
+.row{display:flex;gap:34px;align-items:center;padding:0 40px}
+.row b{display:block;font-size:50px;line-height:1.1;font-weight:700}
+.row span{display:block;font-size:35px;line-height:1.25;color:#C9D3EC;margin-top:8px}
+.ph{padding:8px;border-radius:50px;background:#05080F;width:406px;height:860px;
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.2),0 0 0 3px rgba(5,8,15,.9),0 60px 70px -18px rgba(0,0,0,.7),0 22px 30px rgba(0,0,0,.4)}
+.ph img{display:block;width:390px;height:844px;border-radius:42px}
+.btn{background:#F6C22B;color:#061230;font-weight:700;text-align:center;border-radius:60px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.cap{font-size:38px;font-weight:700;text-align:center;line-height:1.15}
+.cap i{display:block;font-style:normal;font-weight:400;font-size:30px;color:#C9D3EC;margin-top:6px}
+.foot{font-size:22px;color:#8F9CC0}
+.pg{right:60px;bottom:34px;font-size:24px;color:#8F9CC0}
+.slogo{left:60px;bottom:26px;width:64px;height:64px;object-fit:contain}
+.blank{border:2px dashed rgba(246,194,43,.35);border-radius:24px}
+</style></head><body><div id="deck"></div>
+<script>
+var Q=new URLSearchParams(location.search),L=Q.get('l')||'en';
+var CHK='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F6C22B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var LOGO='../../../EtelGroup/icons/brand/etel-group-master.webp',SC='../showcase/screens/';
+var T={
+en:{
+ s1:{k:'For Hawassa drivers and agents',h:['Drive and earn','with <b>ETEL.</b>'],sub:'Welcome. Here is how ETEL works.'},
+ s2:{k:'What is ETEL?',h:['One account.','Many <b>ETEL</b> apps.'],b:['ETEL Ride: book a ride in Hawassa','ETEL Delivery: order from shops, a courier brings it','One ETEL account for all the apps']},
+ s3:{k:'The rider',h:['The rider sees','the <b>price first.</b>'],b:['Choose a Bajaj, Qute or car','See the price before you ask for the ride','Say the trip PIN to start']},
+ s4:{k:'For drivers',h:['Drive with','<b>ETEL.</b>'],b:['Go online when you are ready','See the price and the distance to the rider before you accept','See your money in the app']},
+ s5:{k:'For drivers',h:['Join in <b>3 steps.</b>'],st:[['Sign up','Use your phone number. It takes a few minutes.'],['Send your documents','Your selfie, licence photo, plate and vehicle photos.'],['ETEL checks, then you go online','We check every driver before the first trip.']]},
+ s6:{k:'One trip',h:['A trip, <b>step by step.</b>'],c:[['Get a request','Price and distance shown'],['Go to the rider','Turn-by-turn directions'],['Ask for the PIN','The rider says 4 numbers'],['Trip done','See your money']]},
+ s7:{k:'Safety',h:['Safe for','<b>everyone.</b>'],bd:[['Trip PIN','The trip starts only with the rider\'s PIN'],['SOS button','On the screen during every trip'],['Price shown first','No surprise at the end'],['Drivers are checked','Documents are reviewed by ETEL']]},
+ s8:{k:'For agents',h:['Become an','<b>ETEL Agent.</b>'],b:['Get your own code and QR','Riders sign up with your code','See all your riders in the app']},
+ s9:{k:'For agents',h:['Earn for every','<b>new rider.</b>'],st:[['Share your code or QR','Show it to people you know.'],['Your rider joins and rides','They use ETEL in Hawassa.'],['You see it in My riders','Watch your riders in the app.']],foot:'Rewards and bonuses are announced in writing by ETEL.'},
+ s10:{h:['Join <b>ETEL</b> Hawassa.'],btn:'Sign up today',q:'Questions? Ask us now.',l1:'App link / QR',l2:'Support phone'},
+ note:'Screens show sample data.'},
+am:{
+ s1:{k:'ለሀዋሳ አሽከርካሪዎች እና ወኪሎች',h:['ከ<b>ኢትኤል</b> ጋር','ይንዱ፣ ገቢ ያግኙ።'],sub:'እንኳን ደህና መጡ። ኢትኤል እንዴት እንደሚሠራ እነሆ።'},
+ s2:{k:'ኢትኤል ምንድን ነው?',h:['አንድ መለያ።','ብዙ <b>የኢትኤል</b> መተግበሪያዎች።'],b:['ኢትኤል ራይድ፡ በሀዋሳ ጉዞ ይዘዙ','ኢትኤል ዴሊቨሪ፡ ከሱቆች ይዘዙ፣ ተላላኪ ያመጣል','አንድ የኢትኤል መለያ ለሁሉም መተግበሪያዎች']},
+ s3:{k:'ተሳፋሪው',h:['ተሳፋሪው','<b>መጀመሪያ ዋጋውን</b> ያያል።'],b:['ባጃጅ፣ ኪዩት ወይም መኪና ይምረጡ','ጉዞ ከመጠየቅ በፊት ዋጋውን ይመልከቱ','ጉዞ ለመጀመር የጉዞ ፒኑን ይናገሩ']},
+ s4:{k:'ለአሽከርካሪዎች',h:['ከ<b>ኢትኤል</b> ጋር','ይንዱ።'],b:['ዝግጁ ሲሆኑ መስመር ላይ ይውጡ','ከመቀበልዎ በፊት ዋጋውን እና እስከ ተሳፋሪው ያለውን ርቀት ይመልከቱ','ገንዘብዎን በመተግበሪያው ውስጥ ይመልከቱ']},
+ s5:{k:'ለአሽከርካሪዎች',h:['በ<b>3 ደረጃ</b> ይቀላቀሉ።'],st:[['ይመዝገቡ','የስልክ ቁጥርዎን ይጠቀሙ። ጥቂት ደቂቃዎች ብቻ ይወስዳል።'],['ሰነዶችዎን ይላኩ','የራስዎ ፎቶ፣ የመንጃ ፈቃድ ፎቶ፣ ታርጋ እና የመኪና ፎቶዎች።'],['ኢትኤል ይመረምራል፣ ከዚያ መስመር ላይ ይወጣሉ','ከመጀመሪያው ጉዞ በፊት እያንዳንዱን አሽከርካሪ እንመረምራለን።']]},
+ s6:{k:'አንድ ጉዞ',h:['ጉዞ <b>ደረጃ በደረጃ።</b>'],c:[['ጥያቄ ይቀበሉ','ዋጋ እና ርቀት ይታያል'],['ወደ ተሳፋሪው ይሂዱ','የመንገድ መመሪያ'],['ፒኑን ይጠይቁ','ተሳፋሪው 4 ቁጥሮችን ይናገራል'],['ጉዞ ተጠናቀቀ','ገንዘብዎን ይመልከቱ']]},
+ s7:{k:'ደህንነት',h:['ለሁሉም','<b>ደህንነቱ የተጠበቀ።</b>'],bd:[['የጉዞ ፒን','ጉዞው የሚጀምረው በተሳፋሪው ፒን ብቻ ነው'],['SOS አዝራር','በእያንዳንዱ ጉዞ ጊዜ በማያ ገጹ ላይ'],['ዋጋ መጀመሪያ ይታያል','በመጨረሻ ድንገተኛ ነገር የለም'],['አሽከርካሪዎች ይመረመራሉ','ሰነዶቻቸውን ኢትኤል ይመለከታል']]},
+ s8:{k:'ለወኪሎች',h:['<b>የኢትኤል ወኪል</b>','ይሁኑ።'],b:['የራስዎን ኮድ እና QR ያግኙ','ተሳፋሪዎች በኮድዎ ይመዘገባሉ','ተሳፋሪዎችዎን ሁሉ በመተግበሪያው ይመልከቱ']},
+ s9:{k:'ለወኪሎች',h:['ለእያንዳንዱ','<b>አዲስ ተሳፋሪ</b> ገቢ ያግኙ።'],st:[['ኮድዎን ወይም QR ያጋሩ','ለሚያውቋቸው ሰዎች ያሳዩ።'],['ተሳፋሪዎ ይቀላቀላል፣ ይጓዛል','በሀዋሳ ኢትኤልን ይጠቀማሉ።'],['በ"ተሳፋሪዎቼ" ውስጥ ያዩታል','ተሳፋሪዎችዎን በመተግበሪያው ይከታተሉ።']],foot:'ሽልማቶች እና ጉርሻዎች በኢትኤል በጽሑፍ ይገለጻሉ።'},
+ s10:{h:['<b>ኢትኤል</b> ሀዋሳን ይቀላቀሉ።'],btn:'ዛሬ ይመዝገቡ',q:'ጥያቄ አለዎት? አሁን ይጠይቁ።',l1:'የመተግበሪያ ሊንክ / QR',l2:'የድጋፍ ስልክ'},
+ note:'ማያ ገጾቹ ናሙና መረጃ ያሳያሉ።'}
+}[L];
+var HS=L==='am'?.84:1,N=0,out='';
+function bg(v){var s='<svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="g'+v+'" cx="'+(v%2?'70%':'30%')+'" cy="45%" r="80%"><stop offset="0" stop-color="#14306B"/><stop offset=".55" stop-color="#0A1B45"/><stop offset="1" stop-color="#040B1F"/></radialGradient><linearGradient id="l'+v+'" x1="0" x2="1"><stop offset="0" stop-color="#F6C22B" stop-opacity="0"/><stop offset=".5" stop-color="#F6C22B" stop-opacity=".7"/><stop offset="1" stop-color="#B8860B" stop-opacity="0"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g'+v+')"/>';
+ s+='<path d="M0 '+(860+v*6)+' H1920" stroke="#F6C22B" stroke-opacity=".4" stroke-width="1.5"/>';
+ for(var i=1;i<=4;i++)s+='<path d="M200 '+(860+i*i*9+8)+' H1720" stroke="url(#l'+v+')" stroke-width="1" opacity="'+(.5-i*.08)+'"/>';
+ s+='<path d="M-40 '+(300+v*20)+' C600 '+(160+v*10)+' 1200 '+(620)+' 1960 '+(260+v*15)+'" stroke="url(#l'+v+')" stroke-width="2" fill="none" opacity=".4"/></svg>';return s}
+function slide(inner,v,nologo){N++;out+='<div class="slide">'+bg(v||N)+inner+(nologo?'':'<img class="slogo" src="'+LOGO+'">')+'<div class="pg">'+N+' / 10</div></div>'}
+function head(d,x,y,w,fs){return (d.k?'<div class="k" style="left:'+x+'px;top:'+(y-70)+'px">'+d.k+'</div>':'')+'<div class="h" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;font-size:'+fs*HS+'px">'+d.h.join('<br>')+'</div>'}
+function bullets(b,x,y,w,fs){return '<div class="bul" style="left:'+x+'px;top:'+y+'px;width:'+w+'px">'+b.map(function(t){return '<div style="font-size:'+(fs||46)*(L==='am'?.88:1)+'px">'+CHK+'<span>'+t+'</span></div>'}).join('')+'</div>'}
+function ph(name,cx,cy,s,r,z){return '<div class="ph" style="left:'+(cx-203)+'px;top:'+(cy-430)+'px;transform:scale('+s+') rotate('+r+'deg);z-index:'+z+'"><img src="'+SC+name+'.webp"></div>'}
+function fan(list,cx,cy,s){var o=[-1,0,1],sc=[.86,1,.86],r=[-5,0,5],h='';list.forEach(function(n,i){var a=Math.abs(o[i]);h+=ph(n,cx+o[i]*406*s*.86,cy+a*28,sc[i]*s,r[i],10-a)});return h}
+function steps(st,x,y,w,gap,hh){var h='';st.forEach(function(s,i){h+='<div class="card row" style="left:'+x+'px;top:'+(y+i*(hh+gap))+'px;width:'+w+'px;height:'+hh+'px"><div class="num">'+(i+1)+'</div><div><b style="font-size:'+50*(L==='am'?.82:1)+'px">'+s[0]+'</b><span style="font-size:'+35*(L==='am'?.86:1)+'px">'+s[1]+'</span></div></div>'});return h}
+var t=T;
+// 1 title
+slide('<img src="'+LOGO+'" style="left:100px;top:90px;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">'+head(t.s1,100,360,900,118)+'<div class="sub" style="left:100px;top:'+(L==='am'?700:690)+'px;width:860px;font-size:'+44*(L==='am'?.86:1)+'px">'+t.s1.sub+'</div>'+fan(['drv-request','ride-choose','agent-code'],1390,540,.92),1,1);
+// 2 what is etel
+slide(head(t.s2,100,230,900,92)+bullets(t.s2.b,100,560,880,44)+ph(L==='am'?'ride-home-am':'ride-home',1330,540,.88,-4,5)+ph('cust-home',1650,600,.8,5,4));
+// 3 rider
+slide(head(t.s3,100,230,900,92)+bullets(t.s3.b,100,560,780,44)+fan([L==='am'?'ride-home-am':'ride-home','ride-choose','ride-pin'],1390,540,.92));
+// 4 drivers
+slide(head(t.s4,100,230,900,104)+bullets(t.s4.b,100,520,780,42)+fan(['drv-online','drv-request','drv-money'],1390,540,.92)+'<div class="foot" style="left:150px;top:1010px">'+t.note+'</div>');
+// 5 join in 3 steps
+slide(head(t.s5,100,200,1000,100)+steps(t.s5.st,100,370,1000,26,180)+ph(L==='am'?'signin-am':'signin',1560,540,.9,3,5));
+// 6 trip step by step (4 phones)
+(function(){var h=head(t.s6,0,150,1920,88).replace('class="h" style="left:0px','class="h" style="text-align:center;left:0px').replace('class="k" style="left:0px','class="k" style="text-align:center;width:1920px;left:0px');
+ var names=['drv-request','drv-pickup','drv-pin','drv-money'],cx=[330,780,1230,1680];
+ names.forEach(function(n,i){h+=ph(n,cx[i],620,.7,0,5)+'<div class="cap" style="left:'+(cx[i]-210)+'px;top:'+(935)+'px;width:420px;font-size:'+36*(L==='am'?.86:1)+'px">'+t.s6.c[i][0]+'<i style="font-size:'+28*(L==='am'?.86:1)+'px">'+t.s6.c[i][1]+'</i></div>'});
+ slide(h+'<div class="foot" style="left:150px;top:1040px;display:none"></div>')})();
+// 7 safety
+(function(){var h=head(t.s7,100,230,900,100),g='';t.s7.bd.forEach(function(b,i){var x=100+(i%2)*540,y=500+Math.floor(i/2)*270;
+ g+='<div class="card" style="left:'+x+'px;top:'+y+'px;width:510px;height:240px;padding:30px 32px"><div style="font-size:'+46*(L==='am'?.84:1)+'px;font-weight:700;color:#F6C22B;line-height:1.1">'+b[0]+'</div><div style="font-size:'+33*(L==='am'?.86:1)+'px;color:#E6ECFA;margin-top:12px;line-height:1.25">'+b[1]+'</div></div>'});
+ slide(h+g+ph('ride-pin',1560,540,.92,3,5)+'<div class="foot" style="left:1400px;top:1010px;display:none"></div>')})();
+// 8 agents
+slide(head(t.s8,100,230,900,100)+bullets(t.s8.b,100,520,780,44)+fan(['agent-home','agent-code','agent-riders'],1390,540,.92)+'<div class="foot" style="left:150px;top:1010px">'+t.note+'</div>');
+// 9 earn per new rider
+slide(head(t.s9,100,200,1000,92)+steps(t.s9.st,100,400,1000,24,170)+ph('agent-riders',1470,540,.92,-3,4)+ph('agent-code',1760,600,.72,5,3)+'<div class="foot" style="left:150px;top:1004px;font-size:28px;color:#C9D3EC">'+t.s9.foot+'</div>');
+// 10 join
+slide('<img src="'+LOGO+'" style="left:885px;top:70px;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">'+head({h:t.s10.h},0,260,1920,112).replace('class="h" style="left:0px','class="h" style="text-align:center;left:0px')+
+ '<div class="btn" style="left:'+(960-300)+'px;top:520px;width:600px;height:120px;line-height:120px;font-size:'+54*(L==='am'?.86:1)+'px">'+t.s10.btn+'</div>'+
+ '<div class="blank" style="left:260px;top:700px;width:640px;height:190px"></div><div class="blank" style="left:1020px;top:700px;width:640px;height:190px"></div>'+
+ '<div class="foot" style="left:260px;top:900px;width:640px;text-align:center;font-size:26px">'+t.s10.l1+'</div><div class="foot" style="left:1020px;top:900px;width:640px;text-align:center;font-size:26px">'+t.s10.l2+'</div>'+
+ '<div class="sub" style="left:0;width:1920px;text-align:center;top:965px;font-size:'+40*(L==='am'?.86:1)+'px">'+t.s10.q+'</div>',10,1);
+document.getElementById('deck').innerHTML=out;
+document.fonts.ready.then(function(){var im=[].slice.call(document.images),k=0;im.forEach(function(i){if(i.complete)k++;else i.onload=i.onerror=function(){if(++k===im.length)document.title='ready'}});if(k===im.length)document.title='ready'});
+</script></body></html>
