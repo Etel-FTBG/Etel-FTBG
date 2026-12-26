@@ -1,0 +1,41 @@
+/* Etel-ID Reset password (Premium v2). Builds on etelid-auth.css (hero, card, fields, dots, buttons). Flat colours. */
+.eid-rp-hero{padding:40px 20px 52px}
+.eid-rp-coin{width:88px;height:88px;border-radius:50%;display:block;margin:0 auto;box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 0 4px rgba(246,194,43,.12)}
+.eid-rp .eid-auth-title{font-size:24px}
+.eid-rp [hidden]{display:none!important}
+.eid-rp-h{margin:0 0 6px;font-size:20px;line-height:1.25;font-weight:700;color:var(--t)}
+.eid-rp-hint{margin:0 0 16px;font-size:14px;color:var(--t2)}
+.eid-rp-channels{border:0;margin:0 0 16px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eid-rp-channels legend{grid-column:1/-1;padding:0;margin-bottom:6px}
+.eid-rp-ch{position:relative;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border:1.5px solid var(--b);border-radius:12px;background:var(--s);color:var(--t);font-size:14px;cursor:pointer}
+.eid-rp-ch.wide{grid-column:1/-1}
+.eid-rp-ch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.eid-rp-ch .eid-ic{color:var(--t3)}
+.eid-rp-ch em{margin-left:auto;font-style:normal;font-size:13px;color:var(--t3)}
+.eid-rp-ch.on{border-color:var(--g);background:var(--tint);color:var(--gt);font-weight:700}
+.eid-rp-ch.on .eid-ic{color:var(--gt)}
+.eid-rp-ch:focus-within{outline:3px solid var(--g);outline-offset:2px}
+.eid-rp-ch.off{opacity:.6;cursor:not-allowed}
+.eid-rp-ch.off input{cursor:not-allowed}
+.eid-rp-channels .eid-af-help{grid-column:1/-1;margin:4px 0 0}
+.eid-rp-code{text-align:center;font-size:24px;font-weight:700;letter-spacing:10px;min-height:56px}
+.eid-rp-code::placeholder{letter-spacing:normal;font-size:16px;font-weight:400}
+.eid-rp-resend{display:block;margin:8px auto 0;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--gt);font-size:14px;font-weight:700;cursor:pointer;border-radius:10px}
+.eid-rp-resend:disabled{color:var(--t3);cursor:not-allowed;font-weight:400}
+.eid-rp-resend:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.eid-rp-back{margin:14px 0 0;text-align:center}
+.eid-rp-back a{display:inline-flex;align-items:center;min-height:44px;color:var(--gt);font-size:14px;font-weight:700}
+.eid-pw-strength-fill.weak{background:var(--err)}
+.eid-pw-strength-fill.good{background:#B7791F}
+.eid-pw-strength-fill.strong{background:var(--ok)}
+.eid-pw-strength-lbl.weak{color:var(--err)}
+.eid-pw-strength-lbl.good{color:#8A6100}
+.eid-pw-strength-lbl.strong{color:var(--ok)}
+.eid-rp .eid-af-input-wrap .eid-af-input{padding-right:52px}
+.eid-rp-done{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:8px 0}
+.eid-rp-done b{font-size:20px}
+.eid-rp-done>span:not(.eid-rp-done-ic){font-size:14px;color:var(--t2)}
+.eid-rp-done-ic{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--ok)}
+.eid-rp-done-ic .eid-ic{width:32px;height:32px}
+.eid-rp-done .eid-step-next{margin-top:12px;align-self:stretch;text-decoration:none}
+@media (min-width:640px){.eid-rp .eid-auth-card{max-width:560px}}
