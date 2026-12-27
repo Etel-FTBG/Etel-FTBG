@@ -2,14 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>ETEL sign in</title>
 <style>body{margin:0;background:#0b1020;color:#e8ecf5;font:16px Outfit,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}a{color:#F6C22B}</style></head>
-<body><p>Opening sign in... <a id="go" href="../login.html?redirect=driver/&amp;role=driver">Tap here if it does not open</a></p>
+<body><p>Opening sign in... <a id="go" href="/delivery/login.html?redirect=driver/&amp;role=driver">Tap here if it does not open</a></p>
 <script>
-/* ETEL: on a short name (ride.etel.et/driver/) the app asks for driver/login.html, which does not exist there.
-   Send the person to the real sign-in page (one level up) and keep the query (redirect and role). */
+/* ETEL: this page is only a signpost to the real sign-in page (delivery/login.html), and it keeps the query (redirect and role).
+   1) Long address or ride.etel.et/driver/login: the real page is one level up (base + login.html).
+   2) A short name whose front door IS this folder (driver.etel.et/login): "/login.html" there is THIS page again (the server looks in delivery/driver first),
+      so it looped for ever. Use the full path /delivery/login.html instead.
+   3) Loop guard: after one send the address carries _s=1; if this page shows again with _s=1, stop and leave the link. */
 (function () {
   var p = location.pathname, f = '/driver/', i = p.lastIndexOf(f);
-  var base = i >= 0 ? p.substring(0, i + 1) : '/';
   var q = location.search || '?redirect=driver/&role=driver';
-  location.replace(base + 'login.html' + q + location.hash);
+  var to = (i >= 0 ? p.substring(0, i + 1) + 'login.html' : '/delivery/login.html') + q + (q.indexOf('_s=1') < 0 ? '&_s=1' : '');
+  var a = document.getElementById('go'); if (a) a.setAttribute('href', to + location.hash);
+  if (location.search.indexOf('_s=1') >= 0) return;
+  location.replace(to + location.hash);
 })();
 </script></body></html>
