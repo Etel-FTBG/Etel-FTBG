@@ -118,6 +118,8 @@ jobs:
         run: php EtelId/tests/premium_reset_unit.php
       - name: EtelId Premium application form unit test
         run: php EtelId/tests/premium_apply_unit.php
+      - name: EtelId Premium Edit profile page unit test
+        run: php EtelId/tests/premium_pfedit_unit.php
 
   etelpay:
     runs-on: ubuntu-latest
