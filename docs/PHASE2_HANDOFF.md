@@ -1751,3 +1751,9 @@ Order, one draft PR each:
 - App: `js/courier-l4.js?v=1`, `css/courier-l4.css?v=1`, loaded on both pages after K10. A red-outline "Problem" button at the end of each accepted order card; a sheet with the four reasons, an optional note and a gold "Send report". No signal: a plain message, nothing is queued.
 - Tests: `tests/ci/check_courier_l4.py`, `tests/ui_courier_l4.js`.
 - Next: nothing planned from the "not built" list. Open: cash limit decision, Amharic check by a native speaker, real-phone test.
+
+## driver.etel.et sign-in stuck on "Opening sign in..." (27 Dec 2026)
+- Problem (phone screenshot): `driver.etel.et/login?redirect=driver/&role=driver` never opened the sign-in page.
+- Cause: the small signpost pages `delivery/driver/login.html` and `delivery/courier/login.html` (made on 18 Dec for ride.etel.et/driver/login.html) clash with the short-name rules of 20 Dec. On driver.etel.et the server looks in the driver folder first, so `/login` showed the signpost instead of the real sign-in page, and the signpost sent the phone to `/login.html`, which the server turns back into `/login`: a loop that never ends.
+- Fix: the signpost now goes to `/delivery/login.html` (the real page, by its full path) when the address has no `/driver/` part, and stops after one send (loop guard `_s=1`). Long addresses and ride.etel.et/driver/ work as before. Upload only `delivery/driver/login.html` and `delivery/courier/login.html`.
+- Not tested: the live server rules (the test copies them).
