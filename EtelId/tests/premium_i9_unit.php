@@ -32,5 +32,12 @@ t(strlen($css) < 30000, 'css under 30KB (' . strlen($css) . ')');
 t(preg_match('/[^\x00-\x7F]/', $css . $home) === 0, 'ASCII only');
 t(filesize("$root/templates/portal.php") <= 166237, 'portal.php did not grow (' . filesize("$root/templates/portal.php") . ')');
 t(filesize("$root/templates/portal/home.php") < 30000, 'home.php under 30KB');
+/* final check 2: the portal top bar and two NFC page buttons were 34-41px */
+$pro = rd("$root/public/css/etelid-portal-pro.css"); $nfcc = rd("$root/public/css/nfc-premium.css"); $nem = rd("$root/public/js/nfc-emergency.js");
+$tail = substr($pro, strrpos($pro, '/* final check 2'));
+t(strpos($pro, '/* final check 2') !== false && preg_match('/\.p-theme-btn\{[^}]*width:44px;height:44px/', $tail) === 1, 'portal top bar: the theme button is 44px');
+t(preg_match('/\.p-signout\{[^}]*min-height:44px/', $tail) === 1 && preg_match('/@media \(max-width:600px\)\{[^}]*\.p-signout\{[^}]*width:44px;height:44px/', $tail) === 1, 'portal top bar: Sign out is 44px high on desktop and 44px square on a phone');
+t(preg_match('/\.np-eye \{[^}]*width: 44px; height: 44px/', $nfcc) === 1, 'NFC page: the show-password eye is 44px');
+t(strpos($nem, 'min-height:44px') !== false, 'NFC page: the Emergency info button is at least 44px high');
 foreach (array('class-etelid-auth.php', 'class-etelid-2fa.php', 'class-etelid-webauthn.php', 'class-etelid-service-api.php', 'class-etelid-service-kyc.php', 'class-etelid-card-block.php', 'class-etelid-nfc.php', 'class-etelid-nfc-emergency.php', 'class-etelid-security.php') as $f) t(strpos(rd("$root/includes/$f"), 'etelid-desktop') === false, "$f untouched");
 exit($bad ? 1 : 0);
