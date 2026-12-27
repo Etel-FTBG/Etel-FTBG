@@ -1,0 +1,62 @@
+/* Etel-ID Edit profile (Premium v2). Builds on etelid-auth.css (hero, card, fields, notices, step buttons). Flat colours, no motion. */
+.eid-pf-hero{padding:40px 20px 52px}
+.eid-pf-coin{width:88px;height:88px;border-radius:50%;display:block;margin:0 auto;box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 0 4px rgba(246,194,43,.12)}
+.eid-pf .eid-auth-title{font-size:24px}
+.eid-pf [hidden]{display:none!important}
+.eid-pf .eid-auth-card{max-width:640px}
+.eid-pf-file{display:none}
+
+/* member strip */
+.eid-pf-strip{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--b)}
+.eid-pf-av{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:#061230;color:#F6C22B;font-size:20px;font-weight:700;border:2px solid #F6C22B}
+.eid-pf-av img{width:100%;height:100%;object-fit:cover;display:block}
+.eid-pf-who{min-width:0}
+.eid-pf-who b{display:block;font-size:20px;line-height:1.2;word-break:break-word}
+.eid-pf-who>span{display:block;font-size:13px;color:var(--t2)}
+
+/* notices (limited account, Fayda ID) */
+.eid-pf-note{margin-bottom:16px;padding:12px 14px;border:1px solid var(--g);border-radius:14px;background:var(--tint);color:var(--t);font-size:14px}
+.eid-pf-lim b{display:block;font-size:16px;color:var(--gt)}
+.eid-pf-lim>span{display:block;margin:4px 0 8px;color:var(--t2)}
+.eid-lim-row{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px;color:var(--t)}
+.eid-lim-row .eid-ic{flex:none;color:var(--t3)}
+.eid-lim-done{color:var(--ok)}
+.eid-lim-done .eid-ic{color:var(--ok)}
+.eid-pf-fid-row{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--t)}
+.eid-pf-fid-row .eid-ic{flex:none;color:var(--gt)}
+.eid-pf-fid-toggle{width:100%;min-height:44px;padding:0;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer}
+.eid-pf-fid-toggle u{margin-left:auto;flex:none;color:var(--gt);font-weight:700}
+.eid-pf-fid-toggle:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.eid-pf-rej{margin:8px 0 0;font-size:14px;color:var(--err)}
+.eid-pf-fid-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--b)}
+.eid-pf-picks{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px}
+.eid-pf-pick{margin-top:0;cursor:pointer}
+.eid-pf-fprev{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.eid-pf-fimg{max-width:140px;max-height:96px;border-radius:8px;border:1px solid var(--b)}
+.eid-pf-fmsg{min-height:20px;margin:8px 0 0;font-size:14px}
+.eid-pf-fmsg.ok{color:var(--ok)}
+.eid-pf-fmsg.err{color:var(--err)}
+.eid-pf-fid-box .eid-step-next{width:100%;flex:none}
+.eid-pf-fid-box .eid-step-next:disabled{opacity:.5;cursor:not-allowed}
+
+/* form sections */
+.eid-pf-sec{margin-bottom:20px}
+.eid-pf-h{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;font-weight:700;color:var(--t)}
+.eid-pf-h .eid-ic{color:var(--gt)}
+.eid-pf-h em{margin-left:auto;font-style:normal;font-size:13px;font-weight:400;color:var(--t3)}
+.eid-pf-grid{display:grid;grid-template-columns:1fr;gap:0 14px}
+.eid-pf-full{grid-column:1/-1}
+.eid-pf .eid-af-help{display:block}
+.eid-pf .eid-af-input[readonly]{background:var(--s2);color:var(--t2)}
+.eid-pf-photo{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px;border:1.5px dashed var(--b);border-radius:14px;background:var(--s);color:var(--t);font:inherit;text-align:left;cursor:pointer}
+.eid-pf-photo:hover{border-color:var(--g)}
+.eid-pf-photo:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.eid-pf-photo-prev{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--s2);color:var(--t3);font-weight:700}
+.eid-pf-photo-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.eid-pf-photo-tx b{display:block;font-size:16px}
+.eid-pf-photo-tx span{display:block;font-size:13px;color:var(--t2)}
+.eid-pf-ro{display:flex;gap:8px;align-items:flex-start;margin:4px 0 0;font-size:13px;color:var(--t2)}
+.eid-pf-ro .eid-ic{flex:none;margin-top:1px}
+.eid-pf a.eid-step-back{text-decoration:none}
+
+@media (min-width:640px){.eid-pf-grid{grid-template-columns:1fr 1fr}.eid-pf-picks{grid-template-columns:1fr 1fr}}
