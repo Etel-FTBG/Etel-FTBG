@@ -17,8 +17,7 @@ try {
         // ─── AUTHENTICATION ─────────────────────────────────────────
         
         case 'login':
-            // Local username/password login has been retired - EtelID SSO
-            // (admin_etelid_login below) is the only supported sign-in method.
+            // EtelID (below) is the only way in.
             jsonResponse(['success' => false, 'message' => 'Local login has been disabled. Please sign in with EtelID.'], 403);
             break;
 
@@ -38,7 +37,7 @@ try {
                 jsonResponse(['success' => false, 'message' => 'Enter your EtelID and password'], 400);
             }
 
-            if (!checkRateLimit('madeya_admin_etelid_' . getClientIP(), 5, 900)) {
+            if (!checkRateLimit('madeya_admin_etelid', 5, 900, $identifier)) {
                 jsonResponse(['success' => false, 'message' => 'Too many attempts. Try again in 15 minutes.'], 429);
             }
 
@@ -47,6 +46,7 @@ try {
             if (isset($auth['error'])) {
                 jsonResponse(['success' => false, 'message' => $auth['error'], 'requires_2fa' => !empty($auth['requires_2fa'])], 401);
             }
+            clearRateLimit('madeya_admin_etelid', $identifier);
             $member = $auth['member'];
 
             require_once __DIR__ . '/../includes/admin_etelid_finish.php';
@@ -64,13 +64,14 @@ try {
             if (!preg_match('/^[a-f0-9]{64}$/', $code) || !preg_match('/^[A-Za-z0-9_-]{16,64}$/', $state)) {
                 jsonResponse(['success' => false, 'message' => 'Sign-in expired. Please try again.'], 400);
             }
-            if (!checkRateLimit('madeya_admin_etelid_sso_' . getClientIP(), 10, 900)) {
+            if (!checkRateLimit('madeya_admin_etelid_sso', 10, 900)) {
                 jsonResponse(['success' => false, 'message' => 'Too many attempts. Try again in 15 minutes.'], 429);
             }
             $auth = etelid_bridge_sso_redeem($code, $state, 'madeya-admin');
             if (isset($auth['error'])) {
                 jsonResponse(['success' => false, 'message' => $auth['error']], 401);
             }
+            clearRateLimit('madeya_admin_etelid_sso');
             madeya_admin_etelid_finish($auth['member']);
             break;
 

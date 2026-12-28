@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/queue_logic.php';
 require_once __DIR__ . '/../includes/stations.php';
+require_once __DIR__ . '/../includes/import_logic.php';
 require_once __DIR__ . '/../includes/driver_account.php';
 require_once __DIR__ . '/../includes/site_content.php';
 
@@ -84,21 +85,19 @@ try {
             break;
             
         case 'register':
-            $plate = sanitize($_POST['plate_number'] ?? '');
+            // Signed-in staff only; the car always goes to the station of the sign-in.
+            requireControllerAuth();
+            $controllerId = (int)$_SESSION['controller_id'];
+            $plate = $_POST['plate_number'] ?? '';
             $vehicleTypeId = (int)($_POST['vehicle_type_id'] ?? 0);
             $driverName = sanitize($_POST['driver_name'] ?? '');
             $driverPhone = sanitize($_POST['driver_phone'] ?? '');
-            $controllerId = (int)($_POST['controller_id'] ?? 1);
 
-            $closed = madeyaDayClosed($controllerId);
-            $result = $closed ? madeyaDayClosedResult($closed) : madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverName, $driverPhone);
-            if (!empty($result['success'])) madeyaFuelAlertCheck($controllerId);
-
-            // Remember this phone -> plate/type association so a future
-            // NFC tap of this same driver's card can auto-register them
-            // without the controller re-typing anything.
-            if (!empty($driverPhone) && !empty($vehicleTypeId)) {
-                madeyaRememberDriverVehicle($driverPhone, $plate, $vehicleTypeId, $driverName);
+            $result = madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverName, $driverPhone, $_POST['confirm_plate'] ?? '', madeyaStaffFromSession());
+            if (!empty($result['success'])) {
+                madeyaFuelAlertCheck($controllerId);
+                // Remember this phone -> plate, so a later NFC tap of this driver's card can add the car.
+                if ($driverPhone !== '') madeyaRememberDriverVehicle($driverPhone, $result['data']['plate_number'], $vehicleTypeId, $driverName);
             }
 
             $httpCode = isset($result['http_code']) ? $result['http_code'] : 200;
@@ -278,7 +277,7 @@ try {
             if (empty($identifier) || empty($password)) {
                 jsonResponse(['success' => false, 'message' => 'Enter your EtelID and password'], 400);
             }
-            if (!checkRateLimit('madeya_driver_etelid_' . getClientIP(), 8, 900)) {
+            if (!checkRateLimit('madeya_driver_etelid', 8, 900, $identifier)) {
                 jsonResponse(['success' => false, 'message' => 'Too many attempts. Try again in 15 minutes.'], 429);
             }
             $totp = isset($_POST['totp_code']) ? trim((string)$_POST['totp_code']) : '';
@@ -286,6 +285,7 @@ try {
             if (isset($auth['error'])) {
                 jsonResponse(['success' => false, 'message' => $auth['error'], 'requires_2fa' => !empty($auth['requires_2fa'])], 401);
             }
+            clearRateLimit('madeya_driver_etelid', $identifier);
             $m = $auth['member'];
             if (session_status() === PHP_SESSION_ACTIVE) session_regenerate_id(true);
             $_SESSION['driver_member'] = ['name' => (string)($m['full_name'] ?? ''), 'phone' => (string)($m['phone'] ?? '')];
@@ -396,7 +396,7 @@ try {
                 jsonResponse(['success' => false, 'message' => 'Enter your EtelID and password'], 400);
             }
 
-            if (!checkRateLimit('madeya_ctrl_etelid_' . getClientIP(), 5, 900)) {
+            if (!checkRateLimit('madeya_ctrl_etelid', 5, 900, $identifier)) {
                 jsonResponse(['success' => false, 'message' => 'Too many attempts. Try again in 15 minutes.'], 429);
             }
 
@@ -405,6 +405,7 @@ try {
             if (isset($auth['error'])) {
                 jsonResponse(['success' => false, 'message' => $auth['error'], 'requires_2fa' => !empty($auth['requires_2fa'])], 401);
             }
+            clearRateLimit('madeya_ctrl_etelid', $identifier);
             $member = $auth['member'];
 
             // Match on the last 9 digits, not an exact string - a
@@ -643,145 +644,12 @@ try {
             
         case 'bulk_import':
             requireControllerAuth();
-            
-            $plates = $_POST['plates'] ?? '';
             $vehicleTypeId = (int)($_POST['vehicle_type_id'] ?? 0);
-            $controllerId = $_SESSION['controller_id'];
-            
-            if (empty($plates) || !$vehicleTypeId) {
-                jsonResponse(['success' => false, 'message' => 'Missing required fields'], 400);
-            }
-            if ($dc = madeyaDayClosed($controllerId)) { $r = madeyaDayClosedResult($dc); $hc = $r['http_code']; unset($r['http_code']); jsonResponse($r, $hc); }
-
-            if (!madeyaVehicleTypeAllowed($controllerId, $vehicleTypeId)) {
-                jsonResponse(['success' => false, 'message' => 'This vehicle type is not served at this station today.', 'code' => 'TYPE_NOT_ALLOWED'], 400);
-            }
-
-            // sanitize() each plate the same way the manual 'register'
-            // action already does - bulk_import previously only trimmed,
-            // so a plate containing raw HTML could be stored unescaped
-            // and later rendered unescaped on the public driver pages
-            // (check_position / driver_active_queue).
-            $plateArray = array_filter(array_map(fn($p) => sanitize(trim($p)), explode("\n", $plates)));
-            
-            if (empty($plateArray)) {
-                jsonResponse(['success' => false, 'message' => 'No valid plates provided'], 400);
-            }
-            
-            // Get next position (continue from max across ALL batches for this controller+type)
-            $maxPos = db()->fetchOne(
-                "SELECT COALESCE(MAX(position), 0) as max_pos FROM queue 
-                 WHERE controller_id = ? AND vehicle_type_id = ? AND status = 'queued'",
-                [$controllerId, $vehicleTypeId]
-            );
-            $nextPosition = $maxPos['max_pos'];
-            
-            // Get next batch_id — each import file gets its own batch so it groups onto one page
-            $maxBatch = db()->fetchOne(
-                "SELECT COALESCE(MAX(batch_id), 0) as max_batch FROM queue 
-                 WHERE controller_id = ? AND status = 'queued'",
-                [$controllerId]
-            );
-            $batchId = (int)$maxBatch['max_batch'] + 1;
-            
-            $imported = 0;
-            $skipped = 0;
-            $skippedServed = 0;
-            $skippedParity = 0;
-            $skippedWrongType = 0;
-
-            // Fetched once here rather than per-plate inside the loop below.
-            $controllerParityRow = db()->fetchOne("SELECT odd_even_rule FROM controllers WHERE id = ?", [$controllerId]);
-            $stationRule = $controllerParityRow['odd_even_rule'] ?? 'all';
-
-            db()->beginTransaction();
-
-            try {
-                foreach ($plateArray as $plate) {
-                    $plate = trim($plate);
-                    if (empty($plate)) continue;
-
-                    // Check if already in queue
-                    $existing = db()->fetchOne(
-                        "SELECT id FROM queue WHERE plate_number = ? AND status = 'queued'",
-                        [$plate]
-                    );
-
-                    if ($existing) {
-                        $skipped++;
-                        continue;
-                    }
-
-                    if (!empty($stationRule) && $stationRule !== 'all') {
-                        $isOdd = isOddPlate($plate);
-                        if ($isOdd !== null) {
-                            $plateParity = $isOdd ? 'odd' : 'even';
-                            if ($plateParity !== $stationRule) {
-                                $skipped++;
-                                $skippedParity++;
-                                continue;
-                            }
-                        }
-                    }
-
-                    $ownerRow = madeyaPlateOwner(strtoupper($plate));
-                    if ($ownerRow && (int)$ownerRow['vehicle_type_id'] !== (int)$vehicleTypeId) {
-                        $skipped++;
-                        $skippedWrongType++;
-                        continue;
-                    }
-
-                    if (madeyaServedTodayConflict($plate, $vehicleTypeId)) {
-                        $skipped++;
-                        $skippedServed++;
-                        continue;
-                    }
-
-                    $nextPosition++;
-                    $token = strtoupper(substr(md5(uniqid() . $plate), 0, 8));
-                    $parity = isOddPlate($plate);
-                    $parityStr = $parity === true ? 'odd' : ($parity === false ? 'even' : '');
-                    
-                    db()->insert('queue', [
-                        'controller_id' => $controllerId,
-                        'vehicle_type_id' => $vehicleTypeId,
-                        'plate_number' => $plate,
-                        'plate_parity' => $parityStr,
-                        'token' => $token,
-                        'position' => $nextPosition,
-                        'queue_type' => 'normal',
-                        'status' => 'queued',
-                        'batch_id' => $batchId
-                    ]);
-                    madeyaPlateRemember(strtoupper($plate), $vehicleTypeId, $controllerId);
-                    
-                    $imported++;
-                }
-                
-                db()->commit();
-
-                $skipDetail = [];
-                if ($skippedServed) $skipDetail[] = "$skippedServed already served today";
-                if ($skippedParity) $skipDetail[] = "$skippedParity wrong parity";
-                if ($skippedWrongType) $skipDetail[] = "$skippedWrongType plate(s) belong to another vehicle type";
-                $skipMsg = $skipDetail ? ' (' . implode(', ', $skipDetail) . ')' : '';
-
-                jsonResponse([
-                    'success' => true,
-                    'message' => "Imported: $imported, Skipped: $skipped{$skipMsg}",
-                    'imported' => $imported,
-                    'skipped' => $skipped,
-                    'skipped_served_today' => $skippedServed,
-                    'skipped_parity' => $skippedParity,
-                    'skipped_wrong_type' => $skippedWrongType,
-                    'batch_id' => $batchId
-                ]);
-                
-            } catch (Exception $e) {
-                db()->rollback();
-                error_log("bulk_import failed: " . $e->getMessage());
-                jsonResponse(['success' => false, 'message' => 'Import failed. Please try again.'], 500);
-            }
+            if (empty($_POST['plates']) || !$vehicleTypeId) jsonResponse(['success' => false, 'message' => 'Missing required fields'], 400);
+            $result = madeyaBulkImport((int)$_SESSION['controller_id'], $vehicleTypeId, $_POST['plates'], $_POST['confirm_plates'] ?? '', madeyaStaffFromSession());
+            $httpCode = $result['http_code'] ?? 200;
+            unset($result['http_code']);
+            jsonResponse($result, $httpCode);
             break;
 
         case 'clear_queue':
@@ -871,78 +739,11 @@ try {
 
         case 'check_import':
             requireControllerAuth();
-            $controllerId = $_SESSION['controller_id'];
-            $rawPlates = $_POST['plates'] ?? '';
-            if (!$rawPlates) jsonResponse(['success' => false, 'message' => 'No plates provided'], 400);
-
-            // Parse and normalise
-            $lines = preg_split('/[\r\n,;]+/', $rawPlates);
-            $allPlates = [];
-            foreach ($lines as $line) {
-                $p = strtoupper(trim(preg_replace('/[^A-Z0-9\-]/', '', strtoupper(trim($line)))));
-                if (strlen($p) >= 2) $allPlates[] = $p;
-            }
-
-            // Duplicates within the file
-            $counts = array_count_values($allPlates);
-            $inFileDups = array_keys(array_filter($counts, fn($c) => $c > 1));
-
-            // Unique set to check against DB
-            $unique = array_values(array_unique($allPlates));
-            if (empty($unique)) jsonResponse(['success' => false, 'message' => 'No valid plates found'], 400);
-
-            // Build placeholders
-            $ph = implode(',', array_fill(0, count($unique), '?'));
-
-            // Already in queue
-            $qRows = db()->fetchAll(
-                "SELECT plate_number FROM queue WHERE controller_id = ? AND status = 'queued' AND UPPER(plate_number) IN ($ph)",
-                array_merge([$controllerId], $unique)
-            );
-            $inQueue = array_column($qRows, 'plate_number');
-
-            // Fuelled recently: still inside the vehicle type's day limit (default 1 day = today only)
-            $impType = (int)($_POST['vehicle_type_id'] ?? 0);
-            $limitN  = $impType ? madeyaFuelLimitDays($impType) : 1;
-            $inReport = [];
-            if ($limitN > 0) {
-                $since = date('Y-m-d', strtotime('-' . ($limitN - 1) . ' days'));
-                $rRows = db()->fetchAll(
-                    "SELECT DISTINCT plate_number FROM report WHERE report_date >= ? AND report_date <= ?" . ($impType ? " AND vehicle_type_id = ?" : "") . " AND UPPER(plate_number) IN ($ph)",
-                    array_merge([$since, date('Y-m-d')], $impType ? [$impType] : [], $unique)
-                );
-                $inReport = array_column($rRows, 'plate_number');
-            }
-
-            // Plates whose first registration was under a DIFFERENT vehicle type
-            $wrongType = [];
-            if ($impType) {
-                ensurePlateRegistry();
-                $vmap = []; $allV = [];
-                foreach ($unique as $pl) { foreach (madeyaPlateVariants($pl) as $vv) { $vmap[$vv][] = $pl; $allV[$vv] = true; } }
-                $allV = array_keys($allV);
-                if ($allV) {
-                    $phV = implode(',', array_fill(0, count($allV), '?'));
-                    foreach (db()->fetchAll("SELECT plate_number FROM plate_registry WHERE vehicle_type_id <> ? AND plate_number IN ($phV)", array_merge([$impType], $allV)) as $wr) {
-                        foreach ($vmap[$wr['plate_number']] ?? [] as $pl) $wrongType[$pl] = $pl;
-                    }
-                }
-                $wrongType = array_values($wrongType);
-            }
-
-            // Clean = unique, not in queue, not in report
-            $blocked = array_unique(array_merge(array_map('strtoupper', $inQueue), array_map('strtoupper', $inReport), array_map('strtoupper', $wrongType), $inFileDups));
-            $clean = array_values(array_filter($unique, fn($p) => !in_array(strtoupper($p), $blocked)));
-
-            jsonResponse([
-                'success'    => true,
-                'total'      => count($unique),
-                'in_file'    => array_values($inFileDups),
-                'in_queue'   => array_values($inQueue),
-                'in_report'  => array_values($inReport),
-                'wrong_type' => array_values($wrongType),
-                'clean'      => $clean,
-            ]);
+            if (empty($_POST['plates'])) jsonResponse(['success' => false, 'message' => 'No plates provided'], 400);
+            $result = madeyaImportCheck((int)($_POST['vehicle_type_id'] ?? 0), $_POST['plates'], !empty($_POST['confirm_ui']));
+            $httpCode = $result['http_code'] ?? 200;
+            unset($result['http_code']);
+            jsonResponse($result, $httpCode);
             break;
 
         case 'get_report':

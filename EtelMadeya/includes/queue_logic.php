@@ -10,6 +10,9 @@
 // duplicating them - both a manual and a tap-triggered registration
 // must be held to the exact same rules.
 
+require_once __DIR__ . '/stations.php';
+require_once __DIR__ . '/plate_twins.php';
+
 // No rows in controller_vehicle_types for this controller = unrestricted.
 function madeyaVehicleTypeAllowed($controllerId, $vehicleTypeId) {
     $rows = db()->fetchAll(
@@ -52,12 +55,14 @@ function madeyaServedTodayConflict($plate, $vehicleTypeId) {
     if ($n === 0) return null;
     $today = date('Y-m-d');
     $since = date('Y-m-d', strtotime("-" . ($n - 1) . " days"));
+    $forms = madeyaPlateForms($plate);
+    $ph = implode(',', array_fill(0, count($forms), '?'));
     $row = db()->fetchOne(
         "SELECT r.served_at, r.report_date, c.station_name FROM report r
          JOIN controllers c ON c.id = r.controller_id
-         WHERE r.plate_number = ? AND r.vehicle_type_id = ? AND r.report_date >= ? AND r.report_date <= ?
+         WHERE r.plate_number IN ($ph) AND r.vehicle_type_id = ? AND r.report_date >= ? AND r.report_date <= ?
          ORDER BY r.served_at DESC LIMIT 1",
-        [$plate, $vehicleTypeId, $since, $today]
+        array_merge($forms, [$vehicleTypeId, $since, $today])
     );
     if (!$row) return null;
     $row['last_date']     = $row['report_date'];
@@ -75,10 +80,16 @@ function madeyaServedTodayConflict($plate, $vehicleTypeId) {
  * what the original inline 'register' action used to send for each
  * case, so behavior for the manual endpoint is unchanged.
  */
-function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverName, $driverPhone) {
-    if (empty($plate) || !$vehicleTypeId) {
+function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverName, $driverPhone, $confirmPlate = '', $staff = null) {
+    if ($closed = madeyaDayClosed($controllerId)) return madeyaDayClosedResult($closed);
+    $plate = madeyaPlateClean($plate);
+    if ($plate === '' || !$vehicleTypeId) {
         return ['success' => false, 'message' => 'Missing required fields', 'http_code' => 400];
     }
+    if (strlen($plate) > 20) {
+        return ['success' => false, 'message' => 'Check the plate number: it is too long.', 'http_code' => 400];
+    }
+    madeyaPrepareRegister();
 
     if (!madeyaVehicleTypeAllowed($controllerId, $vehicleTypeId)) {
         return ['success' => false, 'message' => 'This vehicle type is not served at this station today.', 'code' => 'TYPE_NOT_ALLOWED', 'http_code' => 400];
@@ -91,7 +102,7 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
     }
 
     // A plate belongs to the vehicle type it was FIRST registered under (category + region + number).
-    $plateOwner = madeyaPlateOwner($plate);
+    $plateOwner = madeyaPlateOwnerAny($plate);
     if ($plateOwner && (int)$plateOwner['vehicle_type_id'] !== (int)$vehicleTypeId) {
         return madeyaWrongTypeResult($plate, $plateOwner, $vehicleTypeId);
     }
@@ -108,6 +119,8 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
     // transaction's own SELECT ... FOR UPDATE for the same plate blocks
     // until this one commits or rolls back, serializing the two calls
     // instead of letting both pass the check.
+    $forms = madeyaPlateForms($plate);
+    $ph = implode(',', array_fill(0, count($forms), '?'));
     db()->beginTransaction();
     try {
         $existing = db()->fetchOne(
@@ -115,8 +128,8 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
              FROM queue q
              LEFT JOIN vehicle_types vt ON vt.id = q.vehicle_type_id
              LEFT JOIN controllers c ON c.id = q.controller_id
-             WHERE q.plate_number = ? AND q.status = 'queued' FOR UPDATE",
-            [$plate]
+             WHERE q.plate_number IN ($ph) AND q.status = 'queued' FOR UPDATE",
+            $forms
         );
         if ($existing) {
             db()->commit();
@@ -167,6 +180,13 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
             ];
         }
 
+        // Same region + number with another category: staff look at the car and confirm. Only a confirm of THIS plate counts.
+        $others = madeyaTwinCars($plate, $vehicleTypeId);
+        if ($others && (!$staff || madeyaPlateClean($confirmPlate) !== $plate)) {
+            db()->commit();
+            return madeyaNeedsConfirmResult([['plate' => $plate, 'others' => $others]]);
+        }
+
         $maxPos = db()->fetchOne(
             "SELECT COALESCE(MAX(position), 0) as max_pos FROM queue
              WHERE controller_id = ? AND vehicle_type_id = ? AND status = 'queued'",
@@ -201,6 +221,7 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
         ]);
 
         madeyaPlateRemember($plate, $vehicleTypeId, $controllerId);
+        if ($others) madeyaSaveConfirm($id, $controllerId, $vehicleTypeId, $plate, $others, $staff);
 
         db()->commit();
 

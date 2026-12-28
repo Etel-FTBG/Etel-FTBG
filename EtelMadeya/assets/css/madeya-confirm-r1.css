@@ -1,0 +1,27 @@
+/* "Look at the car": same region and number, another plate category */
+.cf-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(6,18,48,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.cf-box{--cf-bg:#fff;--cf-tx:#061230;--cf-mt:#4a5470;--cf-line:#dfe3ec;--cf-tint:#FDF3D3;width:100%;max-width:440px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--cf-bg);color:var(--cf-tx);border-radius:18px;overflow:hidden;font-family:'Outfit','Noto Sans Ethiopic',sans-serif;font-size:16px;line-height:1.45}
+[data-mp-theme=dark] .cf-box{--cf-bg:#0d1b3f;--cf-tx:#f3f5fa;--cf-mt:#b9c2d8;--cf-line:#2b3a63;--cf-tint:#2C2715}
+.cf-box *{box-sizing:border-box}
+.cf-head{display:flex;align-items:center;gap:10px;padding:16px 18px;background:var(--cf-tint);font-size:20px;border-bottom:1px solid var(--cf-line)}
+.cf-head svg{flex:none;color:#8A6100}
+[data-mp-theme=dark] .cf-head svg{color:#F6C22B}
+.cf-body{padding:14px 18px;overflow-y:auto;min-height:0}
+.cf-body p{margin:0 0 12px;color:var(--cf-tx)}
+.cf-car{border:1.5px solid var(--cf-line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.cf-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 0}
+.cf-row small{font-size:14px;color:var(--cf-mt);min-width:84px}
+.cf-why{font-size:14px;color:var(--cf-mt);flex-basis:100%;overflow-wrap:anywhere}
+.cf-plate{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cf-plate .pl-chip,.cf-plate .pl-reg{font-size:14px}
+.cf-tick{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.cf-tick input{width:26px;height:26px;flex:none;margin:0;accent-color:#0F7552}
+.cf-note{font-size:14px}
+.cf-act{display:flex;flex-direction:column;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--cf-line)}
+.cf-act button{width:100%;border-radius:14px;font:600 17px/1.25 'Outfit','Noto Sans Ethiopic',sans-serif;cursor:pointer;padding:8px 14px}
+.cf-act .cf-yes{min-height:60px;border:0;background:#F6C22B;color:#061230}
+.cf-act .cf-no{min-height:52px;border:1.5px solid var(--cf-mt);background:transparent;color:var(--cf-tx)}
+.cf-act button:focus-visible,.cf-tick input:focus-visible{outline:3px solid #1E4FA8;outline-offset:2px}
+[data-mp-theme=dark] .cf-act button:focus-visible{outline-color:#9dbcff}
+.imp-badge.imp-badge-ask{background:#FDF3D3;color:#8A6100;border:1px solid #B8860B}
+.imp-clean-chip.imp-chip-ask{background:#FDF3D3;color:#8A6100;border-color:#B8860B}
