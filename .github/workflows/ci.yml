@@ -484,6 +484,7 @@ jobs:
           python3 delivery/tests/ci/check_driver_licence_doc.py
           python3 delivery/tests/ci/check_cash_received.py
           python3 delivery/tests/ci/check_driver_payout.py
+          python3 delivery/tests/ci/check_etel_app_icon.py
           python3 delivery/tests/ci/check_ride_i18n.py
           python3 delivery/tests/ci/check_ride_onboarding.py
           python3 delivery/tests/ci/check_driver_i18n.py
