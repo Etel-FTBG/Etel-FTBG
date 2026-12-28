@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/queue_logic.php';
 require_once __DIR__ . '/../includes/stations.php';
 require_once __DIR__ . '/../includes/import_logic.php';
+require_once __DIR__ . '/../includes/queue_view.php';
 require_once __DIR__ . '/../includes/driver_account.php';
 require_once __DIR__ . '/../includes/site_content.php';
 
@@ -35,53 +36,8 @@ try {
         // ─── DRIVER ENDPOINTS ───────────────────────────────────────
         
         case 'check_position':
-            if (!madeyaDriverAuthorized()) {
-                jsonResponse(['success' => false, 'code' => 'LOGIN_REQUIRED', 'message' => 'Please sign in with your EtelID to use this feature.'], 401);
-            }
-            $plate = sanitize($_GET['plate'] ?? '');
-            if (empty($plate)) {
-                jsonResponse(['success' => false, 'message' => 'Plate number required'], 400);
-            }
-            
-            // Public, unauthenticated lookup by plate - select explicit
-            // columns rather than q.* so driver_name/driver_phone (another
-            // person's PII, not shown by any caller of this action) are
-            // never sent back just because someone knows or guesses a
-            // plate number. Matches driver_active_queue's own column list.
-            $sql = "SELECT q.id, q.controller_id, q.vehicle_type_id, q.plate_number, q.plate_parity,
-                           q.token, q.position, q.queue_type, q.status, q.batch_id, q.registered_at,
-                           vt.name as vehicle_type_name, vt.name_am as vehicle_type_name_am,
-                           vt.icon, c.station_name, c.station_name as station_name_am
-                    FROM queue q
-                    JOIN vehicle_types vt ON q.vehicle_type_id = vt.id
-                    JOIN controllers c ON q.controller_id = c.id
-                    WHERE (q.plate_number = ? OR q.plate_number LIKE ?) AND q.status = 'queued'
-                    ORDER BY q.registered_at DESC LIMIT 1";
-            
-            // Plates are registered as "<category>-<digits>" (e.g. 1-06369); drivers type only the digits.
-            $like = ctype_digit($plate) ? ('%-' . $plate) : $plate;
-            $vehicle = db()->fetchOne($sql, [$plate, $like]);
-            
-            if (!$vehicle) {
-                jsonResponse(['success' => false, 'message' => 'Vehicle not found in queue']);
-            }
-            
-            // Count how many vehicles are ahead (same controller, lower batch first, then lower position)
-            $sql = "SELECT COUNT(*) as ahead FROM queue 
-                    WHERE controller_id = ? AND status = 'queued' AND queue_type = 'normal'
-                    AND (batch_id < ? OR (batch_id = ? AND position < ?))";
-            $ahead = db()->fetchOne($sql, [
-                $vehicle['controller_id'],
-                $vehicle['batch_id'],
-                $vehicle['batch_id'],
-                $vehicle['position']
-            ]);
-            
-            $vehicle['ahead'] = (int)$ahead['ahead'];
-            $vehicle['position'] = $vehicle['ahead'] + 1;
-            $vehicle['alert'] = $vehicle['ahead'] <= ALERT_THRESHOLD;
-            
-            jsonResponse(['success' => true, 'vehicle' => $vehicle]);
+            madeyaDriverGate();
+            madeyaCheckPosition(sanitize($_GET['plate'] ?? ''));
             break;
             
         case 'register':
@@ -198,73 +154,8 @@ try {
             break;
 
         case 'driver_active_queue':
-            if (!madeyaDriverAuthorized()) {
-                jsonResponse(['success' => false, 'code' => 'LOGIN_REQUIRED', 'message' => 'Please sign in with your EtelID to use this feature.'], 401);
-            }
-            // Drivers view the active queue for the controller where their plate is registered
-            $plate = sanitize($_GET['plate'] ?? '');
-            $controllerId = (int)($_GET['controller_id'] ?? 0);
-            
-            // If plate is provided, find which controller it belongs to
-            if (!empty($plate) && !$controllerId) {
-                $found = db()->fetchOne(
-                    "SELECT controller_id FROM queue WHERE plate_number = ? AND status = 'queued' LIMIT 1",
-                    [$plate]
-                );
-                if ($found) {
-                    $controllerId = (int)$found['controller_id'];
-                }
-            }
-            
-            if (!$controllerId) {
-                jsonResponse(['success' => false, 'message' => 'Could not find your station. Make sure your plate is registered.']);
-            }
-            
-            // Get controller/station info
-            $station = db()->fetchOne(
-                "SELECT id, station_name, station_address FROM controllers WHERE id = ?",
-                [$controllerId]
-            );
-            
-            // Get the full active queue for this controller, ordered by batch then position
-            $queue = db()->fetchAll(
-                "SELECT q.plate_number, q.position, q.queue_type, q.token, q.batch_id,
-                        q.registered_at, q.status,
-                        vt.name as vehicle_type_name, vt.name_am as vehicle_type_name_am, vt.icon
-                 FROM queue q
-                 JOIN vehicle_types vt ON q.vehicle_type_id = vt.id
-                 WHERE q.controller_id = ? AND q.status = 'queued' AND q.queue_type = 'normal'
-                 ORDER BY q.batch_id ASC, q.position ASC",
-                [$controllerId]
-            );
-            
-            // Add sequential display numbers
-            $seq = 1;
-            foreach ($queue as &$row) {
-                $row['display_position'] = $seq++;
-            }
-            unset($row);
-            
-            // Group by batch for page-based display
-            $pages = [];
-            foreach ($queue as $row) {
-                $bid = (int)($row['batch_id'] ?? 0);
-                if (!isset($pages[$bid])) {
-                    $pages[$bid] = [];
-                }
-                $pages[$bid][] = $row;
-            }
-            // Re-index pages to 1, 2, 3...
-            $pages = array_values($pages);
-            
-            jsonResponse([
-                'success' => true,
-                'station' => $station,
-                'queue' => $queue,
-                'pages' => $pages,
-                'total' => count($queue),
-                'total_pages' => count($pages)
-            ]);
+            madeyaDriverGate();
+            madeyaActiveQueue(sanitize($_GET['plate'] ?? ''), (int)($_GET['controller_id'] ?? 0), $_GET['list'] ?? 'normal');
             break;
             
         // ─── PUBLIC DRIVER SIGN-IN (EtelID) ─────────────────────────
@@ -294,67 +185,11 @@ try {
 
         // ─── DRIVER ACCOUNT (EtelID): saved vehicles + own fuel history ──────
         case 'driver_my_vehicles':
-            $key = madeyaMemberKey();
-            if ($key === '') jsonResponse(['success' => false, 'code' => 'NOT_SIGNED_IN', 'message' => 'Sign in with your EtelID to see your vehicles.'], 401);
-            ensureDriverVehicles();
-            $rows = db()->fetchAll("SELECT v.id, v.plate_number, v.vehicle_type_id, v.nickname, vt.name AS type_name, vt.name_am AS type_name_am, vt.icon
-                                    FROM driver_vehicles v JOIN vehicle_types vt ON vt.id = v.vehicle_type_id WHERE v.member_key = ? ORDER BY v.id ASC", [$key]);
-            foreach ($rows as &$v) {
-                $v['now'] = madeyaDriverQueueNow($v['plate_number']);
-                $v['status'] = madeyaDriverVehicleStatus($v['plate_number'], $v['vehicle_type_id']);
-            }
-            unset($v);
-            jsonResponse(['success' => true, 'vehicles' => $rows, 'max' => 5, 'name' => madeyaDriverMember()['name']]);
-            break;
-
         case 'driver_add_vehicle':
-            $key = madeyaMemberKey();
-            if ($key === '') jsonResponse(['success' => false, 'code' => 'NOT_SIGNED_IN', 'message' => 'Sign in with your EtelID first.'], 401);
-            ensureDriverVehicles();
-            $plate = strtoupper(trim(sanitize($_POST['plate_number'] ?? '')));
-            $typeId = (int)($_POST['vehicle_type_id'] ?? 0);
-            $nick = mb_substr(trim(sanitize($_POST['nickname'] ?? '')), 0, 40);
-            if (!preg_match('/^[1-5]-[A-Z]{2}-\d{1,8}$/', $plate)) jsonResponse(['success' => false, 'message' => 'Choose the plate category, the region and type the plate number.'], 400);
-            if (!db()->fetchOne("SELECT id FROM vehicle_types WHERE id = ? AND is_active = 1", [$typeId])) jsonResponse(['success' => false, 'message' => 'Choose the vehicle type.'], 400);
-            if (db()->count('driver_vehicles', 'member_key = ?', [$key]) >= 5) jsonResponse(['success' => false, 'message' => 'You can save up to 5 vehicles. Remove one first.'], 400);
-            $owner = madeyaPlateOwner($plate);
-            if ($owner && (int)$owner['vehicle_type_id'] !== $typeId) jsonResponse(['success' => false, 'message' => 'This plate was first registered as ' . ($owner['vehicle_type_name'] ?: 'another vehicle type') . '. Choose that type, or ask an admin to correct it.'], 409);
-            $vars = madeyaPlateVariants($plate);
-            $ph = implode(',', array_fill(0, count($vars), '?'));
-            $taken = db()->fetchOne("SELECT member_key FROM driver_vehicles WHERE plate_number IN ($ph)", $vars);
-            if ($taken) jsonResponse(['success' => false, 'message' => $taken['member_key'] === $key ? 'You already saved this plate.' : 'This plate is already saved by another driver account. If it is yours, ask a station controller or an admin to unlink it.'], 409);
-            db()->query("INSERT INTO driver_vehicles (member_key, plate_number, vehicle_type_id, nickname, created_at) VALUES (?,?,?,?,?)", [$key, $plate, $typeId, $nick !== '' ? $nick : null, date('Y-m-d H:i:s')]);
-            jsonResponse(['success' => true, 'message' => 'Vehicle saved']);
-            break;
-
         case 'driver_remove_vehicle':
-            $key = madeyaMemberKey();
-            if ($key === '') jsonResponse(['success' => false, 'code' => 'NOT_SIGNED_IN', 'message' => 'Sign in with your EtelID first.'], 401);
-            ensureDriverVehicles();
-            db()->query("DELETE FROM driver_vehicles WHERE id = ? AND member_key = ?", [(int)($_POST['id'] ?? 0), $key]);
-            jsonResponse(['success' => true, 'message' => 'Vehicle removed']);
-            break;
-
         case 'driver_fuel_history':
-            $key = madeyaMemberKey();
-            if ($key === '') jsonResponse(['success' => false, 'code' => 'NOT_SIGNED_IN', 'message' => 'Sign in with your EtelID first.'], 401);
-            ensureDriverVehicles(); ensureTankColumn();
-            $one = (int)($_GET['id'] ?? 0);
-            $mine = db()->fetchAll("SELECT id, plate_number FROM driver_vehicles WHERE member_key = ?" . ($one ? " AND id = ?" : ""), $one ? [$key, $one] : [$key]);
-            $vars = [];
-            foreach ($mine as $m) foreach (madeyaPlateVariants($m['plate_number']) as $x) $vars[] = $x;
-            $rows = []; $tot = ['fills' => 0, 'liters' => 0.0, 'month_liters' => 0.0];
-            if ($vars) {
-                $ph = implode(',', array_fill(0, count($vars), '?'));
-                $rows = db()->fetchAll("SELECT r.report_date, r.served_at, UPPER(r.plate_number) AS plate_number, c.station_name, vt.name AS type_name,
-                                               COALESCE(NULLIF(r.fuel_amount_liters,0), vt.tank_liters) AS liters
-                                        FROM report r JOIN controllers c ON c.id = r.controller_id JOIN vehicle_types vt ON vt.id = r.vehicle_type_id
-                                        WHERE UPPER(r.plate_number) IN ($ph) ORDER BY r.report_date DESC, r.id DESC LIMIT 100", $vars);
-                $month = date('Y-m');
-                foreach ($rows as $r) { $tot['fills']++; $tot['liters'] += (float)$r['liters']; if (substr($r['report_date'], 0, 7) === $month) $tot['month_liters'] += (float)$r['liters']; }
-            }
-            $tot['liters'] = round($tot['liters'], 1); $tot['month_liters'] = round($tot['month_liters'], 1);
-            jsonResponse(['success' => true, 'history' => $rows, 'totals' => $tot]);
+            require_once __DIR__ . '/../includes/driver_actions.php';
+            madeyaDriverAction($action);
             break;
 
         case 'driver_logout':
@@ -496,32 +331,7 @@ try {
             $vehicleTypeId = (int)($_GET['vehicle_type_id'] ?? 0);
             $queueType = $_GET['queue_type'] ?? 'normal';
             
-            $sql = "SELECT q.*, vt.name as vehicle_type_name, vt.name_am as vehicle_type_name_am, vt.icon
-                    FROM queue q
-                    JOIN vehicle_types vt ON q.vehicle_type_id = vt.id
-                    WHERE q.controller_id = ? AND q.status = 'queued'";
-            $params = [$controllerId];
-            
-            if ($vehicleTypeId > 0) {
-                $sql .= " AND q.vehicle_type_id = ?";
-                $params[] = $vehicleTypeId;
-            }
-            
-            if ($queueType !== 'all') {
-                $sql .= " AND q.queue_type = ?";
-                $params[] = $queueType;
-            }
-            
-            $sql .= " ORDER BY q.batch_id ASC, q.position ASC";
-            
-            $queue = db()->fetchAll($sql, $params);
-            
-            // Assign sequential display numbers (1, 2, 3...) regardless of DB position gaps
-            $seq = 1;
-            foreach ($queue as &$row) {
-                $row['display_position'] = $seq++;
-            }
-            unset($row);
+            $queue = madeyaStaffQueue($controllerId, $vehicleTypeId, $queueType);
             
             jsonResponse(['success' => true, 'queue' => $queue, 'count' => count($queue)]);
             break;

@@ -81,7 +81,6 @@ function getHomePage() {
                         <li data-t="Controller registers your vehicle|ተቆጣጣሪው ተሽከርካሪዎን ያስመዝግባል">Controller registers your vehicle</li>
                         <li data-t="You receive your queue position|የወረፋ ቦታዎን ይቀበላሉ">You receive your queue position</li>
                         <li data-t="Check your position anytime|ቦታዎን በማንኛውም ጊዜ ያረጋግጡ">Check your position anytime</li>
-                        <li data-t="Get notified when your turn is near|ተራዎ ሲቀርብ ማሳወቂያ ይደርስዎታል">Get notified when your turn is near</li>
                     </ol>
                 </div>
                 
@@ -162,7 +161,6 @@ function getAboutPage() {
                         <li>✅ Real-time queue position tracking</li>
                         <li>✅ Fair queue management</li>
                         <li>✅ Multiple vehicle type support</li>
-                        <li>✅ SMS/Alert notifications</li>
                         <li>✅ Bilingual support (English & Amharic)</li>
                     </ul>
                 </div>
@@ -176,179 +174,6 @@ function getAboutPage() {
             </div>
         </div>
     `;
-}
-
-// ─── API FUNCTIONS ──────────────────────────────────────────────────
-async function checkPosition(event) {
-    event.preventDefault();
-    
-    const plate = document.getElementById('checkPlate').value.trim();
-    const resultDiv = document.getElementById('positionResult');
-    
-    resultDiv.innerHTML = '<div class="card"><p style="text-align:center;">Loading...</p></div>';
-    
-    try {
-        const response = await fetch(`${API}&action=check_position&plate=${encodeURIComponent(plate)}`);
-        const data = await response.json();
-        if (window.madHandleAuth && madHandleAuth(data)) { resultDiv.innerHTML = ''; return; }
-        
-        if (data.success) {
-            const v = data.vehicle;
-            let html = `
-                <div class="card">
-                    <div class="position-result">
-                        <h2>Your Position</h2>
-                        <div class="position-number">#${v.position}</div>
-                        <p class="position-label">${v.ahead} vehicles ahead of you</p>
-                        
-                        ${v.alert ? '<div class="alert alert-warning">⚠️ Your turn is coming soon! Please be ready.</div>' : ''}
-                        
-                        <div class="vehicle-info">
-                            <p><strong>Plate:</strong> ${plateHtml(v.plate_number)}</p>
-                            <p><strong>Vehicle Type:</strong> ${escHtml(v.vehicle_type_name)} (${escHtml(v.vehicle_type_name_am)})</p>
-                            <p><strong>Queue Type:</strong> ${escHtml(v.queue_type.toUpperCase())}</p>
-                            <p><strong>Token:</strong> ${escHtml(v.token)}</p>
-                            <p><strong>Station:</strong> ${escHtml(v.station_name)}</p>
-                        </div>
-                        
-                        <button onclick="checkPosition(event)" class="btn btn-primary">${ICONS.refresh} Refresh</button>
-                    </div>
-                </div>
-            `;
-            resultDiv.innerHTML = html;
-            
-            // Now load the active queue for this driver's controller
-            loadActiveQueue(v.controller_id, v.plate_number);
-        } else {
-            resultDiv.innerHTML = `
-                <div class="card">
-                    <div class="alert alert-warning">
-                        ${ICONS.error} ${escHtml(data.message || 'Vehicle not found in queue')}
-                    </div>
-                </div>
-            `;
-        }
-    } catch (error) {
-        resultDiv.innerHTML = `
-            <div class="card">
-                <div class="alert alert-warning">
-                    ${ICONS.error} Error checking position. Please try again.
-                </div>
-            </div>
-        `;
-    }
-}
-
-// ─── ACTIVE QUEUE VIEW FOR DRIVERS ──────────────────────────────────
-let driverQueuePage = 1;
-let driverQueuePages = [];
-
-async function loadActiveQueue(controllerId, myPlate) {
-    const container = document.getElementById('positionResult');
-    
-    // Add a loading section below the position card
-    const queueSection = document.createElement('div');
-    queueSection.id = 'activeQueueSection';
-    queueSection.innerHTML = '<div class="card"><p style="text-align:center;">Loading active queue...</p></div>';
-    container.appendChild(queueSection);
-    
-    try {
-        const response = await fetch(`${API}&action=driver_active_queue&controller_id=${controllerId}`);
-        const data = await response.json();
-        if (window.madHandleAuth && madHandleAuth(data)) { return; }
-        
-        if (data.success && data.queue.length > 0) {
-            driverQueuePages = data.pages || [data.queue];
-            driverQueuePage = 1;
-            
-            // Find which page the driver's plate is on
-            const myPlateUpper = myPlate.toUpperCase();
-            for (let i = 0; i < driverQueuePages.length; i++) {
-                const found = driverQueuePages[i].some(v => v.plate_number.toUpperCase() === myPlateUpper);
-                if (found) {
-                    driverQueuePage = i + 1;
-                    break;
-                }
-            }
-            
-            renderDriverQueue(myPlate, data.station);
-        } else {
-            queueSection.innerHTML = '';
-        }
-    } catch (error) {
-        console.error('Error loading active queue:', error);
-        document.getElementById('activeQueueSection').innerHTML = '';
-    }
-}
-
-function renderDriverQueue(myPlate, station) {
-    const section = document.getElementById('activeQueueSection');
-    if (!section) return;
-    
-    const totalPages = driverQueuePages.length;
-    const pageData = driverQueuePages[driverQueuePage - 1] || [];
-    const myPlateUpper = myPlate.toUpperCase();
-    const stationName = station ? station.station_name : 'Station';
-    
-    let tableRows = pageData.map(v => {
-        const isMe = v.plate_number.toUpperCase() === myPlateUpper;
-        const rowClass = isMe ? 'style="background: rgba(212,175,55,0.25); font-weight: bold;"' : '';
-        const marker = isMe ? ' ← YOU' : '';
-        return `<tr ${rowClass}>
-            <td>#${escHtml(v.display_position)}</td>
-            <td>${plateHtml(v.plate_number)}${marker}</td>
-            <td>${vehPic(v.icon, v.vehicle_type_name, 26)} ${escHtml(v.vehicle_type_name)}</td>
-            <td>${escHtml(v.queue_type.toUpperCase())}</td>
-        </tr>`;
-    }).join('');
-    
-    // Build page nav
-    let pageNav = '';
-    if (totalPages > 1) {
-        let buttons = '';
-        for (let i = 1; i <= totalPages; i++) {
-            const active = i === driverQueuePage ? 'background: var(--gold, #d4af37); color: #000;' : '';
-            buttons += `<button onclick="goDriverPage(${i}, '${myPlate.replace(/'/g, "\\'")}')" 
-                         style="padding: 6px 14px; margin: 2px; border: 1px solid var(--gold, #d4af37); 
-                                border-radius: 6px; cursor: pointer; ${active}">${i}</button>`;
-        }
-        pageNav = `<div style="text-align: center; margin-top: 12px;">
-            <strong>Import Page:</strong> ${buttons}
-            <div style="margin-top: 6px; font-size: 0.85em; opacity: 0.7;">
-                Page ${driverQueuePage} of ${totalPages} — ${pageData.length} vehicles on this page
-            </div>
-        </div>`;
-    }
-    
-    section.innerHTML = `
-        <div class="card" style="margin-top: 16px;">
-            <h2 class="card-title" data-t="Active Queue — ${escHtml(stationName)}|ንቁ ወረፋ — ${escHtml(stationName)}">
-                Active Queue — ${escHtml(stationName)}
-            </h2>
-            <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.95em;">
-                    <thead>
-                        <tr style="border-bottom: 2px solid var(--gold, #d4af37);">
-                            <th style="padding: 8px; text-align: left;">#</th>
-                            <th style="padding: 8px; text-align: left;">Plate</th>
-                            <th style="padding: 8px; text-align: left;">Type</th>
-                            <th style="padding: 8px; text-align: left;">Queue</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${tableRows}
-                    </tbody>
-                </table>
-            </div>
-            ${pageNav}
-        </div>
-    `;
-}
-
-function goDriverPage(page, myPlate) {
-    driverQueuePage = page;
-    // Re-read station from the existing section context
-    renderDriverQueue(myPlate, null);
 }
 
 // ─── LANGUAGE TOGGLE ────────────────────────────────────────────────
