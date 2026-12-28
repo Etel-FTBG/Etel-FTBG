@@ -3938,6 +3938,18 @@ case 'customer_confirm_arrival': {
     break;
 }
 
+case 'driver_cash_received': {
+    // POST: ride_id   The driver finishes a CASH trip himself after End trip (lib/ride_cash_received.php explains the rules and the safeguards).
+    rides_require_onboarded($pdo, $u['id']);
+    $rid = isset($body['ride_id']) ? intval($body['ride_id']) : 0;
+    if ($rid <= 0) fail('ride_id required');
+    require_once __DIR__ . '/../lib/ride_cash_received.php';
+    $cr = rides_driver_cash_received($pdo, $u['id'], $rid);
+    if (!$cr['ok']) fail($cr['message'], $cr['code']);
+    ok(array('completed' => true, 'fare_paid' => $cr['fare'], 'already' => !empty($cr['already'])));
+    break;
+}
+
 case 'driver_complete_ride': {
     // Previously this completed the ride and credited driver earnings
     // immediately, with no passenger confirmation at all - unlike

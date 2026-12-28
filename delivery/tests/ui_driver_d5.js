@@ -2,7 +2,7 @@
 //   node delivery/tests/ui_driver_d5.js          ETEL_ROOT=/older/checkout node delivery/tests/ui_driver_d5.js   (fails on the old code)
 // At 360/390/430 wide, light and dark, English and Amharic, with a running trip and a billed trip:
 //  On the trip: To <drop-off>, Time / Distance / Price now (gold), waiting row, fare details, Call / Message / Cancel, ONE gold End trip; the old card is hidden
-//  Billed: Collect ETB x cash (or Waiting for <name> to pay), the trip price, You keep (no percent), no Cash received button (the rider confirms the payment)
+//  Billed: Collect ETB x cash + ONE gold "Cash received" button (or Waiting for <name> to pay, no button), the trip price, You keep (no percent)
 //  buttons press the real functions, text 13px+, targets 44px+, contrast, no sideways scroll, no page errors
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
@@ -19,6 +19,9 @@ async function load(b, HOST, W, theme, lang, debt, opts) {
     if (a === 'get_patch_info') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: { version: 'v27' } }) });
     if (a === 'driver_get_commission') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: { rate: 0.05, phase: 'standard', ends_on: '', standard_rate: 0.05 } }) });
     if (a === 'driver_get_debt') { if (opts.fail) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"success":false}' }); return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: debt }) }); }
+    if (a === 'driver_cash_received') { const c = p.__cash || (p.__cash = { mode: 'ok', calls: [] }); try { c.calls.push(JSON.parse(r.request().postData() || '{}')); } catch (e) {}
+      if (c.mode === 'ok') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: { completed: true, fare_paid: 325, already: false } }) });
+      return r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ success: false, message: c.msg || 'This fare is above the review limit, so the office will check it first. You do not need to do anything.' }) }); }
     r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: {} }) }); });
   await p.goto(HOST + '/delivery/driver/index.html', { waitUntil: 'load' }); await p.waitForTimeout(opts.wait || 3500);
   await p.evaluate(th => { document.body.classList.toggle('light-mode', th === 'light'); document.documentElement.setAttribute('data-etel-theme', th); }, theme);
@@ -36,7 +39,7 @@ const RIDE = { id: 88, status: 'in_progress', passenger_name: 'Selam Bekele', pa
   await new Promise(r => srv.listen(0, r)); const HOST = 'http://127.0.0.1:' + srv.address().port; const b = await chromium.launch();
   const idx = fs.readFileSync(path.join(D, 'delivery/driver/index.html'), 'utf8');
   t('driver/index.html loads driver-ontrip.css and driver-ontrip.js', /driver-ontrip\.css/.test(idx) && /driver-ontrip\.js/.test(idx));
-  for (const W of (process.env.ONE ? [390] : [360, 390, 430])) for (const theme of (process.env.ONE ? ['light'] : ['light', 'dark'])) for (const lang of (process.env.ONE ? ['en'] : ['en', 'am'])) {
+  for (const W of (process.env.ONE ? [390] : [360, 390, 430])) for (const theme of (process.env.ONE ? [process.env.TH || 'light'] : ['light', 'dark'])) for (const lang of (process.env.ONE ? [process.env.TL || 'en'] : ['en', 'am'])) {
     const tag = W + '/' + theme + '/' + lang + ': ', am = lang === 'am';
     const r = await load(b, HOST, W, theme, lang, { owed: 180, limit: 500, blocked: false, left: 320 }); const p = r.p;
     await p.waitForFunction(() => document.getElementById('d2-home') && window.DRV, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800);
@@ -90,13 +93,28 @@ const RIDE = { id: 88, status: 'in_progress', passenger_name: 'Selam Bekele', pa
     t(tag + 'billed sheet shows (state "pay")', s && s.st === 'pay', JSON.stringify(s && s.st));
     t(tag + 'cash: "Collect ETB 325 cash"', s && (am ? /[ሀ-፿]/.test(s.h) && /325/.test(s.h) : s.h.replace(/\s+/g, ' ') === 'Collect ETB 325 cash'), JSON.stringify(s && s.h));
     t(tag + 'Trip 325.00 and You keep 308.75 (fare x 0.95), no percent anywhere', s && s.rows.length === 2 && /325\.00/.test(s.rows[0]) && /308\.75/.test(s.rows[1]) && !/%/.test(s.all), JSON.stringify(s && s.rows));
-    t(tag + 'no "Cash received" button and no gold button (the rider confirms the payment)', s && s.gold.length === 0 && !/Cash received/i.test(s.all), JSON.stringify(s && s.gold));
+    t(tag + 'cash: ONE gold button "Cash received" (52px, flat) and a note that the rider can also confirm', s && s.gold.length === 1 && s.gold[0].indexOf('d5-main') >= 0 && (am ? /[\u1200-\u137f]/.test(s.all) : /Cash received/.test(s.all) && /can also confirm in the Etel app/.test(s.all)), JSON.stringify(s && [s.gold, s.all]));
+    { const cb = await p.evaluate(() => { const b = document.getElementById('d5-cashin'); if (!b) return null; const c = getComputedStyle(b); return { h: Math.round(b.getBoundingClientRect().height), img: c.backgroundImage, fs: c.fontSize, txt: b.textContent.trim() }; });
+      t(tag + 'the button is 52px, flat, 16px', cb && cb.h >= 52 && cb.img === 'none' && cb.fs === '16px', JSON.stringify(cb));
+      // the office has to look first: the driver is told, the trip stays, the button can be tried again later
+      p.__cash = { mode: 'review', calls: [] }; await p.click('#d5-cashin'); await p.waitForTimeout(700);
+      const mv = await p.evaluate(() => { const m = document.getElementById('d5-msg'), b = document.getElementById('d5-cashin'); return { msg: m && m.textContent.trim(), bad: m && m.classList.contains('bad'), still: !!b, off: b && b.disabled }; });
+      t(tag + 'a fare above the review limit: the driver is told the office checks it, the trip stays, the button works again', p.__cash.calls.length === 1 && p.__cash.calls[0].ride_id === 88 && mv.still && mv.off === false && mv.bad && (am ? /[\u1200-\u137f]/.test(mv.msg) : /office will check it first/.test(mv.msg)), JSON.stringify([p.__cash.calls, mv]));
+      p.__cash = { mode: 'fail', msg: 'Server went wrong', calls: [] }; await p.click('#d5-cashin'); await p.waitForTimeout(600);
+      const fv = await p.evaluate(() => { const m = document.getElementById('d5-msg'); return m && m.textContent.trim(); });
+      t(tag + 'another error: a plain "Could not finish the trip" message (no server text)', am ? /[\u1200-\u137f]/.test(fv || '') : fv === 'Could not finish the trip. Try again.', fv);
+      p.__cash = { mode: 'ok', calls: [] }; await p.click('#d5-cashin'); await p.waitForTimeout(1500);
+      const dn = await p.evaluate(() => { const e = document.getElementById('d5-trip'); return { hidden: !e || e.hidden || !document.documentElement.hasAttribute('data-d5'), active: window.DRV && DRV.activeRide ? DRV.activeRide.id : null }; });
+      t(tag + 'a good tap sends driver_cash_received for this trip once, and the pay sheet goes away', p.__cash.calls.length === 1 && p.__cash.calls[0].ride_id === 88 && dn.hidden && dn.active === null, JSON.stringify([p.__cash.calls, dn]));
+      // bring the trip back for the checks below
+      await p.evaluate(() => { DRV.activeRide = Object.assign({}, window.__rideBack || {}, { id: 88, status: 'arrived', fare_total: 325, fare_final: 325, payment_method: 'cash', passenger_name: 'Selam Bekele', dropoff_address: 'Haile Resort, Hawassa' }); try { renderActiveRide(DRV.activeRide); } catch (e) {} window.scrollTo(0, 0); var dm = document.getElementById('drv-main'); if (dm) dm.scrollTop = 0; }); await p.waitForTimeout(1300); }
     t(tag + 'billed: Call and Message only, no Cancel', s && s.trio === 2, JSON.stringify(s && s.trio));
     t(tag + 'billed: text 13px+, targets 44px+, inside the screen', s && s.small.length === 0 && s.tg.every(x => x[1] >= 44 && x[2] >= 44) && s.left >= 0 && s.right <= s.w + 0.5, JSON.stringify(s && [s.small, s.tg.filter(x => x[1] < 44 || x[2] < 44)]));
     { const h = await onScr('#d5-trip .d5-h'); t(tag + 'billed: heading on screen', h && h.hit, JSON.stringify(h)); }
     // billed: not cash
     await p.evaluate(() => { DRV.activeRide = Object.assign({}, DRV.activeRide, { payment_method: 'etel_pay' }); }); await p.waitForTimeout(1300);
     const n = await snap();
+    t(tag + 'not cash: no Cash received button and no gold button (the rider\'s payment finishes it)', n && n.gold.length === 0 && !/Cash received/i.test(n.all), JSON.stringify(n && n.gold));
     t(tag + 'not cash: "Waiting for Selam to pay ETB 325"', n && (am ? /[ሀ-፿]/.test(n.h) && /Selam/.test(n.h) : n.h.replace(/\s+/g, ' ') === 'Waiting for Selam to pay ETB 325'), JSON.stringify(n && n.h));
     // trip over: everything goes away
     await p.evaluate(() => { DRV.activeRide = null; try { renderActiveRide(null); } catch (e) {} }); await p.waitForTimeout(1300);

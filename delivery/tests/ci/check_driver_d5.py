@@ -11,7 +11,7 @@ def need(c, m):
 idx = rd('driver/index.html'); css = rd('css/driver-ontrip.css'); js = rd('js/driver-ontrip.js')
 need('driver-ontrip.css' in idx and 'driver-ontrip.js' in idx, 'driver/index.html must load driver-ontrip.css and driver-ontrip.js')
 need(idx.index('driver-ontrip.css') > idx.index('driver-trip.css'), 'driver-ontrip.css must load after driver-trip.css')
-need('driver-ontrip.css?v=4' in idx and 'driver-ontrip.js?v=2' in idx, 'driver/index.html: ?v= of the new files')
+need('driver-ontrip.css?v=5' in idx and 'driver-ontrip.js?v=3' in idx, 'driver/index.html: ?v= of the new files')
 need('max-width:899px' not in css and 'min-width:900px' in css, 'driver-ontrip.css: styled at every width, centred on wide screens')
 for k in ('End trip', 'Price now', 'Open in Maps', 'Call', 'Message', 'Cancel', 'Collect', 'Trip done', 'You keep'):
     need("'%s'" % k in js, 'driver-ontrip.js: text missing: ' + k)
@@ -20,7 +20,7 @@ for call in ('arrivedRide', 'toggleWaitFee', 'navigateTo', 'cancelRide', 'RideCh
     need(call in js, 'driver-ontrip.js must use ' + call)
 need('onclick=' not in js and '.onclick' not in js, 'driver-ontrip.js: no inline handlers')
 need('%' not in js, 'driver-ontrip.js: no fee percent (and no % operator)')
-need('Cash received' not in js, 'driver-ontrip.js: no Cash received button (no server step: the rider confirms the payment)')
+need("'Cash received'" in js and 'driver_cash_received' in js and 'data-a="cashin"' in js, 'driver-ontrip.js: a Cash received button on a cash trip that calls driver_cash_received (28 Dec 2026)')
 need("setAttribute('data-no-i18n', '')" not in js, 'driver-ontrip.js: the sheet itself must stay translatable (Oromo, Tigrinya, Somali); only numbers get data-no-i18n')
 for n in ('driver-home.js', 'driver-trip.js'):
     need("setAttribute('data-no-i18n', '')" not in rd('js/' + n), n + ': the sheet itself must stay translatable (Oromo, Tigrinya, Somali)')
