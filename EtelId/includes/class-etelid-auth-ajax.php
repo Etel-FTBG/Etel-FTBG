@@ -436,15 +436,8 @@ class EtelID_Auth_Ajax {
         self::finish_login( $result['member'], $phone, $result['token'] );
     }
 
-    /* -- Shared post-login handling (password login + WebAuthn login) --
-       $token is the Etelid_sessions token created by EtelID_Auth::login()
-       or EtelID_WebAuthn::verify_login() - previously computed but never
-       actually passed through to the browser, meaning the EtelID portal's
-       own native login never gave the cross-app widget (etel-ai-widget.js,
-       which reads localStorage 'etel_sso') anything to find, even though
-       the member really was signed in. Delivery/Ride's own login writes
-       this same token after going through their SSO bridge; this makes
-       EtelID's own direct login do the same thing at the source. */
+    /* $token is the session key of this sign-in. It stays in the HttpOnly cookie: it is not sent to the page, because a page
+       would keep it in web storage, where any script on the same address can read it. */
     private static function finish_login( $member, $phone = '', $token = '' ) {
         $redirect        = home_url( '/portal/' );
         $is_admin_member = EtelID_Auth::is_site_admin( $member );
@@ -494,7 +487,6 @@ class EtelID_Auth_Ajax {
             'is_admin'       => $is_admin_member,
             'remember'       => isset( $_POST['remember'] ) && $_POST['remember'] === '1',
             'phone'          => $phone ?: $member->phone,
-            'sso_token'      => $token,
         ));
     }
 

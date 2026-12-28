@@ -1604,6 +1604,11 @@ Order, one draft PR each:
 - Before the upload the app still works: the page asks for the sign-in. App sign-out now signs the Etel-ID page out.
 - Noticed, not changed: the app and Delivery keep the EtelID session key in web page storage (`etel_sso`). Worth a look later.
 
+### The Etel-ID session key is no longer kept in web pages (28 Dec 2026, draft PR)
+- Delivery sends it only to the ETEL app (`want_sso`); the Etel-ID sign-in page does not send it; the app never writes it into a page.
+- ETEL AI (still "Coming Soon") no longer recognises a person signed in through Delivery, the app or Etel-ID. Before it goes live, give it its own
+  limited key. The ETEL AI app's own sign-in still keeps its key in web storage.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
