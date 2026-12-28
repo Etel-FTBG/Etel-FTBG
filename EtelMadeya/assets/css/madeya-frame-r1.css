@@ -1,0 +1,85 @@
+/* Etel-Madeya driver page, new look: frame, header, bottom tabs, first visit and Account. Loaded LAST (body.m-app). */
+html body.m-app{
+ /* the older styles of the inner pages read these */
+ --mp-ink:var(--m-t);--mp-mute:var(--m-t2);--mp-faint:var(--m-t2);--mp-card:var(--m-s);--mp-soft:var(--m-s2);--mp-bg:var(--m-bg);--mp-line:var(--m-b);--mp-line2:var(--m-b);
+ --mp-gold:#F6C22B;--mp-goldd:var(--m-gt);--mp-ok:var(--m-ok);--mp-bad:var(--m-bad);--mp-info:var(--m-blue);--mp-fx:var(--m-font);--mp-fh:var(--m-font);--mp-shadow:0 2px 10px rgba(6,18,48,.07);
+ margin:0;background:var(--m-bg)!important;color:var(--m-t)!important;font-family:var(--m-font)!important;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.45}
+body.m-app :not(svg):not(svg *):not(.leaflet-container *){font-family:var(--m-font)!important}
+body.m-app [hidden]{display:none!important}
+.m-app #app{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+.m-app svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.m-app #mainContent .veh-pic{max-width:100%}
+.m-app .container,.m-page{width:100%;max-width:640px;margin:0 auto;padding:0 16px;box-sizing:border-box}
+.m-app .stn-wrap{max-width:1100px}
+.m-app h1,.m-app h2,.m-app h3{font-weight:700;letter-spacing:0;text-transform:none}
+.m-app :focus-visible{outline:3px solid var(--m-blue);outline-offset:2px}
+
+/* header */
+.m-top{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;margin:0 auto;padding:12px 16px;box-sizing:border-box}
+.m-app .m-top .logo-img{width:44px;height:44px;object-fit:contain}
+.m-top .m-name{display:block;font-size:18px;line-height:1.2;color:var(--m-t)}
+.m-top small{display:block;font-size:13px;color:var(--m-t2)}
+.m-app.m-first .m-top{display:none}
+
+/* bottom tabs */
+.m-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;justify-content:center;background:var(--m-s);border-top:1px solid var(--m-b);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.m-app .m-tabs .nav-link{flex:1 1 0;max-width:150px;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px;margin:0;border:0!important;background:none!important;box-shadow:none!important;text-align:center;text-decoration:none;font-size:13px!important;font-weight:400!important;line-height:1.2;color:var(--m-t2)!important}
+.m-app .m-tabs .nav-link svg{width:24px;height:24px}
+.m-app .m-tabs .nav-link.active{color:var(--m-gt)!important;font-weight:700!important}
+
+/* cards and buttons */
+.m-card{background:var(--m-s);border-radius:20px;padding:16px;margin:0 0 12px;box-shadow:0 2px 10px rgba(6,18,48,.06)}
+.m-card p{margin:0 0 4px;overflow-wrap:anywhere}
+.m-page h2{font-size:18px;margin:18px 4px 8px;color:var(--m-t)}
+.m-app .m-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:0 0 12px;padding:8px 18px;border:0;border-radius:16px;font-size:17px;font-weight:700;line-height:1.25;cursor:pointer;text-align:center;box-sizing:border-box}
+.m-app .m-btn.gold,.m-app .btn-primary{background:linear-gradient(180deg,#FFD65A,#EFB51C)!important;color:#061230!important;box-shadow:none!important}
+.m-app .btn-primary{min-height:48px;border-radius:14px!important;font-size:16px!important}
+.m-app .m-btn.navy{background:var(--m-navy2);color:#fff}
+.m-app .m-btn.soft{background:var(--m-s2);color:var(--m-t);margin:0}
+
+/* first visit */
+.m-app .m-hero{display:block;margin:0 0 16px;padding:28px 20px 30px;text-align:center;color:#fff;border-radius:0 0 36px 36px;background:radial-gradient(420px 260px at 85% 10%,#1D4596 0,transparent 70%),linear-gradient(160deg,#0B1B45,#061230)}
+.m-app .m-hero .mad-hero-img{width:min(230px,62vw);height:auto;filter:none}
+.m-app .m-hero .page-title{margin:14px 0 8px;font-size:29px!important;line-height:1.15;color:#fff!important;-webkit-text-fill-color:#fff}
+.m-app .m-hero p{margin:0;font-size:16px;color:#C6D0E6}
+.m-steps{list-style:none;margin:0;padding:0}
+.m-steps li{display:flex;align-items:center;gap:12px;font-weight:700;margin-top:13px}
+.m-steps li:first-child{margin-top:0}
+.m-steps b{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--m-tint);color:var(--m-gt)}
+.m-staff{text-align:center;color:var(--m-t2);font-size:14px;margin:4px 0 0}
+.m-staff a{display:inline-block;padding:12px 4px;color:var(--m-gt);font-weight:700}
+
+/* Account */
+.m-who{font-size:20px;font-weight:700}
+.m-rows{padding:4px 16px}
+.m-app .m-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:4px 0;margin:0;border:0;border-top:1px solid var(--m-b);border-radius:0;background:none;color:var(--m-t)!important;font-size:16px;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.m-app .m-rows>.m-row:first-child{border-top:0}
+.m-app button.m-row.mp-theme{width:100%;height:auto;justify-content:flex-start;transform:none}
+.m-app div.m-row{cursor:default}
+.m-grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.m-app .m-lang .lang-btn,.m-app .m-lang #etel-lang-btn{min-height:44px;min-width:64px;font-size:14px!important}
+.m-app .m-lang .lang-btn{border:0;border-radius:12px;background:var(--m-s2);color:var(--m-t)}
+.m-switch{width:50px;height:30px;border-radius:15px;background:var(--m-b);padding:3px;box-sizing:border-box}
+.m-switch i{display:block;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+[data-mp-theme=dark] .m-switch{background:#0F7552}
+[data-mp-theme=dark] .m-switch i{margin-left:20px}
+.m-apps{display:flex;flex-wrap:wrap;gap:8px}
+.m-app .m-apps a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:14px;background:var(--m-s2);color:var(--m-t);text-decoration:none;font-weight:700;font-size:14px}
+.m-foot{text-align:center;font-size:13px;color:var(--m-t2);margin:8px 0}
+
+/* inner pages: no small text, no heavy old cards (their own new look comes in the next steps) */
+.m-app #mainContent .card{border-radius:20px!important;padding:16px;margin:0 0 12px;border:1px solid var(--m-b)!important}
+.m-app #mainContent .page-title{font-size:24px!important;margin:4px 0 6px}
+.m-app #mainContent .page-subtitle{margin:0 0 14px;font-size:15px}
+.m-app .preg span,.m-app .mine-kpis span,.m-app .stn-card small,.m-app .stn-card span,.m-app .stn-bar{font-size:13px}
+.m-app .pregs{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+.m-app .stn-grid{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.m-app .mine-grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.m-app .notification{left:16px;right:16px;max-width:460px;margin:0 auto}
+.m-app .mad-modal-box{max-height:calc(100vh - 32px);overflow-y:auto}
+@media (prefers-reduced-motion:reduce){.m-app *{transition:none!important;animation:none!important}}
+.m-app .m-tabs .nav-link{transition:none}
+.m-app .m-top .logo-img{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+.m-app #mainContent .card ul,.m-app #mainContent .card ol{padding-left:22px}
+.m-app #mainContent{display:block;margin:0;padding:0!important;min-height:0}
+[data-mp-theme=dark] .m-app .m-btn.navy{background:#1B3470}

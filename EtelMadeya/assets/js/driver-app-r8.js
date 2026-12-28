@@ -15,10 +15,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ─── NAVIGATION ─────────────────────────────────────────────────────
 function navigate(page) {
+    // Account is part of the page (the server writes it); the others are drawn here. Check and About keep their tab.
+    const account = document.getElementById('accountPage');
+    if (account) account.hidden = page !== 'account';
+    document.getElementById('mainContent').hidden = page === 'account';
+    document.body.classList.toggle('m-first', page === 'home');
+    window.scrollTo(0, 0);
+
     // Update active nav link
     document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');
-        if (link.dataset.page === page) {
+        if (link.dataset.page === ({ check: 'home', about: 'account' }[page] || page)) {
             link.classList.add('active');
         }
     });
@@ -47,52 +54,37 @@ function navigate(page) {
         case 'about':
             content.innerHTML = getAboutPage();
             break;
+        case 'account':
+            break;
         default:
             content.innerHTML = getHomePage();
     }
+    applyLang();
 }
 
 // ─── PAGE TEMPLATES ─────────────────────────────────────────────────
 function getHomePage() {
+    // The first visit: look without an account; EtelID is one tap away. (Signed in: My cars.)
+    const second = window.MAD && MAD.member !== null
+        ? `<button type="button" class="m-btn navy" data-go="mine" onclick="navigate('mine')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> <span data-t="My cars|መኪኖቼ">My cars</span></button>`
+        : `<button type="button" class="m-btn navy" onclick="madLogin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/></svg> <span data-t="Sign in with EtelID|በኢትልአይዲ ይግቡ">Sign in with EtelID</span></button>`;
     return `
-        <div class="container">
-            <div class="mad-hero">
-                <div class="mad-hero-stage">
-                    <span class="mad-hero-ring" aria-hidden="true"><i style="--a:0deg"></i><i style="--a:60deg"></i><i style="--a:120deg"></i><i style="--a:180deg"></i><i style="--a:240deg"></i><i style="--a:300deg"></i></span>
-                    <img class="mad-hero-img" src="assets/img/etel-madeya-badge.webp" width="640" height="640" alt="Etel Madeya logo: the blue E mark with a location pin and fuel pump, ETEL and Madeya inside a gold ring" decoding="async">
-                </div>
+        <div class="m-hero mad-hero">
+            <img class="mad-hero-img" src="assets/img/etel-madeya-badge.webp" width="640" height="640" alt="Etel-Madeya logo" decoding="async">
+            <h1 class="page-title"><span data-t="Fuel without|ያለ ረጅም ጥበቃ">Fuel without</span><br><span data-t="the long wait|ነዳጅ">the long wait</span></h1>
+            <p><span data-t="See your place, the fuel and the time.|ወረፋዎን፣ ነዳጁን እና ሰዓቱን ይመልከቱ።">See your place, the fuel and the time.</span></p>
+        </div>
+        <div class="m-page">
+            <button type="button" class="m-btn gold" onclick="navigate('check')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> <span data-t="Check my place|ወረፋዬን አሳይ">Check my place</span></button>
+            ${second}
+            <div class="m-card">
+                <ol class="m-steps">
+                    <li><b>1</b><span data-t="The station adds your car|ጣቢያው መኪናዎን ይመዘግባል">The station adds your car</span></li>
+                    <li><b>2</b><span data-t="You see your place on your phone|ወረፋዎን በስልክዎ ያያሉ">You see your place on your phone</span></li>
+                    <li><b>3</b><span data-t="Come when your turn is near|ተራዎ ሲቀርብ ይምጡ">Come when your turn is near</span></li>
+                </ol>
             </div>
-            <h1 class="page-title" data-t="Welcome to Etel Madeya|እንኳን ወደ ኢትል ማደያ በደህና መጡ">Welcome to Etel Madeya</h1>
-            <p class="page-subtitle" data-t="Modern Gas Station Queue Management|ዘመናዊ የነዳጅ ወረፋ አስተዳደር">Modern Gas Station Queue Management</p>
-            
-            <div style="max-width: 800px; margin: 0 auto;">
-                <div class="card">
-                    <h2 class="card-title" data-t="Quick Actions|ፈጣን እርምጃዎች">Quick Actions</h2>
-                    <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
-                        <button onclick="navigate('check')" class="btn btn-primary btn-block">
-                            ${ICONS.search} <span data-t="Check Position|ቦታ ፈልግ">Check Position</span>
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="card">
-                    <h2 class="card-title" data-t="How It Works|እንዴት እንደሚሰራ">How It Works</h2>
-                    <ol style="line-height: 2;">
-                        <li data-t="Controller registers your vehicle|ተቆጣጣሪው ተሽከርካሪዎን ያስመዝግባል">Controller registers your vehicle</li>
-                        <li data-t="You receive your queue position|የወረፋ ቦታዎን ይቀበላሉ">You receive your queue position</li>
-                        <li data-t="Check your position anytime|ቦታዎን በማንኛውም ጊዜ ያረጋግጡ">Check your position anytime</li>
-                    </ol>
-                </div>
-                
-                <div class="card">
-                    <h2 class="card-title" data-t="Important Notice|አስፈላጊ ማስታወቂያ">Important Notice</h2>
-                    <p style="color: var(--gold); line-height: 1.8;">
-                        <strong data-t="Registration is done by station controllers only.|ምዝገባ በጣቢያ ተቆጣጣሪዎች ብቻ ይከናወናል።">Registration is done by station controllers only.</strong><br>
-                        <span data-t="Please visit the station to register your vehicle.|እባክዎ ተሽከርካሪዎን ለመመዝገብ ጣቢያውን ይጎብኙ።">Please visit the station to register your vehicle.</span><br>
-                        <span data-t="Once registered, you can check your position here anytime.|አንዴ ከተመዘገቡ በኋላ ቦታዎን በማንኛውም ጊዜ እዚህ ማረጋገጥ ይችላሉ።">Once registered, you can check your position here anytime.</span>
-                    </p>
-                </div>
-            </div>
+            <p class="m-staff"><span data-t="Station staff?|የጣቢያ ሠራተኛ ነዎት?">Station staff?</span> <a href="controller.php"><span data-t="Staff sign in|የሠራተኛ መግቢያ">Staff sign in</span></a></p>
         </div>
     `;
 }
@@ -119,7 +111,7 @@ function getCheckPage() {
                 <div id="positionResult"></div>
                 <div class="card" style="text-align:center">
                     <p style="margin-bottom:10px" data-t="Find an open station near you|ከእርስዎ አቅራቢያ የተከፈተ ማደያ ያግኙ">Find an open station near you</p>
-                    <button type="button" class="btn btn-primary btn-block" onclick="navigate('stations')">🗺️ <span data-t="Live map: open stations and cars waiting|ቀጥታ ካርታ">Live map: open stations and cars waiting</span></button>
+                    <button type="button" class="btn btn-primary btn-block" onclick="navigate('stations')"><span data-t="Live map: open stations and cars waiting|ቀጥታ ካርታ">Live map: open stations and cars waiting</span></button>
                 </div>
             </div>
         </div>
@@ -147,21 +139,21 @@ function getStationsPage() {
 function getAboutPage() {
     return `
         <div class="container">
-            <h1 class="page-title" data-t="About Etel Madeya|ስለ ኢትል ማደያ">About Etel Madeya</h1>
+            <h1 class="page-title" data-t="About Etel-Madeya|ስለ ኢትል-ማደያ">About Etel-Madeya</h1>
             
             <div style="max-width: 800px; margin: 0 auto;">
                 <div class="card">
                     <h2 class="card-title">Our Mission</h2>
-                    <p>Etel Madeya provides a modern, efficient queue management system for gas stations across Ethiopia. We help reduce wait times, improve fairness, and make fuel distribution more transparent.</p>
+                    <p>Etel-Madeya provides a modern, efficient queue management system for gas stations across Ethiopia. We help reduce wait times, improve fairness, and make fuel distribution more transparent.</p>
                 </div>
                 
                 <div class="card">
                     <h2 class="card-title">Features</h2>
                     <ul style="line-height: 2;">
-                        <li>✅ Real-time queue position tracking</li>
-                        <li>✅ Fair queue management</li>
-                        <li>✅ Multiple vehicle type support</li>
-                        <li>✅ Bilingual support (English & Amharic)</li>
+                        <li>Real-time queue position tracking</li>
+                        <li>Fair queue management</li>
+                        <li>Multiple vehicle type support</li>
+                        <li>Bilingual support (English & Amharic)</li>
                     </ul>
                 </div>
                 
@@ -179,9 +171,12 @@ function getAboutPage() {
 // ─── LANGUAGE TOGGLE ────────────────────────────────────────────────
 function toggleLang() {
     currentLang = currentLang === 'en' ? 'am' : 'en';
-    document.getElementById('langBtn').textContent = currentLang === 'en' ? '🇪🇹 አማ' : '🇬🇧 Eng';
-    
-    // Update all translatable elements
+    document.getElementById('langBtn').textContent = currentLang === 'en' ? 'አማ' : 'Eng';
+    applyLang();
+}
+
+// Write every translatable element in the chosen language (also after a page is drawn again).
+function applyLang() {
     document.querySelectorAll('[data-t]').forEach(el => {
         const translations = el.dataset.t.split('|');
         el.textContent = currentLang === 'en' ? translations[0] : translations[1];

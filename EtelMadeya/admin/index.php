@@ -17,7 +17,8 @@
     <link rel="stylesheet" href="../assets/css/madeya-settings.css">
     <link rel="stylesheet" href="../assets/css/madeya-liters.css">
     <link rel="stylesheet" href="../assets/css/madeya-alerts-r5.css">
-    <script src="../assets/js/madeya-pro-r2.js?v=2"></script>
+    <link rel="stylesheet" href="../assets/css/madeya-base-r1.css?v=1">
+    <script src="../assets/js/madeya-pro-r2.js?v=3"></script>
     <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
     <link rel="apple-touch-icon" href="../assets/images/madeya-apple-touch-icon.png?v=2">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -437,7 +438,7 @@
     let currentAdmin = null;
     </script>
     <script src="../assets/js/madeya-vehicles-r4.js"></script>
-    <script src="../assets/js/madeya-plates-r2.js"></script>
+    <script src="../assets/js/madeya-plates-r2.js?v=3"></script>
     <script src="../assets/js/icons.js"></script>
     <script src="../assets/js/admin-app-r14.js?v=2"></script>
     <script src="../assets/js/admin-sso.js?v=2"></script>

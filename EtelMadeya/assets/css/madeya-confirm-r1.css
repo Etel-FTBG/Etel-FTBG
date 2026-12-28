@@ -13,7 +13,6 @@
 .cf-row small{font-size:14px;color:var(--cf-mt);min-width:84px}
 .cf-why{font-size:14px;color:var(--cf-mt);flex-basis:100%;overflow-wrap:anywhere}
 .cf-plate{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cf-plate .pl-chip,.cf-plate .pl-reg{font-size:14px}
 .cf-tick{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
 .cf-tick input{width:26px;height:26px;flex:none;margin:0;accent-color:#0F7552}
 .cf-note{font-size:14px}
