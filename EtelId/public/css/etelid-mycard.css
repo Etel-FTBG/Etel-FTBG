@@ -16,4 +16,8 @@ html[data-eid-view="card"] #eid-home,html[data-eid-view="card"] #eid-more{displa
 .eid-mc-side{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:10px auto 0;padding:0 16px;border:0;background:transparent;color:var(--eh-gt);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eid-mc-note{min-height:20px;margin:8px 2px 0;font-size:13px;color:var(--eh-t2);text-align:center}
 .eid-mycard .eid-home-actions{margin-top:10px}
+/* link row to the Connect & Pay accounts page */
+.eid-mc-acc{display:flex;align-items:center;gap:12px;min-height:64px;margin-top:12px;padding:10px 12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s);color:var(--eh-t);text-decoration:none}
+.eid-mc-acc:focus-visible{outline:3px solid var(--eh-g);outline-offset:2px}
+.eid-mc-acc svg:last-child{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--eh-t2)}
 @media (prefers-reduced-motion:reduce){.eid-flip-in{transition:none}}

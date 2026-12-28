@@ -1,0 +1,27 @@
+/* Etel-ID Connect & Pay accounts page and the Telegram row (Premium v2, M2). Flat colours, no motion. */
+.eid-accounts-view{display:none}
+html[data-eid-view="accounts"] .eid-accounts-view{display:block}
+html[data-eid-view="accounts"] #eid-home,html[data-eid-view="accounts"] #eid-more{display:none}
+.eid-accounts-view .eid-ac-note{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--eh-t2)}
+.eid-accounts-view .eid-ac-note svg{width:20px;height:20px;flex:none;margin-top:1px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--eh-gt)}
+.eid-accounts-view .eid-ac-card{padding:2px 12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s)}
+.eid-accounts-view .eid-ac-empty{margin:0;padding:18px 4px;text-align:center;font-size:14px;color:var(--eh-t2)}
+.eid-accounts-view .eid-ac-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.eid-accounts-view .eid-ac-row+.eid-ac-row{border-top:1px solid var(--eh-b)}
+.eid-accounts-view .eid-ac-row:focus-visible,.eid-accounts-view .eid-ac-logos:focus-visible,.eid-tg-btn:focus-visible{outline:3px solid var(--eh-g);outline-offset:2px}
+.eid-accounts-view .eid-ac-badge{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#8A6100;color:#fff;font-size:14px;font-weight:800}
+.eid-accounts-view .eid-ac-badge img{width:100%;height:100%;object-fit:cover}
+.eid-accounts-view .eid-ac-tx{flex:1;min-width:0}
+.eid-accounts-view .eid-ac-tx b{display:block;font-size:16px;line-height:1.25;color:var(--eh-t)}
+.eid-accounts-view .eid-ac-tx span{display:block;font-size:14px;color:var(--eh-t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eid-accounts-view .eid-ac-edit{flex:none;font-size:14px;font-weight:700;color:var(--eh-gt)}
+.eid-accounts-view .eid-ac-logos{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;border:1.5px solid var(--eh-b);border-radius:14px;background:var(--eh-s);color:var(--eh-t);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.eid-accounts-view [hidden]{display:none!important}
+.eid-tg{margin-top:12px;padding:12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s)}
+.eid-tg-top{display:flex;align-items:center;gap:12px}
+.eid-tg-top b{display:block;font-size:16px;color:var(--eh-t)}
+.eid-tg-top span{display:block;font-size:13px;color:var(--eh-t2)}
+.eid-tg-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;border:1.5px solid var(--eh-b);border-radius:14px;background:var(--eh-s);color:var(--eh-t);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.eid-tg-btn.armed{border-color:var(--eh-g);background:var(--eh-tint)}
+.eid-tg-msg{min-height:20px;margin:8px 2px 0;font-size:13px;color:var(--eh-t2)}
+.eid-tg-msg.err{color:#B3261E}

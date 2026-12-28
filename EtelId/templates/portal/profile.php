@@ -75,6 +75,15 @@ $p_icons = array( 'name' => 'user', 'photo' => 'camera', 'etel_id' => 'idcard', 
     <p><b>Only you</b> <span>Not shown anywhere else.</span></p>
   </details>
 
+  <div class="eid-tg" id="eid-tg">
+    <div class="eid-tg-top">
+      <span class="eid-sec-ic"><?php echo EtelID_UI::icon( 'message' ); ?></span>
+      <div class="eid-sec-tx"><b>Telegram</b><span id="eid-tg-state"><?php echo empty( $member->tg_chat_id ) ? 'Not linked. Link it to get alerts in Telegram.' : 'Linked'; ?></span></div>
+    </div>
+    <button type="button" class="eid-tg-btn" id="eid-tg-btn" data-linked="<?php echo empty( $member->tg_chat_id ) ? '0' : '1'; ?>"><?php echo empty( $member->tg_chat_id ) ? 'Link Telegram' : 'Link again'; ?></button>
+    <p class="eid-tg-msg" id="eid-tg-msg" role="status"></p>
+  </div>
+
   <a class="eid-sec-go" href="<?php echo esc_url( home_url( '/profile/' ) ); ?>">Edit my details</a>
 
 </section>

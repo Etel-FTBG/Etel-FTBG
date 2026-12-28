@@ -13,9 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) exit;
     <div class="eid-sheet-bk" data-close></div>
     <div class="eid-sheet-box">
       <header class="eid-sheet-hd"><div><h2 id="eid-sh-pw-t">Change password</h2><p>Use at least 6 characters</p></div><button type="button" class="eid-sheet-x" aria-label="Close" data-close><?php echo EtelID_UI::icon( 'x' ); ?></button></header>
-      <div class="eid-sh-f"><label for="pw-old">Current password</label><div class="eid-sh-in"><input type="password" id="pw-old" autocomplete="current-password"><button type="button" class="eid-sh-eye" data-eye="pw-old" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
-      <div class="eid-sh-f"><label for="pw-new">New password</label><div class="eid-sh-in"><input type="password" id="pw-new" autocomplete="new-password"><button type="button" class="eid-sh-eye" data-eye="pw-new" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
-      <div class="eid-sh-f"><label for="pw-cfm">Repeat new password</label><div class="eid-sh-in"><input type="password" id="pw-cfm" autocomplete="new-password"><button type="button" class="eid-sh-eye" data-eye="pw-cfm" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
+      <div class="eid-sh-f"><label for="pw-old">Current password</label><div class="eid-sh-in eid-sh-pw"><input type="password" id="pw-old" autocomplete="current-password"><button type="button" class="eid-sh-eye" data-eye="pw-old" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
+      <div class="eid-sh-f"><label for="pw-new">New password</label><div class="eid-sh-in eid-sh-pw"><input type="password" id="pw-new" autocomplete="new-password"><button type="button" class="eid-sh-eye" data-eye="pw-new" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
+      <div class="eid-sh-f"><label for="pw-cfm">Repeat new password</label><div class="eid-sh-in eid-sh-pw"><input type="password" id="pw-cfm" autocomplete="new-password"><button type="button" class="eid-sh-eye" data-eye="pw-cfm" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
       <p class="eid-sh-msg" id="eid-sh-pw-msg" role="status"></p>
       <button type="button" class="eid-sheet-go" id="eid-sh-pw-go"><?php echo EtelID_UI::icon( 'lock' ); ?><span id="eid-sh-pw-lbl">Update password</span></button>
     </div>
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
       <div class="eid-sh-panel" id="sh-2fa-off" hidden>
         <p class="eid-sh-p">Turn this on and signing in needs your password AND a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy). Even if someone learns your password, they cannot get in.</p>
-        <div class="eid-sh-f"><label for="sh-2fa-pw">Your current password</label><div class="eid-sh-in"><input type="password" id="sh-2fa-pw" autocomplete="current-password"><button type="button" class="eid-sh-eye" data-eye="sh-2fa-pw" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
+        <div class="eid-sh-f"><label for="sh-2fa-pw">Your current password</label><div class="eid-sh-in eid-sh-pw"><input type="password" id="sh-2fa-pw" autocomplete="current-password"><button type="button" class="eid-sh-eye" data-eye="sh-2fa-pw" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
         <button type="button" class="eid-sheet-go" id="sh-2fa-begin">Start set-up</button>
       </div>
 
@@ -67,6 +67,23 @@ if ( ! defined( 'ABSPATH' ) ) exit;
       <div class="eid-sh-devs" id="sh-bio-devices"></div>
       <p class="eid-sh-msg" id="eid-sh-bio-msg" role="status"></p>
       <button type="button" class="eid-sheet-go" id="sh-bio-register-btn"><?php echo EtelID_UI::icon( 'fingerprint' ); ?> Register this device</button>
+    </div>
+  </div>
+
+  <div class="eid-sheet" id="eid-sh-link" role="dialog" aria-modal="true" aria-labelledby="eid-sh-link-t" hidden>
+    <div class="eid-sheet-bk" data-close></div>
+    <div class="eid-sheet-box">
+      <header class="eid-sheet-hd"><div><h2 id="eid-sh-link-t">Add account</h2><p>Shown on your NFC card for a signed-in scanner</p></div><button type="button" class="eid-sheet-x" aria-label="Close" data-close><?php echo EtelID_UI::icon( 'x' ); ?></button></header>
+      <div class="eid-sh-seg" role="group" aria-label="Account type">
+        <button type="button" id="eid-lk-social" aria-pressed="true">Social</button>
+        <button type="button" id="eid-lk-bank" aria-pressed="false">Bank</button>
+      </div>
+      <div class="eid-sh-f"><label for="p-link-platform">Platform</label><div class="eid-sh-in"><select id="p-link-platform"></select></div></div>
+      <div class="eid-sh-f" id="eid-lk-name-row" hidden><label for="p-link-account-name">Account holder name</label><div class="eid-sh-in"><input type="text" id="p-link-account-name" autocomplete="off"></div></div>
+      <div class="eid-sh-f"><label for="p-link-value" id="eid-lk-value-lbl">Handle or profile link</label><div class="eid-sh-in"><input type="text" id="p-link-value" autocomplete="off" autocapitalize="none"></div></div>
+      <p class="eid-sh-msg" id="eid-sh-link-msg" role="status"></p>
+      <button type="button" class="eid-sheet-go" id="eid-lk-save">Save account</button>
+      <button type="button" class="eid-sheet-danger" id="eid-lk-del" hidden>Remove this account</button>
     </div>
   </div>
 
