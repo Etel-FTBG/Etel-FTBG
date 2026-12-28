@@ -5,7 +5,7 @@
   var MAD = window.MAD || (window.MAD = { requireLogin: false, member: null, privileged: false });
   window.madLocked = function () { return !!(MAD.requireLogin && !MAD.member && !MAD.privileged); };
   window.madLockCard = function () {
-    return '<div class="container"><div class="mad-lock"><div class="mad-lock-ic">🔒</div><h2>Sign in with EtelID</h2>' +
+    return '<div class="container"><div class="mad-lock"><div class="mad-lock-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h2>Sign in with EtelID</h2>' +
       '<p>To use this feature please sign in with your EtelID. You only need to do it once.</p>' +
       '<button type="button" class="btn btn-primary" onclick="madLogin()">EtelID login</button>' +
       '<p class="mad-lock-sub">No EtelID yet? <a href="/EtelId/" target="_blank" rel="noopener">Create one</a></p></div></div>';
@@ -17,7 +17,7 @@
   window.madLogin = function (msg) {
     var old = document.getElementById('madLoginModal'); if (old) old.remove();
     var d = document.createElement('div'); d.id = 'madLoginModal'; d.className = 'mad-modal';
-    d.innerHTML = '<div class="mad-modal-box"><button type="button" class="mad-x" onclick="madLoginClose()" aria-label="Close">✕</button>' +
+    d.innerHTML = '<div class="mad-modal-box"><button type="button" class="mad-x" onclick="madLoginClose()" aria-label="Close">&times;</button>' +
       '<h2>EtelID login</h2><p class="mad-sub">' + esc(msg || 'Sign in with your EtelID phone / ID and password.') + '</p>' +
       '<form onsubmit="madLoginSubmit(event)"><label>EtelID, phone or FIN</label><input id="madLid" type="text" autocomplete="username" required>' +
       '<label>Password</label><input id="madLpw" type="password" autocomplete="current-password" required>' +

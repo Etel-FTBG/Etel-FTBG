@@ -28,7 +28,7 @@ foreach (array('admin/index.php' => 'admin-app-r14.js', 'controller.php' => 'con
 }
 $acc = src('assets/js/madeya-access.js');
 t('driver sign-in: has the code box and sends totp_code', strpos($acc, 'madLcodeRow') !== false && strpos($acc, "fd.append('totp_code'") !== false && strpos($acc, 'd.requires_2fa') !== false);
-t('driver page loads the new script version', strpos(src('index.php'), 'madeya-access.js?v=2') !== false);
+t('driver page loads the new script version', (bool) preg_match('/madeya-access\.js\?v=([2-9]|\d\d)/', src('index.php')));
 foreach (array('includes/etelid_bridge.php', 'admin/api.php', 'api/index.php') as $f) {
     $lint = array(); $rc = 0; exec('php -l ' . escapeshellarg($root . '/' . $f) . ' 2>&1', $lint, $rc);
     t($f . ': PHP syntax ok', $rc === 0);

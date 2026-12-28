@@ -3,11 +3,11 @@
 (function () {
   'use strict';
   var CATS = [
-    { c: 1, name: 'Taxi service', am: 'ታክሲ', color: '#e53935' },
-    { c: 2, name: 'Private cars', am: 'የግል', color: '#1e6fe8' },
-    { c: 3, name: 'Organization & transport', am: 'ድርጅት እና ትራንስፖርት', color: '#2e9e4f' },
-    { c: 4, name: 'Government', am: 'መንግስት', color: '#1b1b1b' },
-    { c: 5, name: 'NGO', am: 'መንግስታዊ ያልሆነ', color: '#f08a00' }
+    { c: 1, name: 'Taxi service', am: 'ታክሲ', color: '#C62828' },
+    { c: 2, name: 'Private cars', am: 'የግል', color: '#1E4FA8' },
+    { c: 3, name: 'Organization & transport', am: 'ድርጅት እና ትራንስፖርት', color: '#0F7552' },
+    { c: 4, name: 'Government', am: 'መንግስት', color: '#222222' },
+    { c: 5, name: 'NGO', am: 'መንግስታዊ ያልሆነ', color: '#C25E00' }
   ];
   var REGIONS = [
     { c: 'ET', name: 'Ethiopia', am: 'ኢትዮጵያ' },
@@ -48,8 +48,7 @@
     var code = window.plateCode(plate), x = catOf(code);
     if (!x) return esc(plate);
     var reg = window.plateRegion(plate), rest = String(plate).replace(/^[1-5]-/, '').replace(/^[A-Z]{2}-/, '');
-    return '<span class="pl-chip" style="background:' + x.color + '" title="' + esc(x.name) + '">' + code + '</span>' +
-      (reg ? '<span class="pl-reg">' + reg + '</span>' : '') + '<span class="pl-no">' + esc(rest) + '</span>';
+    return '<span class="plate" style="--pc:' + x.color + '" title="' + esc(x.name) + '"><i>' + code + '</i><span>' + (reg ? reg + ' ' : '') + esc(rest) + '</span></span>';
   };
   /* Render the 5 category buttons into a container. onPick(code) runs on selection. */
   window.plateCatButtons = function (id, storeKey, onPick) {

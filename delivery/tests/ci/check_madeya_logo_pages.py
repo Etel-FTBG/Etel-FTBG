@@ -4,7 +4,7 @@ the public page, the admin and controller sign-in and headers, and the daily sum
 import os, re, sys
 R = os.path.join(os.path.dirname(__file__), '..', '..', '..')
 bad = []
-for f in ('EtelMadeya/index.php', 'EtelMadeya/admin/index.php', 'EtelMadeya/controller.php', 'EtelMadeya/includes/summary_page.php'):
+for f in ('EtelMadeya/includes/driver_frame.php', 'EtelMadeya/admin/index.php', 'EtelMadeya/controller.php', 'EtelMadeya/includes/summary_page.php'):
     t = open(os.path.join(R, f), encoding='utf-8').read()
     if 'etel-logo.png' in t: bad.append(f + ' still uses the old etel-logo.png')
     if 'etel-madeya-badge.webp' not in t: bad.append(f + ' must use etel-madeya-badge.webp')

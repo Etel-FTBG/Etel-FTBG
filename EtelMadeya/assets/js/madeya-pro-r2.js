@@ -11,7 +11,7 @@
     root.setAttribute('data-mp-theme', t);
     var b = document.querySelectorAll('.mp-theme');
     for (var i = 0; i < b.length; i++) {
-      b[i].textContent = t === 'dark' ? '☀️' : '🌙';
+      if (!b[i].hasAttribute('data-keep')) b[i].textContent = t === 'dark' ? '☀️' : '🌙';   // a row with its own words keeps them
       b[i].title = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
       b[i].setAttribute('aria-label', b[i].title);
     }

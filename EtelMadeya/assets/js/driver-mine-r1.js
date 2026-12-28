@@ -27,10 +27,10 @@
 
   function vehicleCard(v) {
     var st = v.status || {}, now = v.now;
-    var queue = now ? '<div class="mine-line mine-now">⏳ In the ' + (now.queue_type === 'vip' ? 'VIP' : now.queue_type === 'waiting' ? 'waiting' : '') + ' queue at <b>' + esc(now.station) + '</b>' + (now.queue_type === 'normal' ? ' &middot; position <b>#' + now.position + '</b>' : '') + '</div>'
+    var queue = now ? '<div class="mine-line mine-now">In the ' + (now.queue_type === 'vip' ? 'VIP' : now.queue_type === 'waiting' ? 'waiting' : '') + ' queue at <b>' + esc(now.station) + '</b>' + (now.queue_type === 'normal' ? ' &middot; position <b>#' + now.position + '</b>' : '') + '</div>'
       : '<div class="mine-line mine-muted">Not in a queue right now</div>';
     var last = st.last ? '<div class="mine-line">Last fuel: <b>' + esc(day(st.last.date)) + '</b> at ' + esc(st.last.station) + (st.last.liters != null ? ' &middot; ' + fmtL(st.last.liters) + ' L' : '') + '</div>' : '<div class="mine-line mine-muted">No fuel recorded yet</div>';
-    var next = st.next_date ? (st.can_fuel_now ? '<div class="mine-line mine-ok">✅ Can fuel now</div>' : '<div class="mine-line mine-wait">🕒 Can fuel again on <b>' + esc(day(st.next_date)) + '</b></div>') : (st.last ? '<div class="mine-line mine-ok">✅ Can fuel now</div>' : '');
+    var next = st.next_date ? (st.can_fuel_now ? '<div class="mine-line mine-ok">Can fuel now</div>' : '<div class="mine-line mine-wait">Can fuel again on <b>' + esc(day(st.next_date)) + '</b></div>') : (st.last ? '<div class="mine-line mine-ok">Can fuel now</div>' : '');
     return '<div class="mine-card"><div class="mine-top"><div class="mine-plate">' + (window.plateHtml ? plateHtml(v.plate_number) : esc(v.plate_number)) + '</div>' +
       '<div class="mine-type">' + (window.vehPic ? vehPic(v.icon, v.type_name, 30) : '') + '<span>' + esc(v.type_name) + '</span></div></div>' +
       (v.nickname ? '<div class="mine-nick">' + esc(v.nickname) + '</div>' : '') + queue + last + next +

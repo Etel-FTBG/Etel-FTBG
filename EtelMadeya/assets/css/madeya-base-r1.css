@@ -1,0 +1,12 @@
+/* Etel-Madeya style base: self-hosted fonts, the colors, and the ONE plate drawing (driver, staff and admin pages). */
+@font-face{font-family:Outfit;src:url(../fonts/outfit-400.woff2) format('woff2');font-weight:100 500;font-display:swap}
+@font-face{font-family:Outfit;src:url(../fonts/outfit-700.woff2) format('woff2');font-weight:600 900;font-display:swap}
+@font-face{font-family:'Noto Sans Ethiopic';src:url(../fonts/noto-sans-ethiopic-400.woff2) format('woff2');font-weight:100 500;font-display:swap;unicode-range:U+1200-139F,U+2D80-2DDF,U+AB00-AB2F}
+@font-face{font-family:'Noto Sans Ethiopic';src:url(../fonts/noto-sans-ethiopic-700.woff2) format('woff2');font-weight:600 900;font-display:swap;unicode-range:U+1200-139F,U+2D80-2DDF,U+AB00-AB2F}
+html{--m-navy:#061230;--m-navy2:#0B1B45;--m-gold:#F6C22B;--m-gt:#8A6100;--m-tint:#FDF3D3;--m-blue:#1E4FA8;--m-ok:#0F7552;--m-bad:#B3261E;
+ --m-bg:#F4F6FA;--m-s:#fff;--m-s2:#F0F3F8;--m-t:#061230;--m-t2:#4A5573;--m-b:#E3E7EF;--m-font:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif}
+html[data-mp-theme=dark]{--m-gt:#F6C22B;--m-tint:#2C2715;--m-blue:#8FB4FF;--m-ok:#4CC796;--m-bad:#FF9A92;--m-bg:#0B1020;--m-s:#151C30;--m-s2:#1D263D;--m-t:#EEF1F7;--m-t2:#AEB7CC;--m-b:#2A3450}
+/* the plate: color block of the category, then region and number. Always black on white, like the real plate. */
+.plate{display:inline-flex;align-items:stretch;min-height:28px;border:2px solid #061230;border-radius:8px;overflow:hidden;background:#fff;color:#061230!important;font:700 16px/1 var(--m-font);font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle;text-align:left}
+.plate i{display:flex;align-items:center;padding:0 8px;background:var(--pc,#C62828);color:#fff!important;-webkit-text-fill-color:#fff;font-style:normal}
+.plate span{display:flex;align-items:center;padding:0 8px;letter-spacing:.04em;color:#061230!important;-webkit-text-fill-color:#061230}
