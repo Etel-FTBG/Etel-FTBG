@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/stations.php';
 require_once __DIR__ . '/../includes/driver_account.php';
+require_once __DIR__ . '/../includes/queue_order.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -490,32 +491,7 @@ try {
         
         case 'get_queue_monitor':
             requireAdminAuth();
-            
-            $sql = "SELECT q.*, vt.name as vehicle_type_name, vt.icon, 
-                           c.station_name, c.full_name as controller_name
-                    FROM queue q
-                    JOIN vehicle_types vt ON q.vehicle_type_id = vt.id
-                    JOIN controllers c ON q.controller_id = c.id
-                    WHERE q.status = 'queued'
-                    ORDER BY c.station_name, q.priority_tier, q.position";
-            
-            $queue = db()->fetchAll($sql);
-            
-            // Group by controller
-            $grouped = [];
-            foreach ($queue as $item) {
-                $controllerId = $item['controller_id'];
-                if (!isset($grouped[$controllerId])) {
-                    $grouped[$controllerId] = [
-                        'controller_name' => $item['controller_name'],
-                        'station_name' => $item['station_name'],
-                        'vehicles' => []
-                    ];
-                }
-                $grouped[$controllerId]['vehicles'][] = $item;
-            }
-            
-            jsonResponse(['success' => true, 'queue' => array_values($grouped)]);
+            jsonResponse(['success' => true, 'queue' => madeyaQueueMonitor()]);
             break;
             
         // ─── REPORTS ────────────────────────────────────────────────
@@ -566,8 +542,8 @@ try {
                 $o = madeyaPlateOwner($q);
                 if ($o) $rows = [$o];
             }
-            ensureDriverVehicles();
-            foreach ($rows as &$rr) { $pv = madeyaPlateVariants($rr['plate_number']); $pp = implode(',', array_fill(0, count($pv), '?')); $rr['claimed'] = (bool)db()->fetchOne("SELECT id FROM driver_vehicles WHERE plate_number IN ($pp)", $pv); }
+            ensureDriverSavedCars();
+            foreach ($rows as &$rr) { $pv = madeyaPlateVariants($rr['plate_number']); $pp = implode(',', array_fill(0, count($pv), '?')); $rr['claimed'] = (bool)db()->fetchOne("SELECT id FROM driver_saved_cars WHERE plate_number IN ($pp)", $pv); }
             unset($rr);
             jsonResponse(['success' => true, 'rows' => $rows]);
             break;
@@ -767,12 +743,12 @@ try {
 
         case 'unlink_driver_vehicle':
             requireAdminAuth();
-            ensureDriverVehicles();
+            ensureDriverSavedCars();
             $plate = strtoupper(trim(sanitize($_POST['plate_number'] ?? '')));
             if ($plate === '') jsonResponse(['success' => false, 'message' => 'Plate required'], 400);
             $vars = madeyaPlateVariants($plate);
             $ph = implode(',', array_fill(0, count($vars), '?'));
-            db()->query("DELETE FROM driver_vehicles WHERE plate_number IN ($ph)", $vars);
+            db()->query("DELETE FROM driver_saved_cars WHERE plate_number IN ($ph)", $vars);
             db()->insert('activity_log', ['admin_id' => $_SESSION['admin_id'], 'action' => 'unlink_driver_vehicle', 'details' => "Plate $plate unlinked from its driver account", 'ip_address' => getClientIP()]);
             jsonResponse(['success' => true, 'message' => 'Plate unlinked from the driver account']);
             break;

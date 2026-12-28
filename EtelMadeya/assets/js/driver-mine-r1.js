@@ -87,7 +87,8 @@
   };
   window.mineCheck = function (plate) {
     navigate('check');
-    setTimeout(function () { var i = document.getElementById('checkPlate'); if (i) { i.value = String(plate).replace(/^[1-5]-/, '').replace(/^[A-Z]{2}-/, ''); if (window.checkPosition) { try { checkPosition({ preventDefault: function () {} }); } catch (e) {} } } }, 60);
+    var i = document.getElementById('checkPlate'); if (i) i.value = String(plate).replace(/^[1-5]-/, '').replace(/^[A-Z]{2}-/, '');
+    if (window.checkPlateNow && !(window.madLocked && madLocked())) checkPlateNow(plate);   // the whole plate: never asks "which car"
   };
   window.mineHistory = function (id) { histId = id; loadHistory(id); var h = document.getElementById('mineHist'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 

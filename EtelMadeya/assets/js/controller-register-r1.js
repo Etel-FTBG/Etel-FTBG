@@ -144,7 +144,7 @@ function showBlockedPlate(d) {
         const qt = ({ normal: 'Normal queue', vip: 'VIP queue', waiting: 'Waiting list' })[d.queue_type] || d.queue_type;
         showPlateAlert({ title: 'Duplicate plate', plate: d.plate,
             main: 'This plate is <b>already registered</b> and is waiting in the queue.',
-            rows: [['Vehicle type', escHtml(d.vehicle_type || '--')], ['Queue', escHtml(qt || '--')], ['Position', '#' + escHtml(d.position)], ['Token', escHtml(d.token)], ['Registered on', escHtml(d.first_day)], ['Time', escHtml(d.first_time)], ['Station', escHtml(d.first_station)]],
+            rows: [['Vehicle type', escHtml(d.vehicle_type || '--')], ['Queue', escHtml(qt || '--')], ['Position', d.position ? '#' + escHtml(d.position) : '--'], ['Token', escHtml(d.token)], ['Registered on', escHtml(d.first_day)], ['Time', escHtml(d.first_time)], ['Station', escHtml(d.first_station)]],
             hint: 'The same vehicle cannot be registered twice. Use the existing token.' });
         return true;
     }

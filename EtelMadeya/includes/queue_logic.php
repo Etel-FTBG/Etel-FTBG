@@ -12,6 +12,7 @@
 
 require_once __DIR__ . '/stations.php';
 require_once __DIR__ . '/plate_twins.php';
+require_once __DIR__ . '/queue_order.php';
 
 // No rows in controller_vehicle_types for this controller = unrestricted.
 function madeyaVehicleTypeAllowed($controllerId, $vehicleTypeId) {
@@ -124,7 +125,7 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
     db()->beginTransaction();
     try {
         $existing = db()->fetchOne(
-            "SELECT q.id, q.queue_type, q.position, q.token, q.registered_at, vt.name AS vehicle_type_name, c.station_name
+            "SELECT q.id, q.controller_id, q.batch_id, q.queue_type, q.token, q.registered_at, vt.name AS vehicle_type_name, c.station_name
              FROM queue q
              LEFT JOIN vehicle_types vt ON vt.id = q.vehicle_type_id
              LEFT JOIN controllers c ON c.id = q.controller_id
@@ -141,7 +142,7 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
                 'plate'         => $plate,
                 'vehicle_type'  => $existing['vehicle_type_name'],
                 'queue_type'    => $existing['queue_type'],
-                'position'      => (int)$existing['position'],
+                'position'      => madeyaQueuePlace($existing),
                 'token'         => $existing['token'],
                 'first_day'     => date('D d M Y', $ts),
                 'first_time'    => date('H:i', $ts),
@@ -220,6 +221,7 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
             'batch_id'        => $batchId,
         ]);
 
+        $place = madeyaQueuePlace(['id' => $id, 'controller_id' => $controllerId, 'batch_id' => $batchId, 'queue_type' => 'normal']);
         madeyaPlateRemember($plate, $vehicleTypeId, $controllerId);
         if ($others) madeyaSaveConfirm($id, $controllerId, $vehicleTypeId, $plate, $others, $staff);
 
@@ -231,7 +233,7 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
             'data'      => [
                 'id'           => $id,
                 'token'        => $token,
-                'position'     => $nextPosition,
+                'position'     => $place,
                 'plate_number' => $plate,
             ],
             'http_code' => 200,

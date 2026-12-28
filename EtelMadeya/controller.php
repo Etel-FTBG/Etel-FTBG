@@ -480,7 +480,7 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
     <script src="assets/js/icons.js"></script>
     <script src="assets/js/controller-app-r15.js?v=2"></script>
     <script src="assets/js/madeya-confirm-r1.js?v=1"></script>
-    <script src="assets/js/controller-register-r1.js?v=1"></script>
+    <script src="assets/js/controller-register-r1.js?v=2"></script>
     <script src="assets/js/controller-import-r1.js?v=1"></script>
 </body>
 </html>
