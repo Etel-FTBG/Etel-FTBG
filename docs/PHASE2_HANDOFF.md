@@ -1785,3 +1785,9 @@ Order, one draft PR each:
 - ETEL has no Telebirr or bank connection that can send money, so the OFFICE PAYS BY HAND. The request holds the amount at once (it leaves the driver's balance so it cannot be cashed out twice). In Admin > Ride Payments > **Cash-outs** staff see each request, send the money from their own Telebirr or bank app, then press **Mark paid** and type the transfer reference. **Reject** needs a reason and the amount goes back to the driver. The driver can cancel while it is still waiting. The driver is told by a message either way.
 - Rules: one waiting request per driver; smallest ETB 100 (change it with the pricing rule `driver_payout_min`); never more than the balance; the status change is the claim, so a double click or a cancel at the same moment never pays or returns the money twice.
 - Not tested: a real phone, the live database, real push messages. Nothing is sent to Telebirr or a bank by the server.
+
+## ETEL app 1.7.1: coloured icon (28 Dec 2026)
+- Problem: on phones with Android 13 "Themed icons" the all-in-one ETEL app icon showed grey, because its adaptive icon had a monochrome layer.
+- Fix: that layer is removed (`Etel-Driver-App/app.base.json`), version 1.7.1, `runtimeVersion` "2". The small notification icon is not touched.
+- This needs a NEW APK. Dagi builds it (GitHub workflow "Build Android APK (GitHub)"), uploads it, then `delivery/app/version.json` gets the new code, name, sha256 and size.
+- Not tested: a real build or a phone with Themed icons.
