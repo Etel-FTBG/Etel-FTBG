@@ -10,6 +10,8 @@
   What it does: reads the GPS. Every few seconds (fast while driving, slow while parked) it saves a point.
   It sends the saved points to https://track.etel.et/api/device.php in one request. No signal: points wait in memory
   (last 120, about 30 minutes of driving) and are sent together later. The LED tells you what is happening (HARDWARE.md).
+  Emergency button: sent at once, with or without a GPS fix, and tried again every 5 seconds until the server answers OK.
+  A waiting emergency is kept in memory only: it is lost if the tracker loses power.
 */
 
 // ---------- SETTINGS: change these ----------
@@ -43,7 +45,9 @@
 #define PIN_MOD_TX        15       // SIM800L RXD    <- this pin
 #define PIN_LED           2        // status LED (with a 220 ohm resistor) to GND
 #define PIN_IGNITION      -1       // 16 when the ignition wire is connected through the divider; -1 = guess from speed
+#ifndef PIN_SOS
 #define PIN_SOS           -1       // emergency button to GND (needs a free pin; -1 = off)
+#endif
 // --------------------------------------------
 
 #if MODEM_IS_SIM800
@@ -87,6 +91,11 @@ uint32_t lastTs = 0;
 int failures = 0;
 bool lastSendOk = false;
 bool lastSos = false;
+Point sosPt; bool sosWaiting = false;      // an emergency that the server has not confirmed yet
+unsigned long sosMs = 0, sosTry = 0;
+uint32_t clockTs = 0; unsigned long clockMs = 0;   // the last time we learned from the GPS or the server
+
+uint32_t nowTs() { return clockTs ? clockTs + (uint32_t)((millis() - clockMs) / 1000UL) : 0; }   // 0 = not known yet
 
 // ---------- status LED ----------
 // no GPS fix: fast blink | fix but not sent yet: double blink | all good: one short blink every 3 s | sending: on
@@ -107,26 +116,46 @@ bool connectNet() {
   return modem.gprsConnect(APN);
 }
 
-// Send the oldest points (up to BATCH_SIZE). Returns true when the server said OK.
-bool postBatch(int n) {
-  String j = String("{\"id\":\"") + DEVICE_ID + "\",\"key\":\"" + DEVICE_KEY + "\",\"points\":[";
-  for (int i = 0; i < n; i++) {
-    if (i) j += ",";
-    j += "{\"ts\":" + String(buf[i].ts) + ",\"lat\":" + String(buf[i].lat, 6) + ",\"lng\":" + String(buf[i].lng, 6) +
-         ",\"spd\":" + String(buf[i].spd, 1) + ",\"hdg\":" + String(buf[i].hdg) + ",\"ign\":" + String(buf[i].ign) +
-         ",\"sos\":" + String(buf[i].sos) + "}";
-  }
-  j += "]}";
+String pointJson(const Point& p) {
+  return String("{\"ts\":") + String(p.ts) + ",\"lat\":" + String(p.lat, 6) + ",\"lng\":" + String(p.lng, 6) +
+         ",\"spd\":" + String(p.spd, 1) + ",\"hdg\":" + String(p.hdg) + ",\"ign\":" + String(p.ign) +
+         ",\"sos\":" + String(p.sos) + "}";
+}
+
+// One request. Returns 1 = saved (200 OK), 0 = the server found no valid point in it (422), -1 = not delivered.
+int postPoints(const String& points) {
+  String j = String("{\"id\":\"") + DEVICE_ID + "\",\"key\":\"" + DEVICE_KEY + "\",\"points\":[" + points + "]}";
   http.setHttpResponseTimeout(15000);
   int err = http.post(DEVICE_PATH, "application/json", j);
-  if (err != 0) { http.stop(); return false; }
+  if (err != 0) { http.stop(); return -1; }
   int code = http.responseStatusCode();
   String body = http.responseBody();          // "OK,<server unix time>"
   http.stop();
   Serial.print("server: "); Serial.print(code); Serial.print(" "); Serial.println(body);
   if (code == 403) { Serial.println("WRONG tracker code or key"); }
-  // 200 OK = saved. 422 = the server found no valid point in this batch: drop it, or it would block the queue forever.
-  return (code == 200 && body.startsWith("OK")) || code == 422;
+  if (code == 200 && body.startsWith("OK")) {
+    long t = atol(body.c_str() + 3);
+    if (t > 0) { clockTs = (uint32_t)t; clockMs = millis(); }
+    return 1;
+  }
+  return code == 422 ? 0 : -1;
+}
+
+// Send the oldest points (up to BATCH_SIZE). 422 is dropped too, or it would block the queue forever.
+bool postBatch(int n) {
+  String points;
+  for (int i = 0; i < n; i++) {
+    if (i) points += ",";
+    points += pointJson(buf[i]);
+  }
+  return postPoints(points) >= 0;
+}
+
+// The emergency goes alone, before the waiting points. It stays until the server answers OK.
+void sendSos() {
+  if (sosPt.ts == 0 && clockTs) { sosPt.ts = nowTs() - (uint32_t)((millis() - sosMs) / 1000UL); }   // time of the press
+  if (connectNet() && postPoints(pointJson(sosPt)) == 1) { sosWaiting = false; failures = 0; Serial.println("emergency delivered"); return; }
+  failures++;
 }
 
 void dropFirst(int n) {
@@ -180,14 +209,22 @@ void loop() {
   bool ignOn = (PIN_IGNITION >= 0) ? (digitalRead(PIN_IGNITION) == HIGH) : moving;
   unsigned long sec = (moving || sos) ? SEND_MOVING_SEC : (ignOn ? SEND_IDLE_SEC : SEND_PARKED_SEC);
   bool sosEdge = sos && !lastSos; lastSos = sos;
+  if (fix) { clockTs = gpsUnixTime(); clockMs = millis(); }
+
+  // Emergency: remember the press, with the position only when there is a fix
+  if (sosEdge && !sosWaiting) {
+    sosPt = { nowTs(), fix ? gps.location.lat() : 0, fix ? gps.location.lng() : 0, (float)kmh, fix ? (int)gps.course.deg() : 0, ignOn ? 1 : 0, 1 };
+    sosWaiting = true; sosMs = millis(); sosTry = 0;
+  }
+  if (sosWaiting && (sosTry == 0 || millis() - sosTry >= 5000UL)) { sosTry = millis(); sendSos(); }
 
   // Save a point
-  if (fix && (sosEdge || lastSave == 0 || millis() - lastSave >= sec * 1000UL)) {
+  if (fix && (lastSave == 0 || millis() - lastSave >= sec * 1000UL)) {
     uint32_t ts = gpsUnixTime();
     if (ts != lastTs) {                       // never two points in the same second
       lastSave = millis(); lastTs = ts;
       if (nbuf >= MAX_BUFFER) dropFirst(1);   // memory full: forget the oldest
-      buf[nbuf++] = { ts, gps.location.lat(), gps.location.lng(), (float)kmh, (int)gps.course.deg(), ignOn ? 1 : 0, sos ? 1 : 0 };
+      buf[nbuf++] = { ts, gps.location.lat(), gps.location.lng(), (float)kmh, (int)gps.course.deg(), ignOn ? 1 : 0, 0 };
       lastTry = 0;                            // send soon
     }
   }

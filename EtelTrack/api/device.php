@@ -60,7 +60,7 @@ try {
     }
 
     // Slow-down guard: a normal single point at most once per second
-    if (count($points) === 1 && time() - (int)$v['last_server_ts'] < 1) { dev_out(true, 'ok'); }
+    if (count($points) === 1 && empty($points[0]['sos']) && time() - (int)$v['last_server_ts'] < 1) { dev_out(true, 'ok'); }
 
     usort($points, function ($a, $c) {
         $x = isset($a['ts']) ? (int)$a['ts'] : 0; $y = isset($c['ts']) ? (int)$c['ts'] : 0;
@@ -68,10 +68,8 @@ try {
     });
     $saved = 0;
     foreach ($points as $p) {
-        if (!is_array($p) || !isset($p['lat']) || !isset($p['lng']) || !is_numeric($p['lat']) || !is_numeric($p['lng'])) { continue; }
+        if (!is_array($p)) { continue; }
         $v = q_one('SELECT * FROM trk_vehicles WHERE id = ?', array((int)$v['id']));
-        // Old buffered points are kept for at most 3 days
-        if (isset($p['ts']) && (int)$p['ts'] > 0 && (int)$p['ts'] < time() - 259200) { continue; }
         if (trk_ingest($v, $p) === 'ok') { $saved++; }
     }
     if ($saved === 0 && count($points) > 0) { dev_out(false, 'no valid point', 422); }

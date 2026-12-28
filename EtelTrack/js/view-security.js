@@ -117,7 +117,7 @@
       if (!S || !r.success) { return; }
       var d = r.data, pol = S.d.policy;
       var rules = d.retention;
-      $('#se-admin').innerHTML =
+      $('#se-admin').innerHTML = systemCard(d.system) +
         '<div class="card pad" id="se-bk"><h3>Backups <button class="btn sm gold" id="bk-run">' + TRK.icon('download') + ' Back up now</button></h3>' +
         (d.stale ? '<p class="err" style="margin:0 0 8px">' + (d.backups.length ? 'The last backup is more than 36 hours old. Check that the cron job runs every minute.' : 'No backup yet. The cron job makes one each night, or press Back up now.') + '</p>' : '') +
         '<p class="muted">A backup is made every night and the last ' + d.keep + ' are kept (with ' + d.positions_days + ' days of GPS history). ' +
@@ -139,6 +139,20 @@
       TRK.$$('#se-bk [data-bd]').forEach(function (b) { b.onclick = function () { download(b.getAttribute('data-bd')); }; });
     });
   }
+  /* ---------- System check: the every-minute job and the last good backup ---------- */
+  function systemCard(s) {
+    if (!s) { return ''; }
+    function row(label, ts, late, bad, none) {
+      return '<div class="doc-row"><div class="nm"><b>' + esc(t(label)) + '</b><small>' +
+        (ts ? TRK.dt(ts) + ' (' + TRK.ago(ts) + ')' : esc(t(none))) + '</small>' +
+        (late ? '<p class="err" role="alert">' + esc(t(bad)) + '</p>' : '') + '</div>' +
+        '<span class="st ' + (late ? 'expired' : 'ok') + '">' + esc(t(late ? 'Problem' : 'OK')) + '</span></div>';
+    }
+    return '<div class="card pad" id="se-sys"><h3>' + esc(t('System check')) + '</h3>' +
+      row('Every-minute job: last run', s.cron_last, s.cron_late, 'The every-minute job is not running. Alerts by Telegram and email are not being sent.', 'No run recorded yet') +
+      row('Last good backup', s.backup_last, s.backup_late, 'No good backup in the last 36 hours.', 'No backup yet') + '</div>';
+  }
+
   function download(name) {
     fetch('api/boot.php?action=backup_download', { method: 'POST', headers: { 'X-Track-Token': TRK.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }) })
       .then(function (r) { if (!r.ok) { throw new Error('failed'); } return r.blob(); })

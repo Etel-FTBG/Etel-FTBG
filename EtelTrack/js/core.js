@@ -14,7 +14,11 @@
     'Cancel': 'ተው', 'Delete': 'ሰርዝ', 'Edit': 'አስተካክል', 'Add vehicle': 'ተሽከርካሪ ጨምር', 'Load': 'አሳይ',
     'Export CSV': 'CSV አውጣ', 'Print': 'አትም', 'Today': 'ዛሬ', 'Yesterday': 'ትናንት', 'Last 7 days': 'ያለፉት 7 ቀናት',
     'Fit all': 'ሁሉንም አሳይ', 'Follow': 'ተከተል', 'Plate': 'ሰሌዳ', 'Agency': 'መስሪያ ቤት', 'Role': 'ሚና', 'Name': 'ስም',
-    'Stops': 'ማቆሚያዎች', 'Drivers': 'ሹፌሮች', 'Add driver': 'ሹፌር ጨምር', 'Documents': 'ሰነዶች', 'Profile': 'መገለጫ', 'Licence': 'መንጃ ፈቃድ', 'Sign in with EtelID': 'በኢተል መታወቂያ ግባ', 'Sign in with email': 'በኢሜይል ግባ', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Notifications': 'ማሳወቂያዎች', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት'
+    'Stops': 'ማቆሚያዎች', 'Drivers': 'ሹፌሮች', 'Add driver': 'ሹፌር ጨምር', 'Documents': 'ሰነዶች', 'Profile': 'መገለጫ', 'Licence': 'መንጃ ፈቃድ', 'Sign in with EtelID': 'በኢተል መታወቂያ ግባ', 'Sign in with email': 'በኢሜይል ግባ', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Notifications': 'ማሳወቂያዎች', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት',
+    'System check': 'የስርዓት ምርመራ', 'Every-minute job: last run': 'በየደቂቃው የሚሠራው ስራ፦ መጨረሻ የሠራበት', 'Last good backup': 'መጨረሻ የተሳካ ምትኬ',
+    'No run recorded yet': 'እስካሁን አልተመዘገበም', 'No backup yet': 'እስካሁን ምትኬ የለም', 'Problem': 'ችግር አለ', 'OK': 'ደህና',
+    'The every-minute job is not running. Alerts by Telegram and email are not being sent.': 'በየደቂቃው የሚሠራው ስራ እየሠራ አይደለም። የቴሌግራም እና የኢሜይል ማንቂያዎች እየተላኩ አይደሉም።',
+    'No good backup in the last 36 hours.': 'ባለፉት 36 ሰዓታት የተሳካ ምትኬ የለም።'
   };
   var lang = localStorage.getItem('trk_lang') || 'en';
   TRK.t = function (s) { return (lang === 'am' && AM[s]) ? AM[s] : s; };

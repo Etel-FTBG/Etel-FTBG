@@ -21,8 +21,8 @@ async function startServer() {
   const v = await api('vehicle_save', { plate: 'BENCH-1', speed_limit: 80 }, T);
   return { srv, api, T, vid: v.data.id, code: v.data.device_code, key: v.data.device_key };
 }
-function build(out, code, key) {
-  execFileSync('g++', ['-std=c++17', '-x', 'c++', '-I', path.join(__dirname, 'stubs'), '-DHOST="127.0.0.1"', '-DTEST_HOST_PORT=' + PORT, '-DDEVICE_ID="' + code + '"', '-DDEVICE_KEY="' + key + '"',
+function build(out, code, key, extra) {
+  execFileSync('g++', ['-std=c++17', ...(extra || []), '-x', 'c++', '-I', path.join(__dirname, 'stubs'), '-DHOST="127.0.0.1"', '-DTEST_HOST_PORT=' + PORT, '-DDEVICE_ID="' + code + '"', '-DDEVICE_KEY="' + key + '"',
     path.join(__dirname, 'host_main.cpp'), '-o', out], { stdio: 'inherit' });
 }
 function runSketch(exe, args) { return execFileSync(exe, args.map(String), { env: { TZ: 'UTC' } }).toString(); }
@@ -67,6 +67,19 @@ function runSketch(exe, args) { return execFileSync(exe, args.map(String), { env
     check('the points are kept (not lost) while the key is wrong', end && +end[1] === 13, end && end[0]);
     let r = await s.api('history', { id: s.vid, from: t0, to: t0 + 300 }, s.T);
     check('the server saved nothing', r.data.points.length === 0, r.data.points.length);
+  } catch (e) { fails++; console.log('ERROR ' + e.stack); }
+  s.srv.kill();
+  s = await startServer();
+  try {
+    console.log('Emergency button');
+    const exe = path.join(tmp, 'sos'); build(exe, s.code, s.key, ['-DPIN_SOS=12']);
+    const t0 = Math.floor(Date.now() / 1000) - 400;
+    runSketch(exe, [t0, 260, 0, 30, 5, 90]);
+    const r = await s.api('alerts_list', { status: 'all', vehicle_id: s.vid, type: 'sos' }, s.T);
+    const al = r.data.alerts.slice().sort((a, b) => a.ts - b.ts);
+    check('emergency button, check 1', al.length === 2, al);
+    check('emergency button, check 2', al[0] && Math.abs(al[0].ts - (t0 + 5)) <= 2 && /place not known/.test(al[0].message) && al[0].lat === 0, al[0]);
+    check('emergency button, check 3', al[1] && Math.abs(al[1].ts - (t0 + 90)) <= 2 && al[1].lat > 7.05, al[1]);
   } catch (e) { fails++; console.log('ERROR ' + e.stack); }
   s.srv.kill();
   console.log('\n' + passes + ' passed, ' + fails + ' failed');

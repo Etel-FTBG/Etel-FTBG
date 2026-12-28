@@ -8,7 +8,8 @@
 // ============================================================
 
 require_once __DIR__ . '/lib/core.php';
-if (php_sapi_name() !== 'cli') {
+// Some servers run /usr/local/bin/php as CGI. With no web request behind it, it is the command line too.
+if (php_sapi_name() !== 'cli' && (!empty($_SERVER['REQUEST_METHOD']) || !empty($_SERVER['REMOTE_ADDR']))) {
     $k = isset($_GET['key']) ? (string)$_GET['key'] : '';
     if (strlen(TRK_CRON_KEY) < 24 || $k === '' || !hash_equals(TRK_CRON_KEY, $k)) { http_response_code(403); echo "Forbidden\n"; exit; }
     header('Content-Type: text/plain; charset=utf-8');
@@ -30,6 +31,7 @@ try {
     foreach (trk_daily_maintenance((bool)getenv('TRK_CRON_FORCE')) as $line) { echo $line . "\n"; }
     $r = trk_outbox_run(60, 0);
     echo 'queue: sent ' . $r['sent'] . ', failed ' . $r['failed'] . "\n";
+    trk_state_set('cron_last', time());   // "System check" on My security shows this
 
     // Weekly report: Monday between 06:00 and 11:59 (Addis Ababa time), once per person
     $today = strtotime(date('Y-m-d') . ' 00:00:00');
@@ -50,6 +52,7 @@ try {
     }
     if (mt_rand(1, 200) === 1) { q('DELETE FROM trk_outbox WHERE ts < ?', array(time() - 14 * 86400)); }
 } catch (Exception $e) {
+    error_log('[EtelTrack cron] ' . $e->getMessage());
     echo "error\n";
     exit(1);
 }

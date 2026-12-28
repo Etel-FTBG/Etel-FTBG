@@ -16,23 +16,55 @@ function trk_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
     try { require_once __DIR__ . '/notify.php'; trk_hooks_alert($vid, $type, $sev, $msg, $lat, $lng, $ts); } catch (Exception $e) { }
 }
 
+// Does the point hold a real GPS position? (0,0 and missing values mean "no fix".)
+function trk_has_fix($p) {
+    if (!isset($p['lat'], $p['lng']) || !is_numeric($p['lat']) || !is_numeric($p['lng'])) { return false; }
+    $lat = (float)$p['lat']; $lng = (float)$p['lng'];
+    if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) { return false; }
+    return abs($lat) >= 0.0001 || abs($lng) >= 0.0001;
+}
+
+// The emergency button. One press is one alert: the same press sent again, or a button held down,
+// is recognised by the time it was pressed (60 seconds around it).
+function trk_sos($v, $p, $ts, $now) {
+    if ((int)q_val("SELECT COUNT(*) FROM trk_alerts WHERE vehicle_id = ? AND type = 'sos' AND ts >= ? AND ts <= ?",
+        array((int)$v['id'], $ts - 60, $ts + 60)) > 0) { return; }
+    $when = function ($t) use ($now) { return date(date('Y-m-d', $t) === date('Y-m-d', $now) ? 'H:i' : 'Y-m-d H:i', $t); };
+    $msg = $v['plate'] . ': EMERGENCY button pressed';
+    if ($now - $ts > 120) { $msg .= ' - pressed ' . $when($ts) . ', arrived late'; }
+    $lat = 0.0; $lng = 0.0;
+    if (trk_has_fix($p)) { $lat = (float)$p['lat']; $lng = (float)$p['lng']; }
+    else {
+        // No GPS now: the last place we know from before the press, with its time
+        $last = q_one('SELECT lat, lng, ts FROM trk_positions WHERE vehicle_id = ? AND ts <= ? ORDER BY ts DESC LIMIT 1', array((int)$v['id'], $ts));
+        if (!$last && (int)$v['last_ts'] > 0 && (int)$v['last_ts'] <= $ts) { $last = array('lat' => $v['last_lat'], 'lng' => $v['last_lng'], 'ts' => $v['last_ts']); }
+        if ($last) { $lat = (float)$last['lat']; $lng = (float)$last['lng']; $msg .= ' (no GPS now; last GPS place, ' . $when((int)$last['ts']) . ')'; }
+        else { $msg .= ' (no GPS; place not known)'; }
+    }
+    q('UPDATE trk_vehicles SET sos_alert_ts = ? WHERE id = ?', array($now, (int)$v['id']));
+    trk_alert($v['id'], 'sos', 'critical', $msg, $lat, $lng, $ts);
+}
+
 // $p keys: ts, lat, lng, spd, hdg, ign, bat, sos. Returns 'ok', 'bad' or 'old'.
+// A point with sos is always 'ok' once the emergency is recorded, so the tracker knows it arrived.
 function trk_ingest($v, $p) {
     $now = time();
-    $lat = (float)$p['lat']; $lng = (float)$p['lng'];
-    if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) { return 'bad'; }
-    if (abs($lat) < 0.0001 && abs($lng) < 0.0001) { return 'bad'; }   // GPS had no fix
     $ts = isset($p['ts']) ? (int)$p['ts'] : $now;
     if ($ts <= 0 || $ts > $now + 120) { $ts = $now; }
+    // Emergency button first
+    $sos = !empty($p['sos']) ? 1 : 0;
+    if ($sos) { trk_sos($v, $p, $ts, $now); }
+    if (!trk_has_fix($p)) { return $sos ? 'ok' : 'bad'; }          // GPS had no fix: no position is saved
+    if ($ts < $now - 259200) { return $sos ? 'ok' : 'old'; }       // buffered points are kept for at most 3 days
+    $lat = (float)$p['lat']; $lng = (float)$p['lng'];
     $spd = max(0.0, min(300.0, (float)(isset($p['spd']) ? $p['spd'] : 0)));
     $hdg = ((int)(isset($p['hdg']) ? $p['hdg'] : 0)) % 360; if ($hdg < 0) { $hdg += 360; }
     $ign = isset($p['ign']) && $p['ign'] !== '' ? ((int)$p['ign'] ? 1 : 0) : ($spd >= 3 ? 1 : (int)$v['last_ign']);
     $bat = isset($p['bat']) && $p['bat'] !== '' ? max(-1, min(100, (int)$p['bat'])) : -1;
-    $sos = !empty($p['sos']) ? 1 : 0;
 
     // Same second twice: ignore (a device that resends the same point)
     $dup = q_val('SELECT COUNT(*) FROM trk_positions WHERE vehicle_id = ? AND ts = ?', array((int)$v['id'], $ts));
-    if ((int)$dup > 0) { return 'old'; }
+    if ((int)$dup > 0) { return $sos ? 'ok' : 'old'; }
 
     q('INSERT INTO trk_positions (vehicle_id, ts, lat, lng, speed, heading, ign, bat) VALUES (?,?,?,?,?,?,?,?)',
         array((int)$v['id'], $ts, $lat, $lng, round($spd, 1), $hdg, $ign, $bat));
@@ -66,11 +98,6 @@ function trk_ingest($v, $p) {
     if ($limit > 0 && $spd > $limit && $now - (int)$v['speed_alert_ts'] > 300) {
         q('UPDATE trk_vehicles SET speed_alert_ts = ? WHERE id = ?', array($now, (int)$v['id']));
         trk_alert($v['id'], 'speed', 'warning', $name . ' at ' . round($spd) . ' km/h (limit ' . $limit . ')', $lat, $lng, $ts);
-    }
-    // Emergency button
-    if ($sos && $now - (int)$v['sos_alert_ts'] > 60) {
-        q('UPDATE trk_vehicles SET sos_alert_ts = ? WHERE id = ?', array($now, (int)$v['id']));
-        trk_alert($v['id'], 'sos', 'critical', $name . ': EMERGENCY button pressed', $lat, $lng, $ts);
     }
     // Low battery of the tracker
     if ($bat >= 0 && $bat <= 15 && $now - (int)$v['bat_alert_ts'] > 3600) {

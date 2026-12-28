@@ -4,12 +4,29 @@ name: Delivery CI
 # the change would have broken something the tests cover - fix before merging.
 on:
   pull_request:
-    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', '.github/workflows/ci.yml']
+    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', 'EtelTrack/**', '.github/workflows/ci.yml']
   push:
     branches: [main]
-    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', '.github/workflows/ci.yml']
+    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', 'EtelTrack/**', '.github/workflows/ci.yml']
 
 jobs:
+  eteltrack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_sqlite, curl, openssl, mbstring' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: PHP syntax (Etel Track)
+        run: find EtelTrack -name '*.php' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
+      - name: Server tests (Etel Track)
+        run: |
+          node EtelTrack/tests/api_test.js
+          node EtelTrack/tests/api_tr0a_test.js
+      - name: Tracker sketch check (not a test of real hardware)
+        run: node EtelTrack/tools/sketch_check/run.js
+
   etelid:
     runs-on: ubuntu-latest
     steps:

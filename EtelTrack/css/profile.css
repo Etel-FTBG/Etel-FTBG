@@ -80,3 +80,6 @@ code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-si
 .code, pre.code { background: var(--navy); color: #E8EEF9; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: 12.5px; margin: 8px 0 12px; }
 .chips label.chip { white-space: nowrap; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
 h4 { font-size: 14px; }
+/* System check (My security) */
+#se-sys .doc-row b { text-transform: none; } #se-sys small, #se-sys .st { font-size: 13px; }
+#se-sys .err { margin: 4px 0 0; min-height: 0; }
