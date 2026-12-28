@@ -30,6 +30,8 @@ case 'admin_get_ride_fare_rules': {
         // unambiguous string literals regardless of sql_mode.
         $s = $pdo->query("SELECT vehicle_type, base_fare, per_km_rate, per_km_rate_open, wait_rate_per_min, min_fare, min_fare_short_trip, active, updated_at FROM ride_fare_rules ORDER BY FIELD(vehicle_type,'bajaj','moto','car','minibus'), vehicle_type");
         $rules = $s->fetchAll(PDO::FETCH_ASSOC);
+        require_once __DIR__ . '/../lib/ride_vehicle_seats.php';
+        $rules = etel_vehicle_seats_attach($pdo, $rules);   // passenger seats per vehicle (Admin sets them)
     } catch (Exception $e) {
         fail_ex($e, 'Could not load ride fare rules - has migration 006_token_revocation.sql / 007_ride_fare_rules.sql been applied? (api/migrate.php --apply)', 500);
     }
@@ -65,6 +67,12 @@ case 'admin_update_ride_fare_rule': {
         $vals[$f] = $amt;
     }
     $active = isset($body['active']) ? (intval($body['active']) ? 1 : 0) : 1;
+    $seats = null;   // passenger seats (optional): a whole number from 1 to 60
+    if (isset($body['seats']) && $body['seats'] !== '') {
+        require_once __DIR__ . '/../lib/ride_vehicle_seats.php';
+        $seats = etel_vehicle_seats_valid($body['seats']);
+        if ($seats === false) fail('Passenger seats must be a whole number from 1 to 60', 400);
+    }
     try {
         $s = $pdo->prepare(
             'INSERT INTO ride_fare_rules (vehicle_type, base_fare, per_km_rate, per_km_rate_open, wait_rate_per_min, min_fare, min_fare_short_trip, active)
@@ -77,6 +85,7 @@ case 'admin_update_ride_fare_rule': {
         );
         $s->execute(array($vt, $vals['base_fare'], $vals['per_km_rate'], $vals['per_km_rate_open'],
                           $vals['wait_rate_per_min'], $vals['min_fare'], $vals['min_fare_short_trip'], $active));
+        if ($seats !== null) etel_vehicle_seats_save($pdo, $vt, $seats);
         ok(array('message' => 'Fare rule updated', 'vehicle_type' => $vt));
     } catch (Exception $e) {
         fail_ex($e, 'Update failed - has migration 007_ride_fare_rules.sql been applied?', 500);

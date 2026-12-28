@@ -15,9 +15,10 @@
     if (window.__etelVehicleList) return;
     window.__etelVehicleList = true;
 
-    var SEATS = { bajaj: 3, qute: 3, moto: 1, car: 4, ev_car: 4, minibus: 12 };
+    // Passenger seats (the driver is not counted). The Admin sets them (Admin > Pricing); these are only the numbers used when the server sends none.
+    var SEATS = { bajaj: 3, qute: 4, moto: 1, car: 4, ev_car: 4, minibus: 12 };
     var DESC = { qute: 'has doors' };   // one short fact shown next to the seats (picture 2)
-    var info = { eta: {}, rates: {}, avail: null, loaded: 0 };
+    var info = { eta: {}, rates: {}, seats: {}, avail: null, loaded: 0 };
     var fares = {};      // vehicle type -> fare for fareKey
     var fareKey = '';
     var decorating = false;
@@ -42,7 +43,7 @@
         if (r && r.pickupLatLng && r.pickupLatLng.lat) q = '&pickup_lat=' + encodeURIComponent(r.pickupLatLng.lat) + '&pickup_lng=' + encodeURIComponent(r.pickupLatLng.lng);
         return getJson(apiBase() + '?action=ride_get_vehicle_types' + q).then(function (d) {
             if (!d) return;
-            info.eta = d.eta_min || {}; info.rates = d.rates || {}; info.avail = d.driver_availability || null; info.loaded = Date.now();
+            info.eta = d.eta_min || {}; info.rates = d.rates || {}; info.seats = d.seats || {}; info.avail = d.driver_availability || null; info.loaded = Date.now();
             decorate();
         });
     }
@@ -133,7 +134,7 @@
                 name = name.replace(/^Ev\b/, 'EV').replace(/^EV Car$/, 'EV Bajaj');   // ev_car is the electric bajaj
                 var base = c.getAttribute('data-vt-base') || (c.querySelector('.vt-price') ? c.querySelector('.vt-price').textContent : '');
                 c.setAttribute('data-vt-name', name); c.setAttribute('data-vt-base', base);
-                var seats = SEATS[t] || 4;
+                var seats = parseInt(info.seats[t], 10) || SEATS[t] || 4;   // the admin's number first
                 var eta = info.eta[t];
                 // v7 (Phase 2 R3, picture 2): left = name + "3 seats . has doors"; right = price pill + "3 min away" (green)
                 var when = disabled ? 'No driver now' : (eta != null ? eta + ' min away' : 'Drivers available');

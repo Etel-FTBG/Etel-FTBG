@@ -156,7 +156,7 @@ function faresView() {
   var cards = order.map(function (r) {
     var on = String(r.active) === '1';
     return '<div class="ps-v' + (on ? '' : ' off') + '" data-vt="' + esc(r.vehicle_type) + '"><div class="ps-vh"><div class="ps-pic">' + vpic(r.vehicle_type) + '</div><div style="flex:1;min-width:0"><b>' + esc(vlabel(r.vehicle_type)) + '</b><small>' + esc(r.vehicle_type) + '</small></div>' +
-      K.pill(on ? 'On' : 'Off', on ? 'green' : 'grey') + '</div><div class="ps-fg">' + FIELDS.map(function (x) { return numIn('ps-f', x[0], r[x[0]], x[1]); }).join('') + '</div>' +
+      K.pill(on ? 'On' : 'Off', on ? 'green' : 'grey') + '</div><div class="ps-fg">' + FIELDS.map(function (x) { return numIn('ps-f', x[0], r[x[0]], x[1]); }).join('') + numIn('ps-f', 'seats', r.seats, 'Passenger seats (the driver is not counted)', '1', '1') + '</div>' +
       '<div style="margin-top:10px">' + K.sw('ps-on-' + r.vehicle_type, 'Offered to riders', on) + '</div>' +
       '<div class="ak-acts" style="margin-top:12px"><button type="button" class="ak-btn gold" data-save-vt="' + esc(r.vehicle_type) + '">💾 Save</button><button type="button" class="ak-btn danger" data-del-vt="' + esc(r.vehicle_type) + '">Switch off…</button></div></div>';
   }).join('');
@@ -386,7 +386,7 @@ function onClick(e) {
   if (t.closest('[data-add-vt]')) { addVehicleDrawer(); return; }
   if (t.closest('[data-add-zone]')) { addZoneDrawer(); return; }
   if ((b = t.closest('[data-save-vt]'))) {
-    var vt = b.getAttribute('data-save-vt'); el = b.closest('.ps-v'); var body = vals(el); body.vehicle_type = vt; body.active = sw(el);
+    var vt = b.getAttribute('data-save-vt'); el = b.closest('.ps-v'); var body = vals(el); body.vehicle_type = vt; body.active = sw(el); if (!body.seats) delete body.seats;   /* an empty seats box leaves the saved number alone */
     run('admin_update_ride_fare_rule', body).then(function (r) { return done(r, vlabel(vt) + ' saved'); }); return;
   }
   if ((b = t.closest('[data-del-vt]'))) {

@@ -507,7 +507,8 @@ case 'ride_get_vehicle_types': {
             }
         } catch (Exception $e) { /* no ETA: the screen just omits it */ }
     }
-    ok(array('vehicle_types' => $types, 'base_fares' => $baseFares, 'rates' => $rates, 'eta_min' => $eta,
+    require_once __DIR__ . '/../lib/ride_vehicle_seats.php';   // passenger seats per vehicle (set by the admin; the driver is not counted)
+    ok(array('vehicle_types' => $types, 'base_fares' => $baseFares, 'rates' => $rates, 'eta_min' => $eta, 'seats' => etel_vehicle_seats_map($pdo),
              'driver_availability' => $availability, 'availability_known' => $availabilityKnown));
     break;
 }

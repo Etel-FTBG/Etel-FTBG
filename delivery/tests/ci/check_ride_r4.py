@@ -11,7 +11,7 @@ def need(c, m):
 idx = rd('ride/index.html'); css = rd('css/ride-nodriver.css'); js = rd('js/ride-nodriver.js'); vl = rd('js/ride-vehicle-list.js'); sw = rd('sw.js')
 need('ride-nodriver.css?v=2' in idx and idx.find('ride-nodriver.css') > idx.find('ride-choose.css'), 'ride/index.html must load ride-nodriver.css after ride-choose.css')
 need('ride-nodriver.js?v=2' in idx and idx.find('ride-nodriver.js') > idx.find('ride-choose.js'), 'ride/index.html must load ride-nodriver.js after ride-choose.js')
-need('ride-vehicle-list.js?v=9' in idx, 'ride/index.html must load ride-vehicle-list.js?v=9')
+need('ride-vehicle-list.js?v=10' in idx, 'ride/index.html must load ride-vehicle-list.js?v=10')
 for k in ('vtype-chip-disabled', 'data-r4', 'r4-none', 'r4-again', 'r4-msg', 'EtelVehicleInfo', 'MutationObserver', 'role', 'etel:lang'):
     need(k in js, 'ride-nodriver.js is missing: ' + k)
 need('EtelVehicleInfo' in vl and 'driver_availability' in vl, 'ride-vehicle-list.js must offer EtelVehicleInfo.check (reads driver_availability)')
