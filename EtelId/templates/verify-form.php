@@ -1,10 +1,10 @@
 <?php
 /**
- * Etel-ID Premium — Inline Verify / Lookup Widget
+ * Etel-ID - Inline Verify / Lookup Widget (Premium v2)
  *
  * @package    Etel-ID Premium
  * @version    2.0.0
- * @author     Etel Group · ኢትኤል ቡድን
+ * @author     Etel Group
  * @since      2.0.0
  *
  * Inline ID lookup widget used by [etelid_verify] shortcode.
@@ -24,76 +24,43 @@ if ($query) {
     }
 }
 ?>
-<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-public.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-public.css' ) ); ?>">
+
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-fonts.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-fonts.css' ) ); ?>">
-<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-icons.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-icons.css' ) ); ?>">
-
-<div class="eid-pub-page" style="padding-bottom:0">
-  <div class="eid-pub-wrap" style="padding-top:24px">
-
-    <div class="eid-verify-lookup">
-      <h2>Verify an Etel-ID</h2>
-      <p>Enter an Etel-ID number or 16-digit card number to verify its authenticity</p>
-      <form method="get" action="">
-        <div class="eid-verify-input-row">
-          <div class="eid-verify-input-wrap">
-            <label class="eid-verify-input-label">Etel-ID / Card Number</label>
-            <input type="text" name="eid_q" value="<?php echo esc_attr($query); ?>"
-              class="eid-pub-input" placeholder="EG-2025-00001">
-          </div>
-          <button type="submit" class="eid-pub-btn eid-btn-primary">
-            <i class="ti ti-search" aria-hidden="true"></i> Verify
-          </button>
-        </div>
-      </form>
+<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-vform.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-vform.css' ) ); ?>">
+<div class="eid-vf">
+  <h2 class="eid-vf-h">Verify an Etel-ID</h2>
+  <p class="eid-vf-p">Enter an Etel-ID number or 16-digit card number to verify its authenticity</p>
+  <form method="get" action="" class="eid-vf-form">
+    <label class="eid-vf-label" for="eid-vf-q">Etel-ID / Card Number</label>
+    <div class="eid-vf-row">
+      <input type="text" id="eid-vf-q" name="eid_q" value="<?php echo esc_attr( $query ); ?>" class="eid-vf-input" placeholder="EG-2025-00001" autocomplete="off">
+      <button type="submit" class="eid-vf-btn"><?php echo EtelID_UI::icon( 'search' ); ?> Verify</button>
     </div>
+  </form>
 
-    <?php if ($query && !$member): ?>
-    <div class="eid-pub-notice eid-pub-notice-err" style="margin-top:20px">
-      <i class="ti ti-x" aria-hidden="true"></i>
-      No Etel-ID found matching <strong><?php echo esc_html($query); ?></strong>
-    </div>
+<?php if ( $query && ! $member ) : ?>
+  <div class="eid-vf-note eid-vf-err" role="alert"><?php echo EtelID_UI::icon( 'x' ); ?><span>No Etel-ID found matching <strong><?php echo esc_html( $query ); ?></strong></span></div>
 
-    <?php elseif ($member): ?>
-    <div style="margin-top:24px">
-      <?php if ($member->status === 'active'): ?>
-      <div class="eid-verify-valid-badge" style="margin-bottom:20px">
-        <i class="ti ti-shield-check" aria-hidden="true"></i>
-        Verified — Valid Etel-ID · ተረጋግጧል
-      </div>
-      <?php elseif ($member->status === 'suspended'): ?>
-      <div class="eid-pub-notice eid-pub-notice-warn" style="margin-bottom:20px">
-        <i class="ti ti-alert-triangle" aria-hidden="true"></i>
-        This ID is currently <strong>suspended</strong>.
-      </div>
-      <?php else: ?>
-      <div class="eid-pub-notice eid-pub-notice-err" style="margin-bottom:20px">
-        <i class="ti ti-ban" aria-hidden="true"></i>
-        This ID has been <strong>revoked</strong>.
-      </div>
-      <?php endif; ?>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
-        <?php
-        $rows = array(
-          array('Etel-ID',  $member->etel_id),
-          array('Name',     $member->full_name),
-          array('Company',  $member->primary_company),
-          array('Expires',  $member->expiry_date),
-        );
-        foreach ($rows as $r): ?>
-        <div style="background:var(--p-carbon-3);border:.5px solid var(--p-border);border-radius:6px;padding:10px 14px">
-          <div style="font-family:'Outfit',sans-serif;font-size:13px;color:var(--p-text-3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px"><?php echo esc_html($r[0]); ?></div>
-          <div style="font-size:14px;font-weight:600;color:var(--p-text)"><?php echo esc_html($r[1]); ?></div>
-        </div>
-        <?php endforeach; ?>
-      </div>
-
-      <a href="<?php echo esc_url(EtelID_QR::verify_url($member->etel_id)); ?>" class="eid-pub-btn eid-btn-primary">
-        <i class="ti ti-external-link" aria-hidden="true"></i> View Full Card
-      </a>
-    </div>
-    <?php endif; ?>
-
-  </div>
+<?php elseif ( $member ) : ?>
+<?php if ( $member->status === 'active' ) : ?>
+  <div class="eid-vf-note eid-vf-ok" role="status"><?php echo EtelID_UI::icon( 'shield-check' ); ?><span>Verified &mdash; Valid Etel-ID &middot; &#x1270;&#x1228;&#x130B;&#x130D;&#x1327;&#x120D;</span></div>
+<?php elseif ( $member->status === 'suspended' ) : ?>
+  <div class="eid-vf-note eid-vf-warn" role="status"><?php echo EtelID_UI::icon( 'alert' ); ?><span>This ID is currently <strong>suspended</strong>.</span></div>
+<?php else : ?>
+  <div class="eid-vf-note eid-vf-err" role="status"><?php echo EtelID_UI::icon( 'x' ); ?><span>This ID has been <strong>revoked</strong>.</span></div>
+<?php endif; ?>
+  <dl class="eid-vf-grid">
+<?php
+    $rows = array(
+      array( 'Etel-ID', $member->etel_id ),
+      array( 'Name',    $member->full_name ),
+      array( 'Company', $member->primary_company ),
+      array( 'Expires', $member->expiry_date ),
+    );
+    foreach ( $rows as $r ) : ?>
+    <div class="eid-vf-cell"><dt><?php echo esc_html( $r[0] ); ?></dt><dd><?php echo esc_html( $r[1] ); ?></dd></div>
+<?php endforeach; ?>
+  </dl>
+  <a href="<?php echo esc_url( EtelID_QR::verify_url( $member->etel_id ) ); ?>" class="eid-vf-btn eid-vf-link"><?php echo EtelID_UI::icon( 'right' ); ?> Open verification page</a>
+<?php endif; ?>
 </div>
