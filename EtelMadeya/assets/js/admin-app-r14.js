@@ -1088,7 +1088,7 @@ function displayQueueMonitor(queue) {
                     <div class="vehicle-card">
                         <strong>${plateHtml(v.plate_number)}</strong><br>
                         ${vehPic(v.icon, v.vehicle_type_name, 28)} ${escHtml(v.vehicle_type_name)}<br>
-                        Position: #${v.position}
+                        ${escHtml(v.place)}
                     </div>
                 `).join('')}
             </div>
