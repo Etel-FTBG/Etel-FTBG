@@ -165,6 +165,8 @@ jobs:
         run: php EtelId/tests/premium_m1_unit.php
       - name: EtelId Premium M2 Connect & Pay accounts page and Telegram row unit test
         run: php EtelId/tests/premium_m2_unit.php
+      - name: EtelId Premium M2b My NFC card page and Add to Home Screen unit test
+        run: php EtelId/tests/premium_m2b_unit.php
 
   etelpay:
     runs-on: ubuntu-latest

@@ -1,0 +1,40 @@
+/* Etel-ID "My NFC card" page and the Add-to-home-screen card (Premium v2, M2 part 2). Flat colours, no motion. */
+.eid-nfcm-view{display:none}
+html[data-eid-view="nfc"] .eid-nfcm-view{display:block}
+html[data-eid-view="nfc"] #eid-home,html[data-eid-view="nfc"] #eid-more{display:none}
+.eid-nfcm-view [hidden],.eid-a2 [hidden]{display:none!important}
+.eid-nfcm-view .eid-nm-state{margin:0;padding:18px 4px;text-align:center;font-size:14px;color:var(--eh-t2)}
+.eid-nfcm-view .eid-nm-card{padding:12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s)}
+.eid-nfcm-view .eid-nm-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.eid-nfcm-view .eid-nm-taps{font-size:14px;color:var(--eh-t2)}
+.eid-nfcm-view .eid-nm-hint{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--eh-t2)}
+.eid-nfcm-view .eid-nm-lbl{display:block;margin:12px 0 6px;font-size:14px;font-weight:500;color:var(--eh-t2)}
+.eid-nfcm-view .eid-nm-freeze{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:12px;border:1.5px solid #B3261E;border-radius:14px;background:var(--eh-s);color:#B3261E;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.eid-nfcm-view .eid-nm-freeze.armed{background:#B3261E;color:#fff}
+.eid-nfcm-view .eid-nm-freeze.unfreeze{border-color:var(--eh-g);color:var(--eh-t)}
+.eid-nfcm-view .eid-nm-freeze.unfreeze.armed{background:#F6C22B;color:#061230}
+.eid-nfcm-view .eid-nm-freeze:disabled,.eid-nfcm-view .eid-nm-save:disabled{opacity:.55;cursor:not-allowed}
+.eid-nfcm-view .eid-nm-msg{min-height:20px;margin:8px 2px 0;font-size:14px;color:var(--eh-t2)}
+.eid-nfcm-view .eid-nm-msg.err{color:#B3261E}
+.eid-nfcm-view .eid-nm-msg.ok{color:#0F7552}
+.eid-nfcm-view .eid-nm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.eid-nfcm-view .eid-nm-tiles div{padding:10px 12px;border:1px solid var(--eh-b);border-radius:14px;background:var(--eh-s);text-align:center}
+.eid-nfcm-view .eid-nm-tiles b{display:block;font-size:20px;line-height:1.2;color:var(--eh-t)}
+.eid-nfcm-view .eid-nm-tiles span{display:block;font-size:13px;color:var(--eh-t2)}
+.eid-nfcm-view .eid-nm-limrow{display:flex;gap:8px}
+.eid-nfcm-view .eid-nm-limrow input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--eh-b);border-radius:12px;background:var(--eh-s);color:var(--eh-t);font:inherit;font-size:16px}
+.eid-nfcm-view .eid-nm-limrow input:focus{outline:none;border-color:var(--eh-g);box-shadow:0 0 0 3px rgba(246,194,43,.35)}
+.eid-nfcm-view .eid-nm-save{flex:none;min-width:88px;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#F6C22B;color:#061230;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.eid-nfcm-view .eid-nm-card .eid-nm-ev{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0}
+.eid-nfcm-view .eid-nm-ev+.eid-nm-ev{border-top:1px solid var(--eh-b)}
+.eid-nfcm-view .eid-nm-ev .eid-sec-ic{width:36px;height:36px}
+.eid-nfcm-view .eid-nm-ev .eid-sec-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.eid-nfcm-view .eid-nm-ev>span:nth-child(2){flex:1;min-width:0;font-size:14px;color:var(--eh-t)}
+.eid-nfcm-view .eid-nm-ev>span:last-child{flex:none;font-size:13px;color:var(--eh-t2);text-align:right}
+.eid-nfcm-view button:focus-visible,.eid-nfcm-view input:focus-visible,.eid-a2 button:focus-visible{outline:3px solid var(--eh-g);outline-offset:2px}
+.eid-a2{margin-top:12px;padding:12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s)}
+.eid-a2 h3{margin:0 0 4px;font-size:16px;color:var(--eh-t)}
+.eid-a2 p{margin:0 0 8px;font-size:14px;line-height:1.45;color:var(--eh-t2)}
+.eid-a2 ol{margin:0 0 4px 20px;padding:0;font-size:14px;line-height:1.7;color:var(--eh-t)}
+.eid-a2 .eid-a2-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:0 0 10px;border:0;border-radius:14px;background:#F6C22B;color:#061230;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.eid-mc-acc+.eid-mc-acc{margin-top:8px}

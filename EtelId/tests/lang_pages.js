@@ -10,7 +10,7 @@ var need = {
   'apply-form.php': ['Confirm & Register', 'Photo & ID', 'Review & Submit', 'Take Photo', 'Take Selfie (Front Camera)', 'e.g. Bole'],
   'nfc-profile.php': ['Card Services', 'Confirm Pickup', 'Verified Member', 'Connect & Pay' ],
   'verify.php': ['Verified Etel-ID', 'Not valid', 'Private details are never shown here.'],
-  'portal.php': ['My NFC Card', 'Add to Home Screen', 'Pending Review']
+  'portal.php': ['Pending Review']
 };
 var fail = 0, n = 0;
 Object.keys(need).forEach(function (f) {

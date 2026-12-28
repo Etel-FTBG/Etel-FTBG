@@ -479,7 +479,7 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 ## 58. My NFC card: Freeze + Recent activity (2 Dec 2026)
 - Freeze = card row `status` 'frozen' (table `etelid_nfc_cards`). Every NFC check already needs `'active'`, so a frozen card stops working everywhere. Issuing a new card or revoking all now covers 'active' AND 'frozen'. Owner unfreezes only from the portal (a frozen tap shows the usual "not active" page).
 - `EtelId/includes/class-etelid-nfc-owner.php` (`EtelID_NFC_Owner`): AJAX `etelid_nfc_owner_state` and `etelid_nfc_owner_freeze` (nonce `etelid_auth`, signed-in member only) and table `etelid_nfc_events` (member_id, kind, summary, created_at; newest 60 kept per member). `Etelid_Nfc::owner_event()` records: tap, blocked tap (frozen), service confirmed, ride/driver/Madeya, money received by payout, money paid by cardholder tap-to-pay.
-- Portal panel "My NFC Card" (`portal.php` + `public/js/portal-nfc-card.js`): status pill, tap count, Freeze/Unfreeze with confirm, last 15 events. Tests: `EtelId/tests/nfc_owner_unit.php`, `delivery/tests/ci/check_nfc_owner.py`.
+- Portal panel "My NFC Card" (since M2: `templates/portal/nfcmanage.php` + `public/js/portal-nfcmanage.js`, page `#nfc`): status pill, tap count, Freeze/Unfreeze with confirm, last 15 events. Tests: `EtelId/tests/nfc_owner_unit.php`, `delivery/tests/ci/check_nfc_owner.py`.
 - Next PRs: daily pay limit + today summary; emergency info (opt-in) + add to home screen.
 
 ## 57. NFC page: light theme fix + premium sign-in (2 Dec 2026)
@@ -498,7 +498,7 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 - Next PR: add to home screen.
 
 ## 61. Add to Home Screen + real-database check (2 Dec 2026)
-- Portal card "Add to Home Screen" (`portal-a2hs.js`): Android Chrome gets a real Install button (manifest is built in JS from the page's own address, icons etelid-icon-192/512); iPhone and others get a 3-step list; already-installed phones see a short note. No service worker yet, so Chrome may not offer the button on every phone; the step list always works.
+- Portal card "Add to Home Screen" (`portal-a2hs.js` (on the Profile page since M2)): Android Chrome gets a real Install button (manifest is built in JS from the page's own address, icons etelid-icon-192/512); iPhone and others get a 3-step list; already-installed phones see a short note. No service worker yet, so Chrome may not offer the button on every phone; the step list always works.
 - Real-database check: read-only `etelid_query` showed the live card table has only 'active' and 'revoked' rows and NO 'freeze' events or `nfc_card_frozen` log lines, so no freeze ever reached the server before the #1036 button fix. The real classes were also run against a real local MariaDB 10.11 (freeze, unfreeze, revoked untouched, events, limit, emergency, trim to 300): all passed. Live `etelid_nfc_owner_db` = 1.1 (the #1035 files are deployed).
 
 ## 62. Freeze from the tap page + emergency button colour (2 Dec 2026)

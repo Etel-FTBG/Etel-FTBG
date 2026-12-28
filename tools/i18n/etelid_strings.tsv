@@ -771,3 +771,29 @@ Tap again to re-link	እንደገና ለማገናኘት እንደገና ይን�
 Tap again to remove	ለማስወገድ እንደገና ይንኩ
 Telegram is already linked. Tap again to open the link again, for example if you switched Telegram accounts.	ቴሌግራም አስቀድሞ ተገናኝቷል። ሊንኩን እንደገና ለመክፈት (ለምሳሌ የቴሌግራም አካውንት ከቀየሩ) እንደገና ይንኩ።
 Update account	አካውንቱን አዘምን
+Add EtelID to my home screen	ኢትኤል መታወቂያን ወደ መነሻ ገጼ አክል
+Could not change the card. Please reload and try again.	ካርዱን መቀየር አልተቻለም። እባክዎ ገጹን እንደገና ከፍተው ይሞክሩ።
+Could not load your card. Please reload.	ካርድዎን መጫን አልተቻለም። እባክዎ ገጹን እንደገና ይክፈቱ።
+Daily tap-to-pay limit	የቀን ንክኪ-ክፍያ ገደብ
+ETB per day (0 = no limit)	በቀን ብር (0 = ገደብ የለም)
+Freeze it, set a daily limit, see activity	ካርዱን እሰር፣ የቀን ገደብ አስቀምጥ፣ እንቅስቃሴን እይ
+Freeze it, set a limit, see what happened	ካርዱን እሰር፣ ገደብ አስቀምጥ፣ የተከናወነውን እይ
+Freeze my card	ካርዴን እሰር
+Lost your card? Freeze it here. It stops working at once, and you can unfreeze it any time.	ካርድዎ ጠፍቷል? እዚህ ያሰሩት። ወዲያውኑ መስራት ያቆማል፣ በማንኛውም ጊዜ መፍታት ይችላሉ።
+Manage my NFC card	የNFC ካርዴን አስተዳድር
+My NFC card	የእኔ NFC ካርድ
+Nothing yet. Taps and payments on your card will show here.	እስካሁን ምንም የለም። በካርድዎ የተደረጉ ንክኪዎችና ክፍያዎች እዚህ ይታያሉ።
+Now: no limit.	አሁን፡ ገደብ የለም።
+Paid (ETB)	የተከፈለ (ብር)
+Received (ETB)	የተቀበሉት (ብር)
+Saved.	ተቀምጧል።
+Taps	ንክኪዎች
+Tap again to UNFREEZE	ለመፍታት እንደገና ይንኩ
+Tap the button once more to unfreeze your card.	ካርድዎን ለመፍታት አዝራሩን አንድ ጊዜ ተጨማሪ ይንኩ።
+Tap the button once more. Your card will stop working until you unfreeze it.	አዝራሩን አንድ ጊዜ ተጨማሪ ይንኩ። እስኪፈቱት ድረስ ካርድዎ መስራት ያቆማል።
+Unfreeze my card	ካርዴን ፍታ
+You are already using EtelID from your home screen.	ኢትኤል መታወቂያን ከመነሻ ገጽዎ እየተጠቀሙ ነው።
+You have no active NFC card yet. Ask an Etel office to write one for you.	እስካሁን ንቁ የNFC ካርድ የለዎትም። ከኢትኤል ቢሮ እንዲጽፍልዎ ይጠይቁ።
+Your card is switched off. Nobody can use it until you unfreeze it.	ካርድዎ ጠፍቷል። እስኪፈቱት ድረስ ማንም ሊጠቀምበት አይችልም።
+Put EtelID on your phone like an app. Open your card, wallet and services in one tap.	ኢትኤል መታወቂያን እንደ መተግበሪያ በስልክዎ ላይ ያስቀምጡ። ካርድዎን፣ ቦርሳዎን እና አገልግሎቶችን በአንድ ንክኪ ይክፈቱ።
+Open the browser menu (three dots).	የማሰሻውን ዝርዝር ይክፈቱ (ሶስት ነጥቦች)።

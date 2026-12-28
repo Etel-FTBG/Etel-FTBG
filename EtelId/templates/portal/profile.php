@@ -75,6 +75,11 @@ $p_icons = array( 'name' => 'user', 'photo' => 'camera', 'etel_id' => 'idcard', 
     <p><b>Only you</b> <span>Not shown anywhere else.</span></p>
   </details>
 
+  <section class="eid-a2">
+    <h3>Add to Home Screen</h3>
+    <div id="p-a2hs-body" data-icon192="<?php echo esc_url( ETELID_URL . 'public/images/etelid-icon-192.png?v=3' ); ?>" data-icon512="<?php echo esc_url( ETELID_URL . 'public/images/etelid-icon-512.png?v=3' ); ?>"><p>Loading...</p></div>
+  </section>
+
   <div class="eid-tg" id="eid-tg">
     <div class="eid-tg-top">
       <span class="eid-sec-ic"><?php echo EtelID_UI::icon( 'message' ); ?></span>
