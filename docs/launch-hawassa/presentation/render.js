@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');
 const out=path.join(__dirname,'out');fs.mkdirSync(out,{recursive:true});
 (async()=>{const b=await chromium.launch();
-for(const dk of ['','-shop'])for(const l of ['en','am']){
+for(const dk of (process.argv[2]?[process.argv[2]==='main'?'':'-'+process.argv[2]]:['','-shop','-investor']))for(const l of ['en','am']){
  const pg=await b.newPage({viewport:{width:1920,height:1080}});
  await pg.goto('file://'+path.join(__dirname,'deck'+dk+'.html')+'?l='+l);
  await pg.waitForFunction(()=>document.title==='ready',null,{timeout:20000});await pg.waitForTimeout(400);
@@ -14,8 +14,10 @@ for(const dk of ['','-shop'])for(const l of ['en','am']){
   const ph=[...s.querySelectorAll('.ph')].map(e=>e.getBoundingClientRect());
   s.querySelectorAll('.h,.bul div span,.row').forEach(e=>{const rg=document.createRange();rg.selectNodeContents(e);[...rg.getClientRects()].forEach(r=>{ph.forEach(p=>{if(r.width>2&&r.left<p.right-6&&p.left+6<r.right&&r.top<p.bottom&&p.top<r.bottom)o.push('slide '+(i+1)+' text under phone: '+e.textContent.slice(0,25))})})});
  });return [...new Set(o)]});
- console.log(l,bad.length?bad.join('\n'):'layout ok');
- await pg.pdf({path:path.join(out,`etel-${dk?'sell-with-etel-delivery':'drive-and-earn'}-${l}.pdf`),width:'1920px',height:'1080px',printBackground:true,preferCSSPageSize:true});
+ const miss=await pg.evaluate(()=>[...new Set(window.__missing||[])]);
+ if(miss.length)console.log('MISSING AMHARIC:',miss.join(' | '));
+ console.log(dk||'main',l,bad.length?bad.join('\n'):'layout ok');
+ await pg.pdf({path:path.join(out,`etel-${dk==='-shop'?'sell-with-etel-delivery':dk==='-investor'?'investor-presentation':'drive-and-earn'}-${l}.pdf`),width:'1920px',height:'1080px',printBackground:true,preferCSSPageSize:true});
  const n=await pg.locator('.slide').count();
  for(let i=0;i<n;i++)await pg.locator('.slide').nth(i).screenshot({path:path.join(out,`s${dk}-${l}-${String(i+1).padStart(2,'0')}.png`)});
  await pg.close();}
@@ -26,3 +28,6 @@ await pg.pdf({path:path.join(out,'etel-talk-notes-en.pdf'),format:'A4',printBack
 
 (async()=>{const b=await chromium.launch();const pg=await b.newPage();await pg.goto('file://'+path.join(__dirname,'notes-shop.html'));await pg.waitForTimeout(500);
 await pg.pdf({path:path.join(out,'etel-talk-notes-shop-en.pdf'),format:'A4',printBackground:true,preferCSSPageSize:true});await b.close()})();
+
+(async()=>{const b=await chromium.launch();const pg=await b.newPage();await pg.goto('file://'+path.join(__dirname,'notes-investor.html'));await pg.waitForTimeout(500);
+await pg.pdf({path:path.join(out,'etel-talk-notes-investor-en.pdf'),format:'A4',printBackground:true,preferCSSPageSize:true});await b.close()})();

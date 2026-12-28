@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ETEL talk notes</title><style>
+@page{size:A4;margin:16mm}
+@font-face{font-family:Outfit;font-weight:400;src:url(../../../delivery/fonts/outfit-400.woff2)}
+@font-face{font-family:Outfit;font-weight:700;src:url(../../../delivery/fonts/outfit-700.woff2)}
+body{font-family:Outfit,sans-serif;color:#061230;font-size:13.5pt;line-height:1.4}
+h1{font-size:24pt;margin-bottom:4pt}.lead{color:#8A6100;margin-bottom:14pt}
+.s{break-inside:avoid;border-left:5px solid #F6C22B;padding:4pt 0 4pt 12pt;margin:0 0 12pt}
+.s b{font-size:15pt}.s p{margin-top:3pt}.w{background:#FDF3D3;padding:8pt 12pt;border-radius:8pt;margin-top:10pt;font-size:12pt}
+.n{font-size:12pt}
+</style></head><body>
+<h1>Talk notes: investor presentation</h1><div class="lead">About 20 minutes, one message per slide. These notes are the same as the notes in the PowerPoint deck.</div>
+<div id="out"></div>
+<div class="w"><b>Words to use and not to use</b><br>Say "profit share", "illustration", "assumed". Never say "guaranteed", "safe", "double your money", or give a payback date. Delivery &amp; Ride is the only company in this deal. The numbers in the deck are illustrations: fare ETB 120, Etel earns 5% = ETB 6 a trip, today's costs ETB 17,667 a month, full team ETB 150,000 a month (assumed). Have your lawyer check the Agreement wording before you sign anyone.</div>
+<script src="investor-notes.js"></script><script>
+var T=['Welcome','The problem','The product','How Etel earns','The 2.5x boost','Unsold-share bonus','Three stages','Break-even illustration','Launch plan','Use of funds','Capped growth spending','Protections','Risks','Next steps'];
+document.getElementById('out').innerHTML=window.NOTES.map(function(n,i){return '<div class="s"><b>'+(i+1)+'. '+T[i]+'</b><p class="n">'+n+'</p></div>'}).join('');
+</script></body></html>

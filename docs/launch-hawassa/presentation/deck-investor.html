@@ -1,0 +1,190 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Etel Delivery &amp; Ride - investor presentation</title>
+<style>
+@page{size:1920px 1080px;margin:0}
+@font-face{font-family:Outfit;font-weight:400;src:url(../../../delivery/fonts/outfit-400.woff2)}
+@font-face{font-family:Outfit;font-weight:700;src:url(../../../delivery/fonts/outfit-700.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:400;src:url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:700;src:url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#061230;font-family:Outfit,"Noto Sans Ethiopic",sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;page-break-after:always;break-after:page;background:#061230}
+.slide>*{position:absolute}
+.slide svg.bg{left:0;top:0}
+.h{font-weight:700;letter-spacing:-.02em;line-height:1.06}
+.h b{color:#F6C22B}
+.sub{color:#C9D3EC;font-weight:400}
+.k{font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:#F6C22B;font-weight:700}
+.bul{display:flex;flex-direction:column;gap:30px}
+.bul div{display:flex;gap:22px;align-items:flex-start;font-size:46px;line-height:1.2;font-weight:400}
+.bul svg{flex:none;margin-top:6px}
+.card{border:2px solid rgba(246,194,43,.55);background:rgba(255,255,255,.05);border-radius:30px}
+.num{width:92px;height:92px;border-radius:50%;background:#F6C22B;color:#061230;font-weight:700;font-size:56px;display:flex;align-items:center;justify-content:center;flex:none}
+.row{display:flex;gap:34px;align-items:center;padding:0 40px}
+.row b{display:block;font-size:50px;line-height:1.1;font-weight:700}
+.row span{display:block;font-size:35px;line-height:1.25;color:#C9D3EC;margin-top:8px}
+.ph{padding:8px;border-radius:50px;background:#05080F;width:406px;height:860px;
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.2),0 0 0 3px rgba(5,8,15,.9),0 60px 70px -18px rgba(0,0,0,.7),0 22px 30px rgba(0,0,0,.4)}
+.ph img{display:block;width:390px;height:844px;border-radius:42px}
+.btn{background:#F6C22B;color:#061230;font-weight:700;text-align:center;border-radius:60px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.cap{font-size:38px;font-weight:700;text-align:center;line-height:1.15}
+.cap i{display:block;font-style:normal;font-weight:400;font-size:30px;color:#C9D3EC;margin-top:6px}
+.foot{font-size:22px;color:#8F9CC0}
+.pg{right:60px;bottom:34px;font-size:24px;color:#8F9CC0}
+.slogo{left:60px;bottom:26px;width:64px;height:64px;object-fit:contain}
+.blank{border:2px dashed rgba(246,194,43,.35);border-radius:24px}
+.tt{font-weight:700;letter-spacing:-.02em;line-height:1.06;left:100px;width:1720px}
+.tt b{color:#F6C22B}
+.lead{color:#C9D3EC;left:100px;width:1500px}
+.num2{font-weight:700;color:#F6C22B}
+.c3{padding:34px 38px}
+.c3 b{display:block;font-size:46px;line-height:1.1;font-weight:700;color:#fff}
+.c3 span{display:block;font-size:33px;line-height:1.28;color:#C9D3EC;margin-top:14px}
+.lab{font-size:28px;fill:#C9D3EC;font-family:Outfit,"Noto Sans Ethiopic",sans-serif}
+.val{font-size:30px;font-weight:700;fill:#fff;font-family:Outfit,sans-serif}
+</style></head><body><div id="deck"></div>
+<script src="investor-am.js"></script><script src="investor-notes.js"></script>
+<script>
+var Q=new URLSearchParams(location.search),L=Q.get('l')||'en';
+var LOGO='../../../EtelGroup/icons/brand/etel-group-master.webp',SC='../showcase/screens/';
+var MISSING=[];
+var EXTRA={ 'Built and already working.':'ተሠርቶ አሁን ሥራ ላይ ያለ።','Illustration, not a forecast.':'ምሳሌ ነው፤ ትንበያ አይደለም።','Standard':'መደበኛ','Boosted':'የተጨመረ','Etel earns':'ኢትኤል ያገኛል','Contact details':'የመገናኛ መረጃ','Sample screens.':'የናሙና ማያ ገጾች።'};
+function tr(s){if(L!=='am')return s;if(window.AM[s])return window.AM[s];if(EXTRA[s])return EXTRA[s];MISSING.push(s);return s}
+var K=L==='am'?.84:1,N=0,out='';
+var CHK='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F6C22B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function bg(v){var s='<svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="g'+v+'" cx="'+(v%2?'70%':'30%')+'" cy="45%" r="80%"><stop offset="0" stop-color="#14306B"/><stop offset=".55" stop-color="#0A1B45"/><stop offset="1" stop-color="#040B1F"/></radialGradient><linearGradient id="l'+v+'" x1="0" x2="1"><stop offset="0" stop-color="#F6C22B" stop-opacity="0"/><stop offset=".5" stop-color="#F6C22B" stop-opacity=".7"/><stop offset="1" stop-color="#B8860B" stop-opacity="0"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g'+v+')"/>';
+ s+='<path d="M0 '+(1000+v%3*4)+' H1920" stroke="#F6C22B" stroke-opacity=".3" stroke-width="1.5"/>';
+ s+='<path d="M-40 '+(180+v*14)+' C600 '+(60+v*8)+' 1200 '+(420)+' 1960 '+(140+v*12)+'" stroke="url(#l'+v+')" stroke-width="2" fill="none" opacity=".35"/></svg>';return s}
+function slide(inner,nologo){N++;out+='<div class="slide">'+bg(N)+inner+(nologo?'':'<img class="slogo" src="'+LOGO+'">')+'<div class="pg">'+N+' / 14</div></div>'}
+function title(en,y,fs){return '<div class="tt" style="top:'+(y||90)+'px;font-size:'+(fs||76)*K+'px">'+tr(en)+'</div>'}
+function lead(en,y,fs){return '<div class="lead" style="top:'+y+'px;font-size:'+(fs||36)*K+'px">'+tr(en)+'</div>'}
+function foot(en,y,x,w){return '<div class="foot" style="left:'+(x||150)+'px;top:'+(y||1022)+'px;width:'+(w||1650)+'px;font-size:'+25*K+'px;line-height:1.25">'+tr(en)+'</div>'}
+function card(x,y,w,h,a,b,extra){return '<div class="card c3" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;'+(extra||'')+'"><b style="font-size:'+54*K+'px">'+tr(a)+'</b><span style="font-size:'+38*K+'px">'+tr(b)+'</span></div>'}
+function ph(name,cx,cy,s,r,z){return '<div class="ph" style="left:'+(cx-203)+'px;top:'+(cy-430)+'px;transform:scale('+s+') rotate('+r+'deg);z-index:'+z+'"><img src="'+SC+name+'.webp"></div>'}
+function fan(list,cx,cy,s){var o=[-1,0,1],sc=[.86,1,.86],r=[-5,0,5],h='';list.forEach(function(n,i){var a=Math.abs(o[i]);h+=ph(n,cx+o[i]*406*s*.86,cy+a*28,sc[i]*s,r[i],10-a)});return h}
+function svgT(x,y,w,h,inner){return '<svg style="left:'+x+'px;top:'+y+'px" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+inner+'</svg>'}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+var STD='#8FA6D8',GOLD='#F6C22B';
+
+/* 1 title */
+slide('<img src="'+LOGO+'" style="left:100px;top:90px;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">'+
+ '<div class="k" style="left:100px;top:300px;font-size:'+30*K+'px">'+tr('INVESTOR PRESENTATION  |  2026')+'</div>'+
+ '<div class="h" style="left:100px;top:360px;width:900px;font-size:'+112*K+'px">'+(L==='am'?tr('Etel Delivery & Ride').replace(/ (እና|ዴሊቨሪ)/,'<br>$1'):'Etel Delivery<br>&amp; <b>Ride</b>')+'</div>'+
+ '<div class="sub" style="left:100px;top:'+(L==='am'?650:640)+'px;width:760px;font-size:'+40*K+'px;line-height:1.25">'+tr('Rides and deliveries for Hawassa, built and run by Etel Family Technology and Business Group.')+'</div>'+
+ '<div style="left:100px;top:830px;font-size:'+42*K+'px;font-weight:700;color:#F6C22B">'+tr('A staged, profit-share investment')+'</div>'+
+ fan(['drv-request','ride-choose','cust-shop'],1390,540,.92),1);
+/* 2 problem */
+slide(title('Hawassa still moves on phone calls, cash and guesswork')+lead('Three groups lose time and trust every day.',300)+
+ card(100,430,540,420,'Riders','Often do not know the fare or the driver before they get in.')+
+ card(690,430,540,420,'Drivers and couriers','Lose time waiting for work and have no record of what they earned.')+
+ card(1280,430,540,420,'Businesses','Cannot see where a delivery is, or prove that it arrived.'));
+/* 3 product */
+(function(){var apps=[['Rider app','Fare shown before the trip, trip PIN, SOS, scheduled rides, receipts.'],['Driver app','Requests, hot areas, earnings, shifts, printed receipts.'],['Courier and delivery','Orders, parcels and tracking for shops and customers.'],['Service givers','Local businesses take orders and payouts on the platform.'],['Admin control room','Pricing, payouts, 2FA, system health, support in one place.']];
+ var h=title('One platform, five apps, one control room',90,70)+lead('Built and already working.',260,38);
+ apps.forEach(function(a,i){h+='<div class="card" style="left:100px;top:'+(350+i*118)+'px;width:1000px;height:104px;padding:14px 30px"><div style="font-size:'+36*K+'px;font-weight:700;color:#F6C22B;line-height:1.1">'+tr(a[0])+'</div><div style="font-size:'+27*K+'px;color:#E6ECFA;line-height:1.2;margin-top:6px">'+tr(a[1])+'</div></div>'});
+ h+='<div style="left:100px;top:960px;width:1000px;font-size:'+30*K+'px;color:#C9D3EC;line-height:1.2">'+tr('Transparent tariffs for moto, bajaj, qute, car, minibus and electric car.')+'</div>';
+ h+=fan(['ride-choose','drv-request','cust-track'],1480,560,.82);
+ h+=foot('Sample screens.',1030,1170,700);
+ slide(h)})();
+/* 4 how etel earns */
+(function(){var bx=[['Platform earns','Commission on rides and orders'],['Running costs','Staff, rent, fees, contingency'],['Net profit','For each period'],['Investor pool','20% of net profit']];
+ var h=title('Etel earns a commission on every trip and order',90,72)+lead('Net profit is what is left after running costs. Investors share 20% of it.',280,36);
+ var op=['','\u2212','=','\u2192'];
+ bx.forEach(function(b,i){var x=100+i*440;h+=card(x,430,370,250,b[0],b[1],i===3?'border-color:#F6C22B;background:rgba(246,194,43,.12)':'');
+  if(i>0)h+='<div style="left:'+(x-60)+'px;top:520px;width:60px;text-align:center;font-size:56px;font-weight:700;color:#F6C22B">'+op[i]+'</div>'});
+ var f=[['No profit','no payout, nothing owed back'],['Every period','a statement and your own portal login'],['Read-only','trip numbers come straight from the platform']];
+ f.forEach(function(b,i){h+='<div class="card" style="left:'+(100+i*590)+'px;top:740px;width:560px;height:200px;padding:26px 32px"><div style="font-size:'+38*K+'px;font-weight:700;color:#F6C22B">'+tr(b[0])+'</div><div style="font-size:'+30*K+'px;color:#E6ECFA;margin-top:10px;line-height:1.25">'+tr(b[1])+'</div></div>'});
+ slide(h)})();
+/* 5 boost chart */
+(function(){var h=title('The 2.5x boost pays you back faster',90,76)+lead('Payout in one period (ETB), net profit ETB 100,000',260,34);
+ var data=[[100,1000,2500],[200,2000,5000],[400,4000,10000]],W=1100,H=560,base=470,sc=400/10000,g='';
+ data.forEach(function(d,i){var x0=60+i*350;[[d[1],STD],[d[2],GOLD]].forEach(function(v,j){var bh=v[0]*sc,x=x0+j*140;
+  g+='<rect x="'+x+'" y="'+(base-bh)+'" width="120" height="'+bh+'" rx="10" fill="'+v[1]+'"/><text class="val" x="'+(x+60)+'" y="'+(base-bh-14)+'" text-anchor="middle">'+fmt(v[0])+'</text>'});
+  g+='<text class="lab" x="'+(x0+130)+'" y="'+(base+46)+'" text-anchor="middle" style="font-size:32px;fill:#fff">'+d[0]+' '+(L==='am'?'ድርሻ':'shares')+'</text>'});
+ g+='<path d="M20 '+base+' H1080" stroke="#8F9CC0" stroke-width="2"/>';
+ h+=svgT(100,340,1100,540,g);
+ h+='<div style="left:100px;top:890px;font-size:28px;display:flex;gap:40px;color:#E6ECFA"><span><i style="display:inline-block;width:26px;height:26px;border-radius:6px;background:'+STD+';vertical-align:-3px"></i> '+tr('Standard share after payback')+'</span><span><i style="display:inline-block;width:26px;height:26px;border-radius:6px;background:'+GOLD+';vertical-align:-3px"></i> '+tr('Boost until you are paid back')+'</span></div>';
+ h+='<div class="card c3" style="left:1280px;top:400px;width:540px;height:330px;border-color:#F6C22B"><b style="font-size:'+60*K+'px;color:#F6C22B">'+tr('100 shares')+'</b><span style="font-size:'+38*K+'px;color:#fff">'+tr('= 2.5% of net profit boosted, 1% after')+'</span></div>';
+ h+=foot('Pool = 20% of ETB 100,000 = ETB 20,000. Your part = your shares / 2,000. Illustration, not a forecast.',1022,150,1650);
+ slide(h)})();
+/* 6 unsold bonus */
+(function(){var h=title('Early investors earn extra while shares are unsold',90,70);
+ var ls=['Unsold shares would earn the boosted rate.','Half of that goes to the investors who already hold shares, in proportion to their shares.','The other half stays with the Company. The bonus shrinks as shares sell and ends at 2,000 sold.'];
+ h+='<div class="bul" style="left:100px;top:260px;width:820px;gap:26px">'+ls.map(function(t){return '<div style="font-size:'+36*K+'px">'+CHK+'<span>'+tr(t)+'</span></div>'}).join('')+'</div>';
+ h+='<div style="left:100px;top:700px;width:820px;font-size:'+30*K+'px;color:#C9D3EC;line-height:1.25">'+tr('A holder of 100 shares: ETB per period at ETB 100,000 net profit')+'</div>';
+ var cols=[['400 sold (Stage 1)',5000],['1,000 sold (Stages 1-2)',1250],['2,000 sold (all stages)',0]],base=520,sc=420/8000,g='';
+ cols.forEach(function(c,i){var x=40+i*300,o=2500*sc,b=c[1]*sc;
+  g+='<rect x="'+x+'" y="'+(base-o)+'" width="200" height="'+o+'" rx="8" fill="'+STD+'"/>';
+  if(b>0)g+='<rect x="'+x+'" y="'+(base-o-b)+'" width="200" height="'+b+'" rx="8" fill="'+GOLD+'"/>';
+  g+='<text class="val" x="'+(x+100)+'" y="'+(base-o-b-14)+'" text-anchor="middle">'+fmt(2500+c[1])+'</text><text class="lab" x="'+(x+100)+'" y="'+(base+40)+'" text-anchor="middle" style="font-size:'+(L==='am'?20:25)+'px;fill:#fff">'+tr(c[0])+'</text>'});
+ g+='<path d="M10 '+base+' H920" stroke="#8F9CC0" stroke-width="2"/>';
+ h+=svgT(960,260,940,600,g);
+ h+='<div style="left:980px;top:880px;font-size:26px;display:flex;gap:34px;color:#E6ECFA"><span><i style="display:inline-block;width:24px;height:24px;border-radius:6px;background:'+STD+';vertical-align:-3px"></i> '+tr('Ordinary boosted share')+'</span><span><i style="display:inline-block;width:24px;height:24px;border-radius:6px;background:'+GOLD+';vertical-align:-3px"></i> '+tr('Unsold-share bonus')+'</span></div>';
+ h+=foot('With only Stage 1 sold, a 100-share holder earns ETB 7,500 (2,500 + 5,000). Stated in the Agreement. Illustration, not a promise.',1022,150,1650);
+ slide(h)})();
+/* 7 stages */
+(function(){var st=[['Stage 1','ETB 1,000','per share  |  400 shares','Raises ETB 400,000','Open now',1],['Stage 2','ETB 1,500','per share  |  600 shares','Raises ETB 900,000','Opens at 400 trips a day',0],['Stage 3','ETB 2,000','per share  |  1,000 shares','Raises ETB 2,000,000','Opens at 1,000 trips a day',0]];
+ var h=title('The raise in three stages: the price rises as we prove it',90,64)+lead('Early investors take the most risk and pay the lowest price. A share is a profit-share right, not company ownership.',290,32);
+ st.forEach(function(s,i){var x=100+i*590;h+='<div class="card" style="left:'+x+'px;top:450px;width:560px;height:470px;padding:34px 38px;'+(s[5]?'border-color:#F6C22B;background:rgba(246,194,43,.1)':'')+'"><div style="font-size:'+40*K+'px;font-weight:700;color:#F6C22B">'+tr(s[0])+'</div><div style="font-size:84px;font-weight:700;line-height:1.05;margin-top:16px">'+s[1]+'</div><div style="font-size:'+30*K+'px;color:#C9D3EC;margin-top:6px">'+tr(s[2])+'</div><div style="font-size:'+38*K+'px;font-weight:700;margin-top:34px">'+tr(s[3])+'</div><div style="font-size:'+32*K+'px;color:'+(s[5]?'#F6C22B':'#C9D3EC')+';margin-top:14px;font-weight:'+(s[5]?700:400)+'">'+tr(s[4])+'</div></div>'});
+ h+='<div style="left:100px;top:955px;width:1720px;font-size:'+38*K+'px;font-weight:700;color:#fff">'+tr('The investor pool: 2,000 shares = 20% of net profit')+'</div>';
+ slide(h)})();
+/* 8 break-even */
+(function(){var h=title('What it could look like: break-even is a volume question',90,64)+lead('Net profit per month (ETB) by trips a day',250,34);
+ var X0=130,Y0=30,PW=1100,PH=520,xmax=1500,ymin=-160000,ymax=260000,g='';
+ function px(t){return X0+t/xmax*PW}function py(v){return Y0+(ymax-v)/(ymax-ymin)*PH}
+ [-100000,0,100000,200000].forEach(function(v){g+='<path d="M'+X0+' '+py(v)+' H'+(X0+PW)+'" stroke="'+(v===0?'#8F9CC0':'rgba(143,156,192,.25)')+'" stroke-width="'+(v===0?2:1)+'"/><text class="lab" x="'+(X0-14)+'" y="'+(py(v)+9)+'" text-anchor="end" style="font-size:24px">'+(v<0?'\u2212':'')+fmt(Math.abs(v)/1000)+'k</text>'});
+ [0,300,600,900,1200,1500].forEach(function(t){g+='<text class="lab" x="'+px(t)+'" y="'+(Y0+PH+44)+'" text-anchor="middle" style="font-size:26px">'+t+'</text>'});
+ g+='<text class="lab" x="'+(X0+PW/2)+'" y="'+(Y0+PH+88)+'" text-anchor="middle" style="font-size:28px;fill:#fff">'+tr('Trips a day')+'</text>';
+ function line(c,f){var p='';for(var t=0;t<=xmax;t+=50)p+=(t?'L':'M')+px(t)+' '+py(f(t));return '<path d="'+p+'" stroke="'+c+'" stroke-width="6" fill="none" stroke-linecap="round"/>'}
+ g+=line(GOLD,function(t){return 180*t-17667})+line(STD,function(t){return 180*t-150000});
+ g+='<circle cx="'+px(99)+'" cy="'+py(0)+'" r="12" fill="'+GOLD+'"/><circle cx="'+px(834)+'" cy="'+py(0)+'" r="12" fill="'+STD+'"/>';
+ h+=svgT(100,320,1300,720,g);
+ h+='<div class="card c3" style="left:1440px;top:330px;width:380px;height:270px"><b style="font-size:84px;color:'+GOLD+'">99</b><span style="font-size:'+28*K+'px">'+tr("trips a day to break even on today's costs")+'</span></div>';
+ h+='<div class="card c3" style="left:1440px;top:630px;width:380px;height:270px"><b style="font-size:84px;color:'+STD+'">834</b><span style="font-size:'+28*K+'px">'+tr('trips a day to break even with a full team')+'</span></div>';
+ h+='<div style="left:1440px;top:912px;width:380px;font-size:22px;line-height:1.25;color:#C9D3EC"><i style="display:inline-block;width:22px;height:8px;border-radius:4px;background:'+GOLD+';vertical-align:2px"></i> '+tr("Today's costs (ETB 17,667 a month)")+'<br><i style="display:inline-block;width:22px;height:8px;border-radius:4px;background:'+STD+';vertical-align:2px"></i> '+tr('Full team (assumed ETB 150,000 a month)')+'</div>';
+ h+=foot("Illustrations, not forecasts. Assumed average fare ETB 120; Etel earns 5% = ETB 6 a trip. Today's costs: rent 6,000 + customer service 10,000 + 20,000 a year / 12. Full team is an assumption.",1008,150,1250);
+ slide(h)})();
+/* 9 launch plan */
+(function(){var st=[['Days 1-60','Launch','New drivers pay 0% commission. Bonuses for drivers, discounts for riders. The raise pays for it.'],['Days 61-90','Step up','Commission returns in steps: 2% for 30 days, then the standard 5%.'],['After launch','First payout','Once there is profit, investors share it with the 2.5x boost until paid back.'],['Throughout','Open books','A monthly spending report and the launch budget in your investor portal.']];
+ var h=title('The launch plan: growth first, profit after',90,72)+lead('The raise pays to grow the platform. No investor payouts during the launch period.',280,36);
+ st.forEach(function(s,i){var x=100+i*440;h+='<div class="card" style="left:'+x+'px;top:420px;width:410px;height:500px;padding:30px 30px"><div style="font-size:'+30*K+'px;letter-spacing:.06em;color:#F6C22B;font-weight:700">'+tr(s[0])+'</div><div style="font-size:'+58*K+'px;font-weight:700;line-height:1.08;margin-top:10px">'+tr(s[1])+'</div><div style="font-size:'+34*K+'px;color:#E6ECFA;line-height:1.3;margin-top:22px">'+tr(s[2])+'</div></div>'});
+ h+=foot('The launch ends after at most 90 days, or earlier when the 4-week average reaches 150 trips a day. Final terms are in the signed Agreement.',1010,150,1650);
+ slide(h)})();
+/* 10 use of funds */
+(function(){var it=[['Reserve',26,'#5E78B8','6 months of running costs, as a safety net'],['Marketing',25,GOLD,'Posters, social media, launch events in Hawassa'],['Promotion',15,'#B8860B','Launch discounts and promo codes for riders'],['Materials',12,STD,'Branding, uniforms, stickers, printed material'],['Bonuses',12,'#FDF3D3','For drivers and couriers who reach their goals'],['Referral rewards',10,'#3A5199','For people who bring in new drivers and riders']];
+ var h=title('Where the Stage 1 raise goes: mostly growth',90,72)+lead('Use of funds',260,36);
+ var cx=300,cy=330,R=230,r0=120,a=-Math.PI/2,g='';
+ it.forEach(function(s){var a2=a+s[1]/100*2*Math.PI,l=(a2-a)>Math.PI?1:0;
+  var p=[cx+R*Math.cos(a),cy+R*Math.sin(a),cx+R*Math.cos(a2),cy+R*Math.sin(a2),cx+r0*Math.cos(a2),cy+r0*Math.sin(a2),cx+r0*Math.cos(a),cy+r0*Math.sin(a)];
+  g+='<path d="M'+p[0]+' '+p[1]+' A'+R+' '+R+' 0 '+l+' 1 '+p[2]+' '+p[3]+' L'+p[4]+' '+p[5]+' A'+r0+' '+r0+' 0 '+l+' 0 '+p[6]+' '+p[7]+'Z" fill="'+s[2]+'" stroke="#061230" stroke-width="4"/>';a=a2});
+ h+=svgT(100,360,600,660,g);
+ it.forEach(function(s,i){var y=330+i*100;h+='<div style="left:820px;top:'+y+'px;width:1000px;height:88px;display:flex;align-items:center;gap:24px"><i style="flex:none;width:34px;height:34px;border-radius:8px;background:'+s[2]+'"></i><div style="flex:none;width:150px;font-size:50px;font-weight:700;color:#F6C22B">'+s[1]+'%</div><div><div style="font-size:'+36*K+'px;font-weight:700;line-height:1.1">'+tr(s[0])+'</div><div style="font-size:'+26*K+'px;color:#C9D3EC;line-height:1.2;margin-top:4px">'+tr(s[3])+'</div></div></div>'});
+ h+=foot('Proposed split, to be confirmed. Growth spending comes from the raise, not from the profit that is shared.',1022,150,1650);
+ slide(h)})();
+/* 11 capped */
+(function(){var c=[['Monthly budget cap','An award that does not fit in what is left of the month is skipped.'],['Daily trip bonus','Tiers such as 5 trips and 8 trips, paid once per tier per day.'],['Referral reward','Paid when a referred driver completes qualifying trips from at least 3 different riders.'],['Anti-farming rules','Minimum fare and distance, a limit per rider per day, a per-driver monthly maximum.'],['Void and audit','Every award is a record. Admin can void one and the money is taken back.'],['Live in the portal','Promotion, bonus and referral spending are counted into the launch budget automatically.']];
+ var h=title('Growth spending is capped and tracked',90,72)+lead('Bonuses and referral rewards are built into the platform with hard limits. Nothing is paid until the admin switches it on.',270,32);
+ c.forEach(function(s,i){var x=100+(i%3)*590,y=420+Math.floor(i/3)*290;h+='<div class="card" style="left:'+x+'px;top:'+y+'px;width:560px;height:260px;padding:26px 30px"><div style="font-size:'+38*K+'px;font-weight:700;color:#F6C22B;line-height:1.1">'+tr(s[0])+'</div><div style="font-size:'+31*K+'px;color:#E6ECFA;margin-top:12px;line-height:1.3">'+tr(s[1])+'</div></div>'});
+ slide(h)})();
+/* 12 protections */
+(function(){var c=[['Profit only','You share profit, never losses. No profit, no payout, nothing owed back.'],['See every number','A statement each period and your own investor portal login.'],['Read-only data link','Trip numbers come straight from the platform through a read-only connection.'],['Signed agreement','A signed Profit-Share Investment Agreement and a signed deal sheet.'],['Honest risks','Profit is not guaranteed and you may receive less than you paid.']];
+ var h=title('How we protect you',90,80);
+ c.forEach(function(s,i){var y=270+i*148;h+='<div class="card row" style="left:100px;top:'+y+'px;width:1720px;height:132px;gap:30px"><div class="num" style="width:76px;height:76px;font-size:44px">'+(i+1)+'</div><div><b style="font-size:'+42*K+'px">'+tr(s[0])+'</b><span style="font-size:'+30*K+'px;margin-top:2px">'+tr(s[1])+'</span></div></div>'});
+ slide(h)})();
+/* 13 risks */
+(function(){var c=[['Profit is not guaranteed','If there is no profit, there is no payout. You may receive less than you paid.'],['Payback depends on volume','In our illustration at 1,500 trips a day with a full team, 100 shares earn about ETB 3,000 a month: roughly 33 months to pay back, before any unsold-share bonus.'],['Launch delays payouts','No profit is paid during the launch period: at most 90 days, or until 150 trips a day.'],['Assumptions can change','Commission, fares, costs and trips a day in this deck are assumptions, not forecasts.']];
+ var h=title('Risks, stated plainly',90,80)+lead('This is a growth investment in an early-stage company. Please read this slide carefully.',230,34);
+ c.forEach(function(s,i){var x=100+(i%2)*870,y=330+Math.floor(i/2)*330;h+='<div class="card" style="left:'+x+'px;top:'+y+'px;width:850px;height:300px;padding:28px 34px"><div style="font-size:'+42*K+'px;font-weight:700;color:#F6C22B;line-height:1.1">'+tr(s[0])+'</div><div style="font-size:'+33*K+'px;color:#E6ECFA;margin-top:14px;line-height:1.3">'+tr(s[1])+'</div></div>'});
+ slide(h)})();
+/* 14 next steps */
+(function(){var st=['Read the deal sheet','Choose how many Profit Shares','Sign the deal sheet and the Agreement','Receive your investor portal login'];
+ var h=title('Next steps',90,80);
+ st.forEach(function(s,i){h+='<div class="card row" style="left:100px;top:'+(250+i*140)+'px;width:1100px;height:122px;gap:30px"><div class="num" style="width:72px;height:72px;font-size:42px">'+(i+1)+'</div><b style="font-size:'+40*K+'px">'+tr(s)+'</b></div>'});
+ h+='<div style="left:100px;top:830px;width:1100px;font-size:'+38*K+'px;font-weight:700;color:#F6C22B">'+tr('Open the deal sheet:  ethelmarket.com')+'</div>';
+ h+='<div class="blank" style="left:1280px;top:250px;width:540px;height:230px"></div><div class="foot" style="left:1280px;top:492px;width:540px;text-align:center;font-size:26px">'+tr('Contact details')+'</div>';
+ h+='<div class="card c3" style="left:1280px;top:580px;width:540px;height:340px"><span style="font-size:'+32*K+'px;margin-top:0">'+tr('Delivery & Ride is the first Etel company to raise money. The other companies in the group are separate businesses and are not part of this deal.')+'</span></div>';
+ slide(h)})();
+document.getElementById('deck').innerHTML=out;
+window.__missing=MISSING;
+document.fonts.ready.then(function(){var im=[].slice.call(document.images),k=0;im.forEach(function(i){if(i.complete)k++;else i.onload=i.onerror=function(){if(++k===im.length)document.title='ready'}});if(k===im.length)document.title='ready'});
+</script></body></html>
