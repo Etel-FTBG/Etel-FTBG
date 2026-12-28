@@ -2,7 +2,7 @@
 (function () {
   var TRK = window.TRK, $ = TRK.$, esc = TRK.esc, t = TRK.t;
   var C = TRK.care = {};
-  var COL = { good: '#1E9E62', fair: '#E39B1B', poor: '#D6372E', none: '#8A94A6' };
+  var COL = { good: '#0F7552', fair: '#C98A00', poor: '#B3261E', none: '#8A94A6' };
   var GRADE = { good: 'Good driving', fair: 'Fair, can improve', poor: 'Needs attention', none: 'Not enough driving yet' };
 
   C.badge = function (s) {
@@ -41,7 +41,7 @@
         '<div class="stat"><small>Harsh braking</small><b>' + s.brakes + '</b></div>' +
         '<div class="stat"><small>Harsh acceleration</small><b>' + s.accels + '</b></div></div></div></div>' +
         (bars ? '<div class="bars">' + bars + '</div>' : '') +
-        '<p class="muted" style="font-size:12px;margin:8px 0 0">Worked out from GPS speed. Needs at least 5 km of driving. Harsh braking and acceleration are estimated from speed changes between GPS points (a tracker sending every few seconds gives the best result).</p></div>';
+        '<p class="muted" style="font-size:13px;margin:8px 0 0">Worked out from GPS speed. Needs at least 5 km of driving. Harsh braking and acceleration are estimated from speed changes between GPS points (a tracker sending every few seconds gives the best result).</p></div>';
       TRK.$$('#sc-days button', host).forEach(function (b) { b.onclick = function () { days = parseInt(b.getAttribute('data-d'), 10); load(); }; });
     }
     load();

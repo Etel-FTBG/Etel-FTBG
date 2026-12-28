@@ -68,7 +68,7 @@
         '<ol class="steps"><li>Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis or 2FAS).</li>' +
         '<li>In the app press <b>+</b> and scan this picture' + (img ? '' : ' (the picture could not be made: type the key)') + ':</li></ol>' +
         (img ? '<div style="text-align:center"><img id="se-qr" src="' + img + '" alt="QR code" width="200" height="200" style="image-rendering:pixelated;background:#fff;padding:6px;border-radius:8px"></div>' : '') +
-        '<p class="muted" style="font-size:12px">Cannot scan? Type this key in the app (time based): <code id="se-key">' + esc(spaced) + '</code> <button class="btn sm ghost" id="se-cpk">Copy</button><br>On this phone: <a href="' + esc(d.uri) + '">open it in the app</a>.</p>' +
+        '<p class="muted" style="font-size:13px">Cannot scan? Type this key in the app (time based): <code id="se-key">' + esc(spaced) + '</code> <button class="btn sm ghost" id="se-cpk">Copy</button><br>On this phone: <a href="' + esc(d.uri) + '">open it in the app</a>.</p>' +
         '<label class="field"><span>3. Type the 6-digit code the app shows now</span><input id="se-code" inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label>' +
         '<div class="err" id="se-err"></div><div class="row end gap"><button class="btn ghost" data-c2>' + t('Cancel') + '</button><button class="btn gold" id="se-go">Turn on</button></div>', { cls: 'wide' });
       $('[data-c2]', m).onclick = TRK.closeModal;
@@ -130,7 +130,7 @@
         '<div class="card pad"><h3>How long data is kept</h3><dl class="kv"><dt>GPS history</dt><dd>' + rules.positions + ' days</dd><dt>Alerts</dt><dd>' + rules.alerts + ' days</dd><dt>Audit log (who did and who looked)</dt><dd>' + rules.audit + ' days</dd>' +
         '<dt>Driving score numbers</dt><dd>' + rules.daily + ' days</dd><dt>Last clean-up</dt><dd>' + (rules.last_run ? TRK.dt(rules.last_run) : 'nothing deleted yet') + '</dd>' +
         '<dt>Two-step login required for</dt><dd>' + ({ '': 'nobody (each person chooses)', admin: 'administrators', officer: 'administrators and officers', all: 'everybody' }[pol] || esc(pol)) + '</dd></dl>' +
-        '<p class="muted" style="font-size:12px">These rules are set in <code>api/config.php</code> (TRK_KEEP_DAYS, TRK_KEEP_ALERTS_DAYS, TRK_KEEP_AUDIT_DAYS, TRK_KEEP_DAILY_DAYS, TRK_REQUIRE_2FA). Old data is deleted automatically at night.</p></div>';
+        '<p class="muted" style="font-size:13px">These rules are set in <code>api/config.php</code> (TRK_KEEP_DAYS, TRK_KEEP_ALERTS_DAYS, TRK_KEEP_AUDIT_DAYS, TRK_KEEP_DAILY_DAYS, TRK_REQUIRE_2FA). Old data is deleted automatically at night.</p></div>';
       $('#bk-run').onclick = function () {
         var b = this; b.disabled = true; b.textContent = 'Working...';
         TRK.api('backup_run').then(function (r2) { TRK.toast(r2.success ? 'Backup made (' + size(r2.data.size) + ')' : r2.message, r2.success ? 'good' : 'bad'); adminBox(); });

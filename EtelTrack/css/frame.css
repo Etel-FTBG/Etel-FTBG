@@ -1,0 +1,89 @@
+/* ETEL TRACK - the frame: fonts, side menu, phone tabs, Fleet and More pages (TR1). Loaded last. */
+@font-face { font-family: "Outfit"; src: url(../fonts/outfit-400.woff2) format("woff2"); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url(../fonts/outfit-700.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "Noto Sans Ethiopic"; src: url(../fonts/noto-sans-ethiopic-400.woff2) format("woff2"); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: "Noto Sans Ethiopic"; src: url(../fonts/noto-sans-ethiopic-700.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
+body { font-variant-numeric: tabular-nums; }
+small { font-size: 13px; }
+.al-row a:not(.btn), .tbl a:not(.btn), .stat a, .empty a, .muted a:not(.btn) { color: var(--blue); }
+/* dark: a chosen chip or tab must stand out from the dark panel */
+html[data-theme="dark"] .chip.on, html[data-theme="dark"] .seg button.on, html[data-theme="dark"] .fleet-tabs a.on { background: #EEF1F7; border-color: #EEF1F7; color: #061230; }
+html[data-theme="dark"] .btn:not(.gold):not(.ghost):not(.danger) { background: #2C3A66; }
+.leaflet-container .leaflet-control-attribution { font-size: 13px; }
+
+/* ---- side menu (computer) ---- */
+.side .brand { letter-spacing: 0; font-size: 19px; font-weight: 700; gap: 11px; padding: 4px 6px 20px; }
+.brand-mark { width: 36px; height: 36px; }
+.nav-i { min-height: 46px; border-radius: 12px; font-size: 16px; }
+.nav-i.on { background: #13265A; font-weight: 700; box-shadow: inset 3px 0 0 var(--gold); }
+.nav-i .badge { font-size: 13px; }
+.nav-m { display: none; }
+.sys-box { display: block; background: #0E1F4C; border-radius: 14px; padding: 12px 13px; margin: 8px 0; font-size: 13px; line-height: 1.5; color: #C6D0E6; text-decoration: none; }
+.sys-box b { display: block; color: #fff; }
+.sys-box span { display: block; color: #4CC796; }
+.sys-box span.bad { color: #FF9A92; font-weight: 700; }
+.side .me { width: 100%; color: #fff; min-height: 46px; }
+.side .me:hover { background: rgba(255,255,255,.07); }
+.side .me small { color: #AEB7CC; }
+.side .avatar { background: #13265A; }
+
+/* ---- Fleet, More and Manage ---- */
+.hub { max-width: 640px; margin: 0 auto; padding: 16px; }
+.hub h1 { font-size: 24px; margin: 4px 0 14px; }
+.hub .card { margin-bottom: 12px; overflow: hidden; }
+.hub-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; text-decoration: none; color: var(--ink); cursor: pointer; font-size: 16px; }
+.hub-row:first-child { border-top: 0; }
+.hub-row .f { flex: 1; min-width: 0; }
+.hub-row b { display: block; }
+.hub-row .v { color: var(--muted); font-size: 14px; text-align: right; }
+.hub-row .chev { color: var(--muted); }
+.hub .sys { border-left: 4px solid var(--green); }
+.hub .sys.bad { border-left-color: var(--red); }
+.hub-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 11px; border-radius: 14px; font-size: 13px; font-weight: 700; white-space: nowrap; background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); }
+.fleet-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.fleet-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 700; }
+.fleet-tabs a.on { background: #061230; border-color: #061230; color: #fff; }
+.fleet-pic { width: 44px; height: 48px; border-radius: 12px; background: var(--panel-2); display: grid; place-items: center; overflow: hidden; flex: none; }
+.fleet-pic svg { transform: scale(.68); }
+
+@media (max-width: 900px) {
+  /* phone: five tabs with names */
+  #app { grid-template-rows: minmax(0, 1fr) auto; }
+  .side { background: var(--panel); color: var(--muted); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); overflow: hidden; gap: 0; }
+  .side .sys-box, .side .me, .side #nav-out, .side #nav-install, .nav-d { display: none !important; }
+  .side .nav-i { flex: 1 1 0; min-width: 0; min-height: 56px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 2px; font-size: 13px; color: var(--muted); border-radius: 12px; }
+  .side .nav-i span.t { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side .nav-i:hover { background: none; color: var(--muted); }
+  .side .nav-i.on { background: none; box-shadow: none; color: var(--gold-text); }
+  .side .nav-i.nav-m { display: flex; }
+  .side .nav-i .badge { position: absolute; top: 2px; left: 54%; right: auto; margin: 0; }
+  #btn-lang, #btn-theme, #btn-me { display: none; }
+  .top { min-height: 52px; height: auto; }
+
+  /* 44px to touch */
+  .btn, .btn.sm, .chip, .seg button, .seg.sm button, .nav-i, .inp, .field input:not([type=checkbox]):not([type=radio]):not([type=range]), .field select, .keybox button { min-height: 44px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .btn { justify-content: center; }
+  .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+
+  .page .seg { border: 0; gap: 6px; border-radius: 0; } .page .seg button { border: 1px solid var(--line); border-radius: 22px; padding: 0 14px; }
+
+  /* nothing wider than the screen */
+  #view { overflow-x: hidden; }
+  .page .row.gap, .page-h .row, .page .tabs, .page .seg { flex-wrap: wrap; }
+  .al-row { grid-template-columns: 34px minmax(0, 1fr); }
+  .al-row > .row { grid-column: 2; flex-wrap: wrap; }
+}
+
+/* tables become cards on a narrow phone */
+@media (max-width: 640px) {
+  .tbl-wrap { overflow-x: visible; }
+  table.tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl thead { display: block; } .tbl thead tr { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
+  .tbl thead th { display: none; }
+  .tbl thead th.s { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 22px; margin: 6px 0 0 8px; padding: 0 14px; }
+  .tbl tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .tbl td, .tbl td.r { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; padding: 4px 14px; text-align: right; flex-wrap: wrap; overflow-wrap: anywhere; }
+  .tbl td::before { content: attr(data-label); color: var(--muted); font-size: 13px; text-align: left; }
+  .tbl td:first-child { text-align: left; justify-content: flex-start; } .tbl td:first-child::before { content: none; }
+}

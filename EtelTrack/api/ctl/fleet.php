@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/../lib/demo.php';
 require_once __DIR__ . '/../lib/report.php';
+require_once __DIR__ . '/../lib/system.php';
 
 function trk_vtypes() { return array('car', 'bus', 'truck', 'ambulance', 'motorbike', 'other'); }
 
@@ -25,7 +26,9 @@ function act_fleet_live($u) {
     $open = q_one('SELECT COUNT(*) AS n, COALESCE(MAX(a.id),0) AS last_id FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id
         WHERE a.ack_ts = 0 AND ' . $sa[0], $sa[1]);
     $setup = ($u['role'] === 'admin' && (int)$u['agency_id'] === 0 && file_exists(__DIR__ . '/../../setup.html')) ? 1 : 0;
-    ok(array('setup_file' => $setup, 'vehicles' => $out, 'summary' => $sum, 'open_alerts' => (int)$open['n'],
+    // System check is for national administrators only
+    $sys = ($u['role'] === 'admin' && (int)$u['agency_id'] === 0) ? trk_system_check() : null;
+    ok(array('system' => $sys, 'setup_file' => $setup, 'vehicles' => $out, 'summary' => $sum, 'open_alerts' => (int)$open['n'],
         'latest_alert_id' => (int)$open['last_id'], 'time' => time(), 'demo' => trk_demo_running() ? 1 : 0));
 }
 

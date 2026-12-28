@@ -1,7 +1,6 @@
 /* ETEL TRACK - profile pages (vehicle, driver) and papers with expiry */
 .prof-head { display: flex; gap: 20px; align-items: center; padding: 20px; margin-bottom: 16px; flex-wrap: wrap;
-  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; border-radius: var(--radius); box-shadow: var(--shadow); position: relative; overflow: hidden; }
-.prof-head::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(212,175,55,.35), transparent 70%); pointer-events: none; }
+  background: var(--navy); color: #fff; border-radius: var(--radius); box-shadow: var(--shadow); position: relative; overflow: hidden; }
 .prof-head h1 { font-size: 26px; letter-spacing: .02em; margin: 0; color: #fff; }
 .prof-head .sub { color: #C9D3E6; font-size: 14px; margin-top: 2px; }
 .prof-head .info { flex: 1; min-width: 220px; position: relative; z-index: 1; }
@@ -21,7 +20,7 @@
 .doc-row:first-of-type { border-top: 0; }
 .doc-row .nm { flex: 1; min-width: 150px; } .doc-row .nm small { display: block; color: var(--muted); font-weight: 400; }
 .doc-row b { text-transform: capitalize; }
-.st { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.st { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
 .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 .st.ok { --c: var(--green); } .st.soon { --c: var(--amber); } .st.expired { --c: var(--red); } .st.none { --c: var(--muted); }
 .prof-head .st { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.3); }
@@ -53,10 +52,10 @@
 .bars .bar { flex: 1; height: 100%; display: flex; align-items: flex-end; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
 .bars .bar i { display: block; width: 100%; border-radius: 4px 4px 0 0; }
 .pill.sc { background: var(--c); color: #fff; font-weight: 700; border-color: transparent; }
-.seg.sm { float: right; } .seg.sm button { padding: 3px 9px; font-size: 12px; }
+.seg.sm { float: right; } .seg.sm button { padding: 3px 9px; font-size: 13px; }
 .trip { display: grid; grid-template-columns: 90px 1fr auto auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
 .trip:first-child { border-top: 0; }
-.trip small { display: block; color: var(--muted); font-size: 12px; }
+.trip small { display: block; color: var(--muted); font-size: 13px; }
 .trip .rt { min-width: 0; }
 .odo { margin: 2px 0 10px; }
 @media (max-width: 560px) { .trip { grid-template-columns: 1fr auto; } .trip .km { text-align: right; } .score-row { flex-direction: column; align-items: flex-start; } }
@@ -64,7 +63,7 @@
 /* Sensors and Traccar help (Phase 5) */
 .sens-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .sens { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
-.sens small { color: var(--muted); font-size: 12px; }
+.sens small { color: var(--muted); font-size: 13px; }
 .sens b { font-size: 22px; font-variant-numeric: tabular-nums; }
 .sens.warn { border-color: var(--red); } .sens.warn b { color: var(--red); }
 .sens.old { opacity: .6; }
@@ -72,12 +71,12 @@
 .sens .gauge i { display: block; height: 100%; background: #1E9E62; border-radius: 6px; }
 .sens.warn .gauge i { background: var(--red); }
 .spark { width: 100%; height: 38px; display: block; }
-.sp-empty { font-size: 12px; }
+.sp-empty { font-size: 13px; }
 .steps { padding-left: 20px; margin: 8px 0; } .steps li { margin: 6px 0; }
-code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
 
 /* Integrations (Phase 6) */
-.code, pre.code { background: var(--navy); color: #E8EEF9; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: 12.5px; margin: 8px 0 12px; }
+.code, pre.code { background: var(--navy); color: #E8EEF9; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: 13px; margin: 8px 0 12px; }
 .chips label.chip { white-space: nowrap; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
 h4 { font-size: 14px; }
 /* System check (My security) */

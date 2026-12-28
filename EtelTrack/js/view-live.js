@@ -47,11 +47,11 @@
 
   function renderKpis(d) {
     var s = d.summary, h = '';
-    [['all', 'Total', s.total, '#10223F'], ['moving', 'Moving', s.moving, '#1E9E62'], ['idle', 'Idle', s.idle, '#E39B1B'],
-      ['parked', 'Parked', s.parked, '#3B6FD4'], ['offline', 'Offline', s.offline, '#D6372E']].forEach(function (k) {
+    [['all', 'Total', s.total, '#061230'], ['moving', 'Moving', s.moving, '#0F7552'], ['idle', 'Idle', s.idle, '#C98A00'],
+      ['parked', 'Parked', s.parked, '#1E4FA8'], ['offline', 'Offline', s.offline, '#7A8296']].forEach(function (k) {
       h += '<div class="kpi" data-f="' + k[0] + '" role="button" tabindex="0"><b>' + k[2] + '</b><small><span class="dot" style="--c:' + k[3] + '"></span>' + t(k[1]) + '</small></div>';
     });
-    h += '<a class="kpi" href="#/alerts" style="text-decoration:none;color:inherit"><b style="color:' + (d.open_alerts ? '#D6372E' : 'inherit') + '">' + d.open_alerts + '</b><small>' + t('Open alerts') + '</small></a>';
+    h += '<a class="kpi" href="#/alerts" style="text-decoration:none;color:inherit"><b style="color:' + (d.open_alerts ? 'var(--red)' : 'inherit') + '">' + d.open_alerts + '</b><small>' + t('Open alerts') + '</small></a>';
     $('#lv-kpis').innerHTML = h;
     TRK.$$('#lv-kpis [data-f]').forEach(function (k) { k.onclick = function () { S.filter = k.getAttribute('data-f'); renderList(); renderChips(); }; });
     renderChips();

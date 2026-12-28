@@ -49,7 +49,7 @@
     }
     if (!S.zones.length) { h += '<div class="empty">' + TRK.icon('zone') + '<div>No zones yet.</div></div>'; }
     S.zones.forEach(function (z) {
-      var col = z.rule === 'enter' ? '#D6372E' : (z.rule === 'exit' ? '#1F56D6' : '#D4AF37');
+      var col = z.rule === 'enter' ? '#1E4FA8' : (z.rule === 'exit' ? '#0F7552' : '#C98A00');
       h += '<div class="card" style="padding:12px 14px;margin-bottom:10px"><div class="row between"><b><span class="dot" style="--c:' + col + ';margin-right:8px"></span>' + esc(z.name) + '</b>' +
         (TRK.can('officer') ? '<span class="row gap"><button class="icon-btn" data-e="' + z.id + '" aria-label="Edit">' + TRK.icon('edit') + '</button><button class="icon-btn" data-d="' + z.id + '" aria-label="Delete">' + TRK.icon('trash') + '</button></span>' : '') +
         '</div><small class="muted">' + z.shape + ' &middot; ' + esc(RULES[z.rule]) + (z.is_demo ? ' &middot; demo' : '') + (z.active ? '' : ' &middot; OFF') + '</small><div class="zn-for">' + esc(typeText(z.vtypes)) + '</div></div>';
@@ -92,10 +92,10 @@
   }
   function redraw() {
     var d = S.draw; S.dg.clearLayers();
-    var st = { color: '#D4AF37', weight: 3, fillColor: '#D4AF37', fillOpacity: .18, dashArray: '6 6' };
+    var st = { color: '#C98A00', weight: 3, fillColor: '#C98A00', fillOpacity: .18, dashArray: '6 6' };
     if (d.shape === 'circle' && d.center) { L.circle(d.center, Object.assign({ radius: d.r }, st)).addTo(S.dg); }
     if (d.shape === 'polygon') {
-      d.pts.forEach(function (p) { L.circleMarker(p, { radius: 5, color: '#0B1F3A', fillColor: '#D4AF37', fillOpacity: 1 }).addTo(S.dg); });
+      d.pts.forEach(function (p) { L.circleMarker(p, { radius: 5, color: '#061230', fillColor: '#C98A00', fillOpacity: 1 }).addTo(S.dg); });
       if (d.pts.length >= 3) { L.polygon(d.pts, st).addTo(S.dg); } else if (d.pts.length === 2) { L.polyline(d.pts, st).addTo(S.dg); }
     }
   }
