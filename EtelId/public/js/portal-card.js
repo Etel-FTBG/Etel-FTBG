@@ -6,7 +6,7 @@
     var a = document.querySelectorAll('.eid-home-tabs a');
     for (var i = 0; i < a.length; i++) a[i].classList.toggle('on', a[i].getAttribute('data-view') === view);
   }
-  var HASH = { card: '#card', security: '#security', profile: '#profile', apps: '#apps', emergency: '#emergency', lost: '#lost', accounts: '#accounts' };
+  var HASH = { card: '#card', security: '#security', profile: '#profile', apps: '#apps', emergency: '#emergency', lost: '#lost', accounts: '#accounts', nfc: '#nfc' };
   window.eidView = function (view, anchor) {
     root.setAttribute('data-eid-view', view);
     tabs(view);
