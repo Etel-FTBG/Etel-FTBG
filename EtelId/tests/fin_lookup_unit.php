@@ -22,6 +22,7 @@ class EtelID_DB { static $fin_calls = 0; static $card_calls = 0; static $log = a
     static function increment_scan($i) {} static function log($a, $b, $c, $d = '') { self::$log[] = $c; } }
 class EtelID_Security { static function get_ip() { return '1.2.3.4'; } static function rate_limit() { return true; } }
 class EtelID_QR { static function verify_url($i) { return 'https://x/verify/' . $i; } }
+class EtelID_UI { static function icon($n, $c = '') { return '<svg class="eid-ic ' . $c . '"></svg>'; } }
 require "$root/includes/class-etelid-ajax.php";
 
 /* ajax lookup */
