@@ -370,6 +370,7 @@ jobs:
         run: php delivery/tests/market_owed_unit.php
       - name: Migration numbering and XSS ratchet
         run: |
+          python3 delivery/tests/ci/check_sso_key_not_to_browsers.py
           python3 delivery/tests/ci/check_migrations.py
           python3 delivery/tests/ci/check_xss_sinks.py
           python3 delivery/tests/ci/check_no_fake_stats.py

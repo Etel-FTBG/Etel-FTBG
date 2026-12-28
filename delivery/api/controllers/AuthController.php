@@ -513,12 +513,9 @@ case 'etelid_login': {
         'etel_id'    => $member['etel_id'],
         'etelid_limited' => !empty($member['profile_limited']),
         'sso'        => true,
-        // Real cross-app session token (Etelid_sessions table) - lets any
-        // other Etel Group app that checks the same shared key recognize
-        // this login, instead of each app only knowing about its own
-        // separate token. Absent if the Service API key isn't configured
-        // yet (SETUP-SSO-KEY.txt) - login still works, just without SSO.
-        'sso_token'  => isset($auth['sso_token']) ? $auth['sso_token'] : null,
+        // The member's Etel-ID session key. Only the ETEL app asks for it (it keeps it in the phone's secure store and uses it
+        // to sign its Etel-ID page in). Web pages are not sent it: they would keep it where any script can read it.
+        'sso_token'  => (!empty($body['want_sso']) && isset($auth['sso_token'])) ? $auth['sso_token'] : null,
     ));
     break;
 }

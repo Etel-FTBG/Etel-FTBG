@@ -65,7 +65,7 @@ export async function hubSignIn(identifier: string, password: string, totp?: str
   // No role is sent: any EtelID can sign in here, and the account's own role decides which apps open.
   const res = await boot<LoginResponse>(
     'etelid_login',
-    { identifier, password, ...(totp ? { totp_code: totp } : {}) },
+    { identifier, password, want_sso: 1, ...(totp ? { totp_code: totp } : {}) }, // want_sso: the Etel-ID key, for the Etel-ID page only
     { auth: false }
   );
   await setToken(res.token);
@@ -137,12 +137,13 @@ export function sessionJs(s: HubSession | null): string {
     return `(function(){try{${ALL_KEYS.map((k) => `localStorage.removeItem('${k}');`).join('')}}catch(e){}})();true;`;
   }
   const user = JSON.stringify({ id: s.id, name: s.name, phone: s.phone, role: s.role });
-  const sso = s.ssoToken ? JSON.stringify({ token: s.ssoToken, etel_id: s.etelId }) : '';
   return (
     `(function(){try{` +
     `localStorage.setItem('etel_token',${JSON.stringify(s.token)});` +
     `localStorage.setItem('etel_user',${JSON.stringify(user)});` +
-    (sso ? `localStorage.setItem('etel_sso',${JSON.stringify(sso)});` : '') +
+    // The Etel-ID session key is never written into a page. Remove a copy left by an older version (the ETEL AI app's own
+    // sign-in has a "member" in it and stays).
+    `var k=localStorage.getItem('etel_sso');if(k&&k.indexOf('"member"')<0)localStorage.removeItem('etel_sso');` +
     `}catch(e){}})();true;`
   );
 }
