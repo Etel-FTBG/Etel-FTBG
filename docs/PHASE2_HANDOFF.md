@@ -1718,6 +1718,70 @@ Order, one draft PR each:
 - RW6 Tests: bring `ui_ride_r0`, `r1`, `r3`, `r8`, `ui_ride_for_other` and `ui_driver_d0` up to date with the gold accent and newer
   screens; split `ui_ride_r10` and `r11`, which need more than 9 minutes.
 
+## ETEL AI (EtelAi): APPROVED premium look, build plan (28 Dec 2026)
+
+Dagi approved on 28 Dec 2026: "Approve ETEL AI look". It stays on "Coming Soon" until Dagi has tested it.
+
+Pictures (names, prices and numbers are samples, the map is drawn, the Amharic is a draft):
+- `docs/phase2-mockups/etelai-1.webp`: AI1-AI10, phone.
+- `docs/phase2-mockups/etelai-2.webp`: AI11 computer, AI12 inside another app, AI13 Admin, AI14 how the companies link.
+- `docs/phase2-mockups/etelai-before-after.webp`: today's real screens against the new look.
+- Source `docs/phase2-mockups/etelai/index.html` (`?s=B` = computer, other apps, Admin, links).
+
+Review result (28 Dec 2026, private copy, live data read only):
+- The look is an old "Agent OS" screen: two pages of about 250 KB each, no working light theme, small text, technical menus. It is almost unused.
+- Only Delivery and Ride have a working link in the code (`delivery/api/controllers/AgentController.php`). The files `EtelAi/api/*-etel-os.php` for the
+  other companies are samples that the chat does not use.
+- Sign-in, limits and privacy need work before it opens. The details are in the Sonnet prompt Dagi has.
+
+The new look (keep all of it):
+- One question, six big jobs, and what is happening now on top. Every card says which company answers.
+- **Nothing is booked, ordered or sent by words.** The member presses the gold Confirm button on a card made by the server.
+- The AI never sends money. ETEL Pay is "see balance" only and off until the member turns it on.
+- When it cannot help it says so and offers a ticket to a person. Danger = SOS, not chat.
+- A price, a time, a place or a stock number comes only from a company's server. No data = say so.
+
+How the companies link:
+- Sign-in is the Etel-ID hand-off that Madeya admin uses (`class-etelid-sso.php`, `sso_redeem`). No password is typed in ETEL AI. ETEL AI then
+  has its OWN session (cookie, only a hash in the database). The Etel-ID session key never reaches ETEL AI or a page.
+- One list of tools on the ETEL AI server. Each tool has a company, a kind (`see`, `confirm`, `staff`) and an on/off switch.
+- For each call the ETEL AI server signs a short pass (member, company, tool, 60 seconds) with that company's OWN key. The company checks the pass and
+  its own normal rules again.
+- `confirm` tools make a card with a server id. Only the Confirm button with that id runs it, once, with the saved details and price.
+
+| Company | See | Confirm |
+|---|---|---|
+| ETEL Ride | price, my trip | book, cancel |
+| ETEL Delivery | find items, price, my order | order |
+| EtelGebeya | find products, my orders | none |
+| Etel-Madeya | my place in the queue, my cars | none |
+| ETEL Pay | my balance | none, never |
+| EtelID | my card, my verification status | none |
+| Etel Track | vehicles, only for staff, with their own role and agency | none |
+| Etel Help | my tickets | send a ticket (`sup_create`) |
+| EtelTaxi | nothing yet | none |
+
+Rules for building:
+- Navy, gold `#F6C22B` = the ONE main button, blue and green. Red = danger, SOS and errors. Outfit + Noto Sans Ethiopic from `delivery/fonts/`. No emoji.
+  Nothing under 13px, 44px touch, AA contrast, light is the default, dark works, English and Amharic.
+- Never in a zip or in git with real values: `api/secrets.php`, `api/providers.json`, `api/models-config.json`, `backups/`.
+- ID number (FIN), phone number, email and the Etel-ID session key are never sent to the outside AI company.
+- PHP is ASCII only, files under about 30KB. Bump `?v=` on `etel-ai-widget.js` in EVERY page that loads it when it changes.
+
+Order, one draft PR each:
+- A0a Safety and privacy of the server (list in the Sonnet prompt), old test and sample files out, first server tests in ci.yml.
+- A0b Sign-in with the Etel-ID hand-off and ETEL AI's own session.
+- A1 New look, member side: AI1, AI7, AI8, AI11, history, light and dark, English and Amharic. New small files replace the old page.
+- A2 Tool list, short passes and Confirm cards, then Ride and Delivery on it: AI2 to AI5.
+- A3 Etel Help (AI10), then Gebeya and Madeya "see" tools (AI6, first half).
+- A4 ETEL Pay balance and EtelID card (AI6, AI9): privacy page, memory, delete everything.
+- A5 The helper inside every app (AI12), still with the "Coming Soon" switch.
+- A6 Admin (AI13): companies on/off, limits, cost, actions log, stop button.
+- A7 Etel Track for staff. Only after a go from Dagi.
+
+Open decisions for Dagi: which paid AI service, the daily limits (the drawing shows 40 questions for a member, 5 without sign-in, ETB 300 a day in
+total), and the day it opens.
+
 ## Offers pop-up for rider and driver (25 Dec 2026)
 - Problem: price offers were not clear. The rider saw driver offers only in a list on the Searching screen, and only while that screen was open. The driver saw only a small "Rider's offer" tag on the request card.
 - Fix: a clear pop-up card at the top of the screen on both apps. It shows the price in big numbers, who and where, a countdown line, ONE gold "View" button and a quiet "Later". A short chime and a vibration help. Several offers wait in a queue ("+2 more"). The same offer is shown once.
