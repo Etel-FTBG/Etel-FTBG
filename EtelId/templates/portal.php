@@ -288,12 +288,6 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
 /* ════════════════════════════════════════════════
    CHANGE PASSWORD PANEL
 ════════════════════════════════════════════════ */
-.p-pw-panel{
-  display:none;margin-top:16px;padding:18px;
-  background:rgba(212,175,55,.05);
-  border:1px solid rgba(212,175,55,.2);border-radius:12px;
-}
-.p-pw-panel.open{display:block;animation:slide-up .3s ease both;}
 .p-pw-label{
   font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);
   letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:6px;
@@ -727,7 +721,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">
 
-  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; include ETELID_PATH . 'templates/portal/emergency.php'; include ETELID_PATH . 'templates/portal/lost.php'; ?>
+  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; include ETELID_PATH . 'templates/portal/emergency.php'; include ETELID_PATH . 'templates/portal/lost.php'; include ETELID_PATH . 'templates/portal/secflows.php'; ?>
 
   <details class="eid-more" id="eid-more"><summary>More tools</summary>
 
@@ -741,8 +735,8 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
       <div class="p-action-icon">🔗</div>
       <span class="p-action-lbl">Verify Page</span>
     </a>
-    <div class="p-action" onclick="togglePw()">
-      <div class="p-action-icon" id="pw-icon">🔐</div>
+    <div class="p-action" onclick="eidChangePw()">
+      <div class="p-action-icon">&#128272;</div>
       <span class="p-action-lbl">Change Password</span>
     </div>
     <div class="p-action" onclick="flipCard()">
@@ -920,20 +914,6 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
             </button>
           </div>
 
-          <!-- Change password -->
-          <div class="p-pw-panel" id="p-pw-panel">
-            <div style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:var(--g2);margin-bottom:14px;">🔐 Change Password</div>
-            <label class="p-pw-label">Current Password</label>
-            <input type="password" class="p-pw-input" id="pw-old" placeholder="Your current password">
-            <label class="p-pw-label">New Password</label>
-            <input type="password" class="p-pw-input" id="pw-new" placeholder="Min 6 characters">
-            <label class="p-pw-label">Confirm New Password</label>
-            <input type="password" class="p-pw-input" id="pw-cfm" placeholder="Repeat new password">
-            <button class="p-pw-btn" onclick="doChangePw()">
-              <i class="ti ti-lock-check"></i> Update Password
-            </button>
-            <div id="p-pw-msg" style="display:none;" class="p-pw-msg"></div>
-          </div>
         </div>
       </div>
 
@@ -1502,15 +1482,6 @@ function flipCard() {
 
 /* Front face shown by default via CSS opacity */
 
-/* ── Toggle password panel ── */
-function togglePw() {
-  var panel = document.getElementById('p-pw-panel');
-  var icon  = document.getElementById('pw-icon');
-  if (!panel) return;
-  panel.classList.toggle('open');
-  if (icon) icon.textContent = panel.classList.contains('open') ? '✕' : '🔐';
-}
-
 /* ── Copy to clipboard ── */
 function pCopy(text, btn) {
   navigator.clipboard.writeText(text).then(function() {
@@ -1519,41 +1490,6 @@ function pCopy(text, btn) {
     btn.style.color = '#86efac';
     setTimeout(function() { btn.innerHTML = orig; btn.style.color = ''; }, 1800);
   });
-}
-
-/* ── Change password ── */
-function doChangePw() {
-  var old = document.getElementById('pw-old').value;
-  var nw  = document.getElementById('pw-new').value;
-  var cfm = document.getElementById('pw-cfm').value;
-  var msg = document.getElementById('p-pw-msg');
-  if (!old || !nw || !cfm) { showPwMsg('Please fill in all fields.', false); return; }
-  if (nw.length < 6)        { showPwMsg('Password must be at least 6 characters.', false); return; }
-  if (nw !== cfm)           { showPwMsg('Passwords do not match.', false); return; }
-  var btn = document.querySelector('.p-pw-btn');
-  btn.disabled = true; btn.innerHTML = '⏳ Updating…';
-  fetch(_P.ajax, {
-    method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
-    body:'action=etelid_auth_change_password&nonce='+_P.nonce+'&old_password='+encodeURIComponent(old)+'&new_password='+encodeURIComponent(nw)+'&confirm_password='+encodeURIComponent(cfm)
-  }).then(function(r){return r.json();}).then(function(res) {
-    if (res.success) {
-      showPwMsg('✓ Password updated!', true);
-      document.getElementById('pw-old').value='';
-      document.getElementById('pw-new').value='';
-      document.getElementById('pw-cfm').value='';
-    } else {
-      showPwMsg((res.data && res.data.message) ? res.data.message : 'Error. Try again.', false);
-    }
-    btn.disabled = false;
-    btn.innerHTML = '<i class="ti ti-lock-check"></i> Update Password';
-  });
-}
-function showPwMsg(text, ok) {
-  var el = document.getElementById('p-pw-msg');
-  el.textContent = text;
-  el.className = 'p-pw-msg ' + (ok ? 'p-pw-ok' : 'p-pw-err');
-  el.style.display = 'block';
-  if (ok) setTimeout(function(){ el.style.display='none'; }, 3500);
 }
 
 /* ── Sign out ── */
@@ -2537,68 +2473,6 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 </div>
 
 <!-- ── Device Biometric Registration (Face ID / Touch ID / fingerprint) ── -->
-<div id="eap-bio-register-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box" style="width:min(94vw,460px);">
-    <div class="eap-head">
-      <div><div class="eap-title">🆔 Face / Fingerprint</div><div class="eap-sub">Sign in with this device's own Face ID, Touch ID or fingerprint</div></div>
-      <button class="eap-close" onclick="closeBioRegisterModal()">✕</button>
-    </div>
-    <div class="eap-body" style="padding:16px;text-align:center;">
-      <p style="font-size:13px;color:#aaa;line-height:1.6;margin-bottom:16px;">
-        This uses your device's own built-in biometric sensor. Your face or fingerprint never leaves your device and is never sent to or stored on our servers — only a secure cryptographic key is saved.
-      </p>
-      <div id="eap-bio-devices" style="text-align:left;margin-bottom:14px;"></div>
-      <div id="eap-bio-status" style="font-size:13px;margin-bottom:14px;min-height:18px;"></div>
-      <button class="eap-btn-gold" id="eap-bio-register-btn" onclick="eapBioRegister()">Register This Device</button>
-    </div>
-  </div>
-</div>
-
-<!-- ── Two-step sign-in (authenticator app) ── -->
-<div id="eap-2fa-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box" style="width:min(94vw,460px);max-height:92vh;overflow:auto;">
-    <div class="eap-head">
-      <div><div class="eap-title">🔐 Two-step sign-in</div><div class="eap-sub">A code from your phone, on top of your password</div></div>
-      <button class="eap-close" onclick="closeTwoFaModal()">✕</button>
-    </div>
-    <div class="eap-body" style="padding:16px;">
-      <div id="eap-2fa-status" style="font-size:13px;margin-bottom:12px;min-height:18px;"></div>
-
-      <div id="eap-2fa-off" style="display:none;">
-        <p style="font-size:13px;color:#aaa;line-height:1.6;margin-bottom:12px;">
-          Turn this on and signing in needs your password AND a 6-digit code from an authenticator app
-          (Google Authenticator, Microsoft Authenticator, Authy). Even if someone learns your password, they cannot get in.
-        </p>
-        <div class="eap-field"><label>Your current password</label><input type="password" id="eap-2fa-pw" class="eap-input" autocomplete="current-password"></div>
-        <button class="eap-btn-gold" onclick="eapTwoFaBegin()">Start set-up</button>
-      </div>
-
-      <div id="eap-2fa-setup" style="display:none;">
-        <p style="font-size:13px;color:#aaa;line-height:1.6;margin-bottom:10px;">1. Open your authenticator app and scan this code (or type the key). 2. Type the 6-digit code it shows.</p>
-        <div id="eap-2fa-qr" style="background:#fff;border-radius:10px;padding:8px;width:fit-content;margin:0 auto 10px;"></div>
-        <div style="text-align:center;font-size:13px;color:#999;">Or type this key in the app:</div>
-        <div id="eap-2fa-secret" style="text-align:center;font-family:monospace;font-size:14px;letter-spacing:2px;color:#F2CC6B;margin:4px 0 12px;word-break:break-all;"></div>
-        <div class="eap-field"><label>6-digit code</label><input type="text" id="eap-2fa-code" class="eap-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div>
-        <button class="eap-btn-gold" onclick="eapTwoFaEnable()">Turn on</button>
-      </div>
-
-      <div id="eap-2fa-codes" style="display:none;">
-        <p style="font-size:13px;color:#F2CC6B;line-height:1.6;margin-bottom:8px;"><strong>Save these 8 backup codes now.</strong> Each works once if you lose your phone. They are shown only this one time.</p>
-        <pre id="eap-2fa-codes-list" style="background:#0b0b0b;border:1px solid rgba(212,175,55,.25);border-radius:8px;padding:12px;font-size:14px;letter-spacing:1px;line-height:1.8;text-align:center;user-select:all;"></pre>
-        <button class="eap-btn-gold" onclick="eapTwoFaCodesDone()">I saved them</button>
-      </div>
-
-      <div id="eap-2fa-on" style="display:none;">
-        <p style="font-size:13px;color:#6ee7a0;margin-bottom:6px;">Two-step sign-in is ON.</p>
-        <p id="eap-2fa-left" style="font-size:13px;color:#999;margin-bottom:12px;"></p>
-        <div class="eap-field"><label>A code from your app (or a backup code), to change anything below</label><input type="text" id="eap-2fa-manage-code" class="eap-input" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></div>
-        <button class="eap-btn-ghost" onclick="eapTwoFaNewCodes()">Get new backup codes</button>
-        <button class="eap-btn-ghost" style="margin-left:8px;" onclick="eapTwoFaDisable()">Turn off</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ── Biometric Center ── -->
 <div id="eap-biometric-modal" class="eap-modal">
   <div class="eap-box eid-gold-box" style="width:min(98vw,900px);max-height:96vh;">

@@ -120,7 +120,8 @@ t(strpos($sv, "->ip") === false && strpos($sv, "'ip'") === false && strpos($sv, 
 t(strpos($sv, 'ti ti-') === false && substr_count($sv, 'EtelID_UI::icon') >= 6, 'icons from the ETEL sprite');
 t(strpos($home, 'data-view="security"') !== false && strpos($home, "eidView('security')") !== false, 'the Security tab opens the Security center');
 t(strpos($cj, "'security'") !== false || strpos($cj, '#security') !== false, 'view switch knows #security');
-foreach (array('eidDeviceOut', 'eidDevicesOthers', 'etelid_devices_revoke', 'eidChangePw') as $s) t(strpos($sj, $s) !== false, "script has $s");
+foreach (array('eidDeviceOut', 'eidDevicesOthers', 'etelid_devices_revoke') as $s) t(strpos($sj, $s) !== false, "script has $s");
+t(strpos(rd("$root/public/js/portal-secflows.js"), 'window.eidChangePw') !== false, 'script has eidChangePw (moved to portal-secflows.js in M1)');
 t(strpos($sj, 'etelid_devices_revoke_others') !== false, 'script calls the sign-out-others action');
 t(!preg_match('#https?://#', $sj . $sc), 'no outside hosts');
 t(strpos($sc . $sj, 'linear-gradient') === false && strpos($sc, 'radial-gradient') === false, 'no gradient (the shield is a drawing)');

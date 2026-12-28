@@ -1,7 +1,7 @@
 /* ── Generic modal helpers ── */
 function _eapOpen(id){ document.getElementById(id).style.display='flex'; document.body.style.overflow='hidden'; }
 function _eapClose(id){ document.getElementById(id).style.display='none'; document.body.style.overflow=''; }
-['eap-members-modal','eap-pages-modal','eap-media-modal','eap-menus-modal','eap-branding-modal','eap-resetpw-modal','eap-nfc-modal','eap-company-roles-modal','eap-bio-register-modal','eap-2fa-modal','eap-biometric-modal','eap-platform-logos-modal'].forEach(function(id){
+['eap-members-modal','eap-pages-modal','eap-media-modal','eap-menus-modal','eap-branding-modal','eap-resetpw-modal','eap-nfc-modal','eap-company-roles-modal','eap-biometric-modal','eap-platform-logos-modal'].forEach(function(id){
   document.getElementById(id).addEventListener('click', function(e){ if (e.target === this) _eapClose(id); });
 });
 
@@ -116,139 +116,6 @@ async function eapNfcWrite(evt){
 var _eapMemSrc = 'etelid', _eapMemPage = 1;
 function openMembersModal(e){ if(e)e.preventDefault(); _eapOpen('eap-members-modal'); eapMemLoad(1); }
 function closeMembersModal(){ _eapClose('eap-members-modal'); }
-
-/* ════════ DEVICE BIOMETRIC (Face ID / Touch ID / fingerprint via WebAuthn) ════════ */
-function _waB64urlToBuf(s){
-  s = s.replace(/-/g,'+').replace(/_/g,'/');
-  while (s.length % 4) s += '=';
-  var bin = atob(s), buf = new Uint8Array(bin.length);
-  for (var i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
-  return buf.buffer;
-}
-function _waBufToB64url(buf){
-  var bytes = new Uint8Array(buf), bin = '';
-  for (var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
-
-async function openBioRegisterModal(e){
-  if(e)e.preventDefault();
-  _eapOpen('eap-bio-register-modal');
-  var statusEl = document.getElementById('eap-bio-status');
-  var btn = document.getElementById('eap-bio-register-btn');
-  statusEl.style.color = '';
-  if (!window.PublicKeyCredential) {
-    statusEl.style.color = '#f66';
-    statusEl.textContent = 'Your browser does not support device biometrics. Try Safari on iPhone, Chrome on Android, or a recent desktop browser.';
-    btn.style.display = 'none';
-    return;
-  }
-  try {
-    var available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-    if (!available) {
-      statusEl.style.color = '#f66';
-      statusEl.textContent = 'No Face ID, Touch ID or fingerprint sensor was found on this device.';
-      btn.style.display = 'none';
-      return;
-    }
-  } catch(e) {}
-  btn.style.display = '';
-  statusEl.textContent = '';
-  eapBioLoadDevices();
-}
-function closeBioRegisterModal(){ _eapClose('eap-bio-register-modal'); }
-
-/* My devices: every phone or laptop that can sign in with Face / Fingerprint */
-async function eapBioLoadDevices(){
-  var box = document.getElementById('eap-bio-devices');
-  if (!box) return;
-  box.textContent = '';
-  try {
-    var res = await _eidPanel('etelid_webauthn_devices', {});
-    if (!res.success) return;
-    var list = (res.data && res.data.devices) || [];
-    if (!list.length) return;
-    var head = document.createElement('div');
-    head.style.cssText = 'font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#C8922A;margin-bottom:6px;';
-    head.textContent = 'Your devices (' + list.length + ' of ' + ((res.data && res.data.max) || 5) + ')';
-    box.appendChild(head);
-    list.forEach(function(d){
-      var row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid rgba(212,175,55,.18);border-radius:8px;margin-bottom:6px;font-size:13px;';
-      var info = document.createElement('div');
-      var name = document.createElement('div'); name.textContent = d.label || 'Device';
-      var sub = document.createElement('div'); sub.style.cssText = 'font-size:13px;color:#999;';
-      sub.textContent = d.last_used_at ? ('Last used ' + d.last_used_at) : (d.created_at ? ('Added ' + d.created_at) : '');
-      info.appendChild(name); info.appendChild(sub);
-      var del = document.createElement('button');
-      del.className = 'eap-btn-ghost'; del.style.cssText = 'padding:4px 10px;font-size:13px;'; del.textContent = 'Remove';
-      del.onclick = function(){ eapBioRemoveDevice(d.id); };
-      row.appendChild(info); row.appendChild(del); box.appendChild(row);
-    });
-  } catch(e) {}
-}
-async function eapBioRemoveDevice(id){
-  if (!confirm('Remove this device? It will no longer be able to sign in with Face / Fingerprint.')) return;
-  var statusEl = document.getElementById('eap-bio-status');
-  try {
-    var res = await _eidPanel('etelid_webauthn_remove', { credential_id: id });
-    statusEl.style.color = res.success ? '#6ee7a0' : '#f66';
-    statusEl.textContent = (res.data && res.data.message) || (res.success ? 'Removed.' : 'Could not remove.');
-  } catch(e) { statusEl.style.color = '#f66'; statusEl.textContent = 'Could not remove.'; }
-  eapBioLoadDevices();
-}
-
-async function eapBioRegister(){
-  var statusEl = document.getElementById('eap-bio-status');
-  var btn = document.getElementById('eap-bio-register-btn');
-  btn.disabled = true;
-  statusEl.style.color = '#999';
-  statusEl.textContent = 'Requesting options…';
-  try {
-    var optRes = await _eidPanel('etelid_webauthn_register_options', {});
-    if (!optRes.success) throw new Error((optRes.data && optRes.data.message) || 'Could not start registration.');
-    var opt = optRes.data;
-
-    var publicKey = {
-      challenge: _waB64urlToBuf(opt.challenge),
-      rp: opt.rp,
-      user: { id: _waB64urlToBuf(opt.user.id), name: opt.user.name, displayName: opt.user.displayName },
-      pubKeyCredParams: opt.pubKeyCredParams,
-      authenticatorSelection: opt.authenticatorSelection,
-      attestation: opt.attestation,
-      timeout: opt.timeout,
-      excludeCredentials: (opt.excludeCredentials||[]).map(function(c){ return { type: c.type, id: _waB64urlToBuf(c.id) }; }),
-    };
-
-    statusEl.textContent = 'Follow the prompt on your device…';
-    var cred = await navigator.credentials.create({ publicKey: publicKey });
-
-    var payload = {
-      id: cred.id,
-      rawId: _waBufToB64url(cred.rawId),
-      type: cred.type,
-      response: {
-        clientDataJSON: _waBufToB64url(cred.response.clientDataJSON),
-        attestationObject: _waBufToB64url(cred.response.attestationObject),
-      },
-    };
-
-    statusEl.textContent = 'Saving…';
-    var verifyRes = await _eidPanel('etelid_webauthn_register_verify', { credential: JSON.stringify(payload) });
-    if (!verifyRes.success) throw new Error((verifyRes.data && verifyRes.data.message) || 'Could not save credential.');
-
-    try { localStorage.setItem('etelid_has_passkey', '1'); } catch (e) { /* not remembered */ }
-    statusEl.style.color = '#6ee7a0';
-    statusEl.textContent = (verifyRes.data && verifyRes.data.message) || 'Registered!';
-    eapBioLoadDevices();
-    setTimeout(closeBioRegisterModal, 1600);
-  } catch (err) {
-    statusEl.style.color = '#f66';
-    statusEl.textContent = err.name === 'NotAllowedError' ? 'Cancelled or timed out.' : (err.message || 'Registration failed.');
-  } finally {
-    btn.disabled = false;
-  }
-}
 
 /* ════════ BIOMETRIC CENTER ════════ */
 function openBiometricCenterModal(e){
@@ -1044,65 +911,6 @@ async function eapRpSubmit(){
   if (res.success) { document.getElementById('eap-rp-pass').value=''; document.getElementById('eap-rp-confirm').value=''; }
 }
 
-/* ════════ TWO-STEP SIGN-IN (authenticator app) ════════ */
-function _tf(id){ return document.getElementById(id); }
-function _tfView(which){
-  ['off','setup','codes','on'].forEach(function(v){ _tf('eap-2fa-'+v).style.display = (v===which) ? '' : 'none'; });
-}
-function _tfMsg(text, ok){
-  var el = _tf('eap-2fa-status'); el.style.color = ok ? '#6ee7a0' : '#f66'; el.textContent = text || '';
-}
-async function openTwoFaModal(e){
-  if (e) e.preventDefault();
-  _eapOpen('eap-2fa-modal');
-  _tfMsg('', true);
-  var res = await _eidPanel('etelid_2fa_status', {});
-  if (!res.success) { _tfMsg((res.data && res.data.message) || 'Could not load.', false); _tfView(''); return; }
-  if (res.data.enabled) {
-    _tf('eap-2fa-left').textContent = res.data.backup_left + ' of 8 backup codes left.';
-    _tfView('on');
-  } else { _tfView('off'); }
-}
-function closeTwoFaModal(){ _eapClose('eap-2fa-modal'); _tf('eap-2fa-pw').value=''; _tf('eap-2fa-code').value=''; _tf('eap-2fa-manage-code').value=''; _tf('eap-2fa-secret').textContent=''; _tf('eap-2fa-qr').textContent=''; }
-async function eapTwoFaBegin(){
-  var res = await _eidPanel('etelid_2fa_begin', { password: _tf('eap-2fa-pw').value });
-  if (!res.success) { _tfMsg((res.data && res.data.message) || 'Could not start.', false); return; }
-  _tf('eap-2fa-pw').value = '';
-  _tfMsg('', true);
-  /* the QR is drawn here in the browser: the key never goes to any outside service */
-  var box = _tf('eap-2fa-qr'); box.textContent = '';
-  try { var qr = qrcode(0, 'M'); qr.addData(res.data.uri); qr.make(); box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2 }); } catch (e) {}
-  _tf('eap-2fa-secret').textContent = res.data.secret.replace(/(.{4})/g, '$1 ').trim();
-  _tfView('setup');
-}
-function _tfShowCodes(codes){
-  _tf('eap-2fa-codes-list').textContent = codes.join('\n');
-  _tfView('codes');
-}
-async function eapTwoFaEnable(){
-  var res = await _eidPanel('etelid_2fa_enable', { code: _tf('eap-2fa-code').value });
-  if (!res.success) { _tfMsg((res.data && res.data.message) || 'That code is not right.', false); return; }
-  _tf('eap-2fa-code').value = ''; _tfMsg('Two-step sign-in is on.', true);
-  _tfShowCodes(res.data.backup_codes);
-}
-function eapTwoFaCodesDone(){
-  _tf('eap-2fa-codes-list').textContent = '';
-  _tf('eap-2fa-left').textContent = '8 of 8 backup codes left.';
-  _tfView('on');
-}
-async function eapTwoFaNewCodes(){
-  var res = await _eidPanel('etelid_2fa_backup_codes', { code: _tf('eap-2fa-manage-code').value });
-  if (!res.success) { _tfMsg((res.data && res.data.message) || 'That code is not right.', false); return; }
-  _tf('eap-2fa-manage-code').value = ''; _tfMsg('New backup codes created. The old ones no longer work.', true);
-  _tfShowCodes(res.data.backup_codes);
-}
-async function eapTwoFaDisable(){
-  if (!confirm('Turn off two-step sign-in? Your account will be protected by the password only.')) return;
-  var res = await _eidPanel('etelid_2fa_disable', { code: _tf('eap-2fa-manage-code').value });
-  if (!res.success) { _tfMsg((res.data && res.data.message) || 'That code is not right.', false); return; }
-  _tf('eap-2fa-manage-code').value = ''; _tfMsg('Two-step sign-in is off.', true);
-  _tfView('off');
-}
 /* admin, in the Reset Password panel: member lost phone AND backup codes */
 async function eapRpReset2fa(){
   var id = _tf('eap-rp-id').value;

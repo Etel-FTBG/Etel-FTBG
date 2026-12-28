@@ -70,7 +70,7 @@ t(!$noic, 'every icon() name in the markup exists in the sprite', implode(',', $
 t(preg_match('/id="bio-login-btn"[^>]*(hidden|display:\s*none)/', $all_tpl) === 1, 'fingerprint button is hidden by default');
 t(strpos($all_js, 'etelid_has_passkey') !== false, 'sign-in script looks for the passkey flag');
 t(preg_match("/getItem\('etelid_has_passkey'\)[^;]*;[\s\S]{0,400}isUserVerifyingPlatformAuthenticatorAvailable|isUserVerifyingPlatformAuthenticatorAvailable[\s\S]{0,400}getItem\('etelid_has_passkey'\)/", $all_js) === 1, 'button needs BOTH a device that can do passkeys AND the flag');
-t(strpos(rd("$root/public/js/portal-main.js"), "setItem('etelid_has_passkey'") !== false, 'portal sets the flag after a passkey is saved');
+t(strpos(rd("$root/public/js/portal-secflows.js"), "setItem('etelid_has_passkey'") !== false, 'portal sets the flag after a passkey is saved (now in portal-secflows.js)');
 t(strpos($all_js, "etelid_has_passkey'") !== false && preg_match("/doBioLogin[\s\S]*setItem\('etelid_has_passkey'/", $all_js) === 1, 'a passkey sign-in also sets the flag');
 
 /* --- CSP: same rules as before --- */
