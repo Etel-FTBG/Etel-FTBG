@@ -17,7 +17,7 @@ html[data-eid-theme="dark"] .eid-sheet{--s:#161A23;--s2:#1C212C;--t:#EEF1F7;--t2
 .eid-sheet .eid-sh-f{margin-bottom:12px}
 .eid-sheet .eid-sh-f label{display:block;margin-bottom:6px;font-size:14px;font-weight:500;color:var(--t2)}
 .eid-sheet .eid-sh-in{position:relative}
-.eid-sheet .eid-sh-in input{display:block;width:100%;min-height:48px;padding:0 54px 0 14px;border:1px solid var(--b);border-radius:12px;background:var(--s);color:var(--t);font:inherit;font-size:16px}
+.eid-sheet .eid-sh-in input{display:block;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--b);border-radius:12px;background:var(--s);color:var(--t);font:inherit;font-size:16px}
 .eid-sheet .eid-sh-in input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(246,194,43,.35)}
 .eid-sheet .eid-sh-code input{padding-right:14px;text-align:center;font-size:24px;font-weight:700;letter-spacing:6px}
 .eid-sheet .eid-sh-eye{position:absolute;right:2px;top:2px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--gt);cursor:pointer}
@@ -46,5 +46,12 @@ html[data-eid-theme="dark"] .eid-sheet{--s:#161A23;--s2:#1C212C;--t:#EEF1F7;--t2
 .eid-sheet .eid-sh-dev span{display:block;font-size:13px;color:var(--t2)}
 .eid-sheet .eid-sh-dev button{flex:none;min-width:72px;min-height:44px;padding:0 12px;border:1.5px solid var(--b);border-radius:10px;background:var(--s);color:var(--err);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .eid-sheet .eid-sh-dev button.armed{background:var(--err);border-color:var(--err);color:#fff}
+.eid-sheet .eid-sh-in select{display:block;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--b);border-radius:12px;background:var(--s);color:var(--t);font:inherit;font-size:16px}
+.eid-sheet .eid-sh-in select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(246,194,43,.35)}
+.eid-sheet .eid-sh-pw input{padding-right:54px}
+.eid-sheet .eid-sh-seg{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--s2)}
+.eid-sheet .eid-sh-seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--t2);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.eid-sheet .eid-sh-seg button[aria-pressed="true"]{background:var(--s);color:var(--t);box-shadow:0 0 0 1.5px var(--g)}
+.eid-sheet [hidden]{display:none!important}
 @media (min-width:640px){.eid-sheet{align-items:center}.eid-sheet .eid-sheet-box{border-radius:20px;padding:20px 20px 24px}}
 @media (prefers-reduced-motion:reduce){.eid-sheet *{transition:none!important}}

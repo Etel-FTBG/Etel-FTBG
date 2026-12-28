@@ -75,7 +75,7 @@ t(!preg_match('/->(phone|email|dob|blood_type|fin|nationality)\b/', $home), 'hom
 t(strpos($home, 'ti ti-') === false && !preg_match('/&#1[2-9][0-9]{4};|&#x1F/', $home), 'no icon font and no emoji in home');
 t(substr_count($home, 'EtelID_UI::icon') >= 6, 'icons come from the ETEL sprite');
 /* nothing lost: the old tools are still in the portal (moved into "More tools") */
-foreach (array('openTwoFaModal', 'openBioRegisterModal', 'eidChangePw()', 'openTelegramLink', 'flipCard()', 'print_url', 'driver_app_url', 'id="p-a2hs-body"', 'Add to Home Screen', 'openFaydaModal') as $old) t(strpos($portal, $old) !== false, "old tool still in portal: $old");
+foreach (array('openTwoFaModal', 'openBioRegisterModal', 'eidChangePw()', 'flipCard()', 'print_url', 'driver_app_url', 'id="p-a2hs-body"', 'Add to Home Screen', 'openFaydaModal') as $old) t(strpos($portal, $old) !== false, "old tool still in portal: $old");
 t(strpos($portal, 'eid-more') !== false, 'old tiles sit under a "More tools" section');
 t(filesize("$root/templates/portal.php") <= 168218, 'portal.php did not grow (' . filesize("$root/templates/portal.php") . ' <= 168218)');
 t(strpos(rd("$root/public/js/etelid-portal-pro.js"), 'p-hero') === false, 'old welcome hero removed (the new Home has the greeting)');

@@ -749,3 +749,25 @@ Cancelled or timed out.	ተሰርዟል ወይም ጊዜው አልፏል።
 Could not start registration.	ምዝገባውን መጀመር አልተቻለም።
 Could not save credential.	ማረጋገጫውን ማስቀመጥ አልተቻለም።
 Removed.	ተወግዷል።
+A signed-in Etel-ID member who taps your NFC card can follow you or pay you without typing. Only add accounts you want them to see.	የገባ የኢትኤል መታወቂያ አባል የNFC ካርድዎን ሲነካ ሳይተይብ ሊከተልዎ ወይም ሊከፍልዎ ይችላል። እንዲያዩ የሚፈልጓቸውን አካውንቶች ብቻ ያክሉ።
+Account type	የአካውንት ዓይነት
+Add account	አካውንት ጨምር
+Add an account	አካውንት ጨምር
+Connect & Pay accounts	የመገናኛና የክፍያ አካውንቶች
+Could not get Telegram link.	የቴሌግራም ሊንክ ማግኘት አልተቻለም።
+Edit account	አካውንት አስተካክል
+Handle or profile link	የተጠቃሚ ስም ወይም የፕሮፋይል ሊንክ
+Handle or profile link (e.g. yourname)	የተጠቃሚ ስም ወይም የፕሮፋይል ሊንክ (ለምሳሌ ስምዎ)
+Link again	እንደገና አገናኝ
+No accounts added yet. Add your social profiles or bank and mobile money accounts.	እስካሁን ምንም አካውንት አልተጨመረም። የማህበራዊ ሚዲያ ፕሮፋይሎችዎን ወይም የባንክና የሞባይል ገንዘብ አካውንቶችዎን ያክሉ።
+Not linked. Link it to get alerts in Telegram.	አልተገናኘም። ማሳወቂያ በቴሌግራም ለማግኘት ያገናኙት።
+Platform logos (admin)	የፕላትፎርም አርማዎች (አስተዳዳሪ)
+Remove this account	ይህን አካውንት አስወግድ
+Save account	አካውንቱን አስቀምጥ
+Shown on your NFC card	በNFC ካርድዎ ላይ ይታያል
+Shown on your NFC card for a signed-in scanner	ለገባ ስካነር በNFC ካርድዎ ላይ ይታያል
+Social and bank accounts on your NFC card	በNFC ካርድዎ ላይ ያሉ የማህበራዊ ሚዲያና የባንክ አካውንቶች
+Tap again to re-link	እንደገና ለማገናኘት እንደገና ይንኩ
+Tap again to remove	ለማስወገድ እንደገና ይንኩ
+Telegram is already linked. Tap again to open the link again, for example if you switched Telegram accounts.	ቴሌግራም አስቀድሞ ተገናኝቷል። ሊንኩን እንደገና ለመክፈት (ለምሳሌ የቴሌግራም አካውንት ከቀየሩ) እንደገና ይንኩ።
+Update account	አካውንቱን አዘምን

@@ -21,9 +21,9 @@ if (preg_match("/\[('eap-members-modal'[^\]]*)\]\.forEach/", $main, $m) && preg_
 t(filesize("$root/templates/portal.php") < 166237, 'portal.php is smaller than before (166,237): ' . filesize("$root/templates/portal.php"));
 t(strpos($sec, 'p-pw-panel') === false && strpos($sec, 'togglePw') === false, 'portal-security.js no longer reaches into the old password panel');
 /* partial */
-t(substr_count($part, 'role="dialog"') === 3 && substr_count($part, 'aria-modal="true"') === 3 && preg_match_all('/aria-labelledby="/', $part) === 3, 'three dialogs: password, two-step, passkey; each with role, aria-modal and a label');
+t(substr_count($part, 'role="dialog"') === 4 && substr_count($part, 'aria-modal="true"') === 4 && preg_match_all('/aria-labelledby="/', $part) === 4, 'four dialogs (password, two-step, passkey, and the M2 account form); each with role, aria-modal and a label');
 foreach (array('eid-sh-pw', 'eid-sh-2fa', 'eid-sh-bio') as $id) t(strpos($part, 'id="' . $id . '"') !== false, "sheet $id");
-t(substr_count($part, 'hidden') >= 3 && substr_count($part, 'aria-label="Close"') >= 3, 'sheets start hidden and have a Close button with a label');
+t(substr_count($part, 'hidden') >= 3 && substr_count($part, 'aria-label="Close"') >= 4, 'sheets start hidden and have a Close button with a label');
 t(substr_count($part, '<style') === 0 && strpos($part, 'style="') === false && preg_match('/<script(?![^>]*\bsrc=)/', $part) === 0 && !preg_match('/\son(click|change|input|submit|keydown)=/', $part), 'no inline style, script or handlers in the partial');
 t(preg_match('/data-ajax="<\?php echo esc_url\( \$ajax \); \?>"/', $part) === 1 && preg_match('/data-nonce="<\?php echo esc_attr\( \$nonce \); \?>"/', $part) === 1, 'the sheets get the ajax address and the nonce as data attributes');
 foreach (array('pw-old', 'pw-new', 'pw-cfm', 'sh-2fa-pw', 'sh-2fa-code', 'sh-2fa-manage-code', 'sh-2fa-secret', 'sh-2fa-qr', 'sh-2fa-codes-list', 'sh-bio-devices', 'sh-bio-register-btn') as $id) t(strpos($part, 'id="' . $id . '"') !== false, "field id $id");

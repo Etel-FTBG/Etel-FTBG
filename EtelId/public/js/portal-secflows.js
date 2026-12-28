@@ -25,7 +25,8 @@
   function open(id) {
     var el = $(id); if (!el) return;
     lastFocus = document.activeElement; openId = id; el.hidden = false; document.body.style.overflow = 'hidden';
-    var first = el.querySelector('input:not([type=hidden]), .eid-sheet-go'); var t = el.querySelector('.eid-sh-panel:not([hidden]) input, .eid-sh-panel:not([hidden]) .eid-sheet-go') || first;
+    var c = el.querySelectorAll('.eid-sh-panel:not([hidden]) input, .eid-sh-panel:not([hidden]) select, input:not([type=hidden]), select, .eid-sheet-go'), t = null;
+    for (var i = 0; i < c.length && !t; i++) if (c[i].getBoundingClientRect().width > 0) t = c[i];
     if (t && t.focus) t.focus();
   }
   function close(id) {
@@ -207,4 +208,6 @@
       bioMsg(err && err.name === 'NotAllowedError' ? 'Cancelled or timed out.' : ((err && err.message) || 'Registration failed.'), 'err');
     }).then(function () { btn.disabled = false; });
   });
+  /* shared with the Connect & Pay accounts page (portal-accounts.js) */
+  window.eidSheet = { open: open, close: close, post: post, say: say, twoTap: twoTap, msgOf: msgOf };
 })();
