@@ -12,7 +12,7 @@ css = rd('EtelId/public/css/nfc-premium.css')
 js = rd('EtelId/public/js/nfc-premium.js')
 chk('public/css/nfc-premium.css' in t, 'css linked in nfc-profile.php')
 chk('public/js/nfc-premium.js' in t, 'js linked in nfc-profile.php')
-chk(t.index('nfc-premium.css') > t.index('etelid-theme.css'), 'premium css loads after theme css')
+chk('etelid-theme.css' not in t and 'etelid-theme.js' in t, 'the page has its own light and dark colours (old theme css no longer loaded; theme script still sets light or dark)')
 for n, s in (('css', css), ('js', js)):
     chk(all(ord(c) < 128 for c in s), n + ' is ASCII')
     chk(len(s.encode()) < 30000, n + ' under 30KB')

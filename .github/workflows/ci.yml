@@ -120,6 +120,8 @@ jobs:
         run: php EtelId/tests/premium_apply_unit.php
       - name: EtelId Premium Edit profile page unit test
         run: php EtelId/tests/premium_pfedit_unit.php
+      - name: EtelId Premium NFC tap page unit test
+        run: php EtelId/tests/premium_nfc_unit.php
 
   etelpay:
     runs-on: ubuntu-latest

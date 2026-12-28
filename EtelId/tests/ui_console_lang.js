@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, '..');
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
 const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 // ---- wiring: every page that had the picker now loads it from the plugin folder; nothing loads it from another address
-const pages = ['admin-console', 'apply-form', 'auth-page', 'portal', 'profile-update', 'reset-password', 'verify'];
+const pages = ['admin-console', 'apply-form', 'auth-page', 'portal', 'profile-update', 'reset-password', 'verify', 'nfc-profile'];
 for (const p of pages) { const s = src('templates/' + p + '.php'); t(p + ': loads the picker from the plugin (etelid_langs_script)', s.includes('<?php etelid_langs_script(); ?>')); t(p + ': does NOT load it from another address', !/delivery\/js\/etel-langs\.js/.test(s)); }
 const main = src('etel-id.php');
 const helper = main.slice(main.indexOf('function etelid_langs_script()'), main.indexOf('\n}\n', main.indexOf('function etelid_langs_script()')));

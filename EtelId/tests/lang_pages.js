@@ -8,6 +8,7 @@ var T = path.join(__dirname, '../templates/');
 var need = {
   'auth-page.php': ['About you', 'Photo and ID', 'Secure Etel-ID', 'Latin name', '[ ] At least 8 characters', '— Select a region first —'],
   'apply-form.php': ['Confirm & Register', 'Photo & ID', 'Review & Submit', 'Take Photo', 'Take Selfie (Front Camera)', 'e.g. Bole'],
+  'nfc-profile.php': ['Card Services', 'Confirm Pickup', 'Verified Member', 'Connect & Pay' ],
   'verify.php': ['Verified Etel-ID', 'Not valid', 'Private details are never shown here.'],
   'portal.php': ['🔐 Change Password', '🔐 Two-step sign-in', 'My NFC Card', 'Add to Home Screen', 'Pending Review']
 };
