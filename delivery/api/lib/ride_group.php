@@ -77,6 +77,9 @@ function ride_group_max_seats($vtype) {
     $v = strtolower((string)$vtype);
     if ($v === 'moto') return 0;
     $max = ($v === 'bajaj' || $v === 'qute') ? 3 : 4;
+    if (function_exists('db')) {   // the admin's seat number for this vehicle (Admin > Pricing), never more than 4 for a group
+        try { require_once __DIR__ . '/ride_vehicle_seats.php'; $max = max(2, min(4, etel_vehicle_seats_of(db(), $v))); } catch (Exception $e) { /* old limits */ }
+    }
     $cap = function_exists('ride_group_admin_seat_cap') ? ride_group_admin_seat_cap() : 0;   // Admin > Ride > Group trips > limits
     return ($cap >= 2 && $cap < $max) ? $cap : $max;
 }

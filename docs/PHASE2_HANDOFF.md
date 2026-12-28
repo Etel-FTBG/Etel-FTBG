@@ -1757,3 +1757,10 @@ Order, one draft PR each:
 - Cause: the small signpost pages `delivery/driver/login.html` and `delivery/courier/login.html` (made on 18 Dec for ride.etel.et/driver/login.html) clash with the short-name rules of 20 Dec. On driver.etel.et the server looks in the driver folder first, so `/login` showed the signpost instead of the real sign-in page, and the signpost sent the phone to `/login.html`, which the server turns back into `/login`: a loop that never ends.
 - Fix: the signpost now goes to `/delivery/login.html` (the real page, by its full path) when the address has no `/driver/` part, and stops after one send (loop guard `_s=1`). Long addresses and ride.etel.et/driver/ work as before. Upload only `delivery/driver/login.html` and `delivery/courier/login.html`.
 - Not tested: the live server rules (the test copies them).
+
+## Seats per vehicle, set by the admin (28 Dec 2026)
+- Problem: the system said the Qute has 3 seats, but a Qute carries 4 riders plus the driver. The seat numbers were fixed in the code.
+- Now the admin sets the seats of every vehicle: Admin > Pricing > Ride fares > the vehicle card > "Passenger seats (the driver is not counted)". Press Save on that card. Riders see it in the vehicle list ("4 seats"). Defaults until you set it: Bajaj 3, Qute 4, Moto 1, Car 4, EV Bajaj 4, Minibus 12, any new vehicle 4.
+- Group (shared) trips follow the seats too, never more than 4 riders: a Qute now allows 4.
+- Live prices checked (read only): Bajaj base 60 + 30 per km, Qute base 120 + 30 per km, Moto 40 + 20, Car 150 + 35, Minibus 156 + 41.6, EV Bajaj 80 + 25. So "set the Bajaj and Qute prices" is done and is removed from the owner reminders.
+- Not tested: the first real save on the live database (it adds the column `seats` to `ride_fare_rules` when the Pricing page is first opened by an admin), a real phone. No new words, so no translation files change.
