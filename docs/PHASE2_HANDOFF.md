@@ -1778,3 +1778,10 @@ Order, one draft PR each:
 - Now the billed screen of a cash trip has ONE gold button, "Cash received". The driver taps it after taking the money and the trip is finished at once, with the same money rules as the rider's confirm (cash total, commission, trip count). The rider can still confirm in the app; whichever comes first wins and nothing is paid twice.
 - Safeguards: only the trip's own driver; only after End trip; only cash trips (wallet and Chapa trips are finished by the rider's payment); a very high fare (above the review limit, ETB 2000 by default) is not settled but sent to the office, as the 30-minute close already does; every tap is written to the trip's issue log ("driver_cash_received") and the rider gets a message so a wrong tap can be reported.
 - Not tested: a real phone, the live database, real push messages.
+
+## Driver cash-out to Telebirr or a bank (28 Dec 2026)
+- Before: Cash out in the driver's Money tab was a plain browser box that could only pay the driver's Etel Pay wallet.
+- Now it opens a proper sheet with four ways: Etel Pay wallet (instant, as before), Telebirr, CBE and Abyssinia. For the last three the driver gives the amount, the account number and the name on the account.
+- ETEL has no Telebirr or bank connection that can send money, so the OFFICE PAYS BY HAND. The request holds the amount at once (it leaves the driver's balance so it cannot be cashed out twice). In Admin > Ride Payments > **Cash-outs** staff see each request, send the money from their own Telebirr or bank app, then press **Mark paid** and type the transfer reference. **Reject** needs a reason and the amount goes back to the driver. The driver can cancel while it is still waiting. The driver is told by a message either way.
+- Rules: one waiting request per driver; smallest ETB 100 (change it with the pricing rule `driver_payout_min`); never more than the balance; the status change is the claim, so a double click or a cancel at the same moment never pays or returns the money twice.
+- Not tested: a real phone, the live database, real push messages. Nothing is sent to Telebirr or a bank by the server.

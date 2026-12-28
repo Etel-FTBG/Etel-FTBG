@@ -2009,6 +2009,9 @@ switch ($action) {
     case 'ride_change_dropoff':
         require __DIR__ . '/controllers/RideChangeDropController.php';
         break;
+    case 'driver_payout_options': case 'driver_payout_request': case 'driver_payout_cancel': case 'admin_payout_list': case 'admin_payout_decide':
+        require __DIR__ . '/controllers/DriverPayoutReqController.php';
+        break;
     case 'driver_topup_ways': case 'driver_topup_chapa_init': case 'driver_topup_cash_request': case 'admin_topup_ways_get': case 'admin_topup_ways_save':
         require __DIR__ . '/controllers/DriverTopupWaysController.php';
         break;
