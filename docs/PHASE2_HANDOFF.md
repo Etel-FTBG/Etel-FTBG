@@ -1772,3 +1772,9 @@ Order, one draft PR each:
 - Also fixed on the way: only a driver can send a document for review (before, any signed-in person could).
 - Not done on purpose: the admin "Register a driver" wizard does not ask for the licence end date yet; staff can add it afterwards.
 - Tested with a real server and database here (smoke, 24 checks). Not tested: the admin screens in a browser, a real phone, the live database.
+
+## Driver "Cash received" (28 Dec 2026)
+- Before: after the driver pressed End trip on a CASH trip, only the rider confirming in the app (or the server closing the trip 30 minutes later, or staff) finished it. A rider with no data or no app left the driver waiting.
+- Now the billed screen of a cash trip has ONE gold button, "Cash received". The driver taps it after taking the money and the trip is finished at once, with the same money rules as the rider's confirm (cash total, commission, trip count). The rider can still confirm in the app; whichever comes first wins and nothing is paid twice.
+- Safeguards: only the trip's own driver; only after End trip; only cash trips (wallet and Chapa trips are finished by the rider's payment); a very high fare (above the review limit, ETB 2000 by default) is not settled but sent to the office, as the 30-minute close already does; every tap is written to the trip's issue log ("driver_cash_received") and the rider gets a message so a wrong tap can be reported.
+- Not tested: a real phone, the live database, real push messages.
