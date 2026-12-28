@@ -32,9 +32,9 @@
           (k !== 'door' ? spark(S[k], color) : '') + '<small class="muted">' + TRK.ago(L[k].ts) + '</small></div>';
       }
       host.innerHTML = '<div class="card pad"><h3>Sensors <small class="muted">last 24 hours</small></h3><div class="sens-grid">' +
-        tile('Fuel level', 'fuel', function (v) { return Math.round(v) + ' %'; }, '#1E9E62', L.fuel && L.fuel.v <= 15) +
-        tile('Temperature', 'temp', function (v) { return v.toFixed(1) + ' &deg;C'; }, '#3B6FD4', tm > 0 && L.temp && L.temp.v > tm) +
-        tile('External power', 'pwr', function (v) { return v.toFixed(1) + ' V'; }, '#E39B1B', L.pwr && L.pwr.v < 5) +
+        tile('Fuel level', 'fuel', function (v) { return Math.round(v) + ' %'; }, '#0F7552', L.fuel && L.fuel.v <= 15) +
+        tile('Temperature', 'temp', function (v) { return v.toFixed(1) + ' &deg;C'; }, '#1E4FA8', tm > 0 && L.temp && L.temp.v > tm) +
+        tile('External power', 'pwr', function (v) { return v.toFixed(1) + ' V'; }, '#C98A00', L.pwr && L.pwr.v < 5) +
         tile('Door', 'door', function (v) { return v ? 'Open' : 'Closed'; }, '#8A94A6', L.door && L.door.v === 1) +
         '</div></div>';
     });

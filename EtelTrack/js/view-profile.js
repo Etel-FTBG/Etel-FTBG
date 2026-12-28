@@ -37,7 +37,7 @@
     function draw() {
       var src = state.value === null ? current : state.value;
       box.innerHTML = P.photo(src, name || '?', 'md') + '<div><label class="btn ghost sm" style="cursor:pointer">Choose photo<input type="file" accept="image/*" hidden></label> ' +
-        (src ? '<button type="button" class="btn ghost sm" data-rm>Remove</button>' : '') + '<div class="muted" style="font-size:12px;margin-top:4px">A clear face or vehicle picture.</div></div>';
+        (src ? '<button type="button" class="btn ghost sm" data-rm>Remove</button>' : '') + '<div class="muted" style="font-size:13px;margin-top:4px">A clear face or vehicle picture.</div></div>';
       var f = box.querySelector('input'), rm = box.querySelector('[data-rm]');
       f.onchange = function () {
         var file = f.files && f.files[0]; if (!file) { return; }

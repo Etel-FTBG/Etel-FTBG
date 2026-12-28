@@ -1,21 +1,19 @@
 /* ETEL TRACK - app shell: sign in, menu, pages (hash router), live refresh */
 (function () {
   var TRK = window.TRK, $ = TRK.$, t = TRK.t;
+  // Computer menu: Live map, Alerts, Fleet, Replay, Reports, Manage. Phone tabs: Map, Alerts, Fleet, Reports, More.
   var NAV = [
-    { id: 'live', label: 'Live map', icon: 'live', role: 'viewer' },
-    { id: 'alerts', label: 'Alerts', icon: 'bell', role: 'viewer', badge: true },
-    { id: 'zones', label: 'Zones', icon: 'zone', role: 'viewer' },
-    { id: 'replay', label: 'Replay', icon: 'replay', role: 'viewer' },
-    { id: 'reports', label: 'Reports', icon: 'chart', role: 'viewer' },
-    { id: 'drivers', label: 'Drivers', icon: 'user', role: 'viewer' },
-    { id: 'notify', label: 'Notifications', icon: 'phone', role: 'viewer' },
-    { id: 'security', label: 'My security', icon: 'shield', role: 'viewer' },
-    { sep: 'Manage', role: 'admin' },
-    { id: 'vehicles', label: 'Vehicles', icon: 'truck', role: 'admin' },
-    { id: 'team', label: 'Team', icon: 'users', role: 'admin' },
-    { id: 'integrations', label: 'Integrations', icon: 'globe', role: 'admin' },
-    { id: 'audit', label: 'Audit log', icon: 'list', role: 'admin', national: true }
+    { id: 'live', label: 'Live map', short: 'Map', icon: 'live' },
+    { id: 'alerts', label: 'Alerts', icon: 'bell', badge: true },
+    { id: 'fleet', label: 'Fleet', icon: 'car' },
+    { id: 'replay', label: 'Replay', icon: 'replay', only: 'nav-d' },
+    { id: 'reports', label: 'Reports', icon: 'chart' },
+    { id: 'manage', label: 'Manage', icon: 'gear', only: 'nav-d' },
+    { id: 'more', label: 'More', icon: 'menu', only: 'nav-m' }
   ];
+  // Which menu entry a page belongs to
+  var SECTION = { vehicle: 'fleet', vehicles: 'fleet', drivers: 'fleet', driver: 'fleet', zones: 'manage', team: 'manage', integrations: 'manage', audit: 'manage', notify: 'manage', security: 'manage' };
+  var meBtn = $('#btn-me');
   // Phone / computer app: the browser offers to install, we show a button in the menu
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); TRK.installEv = e; var b = TRK.$('#nav-install'); if (b) { b.classList.remove('hidden'); } });
   window.addEventListener('appinstalled', function () { TRK.installEv = null; var b = TRK.$('#nav-install'); if (b) { b.classList.add('hidden'); } });
@@ -88,33 +86,36 @@
   $('#btn-lang').onclick = function () { TRK.setLang(TRK.lang() === 'am' ? 'en' : 'am'); };
   $('#btn-theme').onclick = TRK.toggleTheme;
   TRK.onTheme = themeIcon;
+  $('#btn-lang').innerHTML = TRK.icon('globe');
   function themeIcon() { $('#btn-theme').innerHTML = TRK.icon(TRK.theme() === 'light' ? 'moon' : 'sun'); }
 
   /* ---------- shell ---------- */
   function buildNav() {
-    var h = '<div class="brand"><span class="brand-mark">' + TRK.icon('live') + '</span> ETEL TRACK</div>';
+    var h = '<div class="brand"><span class="brand-mark">' + TRK.icon('live') + '</span> Etel Track</div>';
     NAV.forEach(function (n) {
-      if (!TRK.can(n.role)) { return; }
-      if (n.national && TRK.user.agency_id !== 0) { return; }
-      if (n.sep) { h += '<div class="nav-h">' + t(n.sep) + '</div>'; return; }
-      h += '<a class="nav-i" href="#/' + n.id + '" data-nav="' + n.id + '">' + TRK.icon(n.icon) + '<span class="t">' + t(n.label) + '</span>' +
+      var label = '<span class="t">' + t(n.label) + '</span>';
+      if (n.short) { label = '<span class="t nav-d">' + t(n.label) + '</span><span class="t nav-m">' + t(n.short) + '</span>'; }
+      h += '<a class="nav-i ' + (n.only || '') + '" href="#/' + n.id + '" data-nav="' + n.id + '">' + TRK.icon(n.icon) + label +
         (n.badge ? '<span class="badge hidden" id="bd-' + n.id + '"></span>' : '') + '</a>';
     });
-    h += '<span class="nav-sp"></span><button class="nav-i hidden" id="nav-install">' + TRK.icon('download') + '<span class="t">' + t('Install app') + '</span></button><button class="nav-i" id="nav-out">' + TRK.icon('out') + '<span class="t">' + t('Sign out') + '</span></button>';
+    h += '<span class="nav-sp"></span><a class="sys-box hidden" id="sys-box" href="#/security"></a><button class="nav-i hidden" id="nav-install">' + TRK.icon('download') + '<span class="t">' + t('Install app') + '</span></button><button class="nav-i" id="nav-out">' + TRK.icon('out') + '<span class="t">' + t('Sign out') + '</span></button>';
+    if (meBtn.parentNode) { meBtn.parentNode.removeChild(meBtn); }
     $('#side').innerHTML = h;
     var ib = $('#nav-install');
     if (TRK.installEv) { ib.classList.remove('hidden'); }
     ib.onclick = function () { var ev = TRK.installEv; if (!ev) { return; } ev.prompt(); ev.userChoice.then(function () { TRK.installEv = null; ib.classList.add('hidden'); }); };
-    $('#nav-out').onclick = function () { TRK.api('logout').then(function () { showLogin(''); }); };
+    $('#nav-out').onclick = TRK.signOut;
+    $('#side').appendChild(meBtn);   // the person, at the foot of the menu
   }
+  TRK.signOut = function () { TRK.api('logout').then(function () { showLogin(''); }); };
 
   function start() {
     show('app');
     var u = TRK.user;
     $('#me-av').textContent = (u.name || '?').charAt(0).toUpperCase();
     $('#me-name').textContent = u.name; $('#me-role').textContent = u.role;
+    meBtn.onclick = accountDialog;
     themeIcon(); buildNav();
-    $('#btn-me').onclick = accountDialog;
     lastAlert = null; TRK.fleet = null;
     TRK.etelid = false;
     if (TRK.can('admin')) { TRK.api('setup_status').then(function (r) { TRK.etelid = !!(r.success && r.data.etelid); }); }
@@ -148,6 +149,7 @@
       polling = false;
       if (!r.success) { return; }
       TRK.fleet = r.data;
+      TRK.system(r.data.system);
       $('#demo-bar').classList.toggle('hidden', !r.data.demo);
       $('#setup-bar').textContent = t('setup.html is still on the server. Delete it in cPanel File Manager.');
       $('#setup-bar').classList.toggle('hidden', !r.data.setup_file);
@@ -180,14 +182,18 @@
   function route() {
     if (!TRK.user) { return; }
     var p = parse(), v = TRK.views[p.id];
-    if (TRK.user.must_2fa && p.id !== 'security') { location.hash = '#/security'; return; }   // two-step login is required: set it up first
+    if (TRK.user.must_2fa && p.id !== 'security' && p.id !== 'more' && p.id !== 'manage') { location.hash = '#/security'; return; }   // two-step login is required: set it up first
     var allowed = v && TRK.can(v.role || 'viewer') && !(v.national && TRK.user.agency_id !== 0);
     if (!allowed) { location.hash = '#/live'; return; }
     if (TRK.cur && TRK.cur.unmount) { TRK.cur.unmount(); }
     TRK.cur = v; TRK.curId = p.id;
     $('#page-title').textContent = t(v.title);
     document.title = t(v.title) + ' - Etel Track';
-    TRK.$$('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === (v.nav || p.id)); });
+    var sec = SECTION[p.id] || p.id;
+    TRK.$$('[data-nav]').forEach(function (a) {
+      var n = a.getAttribute('data-nav');
+      a.classList.toggle('on', n === sec || (n === 'more' && (sec === 'manage' || sec === 'replay')));
+    });
     var el = $('#view'); el.innerHTML = '';
     v.mount(el, p.q);
     if (TRK.fleet && v.onFleet) { v.onFleet(TRK.fleet); }

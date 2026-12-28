@@ -73,15 +73,15 @@
       L.polyline([[pts[i - 1][1], pts[i - 1][2]], [pts[i][1], pts[i][2]]], { color: TRK.map.speedColor(pts[i][3], lim), weight: 5, opacity: .9, renderer: cv, lineCap: 'round' }).addTo(S.route);
     }
     var a = pts[0], b = pts[pts.length - 1];
-    L.circleMarker([a[1], a[2]], { radius: 8, color: '#fff', weight: 3, fillColor: '#1E9E62', fillOpacity: 1 }).bindTooltip('Start ' + TRK.hm(a[0])).addTo(S.route);
-    L.circleMarker([b[1], b[2]], { radius: 8, color: '#fff', weight: 3, fillColor: '#D6372E', fillOpacity: 1 }).bindTooltip('End ' + TRK.hm(b[0])).addTo(S.route);
+    L.circleMarker([a[1], a[2]], { radius: 8, color: '#fff', weight: 3, fillColor: '#0F7552', fillOpacity: 1 }).bindTooltip('Start ' + TRK.hm(a[0])).addTo(S.route);
+    L.circleMarker([b[1], b[2]], { radius: 8, color: '#fff', weight: 3, fillColor: '#B3261E', fillOpacity: 1 }).bindTooltip('End ' + TRK.hm(b[0])).addTo(S.route);
     (S.data.stats.stops || []).forEach(function (s) {
-      L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: '<div style="background:#0B1F3A;color:#F5E6A3;border-radius:7px;font:700 12px sans-serif;padding:2px 7px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">P</div>', iconSize: [24, 22], iconAnchor: [12, 11] }) })
+      L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: '<div style="background:#061230;color:#F6C22B;border-radius:7px;font:700 12px sans-serif;padding:2px 7px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">P</div>', iconSize: [24, 22], iconAnchor: [12, 11] }) })
         .bindTooltip('Stop ' + TRK.hm(s.from) + ' - ' + TRK.hm(s.to) + ' (' + TRK.dur(s.to - s.from) + ')').addTo(S.route);
     });
     (S.data.alerts || []).forEach(function (al) {
       if (!al.lat) { return; }
-      L.circleMarker([al.lat, al.lng], { radius: 7, color: '#fff', weight: 2, fillColor: al.severity === 'critical' ? '#D6372E' : '#E39B1B', fillOpacity: 1 }).bindTooltip(esc(al.message) + ' (' + TRK.hm(al.ts) + ')').addTo(S.route);
+      L.circleMarker([al.lat, al.lng], { radius: 7, color: '#fff', weight: 2, fillColor: al.severity === 'critical' ? '#B3261E' : '#E39B1B', fillOpacity: 1 }).bindTooltip(esc(al.message) + ' (' + TRK.hm(al.ts) + ')').addTo(S.route);
     });
     S.mp.map.fitBounds(pts.map(function (p) { return [p[1], p[2]]; }), { padding: [60, 60] });
     S.cursor = L.marker([a[1], a[2]], { icon: TRK.map.icon({ status: 'moving', heading: a[4], plate: S.data.vehicle.plate, vtype: S.data.vehicle.vtype }, true), zIndexOffset: 2000 }).addTo(S.route);
@@ -126,7 +126,7 @@
       '<div class="stat"><small>' + t('Stops') + '</small><b>' + s.stops.length + '</b></div></div>';
     if (s.stops.length) {
       h += '<h4 style="margin:6px 0">Stops (5+ min)</h4>' + s.stops.slice(0, 12).map(function (x) {
-        return '<div class="mini-al" data-ll="' + x.lat + ',' + x.lng + '" style="cursor:pointer"><span class="sev info" style="width:26px;height:26px;font-weight:700;font-size:12px">P</span><div>' + TRK.hm(x.from) + ' - ' + TRK.hm(x.to) + '<small>' + TRK.dur(x.to - x.from) + '</small></div></div>';
+        return '<div class="mini-al" data-ll="' + x.lat + ',' + x.lng + '" style="cursor:pointer"><span class="sev info" style="width:26px;height:26px;font-weight:700;font-size:13px">P</span><div>' + TRK.hm(x.from) + ' - ' + TRK.hm(x.to) + '<small>' + TRK.dur(x.to - x.from) + '</small></div></div>';
       }).join('');
     }
     if (S.data.alerts.length) { h += '<h4 style="margin:14px 0 4px">Alerts in this trip</h4>' + S.data.alerts.map(function (a) { return '<div class="mini-al"><div>' + esc(a.message) + '<small>' + TRK.hm(a.ts) + '</small></div></div>'; }).join(''); }

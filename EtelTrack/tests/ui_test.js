@@ -11,6 +11,8 @@ const PORT = 8098, BASE = 'http://127.0.0.1:' + PORT, KEY = 'ui-setup-key-123456
 let fails = 0, passes = 0;
 function check(n, c, x) { if (c) { passes++; console.log('  ok   ' + n); } else { fails++; console.log('  FAIL ' + n + (x ? ' -> ' + JSON.stringify(x) : '')); } }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+// open a page the way a person does: the menu, then the row or tab
+const go = async (page, menu, to) => { await page.click('[data-nav=' + menu + ']'); await page.click('#view [data-go=' + to + ']'); };
 
 (async () => {
   const mock = spawn('php', ['-S', '127.0.0.1:8104', path.join(__dirname, 'mock_etelid.php')], { stdio: 'ignore' });
@@ -48,7 +50,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     check('light theme is the default', (await page.getAttribute('html', 'data-theme')) === 'light');
 
     console.log('Vehicles and demo');
-    await page.click('[data-nav=vehicles]'); await page.waitForSelector('#vh-dstart');
+    await go(page, 'fleet', 'vehicles'); await page.waitForSelector('#vh-dstart');
     await page.screenshot({ path: shots + '/02-vehicles-empty.png' });
     await page.click('#vh-dstart'); await page.waitForSelector('#vh-dstop', { timeout: 8000 });
     check('demo fleet started, 12 rows', (await page.$$eval('#vh-tbl tbody tr', r => r.length)) === 12);
@@ -93,7 +95,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await page.screenshot({ path: shots + '/06-replay.png' });
 
     console.log('Zones');
-    await page.click('[data-nav=zones]'); await page.waitForSelector('#zn-c');
+    await go(page, 'manage', 'zones'); await page.waitForSelector('#zn-c');
     check('demo zones are listed', (await page.$$eval('#zn-panel .card', r => r.length)) === 2);
     await page.click('#zn-c');
     await page.click('#zn-map', { position: { x: 600, y: 300 } });
@@ -112,7 +114,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await page.screenshot({ path: shots + '/08-reports.png' });
 
     console.log('Profiles');
-    await page.click('[data-nav=drivers]'); await page.waitForSelector('#dl-tbl table');
+    await go(page, 'fleet', 'drivers'); await page.waitForSelector('#dl-tbl table');
     check('drivers list has 12 rows', (await page.$$eval('#dl-tbl tbody tr', r => r.length)) === 12);
     await page.waitForSelector('#dl-due .attn');
     check('papers that need attention are listed', (await page.textContent('#dl-due')).indexOf('Expired') >= 0);
@@ -183,7 +185,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await page.click('[data-nav=live]'); await page.waitForSelector('.vrow, .veh-row, #lv-list *', { timeout: 5000 });
 
     console.log('Integrations and app');
-    await page.click('[data-nav=integrations]'); await page.waitForSelector('#ak-add');
+    await go(page, 'manage', 'integrations'); await page.waitForSelector('#ak-add');
     await page.click('#ak-add'); await page.fill('#ak-n', 'City traffic system'); await page.click('#ak-go');
     await page.waitForSelector('.keybox');
     const apiKeyShown = (await page.textContent('.keybox')).trim();
@@ -208,16 +210,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     check('the page links the manifest and the icon', (await page.$$eval('link[rel=manifest], link[rel=apple-touch-icon]', l => l.length)) === 2);
 
     console.log('Team, audit, add vehicle');
-    await page.click('[data-nav=vehicles]'); await page.waitForSelector('#vh-tc');
+    await go(page, 'fleet', 'vehicles'); await page.waitForSelector('#vh-tc');
     await page.click('#vh-tc'); await page.waitForSelector('#modal .steps');
     check('other tracker brands help shows the link is on and the address', /Link is ON/.test(await page.textContent('#modal')) && (await page.inputValue('#modal input[readonly]')).indexOf('/api/traccar.php?key=YOUR_TRK_TRACCAR_KEY') > 0);
     await page.click('#modal [data-c2]');
 
-    await page.click('[data-nav=team]'); await page.waitForSelector('#tm-tbl table');
+    await go(page, 'manage', 'team'); await page.waitForSelector('#tm-tbl table');
     await page.screenshot({ path: shots + '/09-team.png' });
-    await page.click('[data-nav=audit]'); await page.waitForSelector('#au-tbl table');
+    await go(page, 'manage', 'audit'); await page.waitForSelector('#au-tbl table');
     check('audit log has rows', (await page.$$eval('#au-tbl tbody tr', r => r.length)) > 3);
-    await page.click('[data-nav=vehicles]'); await page.waitForSelector('#vh-add');
+    await go(page, 'fleet', 'vehicles'); await page.waitForSelector('#vh-add');
     await page.click('#vh-add'); await page.fill('#vf-plate', 'et-4455'); await page.fill('#vf-label', 'Test pickup');
     await page.click('#vf-save'); await page.waitForSelector('.keybox');
     const keys = await page.$$eval('.keybox span', s => s.map(x => x.textContent));
@@ -286,7 +288,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await fetch('http://127.0.0.1:8105/_reset');
     await page.goto(BASE + '/index.html#/notify');
     await page.waitForSelector('#nt-link');
-    check('Notifications is in the menu', /Notifications/.test(await page.textContent('nav, #nav, .nav') || ''));
+    await page.click('[data-nav=manage]'); await page.waitForSelector('#view [data-go=notify]'); check('My alerts is under Manage', (await page.$$('#view [data-go=notify]')).length === 1); await page.click('[data-go=notify]'); await page.waitForSelector('#nt-body .card');
     await page.screenshot({ path: shots + '/16-notify.png' });
     await page.click('#nt-link');
     await page.waitForSelector('#nt-chk');
@@ -314,8 +316,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const cr = require('crypto');
     const b32 = (x) => { const al = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = ''; for (const c of x) { bits += al.indexOf(c).toString(2).padStart(5, '0'); } const o = []; for (let i = 0; i + 8 <= bits.length; i += 8) { o.push(parseInt(bits.slice(i, i + 8), 2)); } return Buffer.from(o); };
     const totp = (secret, step) => { const sb = Buffer.alloc(8); sb.writeUInt32BE(step, 4); const h = cr.createHmac('sha1', b32(secret)).update(sb).digest(); const o = h[19] & 15; return String((((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1000000).padStart(6, '0'); };
-    await page.goto(BASE + '/index.html#/security'); await page.waitForSelector('#se-on');
-    check('My security is in the menu and shows two-step is off', (await page.textContent('#se-2fa')).indexOf('Off') >= 0 && (await page.$$('[data-nav=security]')).length === 1);
+    await go(page, 'manage', 'security'); await page.waitForSelector('#se-on');
+    check('My security is in the menu and shows two-step is off', (await page.textContent('#se-2fa')).indexOf('Off') >= 0 && (await page.getAttribute('[data-nav=manage]', 'class')).indexOf(' on') >= 0);
     await page.click('#se-on'); await page.waitForSelector('#se-qr');
     check('the QR picture is drawn', await page.$eval('#se-qr', i => i.complete && i.naturalWidth > 50));
     const secret = (await page.textContent('#se-key')).replace(/\s/g, '');
@@ -341,7 +343,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     check('a backup is made and downloads (.etkbak.enc)', /^etel-track-\d{8}-\d{6}-[a-f0-9]{6}\.etkbak\.enc$/.test(bdl.suggestedFilename()), bdl.suggestedFilename());
     check('the data rules are shown', /365 days/.test(await page.textContent('#se-admin')) && /730 days/.test(await page.textContent('#se-admin')));
     await page.screenshot({ path: shots + '/21-security-admin.png', fullPage: true });
-    await page.click('[data-nav=team]'); await page.waitForSelector('#tm-tbl table');
+    await go(page, 'manage', 'team'); await page.waitForSelector('#tm-tbl table');
     check('the Team list shows who uses two-step', /On/.test(await page.textContent('#tm-tbl')));
     await page.click('#nav-out'); await page.waitForSelector('#login:not(.hidden)');
     await page.fill('#lg-email', 'admin@hawassa.gov.et'); await page.fill('#lg-pass', 'a-long-password-1'); await page.click('#lg-btn');

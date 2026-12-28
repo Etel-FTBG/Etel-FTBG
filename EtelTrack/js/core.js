@@ -15,6 +15,11 @@
     'Export CSV': 'CSV አውጣ', 'Print': 'አትም', 'Today': 'ዛሬ', 'Yesterday': 'ትናንት', 'Last 7 days': 'ያለፉት 7 ቀናት',
     'Fit all': 'ሁሉንም አሳይ', 'Follow': 'ተከተል', 'Plate': 'ሰሌዳ', 'Agency': 'መስሪያ ቤት', 'Role': 'ሚና', 'Name': 'ስም',
     'Stops': 'ማቆሚያዎች', 'Drivers': 'ሹፌሮች', 'Add driver': 'ሹፌር ጨምር', 'Documents': 'ሰነዶች', 'Profile': 'መገለጫ', 'Licence': 'መንጃ ፈቃድ', 'Sign in with EtelID': 'በኢተል መታወቂያ ግባ', 'Sign in with email': 'በኢሜይል ግባ', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Notifications': 'ማሳወቂያዎች', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት',
+    'Fleet': 'መኪኖች', 'Manage': 'አስተዳደር', 'More': 'ተጨማሪ', 'Manage vehicles': 'ተሽከርካሪዎችን አስተዳድር', 'My alerts': 'የእኔ ማንቂያዎች', 'My security': 'የእኔ ደህንነት',
+    'Integrations': 'ግንኙነቶች', 'Install app': 'መተግበሪያውን ጫን', 'Light': 'ብርሃን', 'Dark': 'ጨለማ', 'active': 'ንቁ', 'Off': 'ጠፍቷል', 'On': 'በርቷል', 'Two-step login': 'ባለ ሁለት ደረጃ መግቢያ',
+    'No signal yet': 'እስካሁን ምልክት የለም', 'No vehicles here yet.': 'እስካሁን ተሽከርካሪ የለም።', 'never': 'ፈጽሞ',
+    'Messages: not being sent': 'መልዕክቶች፦ እየተላኩ አይደለም', 'Messages: some are failing': 'መልዕክቶች፦ አንዳንዶቹ አልተላኩም', 'Messages: job running': 'መልዕክቶች፦ ስራው እየሠራ ነው',
+    'No backup for 36 hours': 'ለ36 ሰዓታት ምትኬ የለም', 'Backup': 'ምትኬ',
     'System check': 'የስርዓት ምርመራ', 'Every-minute job: last run': 'በየደቂቃው የሚሠራው ስራ፦ መጨረሻ የሠራበት', 'Last good backup': 'መጨረሻ የተሳካ ምትኬ',
     'No run recorded yet': 'እስካሁን አልተመዘገበም', 'No backup yet': 'እስካሁን ምትኬ የለም', 'Problem': 'ችግር አለ', 'OK': 'ደህና',
     'The every-minute job is not running. Alerts by Telegram and email are not being sent.': 'በየደቂቃው የሚሠራው ስራ እየሠራ አይደለም። የቴሌግራም እና የኢሜይል ማንቂያዎች እየተላኩ አይደሉም።',
@@ -84,9 +89,9 @@
     return TRK.user && lv[TRK.user.role] >= lv[role];
   };
   TRK.STATUS = {
-    moving: { label: 'Moving', color: '#1E9E62' }, idle: { label: 'Idle', color: '#E39B1B' },
-    parked: { label: 'Parked', color: '#3B6FD4' }, offline: { label: 'Offline', color: '#D6372E' },
-    never: { label: 'No signal yet', color: '#8A94A6' }
+    moving: { label: 'Moving', color: '#0F7552', text: 'var(--green)' }, idle: { label: 'Idle', color: '#C98A00', text: 'var(--amber)' },
+    parked: { label: 'Parked', color: '#1E4FA8', text: 'var(--blue)' }, offline: { label: 'Offline', color: '#7A8296', text: 'var(--muted)' },
+    never: { label: 'No signal yet', color: '#8A94A6', text: 'var(--muted)' }
   };
   TRK.ALERT = {
     speed: { label: 'Speeding', icon: 'gauge' }, sos: { label: 'Emergency', icon: 'sos' }, offline: { label: 'Offline', icon: 'off' },
@@ -126,7 +131,9 @@
     download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
-    menu: '<path d="M3 6h18M3 12h18M3 18h18"/>', check: '<path d="M20 6L9 17l-5-5"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
+    menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    car: '<path d="M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>', chev: '<path d="M9 6l6 6-6 6"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', check: '<path d="M20 6L9 17l-5-5"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
   };
   TRK.icon = function (n, cls) {
     return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || '') + '</svg>';

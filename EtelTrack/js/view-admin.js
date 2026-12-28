@@ -82,7 +82,7 @@
       '<div class="warnbox"><b>Copy the key now.</b> It is shown only once. Give it to the person who programs the tracker. If it is lost, make a new key.</div>' +
       '<small class="muted">Tracker code (id)</small><div class="keybox"><span>' + esc(d.device_code) + '</span>' + copyBtn(d.device_code) + '</div>' +
       '<small class="muted">Secret key</small><div class="keybox"><span>' + esc(d.device_key) + '</span>' + copyBtn(d.device_key) + '</div>' +
-      '<small class="muted">Test address (open it in a browser: it should answer OK)</small><div class="keybox" style="font-size:11px"><span>' + esc(test) + '</span>' + copyBtn(test) + '</div>' +
+      '<small class="muted">Test address (open it in a browser: it should answer OK)</small><div class="keybox" style="font-size:13px"><span>' + esc(test) + '</span>' + copyBtn(test) + '</div>' +
       '<div class="row end"><button class="btn" data-close2>Done</button></div>', { cls: 'wide' });
     $('[data-close2]', m).onclick = TRK.closeModal; wireCopy(m);
   }

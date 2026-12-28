@@ -5,6 +5,8 @@ Rule of the demo: **show it working, say it simply, never promise what is not bu
 
 ## 1. Before the demo (do this the day before)
 
+The menu: Live map, Alerts, Fleet, Replay, Reports, Manage. **Vehicles** is under Fleet (Manage vehicles) or Manage. **Zones**, **Team**, **Audit log**, **My security** and **My alerts** (Telegram and email, before called Notifications) are under Manage. On a phone, Manage is the **More** tab.
+
 | Check | How |
 |---|---|
 | Latest files are on server B | Phases 1 to 7 and the vehicle pictures are uploaded, Ctrl+F5 done |

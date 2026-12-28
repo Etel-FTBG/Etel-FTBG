@@ -38,7 +38,7 @@
         $('#sh-new').classList.add('hidden');
         var box = $('#sh-made'); box.classList.remove('hidden');
         box.innerHTML = '<div class="keybox"><span style="word-break:break-all">' + esc(url) + '</span></div>' +
-          '<p class="muted" style="font-size:12px">Copy it now: for safety the link is not shown again (you can stop it, and make a new one).</p>' +
+          '<p class="muted" style="font-size:13px">Copy it now: for safety the link is not shown again (you can stop it, and make a new one).</p>' +
           '<div class="row gap" style="flex-wrap:wrap"><button class="btn gold" id="sh-cp">' + TRK.icon('copy') + ' Copy link</button>' +
           '<a class="btn ghost" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent('Location of ' + v.plate) + '">Telegram</a>' +
           '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Location of ' + v.plate + ': ' + url) + '">WhatsApp</a>' +

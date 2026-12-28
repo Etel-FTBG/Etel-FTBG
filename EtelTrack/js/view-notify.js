@@ -39,7 +39,7 @@
     }
     if (S.link) {
       return h + '<ol class="muted" style="padding-left:18px;line-height:1.7"><li>Open the bot: <a href="https://t.me/' + esc(S.link.bot) + '" target="_blank" rel="noopener">@' + esc(S.link.bot) + '</a></li>' +
-        '<li>Send it this code: <b style="font-size:18px;letter-spacing:2px;color:var(--ink,#0B1F3A)">' + esc(S.link.code) + '</b></li><li>Wait a few seconds, then press the button.</li></ol>' +
+        '<li>Send it this code: <b style="font-size:18px;letter-spacing:2px;color:var(--ink,#061230)">' + esc(S.link.code) + '</b></li><li>Wait a few seconds, then press the button.</li></ol>' +
         '<div class="row gap"><button class="btn" id="nt-chk">I sent it</button><button class="btn ghost" id="nt-cancel">' + t('Cancel') + '</button></div><div class="err" id="nt-err"></div></div>';
     }
     return h + '<p class="muted">Get alerts as Telegram messages on your phone.</p><button class="btn" id="nt-link">Connect Telegram</button><div class="err" id="nt-err"></div></div>';
@@ -103,5 +103,5 @@
     if ((b = $('#nt-mailme'))) { b.onclick = function () { TRK.api('report_mail_me').then(function (r) { TRK.toast(r.success ? 'Report sent to your email' : r.message, r.success ? 'good' : 'bad'); }); }; }
   }
 
-  TRK.views.notify = { title: 'Notifications', role: 'viewer', mount: mount, unmount: function () { S = null; } };
+  TRK.views.notify = { title: 'My alerts', role: 'viewer', mount: mount, unmount: function () { S = null; } };
 })();

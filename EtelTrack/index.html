@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#0B1F3A">
+<meta name="theme-color" content="#061230">
 <title>Etel Track - Vehicle Control Room</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Etel Track">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D4AF37'/%3E%3Cpath d='M16 6l7 18-7-4-7 4z' fill='%230B1F3A'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F6C22B'/%3E%3Cpath d='M16 6l7 18-7-4-7 4z' fill='%23061230'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1">
-<link rel="stylesheet" href="css/track.css?v=5">
-<link rel="stylesheet" href="css/profile.css?v=11">
+<link rel="stylesheet" href="css/track.css?v=6">
+<link rel="stylesheet" href="css/profile.css?v=12">
+<link rel="stylesheet" href="css/frame.css?v=1">
 </head>
 <body>
 <div id="toasts" aria-live="polite"></div>
@@ -23,7 +24,7 @@
 <!-- Sign in -->
 <section id="login" class="hidden">
   <div class="login-art">
-    <div class="brand"><span class="brand-mark" id="lg-mark"></span> ETEL TRACK</div>
+    <div class="brand"><span class="brand-mark" id="lg-mark"></span> Etel Track</div>
     <div>
       <h1>Every government vehicle, <em>one control room.</em></h1>
       <p>Live position, speed, route history and instant alerts for the whole fleet. Built for ministries, city administrations and public services.</p>
@@ -60,7 +61,7 @@
   <div class="main">
     <header class="top">
       <h2 id="page-title"></h2><span class="sp"></span>
-      <button class="icon-btn" id="btn-lang" title="Language">&#x1F310;</button>
+      <button class="icon-btn" id="btn-lang" title="Language" aria-label="Language"></button>
       <button class="icon-btn" id="btn-theme" title="Theme"></button>
       <button class="me" id="btn-me" aria-label="My account"><span class="avatar" id="me-av"></span><div><b id="me-name"></b><small id="me-role"></small></div></button>
     </header>
@@ -71,23 +72,24 @@
 </div>
 
 <script src="vendor/leaflet/leaflet.js?v=1"></script>
-<script src="js/core.js?v=9"></script>
+<script src="js/core.js?v=10"></script>
 <script src="js/vehicle-icons.js?v=2"></script>
-<script src="js/map.js?v=9"></script>
-<script src="js/view-live.js?v=3"></script>
+<script src="js/map.js?v=10"></script>
+<script src="js/view-live.js?v=4"></script>
 <script src="js/view-alerts.js?v=2"></script>
-<script src="js/view-zones.js?v=4"></script>
-<script src="js/view-replay.js?v=5"></script>
+<script src="js/view-zones.js?v=5"></script>
+<script src="js/view-replay.js?v=6"></script>
 <script src="js/view-reports.js?v=3"></script>
-<script src="js/view-profile.js?v=4"></script>
-<script src="js/view-care.js?v=2"></script>
-<script src="js/view-sensors.js?v=1"></script>
+<script src="js/view-profile.js?v=5"></script>
+<script src="js/view-care.js?v=3"></script>
+<script src="js/view-sensors.js?v=2"></script>
 <script src="js/view-drivers.js?v=3"></script>
-<script src="js/view-notify.js?v=2"></script>
-<script src="js/view-connect.js?v=1"></script>
+<script src="js/view-notify.js?v=3"></script>
+<script src="js/view-connect.js?v=2"></script>
 <script src="vendor/qrcode/qrcode.js?v=1"></script>
-<script src="js/view-security.js?v=2"></script>
-<script src="js/view-admin.js?v=5"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/view-security.js?v=3"></script>
+<script src="js/view-admin.js?v=6"></script>
+<script src="js/view-frame.js?v=1"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

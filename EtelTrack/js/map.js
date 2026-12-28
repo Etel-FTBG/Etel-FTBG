@@ -50,10 +50,10 @@
     // Colour of a speed on the green-amber-red scale (0 to limit*1.3)
     speedColor: function (s, limit) {
       var r = Math.max(0, Math.min(1, s / ((limit || 80) * 1.25)));
-      return r < 0.5 ? '#1E9E62' : (r < 0.8 ? '#E39B1B' : '#D6372E');
+      return r < 0.5 ? '#0F7552' : (r < 0.8 ? '#C98A00' : '#B3261E');
     },
     zoneStyle: function (z) {
-      var c = z.rule === 'enter' ? '#D6372E' : (z.rule === 'exit' ? '#1F56D6' : '#D4AF37');
+      var c = z.rule === 'enter' ? '#1E4FA8' : (z.rule === 'exit' ? '#0F7552' : '#C98A00');
       return { color: c, weight: 2, fillColor: c, fillOpacity: .12, dashArray: z.active ? null : '6 6' };
     },
     drawZone: function (z, group) {
