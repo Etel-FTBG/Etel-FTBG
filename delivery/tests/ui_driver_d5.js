@@ -39,7 +39,7 @@ const RIDE = { id: 88, status: 'in_progress', passenger_name: 'Selam Bekele', pa
   await new Promise(r => srv.listen(0, r)); const HOST = 'http://127.0.0.1:' + srv.address().port; const b = await chromium.launch();
   const idx = fs.readFileSync(path.join(D, 'delivery/driver/index.html'), 'utf8');
   t('driver/index.html loads driver-ontrip.css and driver-ontrip.js', /driver-ontrip\.css/.test(idx) && /driver-ontrip\.js/.test(idx));
-  for (const W of (process.env.ONE ? [390] : [360, 390, 430])) for (const theme of (process.env.ONE ? ['light'] : ['light', 'dark'])) for (const lang of (process.env.ONE ? ['en'] : ['en', 'am'])) {
+  for (const W of (process.env.ONE ? [390] : [360, 390, 430])) for (const theme of (process.env.ONE ? [process.env.TH || 'light'] : ['light', 'dark'])) for (const lang of (process.env.ONE ? [process.env.TL || 'en'] : ['en', 'am'])) {
     const tag = W + '/' + theme + '/' + lang + ': ', am = lang === 'am';
     const r = await load(b, HOST, W, theme, lang, { owed: 180, limit: 500, blocked: false, left: 320 }); const p = r.p;
     await p.waitForFunction(() => document.getElementById('d2-home') && window.DRV, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800);
@@ -107,7 +107,7 @@ const RIDE = { id: 88, status: 'in_progress', passenger_name: 'Selam Bekele', pa
       const dn = await p.evaluate(() => { const e = document.getElementById('d5-trip'); return { hidden: !e || e.hidden || !document.documentElement.hasAttribute('data-d5'), active: window.DRV && DRV.activeRide ? DRV.activeRide.id : null }; });
       t(tag + 'a good tap sends driver_cash_received for this trip once, and the pay sheet goes away', p.__cash.calls.length === 1 && p.__cash.calls[0].ride_id === 88 && dn.hidden && dn.active === null, JSON.stringify([p.__cash.calls, dn]));
       // bring the trip back for the checks below
-      await p.evaluate(() => { DRV.activeRide = Object.assign({}, window.__rideBack || {}, { id: 88, status: 'arrived', fare_total: 325, fare_final: 325, payment_method: 'cash', passenger_name: 'Selam Bekele', dropoff_address: 'Haile Resort, Hawassa' }); try { renderActiveRide(DRV.activeRide); } catch (e) {} }); await p.waitForTimeout(1300); }
+      await p.evaluate(() => { DRV.activeRide = Object.assign({}, window.__rideBack || {}, { id: 88, status: 'arrived', fare_total: 325, fare_final: 325, payment_method: 'cash', passenger_name: 'Selam Bekele', dropoff_address: 'Haile Resort, Hawassa' }); try { renderActiveRide(DRV.activeRide); } catch (e) {} window.scrollTo(0, 0); var dm = document.getElementById('drv-main'); if (dm) dm.scrollTop = 0; }); await p.waitForTimeout(1300); }
     t(tag + 'billed: Call and Message only, no Cancel', s && s.trio === 2, JSON.stringify(s && s.trio));
     t(tag + 'billed: text 13px+, targets 44px+, inside the screen', s && s.small.length === 0 && s.tg.every(x => x[1] >= 44 && x[2] >= 44) && s.left >= 0 && s.right <= s.w + 0.5, JSON.stringify(s && [s.small, s.tg.filter(x => x[1] < 44 || x[2] < 44)]));
     { const h = await onScr('#d5-trip .d5-h'); t(tag + 'billed: heading on screen', h && h.hit, JSON.stringify(h)); }
