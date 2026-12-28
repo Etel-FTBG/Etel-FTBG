@@ -1802,3 +1802,8 @@ Order, one draft PR each:
 - It is saved as the driver's **Driving licence** end date, the same date the driver sees under Documents and that the expiry reminders and the traffic check use. The server also refuses to switch a driver on without it.
 - A driver saved for review without a licence still works; the result lists "licence end date" as missing.
 - Not tested: the live database, a real phone.
+
+## ETEL app 1.7.1 built and offered to the in-app updater (28 Dec 2026)
+- Built on GitHub (run 52356537396, release `app-build-4`): version 1.7.1, code 20, 48,554,337 bytes, sha256 1b037d2871b0e0efab5dd6330fccbfeccd44d7a8d60d07f40e07d4cac5935249. I downloaded it and the hash matches; its adaptive icons have no monochrome layer.
+- `delivery/app/version.json` now offers code 20; the guard `check_app_version_json.py` was raised to match. Upload the same `etel.apk` to `delivery/app/etel.apk` (the updater) and, if you want the master page to match, as `ኢE_Etel.apk`.
+- Not tested: installing it on a phone, the in-app update, a phone with Themed icons.
