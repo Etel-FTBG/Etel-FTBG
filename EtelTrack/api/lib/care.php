@@ -10,7 +10,7 @@ function trk_day_start($ts) { return (int)strtotime(date('Y-m-d', (int)$ts) . ' 
 
 // ---------------- trips ----------------
 // A trip starts when the vehicle moves (4 km/h or more) and ends after 5 minutes of standing still, or a silence of 10 minutes.
-// $rows: array of position rows ordered by ts. Returns a list of trips, oldest first.
+// $rows: position rows ordered by ts (an array, or trk_positions()). Returns a list of trips, oldest first.
 function trk_trips_from_rows($rows, $now) {
     $trips = array(); $cur = null; $prev = null; $stillSec = 300; $gapSec = 600;
     $close = function ($c, $last) {
@@ -62,9 +62,7 @@ function trk_zone_name($lat, $lng, $zones) {
 
 // Trips of one vehicle in a time range, newest first (at most 60), with zone names for the start and the end.
 function trk_trips($v, $from, $to) {
-    $rows = q_all('SELECT ts, lat, lng, speed FROM trk_positions WHERE vehicle_id = ? AND ts >= ? AND ts <= ? ORDER BY ts LIMIT 60000',
-        array((int)$v['id'], (int)$from, (int)$to));
-    $trips = array_reverse(trk_trips_from_rows($rows, time()));
+    $trips = array_reverse(trk_trips_from_rows(trk_positions($v['id'], $from, $to), time()));
     $trips = array_slice($trips, 0, 60);
     $zones = q_all('SELECT name, shape, data FROM trk_geofences WHERE active = 1 AND (agency_id = 0 OR agency_id = ?)', array((int)$v['agency_id']));
     foreach ($trips as $k => $t) {
@@ -76,8 +74,7 @@ function trk_trips($v, $from, $to) {
 
 // ---------------- daily numbers (cached) ----------------
 function trk_day_compute($v, $dayStart) {
-    $rows = q_all('SELECT ts, lat, lng, speed FROM trk_positions WHERE vehicle_id = ? AND ts >= ? AND ts < ? ORDER BY ts LIMIT 60000',
-        array((int)$v['id'], (int)$dayStart, (int)$dayStart + 86400));
+    $rows = trk_positions($v['id'], $dayStart, (int)$dayStart + 86399);
     $limit = (int)$v['speed_limit'];
     $km = 0.0; $mov = 0; $max = 0.0; $over = 0; $over20 = 0; $brk = 0; $acc = 0; $lastB = 0; $lastA = 0;
     $prev = null;
@@ -104,7 +101,7 @@ function trk_day_compute($v, $dayStart) {
         }
         $prev = $r;
     }
-    $trips = count(trk_trips_from_rows($rows, time()));
+    $trips = count(trk_trips_from_rows(trk_positions($v['id'], $dayStart, (int)$dayStart + 86399), time()));
     return array('km' => round($km, 2), 'moving_sec' => $mov, 'max_speed' => round($max, 1), 'over_sec' => $over, 'over20_sec' => $over20,
         'brakes' => $brk, 'accels' => $acc, 'trips' => $trips);
 }

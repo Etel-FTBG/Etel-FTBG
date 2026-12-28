@@ -149,6 +149,8 @@
       if (!r.success) { return; }
       TRK.fleet = r.data;
       $('#demo-bar').classList.toggle('hidden', !r.data.demo);
+      $('#setup-bar').textContent = t('setup.html is still on the server. Delete it in cPanel File Manager.');
+      $('#setup-bar').classList.toggle('hidden', !r.data.setup_file);
       var bd = $('#bd-alerts');
       if (bd) { bd.textContent = r.data.open_alerts > 99 ? '99+' : r.data.open_alerts; bd.classList.toggle('hidden', !r.data.open_alerts); }
       if (lastAlert !== null && r.data.latest_alert_id > lastAlert) { announceAlerts(lastAlert); }

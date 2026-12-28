@@ -2,7 +2,7 @@
 // ============================================================
 // ETEL TRACK - SHARE LINK (open page data, no sign-in)
 //   GET share.php?t=TOKEN
-// Shows ONE vehicle: plate, label, position, speed, status and the last hour of its route.
+// Shows ONE vehicle: plate, label, position, speed, status and its recent route (at most one hour).
 // No driver, phone, agency or papers. A link ends at its time, or when someone revokes it.
 // ============================================================
 
@@ -35,7 +35,7 @@ try {
     q('UPDATE trk_shares SET views = views + 1, last_view = ? WHERE id = ?', array(time(), (int)$s['id']));
 
     $now = time();
-    $rows = q_all('SELECT ts, lat, lng FROM trk_positions WHERE vehicle_id = ? AND ts >= ? ORDER BY ts', array((int)$v['id'], $now - 3600));
+    $rows = q_all('SELECT ts, lat, lng FROM trk_positions WHERE vehicle_id = ? AND ts >= ? ORDER BY ts', array((int)$v['id'], max($now - 3600, (int)$s['created'])));
     $step = max(1, (int)ceil(count($rows) / 150));
     $trail = array();
     for ($i = 0; $i < count($rows); $i += $step) { $trail[] = array((float)$rows[$i]['lat'], (float)$rows[$i]['lng']); }

@@ -15,15 +15,14 @@ function trk_range() {
 
 // $u only needs 'agency_id' (0 = all agencies).
 function trk_report_data($u, $from, $to) {
+    @set_time_limit(300);   // a month of a big fleet takes a while
     $sc = trk_scope_sql($u, 'agency_id');
     $vs = q_all('SELECT * FROM trk_vehicles WHERE active = 1 AND ' . $sc[0] . ' ORDER BY plate', $sc[1]);
     $ag = array();
     foreach (q_all('SELECT id, name FROM trk_agencies') as $a) { $ag[(int)$a['id']] = $a['name']; }
     $rows = array(); $tot = array('distance_km' => 0, 'alerts' => 0, 'moving_sec' => 0);
     foreach ($vs as $v) {
-        $pos = q_all('SELECT ts, lat, lng, speed FROM trk_positions WHERE vehicle_id = ? AND ts >= ? AND ts <= ? ORDER BY ts LIMIT 40000',
-            array((int)$v['id'], $from, $to));
-        $st = trk_trip_stats($pos);
+        $st = trk_trip_stats(trk_positions($v['id'], $from, $to));
         $n = (int)q_val('SELECT COUNT(*) FROM trk_alerts WHERE vehicle_id = ? AND ts >= ? AND ts <= ?', array((int)$v['id'], $from, $to));
         $sp = (int)q_val("SELECT COUNT(*) FROM trk_alerts WHERE vehicle_id = ? AND type = 'speed' AND ts >= ? AND ts <= ?", array((int)$v['id'], $from, $to));
         $rows[] = array('id' => (int)$v['id'], 'plate' => $v['plate'], 'label' => $v['label'], 'vtype' => $v['vtype'],

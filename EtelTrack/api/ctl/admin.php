@@ -116,8 +116,14 @@ function act_audit_list($u) {
 
 function act_password_change($u) {
     $u = trk_user('viewer');
+    $k = 'pwchange:' . (int)$u['id'];
+    if (rate_hits($k, 600) >= 8) { fail('Too many tries. Wait 10 minutes.', 429); }
     $row = q_one('SELECT pass_hash FROM trk_users WHERE id = ?', array((int)$u['id']));
-    if (!password_verify((string)arg('old', ''), $row['pass_hash'])) { fail('The old password is not correct'); }
+    if (!password_verify((string)arg('old', ''), $row['pass_hash'])) {
+        rate_add($k);
+        trk_audit($u, 'password_failed', 'Own password');
+        fail('The old password is not correct');
+    }
     $new = (string)arg('new', '');
     if (!trk_password_ok($new)) { fail('New password needs at least 10 characters'); }
     q('UPDATE trk_users SET pass_hash = ? WHERE id = ?', array(password_hash($new, PASSWORD_DEFAULT), (int)$u['id']));

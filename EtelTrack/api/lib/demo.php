@@ -187,6 +187,9 @@ function trk_demo_stop() {
     return count($ids);
 }
 
+// Demo battery: goes down from 98% and is charged again before it gets low
+function trk_demo_bat($v, $i, $t) { return 98 - ((int)(max(0, $t - (int)$v['created']) / 600) + $i * 3) % 60; }
+
 // Move the demo vehicles forward to "now". Called on every live refresh.
 function trk_demo_tick() {
     $vs = q_all('SELECT * FROM trk_vehicles WHERE is_demo = 1 ORDER BY id');
@@ -202,11 +205,11 @@ function trk_demo_tick() {
         for ($t = $from; $t < $now; $t += 15) {
             $p = trk_demo_at($defs[$i], $t, $i);
             q('INSERT INTO trk_positions (vehicle_id, ts, lat, lng, speed, heading, ign, bat) VALUES (?,?,?,?,?,?,?,?)',
-                array((int)$v['id'], $t, $p['lat'], $p['lng'], $p['spd'], $p['hdg'], 1, max(5, 98 - (int)(($now - (int)$v['created']) / 600))));
+                array((int)$v['id'], $t, $p['lat'], $p['lng'], $p['spd'], $p['hdg'], 1, trk_demo_bat($v, $i, $t)));
         }
         $p = trk_demo_at($defs[$i], $now, $i);
         $v = q_one('SELECT * FROM trk_vehicles WHERE id = ?', array((int)$v['id']));
         trk_ingest($v, array('ts' => $now, 'lat' => $p['lat'], 'lng' => $p['lng'], 'spd' => $p['spd'], 'hdg' => $p['hdg'],
-            'ign' => 1, 'bat' => max(5, 98 - (int)(($now - (int)$v['created']) / 600))));
+            'ign' => 1, 'bat' => trk_demo_bat($v, $i, $now)));
     }
 }

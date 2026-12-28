@@ -190,14 +190,15 @@ function trk_notify_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
     }
 }
 
-// Send what is waiting: emergencies first, then the oldest. Each message gets up to 3 tries and is dropped after 24 hours.
+// Send what is waiting: emergencies first, then the oldest. A message is dropped after 24 hours.
+// A warning gets 3 tries. An emergency is tried until it is sent: 3 times one run after the other, then every 5 minutes.
 // Two workers may run at the same time: a message is taken (claim_ts) just before it is sent, so only one of them sends it.
 // If a worker dies, the claim runs out after TRK_CLAIM_SEC and the next run tries again.
 function trk_outbox_run($max, $userId) {
     trk_ensure_profile();
-    $w = 'sent_ts = 0 AND tries < 3 AND ts > ? AND claim_ts < ?'; $a = array(time() - TRK_OUTBOX_MAX_AGE, time() - TRK_CLAIM_SEC);
+    $w = 'sent_ts = 0 AND (tries < 3 OR sev >= 3) AND ts > ? AND claim_ts < ?'; $a = array(time() - TRK_OUTBOX_MAX_AGE, time() - TRK_CLAIM_SEC);
     if ($userId > 0) { $w .= ' AND user_id = ?'; $a[] = (int)$userId; }
-    $rows = q_all('SELECT * FROM trk_outbox WHERE ' . $w . ' ORDER BY sev DESC, ts, id LIMIT ' . (int)$max, $a);
+    $rows = q_all('SELECT * FROM trk_outbox WHERE ' . $w . ' ORDER BY sev DESC, CASE WHEN tries >= 3 THEN 1 ELSE 0 END, ts, id LIMIT ' . (int)$max, $a);
     $sent = 0; $failed = 0;
     foreach ($rows as $r) {
         $mine = q('UPDATE trk_outbox SET tries = tries + 1, claim_ts = ? WHERE id = ? AND sent_ts = 0 AND tries = ? AND claim_ts < ?',
@@ -206,7 +207,11 @@ function trk_outbox_run($max, $userId) {
         if ($r['channel'] === 'webhook') { $res = trk_hook_deliver($r); }
         else { $res = $r['channel'] === 'telegram' ? trk_tg_send($r['dest'], $r['body']) : trk_mail_send($r['dest'], $r['subject'], $r['body'], null); }
         if ($res[0]) { q('UPDATE trk_outbox SET sent_ts = ?, err = ? WHERE id = ?', array(time(), '', (int)$r['id'])); $sent++; }
-        else { q('UPDATE trk_outbox SET err = ?, claim_ts = 0 WHERE id = ?', array(clean_str($res[1], 160), (int)$r['id'])); $failed++; }
+        else {
+            // Keeping the claim time makes an emergency that keeps failing wait TRK_CLAIM_SEC before the next try
+            $wait = ((int)$r['sev'] >= 3 && (int)$r['tries'] + 1 >= 3) ? time() : 0;
+            q('UPDATE trk_outbox SET err = ?, claim_ts = ? WHERE id = ?', array(clean_str($res[1], 160), $wait, (int)$r['id'])); $failed++;
+        }
     }
     return array('sent' => $sent, 'failed' => $failed);
 }

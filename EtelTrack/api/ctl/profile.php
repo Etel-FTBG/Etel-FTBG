@@ -75,8 +75,7 @@ function trk_docs_of($type, $id) {
 // Distance, top speed, speeding count and open alerts of a vehicle over the last N days
 function trk_vehicle_stats($vid, $days) {
     $from = time() - $days * 86400;
-    $rows = q_all('SELECT ts, lat, lng, speed FROM trk_positions WHERE vehicle_id = ? AND ts >= ? ORDER BY ts LIMIT 40000', array((int)$vid, $from));
-    $st = trk_trip_stats($rows);
+    $st = trk_trip_stats(trk_positions($vid, $from, 2147483647));
     return array('days' => $days, 'distance_km' => $st['distance_km'], 'max_speed' => $st['max_speed'], 'moving_sec' => $st['moving_sec'],
         'stops' => count($st['stops']),
         'speeding' => (int)q_val("SELECT COUNT(*) FROM trk_alerts WHERE vehicle_id = ? AND type = 'speed' AND ts >= ?", array((int)$vid, $from)),

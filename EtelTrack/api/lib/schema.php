@@ -149,6 +149,9 @@ function trk_migrate() {
     try { $pdo->exec('ALTER TABLE trk_outbox ADD COLUMN sev INT NOT NULL DEFAULT 1'); } catch (Exception $e) { }
     try { $pdo->exec('ALTER TABLE trk_outbox ADD COLUMN claim_ts INT NOT NULL DEFAULT 0'); } catch (Exception $e) { }
 
+    // Zones for chosen vehicle types ('' = every vehicle)
+    try { $pdo->exec("ALTER TABLE trk_geofences ADD COLUMN vtypes VARCHAR(100) NOT NULL DEFAULT ''"); } catch (Exception $e) { }
+
     // Indexes: MySQL has no IF NOT EXISTS, so ignore "already there".
     $idx = array(
         array('trk_positions', 'ix_pos_vt', 'vehicle_id, ts'),
@@ -206,6 +209,7 @@ function trk_ensure_profile() {
         q_val('SELECT imei, temp_max, sens_json FROM trk_vehicles LIMIT 1');
         q_val('SELECT sev, claim_ts FROM trk_outbox LIMIT 1');
         q_val('SELECT COUNT(*) FROM trk_state');
+        q_val('SELECT vtypes FROM trk_geofences LIMIT 1');
     } catch (Exception $e) {
         trk_migrate();
     }

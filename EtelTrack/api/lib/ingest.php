@@ -59,7 +59,12 @@ function trk_ingest($v, $p) {
     $lat = (float)$p['lat']; $lng = (float)$p['lng'];
     $spd = max(0.0, min(300.0, (float)(isset($p['spd']) ? $p['spd'] : 0)));
     $hdg = ((int)(isset($p['hdg']) ? $p['hdg'] : 0)) % 360; if ($hdg < 0) { $hdg += 360; }
-    $ign = isset($p['ign']) && $p['ign'] !== '' ? ((int)$p['ign'] ? 1 : 0) : ($spd >= 3 ? 1 : (int)$v['last_ign']);
+    if (isset($p['ign']) && $p['ign'] !== '') { $ign = (int)$p['ign'] ? 1 : 0; }
+    elseif ($spd >= 3) { $ign = 1; }
+    else {   // no engine signal and standing: after 5 minutes without movement it is parked
+        $ign = (int)$v['last_ign'];
+        if ($ign === 1 && !(int)q_val('SELECT COUNT(*) FROM trk_positions WHERE vehicle_id = ? AND ts > ? AND ts <= ? AND speed >= 3', array((int)$v['id'], $ts - 300, $ts))) { $ign = 0; }
+    }
     $bat = isset($p['bat']) && $p['bat'] !== '' ? max(-1, min(100, (int)$p['bat'])) : -1;
 
     // Same second twice: ignore (a device that resends the same point)
@@ -107,6 +112,7 @@ function trk_ingest($v, $p) {
     // Geofences: alert only when the vehicle crosses the border
     $gfs = q_all('SELECT * FROM trk_geofences WHERE active = 1 AND (agency_id = 0 OR agency_id = ?)', array((int)$v['agency_id']));
     foreach ($gfs as $g) {
+        if (!trk_zone_for($g, $v['vtype'])) { continue; }
         $in = trk_inside($lat, $lng, $g) ? 1 : 0;
         $st = q_one('SELECT inside FROM trk_gf_state WHERE vehicle_id = ? AND geofence_id = ?', array((int)$v['id'], (int)$g['id']));
         if (!$st) {

@@ -39,6 +39,12 @@ function trk_in_poly($lat, $lng, $pts) {
     return $in;
 }
 
+// Is this zone for this type of vehicle? No types chosen = every vehicle.
+function trk_zone_for($gf, $vtype) {
+    $t = isset($gf['vtypes']) ? (string)$gf['vtypes'] : '';
+    return $t === '' || in_array($vtype, explode(',', $t), true);
+}
+
 function trk_inside($lat, $lng, $gf) {
     $d = json_decode($gf['data'], true);
     if (!is_array($d)) { return false; }
@@ -56,17 +62,32 @@ function trk_downsample($pts, $max) {
     return $out;
 }
 
-// Trip numbers for a list of position rows (ordered by ts).
+// The saved points of one vehicle, oldest first, read in parts so a long period does not fill the memory.
+// Nothing is cut: every point between $from and $to comes out once.
+function trk_positions($vid, $from, $to, $cols = 'ts, lat, lng, speed', $part = 5000) {
+    $ts = (int)$from; $id = 0;
+    while (true) {
+        $rows = q_all('SELECT id, ' . $cols . ' FROM trk_positions WHERE vehicle_id = ? AND ts >= ? AND ts <= ? AND (ts > ? OR id > ?) ORDER BY ts, id LIMIT ' . (int)$part,
+            array((int)$vid, $ts, (int)$to, $ts, $id));
+        foreach ($rows as $r) { yield $r; }
+        if (count($rows) < $part) { return; }
+        $last = $rows[count($rows) - 1];
+        $ts = (int)$last['ts']; $id = (int)$last['id'];
+    }
+}
+
+// Trip numbers for position rows ordered by ts (an array, or trk_positions()).
 // Segments that imply more than 250 km/h are GPS jumps and are ignored.
 function trk_trip_stats($rows, $stopSec = 300) {
-    $dist = 0.0; $max = 0.0; $moveSec = 0; $stops = array();
-    $n = count($rows);
-    $stopStart = -1;
-    for ($i = 0; $i < $n; $i++) {
-        $r = $rows[$i];
+    $dist = 0.0; $max = 0.0; $moveSec = 0; $stops = array(); $n = 0;
+    $p = null; $still = null;   // the point before, and the first point of the current stand-still
+    $stop = function ($a, $b) use (&$stops, $stopSec) {
+        if ((int)$b['ts'] - (int)$a['ts'] >= $stopSec) { $stops[] = array('from' => (int)$a['ts'], 'to' => (int)$b['ts'], 'lat' => (float)$a['lat'], 'lng' => (float)$a['lng']); }
+    };
+    foreach ($rows as $r) {
+        $n++;
         if ((float)$r['speed'] > $max) { $max = (float)$r['speed']; }
-        if ($i > 0) {
-            $p = $rows[$i - 1];
+        if ($p !== null) {
             $dt = (int)$r['ts'] - (int)$p['ts'];
             $km = trk_hav((float)$p['lat'], (float)$p['lng'], (float)$r['lat'], (float)$r['lng']);
             if ($dt > 0 && ($km / ($dt / 3600.0)) <= 250) {
@@ -74,18 +95,11 @@ function trk_trip_stats($rows, $stopSec = 300) {
                 if ((float)$r['speed'] >= 3 && $dt <= 600) { $moveSec += $dt; }
             }
         }
-        $slow = ((float)$r['speed'] < 3);
-        if ($slow && $stopStart < 0) { $stopStart = $i; }
-        if ((!$slow || $i === $n - 1) && $stopStart >= 0) {
-            $endIdx = $slow ? $i : $i - 1;
-            $a = $rows[$stopStart]; $b = $rows[$endIdx];
-            if ((int)$b['ts'] - (int)$a['ts'] >= $stopSec) {
-                $stops[] = array('from' => (int)$a['ts'], 'to' => (int)$b['ts'],
-                    'lat' => (float)$a['lat'], 'lng' => (float)$a['lng']);
-            }
-            $stopStart = -1;
-        }
+        if ((float)$r['speed'] < 3) { if ($still === null) { $still = $r; } }
+        elseif ($still !== null) { $stop($still, $p); $still = null; }
+        $p = $r;
     }
+    if ($still !== null) { $stop($still, $p); }
     return array('distance_km' => round($dist, 2), 'max_speed' => round($max, 1),
         'moving_sec' => $moveSec, 'stops' => $stops, 'points' => $n);
 }
