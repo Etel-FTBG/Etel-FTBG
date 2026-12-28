@@ -137,13 +137,26 @@ vph = dict(zip(("vehicle_photo_front", "vehicle_photo_side", "vehicle_photo_back
 check("the admin can upload the three vehicle photos", all(vph.values()), vph)
 check("the admin can upload the selfie, licence and document photos", bool(selfie and licph and ins), (selfie, licph, ins))
 drv = {"name": "Full Driver", "phone": "09210%s" % TAIL[-5:], "password": "drivpass123", "vehicle_type": "bajaj", "vehicle_make": "TVS", "vehicle_color": "Blue", "vehicle_year": 2021, "vehicle_plate": "et 7788",
-       "license_name": "Full Driver", "license_number": "DL-99%s" % TAIL, "license_dob": "1990-05-17", "selfie_url": selfie, "license_photo_url": licph,
+       "license_name": "Full Driver", "license_number": "DL-99%s" % TAIL, "license_dob": "1990-05-17", "license_expiry_date": "2031-06-30", "selfie_url": selfie, "license_photo_url": licph,
        "docs": {"insurance": {"expiry_date": "2030-01-31", "receipt_url": ins}}}
 drv.update(vph)
 st, res = call("admin_register_driver", dict(drv, activate=1), admin)
 check("admin registers and activates a full driver", res.get("success") is True and data(res).get("activated") is True and not data(res).get("missing"), (st, res))
 row = sql("SELECT CONCAT(r.onboarded, '|', r.identity_match, '|', r.vehicle_plate, '|', r.license_number, '|', r.license_dob, '|', IFNULL(r.insurance_expiry_date, '')) FROM ride_drivers r JOIN users u ON u.id = r.user_id WHERE u.phone LIKE '%%%s'" % drv["phone"][-9:])
 check("the driver is onboarded with licence, plate and the insurance paper recorded", row == "1|matched|ET 7788|DL-99%s|1990-05-17|2030-01-31" % TAIL, row)
+check("the licence END date is saved on the driver (Documents > Driving licence)", sql("SELECT IFNULL(r.driving_licence_expiry_date, '') FROM ride_drivers r JOIN users u ON u.id = r.user_id WHERE u.phone LIKE '%%%s'" % drv["phone"][-9:]) == "2031-06-30")
+check("and the answer says so", data(res).get("licence_expiry") == "2031-06-30", data(res))
+d0 = dict(drv, phone="09215%s" % TAIL[-5:]); d0.pop("license_expiry_date")
+st, res0 = call("admin_register_driver", dict(d0, activate=1), admin)
+check("switching the driver on WITHOUT the licence end date is refused, with a plain message", res0.get("success") is False and "valid until" in (res0.get("message") or ""), (st, res0))
+st, res0 = call("admin_register_driver", d0, admin)
+check("saving for review without it is allowed, and 'licence end date' is listed as missing", res0.get("success") is True and "licence end date" in data(res0).get("missing", []), (st, res0))
+st, res0 = call("admin_register_driver", dict(drv, phone="09216%s" % TAIL[-5:], license_expiry_date="2020-01-31"), admin)
+check("a licence that has already ended is refused", res0.get("success") is False and "already ended" in (res0.get("message") or ""), (st, res0))
+st, res0 = call("admin_register_driver", dict(drv, phone="09217%s" % TAIL[-5:], license_expiry_date="31/12/2031"), admin)
+check("a licence end date that is not a date is refused", res0.get("success") is False, (st, res0))
+st, res0 = call("admin_register_driver", dict(drv, phone="09218%s" % TAIL[-5:], license_expiry_date="2099-01-01"), admin)
+check("an end date far in the future is refused", res0.get("success") is False, (st, res0))
 st, res = call("login", {"phone": drv["phone"], "password": "drivpass123"})
 check("the driver signs in", res.get("success") is True, (st, res))
 role = sql("SELECT role FROM users WHERE phone LIKE '%%%s'" % drv["phone"][-9:])

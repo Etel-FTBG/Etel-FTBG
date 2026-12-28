@@ -9,7 +9,7 @@
 //       The Courier desk: ID and selfie are kept in the private documents folder. With "activate" the courier is approved and can take jobs at once
 //       (staff checked the ID and face in person); without it they wait in the approval list like a self sign-up.
 //   admin_register_driver { name, phone, password, vehicle_type, vehicle_make?, vehicle_color?, vehicle_year?, vehicle_plate,
-//       license_name, license_number, license_dob, license_photo_url, selfie_url,
+//       license_name, license_number, license_dob, license_expiry_date?, license_photo_url, selfie_url,
 //       docs?: { insurance|technical_inspection|road_fund: { expiry_date, receipt_url } }, activate?, confirm_mismatch? }   (users.manage)
 //       The Driver desk: the same details the driver would give in the Driver app's sign-up, taken by ETEL staff. With "activate" the driver is
 //       switched on at once (staff checked the licence and face in person); without it they wait in the pending list like a self sign-up.
@@ -150,6 +150,14 @@ case 'admin_register_driver': {
         if ($dt > new DateTime('-18 years')) fail('A driver must be at least 18 years old', 400);
         if ($dt < new DateTime('-90 years')) fail('Check the date of birth on the licence', 400);
     }
+    // The licence END date (the 4th driver document, lib/driver_licence_doc.php). Optional to save for review; needed to switch the driver on.
+    $licExp = isset($body['license_expiry_date']) ? trim((string) $body['license_expiry_date']) : '';
+    if ($licExp !== '') {
+        $de = DateTime::createFromFormat('Y-m-d', $licExp);
+        if (!$de || $de->format('Y-m-d') !== $licExp) fail('Enter the date the licence is valid until', 400);
+        if ($licExp < date('Y-m-d')) fail('This licence has already ended. Ask the driver for a valid licence.', 400);
+        if ($de > new DateTime('+25 years')) fail('Check the licence end date', 400);
+    }
 
     // Photos: only pictures this system stored, in the folder for that kind of picture, and really on disk.
     $photo = function ($key, $folder) use ($body) {
@@ -183,6 +191,7 @@ case 'admin_register_driver': {
     if ($activate) {
         if (!etel_vp_complete($vp)) fail('To activate the driver now, add the three vehicle photos (front, side and back)', 400);
         if ($licName === '' || $licNum === '' || $licDob === '') fail('To activate the driver now, fill in the licence name, number and date of birth', 400);
+        if ($licExp === '') fail('To activate the driver now, fill in the date the licence is valid until', 400);
         if ($licPhoto === '') fail('To activate the driver now, add the licence photo', 400);
         if ($selfie === '') fail('To activate the driver now, add the selfie', 400);
     }
@@ -220,6 +229,7 @@ case 'admin_register_driver': {
         'technical_inspection_expiry_date' => 'technical_inspection_expiry_date DATE NULL', 'technical_inspection_receipt_url' => "technical_inspection_receipt_url VARCHAR(500) DEFAULT ''",
         'road_fund_expiry_date' => 'road_fund_expiry_date DATE NULL', 'road_fund_receipt_url' => "road_fund_receipt_url VARCHAR(500) DEFAULT ''"));
 
+    require_once __DIR__ . '/../lib/driver_licence_doc.php'; etel_licence_doc_ensure($pdo);   // the licence end-date column (DDL: before the transaction)
     etel_vp_ensure($pdo);   // adds the picture columns before the transaction (DDL ends transactions)
     if (!etel_phone_lock($pdo, $phone)) fail('Please try again in a moment', 429);
     if (etel_phone_taken($pdo, $phone)) { etel_phone_unlock($pdo, $phone); fail('That phone number already has an ETEL account', 409); }
@@ -238,6 +248,7 @@ case 'admin_register_driver': {
             'license_number' => $licNum, 'license_name' => $licName, 'license_dob' => ($licDob !== '' ? $licDob : null), 'identity_match' => $identity,
             'selfie_url' => $selfie, 'license_photo_url' => $licPhoto, 'onboarded' => $activate ? 1 : 0);
         foreach ($docs as $dtp => $dv) { $cols[$dtp . '_expiry_date'] = $dv[0]; $cols[$dtp . '_receipt_url'] = $dv[1]; }
+        if ($licExp !== '') $cols['driving_licence_expiry_date'] = $licExp;
         $names = array_keys($cols);
         $pdo->prepare('INSERT INTO ride_drivers (' . implode(',', $names) . ', last_seen) VALUES (' . implode(',', array_fill(0, count($names), '?')) . ', NOW())
                        ON DUPLICATE KEY UPDATE ' . implode(',', array_map(function ($n) { return "$n = VALUES($n)"; }, array_slice($names, 1))))
@@ -252,11 +263,12 @@ case 'admin_register_driver': {
     etel_phone_unlock($pdo, $phone);
     $missing = array();
     if ($licName === '' || $licNum === '' || $licDob === '') $missing[] = 'licence details';
+    if ($licExp === '') $missing[] = 'licence end date';
     if ($licPhoto === '') $missing[] = 'licence photo';
     if ($selfie === '') $missing[] = 'selfie';
     if (!etel_vp_complete($vp)) $missing[] = 'vehicle photos';
     ok(array('user_id' => $uid, 'role' => 'driver', 'name' => $name, 'phone' => $phone, 'activated' => $activate, 'identity_check' => $idCheck,
-             'identity_match' => $identity, 'missing' => $missing, 'docs_saved' => array_keys($docs),
+             'identity_match' => $identity, 'missing' => $missing, 'docs_saved' => array_keys($docs), 'licence_expiry' => $licExp,
              'message' => $activate ? 'Driver registered and switched on' : 'Driver registered and waiting for review'));
     break;
 }

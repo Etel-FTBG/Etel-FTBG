@@ -1796,3 +1796,9 @@ Order, one draft PR each:
 - Fix: that layer is removed (`Etel-Driver-App/app.base.json`), version 1.7.1 (`runtimeVersion` stays "1" on purpose, so old and new APKs keep sharing updates). The small notification icon is not touched.
 - This needs a NEW APK. Dagi builds it (GitHub workflow "Build Android APK (GitHub)"), uploads it, then `delivery/app/version.json` gets the new code, name, sha256 and size.
 - Not tested: a real build or a phone with Themed icons.
+
+## Register a driver: the licence end date (28 Dec 2026)
+- The admin "Register a driver" wizard now asks **"Licence valid until"** on the Licence step. It must be a real date that is not in the past. When any licence detail is typed, the date is required; the Review list shows "Licence end date" and a driver cannot be switched on now without it.
+- It is saved as the driver's **Driving licence** end date, the same date the driver sees under Documents and that the expiry reminders and the traffic check use. The server also refuses to switch a driver on without it.
+- A driver saved for review without a licence still works; the result lists "licence end date" as missing.
+- Not tested: the live database, a real phone.
