@@ -72,7 +72,7 @@ async function open(b, w, h, theme, lang, hash, reduce, mode) {
         await p.click('.eid-sec-go'); await p.click('.eid-sec-rows .eid-sec-row >> nth=3');
         t(await p.evaluate(() => window.__c.join() === '2fa,bio'), tag + 'gold button opens two-step set-up; passkey row opens passkey set-up');
         await p.click('.eid-sec-rows .eid-sec-row >> nth=0'); await p.waitForTimeout(200);
-        t(await p.evaluate(() => document.documentElement.getAttribute('data-eid-view') === 'home' && document.getElementById('eid-more').open && document.getElementById('p-pw-panel').classList.contains('open')), tag + 'Password row opens the change-password panel');
+        t(await p.evaluate(() => !document.getElementById('eid-sh-pw').hidden), tag + 'Password row opens the change-password sheet (M1)');
         await ctx.close();
         /* from Home */
         [ctx, p] = await open(b, w, h, theme, lang, '');

@@ -719,3 +719,33 @@ EtelPay Wallet	የኤቴል ፔይ ዋሌት
 Not registered with EtelTaxi	በኤቴል ታክሲ አልተመዘገበም
 Active - KYC Pending	ንቁ - ማረጋገጫ በመጠበቅ ላይ
 Active - KYC Verified	ንቁ - ማረጋገጫ ተጠናቋል
+Change password	የይለፍ ቃል ቀይር
+Use at least 6 characters	ቢያንስ 6 ቁምፊዎች ይጠቀሙ
+Current password	የአሁኑ የይለፍ ቃል
+Update password	የይለፍ ቃሉን አዘምን
+Show or hide password	የይለፍ ቃል አሳይ ወይም ደብቅ
+Password updated.	የይለፍ ቃል ተዘምኗል።
+Open your authenticator app and scan this code (or type the key).	የአረጋጋጭ መተግበሪያዎን ይክፈቱ እና ይህን ኮድ ይቃኙ (ወይም ቁልፉን ይተይቡ)።
+Type the 6-digit code it shows.	የሚያሳየውን ባለ6 አኃዝ ኮድ ይተይቡ።
+Copy codes	ኮዶችን ቅዳ
+Copied.	ተቀድቷል።
+Could not copy. Select the codes and copy them.	መቅዳት አልተቻለም። ኮዶቹን መርጠው ይቅዱ።
+Could not load.	መጫን አልተቻለም።
+Could not start.	መጀመር አልተቻለም።
+New backup codes created. The old ones no longer work.	አዲስ የመጠባበቂያ ኮዶች ተፈጥረዋል። የድሮዎቹ አይሰሩም።
+Two-step sign-in is on.	ባለ ሁለት ደረጃ መግቢያ በርቷል።
+Two-step sign-in is off.	ባለ ሁለት ደረጃ መግቢያ ጠፍቷል።
+Tap again	እንደገና ይንኩ
+Tap again to turn off	ለማጥፋት እንደገና ይንኩ
+Register this device	ይህን መሣሪያ ይመዝግቡ
+This uses your device's own built-in biometric sensor. Your face or fingerprint never leaves your device and is never sent to or stored on our servers. Only a secure cryptographic key is saved.	ይህ የመሣሪያዎን አብሮ የተሰራ የባዮሜትሪክ ዳሳሽ ይጠቀማል። ፊትዎ ወይም የጣት አሻራዎ መሣሪያዎን አይለቅም፣ ወደ ሰርቨሮቻችንም አይላክም ወይም አይቀመጥም። የሚቀመጠው ደህንነቱ የተጠበቀ ቁልፍ ብቻ ነው።
+Your browser does not support device biometrics. Try Safari on iPhone, Chrome on Android, or a recent desktop browser.	ማሰሻዎ የመሣሪያ ባዮሜትሪክስን አይደግፍም። በአይፎን ሳፋሪን፣ በአንድሮይድ ክሮምን፣ ወይም አዲስ የኮምፒውተር ማሰሻ ይሞክሩ።
+No Face ID, Touch ID or fingerprint sensor was found on this device.	በዚህ መሣሪያ ላይ የፊት መታወቂያ፣ የንክኪ መታወቂያ ወይም የጣት አሻራ ዳሳሽ አልተገኘም።
+Follow the prompt on your device...	በመሣሪያዎ ላይ የሚታየውን መመሪያ ይከተሉ...
+Requesting options...	አማራጮችን በመጠየቅ ላይ...
+Registered!	ተመዝግቧል!
+Registration failed.	ምዝገባ አልተሳካም።
+Cancelled or timed out.	ተሰርዟል ወይም ጊዜው አልፏል።
+Could not start registration.	ምዝገባውን መጀመር አልተቻለም።
+Could not save credential.	ማረጋገጫውን ማስቀመጥ አልተቻለም።
+Removed.	ተወግዷል።

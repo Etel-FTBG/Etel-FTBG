@@ -34,12 +34,4 @@
       } else say((r && r.data && r.data.message) || 'Could not sign the other devices out.');
     });
   };
-  /* The change-password panel lives under "More tools" on Home until the Profile step moves it. */
-  window.eidChangePw = function () {
-    if (window.eidView) window.eidView('home');
-    var m = document.getElementById('eid-more'); if (m) m.open = true;
-    var p = document.getElementById('p-pw-panel');
-    if (p && !p.classList.contains('open') && typeof window.togglePw === 'function') window.togglePw();
-    if (p) p.scrollIntoView();
-  };
 })();
