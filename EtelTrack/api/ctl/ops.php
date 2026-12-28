@@ -4,6 +4,7 @@
 // ============================================================
 
 require_once __DIR__ . '/../lib/demo.php';
+require_once __DIR__ . '/fleet.php';
 
 function act_alerts_list($u) {
     $sc = trk_scope_sql($u, 'v.agency_id');
@@ -39,18 +40,20 @@ function act_alert_ack($u) {
 }
 
 function act_geo_list($u) {
+    trk_ensure_profile();
     $sc = trk_scope_sql($u, 'agency_id');
     $rows = q_all('SELECT * FROM trk_geofences WHERE (' . $sc[0] . ' OR agency_id = 0) ORDER BY name', $sc[1]);
     $out = array();
     foreach ($rows as $g) {
         $out[] = array('id' => (int)$g['id'], 'agency_id' => (int)$g['agency_id'], 'name' => $g['name'], 'shape' => $g['shape'],
-            'data' => json_decode($g['data'], true), 'rule' => $g['rule'], 'active' => (int)$g['active'], 'is_demo' => (int)$g['is_demo']);
+            'data' => json_decode($g['data'], true), 'rule' => $g['rule'], 'vtypes' => $g['vtypes'] === '' ? array() : explode(',', $g['vtypes']), 'active' => (int)$g['active'], 'is_demo' => (int)$g['is_demo']);
     }
     ok(array('zones' => $out));
 }
 
 function act_geo_save($u) {
     $u = trk_user('officer');
+    trk_ensure_profile();
     $id = (int)arg('id', 0);
     $name = clean_str(arg('name', ''), 120);
     if ($name === '') { fail('Give the zone a name'); }
@@ -80,17 +83,24 @@ function act_geo_save($u) {
     $agency = (int)arg('agency_id', 0);
     if ((int)$u['agency_id'] !== 0) { $agency = (int)$u['agency_id']; }
     $active = arg('active', 1) ? 1 : 0;
+    // Vehicle types: not sent = keep as it is; empty list = every vehicle
+    $vt = arg('vtypes', null);
+    $types = null;
+    if (is_array($vt)) {
+        foreach ($vt as $x) { if (!in_array($x, trk_vtypes(), true)) { fail('Unknown vehicle type'); } }
+        $types = implode(',', array_values(array_intersect(trk_vtypes(), $vt)));
+    }
     if ($id > 0) {
         $g = q_one('SELECT * FROM trk_geofences WHERE id = ?', array($id));
         if (!$g || ((int)$u['agency_id'] !== 0 && (int)$g['agency_id'] !== (int)$u['agency_id'])) { fail('Zone not found', 404); }
-        q('UPDATE trk_geofences SET agency_id=?, name=?, shape=?, data=?, rule=?, active=? WHERE id=?',
-            array($agency, $name, $shape, json_encode($data), $rule, $active, $id));
+        q('UPDATE trk_geofences SET agency_id=?, name=?, shape=?, data=?, rule=?, active=?, vtypes=? WHERE id=?',
+            array($agency, $name, $shape, json_encode($data), $rule, $active, $types === null ? $g['vtypes'] : $types, $id));
         q('DELETE FROM trk_gf_state WHERE geofence_id = ?', array($id));
         trk_audit($u, 'zone_edit', $name);
         ok(array('id' => $id));
     }
-    q('INSERT INTO trk_geofences (agency_id, name, shape, data, rule, active, created) VALUES (?,?,?,?,?,?,?)',
-        array($agency, $name, $shape, json_encode($data), $rule, $active, time()));
+    q('INSERT INTO trk_geofences (agency_id, name, shape, data, rule, active, created, vtypes) VALUES (?,?,?,?,?,?,?,?)',
+        array($agency, $name, $shape, json_encode($data), $rule, $active, time(), (string)$types));
     $nid = q_id();
     trk_audit($u, 'zone_add', $name);
     ok(array('id' => $nid));

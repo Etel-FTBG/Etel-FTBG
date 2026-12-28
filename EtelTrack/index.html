@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Etel Track">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D4AF37'/%3E%3Cpath d='M16 6l7 18-7-4-7 4z' fill='%230B1F3A'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1">
-<link rel="stylesheet" href="css/track.css?v=4">
+<link rel="stylesheet" href="css/track.css?v=5">
 <link rel="stylesheet" href="css/profile.css?v=11">
 </head>
 <body>
@@ -65,17 +65,18 @@
       <button class="me" id="btn-me" aria-label="My account"><span class="avatar" id="me-av"></span><div><b id="me-name"></b><small id="me-role"></small></div></button>
     </header>
     <div class="demo-bar hidden" id="demo-bar">DEMO FLEET: these vehicles are simulated. Remove them under Vehicles when real trackers are installed.</div>
+    <div class="demo-bar setup-bar hidden" id="setup-bar" role="alert"></div>
     <main id="view" tabindex="-1"></main>
   </div>
 </div>
 
 <script src="vendor/leaflet/leaflet.js?v=1"></script>
-<script src="js/core.js?v=8"></script>
+<script src="js/core.js?v=9"></script>
 <script src="js/vehicle-icons.js?v=2"></script>
 <script src="js/map.js?v=9"></script>
 <script src="js/view-live.js?v=3"></script>
 <script src="js/view-alerts.js?v=2"></script>
-<script src="js/view-zones.js?v=3"></script>
+<script src="js/view-zones.js?v=4"></script>
 <script src="js/view-replay.js?v=5"></script>
 <script src="js/view-reports.js?v=3"></script>
 <script src="js/view-profile.js?v=4"></script>
@@ -87,6 +88,6 @@
 <script src="vendor/qrcode/qrcode.js?v=1"></script>
 <script src="js/view-security.js?v=2"></script>
 <script src="js/view-admin.js?v=5"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

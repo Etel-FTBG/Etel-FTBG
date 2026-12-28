@@ -4,6 +4,16 @@
   var S = null;
   var RULES = { both: 'Alert when a vehicle enters or leaves', enter: 'Alert when a vehicle enters (restricted area)', exit: 'Alert when a vehicle leaves (allowed area)' };
 
+  var TYPES = { car: 'Car', bus: 'Bus', truck: 'Truck', ambulance: 'Ambulance', motorbike: 'Motorbike', other: 'Other' };
+  function typeBoxes(chosen) {
+    return '<fieldset class="zn-types"><legend>' + esc(t('Which vehicles')) + '</legend><p>' + esc(t('Nothing ticked means every vehicle.')) + '</p><div>' +
+      Object.keys(TYPES).map(function (k) { return '<label><input type="checkbox" data-vt="' + k + '"' + (chosen.indexOf(k) >= 0 ? ' checked' : '') + '> <span>' + esc(t(TYPES[k])) + '</span></label>'; }).join('') + '</div></fieldset>';
+  }
+  function ticked(root) { return TRK.$$('[data-vt]', root).filter(function (x) { return x.checked; }).map(function (x) { return x.getAttribute('data-vt'); }); }
+  function typeText(list) {
+    return list && list.length ? t('Only') + ': ' + list.map(function (k) { return t(TYPES[k] || k); }).join(', ') : t('All vehicles');
+  }
+
   function mount(el) {
     S = { zones: [], draw: null, layers: {} };
     el.innerHTML = '<div class="split"><aside class="panel" id="zn-panel"></aside><div class="live-map"><div class="map" id="zn-map"></div><div class="map-ctl" id="zn-ctl"></div></div></div>';
@@ -42,7 +52,7 @@
       var col = z.rule === 'enter' ? '#D6372E' : (z.rule === 'exit' ? '#1F56D6' : '#D4AF37');
       h += '<div class="card" style="padding:12px 14px;margin-bottom:10px"><div class="row between"><b><span class="dot" style="--c:' + col + ';margin-right:8px"></span>' + esc(z.name) + '</b>' +
         (TRK.can('officer') ? '<span class="row gap"><button class="icon-btn" data-e="' + z.id + '" aria-label="Edit">' + TRK.icon('edit') + '</button><button class="icon-btn" data-d="' + z.id + '" aria-label="Delete">' + TRK.icon('trash') + '</button></span>' : '') +
-        '</div><small class="muted">' + z.shape + ' &middot; ' + esc(RULES[z.rule]) + (z.is_demo ? ' &middot; demo' : '') + (z.active ? '' : ' &middot; OFF') + '</small></div>';
+        '</div><small class="muted">' + z.shape + ' &middot; ' + esc(RULES[z.rule]) + (z.is_demo ? ' &middot; demo' : '') + (z.active ? '' : ' &middot; OFF') + '</small><div class="zn-for">' + esc(typeText(z.vtypes)) + '</div></div>';
     });
     p.innerHTML = h;
     var c = $('#zn-c'), pg = $('#zn-p');
@@ -55,7 +65,7 @@
     }; });
   }
 
-  function startDraw(shape) { S.draw = { shape: shape, center: null, r: 500, pts: [], name: '', rule: 'both' }; S.mp.map.getContainer().style.cursor = 'crosshair'; panel(); }
+  function startDraw(shape) { S.draw = { shape: shape, center: null, r: 500, pts: [], name: '', rule: 'both', vtypes: [] }; S.mp.map.getContainer().style.cursor = 'crosshair'; panel(); }
   function stopDraw() { S.draw = null; S.dg.clearLayers(); S.mp.map.getContainer().style.cursor = ''; panel(); }
 
   function drawPanel(p) {
@@ -63,10 +73,12 @@
     p.innerHTML = '<h3>New ' + d.shape + ' zone</h3><div class="warnbox">' + (circ ? 'Click the map to place the centre. Then set the radius.' : 'Click the map to add corners (at least 3).') + '</div>' +
       '<label class="field"><span>' + t('Name') + '</span><input id="zd-name" value="' + esc(d.name) + '" placeholder="e.g. Hospital area"></label>' +
       '<label class="field"><span>Alert rule</span><select id="zd-rule">' + Object.keys(RULES).map(function (k) { return '<option value="' + k + '"' + (d.rule === k ? ' selected' : '') + '>' + RULES[k] + '</option>'; }).join('') + '</select></label>' +
+      typeBoxes(d.vtypes) +
       (circ ? '<label class="field"><span>Radius: <b id="zd-rv">' + d.r + '</b> m</span><input id="zd-r" type="range" min="50" max="5000" step="50" value="' + d.r + '"></label>' : '<div class="row gap pad-b"><span class="muted">' + d.pts.length + ' corners</span><button class="btn sm ghost" id="zd-undo">Undo last corner</button></div>') +
       '<div class="err" id="zd-err"></div><div class="row gap"><button class="btn" id="zd-save">' + t('Save') + '</button><button class="btn ghost" id="zd-cancel">' + t('Cancel') + '</button></div>';
     $('#zd-name').oninput = function () { d.name = this.value; };
     $('#zd-rule').onchange = function () { d.rule = this.value; };
+    TRK.$$('[data-vt]', p).forEach(function (x) { x.onchange = function () { d.vtypes = ticked(p); }; });
     if (circ) { $('#zd-r').oninput = function () { d.r = parseInt(this.value, 10); $('#zd-rv').textContent = d.r; redraw(); }; }
     else { $('#zd-undo').onclick = function () { d.pts.pop(); redraw(); panel(); }; }
     $('#zd-cancel').onclick = stopDraw;
@@ -89,7 +101,7 @@
   }
 
   function save() {
-    var d = S.draw, body = { name: d.name, shape: d.shape, rule: d.rule };
+    var d = S.draw, body = { name: d.name, shape: d.shape, rule: d.rule, vtypes: d.vtypes };
     if (d.shape === 'circle') { if (!d.center) { $('#zd-err').textContent = 'Click the map to place the centre.'; return; } body.data = { lat: d.center[0], lng: d.center[1], r: d.r }; }
     else { if (d.pts.length < 3) { $('#zd-err').textContent = 'Add at least 3 corners.'; return; } body.data = { points: d.pts }; }
     TRK.api('geo_save', body).then(function (r) {
@@ -103,11 +115,12 @@
     var m = TRK.modal('Edit zone',
       '<label class="field"><span>' + t('Name') + '</span><input id="ze-name" value="' + esc(z.name) + '"></label>' +
       '<label class="field"><span>Alert rule</span><select id="ze-rule">' + Object.keys(RULES).map(function (k) { return '<option value="' + k + '"' + (z.rule === k ? ' selected' : '') + '>' + RULES[k] + '</option>'; }).join('') + '</select></label>' +
+      typeBoxes(z.vtypes || []) +
       '<label class="row gap pad-b"><input type="checkbox" id="ze-on"' + (z.active ? ' checked' : '') + '> Zone is active</label><div class="err" id="ze-err"></div>' +
       '<div class="row end gap"><button class="btn ghost" data-close2>' + t('Cancel') + '</button><button class="btn" id="ze-save">' + t('Save') + '</button></div>');
     $('[data-close2]', m).onclick = TRK.closeModal;
     $('#ze-save', m).onclick = function () {
-      TRK.api('geo_save', { id: z.id, name: $('#ze-name').value, shape: z.shape, data: z.data, rule: $('#ze-rule').value, active: $('#ze-on').checked ? 1 : 0, agency_id: z.agency_id }).then(function (r) {
+      TRK.api('geo_save', { id: z.id, name: $('#ze-name').value, shape: z.shape, data: z.data, rule: $('#ze-rule').value, active: $('#ze-on').checked ? 1 : 0, agency_id: z.agency_id, vtypes: ticked(m) }).then(function (r) {
         if (!r.success) { $('#ze-err').textContent = r.message; return; }
         TRK.closeModal(); TRK.toast('Zone updated', 'good'); load(false);
       });

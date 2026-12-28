@@ -18,7 +18,10 @@
     'System check': 'የስርዓት ምርመራ', 'Every-minute job: last run': 'በየደቂቃው የሚሠራው ስራ፦ መጨረሻ የሠራበት', 'Last good backup': 'መጨረሻ የተሳካ ምትኬ',
     'No run recorded yet': 'እስካሁን አልተመዘገበም', 'No backup yet': 'እስካሁን ምትኬ የለም', 'Problem': 'ችግር አለ', 'OK': 'ደህና',
     'The every-minute job is not running. Alerts by Telegram and email are not being sent.': 'በየደቂቃው የሚሠራው ስራ እየሠራ አይደለም። የቴሌግራም እና የኢሜይል ማንቂያዎች እየተላኩ አይደሉም።',
-    'No good backup in the last 36 hours.': 'ባለፉት 36 ሰዓታት የተሳካ ምትኬ የለም።'
+    'No good backup in the last 36 hours.': 'ባለፉት 36 ሰዓታት የተሳካ ምትኬ የለም።',
+    'Which vehicles': 'ለየትኞቹ ተሽከርካሪዎች', 'Nothing ticked means every vehicle.': 'ምንም ካልተመረጠ ሁሉንም ተሽከርካሪዎች ያካትታል።', 'All vehicles': 'ሁሉም ተሽከርካሪዎች', 'Only': 'ብቻ',
+    'Car': 'መኪና', 'Bus': 'አውቶብስ', 'Truck': 'የጭነት መኪና', 'Ambulance': 'አምቡላንስ', 'Motorbike': 'ሞተር ሳይክል', 'Other': 'ሌላ',
+    'setup.html is still on the server. Delete it in cPanel File Manager.': 'setup.html አሁንም በሰርቨሩ ላይ አለ። በ cPanel File Manager ይሰርዙት።'
   };
   var lang = localStorage.getItem('trk_lang') || 'en';
   TRK.t = function (s) { return (lang === 'am' && AM[s]) ? AM[s] : s; };

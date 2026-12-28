@@ -24,7 +24,8 @@ function act_fleet_live($u) {
     $sa = trk_scope_sql($u, 'v.agency_id');
     $open = q_one('SELECT COUNT(*) AS n, COALESCE(MAX(a.id),0) AS last_id FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id
         WHERE a.ack_ts = 0 AND ' . $sa[0], $sa[1]);
-    ok(array('vehicles' => $out, 'summary' => $sum, 'open_alerts' => (int)$open['n'],
+    $setup = ($u['role'] === 'admin' && (int)$u['agency_id'] === 0 && file_exists(__DIR__ . '/../../setup.html')) ? 1 : 0;
+    ok(array('setup_file' => $setup, 'vehicles' => $out, 'summary' => $sum, 'open_alerts' => (int)$open['n'],
         'latest_alert_id' => (int)$open['last_id'], 'time' => time(), 'demo' => trk_demo_running() ? 1 : 0));
 }
 
@@ -37,9 +38,7 @@ function trk_load_vehicle($u, $id) {
 function act_vehicle_get($u) {
     $v = trk_load_vehicle($u, arg('id', 0));
     $dayStart = strtotime('today');
-    $rows = q_all('SELECT ts, lat, lng, speed FROM trk_positions WHERE vehicle_id = ? AND ts >= ? ORDER BY ts LIMIT 30000',
-        array((int)$v['id'], $dayStart));
-    $st = trk_trip_stats($rows);
+    $st = trk_trip_stats(trk_positions($v['id'], $dayStart, 2147483647));
     unset($st['stops']);
     $alerts = q_all('SELECT id, type, severity, message, ts, ack_ts FROM trk_alerts WHERE vehicle_id = ? ORDER BY ts DESC LIMIT 8', array((int)$v['id']));
     $trail = q_all('SELECT lat, lng FROM trk_positions WHERE vehicle_id = ? AND ts >= ? ORDER BY ts', array((int)$v['id'], time() - 1800));
@@ -71,6 +70,8 @@ function act_vehicle_save($u) {
         if (isset($v['driver_id']) && (int)$v['driver_id'] > 0) { $drv = $v['driver_name']; $phone = $v['phone']; }
         q('UPDATE trk_vehicles SET agency_id=?, plate=?, label=?, vtype=?, driver_name=?, phone=?, speed_limit=?, active=? WHERE id=?',
             array($agency, $plate, $label, $vt, $drv, $phone, $limit, $active, $id));
+        // Another type can mean other zones: forget where it was, so no false crossing is raised
+        if ($v['vtype'] !== $vt) { q('DELETE FROM trk_gf_state WHERE vehicle_id = ?', array($id)); }
         trk_audit($u, 'vehicle_edit', $plate);
         ok(array('id' => $id));
     }
@@ -113,18 +114,29 @@ function act_vehicle_delete($u) {
     ok(true);
 }
 
+// Passes every row on, and keeps the ones trk_downsample() would keep from the whole list.
+function trk_history_pick($rows, $total, $max, &$out) {
+    $step = $total > $max ? ($total - 1) / ($max - 1) : 1;
+    $i = 0; $k = 0; $last = null; $lastKept = false;
+    foreach ($rows as $p) {
+        $lastKept = $total <= $max || ($k < $max && $i === (int)round($k * $step));
+        if ($lastKept) { $out[] = trk_history_point($p); $k++; }
+        $i++; $last = $p;
+        yield $p;
+    }
+    if ($last !== null && !$lastKept) { $out[] = trk_history_point($last); }   // points arrived while reading
+}
+function trk_history_point($p) { return array((int)$p['ts'], (float)$p['lat'], (float)$p['lng'], (float)$p['speed'], (int)$p['heading']); }
+
 function act_history($u) {
     $v = trk_load_vehicle($u, arg('id', 0));
     $r = trk_range();
     if ($r[1] - $r[0] > 31 * 86400) { fail('Choose at most 31 days'); }
-    $rows = q_all('SELECT ts, lat, lng, speed, heading, ign FROM trk_positions WHERE vehicle_id = ? AND ts >= ? AND ts <= ? ORDER BY ts LIMIT 40000',
-        array((int)$v['id'], $r[0], $r[1]));
-    $st = trk_trip_stats($rows);
-    trk_audit_view($u, 'view_route', $v['plate'] . ' ' . date('Y-m-d H:i', $r[0]) . ' to ' . date('Y-m-d H:i', $r[1]));
+    // All points go into the numbers; at most 2500 of them (evenly spread, first and last kept) are sent for the map
+    $total = (int)q_val('SELECT COUNT(*) FROM trk_positions WHERE vehicle_id = ? AND ts >= ? AND ts <= ?', array((int)$v['id'], $r[0], $r[1]));
     $pts = array();
-    foreach (trk_downsample($rows, 2500) as $p) {
-        $pts[] = array((int)$p['ts'], (float)$p['lat'], (float)$p['lng'], (float)$p['speed'], (int)$p['heading']);
-    }
+    $st = trk_trip_stats(trk_history_pick(trk_positions($v['id'], $r[0], $r[1], 'ts, lat, lng, speed, heading'), $total, 2500, $pts));
+    trk_audit_view($u, 'view_route', $v['plate'] . ' ' . date('Y-m-d H:i', $r[0]) . ' to ' . date('Y-m-d H:i', $r[1]));
     $al = q_all('SELECT id, type, severity, message, ts, lat, lng FROM trk_alerts WHERE vehicle_id = ? AND ts >= ? AND ts <= ? ORDER BY ts LIMIT 200',
         array((int)$v['id'], $r[0], $r[1]));
     ok(array('vehicle' => trk_public_vehicle($v), 'from' => $r[0], 'to' => $r[1], 'points' => $pts, 'stats' => $st, 'alerts' => $al));

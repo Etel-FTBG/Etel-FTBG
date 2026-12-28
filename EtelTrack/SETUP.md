@@ -13,7 +13,7 @@ Copy `api/config.sample.php` to `api/config.php` and fill in the database name, 
 
 ## 4. Create the first admin
 Open `https://track.etel.et/setup.html`. Enter the setup key, your name, email and a password (10+ characters). This creates the tables and the first national admin. It works only once.
-**Then delete `setup.html` from the server.**
+**Then delete `setup.html` from the server.** While it is still there, national admins see a red line at the top of the app.
 
 ## 5. Sign in and prepare
 Open `https://track.etel.et/`. Under **Team** add agencies (for example Traffic Police, Health Bureau) and people. A person tied to one agency sees only that agency's vehicles. Under **Vehicles** add each vehicle: you get a tracker code and a key for the tracker. To show the system before real trackers exist, press **Start demo fleet** (12 simulated vehicles; one button removes them).
