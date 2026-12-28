@@ -14,7 +14,7 @@ if subprocess.call(['node', '--check', root + '/js/admin-driver-register.js']) !
 if re.search(r"""[\s'"`>]on[a-z]+\s*=\s*\\?["']""", js):
     bad.append('admin-driver-register.js must not use inline handlers')
 for must in ('admin_register_driver', 'ride_get_vehicle_types', 'driver_license', 'driver_selfie', 'driver_insurance_photo', 'driver_technical_inspection_photo',
-             'driver_road_fund_photo', 'EtelDriverRegister', 'new-driver', 'confirm_mismatch'):
+             'driver_road_fund_photo', 'EtelDriverRegister', 'new-driver', 'confirm_mismatch', 'dv-lexp', 'license_expiry_date', 'Licence end date', 'already ended'):
     if must not in js:
         bad.append('admin-driver-register.js lost: ' + must)
 adm = read('admin.html')
@@ -27,6 +27,9 @@ boot = read('api/boot.php')
 if boot.count('admin_register_driver') < 2:
     bad.append('admin_register_driver must be in the write-actions list and the dispatcher in boot.php')
 ctl = read('api/controllers/PeopleRegisterController.php')
+for must in ('license_expiry_date', 'driving_licence_expiry_date', 'etel_licence_doc_ensure', 'licence end date', 'already ended'):
+    if must not in ctl:
+        bad.append('PeopleRegisterController.php lost the licence end date: ' + must)
 for must in ("case 'admin_register_driver'", 'driver_selfies', 'driver_licenses', 'driver_documents', 'confirm_mismatch', "require_admin($pdo, 'users.manage')"):
     if must not in ctl:
         bad.append('PeopleRegisterController.php lost: ' + must)

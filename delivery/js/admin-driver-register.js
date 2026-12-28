@@ -1,7 +1,7 @@
 /* ETEL Admin - Driver desk: register a driver the way the Driver app's own sign-up does, but taken by ETEL staff (for a driver who comes in with their
    vehicle and papers). Seven short steps with a progress bar and a clickable step list:
      1 sign-in (name, phone, password)   2 the service (real vehicle pictures)   3 the vehicle (make, colour, year, plate, with a live preview)
-     4 the driving licence (name, number, date of birth, photo)   5 the selfie   6 vehicle papers (insurance, technical inspection, road fund; optional)
+     4 the driving licence (name, number, date of birth, END date, photo)   5 the selfie   6 vehicle papers (insurance, technical inspection, road fund; optional)
      7 review: what is ready and what is missing, and a choice: switch the driver on now (staff checked the licence and face in person) or save for review.
    The last screen holds the sign-in message to copy. Photos upload as soon as they are picked (api/upload.php, the same folders the Driver app uses).
    Data: ride_get_vehicle_types (the active services), admin_register_driver (api/controllers/PeopleRegisterController.php). Built on AdminKit; every
@@ -21,7 +21,7 @@ var DOCS = [['insurance', 'Insurance', 'Valid insurance certificate', 'driver_in
 var S = { dr: null, step: 0, types: FALLBACK.slice(), fares: {}, busy: 0, D: null, result: null, mismatch: false };
 
 function blank() {
-  return { name: '', phone: '', pw: '', vt: '', make: '', color: 'Blue', year: '', plate: '', lname: '', lnum: '', ldob: '', oname: '', serves: '', lic: null, selfie: null, vf: null, vs: null, vb: null,
+  return { name: '', phone: '', pw: '', vt: '', make: '', color: 'Blue', year: '', plate: '', lname: '', lnum: '', ldob: '', lexp: '', oname: '', serves: '', lic: null, selfie: null, vf: null, vs: null, vb: null,
     docs: { insurance: { exp: '', f: null }, technical_inspection: { exp: '', f: null }, road_fund: { exp: '', f: null } }, activate: false, confirm: false };
 }
 function css() {
@@ -137,6 +137,7 @@ function stepHtml() {
     field('dv-lcountry', 'Country', '<select id="dv-lcountry" class="ak-in"><option>Ethiopia</option></select>', '') +
     field('dv-lname', 'Full name (on the licence)', inp('dv-lname', D.lname, 'type="text" placeholder="First and last name"'), '', false) +
     '<div class="dv-2">' + field('dv-lnum', 'Licence number', inp('dv-lnum', D.lnum, 'type="text" placeholder="Driver\'s licence number"'), '') + field('dv-ldob', 'Date of birth', '<input id="dv-ldob" class="ak-in" type="date" value="' + esc(D.ldob) + '">', 'The driver must be at least 18.') + '</div>' +
+    field('dv-lexp', 'Licence valid until', '<input id="dv-lexp" class="ak-in" type="date" value="' + esc(D.lexp) + '" min="' + esc(todayIso()) + '">', 'The end date printed on the licence. It shows in the driver\'s Documents, and the driver is reminded before it ends.', true) +
     '<div class="dv-f"><span>Photo of the licence</span></div>' + upBox('dv-lic', D.lic, 'Photograph the licence', 'Flat, bright, all four corners and the text readable.', 'lic', 'environment');
   if (i === 4) return '<h3 class="dv-h">Selfie</h3><p class="dv-p">A clear photo of the driver\'s face, so riders and ETEL know who is behind the wheel.</p>' +
     upBox('dv-self', D.selfie, 'Take or choose a selfie', 'Face the camera, good light.', 'selfie', 'user') +
@@ -146,6 +147,7 @@ function stepHtml() {
       field('dv-exp-' + d[0], 'Valid until', '<input id="dv-exp-' + d[0] + '" class="ak-in" type="date" value="' + esc(x.exp) + '">', '') + '</div>'; }).join('');
   return reviewHtml();
 }
+function todayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function checks() {
   var D = S.D;
   return [
@@ -153,6 +155,7 @@ function checks() {
     ['Service', !!D.vt && (D.vt !== 'other' || !!D.oname), true, 1],
     ['Plate number', D.plate.length > 0, true, 2],
     ['Licence details (name, number, date of birth)', !!(D.lname && D.lnum && D.ldob), false, 3],
+    ['Licence end date', !!D.lexp, false, 3],
     ['Photo of the licence', !!(D.lic && D.lic.url), false, 3],
     ['Selfie', !!(D.selfie && D.selfie.url), false, 4],
     ['Vehicle photos: front, side and back', !!(D.vf && D.vf.url && D.vs && D.vs.url && D.vb && D.vb.url), false, 2],
@@ -180,8 +183,8 @@ function validateStep(i, silent) {
   if (i === 1) { if (!D.vt) { ok = false; if (!silent) { var e = $('dv-vt-err'); if (e) e.textContent = 'Choose a service.'; } } }
   if (i === 2) { need('dv-plate', !D.plate, 'Enter the plate number.'); need('dv-year', D.year !== '' && !/^(19[89]\d|20\d\d)$/.test(D.year), 'Four digits, like 2018, or leave it empty.'); }
   if (i === 3) {
-    var any = D.lname || D.lnum || D.ldob || D.lic;
-    if (any) { need('dv-lname', !D.lname, 'Enter the name on the licence.'); need('dv-ldob', !D.ldob || !age18(D.ldob), 'Enter the date of birth. The driver must be at least 18.'); }
+    var any = D.lname || D.lnum || D.ldob || D.lexp || D.lic;
+    if (any) { need('dv-lname', !D.lname, 'Enter the name on the licence.'); need('dv-ldob', !D.ldob || !age18(D.ldob), 'Enter the date of birth. The driver must be at least 18.'); need('dv-lexp', !D.lexp || D.lexp < todayIso(), !D.lexp ? 'Enter the date the licence is valid until.' : 'This licence has already ended. Ask the driver for a valid licence.'); }
   }
   if (i === 5) DOCS.forEach(function (d) { var x = D.docs[d[0]]; if (x.exp || x.f) { need('dv-exp-' + d[0], !x.exp, 'Enter the date it is valid until.'); if (!x.f && ok) { ok = false; if (!silent) K.toast('Add a photo of the ' + d[1].toLowerCase() + ', or clear its date.', true); } } });
   if (!ok && first && !silent) { var el = $(first); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } }
@@ -192,7 +195,7 @@ function readStep() {
   if (i === 0) { D.name = val('dv-name'); D.phone = val('dv-phone').replace(/\s/g, ''); D.pw = val('dv-pw'); var st = $('dv-str'); if (st) st.setAttribute('data-s', String(D.pw ? strength(D.pw) : 0)); }
   if (i === 1) { D.oname = val('dv-oname'); }
   if (i === 2) { D.make = val('dv-make'); D.year = val('dv-year'); D.plate = val('dv-plate').toUpperCase(); var c = val('dv-color'); if (c) D.color = c; }
-  if (i === 3) { D.lname = val('dv-lname'); D.lnum = val('dv-lnum'); D.ldob = val('dv-ldob'); }
+  if (i === 3) { D.lname = val('dv-lname'); D.lnum = val('dv-lnum'); D.ldob = val('dv-ldob'); D.lexp = val('dv-lexp'); }
   if (i === 5) DOCS.forEach(function (d) { D.docs[d[0]].exp = val('dv-exp-' + d[0]); });
   if (i === 6) { var cf = $('dv-confirm'); if (cf) D.confirm = cf.checked; }
 }
@@ -249,7 +252,7 @@ function submit(btn) {
   for (var i = 0; i < STEPS.length - 1; i++) if (!validateStep(i, false)) { go(i); $('dv-msg').textContent = 'Check the highlighted fields.'; validateStep(i, false); return; }
   if (S.busy) { $('dv-msg').textContent = 'Wait for the photos to finish uploading.'; return; }
   var D = S.D, p = { name: D.name, phone: D.phone, password: D.pw, vehicle_type: eff(), vehicle_other_label: D.vt === 'other' ? D.oname : '', vehicle_make: D.make, vehicle_color: D.color, vehicle_year: D.year, vehicle_plate: D.plate,
-    license_name: D.lname, license_number: D.lnum, license_dob: D.ldob, license_photo_url: D.lic && D.lic.url || '', selfie_url: D.selfie && D.selfie.url || '', vehicle_photo_front: D.vf && D.vf.url || '', vehicle_photo_side: D.vs && D.vs.url || '', vehicle_photo_back: D.vb && D.vb.url || '', activate: D.activate ? 1 : 0, confirm_mismatch: D.confirm ? 1 : 0, docs: {} };
+    license_name: D.lname, license_number: D.lnum, license_dob: D.ldob, license_expiry_date: D.lexp, license_photo_url: D.lic && D.lic.url || '', selfie_url: D.selfie && D.selfie.url || '', vehicle_photo_front: D.vf && D.vf.url || '', vehicle_photo_side: D.vs && D.vs.url || '', vehicle_photo_back: D.vb && D.vb.url || '', activate: D.activate ? 1 : 0, confirm_mismatch: D.confirm ? 1 : 0, docs: {} };
   DOCS.forEach(function (d) { var x = D.docs[d[0]]; if (x.f && x.f.url && x.exp) p.docs[d[0]] = { expiry_date: x.exp, receipt_url: x.f.url }; });
   btn.disabled = true; $('dv-msg').textContent = 'Registering…';
   K.api('admin_register_driver', p).then(function (res) {
