@@ -12,7 +12,7 @@ var esc = K.esc;
 var V = { days: 30, tab: 'overview', q: '', sort: 'earnings', data: null, busy: false };
 var METHOD = { cash: ['Cash', '💵'], etelpay: ['Etel Pay wallet', '👛'], wallet: ['Etel Pay wallet', '👛'], etel_money: ['Etel Money', '🪙'] };
 var WINDOWS = [['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['365', '1 year']];
-var TABS = [['overview', 'Overview'], ['topups', 'Top-ups'], ['drivers', 'Drivers'], ['payouts', 'Payouts']];
+var TABS = [['overview', 'Overview'], ['topups', 'Top-ups'], ['cashouts', 'Cash-outs'], ['drivers', 'Drivers'], ['payouts', 'Payouts']];
 
 function root() { return document.getElementById('ridepay-body'); }
 function f(n) { return parseFloat(n) || 0; }
@@ -68,7 +68,8 @@ function load(quiet) {
       return;
     }
     V.data = K.data(res) || {};
-    paint();
+    /* driver cash-out requests (Telebirr / bank): a second call, so a problem here never hides the rest of the page */
+    return K.api('admin_payout_list', {}).then(function (pr) { V.pay = K.okRes(pr) ? (K.data(pr) || {}) : (V.pay || {}); }, function () { V.pay = V.pay || {}; }).then(paint);
   });
 }
 
@@ -133,6 +134,20 @@ function topups(d) {
   }).join('') + '</div>';
 }
 
+var WAYS = { telebirr: 'Telebirr', cbe: 'CBE', abyssinia: 'Abyssinia' };
+function cashouts() {
+  var p = V.pay || {}, rows = p.requests || [];
+  if (!rows.length) return K.empty('✅', 'No cash-out requests', 'When a driver asks for money on Telebirr or in a bank, it appears here. Pay it from your own Telebirr or bank app, then press Mark paid and type the transfer reference.');
+  var head = '<div class="rp2-note" style="margin:0 0 10px">' + (p.waiting ? '<b>' + esc(p.waiting) + ' waiting</b> · ' + esc(etb(p.waiting_amount)) + ' to pay by hand. ' : 'Nothing waiting. ') + 'The amount is already held from the driver\'s balance; Reject or the driver cancelling gives it back.</div>';
+  return head + '<div class="rp2-list">' + rows.map(function (r) {
+    var open = r.status === 'requested', tone = open ? 'amber' : r.status === 'paid' ? 'green' : 'grey';
+    return '<div class="rp2-tu"><div><div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap"><div><b style="font-size:15px">' + esc(r.driver_name || 'Driver') + '</b><div style="font-size:12px;color:var(--mute)">' + esc(r.driver_phone || '') + '</div></div>' + K.pill(open ? 'Waiting' : r.status === 'paid' ? 'Paid' : r.status === 'rejected' ? 'Rejected' : 'Cancelled', tone) + '</div>' +
+      '<div class="rp2-amt" style="margin-top:8px">' + esc(etb(r.amount)) + '</div>' +
+      '<div class="rp2-note"><b>' + esc(WAYS[r.method] || r.method) + '</b> · <b>' + esc(r.account_number) + '</b> · ' + esc(r.account_name) + '</div>' +
+      '<div class="rp2-note">Asked ' + esc(K.ago(r.created_at)) + (r.reference ? ' · Reference <b>' + esc(r.reference) + '</b>' : '') + (r.note ? ' · ' + esc(r.note) : '') + '</div>' +
+      (open ? '<div class="ak-acts" style="margin-top:12px"><button type="button" class="ak-btn good" data-pay="' + esc(r.id) + '" data-name="' + esc(r.driver_name || '') + '" data-amt="' + esc(f(r.amount)) + '" data-way="' + esc(WAYS[r.method] || r.method) + '" data-acct="' + esc(r.account_number) + '">✔ Mark paid</button><button type="button" class="ak-btn danger" data-nopay="' + esc(r.id) + '" data-name="' + esc(r.driver_name || '') + '">✖ Reject</button></div>' : '') + '</div></div>';
+  }).join('') + '</div>';
+}
 function driversView(d) {
   var q = V.q.toLowerCase(), rows = (d.drivers || []).filter(function (r) { return !q || (String(r.name || '') + ' ' + String(r.phone || '')).toLowerCase().indexOf(q) >= 0; });
   var key = { earnings: 'total_earnings', owed: 'commission_owed', balance: 'etel_money_balance', paid: 'total_paid_out' }[V.sort] || 'total_earnings';
@@ -159,13 +174,13 @@ function payoutsView(d) {
 
 function paint() {
   var el = root(), d = V.data; if (!el || !d) return;
-  var t = d.totals || {}, p = d.period || {}, pend = (d.topups || []).length;
+  var t = d.totals || {}, p = d.period || {}, pend = (d.topups || []).length, pco = (V.pay && V.pay.waiting) || 0;
   var focus = document.activeElement && document.activeElement.id === 'rp2-q';
   var tabs = TABS.map(function (x) { return [x[0], x[1]]; });
   var segHtml = '<div class="ak-seg" role="group" aria-label="Section">' + tabs.map(function (x) {
-    return '<button type="button" data-seg="tab" data-val="' + x[0] + '" aria-pressed="' + (V.tab === x[0]) + '" class="' + (V.tab === x[0] ? 'on' : '') + '">' + esc(x[1]) + (x[0] === 'topups' && pend ? '<b aria-label="' + pend + ' waiting">' + pend + '</b>' : '') + '</button>';
+    return '<button type="button" data-seg="tab" data-val="' + x[0] + '" aria-pressed="' + (V.tab === x[0]) + '" class="' + (V.tab === x[0] ? 'on' : '') + '">' + esc(x[1]) + (x[0] === 'topups' && pend ? '<b aria-label="' + pend + ' waiting">' + pend + '</b>' : x[0] === 'cashouts' && pco ? '<b aria-label="' + pco + ' waiting">' + pco + '</b>' : '') + '</button>';
   }).join('') + '</div>';
-  var body = V.tab === 'topups' ? topups(d) : V.tab === 'drivers' ? driversView(d) : V.tab === 'payouts' ? payoutsView(d) : overview(d);
+  var body = V.tab === 'topups' ? topups(d) : V.tab === 'cashouts' ? cashouts() : V.tab === 'drivers' ? driversView(d) : V.tab === 'payouts' ? payoutsView(d) : overview(d);
   el.innerHTML = '<div class="ak">' +
     K.hero('Ride Payments', 'Fare revenue, driver earnings and payouts, and the Etel Money top-ups waiting for your approval.', [['Today', etb(t.today)], ['Last 7 days', etb(t.week)], ['Last 30 days', etb(t.month)], ['Waiting for approval', K.num(pend)]]) +
     K.kpis([
@@ -209,6 +224,13 @@ function decide(id, approve, reason) {
   });
 }
 
+function decidePayout(id, paid, text) {
+  return K.api('admin_payout_decide', paid ? { id: id, decision: 'paid', reference: text } : { id: id, decision: 'rejected', note: text }).then(function (res) {
+    if (K.okRes(res)) K.toast(paid ? 'Marked paid. The driver is told.' : 'Rejected. The amount is back in the driver\'s balance.');
+    else K.toast(K.failText(res, 'Could not save the decision.'), true);
+    V.busy = false; return load(true);          /* someone else may already have decided it */
+  });
+}
 function wire(el) {
   if (el._rp2) return; el._rp2 = true;
   el.addEventListener('click', function (e) {
@@ -221,6 +243,16 @@ function wire(el) {
     }
     if (t.closest('[data-act="refresh"]')) { V.busy = false; load(true); return; }
     if (t.closest('[data-act="export"]')) { exportCsv(); return; }
+    if ((b = t.closest('[data-pay]'))) {
+      var pid = parseInt(b.getAttribute('data-pay'), 10);
+      K.confirm({ title: 'Mark this cash-out as paid?', text: 'Only after you sent ' + etb(b.getAttribute('data-amt')) + ' to ' + (b.getAttribute('data-name') || 'the driver') + ' on ' + b.getAttribute('data-way') + ' ' + b.getAttribute('data-acct') + '. Type the transfer reference so it can be traced. This cannot be undone.', label: 'Mark paid', reason: 'Transfer reference', required: true }).then(function (r) { if (r) decidePayout(pid, true, r.reason); });
+      return;
+    }
+    if ((b = t.closest('[data-nopay]'))) {
+      var nid = parseInt(b.getAttribute('data-nopay'), 10);
+      K.confirm({ title: 'Reject this cash-out?', text: 'Nothing is sent. The amount goes back to ' + (b.getAttribute('data-name') || 'the driver') + '\'s balance. Say why: the driver will read it.', label: 'Reject', danger: true, reason: 'Reason for rejecting', required: true }).then(function (r) { if (r) decidePayout(nid, false, r.reason); });
+      return;
+    }
     if ((b = t.closest('[data-approve]'))) {
       var id = parseInt(b.getAttribute('data-approve'), 10);
       K.confirm({ title: 'Approve this top-up?', text: etb(b.getAttribute('data-amt')) + ' will be added to ' + (b.getAttribute('data-name') || 'the driver') + '\'s Etel Money balance. This cannot be undone.', label: 'Approve and credit' }).then(function (r) { if (r) decide(id, true); });

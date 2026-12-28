@@ -1,0 +1,49 @@
+/* ETEL Driver: Cash out sheet (28 Dec 2026). Phones only. Flat surfaces, Outfit + Noto Sans Ethiopic, sizes 13/14/16/20/24, 44px targets, 52px main button,
+   ONE gold main button, blue links, green = paid, amber = waiting, NO red, no fee percent. Reuses the D1 tokens (--df-*). Strong selectors on purpose: the old page CSS
+   paints headings pale gold and boxes see-through. */
+html body{--dpo-gold:var(--brand-primary,#F6C22B);--dpo-goldT:#FFD35A;--dpo-ok:#2FB36B;--dpo-link:#8DB8FF}
+html body.light-mode{--dpo-goldT:#7A5A00;--dpo-ok:#14733F;--dpo-link:#0B4FB3}
+@media screen{
+html body #dpo{position:fixed;inset:0;z-index:2147481600;display:flex;align-items:flex-end;justify-content:center;font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;color:var(--df-t)}
+html body #dpo[hidden]{display:none!important}
+html body #dpo .dpo-bd{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+html body #dpo .dpo-sheet{position:relative;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-sizing:border-box;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--df-s);color:var(--df-t);border-radius:20px 20px 0 0;border:1px solid var(--df-b);display:flex;flex-direction:column;gap:12px}
+html body #dpo .dpo-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+html body #dpo h2#dpo-h{margin:0;font:700 24px/1.25 Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--df-t)!important;opacity:1!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body #dpo .dpo-x{min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--df-s2);color:var(--df-t);display:flex;align-items:center;justify-content:center;cursor:pointer}
+html body #dpo .dpo-ic{flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body #dpo .dpo-bal{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s2)}
+html body #dpo .dpo-bal span{font-size:14px;color:var(--df-t2)}
+html body #dpo .dpo-bal b{font-size:32px;line-height:1.15;font-weight:800;color:var(--dpo-goldT)}
+html body #dpo .dpo-q,html body #dpo label.dpo-l{display:block;margin:4px 0 0!important;font:600 14px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--df-t)!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
+html body #dpo .dpo-p{margin:0;font-size:14px;color:var(--df-t2)}
+html body #dpo .dpo-ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #dpo .dpo-way{min-height:56px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);color:var(--df-t);text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer;font-family:inherit}
+html body #dpo .dpo-way b{font-size:16px;font-weight:700}
+html body #dpo .dpo-way span{font-size:13px;font-weight:500;color:var(--df-t2)}
+html body #dpo .dpo-way.on{border:2px solid var(--dpo-link);padding:7px 11px;background:var(--df-s2)}
+html body #dpo .dpo-in{min-height:48px;box-sizing:border-box;width:100%;padding:0 12px;border:1px solid var(--df-b);border-radius:12px;background:var(--df-s);color:var(--df-t);font:500 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif}
+html body #dpo .dpo-in:focus{outline:2px solid var(--dpo-link);outline-offset:1px}
+html body #dpo .dpo-hint{display:block;font-size:13px;color:var(--df-t2);margin:-6px 0 4px}html body #dpo .dpo-hint:empty{display:none}
+html body #dpo .dpo-main{min-height:52px;border:0;border-radius:14px;background:var(--dpo-gold);color:#16120A;font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+html body #dpo .dpo-main:disabled,html body #dpo .dpo-sec:disabled{opacity:.7;cursor:progress}
+html body #dpo .dpo-sec{min-height:48px;border:1px solid var(--df-b);border-radius:14px;background:var(--df-s);color:var(--df-t);font:600 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer}
+html body #dpo .dpo-link{min-height:44px;border:0;background:none;color:var(--dpo-link);font:600 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;cursor:pointer;text-align:left}
+html body #dpo .dpo-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--dpo-goldT);border-radius:14px;background:var(--df-s2)}
+html body #dpo .dpo-card>b{font-size:16px;color:var(--df-t)}
+html body #dpo .dpo-amt{font-size:24px;font-weight:800;color:var(--dpo-goldT)}
+html body #dpo .dpo-msg{margin:0;font-size:14px;color:var(--dpo-ok);font-weight:600;min-height:0}
+html body #dpo .dpo-msg.bad{color:var(--df-warn)}
+html body #dpo .dpo-hh{margin:4px 0 0;font:700 16px Outfit,'Noto Sans Ethiopic',system-ui,sans-serif!important;color:var(--df-t)!important;opacity:1!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body #dpo .dpo-hl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--df-b);border-radius:14px;overflow:hidden}
+html body #dpo .dpo-h{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-top:1px solid var(--df-b);background:var(--df-s)}
+html body #dpo .dpo-h:first-child{border-top:0}
+html body #dpo .dpo-hm{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body #dpo .dpo-hm b{font-size:16px}
+html body #dpo .dpo-hm span{font-size:13px;color:var(--df-t2);overflow-wrap:anywhere}
+html body #dpo .dpo-hs{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+html body #dpo .dpo-chip{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--df-b);color:var(--df-t2)}
+html body #dpo .dpo-chip.ok{border-color:var(--dpo-ok);color:var(--dpo-ok)}
+html body #dpo .dpo-chip.wait{border-color:var(--df-warn);color:var(--df-warn)}
+html body #dpo .dpo-d{font-size:13px;color:var(--df-t2)}
+}

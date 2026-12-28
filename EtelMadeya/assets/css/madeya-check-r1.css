@@ -1,0 +1,9 @@
+/* Check Position: "which car is yours?" and the VIP / waiting answer */
+.which-car p{margin:0 0 12px;line-height:1.5}
+.which-btn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;width:100%;box-sizing:border-box;min-height:60px;margin-top:10px;padding:10px 14px;border:1.5px solid #B8860B;border-radius:14px;background:#FDF3D3;color:#061230;font:inherit;font-size:16px;cursor:pointer;text-align:left}
+.which-btn b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.which-btn b .pl-chip,.which-btn b .pl-reg{font-size:14px}
+.which-btn small{font-size:14px;overflow-wrap:anywhere}
+.which-btn:focus-visible{outline:3px solid #1E4FA8;outline-offset:2px}
+[data-mp-theme=dark] .which-btn{background:#2C2715;border-color:#F6C22B;color:#f3f5fa}
+.position-result .list-title{font-size:24px;margin:4px 0 8px}

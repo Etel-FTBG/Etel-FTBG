@@ -4,7 +4,7 @@
 //  Money opens with "You keep this week" (amount, trips, online hours, tips) and a 7-day bar chart (today in gold) from driver_get_statement;
 //  "You owe Etel ETB X / limit" with Pay now sits under it; five rows: Cash out, Weekly statement, Fuel log, Etel balance, Your performance;
 //  the old cards (today hero, payout, performance, fuel, Etel balance, statement, tips) are hidden until their row is tapped, one at a time;
-//  Cash out opens the old cash-out box; an empty week and a failed load have their own lines (Try again works);
+//  Cash out opens the cash-out sheet (etelOpenPayout); an empty week and a failed load have their own lines (Try again works);
 //  no percent sign, text 13px+, targets 44px+, text contrast AA in light and dark, no sideways scroll, no page errors.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
@@ -28,7 +28,7 @@ async function load(b, HOST, W, theme, lang, mode) {
     if (a === 'driver_get_statement') { stmtCalls++; if (mode === 'fail' && stmtCalls < 2) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: false, error: 'x' }) }); return send(week(mode === 'empty')); }
     send({}); });
   await p.goto(HOST + '/delivery/driver/index.html', { waitUntil: 'load' }); await p.waitForTimeout(3500);
-  await p.evaluate(th => { document.body.classList.toggle('light-mode', th === 'light'); document.documentElement.setAttribute('data-etel-theme', th); window.__calls = []; window.openCashoutModal = () => window.__calls.push('cashout'); try { DRV.availableBalance = 540; } catch (e) {} }, theme);
+  await p.evaluate(th => { document.body.classList.toggle('light-mode', th === 'light'); document.documentElement.setAttribute('data-etel-theme', th); window.__calls = []; window.openCashoutModal = () => window.__calls.push('cashout'); window.etelOpenPayout = () => window.__calls.push('cashout'); try { DRV.availableBalance = 540; } catch (e) {} }, theme);
   await p.evaluate(() => { try { switchPage('money'); } catch (e) {} }); await p.waitForTimeout(1800);
   return { p, ctx, errs };
 }
@@ -56,7 +56,7 @@ const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); i
       await p.click('[data-row="bal"]'); await p.waitForTimeout(250); t(tag + 'Etel balance opens the old top-up card', await vis(p, '.etel-money-card') && !(await vis(p, '#drv-stmt-card')));
       await p.click('[data-row="perf"]'); await p.waitForTimeout(250); t(tag + 'Your performance opens the old performance card', await vis(p, '#kpi-dashboard-card') && !(await vis(p, '.etel-money-card')));
       await p.click('[data-row="perf"]'); await p.waitForTimeout(250); t(tag + 'tapping again closes it', !(await vis(p, '#kpi-dashboard-card')));
-      await p.click('[data-row="cash"]'); t(tag + 'Cash out opens the old cash-out box', (await p.evaluate(() => window.__calls)).join() === 'cashout');
+      await p.click('[data-row="cash"]'); t(tag + 'Cash out opens the cash-out sheet (etelOpenPayout)', (await p.evaluate(() => window.__calls)).join() === 'cashout');
       // size, text, colour
       const bad = await p.evaluate(() => { const o = []; document.querySelectorAll('#d6-money *').forEach(e => { for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim() && getComputedStyle(e).display !== 'none') { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 13) o.push(e.className + ':' + f); } }); return o; }); t(tag + 'all text 13px or more', bad.length === 0, bad.join());
       const sz = await p.evaluate(() => [...document.querySelectorAll('#d6-money button')].filter(e => e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return [e.className, Math.round(r.width), Math.round(r.height)]; })); t(tag + 'every button 44px or more', sz.length >= 5 && sz.every(s => s[1] >= 43.5 && s[2] >= 43.5), JSON.stringify(sz.filter(s => s[1] < 43.5 || s[2] < 43.5)));

@@ -71,7 +71,7 @@ function equity_reset_table_plan() {
         'promo_redemptions', 'loyalty_points', 'offline_requests',
         // Driver/service-giver related
         'driver_announcement_reads', 'driver_vehicle_change_requests',
-        'driver_etel_money_topups', 'driver_payouts', 'driver_compliance_requests',
+        'driver_etel_money_topups', 'driver_payouts', 'driver_payout_requests', 'driver_compliance_requests',
         'driver_shifts', 'driver_fuel_logs', 'courier_shifts', 'courier_fuel_logs', 'courier_cash_remittances',
         'sg_staff', 'sg_payout_change_requests', 'sg_cash_days', 'sg_expenses', 'sg_pos_sale_items',
         'sg_pos_sales', 'sg_stock_events', 'sg_business_audit', 'sg_claim_codes', 'sg_documents', 'courier_details', 'drivers',

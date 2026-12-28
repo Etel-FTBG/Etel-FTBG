@@ -68,6 +68,9 @@ jobs:
       - name: Etel Madeya rules for adding cars and for sign-in (G0a, real database)
         env: { MADEYA_TEST_DB_PORT: '3306', MADEYA_TEST_DB_PASS: root_pw }
         run: php EtelMadeya/tests/madeya_g0a_unit.php
+      - name: Etel Madeya My Cars, queue order and Check Position (G0b, real database)
+        env: { MADEYA_TEST_DB_PORT: '3306', MADEYA_TEST_DB_PASS: root_pw }
+        run: php EtelMadeya/tests/madeya_g0b_unit.php
       - name: Etel-ID language switcher files are up to date
         run: python3 tools/i18n/build_etelid_langs.py --check
       - name: Etel-ID page words are in the Amharic dictionary
@@ -475,6 +478,7 @@ jobs:
           python3 delivery/tests/ci/check_vehicle_seats.py
           python3 delivery/tests/ci/check_driver_licence_doc.py
           python3 delivery/tests/ci/check_cash_received.py
+          python3 delivery/tests/ci/check_driver_payout.py
           python3 delivery/tests/ci/check_ride_i18n.py
           python3 delivery/tests/ci/check_ride_onboarding.py
           python3 delivery/tests/ci/check_driver_i18n.py
