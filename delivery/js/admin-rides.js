@@ -907,7 +907,7 @@ function renderPendingComplianceRequests(){
     wrap.innerHTML='<div style="padding:24px;text-align:center;color:#B8B0A0">No pending submissions.</div>';
     return;
   }
-  var docLabels={insurance:'Insurance',technical_inspection:'Technical Inspection',road_fund:'Road Fund'};
+  var docLabels={insurance:'Insurance',technical_inspection:'Technical Inspection',road_fund:'Road Fund',driving_licence:'Driving Licence'};
   var trs=CR.rows.map(function(r){
     var photo=r.requested_receipt_url?'<a href="'+esc(r.requested_receipt_url)+'" target="_blank" style="color:#4ECDC4;font-size:11.5px">📷 Photo</a>':'—';
     return '<tr>'+
@@ -964,7 +964,8 @@ var DC={rows:[]};
 var DC_DOCS=[
   {key:'insurance',label:'Insurance'},
   {key:'technical_inspection',label:'Technical Inspection'},
-  {key:'road_fund',label:'Road Fund'}
+  {key:'road_fund',label:'Road Fund'},
+  {key:'driving_licence',label:'Driving Licence'}
 ];
 async function loadDriverCompliance(){
   var wrap=document.getElementById('driver-compliance-wrap');

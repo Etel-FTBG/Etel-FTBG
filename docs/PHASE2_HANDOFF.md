@@ -1764,3 +1764,11 @@ Order, one draft PR each:
 - Group (shared) trips follow the seats too, never more than 4 riders: a Qute now allows 4.
 - Live prices checked (read only): Bajaj base 60 + 30 per km, Qute base 120 + 30 per km, Moto 40 + 20, Car 150 + 35, Minibus 156 + 41.6, EV Bajaj 80 + 25. So "set the Bajaj and Qute prices" is done and is removed from the owner reminders.
 - Not tested: the first real save on the live database (it adds the column `seats` to `ride_fare_rules` when the Pricing page is first opened by an admin), a real phone. No new words, so no translation files change.
+
+## Driving licence end date (28 Dec 2026)
+- Dagi asked for a licence row in Documents. Done as the 4th document, the same way as insurance, technical inspection and road fund: the driver sends the end date printed on the licence and a photo, staff check it, and the approved date is the live date.
+- The driver sees "Driving licence" with its end date and status (OK, Soon, Expired, In review, Missing) in Documents and in Profile. Every driver who has not added it yet sees "Fix my documents: Driving licence" on Home until they send it.
+- Staff: the Driver desk documents list and the review queue now show the licence; staff can also type the date themselves (Set). The traffic check (NFC) shows the licence end date next to the other documents. Expiry reminders (14, 7, 3, 1 days, today, expired) and the owner's "block going online with an expired document" switch cover the licence too (the switch is still OFF by default).
+- Also fixed on the way: only a driver can send a document for review (before, any signed-in person could).
+- Not done on purpose: the admin "Register a driver" wizard does not ask for the licence end date yet; staff can add it afterwards.
+- Tested with a real server and database here (smoke, 24 checks). Not tested: the admin screens in a browser, a real phone, the live database.

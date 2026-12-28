@@ -843,11 +843,13 @@ case 'admin_list_driver_compliance': {
         'road_fund_expiry_date'              => "road_fund_expiry_date DATE NULL",
         'road_fund_receipt_url'              => "road_fund_receipt_url VARCHAR(500) DEFAULT ''",
     ));
+    require_once __DIR__ . '/../lib/driver_licence_doc.php'; etel_licence_doc_ensure($pdo);   // the driving licence is the 4th document
     $stmt = $pdo->prepare("SELECT u.id AS user_id, u.name, u.phone,
         rd.vehicle_type, rd.vehicle_plate, rd.onboarded,
         rd.insurance_expiry_date, rd.insurance_receipt_url,
         rd.technical_inspection_expiry_date, rd.technical_inspection_receipt_url,
-        rd.road_fund_expiry_date, rd.road_fund_receipt_url
+        rd.road_fund_expiry_date, rd.road_fund_receipt_url,
+        rd.driving_licence_expiry_date, rd.driving_licence_receipt_url
         FROM users u JOIN ride_drivers rd ON rd.user_id = u.id
         WHERE rd.onboarded = 1
         ORDER BY u.name ASC");
@@ -867,11 +869,12 @@ case 'admin_update_driver_compliance': {
         'road_fund_expiry_date'              => "road_fund_expiry_date DATE NULL",
         'road_fund_receipt_url'              => "road_fund_receipt_url VARCHAR(500) DEFAULT ''",
     ));
+    require_once __DIR__ . '/../lib/driver_licence_doc.php'; etel_licence_doc_ensure($pdo);
     $did = isset($body['user_id']) ? intval($body['user_id']) : 0;
     if (!$did) fail('user_id is required');
 
-    $dateFields = array('insurance_expiry_date', 'technical_inspection_expiry_date', 'road_fund_expiry_date');
-    $urlFields  = array('insurance_receipt_url', 'technical_inspection_receipt_url', 'road_fund_receipt_url');
+    $dateFields = array('insurance_expiry_date', 'technical_inspection_expiry_date', 'road_fund_expiry_date', 'driving_licence_expiry_date');
+    $urlFields  = array('insurance_receipt_url', 'technical_inspection_receipt_url', 'road_fund_receipt_url', 'driving_licence_receipt_url');
 
     $sets = array(); $vals = array();
     foreach ($dateFields as $f) {
@@ -927,6 +930,8 @@ case 'admin_approve_compliance_document': {
         'road_fund_expiry_date'              => "road_fund_expiry_date DATE NULL",
         'road_fund_receipt_url'              => "road_fund_receipt_url VARCHAR(500) DEFAULT ''",
     ));
+    require_once __DIR__ . '/../lib/driver_licence_doc.php'; etel_licence_doc_ensure($pdo);
+    if (!in_array($req['doc_type'], etel_compliance_doc_types(), true)) fail('Unknown document type', 400);   // the column names below come from this list only
     $expiryCol  = $req['doc_type'] . '_expiry_date';
     $receiptCol = $req['doc_type'] . '_receipt_url';
     $pdo->prepare("UPDATE ride_drivers SET $expiryCol=?, $receiptCol=? WHERE user_id=?")

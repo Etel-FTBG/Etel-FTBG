@@ -7,17 +7,17 @@
   'use strict';
   if (window.__etelDriverProfile) return; window.__etelDriverProfile = true;
   var T = {
-    en: { docs: 'Documents', insurance: 'Insurance', tech: 'Technical inspection', road: 'Road fund', ok: 'OK', soon: 'Soon', missing: 'Missing', expired: 'Expired', review: 'In review',
+    en: { docs: 'Documents', insurance: 'Insurance', tech: 'Technical inspection', road: 'Road fund', licence: 'Driving licence', ok: 'OK', soon: 'Soon', missing: 'Missing', expired: 'Expired', review: 'In review',
       ends: 'Ends', ended: 'Ended', renew: 'renew now', none: 'Not added', waiting: 'Waiting for review', rating: 'Rating', trips: 'Trips', priority: 'Priority', verified: 'Verified',
       finish: 'Finish registration', finishSub: 'Add your vehicle details to start driving', invite: 'Invite', inviteSub: 'Invite a friend to drive with Etel', editVeh: 'Update vehicle info',
       err: 'Could not load your documents.', retry: 'Try again', load: 'Loading...' },
-    am: { docs: '\u1230\u1290\u12f6\u127d', insurance: '\u12a2\u1295\u1239\u122b\u1295\u1235', tech: '\u12e8\u1274\u12ad\u1292\u12ad \u121d\u122d\u1218\u122b', road: '\u12e8\u1218\u1295\u1308\u12f5 \u1348\u1295\u12f5', ok: '\u12f0\u1205\u1293', soon: '\u1260\u1245\u122d\u1261', missing: '\u12ed\u130e\u12f5\u120b\u120d', expired: '\u12a0\u120d\u124b\u120d', review: '\u1260\u130d\u121d\u1308\u121b \u120b\u12ed',
+    am: { docs: '\u1230\u1290\u12f6\u127d', insurance: '\u12a2\u1295\u1239\u122b\u1295\u1235', tech: '\u12e8\u1274\u12ad\u1292\u12ad \u121d\u122d\u1218\u122b', road: '\u12e8\u1218\u1295\u1308\u12f5 \u1348\u1295\u12f5', licence: '\u1218\u1295\u1303 \u1348\u1243\u12f5', ok: '\u12f0\u1205\u1293', soon: '\u1260\u1245\u122d\u1261', missing: '\u12ed\u130e\u12f5\u120b\u120d', expired: '\u12a0\u120d\u124b\u120d', review: '\u1260\u130d\u121d\u1308\u121b \u120b\u12ed',
       ends: '\u12eb\u1260\u1243\u120d', ended: '\u12a0\u1265\u1245\u1277\u120d', renew: '\u12a0\u1201\u1295 \u12eb\u12f5\u1231', none: '\u12a0\u120d\u1270\u1328\u1218\u1228\u121d', waiting: '\u130d\u121d\u1308\u121b \u1260\u1218\u1320\u1260\u1245 \u120b\u12ed', rating: '\u12f0\u1228\u1303', trips: '\u1309\u12de\u12ce\u127d', priority: '\u1245\u12f5\u121a\u12eb', verified: '\u12e8\u1270\u1228\u130b\u1308\u1320',
       finish: '\u121d\u12dd\u1308\u1263\u12ce\u1295 \u12eb\u1320\u1293\u1245\u1241', finishSub: '\u121b\u123d\u12a8\u122d\u12a8\u122d \u1208\u1218\u1300\u1218\u122d \u12e8\u1270\u123d\u12a8\u122d\u12ab\u122a\u12ce\u1295 \u12dd\u122d\u12dd\u122d \u12eb\u12ad\u1209', invite: '\u130b\u1265\u12dd', inviteSub: '\u1313\u12f0\u129b\u12ce\u1295 \u12a8\u12a2\u1275\u12a4\u120d \u130b\u122d \u12a5\u1295\u12f2\u12eb\u123d\u12a8\u1228\u12ad\u122d \u12ed\u130b\u1265\u12d9', editVeh: '\u12e8\u1270\u123d\u12a8\u122d\u12ab\u122a \u1218\u1228\u1303 \u12eb\u12d8\u121d\u1291',
       err: '\u1230\u1290\u12f6\u127d\u12ce\u1295 \u1218\u132b\u1295 \u12a0\u120d\u1270\u127b\u1208\u121d\u1362', retry: '\u12a5\u1295\u12f0\u1308\u1293 \u121e\u12ad\u122d', load: '\u1260\u1218\u132b\u1295 \u120b\u12ed...' }
   };
   var MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], am: ['\u1303\u1295\u12e9', '\u134c\u1265\u1229', '\u121b\u122d\u127d', '\u12a4\u1355\u122a', '\u121c\u12ed', '\u1301\u1295', '\u1301\u120b\u12ed', '\u12a6\u1308\u1235', '\u1234\u1355\u1274', '\u12a6\u12ad\u1276', '\u1296\u126c\u121d', '\u12f2\u1234\u121d'] };
-  var DOCS = [['insurance', 'insurance', 'shield'], ['technical_inspection', 'tech', 'check'], ['road_fund', 'road', 'receipt']];
+  var DOCS = [['insurance', 'insurance', 'shield'], ['technical_inspection', 'tech', 'check'], ['road_fund', 'road', 'receipt'], ['driving_licence', 'licence', 'idcard']];
   var VEH = { bajaj: 'bajaj', car: 'car', 'ev car': 'ev_car', ev: 'ev_car', 'ev_car': 'ev_car', minibus: 'minibus', moto: 'moto', motorcycle: 'moto', bike: 'moto', truck: 'truck' };
   var DOCDATA = null, FAILED = false, LOADING = false, LAST = 0, LASTSIG = '', WASCD = false;
   function lang() { try { return localStorage.getItem('etel_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }

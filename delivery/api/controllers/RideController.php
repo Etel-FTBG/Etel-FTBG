@@ -393,7 +393,7 @@ if (!function_exists('rides_ensure_compliance_requests_table')) {
         $pdo->exec("CREATE TABLE IF NOT EXISTS driver_compliance_requests (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,
             driver_user_id INT UNSIGNED NOT NULL,
-            doc_type ENUM('insurance','technical_inspection','road_fund') NOT NULL,
+            doc_type VARCHAR(40) NOT NULL,
             requested_expiry_date DATE NOT NULL,
             requested_receipt_url VARCHAR(500) NOT NULL DEFAULT '',
             status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
@@ -404,6 +404,8 @@ if (!function_exists('rides_ensure_compliance_requests_table')) {
             PRIMARY KEY (id),
             KEY idx_driver_status (driver_user_id, status)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        require_once __DIR__ . '/../lib/driver_licence_doc.php';   // the 4th document (driving licence): its columns, and a text doc_type on an older table
+        etel_licence_doc_ensure($pdo);
     }
 }
 
@@ -2416,7 +2418,8 @@ case 'driver_get_compliance_status': {
     $s = $pdo->prepare("SELECT
         insurance_expiry_date, insurance_receipt_url,
         technical_inspection_expiry_date, technical_inspection_receipt_url,
-        road_fund_expiry_date, road_fund_receipt_url
+        road_fund_expiry_date, road_fund_receipt_url,
+        driving_licence_expiry_date, driving_licence_receipt_url
         FROM ride_drivers WHERE user_id = ?");
     $s->execute(array($u['id']));
     $d = $s->fetch();
@@ -2430,7 +2433,7 @@ case 'driver_get_compliance_status': {
     foreach ($ps->fetchAll() as $row) { $pending[$row['doc_type']] = $row; }
 
     $today = date('Y-m-d');
-    $docTypes = array('insurance', 'technical_inspection', 'road_fund');
+    $docTypes = etel_compliance_doc_types();   // insurance, technical inspection, road fund, driving licence
     $out = array();
     foreach ($docTypes as $t) {
         $expiry = $d ? $d[$t . '_expiry_date'] : null;
@@ -2455,10 +2458,13 @@ case 'driver_submit_compliance_document': {
     // expiry_date (YYYY-MM-DD), receipt_url (required - a self-reported
     // expiry with no photo of the actual document isn't verifiable).
     rides_ensure_compliance_requests_table($pdo);
+    $isDrv = $pdo->prepare('SELECT 1 FROM ride_drivers WHERE user_id = ? LIMIT 1');   // only a driver can send a document (before, any signed-in person could fill the review list)
+    $isDrv->execute(array(intval($u['id'])));
+    if (!$isDrv->fetchColumn()) fail('Drivers only', 403);
 
     $docType = isset($body['doc_type']) ? trim($body['doc_type']) : '';
-    if (!in_array($docType, array('insurance', 'technical_inspection', 'road_fund'), true)) {
-        fail('doc_type must be insurance, technical_inspection, or road_fund');
+    if (!in_array($docType, etel_compliance_doc_types(), true)) {
+        fail('doc_type must be insurance, technical_inspection, road_fund, or driving_licence');
     }
     $expiry = isset($body['expiry_date']) ? trim($body['expiry_date']) : '';
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $expiry)) fail('expiry_date must be a YYYY-MM-DD date');

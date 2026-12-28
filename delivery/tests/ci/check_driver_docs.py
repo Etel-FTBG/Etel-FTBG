@@ -9,9 +9,9 @@ bad = []
 def need(c, m):
     if not c: bad.append(m)
 js = rd('js/driver-docs.js'); mc = rd('css/driver-modal.css'); cc = rd('css/driver-chats.css'); idx = rd('driver/index.html'); sw = rd('sw.js'); pr = rd('js/driver-profile.js')
-need('driver-modal.css?v=1' in idx and 'driver-chats.css?v=1' in idx and 'driver-docs.js?v=1' in idx, 'driver/index.html must load driver-modal.css, driver-chats.css and driver-docs.js (pins ?v=1)')
+need('driver-modal.css?v=1' in idx and 'driver-chats.css?v=1' in idx and 'driver-docs.js?v=2' in idx, 'driver/index.html must load driver-modal.css, driver-chats.css and driver-docs.js (pins ?v=1)')
 need(idx.index('driver-modal.css') < idx.index('driver-contrast.css') and idx.index('driver-chats.css') < idx.index('driver-contrast.css'), 'the new D10 css must load before driver-contrast.css')
-need('driver-profile.js?v=2' in idx, 'driver/index.html must load driver-profile.js?v=2')
+need('driver-profile.js?v=3' in idx, 'driver/index.html must load driver-profile.js?v=3')
 for k in ('driver_get_compliance_status', 'driver_submit_compliance_document', 'driverUploadReceiptPhoto', 'openComplianceDocuments', 'openComplianceDocSubmitForm', 'EtelDocs', 'etel:docs-changed', 'd2-slot-debt', 'data-no-i18n', 'role="group"', 'min="'):
     need(k in js, 'driver-docs.js must use ' + k)
 need('EtelDocs' in pr, 'driver-profile.js must open a document through EtelDocs')
