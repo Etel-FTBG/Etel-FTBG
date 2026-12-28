@@ -137,12 +137,14 @@ case 'nfc_driver_status': {
         'road_fund_receipt_url'              => "road_fund_receipt_url VARCHAR(500) DEFAULT ''",
     ));
 
+    require_once __DIR__ . '/../lib/driver_licence_doc.php'; etel_licence_doc_ensure($pdo);   // adds the driving licence end date columns once
     $s = $pdo->prepare(
         'SELECT vehicle_type, vehicle_plate, license_name, license_number, license_photo_url,
                 identity_match, onboarded,
                 insurance_expiry_date, insurance_receipt_url,
                 technical_inspection_expiry_date, technical_inspection_receipt_url,
-                road_fund_expiry_date, road_fund_receipt_url
+                road_fund_expiry_date, road_fund_receipt_url,
+                driving_licence_expiry_date, driving_licence_receipt_url
          FROM ride_drivers WHERE user_id = ?'
     );
     $s->execute(array($user['id']));
@@ -230,6 +232,7 @@ case 'nfc_driver_status': {
         'insurance'             => $doc($d['insurance_expiry_date'], $d['insurance_receipt_url']),
         'technical_inspection'  => $doc($d['technical_inspection_expiry_date'], $d['technical_inspection_receipt_url']),
         'road_fund'             => $doc($d['road_fund_expiry_date'], $d['road_fund_receipt_url']),
+        'driving_licence'       => $doc($d['driving_licence_expiry_date'], $d['driving_licence_receipt_url']),   // licence end date ('unknown' until the driver sends it and staff approve)
     ));
     break;
 }

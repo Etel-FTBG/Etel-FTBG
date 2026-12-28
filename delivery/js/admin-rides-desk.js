@@ -15,8 +15,8 @@
 var K = window.AdminKit;
 if (!K) return;
 var esc = K.esc;
-var DOCS = [['insurance', 'Insurance'], ['technical_inspection', 'Technical inspection'], ['road_fund', 'Road fund']];
-var DOC_LABEL = { insurance: 'Insurance', technical_inspection: 'Technical inspection', road_fund: 'Road fund' };
+var DOCS = [['insurance', 'Insurance'], ['technical_inspection', 'Technical inspection'], ['road_fund', 'Road fund'], ['driving_licence', 'Driving licence']];
+var DOC_LABEL = { insurance: 'Insurance', technical_inspection: 'Technical inspection', road_fund: 'Road fund', driving_licence: 'Driving licence' };
 var DOT = { ok: '#1fa463', info: '#2f6fd0', warn: '#d98e04', bad: '#d6364a' };
 var D = { tab: 'issues', cdoc: '', rows: { issues: [], vehicle: [], identity: [], docs: [], comp: [] }, loaded: {}, canManage: true, healthTimer: null, watchTimer: null };
 

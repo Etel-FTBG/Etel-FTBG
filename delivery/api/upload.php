@@ -186,6 +186,7 @@ $type_map = [
     'driver_insurance_photo'            => ['folder' => 'driver_documents', 'prefix' => 'doc_'],
     'driver_technical_inspection_photo' => ['folder' => 'driver_documents', 'prefix' => 'doc_'],
     'driver_road_fund_photo'            => ['folder' => 'driver_documents', 'prefix' => 'doc_'],
+    'driver_driving_licence_photo'      => ['folder' => 'driver_documents', 'prefix' => 'doc_'],
 ];
 $reqType = isset($_POST['type']) ? trim($_POST['type']) : '';
 /* The pictures of the ETEL app home screen: only an admin may add them, small files, and an icon must be at least 128 pixels. */

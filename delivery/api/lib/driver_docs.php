@@ -10,14 +10,23 @@
 // ============================================================
 if (!function_exists('dd_types')) {
 
-function dd_types() { return array('insurance' => 'insurance', 'technical_inspection' => 'technical inspection', 'road_fund' => 'road fund'); }
+/* Set by dd_columns_ready(): the driving licence is watched too once its columns exist (a server that could not add them keeps working with the other three). */
+function dd_licence_flag($set = null) { static $on = false; if ($set !== null) $on = (bool) $set; return $on; }
+function dd_types() {
+    $t = array('insurance' => 'insurance', 'technical_inspection' => 'technical inspection', 'road_fund' => 'road fund');
+    if (dd_licence_flag()) $t['driving_licence'] = 'driving licence';
+    return $t;
+}
 function dd_stages() { return array(14, 7, 3, 1, 0); }
 
 function dd_columns_ready($pdo) {
     try {
+        require_once __DIR__ . '/driver_licence_doc.php';
+        etel_licence_doc_ensure($pdo);   // adds the driving licence columns once (the cron runs outside any transaction)
         $have = array();
         foreach ($pdo->query('SHOW COLUMNS FROM ride_drivers')->fetchAll(PDO::FETCH_ASSOC) as $c) $have[strtolower($c['Field'])] = true;
-        foreach (array_keys(dd_types()) as $t) if (empty($have[$t . '_expiry_date'])) return false;
+        foreach (array('insurance', 'technical_inspection', 'road_fund') as $t) if (empty($have[$t . '_expiry_date'])) return false;
+        dd_licence_flag(!empty($have['driving_licence_expiry_date']));
         return true;
     } catch (Exception $e) { return false; }
 }
@@ -84,9 +93,10 @@ function dd_stage_for($daysLeft) {
 
 function dd_reminder_text($label, $stage, $blocking) {
     $name = ucfirst($label);
-    if ($stage === -1) return array('Your ' . $label . ' has expired', 'Renew it now: open ETEL, Documents, and upload the new receipt.' . ($blocking ? ' You cannot go online until it is renewed and approved.' : ''));
-    if ($stage === 0) return array('Your ' . $label . ' expires today', 'Renew it today: open ETEL, Documents, and upload the new receipt.' . ($blocking ? ' After today you cannot go online until it is renewed.' : ''));
-    return array($name . ' expires in ' . $stage . ($stage === 1 ? ' day' : ' days'), 'Renew it in time: open ETEL, Documents, and upload the new receipt.');
+    $what = ($label === 'driving licence') ? 'a photo of the new licence' : 'the new receipt';
+    if ($stage === -1) return array('Your ' . $label . ' has expired', 'Renew it now: open ETEL, Documents, and upload ' . $what . '.' . ($blocking ? ' You cannot go online until it is renewed and approved.' : ''));
+    if ($stage === 0) return array('Your ' . $label . ' expires today', 'Renew it today: open ETEL, Documents, and upload ' . $what . '.' . ($blocking ? ' After today you cannot go online until it is renewed.' : ''));
+    return array($name . ' expires in ' . $stage . ($stage === 1 ? ' day' : ' days'), 'Renew it in time: open ETEL, Documents, and upload ' . $what . '.');
 }
 
 /* Sends the reminders that are due (each driver, document, expiry date and stage once). Daytime only (7:00 to 19:59). Returns how many were sent. */

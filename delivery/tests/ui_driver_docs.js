@@ -2,7 +2,7 @@
 //   node delivery/tests/ui_driver_docs.js          ETEL_ROOT=/older/checkout node delivery/tests/ui_driver_docs.js   (fails on the old code)   ONE=1 = 390 / light / English only
 // At 360/390/430 wide, light and dark, English and Amharic:
 //  Home: an amber line "Fix my documents" (Soon / Expired / Missing names), 64px, readable, opens the pop-up; hidden when all documents are OK
-//  Documents pop-up: 3 rows (end date + status OK / Soon / Expired / In review / Missing), a document in review is not a button, a row opens the form (date, photo, gold Send for review),
+//  Documents pop-up: 4 rows (insurance, technical inspection, road fund, driving licence) (end date + status OK / Soon / Expired / In review / Missing), a document in review is not a button, a row opens the form (date, photo, gold Send for review),
 //   the checks (date, future, photo) show a message, a good send posts doc_type + expiry_date + receipt_url and the list shows "In review"; Back; error + Try again; Profile row opens the form directly
 //  every old pop-up: flat, 20px title, 44px close, 14px body, no gradient; Chats: 24px title, flat 64px rows, small "New" badge, 13px+ text, no emoji, readable
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
@@ -23,8 +23,8 @@ async function load(b, HOST, W, theme, lang, sc, H) {
     if (a === 'driver_get_debt') return j({ owed: 100, limit: 500, blocked: false });
     if (a === 'driver_get_profile') return j({ driver: { onboarded: 1, name: 'Tesfaye Mekonnen', phone: '0911000218', rating: 4.8, total_rides: 312, vehicle_type: 'Bajaj', vehicle_plate: '3-B 45218' } });
     if (a === 'driver_get_compliance_status') { if (sc === 'fail') return r.fulfill({ status: 500, contentType: 'application/json', body: '{"success":false}' });
-      if (sc === 'allok') return j({ documents: { insurance: { status: 'valid', expiry_date: iso(200) }, technical_inspection: { status: 'valid', expiry_date: iso(300) }, road_fund: { status: 'valid', expiry_date: iso(400) } } });
-      const docs = { insurance: { status: 'valid', expiry_date: iso(20) }, technical_inspection: { status: 'expired', expiry_date: '2026-10-01' }, road_fund: { status: 'unknown', expiry_date: null } };
+      if (sc === 'allok') return j({ documents: { insurance: { status: 'valid', expiry_date: iso(200) }, technical_inspection: { status: 'valid', expiry_date: iso(300) }, road_fund: { status: 'valid', expiry_date: iso(400) }, driving_licence: { status: 'valid', expiry_date: iso(900) } } });
+      const docs = { insurance: { status: 'valid', expiry_date: iso(20) }, technical_inspection: { status: 'expired', expiry_date: '2026-10-01' }, road_fund: { status: 'unknown', expiry_date: null }, driving_licence: { status: 'unknown', expiry_date: null } };
       if (st.pending) docs[st.pending.doc_type] = { status: 'unknown', expiry_date: null, pending: { requested_expiry_date: st.pending.expiry_date } }; if (sc === 'review') docs.road_fund = { status: 'unknown', expiry_date: null, pending: { requested_expiry_date: '2027-05-01' } };
       return j({ documents: docs }); }
     if (a === 'driver_submit_compliance_document') { posts.push(body); st.pending = body; return j({}); }
@@ -60,7 +60,7 @@ const AUDIT = sel => { const root = document.querySelector(sel); if (!root) retu
         return { rows, title: title.textContent.trim(), tfs: cs(title).fontSize, tFg: cs(title).color, boxBg: cs(box).backgroundColor, boxImg: cs(box).backgroundImage, cw: Math.round(cr.width), ch: Math.round(cr.height), old: !!document.getElementById('cd-body') }; });
       const A = await p.evaluate(AUDIT, '#drv-modal-box'); const rw = k => (L && L.rows.filter(x => x.k === k)[0]) || {};
       t(tag + 'the new Documents pop-up opens (not the old box), titled Documents, 20px', L && !L.old && L.tfs === '20px' && (am ? AM.test(L.title) : L.title === 'Documents'), JSON.stringify(L && [L.old, L.tfs, L.title]));
-      t(tag + 'three rows: Insurance "Soon", Technical inspection "Expired", Road fund "Missing"', L && L.rows.length === 3 && /warn/.test(rw('insurance').cls) && /bad/.test(rw('technical_inspection').cls) && /bad/.test(rw('road_fund').cls) && (am ? L.rows.every(x => AM.test(x.badge)) : rw('insurance').badge === 'Soon' && rw('technical_inspection').badge === 'Expired' && rw('road_fund').badge === 'Missing'), JSON.stringify(L && L.rows.map(x => [x.k, x.badge])));
+      t(tag + 'four rows: Insurance "Soon", Technical inspection "Expired", Road fund "Missing", Driving licence "Missing" (not added yet)', L && L.rows.length === 4 && /bad/.test(rw('driving_licence').cls) && /warn/.test(rw('insurance').cls) && /bad/.test(rw('technical_inspection').cls) && /bad/.test(rw('road_fund').cls) && (am ? L.rows.every(x => AM.test(x.badge)) : rw('insurance').badge === 'Soon' && rw('technical_inspection').badge === 'Expired' && rw('road_fund').badge === 'Missing'), JSON.stringify(L && L.rows.map(x => [x.k, x.badge])));
       t(tag + 'each row shows its end date (or Not added) and "renew now" when needed', L && /\d{4}/.test(rw('insurance').sub) && /\d{4}/.test(rw('technical_inspection').sub) && (am ? true : /renew now/.test(rw('insurance').sub) && /Ended/.test(rw('technical_inspection').sub) && rw('road_fund').sub === 'Not added'), JSON.stringify(L && L.rows.map(x => x.sub)));
       t(tag + 'rows are 64px+, badges and texts readable (AA)', L && L.rows.every(x => x.h >= 64 && ratio(x.fg, x.bg) >= 4.5 && ratio(x.tFg, x.card) >= 4.5 && ratio(x.subFg, x.card) >= 4.5), JSON.stringify(L && L.rows.map(x => [x.h, x.fg, x.bg, x.subFg, x.card])));
       t(tag + 'pop-up is flat and readable: title ' + (L && L.tFg) + ' on ' + (L && L.boxBg) + ', close button 44px', L && L.boxImg === 'none' && ratio(L.tFg, L.boxBg) >= 4.5 && L.cw >= 44 && L.ch >= 44, JSON.stringify(L && [L.boxImg, L.cw, L.ch]));
@@ -80,6 +80,17 @@ const AUDIT = sel => { const root = document.querySelector(sel); if (!root) retu
       t(tag + 'a good send posts the document, the date and the photo (' + JSON.stringify(r.posts[0] || null) + ')', r.posts.length === 1 && r.posts[0].doc_type === 'technical_inspection' && r.posts[0].expiry_date === '2031-06-30' && r.posts[0].receipt_url === '/uploads/driver_technical_inspection_photo.png', JSON.stringify(r.posts));
       const rv = await p.evaluate(() => { const x = document.querySelector('#drv-modal-box .d10-row[role="group"]'); return { review: !!x, isBtn: !!document.querySelector('#drv-modal-box button[data-doc="technical_inspection"]'), badge: x && x.querySelector('.d10-st').textContent.trim(), sub: x && x.textContent }; });
       t(tag + 'back on the list that document is "In review" and is not a button any more', rv.review && !rv.isBtn && (am ? AM.test(rv.badge) : rv.badge === 'In review' && /Waiting for review/.test(rv.sub)), JSON.stringify(rv));
+      // the 4th document: the driving licence (end date + photo, reviewed by staff like the others)
+      { const lic = await p.evaluate(() => { const b = document.querySelector('#drv-modal-box [data-doc="driving_licence"]'); return b ? { ok: true, txt: b.textContent } : null; });
+        t(tag + 'the Driving licence row is a button on the list (not added yet: "Missing")', !!lic && (am ? /[\u1200-\u137f]/.test(lic.txt) : /Driving licence/.test(lic.txt) && /Missing/.test(lic.txt)), JSON.stringify(lic));
+        await p.click('#drv-modal-box [data-doc="driving_licence"]'); await p.waitForSelector('#d10-date', { timeout: 5000 }).catch(() => {});
+        const lh = await p.evaluate(() => { const h = document.querySelector('.d10-h3'); return h ? h.textContent.trim() : ''; });
+        t(tag + 'its form is headed "Driving licence" and asks for the end date', am ? /[\u1200-\u137f]/.test(lh) : lh === 'Driving licence', lh);
+        await p.evaluate(() => { document.getElementById('d10-date').value = '2033-02-28'; });
+        await p.setInputFiles('#d10-file', { name: 'licence.png', mimeType: 'image/png', buffer: PNG }); await p.waitForTimeout(200);
+        await p.click('#d10-go'); await p.waitForFunction(() => document.querySelector('#drv-modal-box .d10-list'), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(800);
+        const lp = r.posts[r.posts.length - 1] || {};
+        t(tag + 'a good send posts doc_type driving_licence, the date and a photo uploaded as driver_driving_licence_photo', r.posts.length === 2 && lp.doc_type === 'driving_licence' && lp.expiry_date === '2033-02-28' && lp.receipt_url === '/uploads/driver_driving_licence_photo.png', JSON.stringify(r.posts)); }
       await p.evaluate(() => closeDriverModal());
       // Profile row opens the form directly
       await p.evaluate(() => switchPage('profile')); await p.waitForSelector('#d8-docs [data-doc="insurance"]', { timeout: 8000 }).catch(() => {}); await p.click('#d8-docs [data-doc="insurance"]'); await p.waitForSelector('#d10-date', { timeout: 6000 }).catch(() => {});

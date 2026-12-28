@@ -63,7 +63,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
       t(tag + 'Rating 4.8, Trips 312, Priority +100', L && L.stats.join() === '4.8,312,+100', JSON.stringify(L && L.stats));
       t(tag + 'vehicle card: bajaj picture, name "Bajaj", plate 3-B 45218, 64px+ tall, labelled', L && /vehicles\/bajaj\.png$/.test(L.vimg) && L.vname === 'Bajaj' && L.plate === '3-B 45218' && L.vh >= 64 && /Bajaj/.test(L.vlabel), JSON.stringify(L && [L.vimg, L.vname, L.plate, L.vh]));
       const d = L && L.docs; const byk = k => d && d.filter(x => x.k === k)[0] || {};
-      t(tag + 'three document rows', d && d.length === 3, JSON.stringify(d && d.length));
+      t(tag + 'four document rows (insurance, technical inspection, road fund, driving licence)', d && d.length === 4, JSON.stringify(d && d.length));
       t(tag + 'Insurance (ends in 20 days) is "Soon" with the end date and renew now', byk('insurance').cls && /warn/.test(byk('insurance').cls) && (am ? /[\u1200-\u137f]/.test(byk('insurance').badge) : byk('insurance').badge === 'Soon' && /renew now/.test(byk('insurance').sub)) && /\d{4}/.test(byk('insurance').sub), JSON.stringify(byk('insurance')));
       t(tag + 'Technical inspection (ends in 200 days) is "OK" with the end date', /ok/.test(byk('technical_inspection').cls || '') && (am ? /[\u1200-\u137f]/.test(byk('technical_inspection').badge) : byk('technical_inspection').badge === 'OK') && /\d{4}/.test(byk('technical_inspection').sub || ''), JSON.stringify(byk('technical_inspection')));
       t(tag + 'Road fund (no date) is "Missing" and "Not added"', /bad/.test(byk('road_fund').cls || '') && (am ? /[\u1200-\u137f]/.test(byk('road_fund').badge) : byk('road_fund').badge === 'Missing' && byk('road_fund').sub === 'Not added'), JSON.stringify(byk('road_fund')));
@@ -96,7 +96,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
       await r.p.evaluate(() => { window.__calls = []; }); await r.p.click('#d8-fin'); t('Finish registration opens the registration', /reg/.test(await r.p.evaluate(() => window.__calls.join())));
     } catch (e) { t('reg run', false, String(e).slice(0, 200)); } await r.ctx.close(); }
   { const r = await load(b, HOST, 1366, 'light', 'en', 'full', 760); try { const v = await r.p.evaluate(() => { const e = document.getElementById('d8-profile'), n = document.getElementById('d8-name'); return e && { w: Math.round(e.getBoundingClientRect().width), fs: getComputedStyle(n).fontSize, rows: e.querySelectorAll('[data-doc]').length }; });
-      t('desktop 1366: styled (24px name), 3 documents, not wider than 640px', v && v.fs === '24px' && v.rows === 3 && v.w <= 640, JSON.stringify(v)); } catch (e) { t('desktop run', false, String(e).slice(0, 200)); } await r.ctx.close(); }
+      t('desktop 1366: styled (24px name), 4 documents, not wider than 640px', v && v.fs === '24px' && v.rows === 4 && v.w <= 640, JSON.stringify(v)); } catch (e) { t('desktop run', false, String(e).slice(0, 200)); } await r.ctx.close(); }
   await b.close(); srv.close();
   console.log('PASS ' + pass + ' / FAIL ' + fails.length); fails.forEach(f => console.log('FAIL: ' + f)); process.exit(fails.length ? 1 : 0);
 })();
