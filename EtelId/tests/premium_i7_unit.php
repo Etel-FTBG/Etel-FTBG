@@ -87,7 +87,8 @@ t(preg_match('/faces\(\s*\$courier\s*,\s*\$is_owner\s*\)/', $rv) === 1 && strpos
 t(strpos($rv, 'verify_member_password') !== false || strpos(rd("$root/includes/class-etelid-nfc.php"), 'verify_member_password($confirmer, $pass)') !== false, 'the scanner still has to prove their own password first');
 $np = rd("$root/templates/nfc-profile.php");
 t(strpos($np, 'etelid-card2.css') !== false && strpos($np, 'etelid-card.css') === false, 'NFC page loads the new card css, not the old one');
-t(strpos($np, '358 / 226') !== false || strpos($np, '358/226') !== false, 'NFC card frame has the new card shape');
+$npc = rd("$root/public/css/nfc-premium.css");
+t(strpos($npc, '358 / 226') !== false || strpos($npc, '358/226') !== false, 'NFC card frame has the new card shape (now in nfc-premium.css)');
 t(strpos($np, 'EtelAi/etel-ai-widget.js') === false, 'no floating assistant bubble on the NFC page');
 t(filesize("$root/templates/nfc-profile.php") <= 60156, 'nfc-profile.php did not grow (' . filesize("$root/templates/nfc-profile.php") . ')');
 

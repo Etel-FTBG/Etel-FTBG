@@ -650,3 +650,72 @@ Your phone number identifies you in every Etel service, so it can only be change
 e.g. Hawassa	ለምሳሌ ሐዋሳ
 e.g. Operations	ለምሳሌ ኦፕሬሽን
 e.g. Staff, Customer	ለምሳሌ ሠራተኛ፣ ደንበኛ
+Sign in with your own EtelID to view this card	ይህን ካርድ ለማየት በራስዎ የኤቴል መታወቂያ ይግቡ
+Your Phone or Etel-ID	የእርስዎ ስልክ ወይም ኤቴል መታወቂያ
+Your EtelID Password	የእርስዎ የኤቴል መታወቂያ የይለፍ ቃል
+Hide password	የይለፍ ቃል ደብቅ
+Remember my Etel-ID on this phone	የኤቴል መታወቂያዬን በዚህ ስልክ አስታውስ
+EtelID · Verified Digital Card	ኤቴል መታወቂያ · የተረጋገጠ ዲጂታል ካርድ
+Digital Identity · One Card, Every Etel Service	ዲጂታል መታወቂያ · አንድ ካርድ፣ ለእያንዳንዱ የኤቴል አገልግሎት
+LOADING CARD...	ካርዱ በመጫን ላይ...
+Connect & Pay	ተገናኝ እና ክፈል
+Tap to copy	ለመቅዳት ይንኩ
+Tap to open	ለመክፈት ይንኩ
+No card services are enabled for your EtelID account yet.	ለኤቴል መታወቂያ አካውንትዎ እስካሁን ምንም የካርድ አገልግሎት አልተከፈተም።
+Confirm Pickup	ማንሳትን አረጋግጥ
+Confirm Delivery Complete	ርክክብ መጠናቀቁን አረጋግጥ
+Confirm Rider & Start Trip	ተሳፋሪን አረጋግጥ እና ጉዞ ጀምር
+Traffic Officer	የትራፊክ ፖሊስ
+Driver Info	የሹፌር መረጃ
+Pay Driver / Cardholder / Collect Payment	ለሹፌር / ለካርድ ባለቤት ክፈል / ክፍያ ሰብስብ
+Pay Out via EtelPay	በኤቴል ፔይ ክፈል
+Cardholder Pays (tap to pay)	የካርድ ባለቤት ይከፍላል (ለመክፈል ይንኩ)
+Cardholder Pays via EtelPay	የካርድ ባለቤት በኤቴል ፔይ ይከፍላል
+Station Controller	የጣቢያ ተቆጣጣሪ
+Register in Queue	በወረፋ ውስጥ መዝግብ
+Etel Gebeya Courier	የኤቴል ገበያ ተላላኪ
+Confirm Gebeya Order	የገበያ ትዕዛዝን አረጋግጥ
+What is this for?	ይህ ለምንድን ነው?
+Your EtelPay wallet PIN	የእርስዎ የኤቴል ፔይ ዋሌት ፒን
+Cardholder: Your Phone or Etel-ID	የካርድ ባለቤት፡ ስልክዎ ወይም ኤቴል መታወቂያዎ
+Cardholder: Your EtelID Password	የካርድ ባለቤት፡ የኤቴል መታወቂያ የይለፍ ቃልዎ
+Cardholder: Your EtelPay wallet PIN	የካርድ ባለቤት፡ የኤቴል ፔይ ዋሌት ፒንዎ
+Approve Payment	ክፍያን አጽድቅ
+Enter your phone/Etel-ID and password.	ስልክዎን/ኤቴል መታወቂያዎን እና የይለፍ ቃልዎን ያስገቡ።
+Could not continue.	መቀጠል አልተቻለም።
+Network error, please try again.	የአውታረ መረብ ስህተት፣ እባክዎ እንደገና ይሞክሩ።
+Enter an amount greater than zero.	ከዜሮ የሚበልጥ መጠን ያስገቡ።
+Enter your EtelPay wallet PIN.	የኤቴል ፔይ ዋሌት ፒንዎን ያስገቡ።
+No active stations found.	ምንም ንቁ ጣቢያ አልተገኘም።
+No matching active orders found for this courier.	ለዚህ ተላላኪ የሚዛመድ ንቁ ትዕዛዝ አልተገኘም።
+Confirmed.	ተረጋግጧል።
+Could not confirm.	ማረጋገጥ አልተቻለም።
+Could not register.	መመዝገብ አልተቻለም።
+Registered in queue.	በወረፋ ውስጥ ተመዝግቧል።
+Trip started.	ጉዞ ተጀምሯል።
+Payment sent.	ክፍያ ተልኳል።
+Payment failed.	ክፍያ አልተሳካም።
+Could not copy - long-press to select	መቅዳት አልተቻለም - ለመምረጥ ረጅም ይንኩ
+Could not freeze. Please try again.	ማቀዝቀዝ አልተቻለም። እባክዎ እንደገና ይሞክሩ።
+Tap again to FREEZE	ለማቀዝቀዝ እንደገና ይንኩ
+This card is not linked to a driver account.	ይህ ካርድ ከሹፌር አካውንት ጋር አልተገናኘም።
+Not available.	አይገኝም።
+Unverified	ያልተረጋገጠ
+Verified	የተረጋገጠ
+Unavailable	አይገኝም
+License Photo	የመንጃ ፈቃድ ፎቶ
+View license	ፈቃዱን እይ
+View receipt	ደረሰኙን እይ
+Paid / Active	የተከፈለ / ንቁ
+Road Fund	የመንገድ ፈንድ
+Technical Inspection	ቴክኒካዊ ፍተሻ
+Association Due	የማኅበር ክፍያ
+Association	ማኅበር
+Your card is frozen. To use it again, open your EtelID portal > My NFC Card > Unfreeze.	ካርድዎ ታግዷል። እንደገና ለመጠቀም የኤቴል መታወቂያ ፖርታልዎን ይክፈቱ > የእኔ NFC ካርድ > ያላቅቁ።
+This card is frozen by its owner.	ይህ ካርድ በባለቤቱ ታግዷል።
+ethelmarket.com · EtelId	ethelmarket.com · ኤቴል መታወቂያ
+No EtelPay wallet	ምንም የኤቴል ፔይ ዋሌት የለም
+EtelPay Wallet	የኤቴል ፔይ ዋሌት
+Not registered with EtelTaxi	በኤቴል ታክሲ አልተመዘገበም
+Active - KYC Pending	ንቁ - ማረጋገጫ በመጠበቅ ላይ
+Active - KYC Verified	ንቁ - ማረጋገጫ ተጠናቋል
