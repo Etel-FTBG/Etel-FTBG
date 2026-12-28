@@ -1,12 +1,12 @@
 {
-  "versionCode": 19,
-  "versionName": "1.7.0",
+  "versionCode": 20,
+  "versionName": "1.7.1",
   "url": "etel.apk",
-  "sha256": "36407146a1c9bfff03c726b755ed7b45a54f702e961184627a182020e13a4d70",
-  "sizeBytes": 48228154,
+  "sha256": "1b037d2871b0e0efab5dd6330fccbfeccd44d7a8d60d07f40e07d4cac5935249",
+  "sizeBytes": 48554337,
   "required": false,
   "notes": [
-    "Keeps the language you chose",
-    "Asks for the app permissions once, for every account"
+    "The ETEL icon stays in colour on every phone",
+    "No other changes"
   ]
 }

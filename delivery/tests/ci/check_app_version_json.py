@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """The in-app updater file delivery/app/version.json must offer the newest APK build.
 
-Newest build: GitHub release app-build-3 (ETEL app 1.7.0, version code 19, 21 Dec 2026).
+Newest build: GitHub release app-build-4 (ETEL app 1.7.1, version code 20, 28 Dec 2026).
 When a newer APK is published, raise LATEST_* here together with version.json.
 """
 import json, re, sys
 from pathlib import Path
 
-LATEST_CODE = 19
-LATEST_SHA = "36407146a1c9bfff03c726b755ed7b45a54f702e961184627a182020e13a4d70"
-LATEST_SIZE = 48228154
+LATEST_CODE = 20
+LATEST_SHA = "1b037d2871b0e0efab5dd6330fccbfeccd44d7a8d60d07f40e07d4cac5935249"
+LATEST_SIZE = 48554337
 
 p = Path(__file__).resolve().parents[2] / "app" / "version.json"
 raw = p.read_bytes()
@@ -28,7 +28,7 @@ if not isinstance(j.get("versionCode"), int) or j["versionCode"] < LATEST_CODE:
     errors.append("versionCode must be an integer >= %d (got %r)" % (LATEST_CODE, j.get("versionCode")))
 if j.get("versionCode") == LATEST_CODE:
     if j.get("sha256") != LATEST_SHA:
-        errors.append("sha256 must be the app-build-3 hash")
+        errors.append("sha256 must be the app-build-4 hash")
     if j.get("sizeBytes") != LATEST_SIZE:
         errors.append("sizeBytes must be %d" % LATEST_SIZE)
 if not re.fullmatch(r"\d+\.\d+\.\d+", str(j.get("versionName", ""))):
