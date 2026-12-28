@@ -1788,6 +1788,6 @@ Order, one draft PR each:
 
 ## ETEL app 1.7.1: coloured icon (28 Dec 2026)
 - Problem: on phones with Android 13 "Themed icons" the all-in-one ETEL app icon showed grey, because its adaptive icon had a monochrome layer.
-- Fix: that layer is removed (`Etel-Driver-App/app.base.json`), version 1.7.1, `runtimeVersion` "2". The small notification icon is not touched.
+- Fix: that layer is removed (`Etel-Driver-App/app.base.json`), version 1.7.1 (`runtimeVersion` stays "1" on purpose, so old and new APKs keep sharing updates). The small notification icon is not touched.
 - This needs a NEW APK. Dagi builds it (GitHub workflow "Build Android APK (GitHub)"), uploads it, then `delivery/app/version.json` gets the new code, name, sha256 and size.
 - Not tested: a real build or a phone with Themed icons.

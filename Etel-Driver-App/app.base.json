@@ -100,7 +100,7 @@
     "extra": {
       "etelApiBaseUrl": "https://ethelmarket.com/delivery/api/boot.php"
     },
-    "runtimeVersion": "2",
+    "runtimeVersion": "1",
     "updates": {
       "url": "https://u.expo.dev/42a8959a-b67c-4a3c-b95c-630c6f5acb36",
       "checkAutomatically": "ON_LOAD",
