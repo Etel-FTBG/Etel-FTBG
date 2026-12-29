@@ -62,6 +62,10 @@ class EtelID_Admin_Panels {
             'etelid_panel_branding_get'    => 'branding_get',
             'etelid_panel_branding_save'   => 'branding_save',
 
+            /* Which ETEL apps look "coming soon" on the member Home page (Super Admin only: not in the staff capability map) */
+            'etelid_panel_apps_soon_get'   => 'apps_soon_get',
+            'etelid_panel_apps_soon_save'  => 'apps_soon_save',
+
             /* Company Roles -- who's admin/owner for each sibling project
                (that's who receives payments/payouts via /service/company_admin) */
             'etelid_panel_company_roles_list'   => 'company_roles_list',
@@ -805,6 +809,41 @@ class EtelID_Admin_Panels {
             'nfc_frozen' => self::nfc_is_frozen( $m->id ),
             'log'     => $log_out,
         ) );
+    }
+
+    /* The apps the admin can mark "coming soon". The slug is what the Home page checks (templates/portal/home.php). */
+    public static function apps_soon_choices() {
+        return array(
+            'ride' => 'Ride', 'delivery' => 'Delivery', 'driver' => 'Driver',
+            'pay' => 'Etel Pay', 'gebeya' => 'Etel Gebeya', 'madeya' => 'Etel Madeya',
+        );
+    }
+
+    private static function apps_soon_list() {
+        $on = array_filter( array_map( 'trim', explode( ',', (string) get_option( 'etelid_apps_soon', '' ) ) ) );
+        $out = array();
+        foreach ( self::apps_soon_choices() as $slug => $label ) $out[] = array( 'slug' => $slug, 'label' => $label, 'soon' => in_array( $slug, $on, true ) );
+        return $out;
+    }
+
+    public static function apps_soon_get() {
+        self::guard();
+        wp_send_json_success( array( 'apps' => self::apps_soon_list() ) );
+    }
+
+    /* Saves the list of apps shown as "coming soon": only known app slugs are kept, nothing else is stored. */
+    public static function apps_soon_save() {
+        $actor = self::guard();
+        $raw = isset( $_POST['soon'] ) ? sanitize_text_field( wp_unslash( $_POST['soon'] ) ) : '';
+        $choices = self::apps_soon_choices();
+        $keep = array();
+        foreach ( explode( ',', $raw ) as $slug ) {
+            $slug = sanitize_key( trim( $slug ) );
+            if ( $slug !== '' && isset( $choices[ $slug ] ) && ! in_array( $slug, $keep, true ) ) $keep[] = $slug;
+        }
+        update_option( 'etelid_apps_soon', implode( ',', $keep ) );
+        EtelID_DB::log( $actor->id, $actor->etel_id, 'updated', 'Apps shown as coming soon: ' . ( $keep ? implode( ', ', $keep ) : 'none' ) );
+        wp_send_json_success( array( 'apps' => self::apps_soon_list(), 'message' => 'Saved.' ) );
     }
 
     /* true when the member has an NFC card in the frozen state (a lost card they blocked, or one they froze). */
