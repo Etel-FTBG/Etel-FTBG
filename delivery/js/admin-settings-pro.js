@@ -12,7 +12,7 @@ if (!K) return;
 var esc = K.esc;
 var TABS = [
   { key: 'account', icon: '👤', label: 'My account', titles: ['Account Settings'] },
-  { key: 'devices', icon: '🖨️', label: 'Devices & alerts', titles: ['Receipt Printer', 'Web Push Self-Test', 'System Info'] },
+  { key: 'devices', icon: '🖨️', label: 'Devices & alerts', titles: ['Receipt Printer', 'Web Push Self-Test', 'Order messages by SMS', 'System Info'] },
   { key: 'announce', icon: '📣', label: 'Announcements', titles: ['Announcements'] },
   { key: 'owner', icon: '🛠️', label: 'Owner tools', titles: ['Code Audit', 'Database Migrations', 'Etel Pay Wallet'] }
 ];

@@ -58,6 +58,13 @@ function etel_notify_order_status($pdo, $order_id, $event = null) {
         $text = etel_order_push_text($event, $o['order_code'], $lang);
         if (!$text) return false;
 
+        // Text message (SMS): off until an admin turns it on (api/lib/order_sms.php). It has its own once-per-order-and-event
+        // record, its own customer switch and a daily limit, and it is sent after the page has answered.
+        try {
+            require_once __DIR__ . '/order_sms.php';
+            etel_order_sms_for_order($pdo, $order_id, intval($o['customer_id']), $o['order_code'], $event, $settings);
+        } catch (Exception $e) { error_log('[ETEL] order sms hook failed (non-fatal): ' . $e->getMessage()); }
+
         $pdo->exec("CREATE TABLE IF NOT EXISTS order_push_log (
             order_id INT NOT NULL,
             event VARCHAR(30) NOT NULL,

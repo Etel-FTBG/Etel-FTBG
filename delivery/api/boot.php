@@ -1877,6 +1877,9 @@ switch ($action) {
     case 'driver_add_fuel_log': case 'driver_list_fuel_logs': case 'driver_delete_fuel_log': case 'driver_get_fuel_summary':
         require __DIR__ . '/controllers/DriverFuelController.php';
         break;
+    case 'admin_get_order_sms': case 'admin_save_order_sms':
+        require __DIR__ . '/controllers/OrderSmsController.php';
+        break;
     case 'admin_get_stale_assign': case 'admin_save_stale_assign':
         require __DIR__ . '/controllers/DispatchController.php';
         break;
