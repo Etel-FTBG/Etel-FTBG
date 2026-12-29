@@ -176,5 +176,6 @@ function act_report($u) {
     $r = trk_range();
     if ($r[1] - $r[0] > 31 * 86400) { fail('Choose at most 31 days'); }
     trk_audit_view($u, 'view_report', date('Y-m-d', $r[0]) . ' to ' . date('Y-m-d', $r[1]));
-    ok(trk_report_data($u, $r[0], $r[1]));
+    require_once __DIR__ . '/../lib/report_more.php';
+    ok(trk_report_extra(trk_report_data($u, $r[0], $r[1]), $r[0], $r[1], (bool)arg('compare', 0)));
 }

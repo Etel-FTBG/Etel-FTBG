@@ -20,7 +20,7 @@ function trk_report_data($u, $from, $to) {
     $vs = q_all('SELECT * FROM trk_vehicles WHERE active = 1 AND ' . $sc[0] . ' ORDER BY plate', $sc[1]);
     $ag = array();
     foreach (q_all('SELECT id, name FROM trk_agencies') as $a) { $ag[(int)$a['id']] = $a['name']; }
-    $rows = array(); $tot = array('distance_km' => 0, 'alerts' => 0, 'moving_sec' => 0);
+    $rows = array(); $tot = array('distance_km' => 0, 'alerts' => 0, 'moving_sec' => 0); $days = array();
     foreach ($vs as $v) {
         $st = trk_trip_stats(trk_positions($v['id'], $from, $to));
         $n = (int)q_val('SELECT COUNT(*) FROM trk_alerts WHERE vehicle_id = ? AND ts >= ? AND ts <= ?', array((int)$v['id'], $from, $to));
@@ -30,9 +30,10 @@ function trk_report_data($u, $from, $to) {
             'distance_km' => $st['distance_km'], 'max_speed' => $st['max_speed'], 'moving_sec' => $st['moving_sec'],
             'stops' => count($st['stops']), 'alerts' => $n, 'speeding' => $sp, 'points' => $st['points']);
         $tot['distance_km'] += $st['distance_km']; $tot['alerts'] += $n; $tot['moving_sec'] += $st['moving_sec'];
+        foreach ($st['days'] as $k => $x) { if (!isset($days[$k])) { $days[$k] = array(0.0, 0); } $days[$k][0] += $x[0]; $days[$k][1] += $x[1]; }
     }
     $tot['distance_km'] = round($tot['distance_km'], 1);
-    return array('from' => $from, 'to' => $to, 'rows' => $rows, 'totals' => $tot);
+    return array('from' => $from, 'to' => $to, 'rows' => $rows, 'totals' => $tot, 'days' => $days);
 }
 
 // The PDF bytes for a report. $title is shown at the top (for example the agency name).
