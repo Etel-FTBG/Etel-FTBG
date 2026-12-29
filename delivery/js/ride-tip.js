@@ -18,28 +18,30 @@
     function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
     var HEART = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
-    var ST = { pending: 'Waiting for Etel to confirm your transfer', approved: 'Sent to your driver. Thank you!', rejected: 'Etel could not find the transfer' };
+    /* The window's own words (Amharic is a draft until a native speaker checks it). Server messages are shown as they come. */
+    var T = { en: { t: 'Tip your driver', tn: 'Tip {n}', s: 'Your driver gets all of it, after Etel confirms the money.', sn: '{n} gets all of it, after Etel confirms the money.', close: 'Close', other: 'Or another amount', step1: 'Send the money to one of these', step2: 'Write the reference from your bank message', ex: 'Example: FT2436ABCD',
+            copy: 'Copy', copied: 'Copied', send: 'Send tip', sendN: 'Send ETB {a} tip', chapa: 'Pay with Chapa', opening: 'Opening Chapa...', cfail: 'Could not open Chapa. Try again.', none: 'Etel has not set up a bank account for tips yet.', load: 'Loading...', lerr: 'Could not load. Try again.', retry: 'Try again', min: 'Choose an amount of at least ETB 5', ref: 'Enter the transfer reference from your bank', sfail: 'Could not send the tip. Try again.', thanks: 'Thank you!',
+            after: 'Tip after a completed trip.', notrip: 'No completed trip to tip for yet.', cannot: 'You cannot tip for this trip', pending: 'Waiting for Etel to confirm your transfer', approved: 'Sent to your driver. Thank you!', rejected: 'Etel could not find the transfer' },
+        am: { t: 'ለሾፌርዎ ጉርሻ ይስጡ', tn: 'ለ{n} ጉርሻ', s: 'ኢቴል ገንዘቡን ካረጋገጠ በኋላ ሙሉው ለሾፌርዎ ይደርሳል።', sn: 'ኢቴል ገንዘቡን ካረጋገጠ በኋላ ሙሉው ለ{n} ይደርሳል።', close: 'ዝጋ', other: 'ወይም ሌላ መጠን', step1: 'ገንዘቡን ከእነዚህ ወደ አንዱ ይላኩ', step2: 'ከባንክ መልዕክትዎ ማጣቀሻ ቁጥሩን ይጻፉ', ex: 'ምሳሌ፦ FT2436ABCD',
+            copy: 'ቅዳ', copied: 'ተቀድቷል', send: 'ጉርሻ ላክ', sendN: 'ETB {a} ጉርሻ ላክ', chapa: 'በChapa ይክፈሉ', opening: 'Chapa በመክፈት ላይ...', cfail: 'Chapaን መክፈት አልተቻለም። እንደገና ይሞክሩ።', none: 'ኢቴል ለጉርሻ የባንክ ሂሳብ ገና አላዘጋጀም።', load: 'በመጫን ላይ...', lerr: 'መጫን አልተቻለም። እንደገና ይሞክሩ።', retry: 'እንደገና ሞክር', min: 'ቢያንስ ETB 5 ይምረጡ', ref: 'ከባንክዎ ያገኙትን ማጣቀሻ ቁጥር ያስገቡ', sfail: 'ጉርሻውን መላክ አልተቻለም። እንደገና ይሞክሩ።', thanks: 'እናመሰግናለን!',
+            after: 'ጉዞ ከተጠናቀቀ በኋላ ጉርሻ ይስጡ።', notrip: 'ጉርሻ የሚሰጥበት የተጠናቀቀ ጉዞ ገና የለም።', cannot: 'ለዚህ ጉዞ ጉርሻ መስጠት አይችሉም', pending: 'ኢቴል ዝውውርዎን እስኪያረጋግጥ በመጠበቅ ላይ', approved: 'ለሾፌርዎ ተልኳል። እናመሰግናለን!', rejected: 'ኢቴል ዝውውሩን ማግኘት አልቻለም' } };
+    function lang() { try { return localStorage.getItem('etel_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
+    function tx(k, o) { var v = (T[lang()] || T.en)[k]; if (v == null) v = T.en[k] || k; for (var x in (o || {})) v = v.split('{' + x + '}').join(o[x]); return v; }
 
-    function dlg() {
-        var o = document.getElementById('tp-dlg');
-        if (o) return o;
-        o = document.createElement('div'); o.id = 'tp-dlg'; o.className = 'rp-dlg';
-        o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Tip your driver');
-        o.onclick = function (e) { if (e.target === o) closeDlg(); };
-        document.body.appendChild(o);
-        document.addEventListener('keydown', escKey);
-        return o;
+    function $(id) { return document.getElementById(id); }
+    function icon(n) { return '<svg class="w1-ic" aria-hidden="true"><use href="../img/etel-icons.svg#i-' + n + '"/></svg>'; }
+    function closeDlg() { if (window.EtelRideWin && EtelRideWin.kind() === 'tip') EtelRideWin.close(); }
+    /* One window (js/ride-w1.js): Back, Escape, focus and SOS are handled there. */
+    function shell(inner, title, sub) {
+        if (!window.EtelRideWin) return;
+        var box = EtelRideWin.open('tip', title || tx('t'), sub || '', '<div id="tp-dlg">' + inner + '</div>');
+        var x = box.querySelector('.w1-x'); if (x) { x.id = 'tp-close'; x.setAttribute('aria-label', tx('close')); }
     }
-    function closeDlg() { var o = document.getElementById('tp-dlg'); if (o) o.parentNode.removeChild(o); document.removeEventListener('keydown', escKey); }
-    function escKey(e) { if (e.key === 'Escape') closeDlg(); }
-    function shell(inner) {
-        dlg().innerHTML = '<div class="rp-card"><button type="button" class="rp-close" id="tp-close" aria-label="Close">&times;</button>' + inner + '</div>';
-        document.getElementById('tp-close').onclick = closeDlg;
-    }
-    function note(msg, bad) { var n = document.getElementById('tp-note'); if (n) { n.textContent = msg || ''; n.className = 'rp-note' + (bad ? ' rp-bad' : ''); } }
+    function line(s) { return '<p class="w1-none">' + esc(s) + '</p>'; }
+    function note(msg, bad) { var n = $('tp-note'); if (n) { n.textContent = msg || ''; n.className = 'w1-msg' + (bad ? ' bad' : ' good'); if (msg) n.scrollIntoView({ block: 'nearest' }); } }
 
     function copy(text, btn) {
-        var done = function () { if (btn) { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1500); } };
+        var done = function () { if (btn) { btn.textContent = tx('copied'); setTimeout(function () { btn.textContent = tx('copy'); }, 1500); } };
         try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, done); return; } } catch (e) {}
         try { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); } catch (e) {}
         done();
@@ -47,71 +49,73 @@
 
     function open(rideId, pre) {
         if (!token()) return;
-        if (!rideId) { shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">Tip after a completed trip.</p>'); return; }
-        shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">Loading...</p>');
+        if (!rideId) { shell(line(tx('after'))); return; }
+        shell(line(tx('load')));
+        var box = $('tp-dlg');
+        function retry() {
+            shell(line(tx('lerr')) + '<button type="button" class="w1-btn gold" id="tp-retry">' + esc(tx('retry')) + '</button>');
+            var b = $('tp-retry'); if (b) b.onclick = function () { open(rideId, pre); };
+        }
         api('ride_tip_info', { ride_id: rideId }).then(function (r) {
+            if (!box || !box.isConnected) return;   /* closed while loading */
             var d = (r && r.data) || {};
-            if (!r || !r.success) { shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">' + esc((r && r.message) || 'Could not load') + '</p>'); return; }
-            if (d.existing) {
-                shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p"><b>ETB ' + esc(parseFloat(d.existing.amount)) + '</b></p><p class="rp-p">' + esc(ST[d.existing.status] || d.existing.status) + '</p>');
-                return;
-            }
-            if (!d.eligible) { shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">' + esc(d.reason || 'You cannot tip for this trip') + '</p>'); return; }
+            if (!r || !r.success) { shell(line((r && r.message) || tx('lerr'))); return; }
+            if (d.existing) { shell('<p class="w1-big">ETB ' + esc(parseFloat(d.existing.amount)) + '</p>' + line(tx(d.existing.status))); return; }
+            if (!d.eligible) { shell(line(d.reason || tx('cannot'))); return; }
             form(rideId, d, pre);
-        }).catch(function () { shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">Could not load. Try again.</p>'); });
+        }).catch(function () { if (box && box.isConnected) retry(); });
     }
 
     function form(rideId, d, pre) {
         var amount = 0, bank = '';
-        var chips = (d.presets || [10, 20, 50, 100]).map(function (p) { return '<button type="button" class="tp-chip" data-a="' + p + '">ETB ' + p + '</button>'; }).join('');
+        var name = String(d.driver_name || '').trim().split(/\s+/)[0];
+        var chips = (d.presets || [10, 20, 50, 100]).map(function (p) { return '<button type="button" class="w1-chip tp-chip" aria-pressed="false" data-a="' + esc(p) + '">ETB ' + esc(p) + '</button>'; }).join('');
         var accs = (d.accounts || []).map(function (a) {
-            return '<div class="tp-acc"><div class="tp-acc-main"><b>' + esc(a.display_name) + '</b><div class="rp-sub">' + esc(a.account_name) + '</div><div class="tp-num">' + esc(a.account_number) + '</div></div>' +
-                '<button type="button" class="tp-copy" data-n="' + esc(a.account_number) + '" data-k="' + esc(a.bank_key) + '">Copy</button></div>';
-        }).join('') || '<div class="rp-sub">Etel has not set up a bank account for tips yet.</div>';
-        shell('<h3 class="rp-h">Tip your driver</h3>' +
-            (d.driver_name ? '<div class="tp-who">' + esc(d.driver_name) + '</div>' : '') +
-            '<p class="rp-p">Your driver gets all of it, after Etel confirms your transfer.</p>' +
-            '<div class="tp-chips" role="radiogroup" aria-label="Tip amount">' + chips + '</div>' +
-            '<label class="tp-lbl">Or another amount (ETB)<input id="tp-amount" class="tp-input" type="number" min="5" max="' + esc(d.max) + '" step="any" placeholder="25"></label>' +
-            (d.chapa ? '<button type="button" class="rp-send" id="tp-chapa">Pay with Chapa</button><div class="tp-lbl">Or send it by bank transfer</div>' : '') +
-            '<div class="tp-lbl">1. Send it to one of these accounts</div>' + accs +
-            '<label class="tp-lbl">2. Transfer reference<input id="tp-ref" class="tp-input" type="text" maxlength="60" autocomplete="off" placeholder="From your bank message"></label>' +
-            '<div class="rp-note" id="tp-note" role="status"></div>' +
-            '<button type="button" class="rp-send" id="tp-send">Send tip</button>');
-        var o = document.getElementById('tp-dlg'), i;
+            return '<div class="w1-bank"><div><b>' + esc(a.display_name) + '</b><small>' + esc(a.account_name) + '</small><span class="w1-num">' + esc(a.account_number) + '</span></div>' +
+                '<button type="button" class="w1-copy tp-copy" data-n="' + esc(a.account_number) + '" data-k="' + esc(a.bank_key) + '">' + esc(tx('copy')) + '</button></div>';
+        }).join('') || '<div class="w1-note warn">' + icon('alert') + '<div>' + esc(tx('none')) + '</div></div>';
+        shell('<div class="w1-four">' + chips + '</div>' +
+            '<label class="w1-label" for="tp-amount">' + esc(tx('other')) + '</label><input id="tp-amount" class="w1-in" type="number" inputmode="decimal" min="5" max="' + esc(d.max) + '" step="any" placeholder="ETB">' +
+            '<p class="w1-label"><b>1.</b> ' + esc(tx('step1')) + '</p>' + accs +
+            '<label class="w1-label" for="tp-ref"><b>2.</b> ' + esc(tx('step2')) + '</label><input id="tp-ref" class="w1-in" type="text" maxlength="60" autocomplete="off" placeholder="' + esc(tx('ex')) + '">' +
+            '<p class="w1-msg" id="tp-note" role="status"></p>' +
+            '<button type="button" class="w1-btn gold" id="tp-send">' + esc(tx('send')) + '</button>' +
+            (d.chapa ? '<button type="button" class="w1-btn" id="tp-chapa">' + esc(tx('chapa')) + '</button>' : ''),
+            name ? tx('tn', { n: name }) : tx('t'), name ? tx('sn', { n: name }) : tx('s'));
+        var o = $('tp-dlg'), i;
         var cs = o.querySelectorAll('.tp-chip');
-        for (i = 0; i < cs.length; i++) cs[i].onclick = function () {
-            amount = parseFloat(this.getAttribute('data-a'));
-            document.getElementById('tp-amount').value = '';
-            for (var j = 0; j < cs.length; j++) { cs[j].className = 'tp-chip' + (cs[j] === this ? ' on' : ''); cs[j].setAttribute('aria-checked', cs[j] === this ? 'true' : 'false'); }
-        };
-        document.getElementById('tp-amount').oninput = function () { amount = parseFloat(this.value) || 0; for (var j = 0; j < cs.length; j++) cs[j].className = 'tp-chip'; };
+        function mark(hit) {
+            for (var j = 0; j < cs.length; j++) { cs[j].className = 'w1-chip tp-chip' + (cs[j] === hit ? ' on' : ''); cs[j].setAttribute('aria-pressed', cs[j] === hit ? 'true' : 'false'); }
+            $('tp-send').textContent = amount >= 5 ? tx('sendN', { a: amount }) : tx('send');
+        }
+        for (i = 0; i < cs.length; i++) cs[i].onclick = function () { amount = parseFloat(this.getAttribute('data-a')); $('tp-amount').value = ''; mark(this); };
+        $('tp-amount').oninput = function () { amount = parseFloat(this.value) || 0; mark(null); };
         var cp = o.querySelectorAll('.tp-copy');
         for (i = 0; i < cp.length; i++) cp[i].onclick = function () { bank = this.getAttribute('data-k'); copy(this.getAttribute('data-n'), this); };
         pre = parseFloat(pre) || 0;
         if (pre >= 5) {
             var hit = null; for (i = 0; i < cs.length; i++) { if (parseFloat(cs[i].getAttribute('data-a')) === pre) hit = cs[i]; }
-            if (hit) hit.onclick(); else { amount = pre; document.getElementById('tp-amount').value = pre; }
+            if (hit) hit.onclick(); else { amount = pre; $('tp-amount').value = pre; mark(null); }
         }
-        var cb = document.getElementById('tp-chapa');
+        var cb = $('tp-chapa');
         if (cb) cb.onclick = function () {
-            if (!(amount >= 5)) { note('Choose an amount of at least ETB 5', true); return; }
-            var b = this; b.disabled = true; note('Opening Chapa...');
+            if (!(amount >= 5)) { note(tx('min'), true); return; }
+            var b = this; b.disabled = true; note(tx('opening'));
             api('ride_tip_chapa_init', { ride_id: rideId, amount: amount }).then(function (r) {
                 if (r && r.success && r.data && r.data.checkout_url) { window.location.href = r.data.checkout_url; return; }
-                note((r && r.message) || 'Could not open Chapa', true); b.disabled = false;
-            }).catch(function () { note('Could not open Chapa. Try again.', true); b.disabled = false; });
+                note((r && r.message) || tx('cfail'), true); b.disabled = false;
+            }).catch(function () { note(tx('cfail'), true); b.disabled = false; });
         };
-        document.getElementById('tp-send').onclick = function () {
-            var ref = document.getElementById('tp-ref').value.trim();
-            if (!(amount >= 5)) { note('Choose an amount of at least ETB 5', true); return; }
-            if (ref.length < 4) { note('Enter the transfer reference from your bank', true); return; }
+        $('tp-send').onclick = function () {
+            var ref = $('tp-ref').value.trim();
+            if (!(amount >= 5)) { note(tx('min'), true); return; }
+            if (ref.length < 4) { note(tx('ref'), true); return; }
             this.disabled = true;
             var btn = this;
             api('ride_tip_give', { ride_id: rideId, amount: amount, bank_key: bank, payment_ref: ref }).then(function (r) {
-                if (r && r.success) shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">' + esc((r.data && r.data.message) || r.message || 'Thank you!') + '</p>');
-                else { note((r && r.message) || 'Could not send the tip', true); btn.disabled = false; }
-            }).catch(function () { note('Could not send the tip. Try again.', true); btn.disabled = false; });
+                if (r && r.success) shell(line((r.data && r.data.message) || r.message || tx('thanks')));
+                else { note((r && r.message) || tx('sfail'), true); btn.disabled = false; }
+            }).catch(function () { note(tx('sfail'), true); btn.disabled = false; });
         };
     }
 
@@ -136,14 +140,14 @@
         row.innerHTML = '<div data-no-emoji-icons class="mp-row-icon">' + HEART + '</div><div><div class="mp-row-label">Tip your driver</div><div class="mp-row-sub">For your last trip</div></div><div class="mp-row-arrow">&rsaquo;</div>';
         row.onclick = function () {
             try { if (window.closeMyProfile) window.closeMyProfile(); } catch (e) {}
-            shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">Loading...</p>');
+            shell(line(tx('load')));
             api('ride_history', {}).then(function (r) {
                 var rides = (r && r.data && (r.data.rides || r.data)) || [];
                 var last = null;
                 for (var k = 0; k < rides.length; k++) { if (rides[k] && rides[k].status === 'completed') { last = rides[k]; break; } }
-                if (!last) { shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">No completed trip to tip for yet.</p>'); return; }
+                if (!last) { shell(line(tx('notrip'))); return; }
                 open(last.id);
-            }).catch(function () { shell('<h3 class="rp-h">Tip your driver</h3><p class="rp-p">Could not load. Try again.</p>'); });
+            }).catch(function () { shell(line(tx('lerr'))); });
         };
         anchor.parentNode.insertBefore(row, anchor);
     }
