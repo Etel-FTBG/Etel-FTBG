@@ -54,6 +54,8 @@ const addRows = (n, uid, channel, dest, ts, tries) => sql('INSERT INTO trk_outbo
     const q = (v, rest) => 'id=' + v.code + '&key=' + v.key + '&' + rest;
     const alerts = async (v, type) => (await api('alerts_list', { status: 'all', vehicle_id: v.id, type: type || 'sos' }, T)).data.alerts;
     const hhmm = (ts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', hour12: false }).format(ts * 1000);
+    // the message says the time, and the date too when the press was before midnight
+    const says = (msg, words, ts) => new RegExp(words + ' (\\d{4}-\\d\\d-\\d\\d )?' + hhmm(ts)).test(msg);
     const queued = (like) => sql('SELECT * FROM trk_outbox WHERE body LIKE ?', ['%' + like + '%']);
 
     console.log('SOS intake A');
@@ -64,7 +66,7 @@ const addRows = (n, uid, channel, dest, ts, tries) => sql('INSERT INTO trk_outbo
     let d = await dev(q(a, 'lat=0&lng=0&sos=1'));
     check('SOS intake A, check 1', d.status === 200 && /^OK,\d+$/.test(d.text), d);
     let al = await alerts(a);
-    check('SOS intake A, check 2', al.length === 1 && al[0].severity === 'critical' && al[0].message.indexOf('last GPS place, ' + hhmm(t1)) > 0 && Math.abs(al[0].lat - 7.06) < 1e-6, al);
+    check('SOS intake A, check 2', al.length === 1 && al[0].severity === 'critical' && says(al[0].message, 'last GPS place,', t1) && Math.abs(al[0].lat - 7.06) < 1e-6, al);
     check('SOS intake A, check 3', sql('SELECT COUNT(*) AS n FROM trk_positions WHERE vehicle_id = ? AND ABS(lat) < 0.001', [a.id])[0].n == 0 && Math.abs(sql('SELECT last_lat AS n FROM trk_vehicles WHERE id = ?', [a.id])[0].n - 7.06) < 1e-6);
     const b = await mk('SOS-2');
     d = await dev(q(b, 'sos=1'));
@@ -94,7 +96,7 @@ const addRows = (n, uid, channel, dest, ts, tries) => sql('INSERT INTO trk_outbo
     const press = now() - 600;
     d = await dev(q(f, 'lat=7.0500&lng=38.4600&sos=1&ts=' + press));
     al = await alerts(f);
-    check('SOS intake C, check 2', d.status === 200 && al.length === 1 && al[0].ts === press && al[0].message.indexOf('pressed ' + hhmm(press)) > 0, [d, al]);
+    check('SOS intake C, check 2', d.status === 200 && al.length === 1 && al[0].ts === press && says(al[0].message, 'pressed', press), [d, al]);
     await sleep(1100);
     d = await dev(q(f, 'lat=7.0500&lng=38.4600&sos=1&ts=' + press));
     check('SOS intake C, check 3', d.status === 200 && (await alerts(f)).length === 1, d);

@@ -87,3 +87,17 @@ html[data-theme="dark"] .btn:not(.gold):not(.ghost):not(.danger):not(.soft):not(
   .tbl td::before { content: attr(data-label); color: var(--muted); font-size: 13px; text-align: left; }
   .tbl td:first-child { text-align: left; justify-content: flex-start; } .tbl td:first-child::before { content: none; }
 }
+
+/* ---- Fleet and Manage pages (TR6) ---- */
+.prof-head .btn.ghost, .prof-head .btn.ghost:hover { background: transparent; color: #fff; }
+.prof-head .btn.ghost:hover { background: rgba(255,255,255,.14); }
+.prof-ph.veh { background: #fff; } .prof-ph.veh svg { width: 64px; height: 76px; }
+.rep-veh { display: flex; align-items: center; gap: 10px; text-align: left; } .rep-veh small, .rep-veh b { display: block; }
+.grade { color: var(--muted); } .grade[class*="g-"] { color: var(--ink); }
+.state { max-width: 440px; margin: 24px auto; padding: 24px; text-align: center; } .state h2 { font-size: 20px; margin: 8px 0; } .state p { margin: 0 0 16px; }
+.state > svg { width: 36px; height: 36px; color: var(--muted); }
+@media (max-width: 900px) {
+  label:has(> input[type=checkbox]), .page label.row:has(> input[type=checkbox]) { min-height: 44px; display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .chips label.chip { min-height: 44px; }
+  label > input[type=checkbox], label > input[type=radio] { width: 22px; height: 22px; flex: none; }
+}

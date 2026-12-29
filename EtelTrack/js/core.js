@@ -41,6 +41,7 @@
     'Kilometres each day': 'በየቀኑ ኪሎ ሜትር', 'no data': 'መረጃ የለም', '– means no GPS data that day.': '– ማለት በዚያ ቀን የጂፒኤስ መረጃ የለም።', 'An empty place: no GPS data that day.': 'ባዶ ቦታ፦ በዚያ ቀን የጂፒኤስ መረጃ የለም።', 'Sun': 'እሑ', 'Mon': 'ሰኞ', 'Tue': 'ማክ', 'Wed': 'ረቡ', 'Thu': 'ሐሙ', 'Fri': 'ዓር', 'Sat': 'ቅዳ',
     'Needs attention': 'ትኩረት የሚፈልግ', 'No ended papers, due service or speeding is recorded.': 'ያበቃ ሰነድ፣ የደረሰ ሰርቪስ ወይም ፍጥነት ጥሰት አልተመዘገበም።', 'Show all': 'ሁሉንም አሳይ', 'ended': 'አብቅቷል ከ', 'days ago': 'ቀናት በፊት', 'ends in': 'የሚያበቃው ከ', 'days': 'ቀናት', 'Driver licence': 'መንጃ ፈቃድ', 'time': 'ጊዜ', 'due': 'ጊዜው ደርሷል', 'in': 'በ',
     'Insurance': 'ኢንሹራንስ', 'Registration': 'ምዝገባ', 'Inspection': 'ምርመራ (ቦሎ)', 'Road tax': 'የመንገድ ግብር', 'Permit': 'ፈቃድ', 'Very good': 'በጣም ጥሩ', 'Good': 'ጥሩ', 'Fair': 'መካከለኛ', 'Take care': 'ጥንቃቄ', 'Not enough driving': 'በቂ መንዳት የለም', 'Driving': 'አነዳድ', 'Fastest': 'ከፍተኛ ፍጥነት',
+    'No connection': 'ግንኙነት የለም', 'This page could not be loaded. Check the internet and try again.': 'ይህ ገጽ ሊጫን አልቻለም። ኢንተርኔቱን አይተው እንደገና ይሞክሩ።', 'Try again': 'እንደገና ሞክር',
     'DEMO: these vehicles are simulated.': 'ማሳያ፦ እነዚህ ተሽከርካሪዎች የተመሰሉ ናቸው።', 'No vehicles here yet.': 'እስካሁን ተሽከርካሪ የለም።', 'never': 'ፈጽሞ',
     'Messages: not being sent': 'መልዕክቶች፦ እየተላኩ አይደለም', 'Messages: some are failing': 'መልዕክቶች፦ አንዳንዶቹ አልተላኩም', 'Messages: job running': 'መልዕክቶች፦ ስራው እየሠራ ነው',
     'No backup for 36 hours': 'ለ36 ሰዓታት ምትኬ የለም', 'Backup': 'ምትኬ',
