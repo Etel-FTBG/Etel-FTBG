@@ -46,7 +46,7 @@
       document.body.appendChild(win); win.addEventListener('click', onClick);
       try { history.pushState({ w0: 1 }, ''); } catch (e) { /* no history */ }
     }
-    kind = k; onX = closed || null;
+    kind = k; onX = closed || null; win.setAttribute('data-kind', k);
     var box = win.querySelector('.w0-win');
     box.innerHTML = '<div class="w0-head"><div><h2 id="w0-t">' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div><button type="button" class="w0-x" data-w="x" aria-label="' + esc(tx('close')) + '">' + ic('x') + '</button></div>' + html;
     box.focus();
@@ -222,7 +222,7 @@
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { visibleAt = Date.now(); polledAt = 0; setTimeout(poll, 300); } });
   if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (p) { denied = p.state === 'denied'; p.onchange = function () { denied = p.state === 'denied'; }; }, function () {});
-  window.EtelDriverW0 = { quietReset: function () { quietUntil = 0; } };
+  window.EtelDriverW0 = { quietReset: function () { quietUntil = 0; }, open: open, close: close, kind: function () { return win ? kind : ''; }, box: function () { return win ? win.querySelector('.w0-win') : null; } };   /* the window is shared with driver-w1.js and driver-w2.js */
   window.addEventListener('etel:bundle-ready', function () { setTimeout(tick, 0); });
   setInterval(tick, 1000); tick();
 })();

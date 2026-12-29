@@ -1,0 +1,45 @@
+/* ETEL Driver W1/W2: News, Vehicle, Fuel, ETEL Money, Invite (DW4-DW7, DW9, DW10). Builds on css/driver-w0.css (same window and tokens). Blue = chosen, gold = the one main button. */
+html body{--w1d-acb:#4D94FF;--w1d-acbg:#172743;--w1d-bg:#0D0F14;--w1d-ok:#4CC796;--w1d-okBg:#18302A;--w1d-infoBg:#172743}
+html body.light-mode{--w1d-acb:#1F7BFF;--w1d-acbg:#E3EEFF;--w1d-bg:#F2F5FA;--w1d-ok:#0F7552;--w1d-okBg:#E5F5EE;--w1d-infoBg:#E3EEFF}
+html body .w0[data-kind="news"] .w0-win,html body .w0[data-kind="vehicle"] .w0-win{top:0;max-width:none;max-height:none;border-radius:0;background:var(--w1d-bg);padding:max(14px,env(safe-area-inset-top,0px)) 18px max(24px,env(safe-area-inset-bottom,0px))}
+html body .w0[data-kind="news"] .w0-win>*,html body .w0[data-kind="vehicle"] .w0-win>*{max-width:520px;margin-left:auto!important;margin-right:auto!important}
+html body .w0[data-kind="news"] .w0-head,html body .w0[data-kind="vehicle"] .w0-head{flex-direction:row-reverse;align-items:center;margin-bottom:14px!important}
+html body .w0[data-kind="news"] .w0-head .w0-x,html body .w0[data-kind="vehicle"] .w0-head .w0-x{background:var(--w0-s);border:1px solid var(--w0-b)}
+/* SOS stays on top: on a full page it sits on the header line, so it covers nothing. */
+html:has(.w0[data-kind="news"]) body #sos-fab,html:has(.w0[data-kind="vehicle"]) body #sos-fab{top:calc(env(safe-area-inset-top,0px) + 14px)!important}
+html body .w1d-tabs{display:flex;gap:8px;margin-bottom:12px!important}
+html body .w0 .w1d-tab{flex:1;min-width:0;min-height:48px;margin:0;border:1px solid var(--w0-b);border-radius:14px;background:var(--w0-s);color:var(--w0-t)!important;-webkit-text-fill-color:var(--w0-t)!important;font-size:15px!important;font-weight:700!important;cursor:pointer}
+html body .w0 .w1d-tab[aria-pressed="true"]{border:2px solid var(--w1d-acb);background:var(--w1d-acbg)}
+html body .w0 .w1d-news{margin:0 0 10px;padding:14px;border:1px solid var(--w0-b);border-radius:16px;background:var(--w0-s);color:var(--w0-t)}
+html body .w0 .w1d-news b{display:block;margin:4px 0!important;font-size:16px!important;font-weight:700!important;color:var(--w0-t)!important;overflow-wrap:anywhere}
+html body .w0 .w1d-news p{font-size:14px!important;line-height:1.45;color:var(--w0-t2)!important;white-space:pre-wrap;overflow-wrap:anywhere}
+html body .w0 .w1d-news time{display:block;margin-top:6px;font-size:13px!important;color:var(--w0-t2)!important;-webkit-text-fill-color:var(--w0-t2)!important}
+html body .w0 .w1d-badge{display:inline-block;padding:2px 8px;border-radius:8px;background:#FDF3D3;color:#6B4E00!important;font-size:13px!important;font-weight:700}
+html body .w0 .w1d-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;color:var(--w0-t)}
+html body .w0 .w1d-row+.w1d-row{border-top:1px solid var(--w0-b)}
+html body .w0 .w1d-row>span:last-child{flex:1;min-width:0}
+html body .w0 .w1d-row b{display:block;font-size:16px!important;font-weight:700!important;color:var(--w0-t)!important}
+html body .w0 .w1d-row small{display:block;font-size:13px!important;line-height:1.4;color:var(--w0-t2)!important}
+html body .w0 .w1d-ico{flex:none;width:40px;height:40px;border-radius:12px;background:var(--w0-s2);color:var(--w0-t2);display:grid;place-items:center}
+html body .w0 .w1d-code{margin-top:12px!important;padding:16px;border-radius:16px;background:#FDF3D3;color:#061230;text-align:center}
+html body .w0 .w1d-code span{display:block;font-size:14px!important;color:#4A5573!important}
+html body .w0 .w1d-code b{display:block;font-size:30px!important;font-weight:700!important;letter-spacing:4px!important;color:#061230!important;overflow-wrap:anywhere;user-select:all}
+html body .w0 .w1d-count{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-top:10px!important;padding:0 14px;border:1px solid var(--w0-b);border-radius:14px;font-size:15px!important;color:var(--w0-t)}
+html body .w0 .w1d-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body .w0 .w1d-in{display:block;width:100%;min-width:0;min-height:50px;margin:0;padding:0 14px;border:1px solid var(--w0-b)!important;border-radius:14px;background:var(--w0-s)!important;color:var(--w0-t)!important;-webkit-text-fill-color:var(--w0-t)!important;font-size:16px!important}
+html body .w0 .w1d-in:focus-visible,html body .w0 .w1d-type:focus-visible{outline:3px solid var(--w1d-acb)!important;outline-offset:2px}
+html body .w0 p.w0-label{margin-bottom:6px!important}
+html body .w0 .w1d-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body .w0 .w1d-type{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:80px;margin:0;padding:8px 4px;border:1px solid var(--w0-b);border-radius:14px;background:var(--w0-s);color:var(--w0-t)!important;-webkit-text-fill-color:var(--w0-t)!important;font-size:14px!important;cursor:pointer}
+html body .w0 .w1d-type[aria-checked="true"]{border:2px solid var(--w1d-acb);background:var(--w1d-acbg);font-weight:700!important}
+html body .w0 .w1d-type img{width:72px;max-width:100%;height:46px;object-fit:contain}
+html body .w0 .w1d-type .w0-ic{width:46px;height:46px}
+html body .w0 .w0-note.info{background:var(--w1d-infoBg)}
+html body .w0 .w0-note.info .w0-ic{color:var(--w1d-acb)}
+html body .w0 .w0-note.good{background:var(--w1d-okBg)}
+html body .w0 .w0-note.good .w0-ic{color:var(--w1d-ok)}
+html body .w0 .w0-help.bad{color:var(--w0-bad)!important;font-weight:700}
+html body .w0 .w0-help.good{color:var(--w1d-ok)!important;font-weight:700}
+/* The "New" mark on the Chats cards: navy on gold, readable in light and dark. */
+html body #page-chats .news-new-badge.news-new-badge:not(#w1d){background:#F6C22B!important;color:#061230!important;-webkit-text-fill-color:#061230!important}
+html body .w0 .w1d-count>span,html body .w0 .w1d-count>b{color:var(--w0-t)!important;-webkit-text-fill-color:var(--w0-t)!important}
