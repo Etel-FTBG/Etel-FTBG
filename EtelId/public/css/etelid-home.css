@@ -69,12 +69,6 @@ html[data-eid-theme="dark"] .eid-home-tabs a.on::before{background:#F6C22B}
 .eid-qr-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border:1.5px solid #D5DAE5;border-radius:14px;background:#fff;color:#061230;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .eid-qr-btn:focus-visible{outline:3px solid #B8860B;outline-offset:2px}
 /* the old tiles and details, kept under "More tools" until the next steps move them */
-.eid-more{margin-top:20px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s);padding:0 12px}
-.eid-more>summary{display:flex;align-items:center;min-height:52px;font-size:16px;font-weight:700;color:var(--eh-t);cursor:pointer;list-style:none}
-.eid-more>summary::-webkit-details-marker{display:none}
-.eid-more>summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--eh-gt)}
-.eid-more[open]>summary::after{content:"-"}
-.eid-more[open]{padding-bottom:12px}
 .p-wrap{max-width:560px}
 @media (prefers-reduced-motion:reduce){.eid-act,.eid-btn-gold{transition:none}}
 @media print{.eid-home-tabs,.eid-qr-ov{display:none!important}}

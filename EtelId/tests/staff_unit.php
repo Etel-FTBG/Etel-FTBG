@@ -112,7 +112,7 @@ $t( 'passwords are never logged', preg_match( '/(audit|log)\([^;]*\$pw/', $api )
 $t( 'the console page opens for Super Admin or staff with a capability', strpos( $src( 'templates/admin-console.php' ), 'EtelID_Staff::console_access( $member )' ) !== false, true );
 $rw = $src( 'includes/class-etelid-rewrite.php' ); $cs = strpos( $rw, "case 'console':" ); $ce = strpos( $rw, "case 'profile':" ); $route = substr( $rw, $cs, $ce - $cs );
 $t( 'the /console/ route lets staff in (not Super Admin only)', strpos( $route, 'EtelID_Staff::console_access( $viewer )' ) !== false && strpos( $route, 'is_site_admin' ) === false, true );
-$t( 'the portal shows a Console button to staff', strpos( $src( 'templates/portal.php' ), 'EtelID_Staff::console_access( $member )' ) !== false, true );
+$t( 'the portal shows a Console button to staff (since A1: on the Admin tools page and the Home row)', strpos( $src( 'templates/portal/admin.php' ), 'EtelID_Staff::console_access( $member )' ) !== false && strpos( $src( 'templates/portal/home.php' ), 'EtelID_Staff::console_access( $member )' ) !== false, true );
 $t( 'the print page opens for staff who may print', strpos( $src( 'includes/class-etelid-rewrite.php' ), "can_cap( \$viewer, 'cards.print' )" ) !== false, true );
 foreach ( array( 'includes/class-etelid-staff.php', 'includes/class-etelid-staff-api.php', 'public/js/etelid-console-staff.js' ) as $f ) {
     $t( "$f is under 30KB", filesize( $root . '/' . $f ) < 30720, true );

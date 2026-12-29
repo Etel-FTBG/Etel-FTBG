@@ -1,0 +1,69 @@
+/* Etel-ID admin kit (Premium v2, A1): the Admin tools page and the premium look of the admin dialogs (.eap-*).
+   Flat colours, Outfit, 13px and up, 44px touch targets, light and dark, flat, no motion. */
+.eid-admin-view{display:none}
+html[data-eid-view="admin"] .eid-admin-view{display:block}
+html[data-eid-view="admin"] #eid-home{display:none}
+.eid-admin-view .eid-ad-card{margin:8px 0 14px;padding:2px 12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s)}
+.eid-admin-view .eid-ad-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.eid-admin-view .eid-ad-row+.eid-ad-row{border-top:1px solid var(--eh-b)}
+.eid-admin-view .eid-ad-row:focus-visible{outline:3px solid var(--eh-g);outline-offset:2px}
+.eid-admin-view .eid-ad-row>svg:last-child{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--eh-t2)}
+
+/* ---- dialogs ---- */
+.eap-modal{--s:#FFFFFF;--s2:#F0F3F8;--t:#061230;--t2:#4A5573;--t3:#5F6985;--b:#D5DAE5;--g:#B8860B;--gt:#8A6100;--tint:#FDF3D3;--ok:#0F7552;--okbg:#E5F5EE;--err:#B3261E;--errbg:#FDECEC;--sh:rgba(6,18,48,.62);display:none;position:fixed;inset:0;z-index:99997;background:var(--sh);align-items:flex-end;justify-content:center;padding:0;font-family:'Outfit','Noto Sans Ethiopic',system-ui,sans-serif;color:var(--t)}
+html[data-eid-theme="dark"] .eap-modal{--s:#161A23;--s2:#1C212C;--t:#EEF1F7;--t2:#A9B1C3;--t3:#8F99AD;--b:#2B3240;--g:#F6C22B;--gt:#F6C22B;--tint:#2C2715;--ok:#4CC796;--okbg:#18302A;--err:#FF8A80;--errbg:#3A1C1C}
+.eap-modal *,.eap-modal *::before,.eap-modal *::after{box-sizing:border-box}
+.eap-modal .eap-box{position:relative;width:100%;max-width:760px;max-height:94vh;overflow-x:hidden;overflow-y:auto;border:1px solid var(--b);border-radius:20px 20px 0 0;background:var(--s);color:var(--t)}
+.eap-modal .eap-w-xl{max-width:1180px}.eap-modal .eap-w-lg{max-width:900px}.eap-modal .eap-w-md{max-width:520px}.eap-modal .eap-w-sm{max-width:460px}
+.eap-modal .eap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 16px 12px;border-bottom:1px solid var(--b);position:sticky;top:0;background:var(--s);z-index:2}
+.eap-modal .eap-title{font-size:20px;line-height:1.25;font-weight:700;color:var(--t)}
+.eap-modal .eap-sub{margin-top:2px;font-size:14px;color:var(--t2)}
+.eap-modal .eap-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:-6px -6px 0 0;padding:0;border:0;border-radius:12px;background:transparent;color:var(--t2);font:inherit;font-size:20px;cursor:pointer}
+.eap-modal .eap-body{padding:16px}
+.eap-modal .eap-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.eap-modal .eap-field label{font-size:14px;font-weight:500;color:var(--t2)}
+.eap-modal .eap-input{display:block;width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--b);border-radius:12px;background:var(--s);color:var(--t);font:inherit;font-size:16px}
+.eap-modal textarea.eap-input{min-height:96px}
+.eap-modal input[type=color].eap-input{padding:4px;min-height:48px}
+.eap-modal .eap-input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(246,194,43,.35)}
+.eap-modal .eap-grid2{display:grid;grid-template-columns:1fr;gap:0 12px}
+.eap-modal .eap-btn-gold,.eap-modal .eap-btn-ghost,.eap-modal .eap-btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+.eap-modal .eap-btn-gold{border:0;background:#F6C22B;color:#061230}
+.eap-modal .eap-btn-ghost{border:1.5px solid var(--b);background:var(--s);color:var(--t)}
+.eap-modal .eap-btn-danger{border:1.5px solid var(--err);background:var(--s);color:var(--err)}
+.eap-modal .eap-tabs{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:14px;background:var(--s2);flex-wrap:wrap}
+.eap-modal .eap-tab{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:var(--t2);font-size:16px;font-weight:700;cursor:pointer}
+.eap-modal .eap-tab.active{background:var(--s);color:var(--t);box-shadow:0 0 0 1.5px var(--g)}
+.eap-modal .eap-row{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border-bottom:1px solid var(--b);font-size:14px;cursor:pointer}
+.eap-modal .eap-row:hover{background:var(--s2)}
+.eap-modal .eap-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--s2);color:var(--t2)}
+.eap-modal .eap-pill.active{background:var(--okbg);color:var(--ok)}
+.eap-modal .eap-pill.suspended{background:var(--errbg);color:var(--err)}
+.eap-modal .eap-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.eap-modal .eap-media-item{position:relative;border:1px solid var(--b);border-radius:12px;overflow:hidden;aspect-ratio:1/1;background:var(--s2)}
+.eap-modal .eap-media-item img{width:100%;height:100%;object-fit:cover}
+.eap-modal .eap-media-del{position:absolute;top:4px;right:4px;min-width:44px;min-height:44px;border:0;border-radius:10px;background:var(--s);color:var(--err);font-size:14px;font-weight:700;cursor:pointer}
+/* what the old inline colours became */
+.eap-modal .eap-m{color:var(--t2)}.eap-modal .eap-t{color:var(--t)}.eap-modal .eap-g{color:var(--gt)}.eap-modal .eap-bad{color:var(--err)}.eap-modal .eap-ok{color:var(--ok)}
+.eap-modal .eap-empty{padding:14px;font-size:14px;color:var(--t2)}.eap-modal .eap-empty.eap-c{text-align:center}
+.eap-modal .eap-panel{border:1px solid var(--b);border-radius:12px;background:var(--s)}
+.eap-modal .eap-item{border:1px solid var(--b);border-radius:12px;background:var(--s2)}
+.eap-modal .eap-msg{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:500;background:var(--s2);color:var(--t2)}
+.eap-modal .eap-msg.ok{background:var(--okbg);color:var(--ok)}.eap-modal .eap-msg.err{background:var(--errbg);color:var(--err)}
+.eap-modal .eap-lbl{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--t3)}
+.eap-modal [hidden]{display:none!important}
+.eap-modal button:focus-visible,.eap-modal input:focus-visible,.eap-modal select:focus-visible,.eap-modal textarea:focus-visible,.eap-modal a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media (min-width:640px){.eap-modal{align-items:center;padding:16px}.eap-modal .eap-box{border-radius:20px}.eap-modal .eap-grid2{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.eap-modal *{transition:none!important}}
+.eap-modal .eap-c-blue{color:#1B6EC2}html[data-eid-theme="dark"] .eap-modal .eap-c-blue{color:#7DB8FF}
+.eap-modal .eap-c-orange{color:#B35A00}html[data-eid-theme="dark"] .eap-modal .eap-c-orange{color:#F2A25C}
+.eap-modal .eap-av{display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:var(--tint);color:var(--gt);border:1px solid var(--b);font-weight:700}
+.eap-modal .eap-av.eap-bad{background:var(--errbg);color:var(--err)}.eap-modal .eap-av.eap-ok{background:var(--okbg);color:var(--ok)}
+.eap-modal .eap-sel{border:2px solid var(--g)}
+.eap-modal .eap-bt{border-top:1px solid var(--b)}.eap-modal .eap-bb{border-bottom:1px solid var(--b)}
+.eap-modal .eap-logo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.eap-modal .eap-logo{padding:10px;text-align:center}
+.eap-modal .eap-badge{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 auto 8px;border-radius:50%;overflow:hidden;background:#8A6100;color:#fff;font-size:13px;font-weight:800}
+.eap-modal .eap-badge img{width:100%;height:100%;object-fit:cover}
+.eap-modal .eap-logo-lbl{margin-bottom:8px;font-size:14px;font-weight:700}
+.eap-modal .eap-wfull{width:100%;margin-bottom:6px}

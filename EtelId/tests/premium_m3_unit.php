@@ -25,8 +25,8 @@ t(strpos($home, '$driver_app_url') !== false && strpos($home, '$rider_app_url') 
 /* the variables the partials still need are still set */
 foreach (array('$verify_url', '$print_url', '$driver_app_url', '$rider_app_url', '$customer_app_url', '$more_apps', '$init', '$days_left', '$expiry_warn', '$nonce', '$ajax', '$org_name') as $v) t(strpos($portal, $v . ' ') !== false || strpos($portal, $v . '=') !== false, "portal.php still sets $v for the premium pages");
 /* 3. More tools only for admin and staff */
-t(preg_match('/if \( \$is_admin \|\| EtelID_Staff::console_access\( \$member \) \) :.*?\?>\s*<details class="eid-more" id="eid-more">/s', $portal) === 1 && strpos($portal, '</details><!-- /eid-more -->') !== false && strpos($portal, "<?php endif; ?>", strpos($portal, '</details><!-- /eid-more -->')) !== false, '"More tools" is drawn only for the admin and for staff; members see none');
-foreach (array('openFaydaModal', 'openMembersModal', 'openNfcModal', 'openUpdaterModal', 'openBrandingModal', 'openResetPwModal', 'openCompanyRolesModal', 'openBiometricCenterModal', 'openEidDiag', 'openPlatformLogosModal') as $a) t(strpos($portal, $a) !== false, "admin tool still there: $a");
+t(strpos($portal, 'eid-more') === false && strpos($portal, 'templates/portal/admin.php') !== false, 'no "More tools" any more: admin and staff use the Admin tools page (A1), members see neither');
+foreach (array('openFaydaModal', 'openMembersModal', 'openNfcModal', 'openUpdaterModal', 'openBrandingModal', 'openResetPwModal', 'openCompanyRolesModal', 'openBiometricCenterModal', 'openEidDiag', 'openPlatformLogosModal') as $a) t(strpos($portal . rd("$root/public/js/portal-main.js") . rd("$root/templates/portal/admin.php"), $a) !== false, "admin tool still there: $a");
 /* 4. what other files rely on is intact */
 t(strpos($portal, 'var _P = {') !== false && strpos($portal, 'async function _eidPanel(') !== false && strpos($portal, 'function doSignOut') !== false, '_P, _eidPanel and doSignOut are still defined');
 t(strpos(rd("$root/public/js/portal-card.js"), 'eidFlip') !== false, 'the premium card flip (portal-card.js) is untouched');

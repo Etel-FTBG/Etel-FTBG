@@ -191,6 +191,8 @@ jobs:
         run: php EtelId/tests/premium_m2b_unit.php
       - name: EtelId Premium M3 dead old member screens removed unit test
         run: php EtelId/tests/premium_m3_unit.php
+      - name: EtelId Premium A1 Admin tools page and admin dialog look unit test
+        run: php EtelId/tests/premium_a1_unit.php
 
   etelpay:
     runs-on: ubuntu-latest

@@ -1,7 +1,7 @@
 /* Etel-ID "My NFC card" page and the Add-to-home-screen card (Premium v2, M2 part 2). Flat colours, no motion. */
 .eid-nfcm-view{display:none}
 html[data-eid-view="nfc"] .eid-nfcm-view{display:block}
-html[data-eid-view="nfc"] #eid-home,html[data-eid-view="nfc"] #eid-more{display:none}
+html[data-eid-view="nfc"] #eid-home{display:none}
 .eid-nfcm-view [hidden],.eid-a2 [hidden]{display:none!important}
 .eid-nfcm-view .eid-nm-state{margin:0;padding:18px 4px;text-align:center;font-size:14px;color:var(--eh-t2)}
 .eid-nfcm-view .eid-nm-card{padding:12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s)}

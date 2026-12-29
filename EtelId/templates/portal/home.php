@@ -91,6 +91,10 @@ foreach ( $more_apps as $h_ma ) {
     </div>
   </section>
 
+  <?php if ( $is_admin || EtelID_Staff::console_access( $member ) ) : ?>
+  <a class="eid-mc-acc" href="#admin" onclick="return eidView('admin')"><span class="eid-sec-ic"><?php echo EtelID_UI::icon( 'sliders' ); ?></span><span class="eid-sec-tx"><b>Admin tools</b><span><?php echo $is_admin ? 'Members, NFC, pages, updater and more' : 'Etel-ID Console'; ?></span></span><?php echo EtelID_UI::icon( 'right' ); ?></a>
+  <?php endif; ?>
+
   <section class="eid-home-nfc" id="eid-nfc">
     <span class="eid-home-nfc-ic"><?php echo EtelID_UI::icon( 'idcard' ); ?></span>
     <div class="eid-home-nfc-tx">

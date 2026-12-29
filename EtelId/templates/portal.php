@@ -80,60 +80,6 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
   grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
   gap:10px;margin-bottom:24px;
 }
-.p-action{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:9px;padding:18px 10px;
-  background:rgba(255,255,255,.07);
-  border:1.5px solid rgba(212,175,55,.25);
-  border-radius:14px;cursor:pointer;text-decoration:none;
-  transition:all .25s cubic-bezier(.22,.68,0,1.2);
-  backdrop-filter:blur(8px);
-  position:relative;overflow:hidden;
-}
-.p-action::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(135deg,transparent,rgba(212,175,55,.07));
-  opacity:0;transition:opacity .2s;
-}
-.p-action:hover{
-  transform:translateY(-4px) scale(1.03);
-  border-color:rgba(212,175,55,.55);
-  background:rgba(255,255,255,.12);
-  box-shadow:0 8px 28px rgba(80,40,0,.28),0 0 0 1px rgba(212,175,55,.2);
-  text-decoration:none;
-}
-.p-action:hover::before{opacity:1;}
-.p-action:active{transform:translateY(-1px) scale(1.00);}
-.p-action-icon{
-  width:46px;height:46px;border-radius:13px;
-  background:linear-gradient(135deg,var(--g8),var(--g6));
-  display:flex;align-items:center;justify-content:center;
-  font-size:20px;
-  box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12);
-  transition:transform .2s;
-}
-.p-action:hover .p-action-icon{transform:scale(1.1) rotate(4deg);}
-/* Real coin/badge logos: contain, never cropped. */
-.p-action-icon.logo-icon{background:none;box-shadow:none;padding:1px;}
-.p-action-icon.logo-icon img{width:100%;height:100%;object-fit:contain;border-radius:10px;}
-.p-action-lbl{
-  font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
-  color:var(--g2);letter-spacing:.3px;text-align:center;line-height:1.2;
-}
-/* Admin tools divider */
-.p-admin-divider{
-  grid-column:1/-1;
-  padding-top:10px;margin-top:2px;
-  border-top:1px solid rgba(212,175,55,.18);
-}
-.p-admin-label{
-  font-family:'Outfit',sans-serif;font-size:13px;
-  color:rgba(212,175,55,.4);letter-spacing:2.5px;text-transform:uppercase;
-  margin-bottom:10px;display:block;
-}
-.p-admin-grid{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;
-}
 .p-action.admin{border-color:rgba(34,197,94,.22);background:rgba(34,197,94,.06);}
 .p-action.admin:hover{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.1);}
 .p-action.admin .p-action-icon{background:linear-gradient(135deg,#166534,#15803d);}
@@ -428,112 +374,8 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">
 
-  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; include ETELID_PATH . 'templates/portal/emergency.php'; include ETELID_PATH . 'templates/portal/lost.php'; include ETELID_PATH . 'templates/portal/accounts.php'; include ETELID_PATH . 'templates/portal/nfcmanage.php'; include ETELID_PATH . 'templates/portal/secflows.php'; ?>
+  <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; include ETELID_PATH . 'templates/portal/emergency.php'; include ETELID_PATH . 'templates/portal/lost.php'; include ETELID_PATH . 'templates/portal/accounts.php'; include ETELID_PATH . 'templates/portal/nfcmanage.php'; include ETELID_PATH . 'templates/portal/admin.php'; include ETELID_PATH . 'templates/portal/secflows.php'; ?>
 
-  <?php if ( $is_admin || EtelID_Staff::console_access( $member ) ) : /* members have no tools left here: everything moved into the premium pages (M1 to M3) */ ?>
-  <details class="eid-more" id="eid-more"><summary>More tools</summary>
-
-  <!-- ════ ACTION BUTTONS ════ -->
-  <div class="p-actions">
-    <?php if ( ! $is_admin && EtelID_Staff::console_access( $member ) ): ?>
-    <div class="p-admin-divider">
-      <span class="p-admin-label">Staff</span>
-      <div class="p-admin-grid" style="margin-bottom:14px">
-        <a href="<?php echo esc_url(home_url('/console/')); ?>" class="p-action admin console">
-          <div class="p-action-icon">&#128737;</div>
-          <span class="p-action-lbl">Etel-ID Console</span>
-        </a>
-      </div>
-    </div>
-    <?php endif; ?>
-
-    <?php if ($is_admin): ?>
-    <div class="p-admin-divider">
-      <span class="p-admin-label">Admin consoles</span>
-      <div class="p-admin-grid" style="margin-bottom:14px">
-        <a href="<?php echo esc_url(home_url('/console/')); ?>" class="p-action admin console">
-          <div class="p-action-icon">🛡️</div>
-          <span class="p-action-lbl">Etel-ID Console</span>
-        </a>
-        <a href="<?php echo esc_url(admin_url('admin.php?page=etel-id')); ?>" class="p-action admin console">
-          <div class="p-action-icon">🧱</div>
-          <span class="p-action-lbl">WordPress Admin</span>
-        </a>
-        <a href="<?php echo esc_url('/admin'); ?>" class="p-action admin console">
-          <div class="p-action-icon">🏢</div>
-          <span class="p-action-lbl">Group Admin</span>
-        </a>
-        <a href="<?php echo esc_url( etelid_sites_root() . '/delivery/admin.html' ); ?>" class="p-action admin console">
-          <div class="p-action-icon">🚚</div>
-          <span class="p-action-lbl">Delivery Admin</span>
-        </a>
-        <a href="<?php echo esc_url( etelid_sites_root() . '/EtelGroup/investors/admin.html' ); ?>" class="p-action admin console">
-          <div class="p-action-icon">🤝</div>
-          <span class="p-action-lbl">Investor Admin</span>
-        </a>
-      </div>
-      <span class="p-admin-label">Admin Tools</span>
-      <div class="p-admin-grid">
-        <a href="#" onclick="openFaydaModal(event)" class="p-action admin">
-          <div class="p-action-icon">🪪</div>
-          <span class="p-action-lbl">Fayda Register</span>
-        </a>
-        <a href="#" onclick="openMembersModal(event)" class="p-action admin">
-          <div class="p-action-icon">👥</div>
-          <span class="p-action-lbl">Members</span>
-        </a>
-        <a href="#" onclick="openNfcModal(event)" class="p-action admin">
-          <div class="p-action-icon">📡</div>
-          <span class="p-action-lbl">Write NFC Card</span>
-        </a>
-        <a href="#" onclick="openUpdaterModal(event)" class="p-action admin">
-          <div class="p-action-icon">🔄</div>
-          <span class="p-action-lbl">Updater</span>
-        </a>
-        <a href="#" onclick="openBrandingModal(event)" class="p-action admin">
-          <div class="p-action-icon">🎨</div>
-          <span class="p-action-lbl">Theme</span>
-        </a>
-        <a href="#" onclick="openPagesModal(event,'new')" class="p-action admin">
-          <div class="p-action-icon">📄</div>
-          <span class="p-action-lbl">New Page</span>
-        </a>
-        <a href="#" onclick="openMenusModal(event)" class="p-action admin">
-          <div class="p-action-icon">📋</div>
-          <span class="p-action-lbl">Menus</span>
-        </a>
-        <a href="#" onclick="openMediaModal(event)" class="p-action admin">
-          <div class="p-action-icon">🖼</div>
-          <span class="p-action-lbl">Media</span>
-        </a>
-        <a href="#" onclick="openPagesModal(event,'list')" class="p-action admin">
-          <div class="p-action-icon">📑</div>
-          <span class="p-action-lbl">Pages</span>
-        </a>
-        <a href="#" onclick="openResetPwModal(event)" class="p-action admin">
-          <div class="p-action-icon">🔑</div>
-          <span class="p-action-lbl">Reset PW</span>
-        </a>
-        <a href="#" onclick="openCompanyRolesModal(event)" class="p-action admin">
-          <div class="p-action-icon">🏢</div>
-          <span class="p-action-lbl">Company Roles</span>
-        </a>
-        <a href="#" onclick="openBiometricCenterModal(event)" class="p-action admin">
-          <div class="p-action-icon">🔏</div>
-          <span class="p-action-lbl">Biometric Center</span>
-        </a>
-
-        <a href="#" onclick="openEidDiag(event)" class="p-action admin">
-          <div class="p-action-icon">🔬</div>
-          <span class="p-action-lbl">Diagnostics</span>
-        </a>
-      </div>
-    </div>
-    <?php endif; ?>
-  </div>
-
-  </details><!-- /eid-more -->
-  <?php endif; ?>
 
   <div class="p-footer">
     <?php echo esc_html($org_name); ?> · ኢትኤል ቡድን · <?php echo esc_html( EtelID_Labels::site( get_option('etelid_org_website','etel.et') ) ); ?>
@@ -614,22 +456,23 @@ function renderPlatformLogosGrid() {
     Object.keys(group).forEach(function (key) {
       var meta = group[key];
       var tile = document.createElement('div');
-      tile.style.cssText = 'border:1px solid rgba(212,175,55,.22);border-radius:10px;padding:10px;text-align:center;background:rgba(212,175,55,.04);';
+      tile.className = 'eap-item eap-logo';
 
       var preview = document.createElement('div');
-      preview.style.cssText = 'width:44px;height:44px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-family:Outfit,sans-serif;font-weight:800;font-size:13px;color:#fff;overflow:hidden;' + (meta.logo ? '' : ('background:' + meta.color + ';'));
-      preview.innerHTML = meta.logo ? ('<img src="' + meta.logo.replace(/"/g,'&quot;') + '" style="width:100%;height:100%;object-fit:cover;">') : meta.mono;
+      preview.className = 'eap-badge';
+      if (!meta.logo && meta.color) preview.style.background = meta.color;
+      if (meta.logo) { var im = document.createElement('img'); im.src = meta.logo; im.alt = ''; preview.appendChild(im); } else { preview.textContent = meta.mono; }
       tile.appendChild(preview);
 
       var lbl = document.createElement('div');
-      lbl.style.cssText = 'font-size:13px;color:var(--g2);font-weight:700;margin-bottom:8px;';
+      lbl.className = 'eap-t eap-logo-lbl';
       lbl.textContent = meta.label;
       tile.appendChild(lbl);
 
       var fileInput = document.createElement('input');
       fileInput.type = 'file';
       fileInput.accept = 'image/*';
-      fileInput.style.display = 'none';
+      fileInput.hidden = true;
       fileInput.addEventListener('change', function () {
         if (fileInput.files && fileInput.files[0]) uploadPlatformLogo(type, key, fileInput.files[0]);
       });
@@ -637,8 +480,7 @@ function renderPlatformLogosGrid() {
 
       var upBtn = document.createElement('button');
       upBtn.type = 'button';
-      upBtn.className = 'p-flip-btn';
-      upBtn.style.cssText = 'width:100%;justify-content:center;font-size:13px;padding:6px 8px;margin-bottom:4px;';
+      upBtn.className = 'eap-btn-ghost eap-wfull';
       upBtn.textContent = meta.logo ? 'Replace' : 'Upload';
       upBtn.addEventListener('click', function () { fileInput.click(); });
       tile.appendChild(upBtn);
@@ -646,8 +488,7 @@ function renderPlatformLogosGrid() {
       if (meta.logo) {
         var rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'p-flip-btn';
-        rmBtn.style.cssText = 'width:100%;justify-content:center;font-size:13px;padding:6px 8px;color:#ef9a9a;border-color:rgba(239,68,68,.35);';
+        rmBtn.className = 'eap-btn-danger eap-wfull';
         rmBtn.textContent = 'Remove';
         rmBtn.addEventListener('click', function () { removePlatformLogo(type, key); });
         tile.appendChild(rmBtn);
@@ -1488,8 +1329,6 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 
 <!-- ══ Etel Admin Panels (Members / Pages / Media / Menus / Branding / Reset PW) ══ -->
 <style>
-.eap-modal{display:none;position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;}
-.eap-box{position:relative;overflow-x:hidden;overflow-y:auto;border-radius:16px;width:min(96vw,760px);max-height:92vh;box-shadow:0 24px 80px rgba(0,0,0,.8);}
 .eid-gold-box{
   position:relative;overflow-x:hidden;
   background:
@@ -1507,39 +1346,13 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
   content:'';position:absolute;top:3px;right:8px;bottom:0;width:4px;z-index:3;pointer-events:none;opacity:.4;
   background:linear-gradient(180deg,#D4AF37 0%,#F5E6A3 20%,#A07820 40%,#D4AF37 60%,#F5E6A3 80%,#A07820 100%);
 }
-.eap-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(212,175,55,.15);position:sticky;top:0;background:linear-gradient(165deg,#130d05 0%,#0a0703 100%);z-index:2;}
-.eap-title{font-size:16px;font-weight:700;color:#D4AF37;}
-.eap-sub{font-size:13px;color:#666;margin-top:2px;}
-.eap-close{background:none;border:1px solid #333;color:#888;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;}
-.eap-body{padding:20px;}
-.eap-field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
-.eap-field label{font-size:13px;color:#998;text-transform:uppercase;letter-spacing:.04em;}
-.eap-input{background:#111;border:1px solid #2a2a2a;color:#e8e2d4;border-radius:7px;padding:9px 10px;font-size:13px;width:100%;box-sizing:border-box;font-family:inherit;}
-.eap-input:focus{outline:none;border-color:#D4AF37;}
-.eap-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.eap-btn-gold{padding:10px 16px;border-radius:8px;border:none;background:linear-gradient(135deg,#C8960C,#D4AF37);color:#0d0d0d;font-weight:700;font-size:13px;cursor:pointer;}
-.eap-btn-ghost{padding:10px 16px;border-radius:8px;border:1px solid #333;background:none;color:#cbb;font-size:13px;cursor:pointer;}
-.eap-btn-danger{padding:10px 16px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.08);color:#ef9a9a;font-size:13px;cursor:pointer;}
-.eap-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
-.eap-tab{padding:7px 14px;border-radius:7px;border:1px solid #2a2a2a;background:#111;color:#998;font-size:13px;cursor:pointer;}
-.eap-tab.active{border-color:#D4AF37;color:#D4AF37;background:rgba(212,175,55,.08);}
-.eap-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(212,175,55,.08);font-size:13px;cursor:pointer;}
-.eap-row:hover{background:rgba(212,175,55,.04);}
-.eap-pill{font-size:13px;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.03em;}
-.eap-pill.active{background:rgba(34,197,94,.15);color:#6ee7a0;}
-.eap-pill.suspended{background:rgba(239,68,68,.15);color:#ef9a9a;}
-.eap-pill.expired,.eap-pill.revoked{background:rgba(150,150,150,.15);color:#aaa;}
-.eap-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;}
-.eap-media-item{position:relative;border:1px solid #2a2a2a;border-radius:8px;overflow:hidden;aspect-ratio:1/1;background:#111;}
-.eap-media-item img{width:100%;height:100%;object-fit:cover;}
-.eap-media-del{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);color:#ef9a9a;border:none;border-radius:5px;font-size:13px;padding:2px 6px;cursor:pointer;}
 </style>
 
 <!-- ── Members Controller ── -->
 <div id="eap-members-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box" style="width:min(98vw,1180px);max-height:96vh;">
+  <div class="eap-box eap-w-xl">
     <div class="eap-head">
-      <div><div class="eap-title">👥 Members Controller</div><div class="eap-sub">Cross-system member directory — EtelID, EtelPay, Delivery &amp; Ride</div></div>
+      <div><div class="eap-title">Members Controller</div><div class="eap-sub">Cross-system member directory — EtelID, EtelPay, Delivery &amp; Ride</div></div>
       <button class="eap-close" onclick="closeMembersModal()">✕</button>
     </div>
     <div class="eap-body" style="padding:16px;">
@@ -1569,11 +1382,11 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
       </div>
       <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
         <div style="flex:1 1 320px;min-width:280px;max-width:420px;">
-          <div id="eap-mem-list" style="max-height:64vh;overflow-y:auto;border:1px solid rgba(212,175,55,.12);border-radius:8px;"><div style="color:#666;font-size:13px;padding:14px;">Loading…</div></div>
+          <div class="eap-panel" id="eap-mem-list" style="max-height:64vh;overflow-y:auto;border-radius:8px;"><div class="eap-m" style="font-size:13px;padding:14px;">Loading…</div></div>
           <div id="eap-mem-pager" style="display:flex;justify-content:center;gap:10px;margin-top:12px;"></div>
         </div>
-        <div id="eap-mem-detail" style="flex:2 1 460px;min-width:300px;max-height:74vh;overflow-y:auto;border:1px solid rgba(212,175,55,.12);border-radius:8px;padding:16px;">
-          <div style="color:#666;font-size:13px;text-align:center;padding:40px 20px;">← Select a member from the list to view full details</div>
+        <div class="eap-panel" id="eap-mem-detail" style="flex:2 1 460px;min-width:300px;max-height:74vh;overflow-y:auto;border-radius:8px;padding:16px;">
+          <div class="eap-m" style="font-size:13px;text-align:center;padding:40px 20px;">← Select a member from the list to view full details</div>
         </div>
       </div>
     </div>
@@ -1583,9 +1396,9 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 <!-- ── Device Biometric Registration (Face ID / Touch ID / fingerprint) ── -->
 <!-- ── Biometric Center ── -->
 <div id="eap-biometric-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box" style="width:min(98vw,900px);max-height:96vh;">
+  <div class="eap-box eap-w-lg">
     <div class="eap-head">
-      <div><div class="eap-title">🔏 Biometric Center</div><div class="eap-sub">Real device biometric (WebAuthn) status &amp; physical NFC card linking — no fake data, everything here reflects an actual registered device or card</div></div>
+      <div><div class="eap-title">Biometric Center</div><div class="eap-sub">Real device biometric (WebAuthn) status &amp; physical NFC card linking — no fake data, everything here reflects an actual registered device or card</div></div>
       <button class="eap-close" onclick="closeBiometricCenterModal()">✕</button>
     </div>
     <div class="eap-body" style="padding:16px;">
@@ -1594,7 +1407,7 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
         <button class="eap-btn-gold" onclick="eapBioSearch()">Search</button>
       </div>
       <div id="eap-bio-search-results" style="margin-bottom:16px;"></div>
-      <div id="eap-bio-detail"><div style="color:#666;font-size:13px;padding:14px;text-align:center;">Search for a member to view their biometric enrollment.</div></div>
+      <div id="eap-bio-detail"><div class="eap-m" style="font-size:13px;padding:14px;text-align:center;">Search for a member to view their biometric enrollment.</div></div>
     </div>
   </div>
 </div>
@@ -1602,22 +1415,22 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 <!-- ── Platform Logos (admin-only: one real logo image per social/bank
      platform, used on every member's NFC card from then on) ── -->
 <div id="eap-platform-logos-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box" style="width:min(98vw,760px);max-height:96vh;">
+  <div class="eap-box">
     <div class="eap-head">
-      <div><div class="eap-title">🖼 Platform Logos</div><div class="eap-sub">Upload one real logo per platform - it replaces the color badge on every member's card, everywhere, instantly.</div></div>
+      <div><div class="eap-title">Platform Logos</div><div class="eap-sub">Upload one real logo per platform - it replaces the color badge on every member's card, everywhere, instantly.</div></div>
       <button class="eap-close" onclick="closePlatformLogosModal()">✕</button>
     </div>
     <div class="eap-body" style="padding:16px;">
-      <div id="p-logos-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">Loading...</div>
+      <div id="p-logos-grid" class="eap-logo-grid">Loading...</div>
     </div>
   </div>
 </div>
 
 <!-- ── Company Roles ── -->
 <div id="eap-company-roles-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box" style="width:min(98vw,1080px);max-height:96vh;">
+  <div class="eap-box eap-w-xl">
     <div class="eap-head">
-      <div><div class="eap-title">🏢 Company Roles</div><div class="eap-sub">Set who is admin/owner for each project — that's who receives payments and payouts via ኢE Pay</div></div>
+      <div><div class="eap-title">Company Roles</div><div class="eap-sub">Set who is admin/owner for each project — that's who receives payments and payouts via ኢE Pay</div></div>
       <button class="eap-close" onclick="closeCompanyRolesModal()">✕</button>
     </div>
     <div class="eap-body" style="padding:16px;">
@@ -1644,16 +1457,16 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
         <button class="eap-btn-gold" onclick="eapCrSet()">Save</button>
       </div>
       <div id="eap-cr-msg" style="font-size:13px;margin-bottom:12px;"></div>
-      <div id="eap-cr-list" style="max-height:56vh;overflow-y:auto;"><div style="color:#666;font-size:13px;padding:14px;">Loading…</div></div>
+      <div id="eap-cr-list" style="max-height:56vh;overflow-y:auto;"><div class="eap-m" style="font-size:13px;padding:14px;">Loading…</div></div>
     </div>
   </div>
 </div>
 
 <!-- ── Pages Manager ── -->
 <div id="eap-pages-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box">
+  <div class="eap-box">
     <div class="eap-head">
-      <div><div class="eap-title">📑 Pages</div><div class="eap-sub">Create and edit WordPress pages without leaving the portal</div></div>
+      <div><div class="eap-title">Pages</div><div class="eap-sub">Create and edit WordPress pages without leaving the portal</div></div>
       <button class="eap-close" onclick="closePagesModal()">✕</button>
     </div>
     <div class="eap-body">
@@ -1661,7 +1474,7 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
         <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
           <button class="eap-btn-gold" onclick="eapPageEdit(0)">+ New Page</button>
         </div>
-        <div id="eap-pages-list"><div style="color:#666;font-size:13px;">Loading…</div></div>
+        <div id="eap-pages-list"><div class="eap-m" style="font-size:13px;">Loading…</div></div>
       </div>
       <div id="eap-pages-edit-view" style="display:none;">
         <input type="hidden" id="eap-page-id" value="0">
@@ -1686,27 +1499,27 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 
 <!-- ── Media Manager ── -->
 <div id="eap-media-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box">
+  <div class="eap-box">
     <div class="eap-head">
-      <div><div class="eap-title">🖼 Media Library</div><div class="eap-sub">Upload and manage images &amp; files</div></div>
+      <div><div class="eap-title">Media Library</div><div class="eap-sub">Upload and manage images &amp; files</div></div>
       <button class="eap-close" onclick="closeMediaModal()">✕</button>
     </div>
     <div class="eap-body">
       <div style="margin-bottom:14px;">
         <input type="file" id="eap-media-file" style="display:none;" onchange="eapMediaUpload()">
         <button class="eap-btn-gold" onclick="document.getElementById('eap-media-file').click()">⬆ Upload File</button>
-        <span id="eap-media-msg" style="margin-left:10px;font-size:13px;color:#D4AF37;"></span>
+        <span class="eap-g" id="eap-media-msg" style="margin-left:10px;font-size:13px;"></span>
       </div>
-      <div id="eap-media-grid" class="eap-media-grid"><div style="color:#666;font-size:13px;">Loading…</div></div>
+      <div id="eap-media-grid" class="eap-media-grid"><div class="eap-m" style="font-size:13px;">Loading…</div></div>
     </div>
   </div>
 </div>
 
 <!-- ── Menus Manager ── -->
 <div id="eap-menus-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box">
+  <div class="eap-box">
     <div class="eap-head">
-      <div><div class="eap-title">📋 Menus</div><div class="eap-sub">Edit navigation menu items, order, and links</div></div>
+      <div><div class="eap-title">Menus</div><div class="eap-sub">Edit navigation menu items, order, and links</div></div>
       <button class="eap-close" onclick="closeMenusModal()">✕</button>
     </div>
     <div class="eap-body">
@@ -1725,9 +1538,9 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 
 <!-- ── Branding (Theme) ── -->
 <div id="eap-branding-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box">
+  <div class="eap-box">
     <div class="eap-head">
-      <div><div class="eap-title">🎨 Theme &amp; Branding</div><div class="eap-sub">Site identity and the gold/dark design-system accent — not the full WP Customizer</div></div>
+      <div><div class="eap-title">Theme &amp; Branding</div><div class="eap-sub">Site identity and the gold/dark design-system accent — not the full WP Customizer</div></div>
       <button class="eap-close" onclick="closeBrandingModal()">✕</button>
     </div>
     <div class="eap-body">
@@ -1755,9 +1568,9 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 
 <!-- ── Reset Password ── -->
 <div id="eap-resetpw-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box" style="width:min(96vw,460px);">
+  <div class="eap-box eap-w-sm">
     <div class="eap-head">
-      <div><div class="eap-title">🔑 Reset Password</div><div class="eap-sub">Set a new login password for any member</div></div>
+      <div><div class="eap-title">Reset Password</div><div class="eap-sub">Set a new login password for any member</div></div>
       <button class="eap-close" onclick="closeResetPwModal()">✕</button>
     </div>
     <div class="eap-body">
@@ -1768,9 +1581,9 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
         </div>
       </div>
       <div id="eap-rp-results"></div>
-      <div id="eap-rp-form" style="display:none;margin-top:14px;border-top:1px solid rgba(212,175,55,.15);padding-top:14px;">
+      <div class="eap-bt" id="eap-rp-form" style="display:none;margin-top:14px;padding-top:14px;">
         <input type="hidden" id="eap-rp-id">
-        <div id="eap-rp-who" style="font-size:13px;color:#D4AF37;margin-bottom:10px;"></div>
+        <div class="eap-g" id="eap-rp-who" style="font-size:13px;margin-bottom:10px;"></div>
         <div class="eap-field"><label>New Password</label><input type="password" id="eap-rp-pass" class="eap-input" placeholder="Min 6 characters"></div>
         <div class="eap-field"><label>Confirm Password</label><input type="password" id="eap-rp-confirm" class="eap-input"></div>
         <button class="eap-btn-gold" onclick="eapRpSubmit()">Set Password</button>
@@ -1782,9 +1595,9 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
 </div>
 
 <div id="eap-nfc-modal" class="eap-modal">
-  <div class="eap-box eid-gold-box" style="width:min(96vw,520px);max-height:92vh;">
+  <div class="eap-box eap-w-md">
     <div class="eap-head">
-      <div><div class="eap-title">📡 Write NFC Card</div><div class="eap-sub">Issue a tap-to-verify link onto a member's NFC tag</div></div>
+      <div><div class="eap-title">Write NFC Card</div><div class="eap-sub">Issue a tap-to-verify link onto a member's NFC tag</div></div>
       <button class="eap-close" onclick="closeNfcModal()">✕</button>
     </div>
     <div class="eap-body" style="padding:16px;">
@@ -1797,8 +1610,8 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
       </div>
       <div id="eap-nfc-results" style="margin-top:8px;max-height:240px;overflow-y:auto;"></div>
 
-      <div id="eap-nfc-selected" style="display:none;margin-top:16px;border-top:1px solid rgba(212,175,55,.15);padding-top:14px;">
-        <div style="font-size:13px;color:#D4AF37;margin-bottom:10px;">Selected: <strong id="eap-nfc-sel-name"></strong> (<span id="eap-nfc-sel-id"></span>)</div>
+      <div class="eap-bt" id="eap-nfc-selected" style="display:none;margin-top:16px;padding-top:14px;">
+        <div class="eap-g" style="font-size:13px;margin-bottom:10px;">Selected: <strong id="eap-nfc-sel-name"></strong> (<span id="eap-nfc-sel-id"></span>)</div>
 
         <div class="eap-field"><label>Profile URL</label>
           <div style="display:flex;gap:8px;">
@@ -1811,8 +1624,8 @@ document.getElementById('eid-fayda-modal').addEventListener('click', function(e)
           <a id="eap-nfc-test-link" href="#" target="_blank" class="eap-btn-ghost" style="text-decoration:none;">Open / Test on This Phone</a>
           <button class="eap-btn-gold" onclick="eapNfcWrite(event)">Write to NFC Tag</button>
         </div>
-        <div id="eap-nfc-status" style="font-size:13px;color:#F2CC6B;margin-top:10px;min-height:16px;"></div>
-        <div style="font-size:13px;color:#777;margin-top:8px;line-height:1.5;">
+        <div class="eap-g" id="eap-nfc-status" style="font-size:13px;margin-top:10px;min-height:16px;"></div>
+        <div class="eap-m" style="font-size:13px;margin-top:8px;line-height:1.5;">
           No physical tag yet? "Open / Test on This Phone" loads the exact page a tap will show later — confirms the link works before you buy NTAG213 cards.
         </div>
       </div>
