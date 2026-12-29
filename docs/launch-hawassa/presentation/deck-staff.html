@@ -1,0 +1,104 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ETEL: drive and earn in Hawassa</title>
+<style>
+@page{size:1920px 1080px;margin:0}
+@font-face{font-family:Outfit;font-weight:400;src:url(../../../delivery/fonts/outfit-400.woff2)}
+@font-face{font-family:Outfit;font-weight:700;src:url(../../../delivery/fonts/outfit-700.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:400;src:url(../../../delivery/fonts/noto-sans-ethiopic-400.woff2)}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:700;src:url(../../../delivery/fonts/noto-sans-ethiopic-700.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#061230;font-family:Outfit,"Noto Sans Ethiopic",sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;page-break-after:always;break-after:page;background:#061230}
+.slide>*{position:absolute}
+.slide svg.bg{left:0;top:0}
+.h{font-weight:700;letter-spacing:-.02em;line-height:1.06}
+.h b{color:#F6C22B}
+.sub{color:#C9D3EC;font-weight:400}
+.k{font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:#F6C22B;font-weight:700}
+.bul{display:flex;flex-direction:column;gap:30px}
+.bul div{display:flex;gap:22px;align-items:flex-start;font-size:46px;line-height:1.2;font-weight:400}
+.bul svg{flex:none;margin-top:6px}
+.card{border:2px solid rgba(246,194,43,.55);background:rgba(255,255,255,.05);border-radius:30px}
+.num{width:92px;height:92px;border-radius:50%;background:#F6C22B;color:#061230;font-weight:700;font-size:56px;display:flex;align-items:center;justify-content:center;flex:none}
+.row{display:flex;gap:34px;align-items:center;padding:0 40px}
+.row b{display:block;font-size:50px;line-height:1.1;font-weight:700}
+.row span{display:block;font-size:35px;line-height:1.25;color:#C9D3EC;margin-top:8px}
+.ph{padding:8px;border-radius:50px;background:#05080F;width:406px;height:860px;
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.2),0 0 0 3px rgba(5,8,15,.9),0 60px 70px -18px rgba(0,0,0,.7),0 22px 30px rgba(0,0,0,.4)}
+.ph img{display:block;width:390px;height:844px;border-radius:42px}
+.btn{background:#F6C22B;color:#061230;font-weight:700;text-align:center;border-radius:60px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.cap{font-size:38px;font-weight:700;text-align:center;line-height:1.15}
+.cap i{display:block;font-style:normal;font-weight:400;font-size:30px;color:#C9D3EC;margin-top:6px}
+.foot{font-size:22px;color:#8F9CC0}
+.pg{right:60px;bottom:34px;font-size:24px;color:#8F9CC0}
+.slogo{left:60px;bottom:26px;width:64px;height:64px;object-fit:contain}
+.blank{border:2px dashed rgba(246,194,43,.35);border-radius:24px}
+</style></head><body><div id="deck"></div>
+<script src="../showcase/qr.js"></script>
+<script>
+var Q=new URLSearchParams(location.search),L=Q.get('l')||'en';
+var CHK='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F6C22B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var LOGO='../../../EtelGroup/icons/brand/etel-group-master.webp',SC='../showcase/screens/';
+var ROLES={"en": ["Operations Manager", "Dispatcher", "Customer Support", "Call Center Agent", "Ride Manager", "Delivery Manager", "Driver Manager", "Courier Manager", "Field Agent Manager", "Shop (Service giver) Manager", "Finance Officer", "Safety / Traffic Officer", "Marketing Manager", "Reporting User (view only)"], "am": ["የሥራ ማስኬጃ ሥራ አስኪያጅ", "አስተላላፊ", "የደንበኛ ድጋፍ", "የጥሪ ማዕከል ሠራተኛ", "የጉዞ ሥራ አስኪያጅ", "የዴሊቨሪ ሥራ አስኪያጅ", "የአሽከርካሪ ሥራ አስኪያጅ", "የተላላኪ ሥራ አስኪያጅ", "የመስክ ወኪል ሥራ አስኪያጅ", "የሱቅ (አገልግሎት ሰጪ) ሥራ አስኪያጅ", "የፋይናንስ ኦፊሰር", "የደህንነት / ትራፊክ ኦፊሰር", "የማርኬቲንግ ሥራ አስኪያጅ", "ሪፖርት ተጠቃሚ (ማየት ብቻ)"]};
+var T={
+en:{s1:{k:'For ETEL staff',h:['ETEL Admin:','how we <b>work.</b>'],sub:'The control room for Delivery and Ride. For staff only.'},
+ s2:{k:'Roles',h:['Your role decides','what you <b>see.</b>'],lead:'ETEL has ready-made roles. You see and do only what your role needs.',foot:'Need more access? Ask your manager.'},
+ s3:{k:'Sign in',h:['Sign in','<b>safely.</b>'],b:['Every staff account uses two-step sign-in','You are signed out after some time without use','Never share your login with anyone']},
+ s4:{k:'The Dashboard',h:['Your <b>Dashboard.</b>'],b:['Live numbers for Hawassa','Needs your action: the most urgent work first','Live now: rides and orders happening now','System health at a glance']},
+ s5:{k:'Needs your action',h:['What <b>needs you</b>','first.'],c:[['SOS from a rider','Always open it first'],['Payments to confirm','Check that the amount matches'],['Drivers over the cash limit','Cash trips pause until they pay'],['Documents to check','Drivers and couriers waiting'],['Late orders','Orders over 45 minutes'],['Shops waiting for approval','New shops that applied']]},
+ s6:{k:'Support',h:['Helping <b>callers.</b>'],c:[['Book a ride by phone','Call Center Agents can book a ride for a caller'],['Cancel only early','A ride can be cancelled only before a driver accepts it'],['Orders and rides','Customer Support looks at orders and rides to help']]},
+ s7:{k:'People first',h:['Protect the','<b>people.</b>'],c:[['Private details','Phone numbers and licence photos are private'],['Demo accounts','Demo accounts see hidden phones and photos'],['Actions are recorded','What staff do is kept in a log'],['Ask first','If you are not sure, ask your manager']]},
+ s8:{k:'Money',h:['Money <b>rules.</b>'],c:[['Cash limit','Drivers over the cash limit cannot take cash trips until they pay'],['Payments to confirm','Compare each amount before you confirm'],['Finance Officer','Only finance roles can manage money pages']]},
+ s9:{h:['Questions? <b>Ask us.</b>'],q:'Ask your manager first. If it is urgent, call the support number.'},
+ note:'Screens show sample data.'},
+am:{s1:{k:'ለኢትኤል ሠራተኞች',h:['ኢትኤል አስተዳዳሪ፡','እንዴት <b>እንሠራለን።</b>'],sub:'የዴሊቨሪ እና ራይድ መቆጣጠሪያ ክፍል። ለሠራተኞች ብቻ።'},
+ s2:{k:'ሚናዎች',h:['ሚናዎ የሚያዩትን','<b>ይወስናል።</b>'],lead:'ኢትኤል ዝግጁ ሚናዎች አሉት። ሚናዎ የሚፈልገውን ብቻ ያያሉ እና ያደርጋሉ።',foot:'ተጨማሪ መብት ይፈልጋሉ? ሥራ አስኪያጅዎን ይጠይቁ።'},
+ s3:{k:'መግቢያ',h:['በደህና','<b>ይግቡ።</b>'],b:['እያንዳንዱ የሠራተኛ መለያ ባለ ሁለት ደረጃ መግቢያ ይጠቀማል','ለተወሰነ ጊዜ ካልተጠቀሙ ከመለያዎ ይወጣሉ','መግቢያዎን ለማንም አያጋሩ']},
+ s4:{k:'ዳሽቦርድ',h:['<b>ዳሽቦርድዎ።</b>'],b:['የሀዋሳ የቀጥታ ቁጥሮች','የእርስዎን እርምጃ የሚፈልጉ፡ ከሁሉም አስቸኳዩ መጀመሪያ','አሁን በቀጥታ፡ አሁን እየተካሄዱ ያሉ ጉዞዎች እና ትዕዛዞች','የሲስተሙ ጤና በጨረፍታ']},
+ s5:{k:'እርምጃ የሚፈልጉ',h:['<b>መጀመሪያ</b> የሚፈልጉዎት','ነገሮች።'],c:[['ከተሳፋሪ SOS','ሁልጊዜ መጀመሪያ ይክፈቱት'],['የሚረጋገጡ ክፍያዎች','መጠኑ እንደሚመሳሰል ያረጋግጡ'],['የጥሬ ገንዘብ ገደብ ያለፉ አሽከርካሪዎች','እስኪከፍሉ የጥሬ ገንዘብ ጉዞ ይቆማል'],['የሚመረመሩ ሰነዶች','የሚጠብቁ አሽከርካሪዎች እና ተላላኪዎች'],['የዘገዩ ትዕዛዞች','ከ45 ደቂቃ በላይ የሆኑ'],['ማረጋገጫ የሚጠብቁ ሱቆች','ያመለከቱ አዲስ ሱቆች']]},
+ s6:{k:'ድጋፍ',h:['ደዋዮችን <b>መርዳት።</b>'],c:[['በስልክ ጉዞ ማዘዝ','የጥሪ ማዕከል ሠራተኞች ለደዋይ ጉዞ ማዘዝ ይችላሉ'],['ቀድሞ ብቻ መሰረዝ','ጉዞ መሰረዝ የሚቻለው አሽከርካሪ ከመቀበሉ በፊት ብቻ ነው'],['ትዕዛዞች እና ጉዞዎች','የደንበኛ ድጋፍ ለመርዳት ትዕዛዞችን እና ጉዞዎችን ይመለከታል']]},
+ s7:{k:'ሰዎች መጀመሪያ',h:['ሰዎችን','<b>ይጠብቁ።</b>'],c:[['የግል ዝርዝሮች','የስልክ ቁጥሮች እና የመንጃ ፈቃድ ፎቶዎች የግል ናቸው'],['የሙከራ መለያዎች','የሙከራ መለያዎች የተደበቁ ስልኮችን እና ፎቶዎችን ያያሉ'],['እርምጃዎች ይመዘገባሉ','ሠራተኞች የሚያደርጉት በመዝገብ ይቀመጣል'],['መጀመሪያ ይጠይቁ','እርግጠኛ ካልሆኑ ሥራ አስኪያጅዎን ይጠይቁ']]},
+ s8:{k:'ገንዘብ',h:['የገንዘብ <b>ደንቦች።</b>'],c:[['የጥሬ ገንዘብ ገደብ','ገደቡን ያለፉ አሽከርካሪዎች እስኪከፍሉ የጥሬ ገንዘብ ጉዞ መውሰድ አይችሉም'],['የሚረጋገጡ ክፍያዎች','ከማረጋገጥዎ በፊት እያንዳንዱን መጠን ያወዳድሩ'],['የፋይናንስ ኦፊሰር','የገንዘብ ገጾችን ማስተዳደር የሚችሉት የፋይናንስ ሚናዎች ብቻ ናቸው']]},
+ s9:{h:['ጥያቄ አለዎት? <b>ይጠይቁን።</b>'],q:'መጀመሪያ ሥራ አስኪያጅዎን ይጠይቁ። አስቸኳይ ከሆነ ወደ ድጋፍ ቁጥሩ ይደውሉ።'},
+ note:'ማያ ገጾቹ ናሙና መረጃ ያሳያሉ።'}
+}[L];
+var HS=L==='am'?.84:1,N=0,out='';
+function bg(v){var s='<svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="g'+v+'" cx="'+(v%2?'70%':'30%')+'" cy="45%" r="80%"><stop offset="0" stop-color="#14306B"/><stop offset=".55" stop-color="#0A1B45"/><stop offset="1" stop-color="#040B1F"/></radialGradient><linearGradient id="l'+v+'" x1="0" x2="1"><stop offset="0" stop-color="#F6C22B" stop-opacity="0"/><stop offset=".5" stop-color="#F6C22B" stop-opacity=".7"/><stop offset="1" stop-color="#B8860B" stop-opacity="0"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g'+v+')"/>';
+ s+='<path d="M0 '+(860+v*6)+' H1920" stroke="#F6C22B" stroke-opacity=".4" stroke-width="1.5"/>';
+ for(var i=1;i<=4;i++)s+='<path d="M200 '+(860+i*i*9+8)+' H1720" stroke="url(#l'+v+')" stroke-width="1" opacity="'+(.5-i*.08)+'"/>';
+ s+='<path d="M-40 '+(300+v*20)+' C600 '+(160+v*10)+' 1200 '+(620)+' 1960 '+(260+v*15)+'" stroke="url(#l'+v+')" stroke-width="2" fill="none" opacity=".4"/></svg>';return s}
+function slide(inner,v,nologo){N++;out+='<div class="slide">'+bg(v||N)+inner+(nologo?'':'<img class="slogo" src="'+LOGO+'">')+'<div class="pg">'+N+' / '+(window.TOTAL||10)+'</div></div>'}
+function head(d,x,y,w,fs){return (d.k?'<div class="k" style="left:'+x+'px;top:'+(y-70)+'px">'+d.k+'</div>':'')+'<div class="h" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;font-size:'+fs*HS+'px">'+d.h.join('<br>')+'</div>'}
+function bullets(b,x,y,w,fs){return '<div class="bul" style="left:'+x+'px;top:'+y+'px;width:'+w+'px">'+b.map(function(t){return '<div style="font-size:'+(fs||46)*(L==='am'?.88:1)+'px">'+CHK+'<span>'+t+'</span></div>'}).join('')+'</div>'}
+function ph(name,cx,cy,s,r,z){return '<div class="ph" style="left:'+(cx-203)+'px;top:'+(cy-430)+'px;transform:scale('+s+') rotate('+r+'deg);z-index:'+z+'"><img src="'+SC+name+'.webp"></div>'}
+function fan(list,cx,cy,s){var o=[-1,0,1],sc=[.86,1,.86],r=[-5,0,5],h='';list.forEach(function(n,i){var a=Math.abs(o[i]);h+=ph(n,cx+o[i]*406*s*.86,cy+a*28,sc[i]*s,r[i],10-a)});return h}
+function steps(st,x,y,w,gap,hh){var h='';st.forEach(function(s,i){h+='<div class="card row" style="left:'+x+'px;top:'+(y+i*(hh+gap))+'px;width:'+w+'px;height:'+hh+'px"><div class="num">'+(i+1)+'</div><div><b style="font-size:'+50*(L==='am'?.82:1)+'px">'+s[0]+'</b><span style="font-size:'+35*(L==='am'?.86:1)+'px">'+s[1]+'</span></div></div>'});return h}
+
+function qrSvg(px){var M=window.QR_M,n=M.length,pad=2,u=px/(n+2*pad),r='';M.forEach(function(row,y){var x=0;while(x<n){if(row[x]==='1'){var x0=x;while(x<n&&row[x]==='1')x++;r+='<rect x="'+((x0+pad)*u)+'" y="'+((y+pad)*u)+'" width="'+((x-x0)*u+.4)+'" height="'+(u+.4)+'"/>'}else x++}});
+ return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 '+px+' '+px+'" style="display:block;flex:none;background:#fff;border-radius:'+px*.07+'px" fill="#061230" shape-rendering="crispEdges">'+r+'</svg>'}
+function contactBoxes(){var am=L==='am',l1=am?'ይቃኙ ወይም ይጎብኙ':'Scan or visit',l2=am?'ድጋፍ':'Support';
+ return '<div class="card" style="left:240px;top:690px;width:680px;height:230px;display:flex;align-items:center;gap:34px;padding:0 30px">'+qrSvg(180)+'<div><div style="font-size:30px;color:#C9D3EC">'+l1+'</div><div style="font-size:72px;font-weight:700;color:#F6C22B;line-height:1.1">etel.et</div></div></div>'+
+ '<div class="card" style="left:1000px;top:690px;width:680px;height:230px;padding:26px 40px"><div style="font-size:30px;color:#C9D3EC">'+l2+'</div><div style="font-size:60px;font-weight:700;line-height:1.15;margin-top:8px">0961 159 999<br>0989 184 444</div></div>'}
+var t=T;
+function wide(name,x,y,w,z){return '<div style="left:'+x+'px;top:'+y+'px;width:'+w+'px;padding:10px;border-radius:24px;background:#05080F;box-shadow:0 0 0 1.5px rgba(255,255,255,.2),0 50px 60px -18px rgba(0,0,0,.7),0 20px 28px rgba(0,0,0,.4);z-index:'+(z||5)+'"><img src="../showcase/screens/'+name+'.webp" style="display:block;width:100%;border-radius:14px"></div>'}
+function cardsGrid(c,x,y,w,h,cols,gap,fa,fb){var o='';c.forEach(function(s,i){var cw=(w-(cols-1)*gap)/cols;o+='<div class="card" style="left:'+(x+(i%cols)*(cw+gap))+'px;top:'+(y+Math.floor(i/cols)*(h+gap))+'px;width:'+cw+'px;height:'+h+'px;padding:26px 30px"><div style="font-size:'+fa*(L==='am'?.84:1)+'px;font-weight:700;color:#F6C22B;line-height:1.1">'+s[0]+'</div><div style="font-size:'+fb*(L==='am'?.86:1)+'px;color:#E6ECFA;margin-top:12px;line-height:1.28">'+s[1]+'</div></div>'});return o}
+function contactOne(){var am=L==='am',l2=am?'ድጋፍ':'Support';return '<div class="card" style="left:620px;top:690px;width:680px;height:230px;padding:26px 40px"><div style="font-size:30px;color:#C9D3EC">'+l2+'</div><div style="font-size:60px;font-weight:700;line-height:1.15;margin-top:8px">0961 159 999<br>0989 184 444</div></div>'}
+function title1(k,h,sub,x){return '<img src="'+LOGO+'" style="left:100px;top:90px;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">'+head({k:k,h:h},100,360,900,108)+'<div class="sub" style="left:100px;top:'+(L==='am'?700:690)+'px;width:760px;font-size:'+44*(L==='am'?.86:1)+'px;line-height:1.25">'+sub+'</div>'}
+function endSlide(h,btn,q,withQR){return '<img src="'+LOGO+'" style="left:885px;top:70px;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">'+head({h:h},0,260,1920,104).replace('class="h" style="left:0px','class="h" style="text-align:center;left:0px')+(btn?'<div class="btn" style="left:660px;top:520px;width:600px;height:120px;line-height:120px;font-size:'+54*(L==='am'?.86:1)+'px">'+btn+'</div>':'')+(withQR?contactBoxes():contactOne())+'<div class="sub" style="left:0;width:1920px;text-align:center;top:965px;font-size:'+40*(L==='am'?.86:1)+'px">'+q+'</div>'}
+window.TOTAL=9;
+function lead2(en,y){return '<div class="lead" style="left:100px;width:1500px;top:'+y+'px;font-size:'+36*(L==='am'?.86:1)+'px;color:#C9D3EC">'+en+'</div>'}
+function roleChips(){var R=ROLES[L==='am'?'am':'en'],o='';R.forEach(function(r,i){var col=i%3,row=Math.floor(i/3),w=560;o+='<div class="card" style="left:'+(100+col*580)+'px;top:'+(500+row*96)+'px;width:'+w+'px;height:82px;display:flex;align-items:center;padding:0 24px;font-size:'+31*(L==='am'?.84:1)+'px;font-weight:700;line-height:1.15">'+r+'</div>'});return o}
+
+slide(title1(t.s1.k,t.s1.h,t.s1.sub).replace('left:100px;top:90px;width:150px;height:150px','left:100px;top:90px;width:150px;height:150px')+wide('admin-dash',930,300,900,5),1,1);
+slide(head(t.s2,100,200,1100,80)+lead2(t.s2.lead,395)+roleChips()+'<div class="foot" style="left:150px;top:1010px;font-size:30px;color:#C9D3EC">'+t.s2.foot+'</div>');
+slide(head(t.s3,100,230,900,100)+bullets(t.s3.b,100,540,860,42)+'<div class="card" style="left:1140px;top:300px;width:680px;height:560px;padding:50px 50px"><div style="font-size:'+46*(L==='am'?.84:1)+'px;font-weight:700;color:#F6C22B;line-height:1.1">'+(L==='am'?'ሁለት ደረጃ':'Two steps')+'</div><div style="font-size:'+190+'px;font-weight:700;line-height:1.1;margin-top:14px">2</div><div style="font-size:'+34*(L==='am'?.86:1)+'px;color:#E6ECFA;margin-top:10px;line-height:1.3">'+(L==='am'?'የይለፍ ቃል እና ኮድ፣ እያንዳንዱ ጊዜ።':'Password and code, every time.')+'</div></div>');
+slide(head(t.s4,100,230,780,76)+bullets(t.s4.b,100,400,740,36)+wide('admin-dash',880,250,960,5)+'<div class="foot" style="left:150px;top:1010px">'+t.note+'</div>');
+slide(head(t.s5,100,170,1500,76)+cardsGrid(t.s5.c,100,400,1720,215,3,30,40,30));
+slide(head(t.s6,100,230,1000,100)+cardsGrid(t.s6.c,100,470,1720,330,3,30,46,33));
+slide(head(t.s7,100,230,1000,100)+cardsGrid(t.s7.c,100,470,1720,220,2,30,44,32));
+slide(head(t.s8,100,230,1000,100)+cardsGrid(t.s8.c,100,470,1720,330,3,30,46,33));
+slide(endSlide(t.s9.h,'',t.s9.q,false),0,1);
+
+document.getElementById('deck').innerHTML=out;
+document.fonts.ready.then(function(){var im=[].slice.call(document.images),k=0;im.forEach(function(i){if(i.complete)k++;else i.onload=i.onerror=function(){if(++k===im.length)document.title='ready'}});if(k===im.length)document.title='ready'});
+</script></body></html>

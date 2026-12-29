@@ -1,8 +1,8 @@
 # ETEL showcase posters (Hawassa launch)
 
-Direction A "Navy night", slogan "Hawassa moves with ETEL." 5 posters x 2 languages x 4 sizes = 40 files.
+Direction A "Navy night", slogan "Hawassa moves with ETEL." 8 posters x 2 languages x 4 sizes = 64 files.
 
-- Posters: `ride`, `delivery`, `driver`, `agent`, `shop`. Languages: `en`, `am` (Amharic is a DRAFT for a native speaker).
+- Posters: `ride`, `delivery`, `driver`, `agent`, `shop`, `courier`, `customer`, `staff` (staff = recruitment, roles still to be confirmed). A service giver is a shop, so `shop` is also for service givers. Languages: `en`, `am` (Amharic is a DRAFT for a native speaker).
 - Sizes: 1080x1920, 1080x1350, 1200x630 (PNG) and A3 print with 3 mm bleed (PDF, 303 x 426 mm, TrimBox set).
 - Page: `poster.html?p=<poster>&l=<en|am>&s=<p|f|l|a>`. Text and screens are listed at the top of its script.
 - Screens: `screens/*.webp`, rendered from `docs/phase2-mockups` (Ride in gold, star ratings removed).

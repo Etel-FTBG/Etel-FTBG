@@ -2,13 +2,13 @@
 const {chromium}=require('playwright');const path=require('path');
 const SZ={p:[1080,1920],f:[1080,1350],l:[1200,630],a:[1212,1704]};
 (async()=>{const b=await chromium.launch();let bad=0,n=0;
-for(const p of ['ride','delivery','driver','agent','shop'])for(const l of ['en','am'])for(const s of ['p','f','l','a']){
+for(const p of ['ride','delivery','driver','agent','shop','courier','customer','staff'])for(const l of ['en','am'])for(const s of ['p','f','l','a']){
  const [w,h]=SZ[s];const pg=await b.newPage({viewport:{width:w,height:h}});
  await pg.goto('file://'+path.join(__dirname,'poster.html')+`?p=${p}&l=${l}&s=${s}`);
  await pg.waitForFunction(()=>document.title==='ready');
  const r=await pg.evaluate(([w,h])=>{const out=[];const R=e=>e.getBoundingClientRect();
   const T=[...document.querySelectorAll('.h,.sub,.btn,.bd div,.note,.logo,.contact')].map(e=>({n:e.className||e.tagName,r:R(e),t:e.textContent.slice(0,18)}));
-  const ph=[...document.querySelectorAll('.ph')].map(e=>R(e));
+  const ph=[...document.querySelectorAll('.ph,.pw')].map(e=>R(e));
   T.forEach(a=>{if(a.r.left<-1||a.r.top<-1||a.r.right>w+1||a.r.bottom>h+1)out.push('outside '+a.n+' '+a.t)});
   // text really inside its box (no wrap overflow)
   document.querySelectorAll('.h,.sub,.bd div,.btn').forEach(e=>{if(e.scrollWidth>e.clientWidth+1)out.push('overflow '+e.textContent.slice(0,15))});
