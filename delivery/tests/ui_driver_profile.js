@@ -61,7 +61,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
       t(tag + 'avatar shows the initials TM', L && L.av === 'TM');
       t(tag + '"Verified" shows when registered, and not the Finish registration row', L && (am ? /[\u1200-\u137f]/.test(L.ver) : L.ver === 'Verified') && !L.fin, JSON.stringify(L && [L.ver, L.fin]));
       t(tag + 'Rating 4.8, Trips 312, Priority +100', L && L.stats.join() === '4.8,312,+100', JSON.stringify(L && L.stats));
-      t(tag + 'vehicle card: bajaj picture, name "Bajaj", plate 3-B 45218, 64px+ tall, labelled', L && /vehicles\/bajaj\.png$/.test(L.vimg) && L.vname === 'Bajaj' && L.plate === '3-B 45218' && L.vh >= 64 && /Bajaj/.test(L.vlabel), JSON.stringify(L && [L.vimg, L.vname, L.plate, L.vh]));
+      t(tag + 'vehicle card: bajaj picture, name "Bajaj", plate 3-B 45218, 64px+ tall, labelled', L && /vehicles\/(app\/bajaj\.webp|bajaj\.png)$/.test(L.vimg) && L.vname === 'Bajaj' && L.plate === '3-B 45218' && L.vh >= 64 && /Bajaj/.test(L.vlabel), JSON.stringify(L && [L.vimg, L.vname, L.plate, L.vh]));
       const d = L && L.docs; const byk = k => d && d.filter(x => x.k === k)[0] || {};
       t(tag + 'four document rows (insurance, technical inspection, road fund, driving licence)', d && d.length === 4, JSON.stringify(d && d.length));
       t(tag + 'Insurance (ends in 20 days) is "Soon" with the end date and renew now', byk('insurance').cls && /warn/.test(byk('insurance').cls) && (am ? /[\u1200-\u137f]/.test(byk('insurance').badge) : byk('insurance').badge === 'Soon' && /renew now/.test(byk('insurance').sub)) && /\d{4}/.test(byk('insurance').sub), JSON.stringify(byk('insurance')));
