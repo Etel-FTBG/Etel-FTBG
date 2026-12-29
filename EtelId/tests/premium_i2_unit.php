@@ -82,7 +82,7 @@ t(strpos($myc, 'eidFlip()') !== false && strpos($myc, '$print_url') !== false &&
 t(strpos($prof, "home_url( '/profile/' )") !== false, 'Edit profile is on the Profile page');
 t(strpos($home, 'driver_app_url') !== false && strpos($home, 'rider_app_url') !== false && strpos($home, 'customer_app_url') !== false && strpos($home, '$more_apps') !== false, 'the app tiles live on the Home page');
 t(strpos($portal, 'eid-more') === false && strpos($portal, 'templates/portal/admin.php') !== false, 'the old "More tools" tile grid is gone (A1): the admin and staff get the Admin tools page instead');
-t(strpos($portal, 'openFaydaModal') !== false, 'the admin tools are still there (they move in A1 to A3)');
+t(strpos(rd("$root/templates/portal/admin.php"), 'openFaydaModal') !== false && strpos(rd("$root/public/js/portal-fayda.js"), 'openFaydaModal') !== false, 'the admin tools are still there (Admin tools page and the Fayda dialog)');
 t(filesize("$root/templates/portal.php") <= 168218, 'portal.php did not grow (' . filesize("$root/templates/portal.php") . ' <= 168218)');
 t(strpos(rd("$root/public/js/etelid-portal-pro.js"), 'p-hero') === false, 'old welcome hero removed (the new Home has the greeting)');
 
