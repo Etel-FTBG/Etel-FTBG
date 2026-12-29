@@ -1,0 +1,3 @@
+# Library files are only loaded by PHP, never opened from the web.
+Order allow,deny
+Deny from all

@@ -1,0 +1,14 @@
+{
+  "_comment": "Example only. The real AI services and keys are kept in the database, never in git.",
+  "providers": [
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "enabled": false,
+      "keys": [
+        { "id": "g000001", "label": "key1", "key": "PUT-YOUR-KEY-HERE", "model": "PUT-MODEL-NAME-HERE", "enabled": true }
+      ]
+    }
+  ],
+  "priority": ["gemini"]
+}

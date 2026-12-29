@@ -23,6 +23,35 @@ if (!defined('ETELAI_MEMORY_LIB')) {
         return DB_PREFIX . 'etelai_' . $t;
     }
 
+    // Makes the memory tables the first time (replaces the old install page).
+    function etelai_mem_ensure_tables($pdo) {
+        static $checked = false;
+        if ($checked) return;
+        $checked = true;
+        try {
+            $pdo->exec('CREATE TABLE IF NOT EXISTS `' . DB_PREFIX . 'etelai_facts` (
+                `id` INT(11) NOT NULL AUTO_INCREMENT, `member_id` INT(11) NOT NULL,
+                `fact_key` VARCHAR(64) NOT NULL, `fact_value` VARCHAR(500) NOT NULL,
+                `source` VARCHAR(20) NOT NULL DEFAULT \'stated\', `updated_at` DATETIME NOT NULL,
+                PRIMARY KEY (`id`), UNIQUE KEY `uq_member_fact` (`member_id`, `fact_key`), KEY `idx_member` (`member_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+            $pdo->exec('CREATE TABLE IF NOT EXISTS `' . DB_PREFIX . 'etelai_messages` (
+                `id` INT(11) NOT NULL AUTO_INCREMENT, `member_id` INT(11) NOT NULL,
+                `project` VARCHAR(40) NOT NULL DEFAULT \'unknown\', `role` VARCHAR(10) NOT NULL,
+                `content` TEXT NOT NULL, `created_at` DATETIME NOT NULL,
+                PRIMARY KEY (`id`), KEY `idx_member_time` (`member_id`, `created_at`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        } catch (Exception $e) { error_log('[ETEL AI] memory tables: ' . $e->getMessage()); }
+    }
+
+    // Does this chat belong to this member?
+    function etelai_conv_owned($pdo, $conversationId, $member_id) {
+        etelai_conv_ensure_table($pdo);
+        $s = $pdo->prepare('SELECT id FROM ' . etelai_conv_tbl() . ' WHERE id = ? AND member_id = ?');
+        $s->execute(array($conversationId, $member_id));
+        return (bool) $s->fetchColumn();
+    }
+
     // Wipes a member's conversation history (all projects) so they can
     // start completely fresh - used by the widget's "clear chat" button.
     // Deliberately does NOT touch etelai_facts (remembered facts like
@@ -41,6 +70,7 @@ if (!defined('ETELAI_MEMORY_LIB')) {
     // ---- Facts ------------------------------------------------
 
     function etelai_mem_get_facts($pdo, $member_id) {
+        etelai_mem_ensure_tables($pdo);
         try {
             $s = $pdo->prepare('SELECT fact_key, fact_value FROM ' . etelai_mem_tbl($pdo, 'facts') .
                                ' WHERE member_id = ? ORDER BY updated_at DESC LIMIT 40');
@@ -52,6 +82,7 @@ if (!defined('ETELAI_MEMORY_LIB')) {
     }
 
     function etelai_mem_set_fact($pdo, $member_id, $key, $value, $source = 'stated') {
+        etelai_mem_ensure_tables($pdo);
         $key   = substr(trim($key), 0, 64);
         $value = substr(trim($value), 0, 500);
         if ($key === '' || $value === '') return false;
@@ -144,7 +175,7 @@ if (!defined('ETELAI_MEMORY_LIB')) {
         etelai_conv_ensure_table($pdo);
         $title = trim($firstMessage);
         if ($title === '') $title = 'New chat';
-        if (strlen($title) > 60) $title = substr($title, 0, 57) . '...';
+        if (mb_strlen($title, 'UTF-8') > 60) $title = mb_substr($title, 0, 57, 'UTF-8') . '...';
         try {
             $s = $pdo->prepare('INSERT INTO ' . etelai_conv_tbl() . ' (member_id, title, created_at, updated_at) VALUES (?, ?, NOW(), NOW())');
             $s->execute(array($member_id, $title));
@@ -152,10 +183,10 @@ if (!defined('ETELAI_MEMORY_LIB')) {
         } catch (Exception $e) { return null; }
     }
 
-    function etelai_conv_touch($pdo, $conversationId) {
+    function etelai_conv_touch($pdo, $conversationId, $member_id) {
         if (!$conversationId) return;
         try {
-            $pdo->prepare('UPDATE ' . etelai_conv_tbl() . ' SET updated_at = NOW() WHERE id = ?')->execute(array($conversationId));
+            $pdo->prepare('UPDATE ' . etelai_conv_tbl() . ' SET updated_at = NOW() WHERE id = ? AND member_id = ?')->execute(array($conversationId, $member_id));
         } catch (Exception $e) { /* best-effort */ }
     }
 
@@ -165,7 +196,7 @@ if (!defined('ETELAI_MEMORY_LIB')) {
     function etelai_conv_most_recent($pdo, $member_id) {
         etelai_conv_ensure_table($pdo);
         try {
-            $s = $pdo->prepare('SELECT id FROM ' . etelai_conv_tbl() . ' WHERE member_id = ? ORDER BY updated_at DESC LIMIT 1');
+            $s = $pdo->prepare('SELECT id FROM ' . etelai_conv_tbl() . ' WHERE member_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1');
             $s->execute(array($member_id));
             $row = $s->fetch(PDO::FETCH_ASSOC);
             return $row ? (int) $row['id'] : null;
@@ -173,9 +204,11 @@ if (!defined('ETELAI_MEMORY_LIB')) {
     }
 
     function etelai_mem_save_turn($pdo, $member_id, $project, $role, $content, $tokensIn = null, $tokensOut = null, $conversationId = null) {
+        etelai_mem_ensure_tables($pdo);
+        if ($conversationId && !etelai_conv_owned($pdo, $conversationId, $member_id)) return;
         $content = trim($content);
         if ($content === '') return;
-        if (strlen($content) > 4000) $content = substr($content, 0, 4000);
+        if (mb_strlen($content, 'UTF-8') > 4000) $content = mb_substr($content, 0, 4000, 'UTF-8');
         etelai_mem_ensure_token_columns($pdo);
         etelai_mem_ensure_conversation_columns($pdo);
         try {
