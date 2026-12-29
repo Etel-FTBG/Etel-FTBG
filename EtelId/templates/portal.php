@@ -128,6 +128,8 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-portal-pro.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-portal-pro.css' ) ); ?>">
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-card2.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-card2.css' ) ); ?>">
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-home.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-home.css' ) ); ?>">
+<?php /* The admin dialogs (.eap-modal) are on the page for EVERY member, so their stylesheet, which also hides them, must load for every member, not only for the admin. */ ?>
+<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-adminkit.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-adminkit.css' ) ); ?>">
 <script>window.EtelIDPortalPro=<?php echo wp_json_encode( array( 'url' => ETELID_URL, 'name' => $member->full_name, 'id' => $member->etel_id, 'initials' => $init, 'photo' => $member->photo_url ) ); ?>;</script>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/etelid-portal-pro.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/etelid-portal-pro.js' ) ); ?>"></script>
 </head>

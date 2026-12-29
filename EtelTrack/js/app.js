@@ -28,6 +28,7 @@
   /* ---------- sign in ---------- */
   function showLogin(msg) {
     TRK.token = null; TRK.user = null; sessionStorage.removeItem('trk_token');
+    TRK.alarmStop();
     clearInterval(pollTimer); if (TRK.cur && TRK.cur.unmount) { TRK.cur.unmount(); } TRK.cur = null;
     show('login');
     $('#lg-err').textContent = msg || '';
@@ -120,7 +121,9 @@
     TRK.etelid = false;
     if (TRK.can('admin')) { TRK.api('setup_status').then(function (r) { TRK.etelid = !!(r.success && r.data.etelid); }); }
     poll(true);
-    clearInterval(pollTimer); pollTimer = setInterval(function () { if (!document.hidden) { poll(false); } }, 5000);
+    // A tab in the background still asks (less often), so an emergency is heard there too
+    var turn = 0;
+    clearInterval(pollTimer); pollTimer = setInterval(function () { if (!document.hidden || ++turn % 3 === 0) { poll(false); } }, 5000);
     route();
   }
 
@@ -156,6 +159,7 @@
       $('#setup-bar').classList.toggle('hidden', !r.data.setup_file);
       var bd = $('#bd-alerts');
       if (bd) { bd.textContent = r.data.open_alerts > 99 ? '99+' : r.data.open_alerts; bd.classList.toggle('hidden', !r.data.open_alerts); }
+      TRK.alarm(r.data);
       if (lastAlert !== null && r.data.latest_alert_id > lastAlert) { announceAlerts(lastAlert); }
       lastAlert = r.data.latest_alert_id;
       if (TRK.cur && TRK.cur.onFleet) { TRK.cur.onFleet(r.data); }
@@ -167,8 +171,9 @@
     TRK.api('alerts_list', { status: 'open', since_id: since, limit: 20 }).then(function (r) {
       if (!r.success) { return; }
       // emergencies come first in the answer: show all of them, and at most 5 alerts when they are others
-      r.data.alerts.filter(function (a, i) { return a.severity === 'critical' || i < 5; }).reverse().forEach(function (a) {
-        TRK.toast((a.severity === 'critical' ? 'EMERGENCY: ' : '') + a.message, a.severity === 'critical' ? 'crit' : '');
+      // the emergency button has its own screen
+      r.data.alerts.filter(function (a, i) { return a.type !== 'sos' && !(a.type === 'breach' && a.severity === 'critical') && (a.severity === 'critical' || i < 5); }).reverse().forEach(function (a) {
+        TRK.toast(a.message, a.severity === 'critical' ? 'crit' : '');
         if (a.severity === 'critical') { TRK.beep(); }
       });
     });

@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../lib/demo.php';
 require_once __DIR__ . '/../lib/report.php';
 require_once __DIR__ . '/../lib/system.php';
+require_once __DIR__ . '/../lib/alerts.php';
 require_once __DIR__ . '/../lib/care.php';
 require_once __DIR__ . '/profile.php';
 
@@ -15,6 +16,7 @@ function act_fleet_live($u) {
     trk_ensure_profile();
     if (trk_demo_running()) { trk_demo_tick(); }
     trk_check_offline();
+    trk_breach_check();
     $sc = trk_scope_sql($u, 'agency_id');
     $rows = q_all('SELECT * FROM trk_vehicles WHERE active = 1 AND ' . $sc[0] . ' ORDER BY plate', $sc[1]);
     $out = array();
@@ -39,7 +41,8 @@ function act_fleet_live($u) {
     $setup = ($u['role'] === 'admin' && (int)$u['agency_id'] === 0 && file_exists(__DIR__ . '/../../setup.html')) ? 1 : 0;
     // System check is for national administrators only
     $sys = ($u['role'] === 'admin' && (int)$u['agency_id'] === 0) ? trk_system_check() : null;
-    ok(array('system' => $sys, 'setup_file' => $setup, 'vehicles' => $out, 'summary' => $sum, 'open_alerts' => (int)$open['n'],
+    $em = trk_emergencies($u);
+    ok(array('emergencies' => $em['open'], 'handled' => $em['handled'], 'system' => $sys, 'setup_file' => $setup, 'vehicles' => $out, 'summary' => $sum, 'open_alerts' => (int)$open['n'],
         'latest_alert_id' => (int)$open['last_id'], 'time' => time(), 'demo' => trk_demo_running() ? 1 : 0));
 }
 
@@ -162,12 +165,17 @@ function act_history($u) {
     trk_audit_view($u, 'view_route', $v['plate'] . ' ' . date('Y-m-d H:i', $r[0]) . ' to ' . date('Y-m-d H:i', $r[1]));
     $al = q_all('SELECT id, type, severity, message, ts, lat, lng FROM trk_alerts WHERE vehicle_id = ? AND ts >= ? AND ts <= ? ORDER BY ts LIMIT 200',
         array((int)$v['id'], $r[0], $r[1]));
-    ok(array('vehicle' => trk_public_vehicle($v), 'from' => $r[0], 'to' => $r[1], 'points' => $pts, 'stats' => $st, 'alerts' => $al));
+    // The period as trips, oldest first. A trip ends after 5 minutes of standing still. Place names only from zones.
+    $trips = trk_trips($v, $r[0], $r[1], 201);
+    $more = count($trips) > 200;
+    ok(array('vehicle' => trk_public_vehicle($v), 'from' => $r[0], 'to' => $r[1], 'points' => $pts, 'stats' => $st, 'alerts' => $al,
+        'trips' => array_reverse(array_slice($trips, 0, 200)), 'more_trips' => $more));
 }
 
 function act_report($u) {
     $r = trk_range();
     if ($r[1] - $r[0] > 31 * 86400) { fail('Choose at most 31 days'); }
     trk_audit_view($u, 'view_report', date('Y-m-d', $r[0]) . ' to ' . date('Y-m-d', $r[1]));
-    ok(trk_report_data($u, $r[0], $r[1]));
+    require_once __DIR__ . '/../lib/report_more.php';
+    ok(trk_report_extra(trk_report_data($u, $r[0], $r[1]), $r[0], $r[1], (bool)arg('compare', 0)));
 }

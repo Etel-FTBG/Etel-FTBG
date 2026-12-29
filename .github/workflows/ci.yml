@@ -48,6 +48,10 @@ jobs:
           node EtelTrack/tests/api_tr0b_test.js
           node EtelTrack/tests/api_tr1_test.js
           node EtelTrack/tests/api_tr2_test.js
+          node EtelTrack/tests/api_tr3_test.js
+          node EtelTrack/tests/api_tr4_test.js
+          node EtelTrack/tests/api_alarms_test.js
+          node EtelTrack/tests/api_tr5_test.js
           node EtelTrack/tests/api_late_alert_test.js
       - name: Tracker sketch check (not a test of real hardware)
         run: node EtelTrack/tools/sketch_check/run.js
@@ -196,6 +200,8 @@ jobs:
         run: php EtelId/tests/premium_a1_unit.php
       - name: EtelId Premium A2 Updater, Fayda register and Diagnostics dialogs unit test
         run: php EtelId/tests/premium_a2_unit.php
+      - name: EtelId admin dialog stylesheet is loaded for every member unit test
+        run: php EtelId/tests/premium_a3_unit.php
       - name: EtelId privacy step (lookups show less, company/role locked, unfreeze needs password) unit test
         run: php EtelId/tests/privacy_step_unit.php
       - name: EtelId staff unfreeze of a member NFC card unit test
@@ -413,6 +419,10 @@ jobs:
         run: php delivery/tests/ride_sms_other_test.php
       - name: Ride - notify me when a driver is free (pure checks)
         run: php delivery/tests/ride_notify_test.php
+      - name: Delivery order messages by SMS test
+        run: php delivery/tests/order_sms_test.php
+      - name: Ride messages by SMS test
+        run: php delivery/tests/ride_sms_test.php
       - name: Driving licence is the 4th driver document (pure checks)
         run: php delivery/tests/driver_licence_doc_test.php
       - name: Demo accounts see masked phones and no document pictures
@@ -435,6 +445,8 @@ jobs:
         run: |
           node delivery/tests/admin_peak_clock_unit.js
           php delivery/tests/ride_quote_cap_setting_unit.php
+          php delivery/tests/desk_etelid_unit.php
+          php delivery/tests/work_apply_unit.php
           python3 delivery/tests/ci/check_sso_key_not_to_browsers.py
           python3 delivery/tests/ci/check_migrations.py
           python3 delivery/tests/ci/check_xss_sinks.py
@@ -527,6 +539,7 @@ jobs:
           python3 delivery/tests/ci/check_master_m3.py
           python3 delivery/tests/ci/check_master_m4.py
           python3 delivery/tests/ci/check_master_m5.py
+          python3 delivery/tests/ci/check_master_join.py
           python3 delivery/tests/ci/check_courier_docs.py
           python3 delivery/tests/ci/check_admin_boards.py
           python3 delivery/tests/ci/check_admin_nav.py

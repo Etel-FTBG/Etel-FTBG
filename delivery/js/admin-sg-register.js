@@ -1,5 +1,5 @@
 /* ETEL Admin - Register a business (service giver): one guided panel for both ways in.
-   "Go live now": admin types the owner's phone and a password and the business is verified straight away.
+   "Go live now": admin finds the owner by their Etel-ID (no password: they sign in with Etel-ID) and the business is verified straight away.
    "Pre-register": only the business name is needed; the account waits (no sign-in, hidden from customers) and a one-time claim link lets the
    owner set their own phone and password later (see api/lib/sg_claim.php), after which admin verifies.
    Sections: business, owner and sign-in, location (a Google Places search box, the map pin and the auto zone, reusing the picker in admin.js), extras. A progress bar shows what is
@@ -14,13 +14,20 @@ var esc = K.esc;
 
 var TYPES = [['restaurant', '🍽️', 'Restaurant'], ['cafe', '☕', 'Cafe'], ['fastfood', '🍔', 'Fast food'], ['grocery', '🛒', 'Grocery'], ['pharmacy', '💊', 'Pharmacy'],
   ['laundry', '🧺', 'Laundry'], ['electronics', '🔌', 'Electronics'], ['retail', '🛍️', 'Shop'], ['delivery', '🚚', 'Delivery company'], ['custom', '✨', 'Other']];
-var S = { mode: 'live', type: 'restaurant', dr: null, busy: 0, pics: { place: null, center: null } };
+var S = { mode: 'live', type: 'restaurant', dr: null, busy: 0, pics: { place: null, center: null }, D: null };
+function newOwner() { return { q: '', person: null, name: '', phone: '', business: true }; }
 
 function css() {
   if (document.getElementById('ak-reg-css')) return;
   var s = document.createElement('style'); s.id = 'ak-reg-css';
   s.textContent = [
     '.ak-dr.ak-reg{width:min(720px,100vw)}',
+    '.ak-reg [hidden]{display:none!important}',
+    /* the "Who is the owner?" box (js/admin-etelid-pick.js): its classes are styled by the driver desk only inside its own panel */
+    '.ak-reg .dv-f>span{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--mute);margin-bottom:5px}.ak-reg .dv-f>span em{color:var(--red,#d6364a);font-style:normal}',
+    '.ak-reg .dv-f{display:block;margin-bottom:10px}.ak-reg .dv-f small{display:block;margin-top:4px;font-size:11.5px;color:var(--mute)}.ak-reg .dv-f.bad small{color:var(--red,#d6364a)}',
+    '.ak-reg .dv-pw{display:flex;gap:6px}.ak-reg .dv-pw .ak-in{flex:1;min-width:0;font-size:15px;padding:11px 12px}',
+    '.ak-reg .dv-box{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:rgba(212,175,55,.07)}',
     '.ak-reg .rg-top{position:sticky;top:-16px;z-index:3;margin:-16px -18px 14px;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}',
     '.ak-reg .rg-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
     '.ak-reg .rg-mode button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}',
@@ -45,10 +52,6 @@ function css() {
     '.ak-reg .rg-types button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer}',
     '.ak-reg .rg-types button u{text-decoration:none;font-size:22px;line-height:1}',
     '.ak-reg .rg-types button.on{border-color:var(--gold);background:rgba(212,175,55,.12);box-shadow:0 0 0 3px rgba(212,175,55,.2)}',
-    '.ak-reg .rg-pw{display:flex;gap:6px}.ak-reg .rg-pw .ak-in{flex:1;min-width:0}',
-    '.ak-reg .rg-str{display:flex;gap:4px;margin-top:6px}.ak-reg .rg-str i{flex:1;height:5px;border-radius:99px;background:var(--line)}',
-    '.ak-reg .rg-str[data-s="1"] i:nth-child(-n+1){background:#d6364a}.ak-reg .rg-str[data-s="2"] i:nth-child(-n+2){background:#f0b429}',
-    '.ak-reg .rg-str[data-s="3"] i:nth-child(-n+3){background:#9bd34a}.ak-reg .rg-str[data-s="4"] i{background:#3ad08a}',
     '.ak-reg .rg-note{display:flex;gap:10px;padding:11px 12px;border-radius:12px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.35);font-size:12.5px;margin-bottom:12px}',
     '.ak-reg .rg-mapw{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);height:250px;margin-bottom:10px;background:#e8e4d8}',
     '.ak-reg .rg-mapw #sg-map{width:100%;height:100%}',
@@ -95,21 +98,20 @@ function form() {
   var live = S.mode === 'live';
   var tiles = TYPES.map(function (t) { return '<button type="button" data-type="' + t[0] + '" class="' + (S.type === t[0] ? 'on' : '') + '" aria-pressed="' + (S.type === t[0]) + '"><u>' + t[1] + '</u>' + esc(t[2]) + '</button>'; }).join('');
   return '<div class="rg-top"><div class="rg-mode" role="group" aria-label="How to register">' +
-      '<button type="button" data-mode="live" class="' + (live ? 'on' : '') + '"><b>⚡ Go live now</b><span>You type the owner\'s phone and password</span></button>' +
+      '<button type="button" data-mode="live" class="' + (live ? 'on' : '') + '"><b>⚡ Go live now</b><span>Find the owner by their Etel-ID</span></button>' +
       '<button type="button" data-mode="draft" class="' + (!live ? 'on' : '') + '"><b>🕒 Pre-register</b><span>Waiting, not live. The owner claims it with a link</span></button></div>' +
     '<div class="rg-prog"><div class="rg-bar"><i id="rg-bar"></i></div><b id="rg-count">0 of 3 ready</b></div></div>' +
 
-    '<section class="rg-sec" data-sec="biz"><h4><span class="rg-n">1</span>The business</h4>' +
+    '<section class="rg-sec" data-sec="owner"><h4><span class="rg-n">1</span>Who is the owner?</h4>' +
+      '<div class="rg-note" data-only="draft"><span>🕒</span><div>No phone or password needed now. The account gets a spare number and cannot be signed in to. After you register it you get a <b>claim link</b>: the owner opens it and types their own phone and password.</div></div>' +
+      '<div data-only="live"><div id="rg-eid">' + EtelIdPick.html(S.D) + '</div></div>' +
+      '<div data-only="draft"><div class="rg-2">' + field('rg-owner', 'Owner name', inp('rg-owner', 'type="text" autocomplete="off" placeholder="Full name"'), 'Optional. The business name is used until the owner sets theirs.') +
+      field('rg-phone', 'Owner phone', inp('rg-phone', 'type="tel" inputmode="tel" autocomplete="off" placeholder="09XXXXXXXX"'), 'Optional. Leave empty to use a spare number.') + '</div></div></section>' +
+
+    '<section class="rg-sec" data-sec="biz"><h4><span class="rg-n">2</span>The business</h4>' +
       field('rg-biz', 'Business name', inp('rg-biz', 'type="text" autocomplete="off" placeholder="e.g. Hawassa Express Delivery"'), '', true) +
       '<div class="rg-f"><span>Type</span></div><div class="rg-types" role="group" aria-label="Business type">' + tiles + '</div>' +
       field('rg-addr', 'Description or address', inp('rg-addr', 'type="text" autocomplete="off" placeholder="e.g. Near the stadium, next to the bank"'), 'Optional. Helps customers and couriers find it.') + '</section>' +
-
-    '<section class="rg-sec" data-sec="owner"><h4><span class="rg-n">2</span>Owner and sign-in</h4>' +
-      '<div class="rg-note" data-only="draft"><span>🕒</span><div>No phone or password needed now. The account gets a spare number and cannot be signed in to. After you register it you get a <b>claim link</b>: the owner opens it and types their own phone and password.</div></div>' +
-      '<div class="rg-2">' + field('rg-owner', 'Owner name', inp('rg-owner', 'type="text" autocomplete="off" placeholder="Full name"'), live ? '' : 'Optional. The business name is used until the owner sets theirs.', live) +
-      field('rg-phone', 'Owner phone', inp('rg-phone', 'type="tel" inputmode="tel" autocomplete="off" placeholder="09XXXXXXXX"'), live ? 'The number they sign in with.' : 'Optional. Leave empty to use a spare number.', live) + '</div>' +
-      '<div data-only="live">' + field('rg-pw', 'Password', '<div class="rg-pw">' + inp('rg-pw', 'type="password" autocomplete="new-password" placeholder="At least 8 characters"') +
-        '<button type="button" class="ak-btn" data-pw-show aria-label="Show password">👁</button><button type="button" class="ak-btn" data-pw-gen>🎲 Generate</button></div><div class="rg-str" id="rg-str" data-s="0"><i></i><i></i><i></i><i></i></div>', '', true) + '</div></section>' +
 
     '<section class="rg-sec" data-sec="loc"><h4><span class="rg-n">3</span>Location</h4>' +
       '<div class="rg-find"><u>🔎</u><input id="rg-find" class="ak-in" type="search" autocomplete="off" placeholder="Search a place, shop or area in Hawassa" aria-label="Search the map"><small id="rg-find-hint">Type a name like Google Maps, pick a result and the pin moves there. You can still tap the map to fine-tune.</small></div>' +
@@ -133,10 +135,6 @@ function foot() {
 
 /* ---------- checks ---------- */
 function phoneOk(p) { return p.replace(/[^0-9]/g, '').length >= 9; }
-function strength(p) {
-  var s = 0; if (p.length >= 8) s++; if (p.length >= 11) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p) && /[^A-Za-z0-9]|[A-Za-z]/.test(p) && /\d/.test(p)) s++;
-  return p.length < 8 ? Math.min(s, 1) : Math.max(s, 2);
-}
 function mark(id, msg) {
   var f = S.dr && S.dr.querySelector('[data-f="' + id + '"]'); if (!f) return;
   f.classList.toggle('bad', !!msg);
@@ -145,7 +143,7 @@ function mark(id, msg) {
 function status() {
   var live = S.mode === 'live';
   var biz = val('rg-biz').length > 0;
-  var owner = live ? (val('rg-owner').length > 0 && phoneOk(val('rg-phone')) && val('rg-pw').length >= 8) : true;
+  var owner = live ? EtelIdPick.ready(S.D) : true;
   var loc = val('sg-zone-sel').length > 0;
   return { biz: biz, owner: owner, loc: loc || !live, n: [biz, owner, loc || !live].filter(Boolean).length, locDone: loc };
 }
@@ -157,15 +155,12 @@ function refresh() {
   [['biz', st.biz], ['owner', st.owner], ['loc', st.loc && (S.mode === 'live' ? true : st.locDone)]].forEach(function (a) {
     var sec = S.dr.querySelector('[data-sec="' + a[0] + '"]'); if (sec) sec.classList.toggle('done', !!a[1]);
   });
-  var pw = val('rg-pw'), str = $('rg-str'); if (str) str.setAttribute('data-s', String(pw ? strength(pw) : 0));
 }
 function applyMode() {
   var live = S.mode === 'live';
   S.dr.querySelectorAll('[data-mode]').forEach(function (b) { var on = b.getAttribute('data-mode') === S.mode; b.classList.toggle('on', on); });
   S.dr.querySelectorAll('[data-only]').forEach(function (e) { e.hidden = e.getAttribute('data-only') !== S.mode; });
   var sub = S.dr.querySelector('[data-submit]'); sub.textContent = live ? '✓ Create and go live' : '🕒 Pre-register';
-  var hints = { 'rg-owner': live ? '' : 'Optional. The business name is used until the owner sets theirs.', 'rg-phone': live ? 'The number they sign in with.' : 'Optional. Leave empty to use a spare number.' };
-  Object.keys(hints).forEach(function (id) { var f = S.dr.querySelector('[data-f="' + id + '"]'); if (f) { f.classList.remove('bad'); f.querySelector('small').setAttribute('data-h', hints[id]); f.querySelector('small').textContent = hints[id]; var em = f.querySelector('span em'); if (em) em.hidden = !live; else if (live) { f.querySelector('span').insertAdjacentHTML('beforeend', ' <em>*</em>'); } } });
   var zf = S.dr.querySelector('[data-f="sg-zone-sel"] span em'); if (zf) zf.hidden = !live;
   refresh();
 }
@@ -174,9 +169,7 @@ function validate() {
   function need(id, bad, msg) { mark(id, bad ? msg : ''); if (bad && ok) { ok = false; first = id; } else if (bad) ok = false; }
   need('rg-biz', !val('rg-biz'), 'Enter the business name.');
   if (live) {
-    need('rg-owner', !val('rg-owner'), 'Enter the owner\'s name.');
-    need('rg-phone', !phoneOk(val('rg-phone')), 'Enter the full phone number.');
-    need('rg-pw', val('rg-pw').length < 8, 'The password needs at least 8 characters.');
+    if (!EtelIdPick.ready(S.D)) { mark('eid-q', EtelIdPick.why(S.D)); if (ok) { ok = false; first = 'eid-q'; } }
     need('sg-zone-sel', !val('sg-zone-sel'), 'Tap the map to pin the location, or type the zone.');
     need('rg-pics', !(S.pics.place && S.pics.place.url && S.pics.center && S.pics.center.url), 'Add both pictures: the shop place and the shopping center.');
   } else if (val('rg-phone')) need('rg-phone', !phoneOk(val('rg-phone')), 'Enter the full phone number, or leave it empty.');
@@ -195,7 +188,7 @@ function copy(text) {
 function success(d, info) {
   var live = !d.draft, msg, extra = '';
   if (live) {
-    msg = 'ETEL - your business account is ready.\nBusiness: ' + info.biz + '\nSign in: ' + baseUrl() + 'servicegiver.html\nPhone: ' + info.phone + '\nPassword: ' + info.pw + '\nKeep this password private.';
+    msg = 'ETEL - your business account is ready.\nBusiness: ' + info.biz + '\nSign in: ' + baseUrl() + 'servicegiver.html\nUse your Etel-ID password and phone ' + info.phone + '.';
     extra = '<div class="rg-box"><b>Sign-in message for the owner</b><pre>' + esc(msg) + '</pre><button type="button" class="ak-btn gold" data-copy-msg>Copy message</button></div>';
   } else {
     var link = baseUrl() + 'claim.html?code=' + encodeURIComponent(d.claim_code || '');
@@ -210,14 +203,27 @@ function success(d, info) {
   S.dr.querySelector('.ak-dr-foot').innerHTML = '<button type="button" class="ak-btn" data-again>Register another</button><button type="button" class="ak-btn gold" data-view="' + esc(d.service_giver_id) + '">Open in the list</button>';
 }
 
+function paintOwner() {
+  var w = $('rg-eid'); if (w) w.innerHTML = EtelIdPick.html(S.D);
+  /* the Fayda number from their Etel-ID, so it is not typed again; taken out again when the owner changes */
+  var idn = $('rg-idn'), fin = (S.D.person && S.D.person.fin) || '';
+  if (idn && (!idn.value || idn.value === S.fin)) idn.value = fin;
+  S.fin = fin; refresh();
+}
+/* they already had a business account: linked, nothing else to fill in */
+function linked(d) {
+  S.dr.querySelector('.ak-dr-body').innerHTML = '<div class="rg-done"><div class="rg-ok">✓</div><h3 style="margin:0 0 4px">Account linked</h3><p>' + esc(d.name) + ' can now sign in to the business app with their Etel-ID password.</p></div>';
+  S.dr.querySelector('.ak-dr-foot').innerHTML = '<button type="button" class="ak-btn" data-again>Register another</button><button type="button" class="ak-btn gold" data-close>Done</button>';
+}
+
 /* ---------- submit ---------- */
 function submit(btn) {
   if (S.busy) { $('rg-msg').textContent = 'Wait for the pictures to finish uploading.'; return; }
   if (!validate()) { $('rg-msg').textContent = 'Check the highlighted fields.'; return; }
   var live = S.mode === 'live', msg = $('rg-msg');
-  var info = { biz: val('rg-biz'), phone: val('rg-phone'), pw: val('rg-pw') };
-  var payload = { business_name: info.biz, name: val('rg-owner'), phone: info.phone, service_type: S.type, address: val('rg-addr'), identification_number: val('rg-idn') };
-  if (live) payload.password = info.pw; else payload.draft = 1;
+  var info = { biz: val('rg-biz'), phone: live ? S.D.phone : val('rg-phone') };
+  var payload = { business_name: info.biz, name: live ? S.D.name : val('rg-owner'), phone: info.phone, service_type: S.type, address: val('rg-addr'), identification_number: val('rg-idn') };
+  if (live) payload.etel_id = S.D.person.etel_id; else payload.draft = 1;
   if (val('sg-zone-sel')) payload.zone = val('sg-zone-sel');
   if (val('sg-lat') && val('sg-lng')) { payload.lat = val('sg-lat'); payload.lng = val('sg-lng'); }
   if (S.pics.place && S.pics.place.url) payload.place_photo_url = S.pics.place.url;
@@ -280,7 +286,7 @@ function initSearch(dr, tries) {
 /* ---------- open ---------- */
 function open(opts) {
   css();
-  S.mode = opts && opts.mode === 'draft' ? 'draft' : 'live'; S.type = 'restaurant'; S.busy = 0; S.pics = { place: null, center: null };
+  S.mode = opts && opts.mode === 'draft' ? 'draft' : 'live'; S.type = 'restaurant'; S.busy = 0; S.pics = { place: null, center: null }; S.D = newOwner();
   var dr = K.openDrawer(head(), form(), foot()); S.dr = dr; dr.classList.add('ak-reg');
   applyMode();
   dr.addEventListener('click', function (e) {
@@ -288,12 +294,8 @@ function open(opts) {
     if ((b = t.closest('[data-mode]'))) { S.mode = b.getAttribute('data-mode'); applyMode(); }
     else if ((b = t.closest('[data-type]'))) { S.type = b.getAttribute('data-type'); dr.querySelectorAll('[data-type]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); }
     else if ((b = t.closest('[data-up]'))) { var f0 = dr.querySelector('[data-file="' + b.getAttribute('data-up') + '"]'); if (f0) f0.click(); }
-    else if (t.closest('[data-pw-show]')) { var p = $('rg-pw'); p.type = p.type === 'password' ? 'text' : 'password'; }
-    else if (t.closest('[data-pw-gen]')) {
-      var a = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', n = new Uint32Array(10), out = ''; (window.crypto || window.msCrypto).getRandomValues(n);
-      for (var i = 0; i < n.length; i++) out += a.charAt(n[i] % a.length);
-      $('rg-pw').value = out + '7'; $('rg-pw').type = 'text'; refresh();
-    }
+    else if (t.closest('[data-eid-find]')) EtelIdPick.find(S.D, 'service_giver', paintOwner);
+    else if ((b = t.closest('[data-eid-link]'))) EtelIdPick.link(S.D, 'service_giver', b, linked);
     else if (t.closest('[data-locate]')) { if (typeof sgUseCurrentLocation === 'function') sgUseCurrentLocation(); }
     else if ((b = t.closest('[data-submit]'))) submit(b);
     else if (t.closest('[data-copy-msg]')) copy(S.msg || '');
@@ -302,7 +304,9 @@ function open(opts) {
     else if ((b = t.closest('[data-view]'))) { var id = parseInt(b.getAttribute('data-view'), 10); K.closeDrawer(); if (typeof window.etelOpenServiceGiver === 'function') window.etelOpenServiceGiver(id); }
   });
   dr.addEventListener('change', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-file'); if (k && e.target.files && e.target.files[0]) { pickPic(k, e.target.files[0]); e.target.value = ''; } });
+  dr.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'eid-q') { e.preventDefault(); EtelIdPick.find(S.D, 'service_giver', paintOwner); } });
   dr.addEventListener('input', function (e) {
+    if (e.target.id === 'eid-q' && EtelIdPick.typed(S.D)) { paintOwner(); var q = $('eid-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
     var f = e.target.closest && e.target.closest('[data-f]'); if (f && f.classList.contains('bad')) mark(f.getAttribute('data-f'), '');
     refresh();
   });
@@ -310,7 +314,7 @@ function open(opts) {
   var zoneEl = $('sg-zone-sel'); if (zoneEl) { var tick = setInterval(function () { if (!S.dr || !document.body.contains(zoneEl)) { clearInterval(tick); return; } refresh(); }, 600); }
   setTimeout(function () { if (typeof initSGMap === 'function' && $('sg-map')) initSGMap(); }, 300);
   initSearch(dr, 0);
-  setTimeout(function () { var b = $('rg-biz'); if (b) b.focus(); }, 320);
+  setTimeout(function () { var b = $(S.mode === 'live' ? 'eid-q' : 'rg-biz'); if (b) b.focus(); }, 320);
 }
 
 window.EtelSgRegister = { open: open };

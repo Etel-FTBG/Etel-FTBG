@@ -148,7 +148,7 @@
       '<dt>Fuel, seats</dt><dd>' + esc((v.fuel || '-') + ' / ' + (v.seats || '-')) + '</dd><dt>Speed limit</dt><dd>' + (v.speed_limit || '-') + ' km/h</dd>' +
       '<dt>Tracker code</dt><dd class="mono">' + esc(v.device_code) + '</dd><dt>' + t('Last update') + '</dt><dd>' + (v.last_ts ? TRK.ago(v.last_ts) : 'never') + '</dd>' +
       '<dt>' + t('Battery') + '</dt><dd>' + (v.bat >= 0 ? v.bat + '%' : '-') + '</dd><dt>Engine</dt><dd>' + (v.last_ts ? (v.ign ? 'On' : 'Off') : '-') + '</dd></dl></div>' +
-      P.docsCard('vehicle', v.id, d.docs) + '<div id="care-sens"></div><div id="care-maint"></div></div><div class="col">' +
+      (TRK.can('admin') ? alarmCard(v) : '') + P.docsCard('vehicle', v.id, d.docs) + '<div id="care-sens"></div><div id="care-maint"></div></div><div class="col">' +
       '<div class="card pad"><h3>' + t('Driver') + '</h3>' + (drv
         ? '<div class="who">' + P.photo(drv.photo, drv.name, 'md') + '<div style="flex:1"><b style="font-size:16px">' + esc(drv.name) + '</b><div class="muted">' + esc(drv.phone || '') + (drv.etel_id ? ' &middot; ' + esc(drv.etel_id) : '') + '</div>' +
           '<div style="margin-top:6px">Licence ' + P.st(drv.license_status) + (drv.license_expiry ? ' <small class="muted">' + P.dateStr(drv.license_expiry) + '</small>' : '') + '</div></div>' +
@@ -159,8 +159,30 @@
     P.wireDocs(S.el, 'vehicle', v.id, d.docs, load);
     if (TRK.sens) { TRK.sens.card($('#care-sens'), v.id); }
     if (TRK.care) { TRK.care.maint($('#care-maint'), v.id, v.plate); TRK.care.score($('#care-score'), { vehicle_id: v.id }); TRK.care.trips($('#care-trips'), v.id); }
+    wireAlarm(v);
     var e = $('#vp-edit'); if (e) { e.onclick = editForm; }
     var sh = $('#vp-share'); if (sh) { sh.onclick = function () { TRK.connect.share(v); }; }
+  }
+
+  /* ---------- engine alarm ---------- */
+  function alarmCard(v) {
+    var hours = function (id, val) { var o = ''; for (var h = 0; h < 24; h++) { o += '<option value="' + h + '"' + (h === val ? ' selected' : '') + '>' + TRK.pad(h) + ':00</option>'; } return '<select id="' + id + '">' + o + '</select>'; };
+    return '<div class="card pad" id="vp-alarm"><h3>' + esc(t('Engine alarm')) + '</h3>' +
+      '<label class="field"><span>' + esc(t('Alarm when the engine starts or stops')) + '</span><select id="va-mode">' +
+      ['Off', 'Always', 'Only between two hours'].map(function (x, i) { return '<option value="' + i + '"' + (v.engine_alarm === i ? ' selected' : '') + '>' + esc(t(x)) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="grid2" id="va-hours"' + (v.engine_alarm === 2 ? '' : ' style="display:none"') + '><label class="field"><span>' + esc(t('From hour')) + '</span>' + hours('va-from', v.engine_from) + '</label>' +
+      '<label class="field"><span>' + esc(t('To hour')) + '</span>' + hours('va-to', v.engine_to) + '</label></div>' +
+      '<p class="muted">' + esc(t('Only for a tracker connected to the ignition wire. Without the wire no engine alarm comes.')) + '</p>' +
+      '<button type="button" class="btn" id="va-save">' + esc(t('Save')) + '</button></div>';
+  }
+  function wireAlarm(v) {
+    var m = $('#va-mode'); if (!m) { return; }
+    m.onchange = function () { $('#va-hours').style.display = this.value === '2' ? '' : 'none'; };
+    $('#va-save').onclick = function () {
+      TRK.api('vehicle_alarm_save', { id: v.id, engine_alarm: Number(m.value), engine_from: Number($('#va-from').value), engine_to: Number($('#va-to').value) }).then(function (r) {
+        TRK.toast(r.success ? t('Saved') : r.message, r.success ? 'good' : 'bad'); if (r.success) { load(); }
+      });
+    };
   }
 
   function editForm() {

@@ -200,6 +200,7 @@ function act_vehicle_profile($u) {
     $pv['make'] = $v['make']; $pv['model'] = $v['model']; $pv['year'] = (int)$v['year']; $pv['color'] = $v['color'];
     $pv['vin'] = $v['vin']; $pv['fuel'] = $v['fuel']; $pv['seats'] = (int)$v['seats'];
     $pv['imei'] = $v['imei']; $pv['temp_max'] = (int)$v['temp_max'];
+    $pv['engine_alarm'] = (int)$v['engine_alarm']; $pv['engine_from'] = (int)$v['engine_from']; $pv['engine_to'] = (int)$v['engine_to'];
     $pv['photo'] = ($v['photo'] !== null && $v['photo'] !== '') ? $v['photo'] : '';
     $agName = $v['agency_id'] > 0 ? q_val('SELECT name FROM trk_agencies WHERE id = ?', array((int)$v['agency_id'])) : '';
     $drv = null;

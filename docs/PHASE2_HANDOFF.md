@@ -1615,6 +1615,14 @@ Order, one draft PR each:
 - "Sign in with EtelID" answered `bad_return`: the address without `.html` is now registered (`EtelId/includes/class-etelid-sso.php`).
 - A phone that was already stuck needs one sign-out and sign-in in the app.
 
+### Register couriers and drivers from their Etel-ID (29 Dec 2026, draft PR; step 1 of 2)
+- Courier and Driver desks: find by phone / Etel Code / Etel-ID; name and phone come from EtelID; no password (they sign in with Etel-ID).
+- Fayda ID not required (owner's choice). A desk-registered courier with a Ride-only Etel-ID may do courier work only (`lib/desk_etelid.php`, `users.desk_vouched_at`).
+- An existing customer account is upgraded; an existing courier/driver account is only linked.
+- Step 2 (built): `apply.html` ("Work with ETEL"): a customer applies for courier work (`lib/work_apply.php`), pending until Admin > Couriers approves (approval also vouches a Ride-only Etel-ID). Drivers use the Driver app form, which no longer switches a driver on by itself.
+- Businesses (service givers) too: the desk's "Go live now" finds the owner by Etel-ID (no password); `apply.html` has a Business choice (pending until Verify). A Ride-only owner may use `sg_` actions and order chat only. The claim-link page is unchanged.
+- Desks also take the Etel-ID photo, Fayda (no picture copied; `id_type = 'etelid'`), next of kin, and for drivers name and birth date; they ask only for the rest. Needs the EtelID plugin file `class-etelid-service-kyc.php`.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
@@ -1877,3 +1885,11 @@ total), and the day it opens.
 - Built on GitHub (run 52356537396, release `app-build-4`): version 1.7.1, code 20, 48,554,337 bytes, sha256 1b037d2871b0e0efab5dd6330fccbfeccd44d7a8d60d07f40e07d4cac5935249. I downloaded it and the hash matches; its adaptive icons have no monochrome layer.
 - `delivery/app/version.json` now offers code 20; the guard `check_app_version_json.py` was raised to match. Upload the same `etel.apk` to `delivery/app/etel.apk` (the updater) and, if you want the master page to match, as `ኢE_Etel.apk`.
 - Not tested: installing it on a phone, the in-app update, a phone with Themed icons.
+
+## Etel-ID: admin dialogs no longer show to ordinary members (29 Dec 2026)
+- Dagi's photos: the EtelID portal showed all admin dialogs (Members Controller, Pages, Media Library, Menus, Theme & Branding, Reset Password, Write NFC Card, Biometric Center) as plain text down the page.
+- Cause: since A1 the stylesheet that styles and hides them, `public/css/etelid-adminkit.css`, was linked only inside `templates/portal/admin.php`, which stops early for members who are not the site admin or staff. The dialog HTML is on the page for everybody.
+- Fix: `templates/portal.php` links that stylesheet in the head for every member; `templates/portal/admin.php` no longer links it. Upload `templates/portal.php` and `templates/portal/admin.php` only.
+- Tests: `EtelId/tests/premium_a3_unit.php` (CI) and `EtelId/tests/ui_premium_a3.js` (by hand). The browser test fails on the old code (all ten dialogs show) and passes now.
+- Not tested: the live site, a real phone, a real WordPress render (the test builds the page from the stylesheets the head loads).
+- Also found: the live site answers 404 for three icon files (`etelid-apple-touch-icon.png`, `etelid-icon-192.png`, `etelid-icon-512.png`) that exist in the repo.

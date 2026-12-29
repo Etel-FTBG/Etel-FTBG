@@ -83,7 +83,7 @@ function checks(d, c, cls, suspended) {
     ['Plate number', !!c.plate_number, !foot, 'Add the plate below'],
     ['Home zone', !!(c.zone || c.home_zone), true, 'Add the zone below'],
     ['ID number', !!x.id_number, true, 'Add it in the Courier desk'],
-    ['ID photo', !!x.id_photo_url, true, 'Add it in the Courier desk'],
+    ['ID photo', !!x.id_photo_url || x.id_type === 'etelid', true, 'Add it in the Courier desk'],
     ['Selfie', !!x.selfie_url, true, 'Add it in the Courier desk'],
     ['Driving licence', !!x.licence_number, !foot, 'Add it in the Courier desk'],
     ['Emergency contact', !!x.emergency_phone, true, 'Add it in the Courier desk']

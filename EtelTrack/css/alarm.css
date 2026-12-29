@@ -1,0 +1,40 @@
+/* ETEL TRACK - emergency screen and the Alerts page (TR3, mockups T2 and T7). */
+#alarm { position: fixed; inset: 0; z-index: 2500; background: rgba(6,18,48,.6); display: grid; place-items: center; padding: 16px; }
+.al-box { width: min(520px, 100%); max-height: 100%; overflow-y: auto; background: var(--panel); color: var(--ink); border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.al-head { background: var(--red-fill); color: #fff; text-align: center; padding: 18px 16px 16px; }
+.al-head .al-mark { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; background: #fff; color: #B3261E; }
+.al-head .al-mark .ic { width: 34px; height: 34px; }
+.al-head h2 { font-size: 30px; } .al-head p { margin: 2px 0 0; font-size: 16px; } #al-count:empty { display: none; }
+.al-body { padding: 14px 16px 16px; }
+.al-map { position: relative; height: 170px; margin: 12px 0 0; border-radius: 14px; overflow: hidden; background: #dfe6ee; }
+.al-map .leaflet-control-zoom { display: none; }
+.al-msg { display: flex; gap: 8px; align-items: flex-start; } .al-msg .ic { flex: none; }
+.al-take, html[data-theme="dark"] .al-take.btn { background: var(--red-fill); color: #fff; justify-content: center; min-height: 56px; font-size: 18px; font-weight: 700; }
+#alarm .al-take { width: 100%; }
+.al-view, .al-nosound { padding: 10px 12px; border-radius: 12px; background: var(--gold-soft); color: var(--ink); font-weight: 700; }
+.al-two { display: flex; gap: 8px; margin-top: 8px; } .al-two > * { flex: 1; justify-content: center; min-height: 46px; }
+.al-body h4 { margin: 14px 0 4px; }
+.al-near { display: flex; align-items: center; gap: 12px; padding: 6px 0; } .al-near .f { flex: 1; min-width: 0; } .al-near b, .al-near small { display: block; }
+.al-near .icon-btn { width: 44px; height: 44px; border-radius: 50%; color: var(--green); }
+
+/* the red bar that stays while an emergency is open */
+#alarm-bar button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 14px; border: 0; background: var(--red-fill); color: #fff; cursor: pointer; text-align: left; font-size: 15px; }
+#alarm-bar span { flex: 1; min-width: 0; } #alarm-bar i { font-style: normal; } #alarm-bar u { font-weight: 700; }
+
+/* Alerts page */
+.al-cols { display: flex; gap: 18px; align-items: flex-start; } .al-main { flex: 1; min-width: 0; }
+.al-side { width: 330px; flex: none; overflow: hidden; } .al-sidemap .al-map { height: 320px; margin: 0; border-radius: 0; } .al-nearbox { padding: 12px 14px; }
+.al-card { border: 2px solid var(--red-fill); padding: 16px; margin-bottom: 14px; }
+.al-cardh { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; } .al-cardh .f { flex: 1; min-width: 180px; } .al-cardh h3 { color: var(--red); font-size: 20px; }
+.al-card .al-mark { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--red-fill); color: #fff; }
+.al-wait { text-align: right; } .al-wait b { display: block; font-size: 24px; } .al-wait small { display: block; color: var(--muted); }
+.al-acts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; } .al-acts .btn { min-height: 46px; justify-content: center; } .al-acts .al-take { flex: 1; min-width: 220px; min-height: 46px; font-size: 16px; }
+.al-times { display: inline-block; margin-left: 4px; padding: 1px 9px; border-radius: 12px; background: var(--panel-2); font-size: 13px; }
+
+@media (max-width: 900px) {
+  #alarm { padding: 0; }
+  .al-box { width: 100%; height: 100%; max-height: none; border-radius: 0; }
+  .al-map { height: 150px; }
+  .al-two { flex-wrap: wrap; }
+  .al-acts .al-take { flex-basis: 100%; }
+}

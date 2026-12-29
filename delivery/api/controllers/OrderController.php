@@ -1858,7 +1858,7 @@ case 'customer_get_referral_info': {
 case 'customer_get_settings': {
     $pdo = db();
     $auth_user = require_auth($pdo);
-    $defaults = array('notif_order_updates' => true, 'notif_promotions' => true, 'language' => 'en');
+    $defaults = array('notif_order_updates' => true, 'notif_order_sms' => true, 'notif_ride_sms' => true, 'notif_promotions' => true, 'language' => 'en');
     try {
         $s = $pdo->prepare('SELECT settings_json FROM users WHERE id=?');
         $s->execute(array($auth_user['id']));
@@ -1871,10 +1871,10 @@ case 'customer_get_settings': {
 }
 
 case 'customer_update_settings': {
-    // POST: any of notif_order_updates, notif_promotions, language
+    // POST: any of notif_order_updates, notif_order_sms, notif_ride_sms, notif_promotions, language
     $pdo = db();
     $auth_user = require_auth($pdo);
-    $allowed = array('notif_order_updates', 'notif_promotions', 'language');
+    $allowed = array('notif_order_updates', 'notif_order_sms', 'notif_ride_sms', 'notif_promotions', 'language');
     $updates = array();
     foreach ($allowed as $k) { if (isset($body[$k])) $updates[$k] = $body[$k]; }
     try {

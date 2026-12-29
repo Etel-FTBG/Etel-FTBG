@@ -88,7 +88,7 @@
   /* ---------- tables: each cell learns its column name, so it can stack on a phone ---------- */
   function labelTables() {
     $$('#view table.tbl').forEach(function (tb) {
-      var heads = $$('thead th', tb).map(function (th) { return th.textContent.trim(); });
+      var heads = $$('thead th', tb).map(function (th) { return th.textContent.replace(/[\u25B2\u25BC]/g, '').trim(); });
       $$('tbody tr', tb).forEach(function (tr) { $$('td', tr).forEach(function (td, i) { if (heads[i] && !td.hasAttribute('data-label')) { td.setAttribute('data-label', heads[i]); } }); });
     });
   }

@@ -105,7 +105,7 @@ const measure = (page, phone) => page.evaluate((phone) => {
       await o.page.goto(BASE + '/index.html#/fleet'); await o.page.waitForSelector('.fleet-tabs a.on');
       const tab = await contrast(o.page, '.fleet-tabs a.on');
       await o.page.goto(BASE + '/index.html#/alerts'); await o.page.waitForSelector('.al-row a');
-      const link = await contrast(o.page, '.al-row > div > a'), chip = await contrast(o.page, '.seg button.on');
+      const link = await contrast(o.page, '.al-row a'), chip = await contrast(o.page, '.seg button.on');
       await o.page.goto(BASE + '/index.html#/live'); await o.page.waitForSelector('.map-ctl .icon-btn');
       const zoom = await contrast(o.page, '.map-ctl .icon-btn');
       check(theme + ': chosen tab, chosen button, plate link and map button are readable (4.5 or more)', tab >= 4.5 && link >= 4.5 && chip >= 4.5 && zoom >= 4.5, { tab: tab, link: link, chip: chip, zoom: zoom });

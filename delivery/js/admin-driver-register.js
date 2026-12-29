@@ -12,7 +12,7 @@ var K = window.AdminKit;
 if (!K || window.EtelDriverRegister) return;
 var esc = K.esc;
 
-var STEPS = [['Sign-in', '🔐'], ['Service', '🚦'], ['Vehicle', '🚘'], ['Licence', '🪪'], ['Selfie', '🤳'], ['Papers', '📄'], ['Review', '✅']];
+var STEPS = [['Person', '🪪'], ['Service', '🚦'], ['Vehicle', '🚘'], ['Licence', '🪪'], ['Selfie', '🤳'], ['Papers', '📄'], ['Review', '✅']];
 var FALLBACK = ['bajaj', 'moto', 'car', 'minibus'];
 var TITLE = { bajaj: 'Bajaj', moto: 'Motorcycle', car: 'Car', minibus: 'Minibus', qute: 'Qute', ev_car: 'EV Bajaj' };
 var EMO = { bajaj: '🛺', moto: '🏍️', car: '🚗', minibus: '🚐', qute: '🛺', ev_car: '🚗' };
@@ -21,7 +21,7 @@ var DOCS = [['insurance', 'Insurance', 'Valid insurance certificate', 'driver_in
 var S = { dr: null, step: 0, types: FALLBACK.slice(), fares: {}, busy: 0, D: null, result: null, mismatch: false };
 
 function blank() {
-  return { name: '', phone: '', pw: '', vt: '', make: '', color: 'Blue', year: '', plate: '', lname: '', lnum: '', ldob: '', lexp: '', oname: '', serves: '', lic: null, selfie: null, vf: null, vs: null, vb: null,
+  return { name: '', phone: '', q: '', person: null, vt: '', make: '', color: 'Blue', year: '', plate: '', lname: '', lnum: '', ldob: '', lexp: '', oname: '', serves: '', lic: null, selfie: null, vf: null, vs: null, vb: null,
     docs: { insurance: { exp: '', f: null }, technical_inspection: { exp: '', f: null }, road_fund: { exp: '', f: null } }, activate: false, confirm: false };
 }
 function css() {
@@ -86,7 +86,6 @@ function field(id, label, input, hint, req) { return '<label class="dv-f" data-f
 function mark(id, msg) { var f = S.dr && S.dr.querySelector('[data-f="' + id + '"]'); if (!f) return; f.classList.toggle('bad', !!msg); var sm = f.querySelector('small'); if (sm) sm.textContent = msg || sm.getAttribute('data-h') || ''; }
 function pic(type, px) { return (window.EtelVehiclePic && EtelVehiclePic.key(type)) ? EtelVehiclePic.html(type, px, { fallback: EMO[type] || '🚗' }) : esc(EMO[type] || '🚗'); }
 function phoneOk(p) { return p.replace(/[^0-9]/g, '').length >= 9; }
-function strength(p) { var s = 0; if (p.length >= 8) s++; if (p.length >= 11) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p) && /[A-Za-z]/.test(p)) s++; return p.length < 8 ? Math.min(s, 1) : Math.max(s, 2); }
 function age18(iso) { var d = new Date(iso); if (isNaN(d)) return false; var c = new Date(); c.setFullYear(c.getFullYear() - 18); return d <= c; }
 
 /* ---------- uploads ---------- */
@@ -115,10 +114,7 @@ function pick(kind, file) {
 function eff() { return S.D.vt === 'other' ? (S.D.serves || S.types[0] || 'bajaj') : S.D.vt; }
 function stepHtml() {
   var D = S.D, i = S.step;
-  if (i === 0) return '<h3 class="dv-h">Sign-in details</h3><p class="dv-p">The driver signs in to the Driver app with this phone and password.</p>' +
-    field('dv-name', 'Full name', inp('dv-name', D.name, 'type="text" placeholder="e.g. Kebede Alemu"'), 'As it should appear to riders.', true) +
-    field('dv-phone', 'Phone', inp('dv-phone', D.phone, 'type="tel" inputmode="tel" placeholder="09XXXXXXXX"'), 'The number they sign in with.', true) +
-    field('dv-pw', 'Password', '<div class="dv-pw">' + inp('dv-pw', D.pw, 'type="password" autocomplete="new-password" placeholder="At least 8 characters"') + '<button type="button" class="ak-btn" data-pw-show aria-label="Show password">👁</button><button type="button" class="ak-btn" data-pw-gen>🎲 Generate</button></div><div class="dv-str" id="dv-str" data-s="' + (D.pw ? strength(D.pw) : 0) + '"><i></i><i></i><i></i><i></i></div>', 'Send it to them privately.', true);
+  if (i === 0) return '<h3 class="dv-h">Who is it?</h3><p class="dv-p">Their name and phone come from their Etel-ID, so there is nothing to type again. They sign in with their Etel-ID password.</p>' + EtelIdPick.html(D);
   if (i === 1) return '<h3 class="dv-h">Choose a service</h3><p class="dv-p">The kind of trips this driver will complete in Hawassa.</p><div class="dv-svc" role="group" aria-label="Service">' +
     S.types.map(function (t) { var fare = S.fares[t]; return '<button type="button" data-vt="' + esc(t) + '" class="' + (D.vt === t ? 'on' : '') + '" aria-pressed="' + (D.vt === t) + '"><span class="pic">' + pic(t, 110) + '</span><b>' + esc(TITLE[t] || t) + '</b>' + (fare ? '<small>from ETB ' + esc(Math.round(fare)) + '</small>' : '') + '</button>'; }).join('') +
     '<button type="button" data-vt="other" class="' + (D.vt === 'other' ? 'on' : '') + '" aria-pressed="' + (D.vt === 'other') + '"><span class="pic" style="font-size:44px">\u2795</span><b>Other vehicle</b><small>Add its name and details</small></button></div>' +
@@ -139,6 +135,7 @@ function stepHtml() {
     '<div class="dv-2">' + field('dv-lnum', 'Licence number', inp('dv-lnum', D.lnum, 'type="text" placeholder="Driver\'s licence number"'), '') + field('dv-ldob', 'Date of birth', '<input id="dv-ldob" class="ak-in" type="date" value="' + esc(D.ldob) + '">', 'The driver must be at least 18.') + '</div>' +
     field('dv-lexp', 'Licence valid until', '<input id="dv-lexp" class="ak-in" type="date" value="' + esc(D.lexp) + '" min="' + esc(todayIso()) + '">', 'The end date printed on the licence. It shows in the driver\'s Documents, and the driver is reminded before it ends.', true) +
     '<div class="dv-f"><span>Photo of the licence</span></div>' + upBox('dv-lic', D.lic, 'Photograph the licence', 'Flat, bright, all four corners and the text readable.', 'lic', 'environment');
+  if (i === 4 && D.selfie && D.selfie.etelid) return '<h3 class="dv-h">Selfie</h3><p class="dv-p">This is their Etel-ID photo. Check it is the person in front of you, or tap it to take a new one.</p>' + upBox('dv-self', D.selfie, 'Take or choose a selfie', '', 'selfie', 'user');
   if (i === 4) return '<h3 class="dv-h">Selfie</h3><p class="dv-p">A clear photo of the driver\'s face, so riders and ETEL know who is behind the wheel.</p>' +
     upBox('dv-self', D.selfie, 'Take or choose a selfie', 'Face the camera, good light.', 'selfie', 'user') +
     '<ul class="dv-tips"><li><u>1</u>Remove any head covering or sunglasses</li><li><u>2</u>Hold the camera level with the face</li><li><u>3</u>Only the driver in the photo</li><li><u>4</u>A plain wall behind is best</li></ul>';
@@ -151,7 +148,7 @@ function todayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + 
 function checks() {
   var D = S.D;
   return [
-    ['Sign-in details', D.name.length >= 2 && phoneOk(D.phone) && D.pw.length >= 8, true, 0],
+    ['Person found by Etel-ID', EtelIdPick.ready(D), true, 0],
     ['Service', !!D.vt && (D.vt !== 'other' || !!D.oname), true, 1],
     ['Plate number', D.plate.length > 0, true, 2],
     ['Licence details (name, number, date of birth)', !!(D.lname && D.lnum && D.ldob), false, 3],
@@ -178,12 +175,14 @@ function reviewHtml() {
 function validateStep(i, silent) {
   var D = S.D, ok = true, first = null;
   function need(id, bad, msg) { if (!silent) mark(id, bad ? msg : ''); if (bad && ok) { ok = false; first = id; } else if (bad) ok = false; }
-  if (i === 0) { need('dv-name', D.name.length < 2, 'Enter the full name.'); need('dv-phone', !phoneOk(D.phone), 'Enter the full phone number.'); need('dv-pw', D.pw.length < 8, 'The password needs at least 8 characters.'); }
+  if (i === 0 && !EtelIdPick.ready(D)) { ok = false; first = 'eid-q'; if (!silent) mark('eid-q', EtelIdPick.why(D)); }
   if (i === 1 && D.vt === 'other' && !D.oname) { ok = false; if (!silent) { var e2 = $('dv-vt-err'); if (e2) e2.textContent = 'Enter the name of the vehicle.'; } }
   if (i === 1) { if (!D.vt) { ok = false; if (!silent) { var e = $('dv-vt-err'); if (e) e.textContent = 'Choose a service.'; } } }
   if (i === 2) { need('dv-plate', !D.plate, 'Enter the plate number.'); need('dv-year', D.year !== '' && !/^(19[89]\d|20\d\d)$/.test(D.year), 'Four digits, like 2018, or leave it empty.'); }
   if (i === 3) {
-    var any = D.lname || D.lnum || D.ldob || D.lexp || D.lic;
+    // a name and birth date filled in from Etel-ID do not by themselves mean "a licence was entered"
+    var own = function (k) { return !!D[k] && (D.filled || []).indexOf(k) < 0; };
+    var any = own('lname') || D.lnum || own('ldob') || D.lexp || D.lic;
     if (any) { need('dv-lname', !D.lname, 'Enter the name on the licence.'); need('dv-ldob', !D.ldob || !age18(D.ldob), 'Enter the date of birth. The driver must be at least 18.'); need('dv-lexp', !D.lexp || D.lexp < todayIso(), !D.lexp ? 'Enter the date the licence is valid until.' : 'This licence has already ended. Ask the driver for a valid licence.'); }
   }
   if (i === 5) DOCS.forEach(function (d) { var x = D.docs[d[0]]; if (x.exp || x.f) { need('dv-exp-' + d[0], !x.exp, 'Enter the date it is valid until.'); if (!x.f && ok) { ok = false; if (!silent) K.toast('Add a photo of the ' + d[1].toLowerCase() + ', or clear its date.', true); } } });
@@ -192,7 +191,7 @@ function validateStep(i, silent) {
 }
 function readStep() {
   if (!S.dr) return; var D = S.D, i = S.step;
-  if (i === 0) { D.name = val('dv-name'); D.phone = val('dv-phone').replace(/\s/g, ''); D.pw = val('dv-pw'); var st = $('dv-str'); if (st) st.setAttribute('data-s', String(D.pw ? strength(D.pw) : 0)); }
+  if (i === 0 && $('eid-q')) D.q = val('eid-q');
   if (i === 1) { D.oname = val('dv-oname'); }
   if (i === 2) { D.make = val('dv-make'); D.year = val('dv-year'); D.plate = val('dv-plate').toUpperCase(); var c = val('dv-color'); if (c) D.color = c; }
   if (i === 3) { D.lname = val('dv-lname'); D.lnum = val('dv-lnum'); D.ldob = val('dv-ldob'); D.lexp = val('dv-lexp'); }
@@ -237,8 +236,7 @@ function copy(text) {
 }
 function success(d) {
   var D = S.D; S.result = d;
-  S.msg = 'Welcome to ETEL, ' + D.name + '! Your driver account is ready.\nOpen the ETEL Driver app: https://driver.etel.et/\nPhone: ' + D.phone + '\nPassword: ' + D.pw + '\nKeep this password private.' +
-    (d.activated ? '\nYou can go online now.' : '\nETEL is checking your details. We will tell you when you can go online.');
+  S.msg = EtelIdPick.message(D, 'driver', 'Open the ETEL Driver app: https://driver.etel.et/', (d.activated ? '\nYou can go online now.' : '\nETEL is checking your details. We will tell you when you can go online.'));
   var miss = (d.missing || []).length ? '<p class="ak-fh" style="color:var(--amber,#d98e04)">Still missing: ' + esc(d.missing.join(', ')) + '. Add them, then approve the driver in Rides &gt; Drivers.</p>' : '';
   S.dr.querySelector('.ak-dr-body').innerHTML = '<div class="dv-done"><div class="dv-ok">✓</div><h3 style="margin:0 0 4px">' + (d.activated ? 'Driver is switched on' : 'Driver saved for review') + '</h3>' +
     '<div class="dv-prev" style="justify-content:center;margin-top:12px"><div class="pic">' + pic(eff(), 120) + '</div><div style="text-align:left"><div style="font-weight:800">' + esc(D.name) + '</div><span class="dv-plate">' + esc(D.plate) + '</span></div></div></div>' +
@@ -247,12 +245,17 @@ function success(d) {
   S.dr.querySelector('.ak-dr-foot').innerHTML = '<button type="button" class="ak-btn" data-again>Register another driver</button><button type="button" class="ak-btn gold" data-close>Done</button>';
   ['loadUsers', 'loadDrivers', 'loadRidesDrivers', 'loadPeople'].forEach(function (f) { try { if (typeof window[f] === 'function') window[f](); } catch (e) { /* refreshes on its next visit */ } });
 }
+function linked(d) {
+  S.result = d;
+  S.dr.querySelector('.ak-dr-body').innerHTML = '<div class="dv-done"><div class="dv-ok">✓</div><h3 style="margin:0 0 4px">Account linked</h3><p>' + esc(d.name) + ' can now sign in to the Driver app with their Etel-ID password.</p></div>';
+  S.dr.querySelector('.ak-dr-foot').innerHTML = '<button type="button" class="ak-btn" data-again>Register another driver</button><button type="button" class="ak-btn gold" data-close>Done</button>';
+}
 function submit(btn) {
   readStep();
   for (var i = 0; i < STEPS.length - 1; i++) if (!validateStep(i, false)) { go(i); $('dv-msg').textContent = 'Check the highlighted fields.'; validateStep(i, false); return; }
   if (S.busy) { $('dv-msg').textContent = 'Wait for the photos to finish uploading.'; return; }
-  var D = S.D, p = { name: D.name, phone: D.phone, password: D.pw, vehicle_type: eff(), vehicle_other_label: D.vt === 'other' ? D.oname : '', vehicle_make: D.make, vehicle_color: D.color, vehicle_year: D.year, vehicle_plate: D.plate,
-    license_name: D.lname, license_number: D.lnum, license_dob: D.ldob, license_expiry_date: D.lexp, license_photo_url: D.lic && D.lic.url || '', selfie_url: D.selfie && D.selfie.url || '', vehicle_photo_front: D.vf && D.vf.url || '', vehicle_photo_side: D.vs && D.vs.url || '', vehicle_photo_back: D.vb && D.vb.url || '', activate: D.activate ? 1 : 0, confirm_mismatch: D.confirm ? 1 : 0, docs: {} };
+  var D = S.D, p = { etel_id: D.person.etel_id, name: D.name, phone: D.phone, vehicle_type: eff(), vehicle_other_label: D.vt === 'other' ? D.oname : '', vehicle_make: D.make, vehicle_color: D.color, vehicle_year: D.year, vehicle_plate: D.plate,
+    license_name: D.lname, license_number: D.lnum, license_dob: D.ldob, license_expiry_date: D.lexp, license_photo_url: D.lic && D.lic.url || '', selfie_url: EtelIdPick.selfie(D), vehicle_photo_front: D.vf && D.vf.url || '', vehicle_photo_side: D.vs && D.vs.url || '', vehicle_photo_back: D.vb && D.vb.url || '', activate: D.activate ? 1 : 0, confirm_mismatch: D.confirm ? 1 : 0, docs: {} };
   DOCS.forEach(function (d) { var x = D.docs[d[0]]; if (x.f && x.f.url && x.exp) p.docs[d[0]] = { expiry_date: x.exp, receipt_url: x.f.url }; });
   btn.disabled = true; $('dv-msg').textContent = 'Registering…';
   K.api('admin_register_driver', p).then(function (res) {
@@ -290,16 +293,14 @@ function open() {
       else if ((b = t.closest('[data-color]'))) { S.D.color = b.getAttribute('data-color'); if ($('dv-color')) $('dv-color').value = ''; dr.querySelectorAll('[data-color]').forEach(function (x) { x.classList.toggle('on', x === b); }); preview(); }
       else if ((b = t.closest('[data-opt]'))) { var act = b.getAttribute('data-opt') === 'activate'; if (act && !canActivate()) { K.toast('Add the licence details, the licence photo, the selfie and the three vehicle photos first.', true); return; } S.D.activate = act; draw(); }
       else if ((b = t.closest('[data-up]'))) { var inp0 = dr.querySelector('[data-file="' + b.getAttribute('data-up') + '"]'); if (inp0) inp0.click(); }
-      else if (t.closest('[data-pw-show]')) { var p = $('dv-pw'); p.type = p.type === 'password' ? 'text' : 'password'; }
-      else if (t.closest('[data-pw-gen]')) {
-        var a = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', n = new Uint32Array(10), out = ''; (window.crypto || window.msCrypto).getRandomValues(n);
-        for (var i = 0; i < n.length; i++) out += a.charAt(n[i] % a.length);
-        var pe = $('dv-pw'); pe.removeAttribute('readonly'); pe.value = out + '7'; pe.type = 'text'; readStep();
-      }
+      else if (t.closest('[data-eid-find]')) EtelIdPick.find(S.D, 'driver', draw);
+      else if ((b = t.closest('[data-eid-link]'))) EtelIdPick.link(S.D, 'driver', b, linked);
       else if (t.closest('[data-copy-msg]')) copy(S.msg || '');
       else if (t.closest('[data-again]')) open();
     });
     dr.addEventListener('input', function (e) {
+      if (e.target.id === 'eid-q' && EtelIdPick.typed(S.D)) { draw(); var q = $('eid-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); return; }
+     
       var f = e.target.closest && e.target.closest('[data-f]'); if (f && f.classList.contains('bad')) mark(f.getAttribute('data-f'), '');
       readStep(); if (S.step === 2) preview();
     });
@@ -309,10 +310,10 @@ function open() {
       else if (e.target.id === 'dv-confirm') readStep();
       else readStep();
     });
-    dr.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-up],[data-opt]')) { e.preventDefault(); e.target.click(); } });
+    dr.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'eid-q') { e.preventDefault(); EtelIdPick.find(S.D, 'driver', draw); return; } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-up],[data-opt]')) { e.preventDefault(); e.target.click(); } });
     ['dragenter', 'dragover'].forEach(function (n) { dr.addEventListener(n, function (e) { var u = e.target.closest && e.target.closest('[data-up]'); if (u) { e.preventDefault(); u.classList.add('over'); } }); });
     ['dragleave', 'drop'].forEach(function (n) { dr.addEventListener(n, function (e) { var u = e.target.closest && e.target.closest('[data-up]'); if (u) { e.preventDefault(); u.classList.remove('over'); if (n === 'drop' && e.dataTransfer && e.dataTransfer.files[0]) pick(u.getAttribute('data-up'), e.dataTransfer.files[0]); } }); });
-    setTimeout(function () { var b = $('dv-name'); if (b) { b.removeAttribute('readonly'); b.focus(); } }, 320);
+    setTimeout(function () { var b = $('eid-q'); if (b) b.focus(); }, 320);
   };
   return loadTypes().then(go0);
 }

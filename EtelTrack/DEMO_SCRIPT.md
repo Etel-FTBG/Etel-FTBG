@@ -40,7 +40,7 @@ The menu: Live map, Alerts, Fleet, Replay, Reports, Manage. **Vehicles** is unde
 > "The control room does not need to watch the map all day. The system calls you."
 
 ### 4:00 to 5:30. Replay and trips (menu: Replay, or vehicle profile)
-1. Replay: choose a vehicle, **Today**, press play. "Every second of the route is kept."
+1. Replay: choose a vehicle. The day shows as trips; press one trip, then press play. "Every second of the route is kept."
 2. Open the vehicle profile: **Trips** card (start, end, distance, top speed) and **Driving score** (over the limit, harsh braking).
 > "If there is a complaint or an accident, you can prove where the vehicle was. The score shows which drivers need training." 
 Say: "The score is worked out from GPS speed. A sensor in the vehicle makes it more exact."
@@ -51,7 +51,7 @@ Say: "The score is worked out from GPS speed. A sensor in the vehicle makes it m
 > "No more expired insurance. The system warns 14 days before."
 
 ### 6:30 to 7:30. Reports (menu: Reports)
-1. Choose the last 7 days, press **PDF**: a clean report per vehicle (distance, stops, speeding, alerts). Open it.
+1. Show the answer at the top (the last 7 days), then the days and "Needs attention". Press **Download PDF**: a clean report per vehicle (distance, stops, speeding, alerts). Open it.
 > "Your director gets this on paper or by email." (Only say "by email every Monday" if the email setup on server B is finished.)
 
 ### 7:30 to 8:30. Share a vehicle (vehicle profile, button Share)
