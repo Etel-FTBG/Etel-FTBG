@@ -87,9 +87,11 @@ for tok, uid in ((drv, drv_id), (other, other_id)):
     call("driver_get_profile", {}, tok)
     etel_test_db.onboard_driver(uid)
 
-# Peak windows off for this file, so the fare does not depend on the hour of the run.
-peaks = one("SELECT GROUP_CONCAT(id) FROM ride_peak_windows WHERE active = 1")
-sql("UPDATE ride_peak_windows SET active = 0")
+# Peak hours off for this file, so the fare does not depend on the hour of the run. The rule is a list; a window with no days never matches
+# (an empty list would bring back the built-in windows).
+peaks = one("SELECT HEX(rule_value) FROM pricing_rules WHERE rule_key = 'ride_peak_windows'")
+sql("INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('ride_peak_windows', '[{\"days\":[],\"start\":\"00:00\",\"end\":\"00:01\"}]', 'test') "
+    "ON DUPLICATE KEY UPDATE rule_value = VALUES(rule_value)")
 sql("INSERT INTO pricing_rules (rule_key, rule_value, description) VALUES ('ride_offer_wave_secs', 0, 'test') ON DUPLICATE KEY UPDATE rule_value=0")
 
 
@@ -215,7 +217,10 @@ try:
     print("     final=%s" % final)
     check("final fare is unchanged", abs(final - EXPECT_FINAL) < 0.005, (final, res))
 finally:
-    sql("UPDATE ride_peak_windows SET active = 1 WHERE id IN (%s)" % (peaks or "0"))
+    if peaks:
+        sql("UPDATE pricing_rules SET rule_value = UNHEX('%s') WHERE rule_key = 'ride_peak_windows'" % peaks)
+    else:
+        sql("DELETE FROM pricing_rules WHERE rule_key = 'ride_peak_windows'")
     sql("UPDATE rides SET status = 'cancelled' WHERE passenger_id = %d AND status IN ('searching','accepted','in_progress','arrived')" % int(rider_id))
     sql("UPDATE ride_drivers SET online = 0 WHERE user_id IN (%d, %d)" % (int(drv_id), int(other_id)))
     sql("DELETE FROM login_attempts WHERE identifier LIKE 'register:%' OR identifier LIKE 'upload:%'")
