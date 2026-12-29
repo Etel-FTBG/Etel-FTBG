@@ -3,145 +3,195 @@
 <head>
 <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
 <link rel="apple-touch-icon" href="/delivery/icons/apple-touch-icon.png?v=3">
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Live Trip - ETEL Ride</title>
 <meta name="robots" content="noindex, nofollow">
 <style>
-  :root{--gold:#D4AF37;--gold-lt:#E8C84A;--bg:#0b0b13;--sheet:#14141f;--dim:#9A9AAE;--text:#EDEDF5;--line:rgba(255,255,255,.1)}
+  @font-face{font-family:Outfit;src:url(../fonts/outfit-400.woff2) format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:Outfit;src:url(../fonts/outfit-700.woff2) format('woff2');font-weight:700;font-display:swap}
+  @font-face{font-family:'Noto Sans Ethiopic';src:url(../fonts/noto-sans-ethiopic-400.woff2) format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:'Noto Sans Ethiopic';src:url(../fonts/noto-sans-ethiopic-700.woff2) format('woff2');font-weight:700;font-display:swap}
+  :root{--bg:#F2F5FA;--s:#FFFFFF;--s2:#F2F5FA;--t:#061230;--t2:#4A5573;--b:#E1E6F0;--ok:#0F7552;--okBg:#E5F5EE;--warn:#8A5A00;--warnBg:#FFF4DB;--acbg:#FDF3D3;--ac:#8A6100;--land:#EEF0EC}
+  html[data-etel-theme="dark"]{--bg:#0D0F14;--s:#151922;--s2:#1A1F2A;--t:#EEF1F7;--t2:#A9B1C3;--b:#262C38;--ok:#4CC796;--okBg:#18302A;--warn:#F2B24C;--warnBg:#312A1C;--acbg:#2C2715;--ac:#F6C22B;--land:#161B24}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:'Outfit',-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-  #map{width:100%;height:46vh;background:#10101c}
-  .panel{flex:1;padding:20px 18px 28px;background:linear-gradient(180deg,#14141f 0%,#0b0b13 100%);border-top:1px solid var(--line)}
-  .brand{font-weight:800;letter-spacing:.06em;font-size:12px;color:var(--gold-lt);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
-  .status-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);color:var(--gold-lt);font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;margin-bottom:16px}
-  .dot{width:7px;height:7px;border-radius:50%;background:#4ECDC4;box-shadow:0 0 0 3px rgba(78,205,196,.18)}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-  .dot.live{animation:pulse 1.8s ease-in-out infinite}
-  .driver-card{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
-  .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#C8960C,#D4AF37);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px}
-  .avatar img{width:100%;height:100%;object-fit:cover}
-  .drv-name{font-weight:700;font-size:15px}
-  .drv-sub{font-size:12.5px;color:var(--dim);margin-top:3px}
-  .info-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .info-row:last-child{border-bottom:none}
-  .info-icon{font-size:14px;width:18px;text-align:center;padding-top:2px}
-  .info-label{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
-  .info-val{font-size:13.5px;margin-top:2px}
-  .empty,.err{text-align:center;padding:60px 20px;color:var(--dim)}
-  .err{color:#FF8A80}
-  .foot{text-align:center;font-size:11px;color:var(--dim);margin-top:18px}
+  body{margin:0;background:var(--bg);color:var(--t);font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+  .top{position:relative;height:42vh;min-height:220px;background:var(--land)}
+  #map{position:absolute;inset:0}
+  .nomap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:70px 24px 40px;text-align:center;font-size:14px;color:var(--t2)}
+  .brand{position:absolute;top:12px;left:12px;z-index:2;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 6px;border-radius:22px;background:var(--s);border:1px solid var(--b);font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(6,18,48,.14)}
+  .brand img{width:32px;height:32px;border-radius:50%}
+  .lang{position:absolute;top:12px;right:12px;z-index:2;min-width:44px;height:44px;padding:0 12px;border-radius:22px;background:var(--s);color:var(--t);border:1px solid var(--b);font:700 14px Outfit,'Noto Sans Ethiopic',sans-serif;cursor:pointer}
+  .lang:focus-visible,.btn:focus-visible{outline:3px solid #1F7BFF;outline-offset:2px}
+  .sheet{flex:1;position:relative;margin-top:-20px;border-radius:24px 24px 0 0;background:var(--s);padding:20px 18px max(24px,env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(6,18,48,.12);width:100%;max-width:560px;align-self:center}
+  h1{margin:0;font-size:24px;font-weight:700;line-height:1.25}
+  .sub{margin:2px 0 0;font-size:14px;color:var(--t2)}
+  .note{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border-radius:14px;font-size:14px;line-height:1.4}
+  .note b{display:block}
+  .note svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .note.live{background:var(--okBg)}.note.live svg{color:var(--ok)}
+  .note.late{background:var(--warnBg)}.note.late svg{color:var(--warn)}
+  .drv{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .av{width:52px;height:52px;border-radius:50%;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--acbg);color:var(--ac);font-weight:700;font-size:18px}
+  .av img{width:100%;height:100%;object-fit:cover}
+  .drv>div:nth-child(2){flex:1;min-width:0}
+  .drv b{display:block;font-size:16px;overflow-wrap:anywhere}
+  .drv span.s{display:block;font-size:14px;color:var(--t2)}
+  .plate{border:2px solid var(--t);border-radius:8px;padding:4px 8px;font-weight:700;font-size:14px;white-space:nowrap}
+  .route{margin:14px 0 0;padding:0 14px;list-style:none;border:1px solid var(--b);border-radius:16px}
+  .route li{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+  .route li+li{border-top:1px solid var(--b)}
+  .route i{width:12px;height:12px;flex:none}
+  .route i.a{border-radius:50%;border:3px solid #B8860B}
+  .route i.z{border-radius:2px;background:var(--t)}
+  .foot{margin:14px 0 0;text-align:center;font-size:14px;color:var(--t2)}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:14px;background:#F6C22B;color:#061230;font:700 16px Outfit,'Noto Sans Ethiopic',sans-serif;cursor:pointer}
+  .gone .top{height:30vh}
+  [hidden]{display:none!important}
 </style>
-<script src="../js/etel-display-settings.js?v=1.5" defer></script>
+<script src="../js/etel-display-settings.js?v=1.5" data-fab="off" defer></script>
 </head>
 <body>
-  <div id="map"></div>
-  <div class="panel">
-    <div class="brand">🚗 ETEL Ride &middot; Live Trip Share</div>
-    <div id="content"><div class="empty">Loading trip status…</div></div>
-    <div class="foot">This link only works while the trip is active, and shows no phone numbers or payment details.</div>
+  <div class="top">
+    <div id="map"></div>
+    <div class="nomap" id="nomap"></div>
+    <div class="brand"><img src="../icons/ride-icon-192.png" alt="">ETEL Ride</div>
+    <button type="button" class="lang" id="lang"></button>
   </div>
+  <main class="sheet" id="content" aria-live="polite"></main>
 
 <script>
 (function(){
   "use strict";
-  var params = new URLSearchParams(location.search);
-  var token = params.get('t') || '';
-  // FIX: previously stripped the literal substring "ride/share.html" from
-  // location.pathname to compute apiBase - but some in-app browsers
-  // (e.g. Telegram's built-in browser) rewrite/normalize the URL before
-  // exposing it to page JavaScript, so location.pathname didn't actually
-  // contain ".html" on at least one real device. The regex then matched
-  // nothing, left "share" dangling with no extension, and blindly
-  // concatenated "api/trip_share.php" straight onto it - producing the
-  // broken path ".../ride/shareapi/trip_share.php" (a real, genuinely
-  // nonexistent file, hence the 404-with-HTML-body). Anchoring on the
-  // stable "/ride/" FOLDER marker instead of the exact filename is
-  // robust regardless of how any given browser represents the filename.
-  var pathname = location.pathname;
-  var rideIdx = pathname.indexOf('/ride/');
-  var apiBase = rideIdx >= 0
-    ? pathname.substring(0, rideIdx + 1)
-    : pathname.substring(0, pathname.lastIndexOf('/') + 1);
+  // Everything shown here comes from api/trip_share.php: no phone number, no price. Amharic is a draft until a native speaker checks it.
+  var T = {
+    en: { load: 'Loading the trip...', searching: 'Looking for a driver', accepted: 'The driver is on the way', in_progress: 'On the trip', arrived: 'Arrived', to: 'To {d}',
+      live: 'Position is live', upd: 'Updated {s} seconds ago', seen: 'Last seen {m} min ago', late: 'The driver phone lost its signal. The car can be further than the map shows.',
+      off: 'Your phone has no signal', off2: 'This is the last information we got.', foot: 'This link stops when the trip ends.', nomap: 'The map cannot be shown.', rating: '{r}', driver: 'Driver',
+      ended: 'The trip has ended', ended2: 'This link does not work any more.', bad: 'This link is not valid', bad2: 'Ask the rider to send the link again.', err: 'Cannot load the trip', err2: 'Check your signal. We keep trying.', retry: 'Try again' },
+    am: { load: 'ጉዞውን በመጫን ላይ...', searching: 'ሾፌር በመፈለግ ላይ', accepted: 'ሾፌሩ በመንገድ ላይ ነው', in_progress: 'በጉዞ ላይ', arrived: 'ደርሰዋል', to: 'ወደ {d}',
+      live: 'ቦታው ቀጥታ ነው', upd: 'ከ{s} ሰከንድ በፊት ታድሷል', seen: 'ከ{m} ደቂቃ በፊት ታይቷል', late: 'የሾፌሩ ስልክ ምልክት አጥቷል። መኪናው ካርታው ከሚያሳየው ሩቅ ሊሆን ይችላል።',
+      off: 'ስልክዎ ምልክት የለውም', off2: 'ይህ መጨረሻ ያገኘነው መረጃ ነው።', foot: 'ጉዞው ሲያልቅ ይህ ሊንክ ይዘጋል።', nomap: 'ካርታውን ማሳየት አልተቻለም።', rating: '{r}', driver: 'ሾፌር',
+      ended: 'ጉዞው አልቋል', ended2: 'ይህ ሊንክ ከአሁን በኋላ አይሰራም።', bad: 'ይህ ሊንክ ትክክል አይደለም', bad2: 'ተሳፋሪው ሊንኩን እንደገና እንዲልክ ይጠይቁ።', err: 'ጉዞውን መጫን አልተቻለም', err2: 'መስመርዎን ይፈትሹ። መሞከር እንቀጥላለን።', retry: 'እንደገና ሞክር' }
+  };
+  var lang = 'en';
+  try { lang = localStorage.getItem('etel_lang') || (/^am/i.test(navigator.language) ? 'am' : 'en'); if (lang !== 'am') lang = 'en'; } catch (e) { /* private window */ }
+  try { document.documentElement.setAttribute('data-etel-theme', localStorage.getItem('etel_theme') === 'dark' ? 'dark' : 'light'); } catch (e) { /* light */ }
+
+  var token = new URLSearchParams(location.search).get('t') || '';
+  // Some in-app browsers rewrite the file name, so the address of the API is built from the "/ride/" folder, not from "share.html".
+  var path = location.pathname, at = path.indexOf('/ride/');
+  var apiBase = at >= 0 ? path.substring(0, at + 1) : path.substring(0, path.lastIndexOf('/') + 1);
   var shareUrl = apiBase + 'api/trip_share.php?t=' + encodeURIComponent(token);
-  var bootUrl = apiBase + 'api/boot.php';
-  var map = null, marker = null, mapsKey = null, pollId = null;
 
-  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var last = null, got = 0, offline = false, state = 'load', timer = null, busy = false, map = null, marker = null, drawn = '';
+  var content = document.getElementById('content');
+  function tx(k, o) { var v = T[lang][k] || T.en[k] || k; for (var x in (o || {})) v = v.split('{' + x + '}').join(o[x]); return v; }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function icon(n) { return '<svg aria-hidden="true"><use href="../img/etel-icons.svg#i-' + n + '"/></svg>'; }
+  function shortPlace(s) { return String(s || '').split(',')[0].trim(); }
+  function age() { return last && last.position_age_seconds != null ? Math.max(0, Math.round(last.position_age_seconds + (Date.now() - got) / 1000)) : null; }
 
-  function renderEmpty(msg){
-    document.getElementById('content').innerHTML = '<div class="empty">' + esc(msg) + '</div>';
+  function position() {
+    if (offline) return '<div class="note late" id="pos">' + icon('alert') + '<div><b>' + esc(tx('off')) + '</b>' + esc(tx('off2')) + '</div></div>';
+    var a = age();
+    if (a == null || !last.driver_name) return '';
+    if (a < 60) return '<div class="note live" id="pos">' + icon('pin') + '<div><b>' + esc(tx('live')) + '</b>' + esc(tx('upd', { s: a })) + '</div></div>';
+    return '<div class="note late" id="pos">' + icon('clock') + '<div><b>' + esc(tx('seen', { m: Math.floor(a / 60) })) + '</b>' + esc(tx('late')) + '</div></div>';
   }
-  function renderError(msg){
-    document.getElementById('content').innerHTML = '<div class="err">⚠ ' + esc(msg) + '</div>';
-    if (pollId) { clearInterval(pollId); pollId = null; }
+  function driverHtml(d) {
+    var parts = String(d.driver_name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '';
+    var name = parts[0] + (parts.length > 1 ? ' ' + parts[parts.length - 1].charAt(0) + '.' : '');
+    var initials = (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase();
+    var photo = String(d.driver_photo || '');
+    if (photo && !/^(https:\/\/|\/)/.test(photo)) photo = /^uploads\//.test(photo) ? apiBase + photo : '';
+    var car = [d.vehicle_color, d.vehicle_make, d.vehicle_type].filter(Boolean).join(' ');
+    var rating = parseFloat(d.driver_rating);
+    var line = [rating > 0 ? tx('rating', { r: rating.toFixed(1) }) : '', car].filter(Boolean).join(', ');
+    return '<div class="drv"><div class="av" data-i="' + esc(initials) + '">' + (photo ? '<img src="' + esc(photo) + '" alt="">' : esc(initials)) + '</div><div><b>' + esc(name) + '</b><span class="s">' + esc(line) + '</span></div>' +
+      (d.vehicle_plate ? '<span class="plate">' + esc(d.vehicle_plate) + '</span>' : '') + '</div>';
   }
-
-  function statusLabel(s){
-    return { searching: 'Finding a driver…', accepted: 'Driver on the way to pickup',
-             in_progress: 'Trip in progress', arrived: 'Arrived — trip wrapping up' }[s] || s;
+  function message(title, text, retry) {
+    return '<h1>' + esc(title) + '</h1><p class="sub">' + esc(text) + '</p>' + (retry ? '<button type="button" class="btn" id="retry">' + esc(tx('retry')) + '</button>' : '');
   }
-
-  function render(d){
-    var html = '';
-    html += '<div class="status-pill"><span class="dot live"></span>' + esc(statusLabel(d.status)) + '</div>';
-    if (d.driver_name) {
-      html += '<div class="driver-card">';
-      html += '<div class="avatar">' + (d.driver_photo ? '<img src="'+esc(d.driver_photo)+'" alt="">' : '🧑') + '</div>';
-      html += '<div><div class="drv-name">' + esc(d.driver_name) + '</div>';
-      var veh = [d.vehicle_color, d.vehicle_make, d.vehicle_type].filter(Boolean).join(' ');
-      html += '<div class="drv-sub">' + esc(veh || 'Vehicle') + (d.vehicle_plate ? ' &middot; ' + esc(d.vehicle_plate) : '') + '</div>';
-      if (d.driver_rating) html += '<div class="drv-sub">⭐ ' + parseFloat(d.driver_rating).toFixed(1) + '</div>';
-      html += '</div></div>';
+  function paint() {
+    var button = document.getElementById('lang');
+    button.textContent = lang === 'en' ? 'አማ' : 'EN';
+    button.setAttribute('aria-label', lang === 'en' ? 'አማርኛ' : 'English');
+    document.documentElement.lang = lang;
+    document.body.className = state === 'ended' || state === 'bad' ? 'gone' : '';
+    var html;
+    if (state === 'trip') {
+      var d = last;
+      html = '<h1>' + esc(tx(T.en[d.status] ? d.status : 'in_progress')) + '</h1>' +
+        (shortPlace(d.dropoff_address) ? '<p class="sub">' + esc(tx('to', { d: shortPlace(d.dropoff_address) })) + '</p>' : '') +
+        position() + driverHtml(d) +
+        '<ul class="route">' + (d.pickup_address ? '<li><i class="a"></i>' + esc(d.pickup_address) + '</li>' : '') + (d.dropoff_address ? '<li><i class="z"></i>' + esc(d.dropoff_address) + '</li>' : '') + '</ul>' +
+        '<p class="foot">' + esc(tx('foot')) + '</p>';
+    } else if (state === 'ended') html = message(tx('ended'), tx('ended2'));
+    else if (state === 'bad') html = message(tx('bad'), tx('bad2'));
+    else if (state === 'error') html = message(tx('err'), tx('err2'), true);
+    else html = '<p class="sub">' + esc(tx('load')) + '</p>';
+    // Redraw only when something changed, so the picture and the screen reader are not disturbed every second.
+    if (html !== drawn) {
+      drawn = html; content.innerHTML = html;
+      var img = content.querySelector('.av img');
+      if (img) img.addEventListener('error', function () { var box = img.parentNode; box.textContent = box.getAttribute('data-i'); });
+      var retry = document.getElementById('retry'); if (retry) retry.addEventListener('click', poll);
     }
-    html += '<div class="info-row"><div class="info-icon">📍</div><div><div class="info-label">Pickup</div><div class="info-val">' + esc(d.pickup_address || '—') + '</div></div></div>';
-    html += '<div class="info-row"><div class="info-icon">🏁</div><div><div class="info-label">Destination</div><div class="info-val">' + esc(d.dropoff_address || '—') + '</div></div></div>';
-    document.getElementById('content').innerHTML = html;
-
-    if (d.driver_lat && d.driver_lng && window.google && window.google.maps) {
-      var pos = { lat: parseFloat(d.driver_lat), lng: parseFloat(d.driver_lng) };
-      if (!map) {
-        map = new google.maps.Map(document.getElementById('map'), { center: pos, zoom: 15, disableDefaultUI: true, zoomControl: true });
-      }
-      if (!marker) {
-        marker = new google.maps.Marker({ position: pos, map: map, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 10, fillColor: '#D4AF37', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 } });
-      } else {
-        marker.setPosition(pos);
-      }
-      map.panTo(pos);
-    }
+    var nomap = document.getElementById('nomap');
+    nomap.hidden = !!map; nomap.textContent = !map && state === 'trip' ? tx('nomap') : '';
+    paintMarker();
   }
-
-  function poll(){
-    fetch(shareUrl).then(function(r){ return r.json(); }).then(function(res){
-      if (res && res.success && res.data) { render(res.data); }
-      else { renderError((res && res.message) || 'This trip link is no longer active'); }
-    }).catch(function(err){
-      var detail = (err && err.message) ? err.message : 'unknown error';
-      renderError('Could not reach ETEL servers — check your connection (' + detail + ')');
-    });
+  function paintMarker() {
+    if (!marker) return;
+    var late = offline || age() >= 60;
+    marker.setIcon({ path: google.maps.SymbolPath.CIRCLE, scale: 11, fillColor: late ? '#6B7591' : '#061230', fillOpacity: 1, strokeColor: '#FFFFFF', strokeWeight: 3 });
+    marker.setMap(state === 'trip' ? map : null);
   }
-
-  function loadMapsThenPoll(){
-    fetch(bootUrl + '?action=get_config').then(function(r){ return r.json(); }).then(function(res){
-      if (res && res.success && res.data && res.data.google_maps_api_key) {
-        mapsKey = res.data.google_maps_api_key;
-        var s = document.createElement('script');
-        s.src = 'https://maps.googleapis.com/maps/api/js?key=' + mapsKey;
-        s.onload = poll;
-        s.onerror = poll;
-        document.head.appendChild(s);
-      } else { poll(); }
-    }).catch(poll);
+  function placeCar() {
+    var lat = parseFloat(last.driver_lat), lng = parseFloat(last.driver_lng);
+    if (!isFinite(lat) || !isFinite(lng) || !window.google || !google.maps) return;
+    var pos = { lat: lat, lng: lng };
+    if (!map) map = new google.maps.Map(document.getElementById('map'), { center: pos, zoom: 15, disableDefaultUI: true, zoomControl: true });
+    if (!marker) marker = new google.maps.Marker({ position: pos, map: map }); else marker.setPosition(pos);
+    map.panTo(pos);
   }
-
-  if (!token) {
-    renderEmpty('No trip link token found.');
-  } else {
-    loadMapsThenPoll();
-    pollId = setInterval(poll, 5000);
+  function stop() { if (timer) clearInterval(timer); timer = null; }
+  function poll() {
+    if (busy) return; busy = true;
+    fetch(shareUrl, { cache: 'no-store' }).then(function (r) {
+      var code = r.status;
+      return r.json().then(function (j) { return { code: code, j: j }; });
+    }).then(function (x) {
+      busy = false;
+      if (x.j && x.j.success && x.j.data) { last = x.j.data; got = Date.now(); offline = false; state = 'trip'; placeCar(); }
+      else if (x.code === 410) { state = 'ended'; last = null; stop(); }
+      else if (x.code === 404 || x.code === 400) { state = 'bad'; last = null; stop(); }
+      else fail();
+      paint();
+    }).catch(function () { busy = false; fail(); paint(); });
   }
+  function fail() { if (last) offline = true; else state = 'error'; }
+
+  document.getElementById('lang').addEventListener('click', function () {
+    lang = lang === 'en' ? 'am' : 'en';
+    try { localStorage.setItem('etel_lang', lang); } catch (e) { /* private window */ }
+    paint();
+  });
+  if (!token) { state = 'bad'; paint(); return; }
+  paint();
+  timer = setInterval(poll, 5000);
+  setInterval(function () { if (state === 'trip') paint(); }, 1000);
+  fetch(apiBase + 'api/boot.php?action=get_config').then(function (r) { return r.json(); }).then(function (res) {
+    var key = res && res.success && res.data && res.data.google_maps_api_key;
+    if (!key) return poll();
+    var s = document.createElement('script');
+    s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key);
+    s.onload = poll; s.onerror = poll;
+    document.head.appendChild(s);
+  }).catch(poll);
 })();
 </script>
 </body>
