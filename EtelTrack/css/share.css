@@ -1,0 +1,29 @@
+/* ETEL TRACK - the shared link page (TR7, mockup T10). For a person without an account. */
+@font-face { font-family: "Outfit"; src: url(../fonts/outfit-400.woff2) format("woff2"); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url(../fonts/outfit-700.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "Noto Sans Ethiopic"; src: url(../fonts/noto-sans-ethiopic-400.woff2) format("woff2"); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: "Noto Sans Ethiopic"; src: url(../fonts/noto-sans-ethiopic-700.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
+* { box-sizing: border-box; } html, body { height: 100%; margin: 0; }
+body { font-family: "Outfit", "Noto Sans Ethiopic", sans-serif; font-variant-numeric: tabular-nums; color: #061230; background: #F6F7FB; display: flex; flex-direction: column; }
+#map { flex: 1; min-height: 220px; }
+header { position: fixed; z-index: 1000; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); max-width: 460px; margin: 0 auto; display: flex; align-items: center; gap: 12px; background: #061230; color: #fff; border-radius: 16px; padding: 10px 12px; }
+header .m { width: 38px; height: 38px; flex: none; border-radius: 11px; background: #F6C22B; display: grid; place-items: center; }
+.f { flex: 1; min-width: 0; } header b { display: block; font-size: 16px; } header small { display: block; font-size: 13px; color: #C6D0E6; }
+#lang { min-width: 44px; min-height: 44px; border-radius: 22px; border: 1px solid #3A4A77; background: none; color: #fff; font: 700 14px "Outfit", "Noto Sans Ethiopic", sans-serif; padding: 0 12px; cursor: pointer; }
+main { background: #fff; border-radius: 20px 20px 0 0; margin-top: -18px; position: relative; z-index: 900; padding: 18px 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); box-shadow: 0 -4px 20px rgba(6,18,48,.14); width: 100%; max-width: 620px; align-self: center; }
+.top { display: flex; align-items: center; gap: 12px; }
+.pic { width: 48px; height: 54px; flex: none; border-radius: 12px; background: #EEF1F7; display: grid; place-items: center; overflow: hidden; } .pic svg { transform: scale(.72); }
+h1 { margin: 0; font-size: 22px; overflow-wrap: anywhere; } .sub { color: #4A5678; font-size: 14px; }
+.chip { flex: none; border-radius: 14px; padding: 5px 11px; font-size: 13px; font-weight: 700; background: #EEF1F7; }
+.chip.moving { background: #E2F3EC; color: #0F7552; } .chip.idle { background: #FDF3D3; color: #8A6100; } .chip.parked { background: #E6EDFA; color: #1E4FA8; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.grid div { background: #F6F7FB; border-radius: 14px; padding: 10px 12px; } .grid b { display: block; font-size: 22px; } .grid small { display: block; color: #4A5678; font-size: 13px; }
+.warn { margin: 12px 0 0; background: #FDF3D3; color: #6B4B00; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.note { color: #4A5678; font-size: 14px; margin: 12px 0 0; }
+#msg { display: none; flex: 1; align-items: center; justify-content: center; text-align: center; white-space: pre-line; padding: 110px 24px 32px; font-size: 18px; line-height: 1.6; }
+.leaflet-container .leaflet-control-attribution { font-size: 13px; }
+.leaflet-top { top: 80px; }
+.leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; }
+.vm { position: relative; width: 64px; height: 64px; }
+.vm::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px solid #F6C22B; background: rgba(246,194,43,.22); }
+.vm .veh { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }

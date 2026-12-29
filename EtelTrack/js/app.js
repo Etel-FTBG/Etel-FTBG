@@ -25,20 +25,39 @@
 
   function show(id) { ['login', 'app'].forEach(function (x) { $('#' + x).classList.toggle('hidden', x !== id); }); }
 
+  /* ---------- where the sign-in is kept: on this device ("stay signed in") or only in this tab ---------- */
+  function savedToken() { return sessionStorage.getItem('trk_token') || localStorage.getItem('trk_token'); }
+  function remember(token, stay) {
+    sessionStorage.removeItem('trk_token'); localStorage.removeItem('trk_token');
+    (stay ? localStorage : sessionStorage).setItem('trk_token', token);
+  }
+  // only what this tab itself holds: another tab may have signed in again in the meantime
+  function forget() {
+    sessionStorage.removeItem('trk_token');
+    if (TRK.token && localStorage.getItem('trk_token') === TRK.token) { localStorage.removeItem('trk_token'); }
+  }
+  function words() {
+    TRK.$$('#login [data-i]').forEach(function (e) { e.textContent = t(e.getAttribute('data-i')); });
+    $('#lg-or').textContent = t('or');
+  }
+
   /* ---------- sign in ---------- */
   function showLogin(msg) {
-    TRK.token = null; TRK.user = null; sessionStorage.removeItem('trk_token');
+    forget(); TRK.token = null; TRK.user = null;
     TRK.alarmStop();
     clearInterval(pollTimer); if (TRK.cur && TRK.cur.unmount) { TRK.cur.unmount(); } TRK.cur = null;
     show('login');
     $('#lg-err').textContent = msg || '';
-    $('#lg-mark').innerHTML = TRK.icon('live');
+    $('#lg-mark').innerHTML = TRK.icon('live'); $('#lg-mark2').innerHTML = TRK.icon('live');
+    words(); setMode(mode);
+    $('#lg-stay').checked = localStorage.getItem('trk_stay') !== '0';
     $('#lg-lang').textContent = TRK.lang() === 'am' ? 'English' : 'አማርኛ';
     TRK.api('setup_status').then(function (r) {
       var need = r.success && (!r.data.tables_ready || !r.data.has_users);
       $('#lg-setup').style.display = need ? '' : 'none';
       etelidOn = !!(r.success && r.data.etelid);
-      setMode(etelidOn && localStorage.getItem('trk_mode') === 'etelid' ? 'etelid' : 'email');
+      $('#lg-stay-box').classList.toggle('hidden', !r.data || !r.data.remember);
+      setMode(etelidOn && localStorage.getItem('trk_way') !== 'email' ? 'etelid' : 'email');   // EtelID first
     });
   }
   TRK.signedOut = showLogin;
@@ -48,37 +67,40 @@
   function setMode(m) {
     mode = m;
     var id = $('#lg-email');
-    $('#lg-id-label').textContent = m === 'etelid' ? 'EtelID, phone or FIN' : t('Email');
+    $('#lg-id-label').textContent = t(m === 'etelid' ? 'EtelID, phone or FIN' : 'Email');
     id.type = m === 'etelid' ? 'text' : 'email'; id.autocomplete = 'username';
     ticket = null; $('#lg-code-box').classList.add('hidden'); $('#lg-code').value = ''; $('#lg-err').textContent = '';
+    $('#lg-btn').textContent = t(m === 'etelid' ? 'Continue with EtelID' : 'Sign in');
     $('#lg-mode').textContent = t(m === 'etelid' ? 'Sign in with email' : 'Sign in with EtelID');
-    $('#lg-mode').classList.toggle('hidden', !etelidOn);
-    try { localStorage.setItem('trk_mode', m); } catch (e) { }
+    $('#lg-mode').classList.toggle('hidden', !etelidOn); $('#lg-or').classList.toggle('hidden', !etelidOn);
   }
-  $('#lg-mode').onclick = function () { setMode(mode === 'etelid' ? 'email' : 'etelid'); };
+  // the choice is kept only when the person makes it
+  $('#lg-mode').onclick = function () { var m = mode === 'etelid' ? 'email' : 'etelid'; try { localStorage.setItem('trk_way', m); } catch (e) { } setMode(m); };
 
   $('#login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var b = $('#lg-btn'); b.disabled = true; $('#lg-err').textContent = '';
+    var stay = !$('#lg-stay-box').classList.contains('hidden') && $('#lg-stay').checked ? 1 : 0;
+    localStorage.setItem('trk_stay', $('#lg-stay').checked ? '1' : '0');
     var call = ticket
-      ? TRK.api('login_totp', { ticket: ticket, code: $('#lg-code').value })
+      ? TRK.api('login_totp', { ticket: ticket, code: $('#lg-code').value, stay: stay })
       : (mode === 'etelid'
-        ? TRK.api('login_etelid', { identifier: $('#lg-email').value, password: $('#lg-pass').value, totp_code: $('#lg-code').value })
-        : TRK.api('login', { email: $('#lg-email').value, password: $('#lg-pass').value }));
+        ? TRK.api('login_etelid', { identifier: $('#lg-email').value, password: $('#lg-pass').value, totp_code: $('#lg-code').value, stay: stay })
+        : TRK.api('login', { email: $('#lg-email').value, password: $('#lg-pass').value, stay: stay }));
     call.then(function (r) {
       b.disabled = false;
       if (r.success && r.data.need_2fa) {      // the password was right: now the code from the authenticator app
         ticket = r.data.ticket; $('#lg-code-box').classList.remove('hidden'); $('#lg-code').value = ''; $('#lg-code').focus();
-        $('#lg-code-box span').textContent = '6-digit code from your authenticator app (or a recovery code)';
+        $('#lg-code-box span').textContent = t('6-digit code from your authenticator app (or a recovery code)');
         $('#lg-err').textContent = ''; return;
       }
       if (!r.success) {
         if (r.restart) { ticket = null; $('#lg-code-box').classList.add('hidden'); $('#lg-code').value = ''; $('#lg-pass').value = ''; }
         if (r.requires_2fa) { $('#lg-code-box').classList.remove('hidden'); $('#lg-code').focus(); }
-        $('#lg-err').textContent = r.message || 'Could not sign in'; return;
+        $('#lg-err').textContent = t(r.message || 'Could not sign in'); return;
       }
       ticket = null; $('#lg-pass').value = ''; $('#lg-code').value = ''; $('#lg-code-box').classList.add('hidden');
-      TRK.token = r.data.token; sessionStorage.setItem('trk_token', TRK.token);
+      TRK.token = r.data.token; remember(TRK.token, stay);
       TRK.user = r.data.user; TRK.user.must_2fa = !!r.data.must_2fa;
       start();
     });
@@ -209,12 +231,15 @@
   }
   window.addEventListener('hashchange', route);
 
-  /* ---------- boot: keep the session in this tab only ---------- */
-  var saved = sessionStorage.getItem('trk_token');
+  /* ---------- boot: still signed in? ---------- */
+  var saved = savedToken();
   if (saved) {
     TRK.token = saved;
     TRK.api('me').then(function (r) {
-      if (r.success) { TRK.user = r.data; start(); } else { showLogin(''); }
+      if (r.success) { TRK.user = r.data; start(); } else {
+        if (r._status !== 401) { TRK.token = null; }   // no connection: keep the sign-in for the next try
+        showLogin(r._status === 0 ? t(r.message) : '');
+      }
     });
   } else { showLogin(''); }
 })();

@@ -14,7 +14,7 @@ function trk_password_ok($p) {
 function act_setup_status($u) {
     $has = false; $ready = true;
     try { $has = ((int)q_val('SELECT COUNT(*) FROM trk_users') > 0); } catch (Exception $e) { $ready = false; }
-    ok(array('tables_ready' => $ready, 'has_users' => $has, 'key_set' => TRK_SETUP_KEY !== '', 'etelid' => trk_etelid_enabled()));
+    ok(array('tables_ready' => $ready, 'has_users' => $has, 'key_set' => TRK_SETUP_KEY !== '', 'etelid' => trk_etelid_enabled(), 'remember' => (int)TRK_REMEMBER_DAYS > 0));
 }
 
 // First time only: creates the tables and the first (national) admin.
@@ -69,15 +69,18 @@ function act_login($u) {
 function trk_start_session($row, $how, $via = 'pw') {
     $tok = bin2hex(random_bytes(32));
     $ua = isset($_SERVER['HTTP_USER_AGENT']) ? clean_str($_SERVER['HTTP_USER_AGENT'], 120) : '';
+    $stay = arg('stay', 0) && (int)TRK_REMEMBER_DAYS > 0;
+    $sec = $stay ? max((int)TRK_SESSION_SEC, (int)TRK_REMEMBER_DAYS * 86400) : (int)TRK_SESSION_SEC;
+    if ($stay) { $how .= ', stays signed in'; }
     q('INSERT INTO trk_sessions (token_hash, user_id, expires, created, via, ip, ua) VALUES (?,?,?,?,?,?,?)',
-        array(hash('sha256', $tok), (int)$row['id'], time() + TRK_SESSION_SEC, time(), $via, client_ip(), $ua));
+        array(hash('sha256', $tok), (int)$row['id'], time() + $sec, time(), $via, client_ip(), $ua));
     q('UPDATE trk_users SET last_login = ? WHERE id = ?', array(time(), (int)$row['id']));
     q('DELETE FROM trk_sessions WHERE expires < ?', array(time()));
     $me = array('id' => (int)$row['id'], 'name' => $row['name'], 'email' => $row['email'], 'role' => $row['role'], 'agency_id' => (int)$row['agency_id']);
     trk_audit($me, 'login', $how);
     require_once __DIR__ . '/../lib/totp.php';
     $must = trk_2fa_required_for($row['role']) && (int)$row['totp_on'] !== 1 && $via !== 'etelid';
-    ok(array('token' => $tok, 'user' => $me, 'expires' => time() + TRK_SESSION_SEC, 'must_2fa' => $must));
+    ok(array('token' => $tok, 'user' => $me, 'expires' => time() + $sec, 'must_2fa' => $must));
 }
 
 // Sign in with EtelID: EtelID checks the password (and the two-step code). Only people an admin linked may enter.

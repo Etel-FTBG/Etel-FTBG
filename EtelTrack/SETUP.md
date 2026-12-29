@@ -26,7 +26,9 @@ Open `https://track.etel.et/`. Under **Team** add agencies (for example Traffic 
 ## What to know
 - Positions refresh every 5 seconds in the browser. No cron job is needed.
 - Old GPS points are deleted after `TRK_KEEP_DAYS` (default 90).
-- Sign-in lasts 12 hours and ends when the browser tab closes. Ten wrong passwords in 10 minutes block the sign-in for a while.
+- With "Stay signed in on this device" (ticked at first) a sign-in lasts 30 days, also after the page is closed. Without it: 12 hours, and it ends when the tab closes. Change the days with `TRK_REMEMBER_DAYS` in `config.php` (0 switches the choice off).
+- "Sign out" ends it. A lost phone: change the person's password in Team, or use "Sign out all other devices" in My security.
+- Ten wrong passwords in 10 minutes block the sign-in for a while.
 - Map pictures come from OpenStreetMap and Esri (needs internet in the browser). For heavy government use, get a paid tile service or Google Maps and change `js/map.js`.
 - Amharic labels are a first draft. A native reader must check them.
 - Tracker side: see `DEVICE_API.md`.
@@ -166,7 +168,7 @@ Upload the files and press Ctrl+F5. Old databases upgrade by themselves (new col
 When a tracker sends the emergency button, every signed-in screen shows it on top of the page, with sound, until one officer or administrator presses **I am handling it**.
 
 - **Sound:** a browser plays sound only after the page was touched once. After signing in this is already so. If a screen says "Sound is off", press **Turn on sound**.
-- The control room screen must stay signed in (a sign-in lasts 12 hours) and the computer must not sleep.
+- The control room screen must stay signed in (tick "Stay signed in on this device" there) and the computer must not sleep.
 - To test without a tracker: add a test vehicle (Manage > Vehicles), keep its code and key, and open `https://YOUR-SITE/api/device.php?id=CODE&key=KEY&sos=1`. **This is a real alert: tell your team first.** Delete the test vehicle afterwards. The key stays in the browser history, so never do this with a real tracker's key.
 
 ## Alarms (both are off until you switch them on)

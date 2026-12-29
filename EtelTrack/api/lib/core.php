@@ -41,6 +41,8 @@ if (!defined('TRK_KEEP_AUDIT_DAYS')) { define('TRK_KEEP_AUDIT_DAYS', 730); }
 if (!defined('TRK_KEEP_DAILY_DAYS')) { define('TRK_KEEP_DAILY_DAYS', 365); }
 if (!defined('TRK_OFFLINE_SEC')) { define('TRK_OFFLINE_SEC', 300); }
 if (!defined('TRK_SESSION_SEC')) { define('TRK_SESSION_SEC', 43200); }
+// "Stay signed in on this device": how many days. 0 (in config.php) switches the choice off.
+if (!defined('TRK_REMEMBER_DAYS')) { define('TRK_REMEMBER_DAYS', 30); }
 
 date_default_timezone_set('Africa/Addis_Ababa');
 

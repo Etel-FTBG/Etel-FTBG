@@ -41,6 +41,7 @@ const go = async (page, menu, to) => { await page.click('[data-nav=' + menu + ']
     await page.goto(BASE + '/index.html');
     await page.waitForSelector('#login:not(.hidden)');
     await page.screenshot({ path: shots + '/01-login.png' });
+    await page.waitForSelector('#lg-mode:not(.hidden)'); await page.click('#lg-mode');   // EtelID comes first: choose email
     await page.fill('#lg-email', 'admin@hawassa.gov.et'); await page.fill('#lg-pass', 'wrong-pass-123');
     await page.click('#lg-btn'); await page.waitForFunction(() => document.getElementById('lg-err').textContent.length > 0);
     check('wrong password shows a message', /not correct/.test(await page.textContent('#lg-err')));

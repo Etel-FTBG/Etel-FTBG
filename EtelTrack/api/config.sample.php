@@ -49,3 +49,6 @@ define('TRK_BACKUP_KEY', '');
 // define('TRK_BACKUP_POSITIONS_DAYS', 30);    // days of GPS history inside each backup
 // How long old data is kept (days). Too small values are ignored.
 // define('TRK_KEEP_ALERTS_DAYS', 365); define('TRK_KEEP_AUDIT_DAYS', 730); define('TRK_KEEP_DAILY_DAYS', 365);
+
+// "Stay signed in on this device": days (30 if not set). 0 switches the choice off.
+// define('TRK_REMEMBER_DAYS', 30);
