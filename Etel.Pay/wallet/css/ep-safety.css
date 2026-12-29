@@ -1,0 +1,26 @@
+/* ETEL Pay Limits and safety (P10). Header and sheet come from ep-send.css. */
+.send { padding-bottom: 96px; }
+.lim-card { margin-top: 8px; padding: 14px 16px; border-radius: 18px; background: var(--navy); color: #fff; box-shadow: inset 0 0 0 1px rgba(246, 194, 43, .35); }
+.lim-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); }
+.lim-top b { font-size: 16px; }
+.ep2 .lim-top a { font-size: 14px; font-weight: 700; color: var(--gold); min-height: var(--tap); display: inline-flex; align-items: center; }
+.lim-card p { font-size: 13px; color: #C9D0E0; margin-top: 6px; overflow-wrap: anywhere; }
+.bar { height: 8px; border-radius: 4px; background: #2A3A66; overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--gold); }
+.skel-l { width: 140px; height: 18px; background: rgba(255, 255, 255, .16); }
+.rows { margin-top: 10px; }
+.ep2 .row { display: flex; width: 100%; align-items: center; gap: 12px; min-height: 62px; padding: 8px 0; border: 0; background: transparent; text-align: left; text-decoration: none; color: var(--t); cursor: pointer; }
+.ep2 .row[disabled] { cursor: default; }
+.rows .row + .row, .rows .row + #lost, .rows #lost + .row { border-top: 1px solid var(--b); }
+.ri { width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; background: var(--tint); color: var(--gt); }
+.rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rt b { font-size: 16px; }
+.rt span { font-size: 13px; color: var(--t2); }
+.st { font-size: 13px; font-weight: 700; border-radius: 10px; padding: 2px 10px; white-space: nowrap; flex: none; }
+.st.on { background: var(--ok-bg); color: var(--ok); }
+.st.warn { background: var(--tint); color: var(--gt); }
+.st.off { border: 1px solid var(--b); }
+.ask { margin-top: 10px; padding: 4px 14px 14px; }
+.ask .btn { margin-top: 12px; }
+.hint { font-size: 13px; color: var(--t2); margin: 10px 0; }
+@media (min-width: 1024px) { .send { padding-bottom: 24px; } }
