@@ -14,9 +14,12 @@ function act_alerts_list($u) {
     if ($type !== '') { $where[] = 'a.type = ?'; $args[] = $type; }
     $vid = (int)arg('vehicle_id', 0);
     if ($vid > 0) { $where[] = 'a.vehicle_id = ?'; $args[] = $vid; }
+    $since = arg('since_id', null);   // the open page asks: what is new since the last alert I saw? Emergencies first.
+    if ($since !== null) { $where[] = 'a.id > ?'; $args[] = (int)$since; }
+    $order = $since !== null ? "CASE WHEN a.severity = 'critical' THEN 0 ELSE 1 END, a.id DESC" : 'a.ts DESC, a.id DESC';
     $lim = max(1, min(300, (int)arg('limit', 100)));
     $rows = q_all('SELECT a.id, a.vehicle_id, a.type, a.severity, a.message, a.lat, a.lng, a.ts, a.ack_by, a.ack_ts, v.plate, v.label
-        FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE ' . implode(' AND ', $where) . ' ORDER BY a.ts DESC, a.id DESC LIMIT ' . $lim, $args);
+        FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . $order . ' LIMIT ' . $lim, $args);
     ok(array('alerts' => $rows));
 }
 

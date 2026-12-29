@@ -7,6 +7,8 @@
 require_once __DIR__ . '/geo.php';
 require_once __DIR__ . '/sensors.php';
 
+define('TRK_MAX_LATE', 259200);   // a point may arrive up to 3 days late
+
 function trk_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
     q('INSERT INTO trk_alerts (vehicle_id, type, severity, message, lat, lng, ts) VALUES (?,?,?,?,?,?,?)',
         array((int)$vid, $type, $sev, clean_str($msg, 250), (float)$lat, (float)$lng, (int)$ts));
@@ -27,10 +29,14 @@ function trk_has_fix($p) {
 // The emergency button. One press is one alert: the same press sent again, or a button held down,
 // is recognised by the time it was pressed (60 seconds around it).
 function trk_sos($v, $p, $ts, $now) {
+    // Older than any kept point: the tracker clock is wrong, so the server time is used. Sent again within 5 minutes = the same press.
+    $told = $ts; $wrong = $ts < $now - TRK_MAX_LATE; $near = 60;
+    if ($wrong) { $ts = $now; $near = 300; }
     if ((int)q_val("SELECT COUNT(*) FROM trk_alerts WHERE vehicle_id = ? AND type = 'sos' AND ts >= ? AND ts <= ?",
-        array((int)$v['id'], $ts - 60, $ts + 60)) > 0) { return; }
+        array((int)$v['id'], $ts - $near, $ts + $near)) > 0) { return; }
     $when = function ($t) use ($now) { return date(date('Y-m-d', $t) === date('Y-m-d', $now) ? 'H:i' : 'Y-m-d H:i', $t); };
     $msg = $v['plate'] . ': EMERGENCY button pressed';
+    if ($wrong) { $msg .= ' (tracker clock looks wrong: ' . date('Y-m-d H:i', $told) . ')'; }
     if ($now - $ts > 120) { $msg .= ' - pressed ' . $when($ts) . ', arrived late'; }
     $lat = 0.0; $lng = 0.0;
     if (trk_has_fix($p)) { $lat = (float)$p['lat']; $lng = (float)$p['lng']; }
@@ -55,7 +61,7 @@ function trk_ingest($v, $p) {
     $sos = !empty($p['sos']) ? 1 : 0;
     if ($sos) { trk_sos($v, $p, $ts, $now); }
     if (!trk_has_fix($p)) { return $sos ? 'ok' : 'bad'; }          // GPS had no fix: no position is saved
-    if ($ts < $now - 259200) { return $sos ? 'ok' : 'old'; }       // buffered points are kept for at most 3 days
+    if ($ts < $now - TRK_MAX_LATE) { return $sos ? 'ok' : 'old'; }       // buffered points are kept for at most 3 days
     $lat = (float)$p['lat']; $lng = (float)$p['lng'];
     $spd = max(0.0, min(300.0, (float)(isset($p['spd']) ? $p['spd'] : 0)));
     $hdg = ((int)(isset($p['hdg']) ? $p['hdg'] : 0)) % 360; if ($hdg < 0) { $hdg += 360; }
