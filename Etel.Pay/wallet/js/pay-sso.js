@@ -21,9 +21,14 @@
     if (typeof showErr === 'function') showErr(msg);
     else alert(msg);
   }
+  // Etel-ID only returns to the listed addresses, and this page also opens as / or /login.
+  function backTo() {
+    var base = location.hostname === 'pay.etel.et' ? '/wallet' : '/Etel.Pay/wallet';
+    return location.origin + base + '/login.html';
+  }
   function go() {
     var st = rnd(); sessionStorage.setItem(KEY, st);
-    location.href = ID_START + '?app=etelpay&return=' + encodeURIComponent(location.origin + location.pathname) + '&state=' + encodeURIComponent(st);
+    location.href = ID_START + '?app=etelpay&return=' + encodeURIComponent(backTo()) + '&state=' + encodeURIComponent(st);
   }
   async function redeem(g) {
     var want = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY);
