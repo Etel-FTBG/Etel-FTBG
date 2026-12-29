@@ -17,7 +17,7 @@
   }
   function here(href) {
     var bits = href.split('#'), name = bits[0].replace('.html', '');
-    if (name !== page) return false;
+    if (name !== (page === 'kyc' ? 'profile' : page)) return false;
     return page !== 'qr' || (bits[1] === 'scan') === (location.hash === '#scan');
   }
   function menu() {
@@ -29,7 +29,8 @@
       a.setAttribute('data-to', l[0]); nav.appendChild(a);
     });
     var help = el('a', 'ed-help'); help.href = '/delivery/help/?app=pay'; help.appendChild(icon('help')); help.appendChild(document.createTextNode(am ? 'እገዛ' : 'Help'));
-    foot.appendChild(help); foot.appendChild(el('div', 'ep-theme-slot'));
+    foot.appendChild(help);
+    if (window.matchMedia('(min-width: 1024px)').matches) foot.appendChild(el('div', 'ep-theme-slot'));   // else the page's own place keeps the button
     side.appendChild(brand); side.appendChild(nav); side.appendChild(foot);
     document.body.insertBefore(side, document.body.firstChild);
     mark();
@@ -59,6 +60,7 @@
     if (page === 'topup') split(document.getElementById('step-choose'), '', function (n) { return !n.matches('.amt, .quick'); });
     if (page === 'qr') split(document.getElementById('tab-get'), '', function (n) { return !n.matches('.qr-card'); });
     if (page === 'history') split(main, TOP, right('#list, #list-err, #more'), 'narrow');
+    if (page === 'profile') split(main, TOP, function (n) { return !n.matches('.me-card, .stats, #load-err'); }, 'narrow');
     if (page === 'pay-links') split(main, TOP, right('#links-list, #list-err'));
     if (page === 'safety') split(main, TOP, function (n) { return n.id === 'pin-form' || !!n.querySelector('#pin-row'); });
   }

@@ -11,7 +11,7 @@
   .ep2 .ed-side nav a.on { background: var(--tint); color: var(--gt); font-weight: 700; }
   .ep2 .ed-side nav a:hover, .ep2 .ed-help:hover { background: var(--bg); }
   .ed-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; }
-  .ed-side #ep-theme-pop { left: 0; bottom: 52px; }
+  .ep2 .ed-side #ep-theme-pop { position: fixed; left: 12px; right: auto; bottom: 76px; }   /* fixed: the side menu would cut it off */
 
   html.ed .send { max-width: 960px; margin: 0 auto; padding: 20px 32px 32px; }
   html.ed .home { max-width: 1100px; margin: 0 auto; padding: 20px 32px 32px; }

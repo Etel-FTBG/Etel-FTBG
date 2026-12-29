@@ -47,7 +47,9 @@ const SIDE = { wallet: ['.cols > .col >> nth=0', '.cols > .col >> nth=1'], send:
 
   let o = await open({ page: 'wallet.html', w: 1440 }); let pg = o.pg;
   t('theme and text size are in the side menu', await vis(pg, '.ed-side #ep-theme-btn'));
-  await click(pg, '.ed-side #ep-theme-btn'); await click(pg, '[data-theme-set="dark"]');
+  await click(pg, '.ed-side #ep-theme-btn');
+  t('the whole theme menu can be seen and clicked', await pg.evaluate(() => { const all = Array.from(document.querySelectorAll('#ep-theme-pop button')); return all.length === 5 && all.every(b => { const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)); }); }));
+  await click(pg, '[data-theme-set="dark"]');
   t('dark can be chosen', (await pg.getAttribute('html', 'data-theme')) === 'dark'); await o.ctx.close();
 
   o = await open({ page: 'send.html', w: 1440 }); pg = o.pg;
