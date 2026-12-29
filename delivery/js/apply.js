@@ -11,6 +11,10 @@ var AM = { 'Work with ETEL': 'ከETEL ጋር ይስሩ', 'Choose the work. An ET
   'Waiting for approval': 'ፈቃድ በመጠበቅ ላይ', 'Open ETEL Courier': 'ETEL Courier ክፈት', 'Open ETEL Driver': 'ETEL Driver ክፈት', 'You are a courier': 'እርስዎ ተላላኪ ነዎት',
   'Add anything still missing in the Courier app.': 'የጎደለውን በCourier መተግበሪያ ያስገቡ።', 'You are a driver': 'እርስዎ ሹፌር ነዎት', 'For deliveries, ask inside the Driver app.': 'ለማድረስ ስራ በDriver መተግበሪያ ውስጥ ይጠይቁ።',
   'This account can not apply. Ask the ETEL office.': 'በዚህ መለያ ማመልከት አይቻልም። የETEL ቢሮን ይጠይቁ።', 'Could not reach the server. Try again.': 'ሰርቨሩን ማግኘት አልተቻለም። እንደገና ይሞክሩ።', 'Choose how you travel.': 'በምን እንደሚጓዙ ይምረጡ።', 'Enter your plate number.': 'የታርጋ ቁጥርዎን ያስገቡ።' };
+AM['Sign in first'] = 'መጀመሪያ ይግቡ';
+AM['To apply as a courier or driver, sign in with your Etel-ID. We bring you back here.'] = 'ተላላኪ ወይም ሹፌር ለመሆን ለማመልከት በEtel-IDዎ ይግቡ። ወደዚህ ገጽ እንመልስዎታለን።';
+AM['Sign in with Etel-ID'] = 'በEtel-ID ይግቡ';
+AM['I do not have an Etel-ID yet'] = 'Etel-ID ገና የለኝም';
 var VEH = [['motorcycle', 'Motorcycle'], ['bicycle', 'Bicycle'], ['bajaj', 'Bajaj'], ['car', 'Car'], ['qute', 'Qute'], ['minibus', 'Minibus'], ['ev_car', 'EV Bajaj']];
 var box = document.getElementById('wa');
 function T(s) { var am = false; try { am = localStorage.getItem('etel_lang') === 'am'; } catch (e) { } return am && AM[s] ? AM[s] : s; }
@@ -55,9 +59,15 @@ function choose() {
   var d = el('a', { 'class': 'card', href: 'driver/' }, [el('b', { text: T('Driver') }), el('span', { text: T('Carry riders in your vehicle.') })]);
   show(head('Work with ETEL', 'Choose the work. An ETEL admin checks every application.').concat([c, d]));
 }
+/* Signed out: say so. After the sign-in, js/work-link.js on the customer page brings the person back here (same tab only). */
+function signIn() {
+  var go = el('a', { 'class': 'gold', href: 'login.html', id: 'wa-signin', text: T('Sign in with Etel-ID') });
+  go.addEventListener('click', function () { try { sessionStorage.setItem('etel_want_apply', '1'); } catch (e) { } });
+  show(head('Sign in first', 'To apply as a courier or driver, sign in with your Etel-ID. We bring you back here.')
+    .concat([go, el('p', {}, []), el('a', { 'class': 'back', href: 'login.html?mode=register', text: T('I do not have an Etel-ID yet') })]));
+}
 function start() {
-  /* after the sign-in, js/work-link.js on the customer page brings the person back here (same tab only) */
-  if (!Auth.isLoggedIn()) { try { sessionStorage.setItem('etel_want_apply', '1'); } catch (e) { } location.replace('login.html'); return; }
+    if (!Auth.isLoggedIn()) { signIn(); return; }
   try { sessionStorage.removeItem('etel_want_apply'); } catch (e) { }
   api('work_apply_status', {}).then(function (r) {
     if (!r || !r.success) { show(head('Work with ETEL', (r && r.message) || 'Could not reach the server. Try again.')); return; }
