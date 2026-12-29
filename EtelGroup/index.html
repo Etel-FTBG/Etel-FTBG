@@ -144,6 +144,7 @@
 <link rel="stylesheet" href="/EtelGroup/css/eg-legal.css?v=1">
 <link rel="stylesheet" href="/EtelGroup/css/eg-apps.css?v=4">
 <link rel="stylesheet" href="/EtelGroup/css/eg-companies-orb.css?v=5">
+<link rel="stylesheet" href="/EtelGroup/css/eg-join.css?v=1">
 <link rel="stylesheet" href="/EtelGroup/css/eg-master.css?v=6">
 <script src="/EtelGroup/js/eg-master-theme.js?v=2"></script>
 </head>
@@ -405,6 +406,18 @@
 <!-- ════════════════════════════════════════
      SCRIPTS
 ════════════════════════════════════════ -->
+<aside id="eg-join" hidden aria-labelledby="eg-join-title">
+  <button type="button" class="eg-join-x" aria-label="Close">×</button>
+  <div class="eg-join-head">
+    <img src="/EtelGroup/icons/brand/etel-group-master.webp?v=2" alt="" width="56" height="56" loading="lazy" decoding="async">
+    <div>
+      <h2 id="eg-join-title" data-en="One account for every ETEL service" data-am="ለሁሉም የETEL አገልግሎት አንድ መለያ">One account for every ETEL service</h2>
+      <p class="eg-join-sub" data-en="Ride, food, packages and gas in Hawassa." data-am="በሃዋሳ ጉዞ፣ ምግብ፣ ጥቅል እና ጋዝ።">Ride, food, packages and gas in Hawassa.</p>
+    </div>
+  </div>
+  <a class="eg-join-go" href="/EtelId/etel-id/apply/"><span data-en="Create your Etel-ID" data-am="የEtel-ID መለያ ይፍጠሩ">Create your Etel-ID</span></a>
+  <p class="eg-join-in"><span data-en="I already have one:" data-am="መለያ አለዎት?">I already have one:</span><a href="/EtelId/etel-id/portal/"><span data-en="Log in" data-am="ይግቡ">Log in</span></a></p>
+</aside>
 <script src="/EtelGroup/js/main.js?v=5" defer></script>
 <script src="/EtelGroup/js/eg-apps.js?v=3" defer></script>
 <script src="/EtelGroup/js/companies-r4.js?v=9" defer></script>
@@ -428,5 +441,6 @@
 <script src="/delivery/js/etel-help-fab.js" data-app="group" defer></script>
 <script src="/delivery/js/etel-langs.js?v=13" data-old=".lang-toggle" defer></script><script>document.addEventListener("DOMContentLoaded",function(){try{if(localStorage.getItem("etel_lang")==="am"&&typeof setLang==="function")setLang("am");}catch(e){}});</script>
 <script src="/EtelGroup/js/eg-master.js?v=2"></script>
+<script src="/EtelGroup/js/eg-join.js?v=1" defer></script>
 </body>
 </html>

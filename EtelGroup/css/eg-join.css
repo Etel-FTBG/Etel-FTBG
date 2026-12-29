@@ -1,0 +1,15 @@
+/* Master page: the small "Create your Etel-ID / Log in" card at the bottom. */
+#eg-join { position: fixed; z-index: 950; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 16px; border-top: 4px solid #F6C22B; border-radius: 20px; background: #fff; color: #061230; box-shadow: 0 12px 40px rgba(6,18,48,.35); font-family: Outfit, 'Noto Sans Ethiopic', sans-serif; text-align: left; }
+#eg-join[hidden] { display: none; }
+html[data-theme="dark"] #eg-join { background: #171A22; color: #fff; }
+#eg-join .eg-join-head { display: flex; align-items: center; gap: 12px; padding-right: 40px; }
+#eg-join img { width: 56px; height: 56px; border-radius: 50%; }
+#eg-join h2 { margin: 0; font: 700 20px/1.25 Outfit, 'Noto Sans Ethiopic', sans-serif; letter-spacing: 0; color: inherit; text-transform: none; }
+#eg-join .eg-join-sub { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: inherit; opacity: .8; }
+#eg-join .eg-join-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+#eg-join .eg-join-go { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 14px; padding: 8px 16px; border-radius: 14px; background: #F6C22B; color: #061230; font-weight: 700; font-size: 16px; text-align: center; text-decoration: none; }
+#eg-join .eg-join-in { margin: 4px 0 0; font-size: 14px; text-align: center; color: inherit; }
+#eg-join .eg-join-in a { display: inline-flex; align-items: center; min-height: 44px; margin-left: 6px; color: inherit; font-weight: 700; text-decoration: underline; }
+/* the two round help buttons would sit on top of the card */
+body.eg-join-open #etel-help-fab, body.eg-join-open #etelai-bubble { display: none !important; }
+@media (min-width: 1000px) { #eg-join { left: auto; right: 24px; bottom: 24px; width: 380px; } }
