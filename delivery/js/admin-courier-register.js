@@ -13,12 +13,12 @@ var K = window.AdminKit;
 if (!K || window.EtelCourierRegister) return;
 var esc = K.esc;
 
-var STEPS = [['Sign-in', '🔐'], ['Travel', '🛵'], ['Identity', '🪪'], ['Selfie', '🤳'], ['Contact', '☎️'], ['Review', '✅']];
+var STEPS = [['Person', '👤'], ['Travel', '🛵'], ['Identity', '🪪'], ['Selfie', '🤳'], ['Contact', '☎️'], ['Review', '✅']];
 var VEH = [['motorcycle', '🏍️', 'Motorcycle', 'Needs a plate and a licence'], ['car', '🚗', 'Car', 'Needs a plate'], ['bicycle', '🚲', 'Bicycle', 'No plate needed'], ['bajaj', '🛺', 'Bajaj', 'Needs a plate'], ['qute', '🛺', 'Qute', 'Needs a plate'], ['minibus', '🚐', 'Minibus', 'Needs a plate'], ['ev_car', '🚗', 'Electric car (EV)', 'Needs a plate'], ['other', '➕', 'Other vehicle', 'Add its name, plate and details']];
 var IDS = [['national_id', 'National ID'], ['kebele_id', 'Kebele ID'], ['passport', 'Passport'], ['driving_licence', 'Driving licence']];
 var S = { dr: null, step: 0, busy: 0, D: null, result: null, dup: false };
 
-function blank() { return { name: '', phone: '', pw: '', vt: 'motorcycle', plate: '', zone: '', idt: 'national_id', idn: '', oname: '', make: '', color: '', notes: '', idp: null, selfie: null, vf: null, vs: null, vb: null, lnum: '', lic: null, en: '', ep: '', addr: '', activate: false, confirm: false }; }
+function blank() { return { name: '', phone: '', q: '', person: null, vt: 'motorcycle', plate: '', zone: '', idt: 'national_id', idn: '', oname: '', make: '', color: '', notes: '', idp: null, selfie: null, vf: null, vs: null, vb: null, lnum: '', lic: null, en: '', ep: '', addr: '', activate: false, confirm: false }; }
 function needsPlate() { return S.D.vt !== 'bicycle'; }
 
 function $(id) { return document.getElementById(id); }
@@ -29,7 +29,6 @@ function mark(id, msg) { var f = S.dr && S.dr.querySelector('[data-f="' + id + '
 function pic(type, px, emoji) { if (type === 'bicycle') return '<img src="agent/veh/bicycle.webp" alt="" width="' + px + '" style="max-width:100%;height:auto;object-fit:contain">'; return (window.EtelVehiclePic && EtelVehiclePic.key(type)) ? EtelVehiclePic.html(type, px, { fallback: emoji }) : esc(emoji); }
 function phoneOk(p) { return p.replace(/[^0-9]/g, '').length >= 9; }
 function last9(p) { return p.replace(/[^0-9]/g, '').slice(-9); }
-function strength(p) { var s = 0; if (p.length >= 8) s++; if (p.length >= 11) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p) && /[A-Za-z]/.test(p)) s++; return p.length < 8 ? Math.min(s, 1) : Math.max(s, 2); }
 function vehInfo() { var v = null; VEH.forEach(function (x) { if (x[0] === S.D.vt) v = x; }); return v || VEH[0]; }
 
 /* ---------- uploads ---------- */
@@ -60,10 +59,7 @@ function zoneField(D) {
 }
 function stepHtml() {
   var D = S.D, i = S.step;
-  if (i === 0) return '<h3 class="dv-h">Sign-in details</h3><p class="dv-p">The courier signs in to the Courier app with this phone and password.</p>' +
-    field('cd-name', 'Full name', inp('cd-name', D.name, 'type="text" placeholder="e.g. Dawit Tesfaye"'), 'As on their ID.', true) +
-    field('cd-phone', 'Phone', inp('cd-phone', D.phone, 'type="tel" inputmode="tel" placeholder="09XXXXXXXX"'), 'The number they sign in with.', true) +
-    field('cd-pw', 'Password', '<div class="dv-pw">' + inp('cd-pw', D.pw, 'type="password" autocomplete="new-password" placeholder="At least 8 characters"') + '<button type="button" class="ak-btn" data-pw-show aria-label="Show password">👁</button><button type="button" class="ak-btn" data-pw-gen>🎲 Generate</button></div><div class="dv-str" id="cd-str" data-s="' + (D.pw ? strength(D.pw) : 0) + '"><i></i><i></i><i></i><i></i></div>', 'Send it to them privately.', true);
+  if (i === 0) return '<h3 class="dv-h">Who is it?</h3><p class="dv-p">Their name and phone come from their Etel-ID, so there is nothing to type again. They sign in with their Etel-ID password.</p>' + EtelIdPick.html(D);
   if (i === 1) return '<h3 class="dv-h">How will they travel?</h3><p class="dv-p">The vehicle decides which jobs they are offered.</p><div class="dv-svc" role="group" aria-label="Vehicle">' +
     VEH.map(function (v) { return '<button type="button" data-vt="' + v[0] + '" class="' + (D.vt === v[0] ? 'on' : '') + '" aria-pressed="' + (D.vt === v[0]) + '"><span class="pic">' + pic(v[0], 110, v[1]) + '</span><b>' + esc(v[2]) + '</b><small>' + esc(v[3]) + '</small></button>'; }).join('') + '</div>' +
     '<div style="height:14px"></div>' + (D.vt === 'other' ? field('cd-oname', 'Name of the vehicle', inp('cd-oname', D.oname, 'type="text" maxlength="40" placeholder="e.g. Tuk tuk, Van, Pickup"'), 'This becomes the vehicle type.', true) : '') + '<div class="dv-f"><span>Vehicle details <small style="font-weight:400">(optional)</small></span></div><div class="dv-2">' + field('cd-make', 'Make and model', inp('cd-make', D.make, 'type="text" maxlength="80" placeholder="e.g. Bajaj RE, Toyota Hiace"'), '') + field('cd-color', 'Colour', inp('cd-color', D.color, 'type="text" maxlength="80" placeholder="e.g. Blue"'), '') + '</div>' + field('cd-notes', 'Notes', inp('cd-notes', D.notes, 'type="text" maxlength="80" placeholder="Anything else about the vehicle"'), '') + '<div class="dv-f"><span>Photos of the vehicle (3 sides)</span></div><div class="ak-fh" style="margin:0 0 8px">One clear photo of the front, the side and the back.</div><div class="dv-3">' + upBox('cd-vf', D.vf, 'Front', 'Whole front', 'vf', 'environment') + upBox('cd-vs', D.vs, 'Side', 'Whole side', 'vs', 'environment') + upBox('cd-vb', D.vb, 'Back', 'Whole back', 'vb', 'environment') + '</div><div style="height:10px"></div>' + (needsPlate() ? field('cd-plate', 'Plate number', inp('cd-plate', D.plate, 'type="text" placeholder="e.g. 3-12345 AA" style="font-family:ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase"'), '', true) : '') + zoneField(D);
@@ -85,7 +81,7 @@ function stepHtml() {
 function checks() {
   var D = S.D;
   var rows = [
-    ['Sign-in details', D.name.length >= 2 && phoneOk(D.phone) && D.pw.length >= 8, true, 0],
+    ['Person found by Etel-ID', EtelIdPick.ready(D), true, 0],
     ['Vehicle' + (needsPlate() ? ' and plate number' : ''), (D.vt !== 'other' || !!D.oname) && (!needsPlate() || !!D.plate), true, 1],
     ['Vehicle photos: front, side and back', !!(D.vf && D.vf.url && D.vs && D.vs.url && D.vb && D.vb.url), false, 1],
     ['ID: kind, number and photo', !!(D.idn && D.idp && D.idp.url), false, 2]
@@ -111,7 +107,7 @@ function reviewHtml() {
 function validateStep(i, silent) {
   var D = S.D, ok = true, first = null;
   function need(id, bad, msg) { if (!silent) mark(id, bad ? msg : ''); if (bad && ok) { ok = false; first = id; } else if (bad) ok = false; }
-  if (i === 0) { need('cd-name', D.name.length < 2, 'Enter the full name.'); need('cd-phone', !phoneOk(D.phone), 'Enter the full phone number.'); need('cd-pw', D.pw.length < 8, 'The password needs at least 8 characters.'); }
+  if (i === 0 && !EtelIdPick.ready(D)) { ok = false; first = 'eid-q'; if (!silent) mark('eid-q', EtelIdPick.why(D)); }
   if (i === 1 && D.vt === 'other') need('cd-oname', !D.oname, 'Enter the name of the vehicle.');
   if (i === 1 && needsPlate()) need('cd-plate', !D.plate, 'Enter the plate number.');
   if (i === 4 && (D.en || D.ep)) { need('cd-ep', D.ep && (!phoneOk(D.ep) || last9(D.ep) === last9(D.phone)), D.ep && last9(D.ep) === last9(D.phone) ? 'The emergency contact must be someone else.' : 'Enter the full phone number.'); need('cd-en', !D.en, 'Enter the contact\'s name.'); }
@@ -120,7 +116,7 @@ function validateStep(i, silent) {
 }
 function readStep() {
   if (!S.dr) return; var D = S.D, i = S.step;
-  if (i === 0) { D.name = val('cd-name'); D.phone = val('cd-phone').replace(/\s/g, ''); D.pw = val('cd-pw'); var st = $('cd-str'); if (st) st.setAttribute('data-s', String(D.pw ? strength(D.pw) : 0)); }
+  if (i === 0 && $('eid-q')) D.q = val('eid-q');
   if (i === 1) { D.plate = val('cd-plate').toUpperCase(); D.zone = val('cd-zone'); D.oname = val('cd-oname'); D.make = val('cd-make'); D.color = val('cd-color'); D.notes = val('cd-notes'); }
   if (i === 2) { D.idn = val('cd-idn').toUpperCase(); D.lnum = val('cd-lnum').toUpperCase(); }
   if (i === 4) { D.en = val('cd-en'); D.ep = val('cd-ep').replace(/\s/g, ''); D.addr = val('cd-addr'); }
@@ -156,8 +152,7 @@ function copy(text) {
 }
 function success(d) {
   var D = S.D, v = vehInfo(); S.result = d;
-  S.msg = 'Welcome to ETEL, ' + D.name + '! Your courier account is ready.\nOpen the ETEL Courier app: ' + baseUrl() + 'courier/\nPhone: ' + D.phone + '\nPassword: ' + D.pw + '\nKeep this password private.' +
-    (d.activated ? '\nYou can take jobs as soon as you sign in.' : '\nETEL is checking your details. We will tell you when you can start.');
+  S.msg = EtelIdPick.message(D, 'courier', 'Open the ETEL Courier app: ' + baseUrl() + 'courier/', (d.activated ? '\nYou can take jobs as soon as you sign in.' : '\nETEL is checking your details. We will tell you when you can start.'));
   var miss = (d.missing || []).length ? '<p class="ak-fh" style="color:var(--amber,#d98e04)">Still missing: ' + esc(d.missing.join(', ')) + '. Add them, then approve the courier in Couriers.</p>' : '';
   S.dr.querySelector('.ak-dr-body').innerHTML = '<div class="dv-done"><div class="dv-ok">✓</div><h3 style="margin:0 0 4px">' + (d.activated ? 'Courier approved' : 'Courier saved for review') + '</h3>' +
     '<div class="dv-prev" style="justify-content:center;margin-top:12px"><div class="pic">' + pic(D.vt, 120, v[1]) + '</div><div style="text-align:left"><div style="font-weight:800">' + esc(D.name) + (d.code ? ' · ' + esc(d.code) : '') + '</div>' + (D.plate ? '<span class="dv-plate">' + esc(D.plate) + '</span>' : '<span class="ak-fh">' + esc(v[2]) + '</span>') + '</div></div></div>' + miss +
@@ -165,11 +160,16 @@ function success(d) {
   S.dr.querySelector('.ak-dr-foot').innerHTML = '<button type="button" class="ak-btn" data-again>Register another courier</button><button type="button" class="ak-btn gold" data-close>Done</button>';
   ['loadCouriers', 'loadUsers', 'loadPeople'].forEach(function (f) { try { if (typeof window[f] === 'function') window[f](); } catch (e) { /* refreshes on its next visit */ } });
 }
+function linked(d) {
+  S.result = d;
+  S.dr.querySelector('.ak-dr-body').innerHTML = '<div class="dv-done"><div class="dv-ok">✓</div><h3 style="margin:0 0 4px">Account linked</h3><p>' + esc(d.name) + ' can now sign in to the Courier app with their Etel-ID password.</p></div>';
+  S.dr.querySelector('.ak-dr-foot').innerHTML = '<button type="button" class="ak-btn" data-again>Register another courier</button><button type="button" class="ak-btn gold" data-close>Done</button>';
+}
 function submit(btn) {
   readStep();
   for (var i = 0; i < STEPS.length - 1; i++) if (!validateStep(i, false)) { go(i); validateStep(i, false); $('cd-msg').textContent = 'Check the highlighted fields.'; return; }
   if (S.busy) { $('cd-msg').textContent = 'Wait for the photos to finish uploading.'; return; }
-  var D = S.D, p = { name: D.name, phone: D.phone, password: D.pw, vehicle_type: D.vt, vehicle_other_label: D.vt === 'other' ? D.oname : '', vehicle_make: D.make, vehicle_color: D.color, vehicle_notes: D.notes, plate_number: needsPlate() ? D.plate : '', home_zone: D.zone, id_type: D.idt, id_number: D.idn, id_photo_url: D.idp && D.idp.url || '',
+  var D = S.D, p = { etel_id: D.person.etel_id, name: D.name, phone: D.phone, vehicle_type: D.vt, vehicle_other_label: D.vt === 'other' ? D.oname : '', vehicle_make: D.make, vehicle_color: D.color, vehicle_notes: D.notes, plate_number: needsPlate() ? D.plate : '', home_zone: D.zone, id_type: D.idt, id_number: D.idn, id_photo_url: D.idp && D.idp.url || '',
     selfie_url: D.selfie && D.selfie.url || '', vehicle_photo_front: D.vf && D.vf.url || '', vehicle_photo_side: D.vs && D.vs.url || '', vehicle_photo_back: D.vb && D.vb.url || '', licence_number: D.vt === 'motorcycle' ? D.lnum : '', licence_photo_url: D.vt === 'motorcycle' && D.lic && D.lic.url || '', emergency_name: D.en, emergency_phone: D.ep, address: D.addr,
     activate: D.activate ? 1 : 0, confirm_duplicate: D.confirm ? 1 : 0 };
   btn.disabled = true; $('cd-msg').textContent = 'Registering…';
@@ -198,24 +198,22 @@ function open() {
     else if ((b = t.closest('[data-idt]'))) { readStep(); S.D.idt = b.getAttribute('data-idt'); draw(); }
     else if ((b = t.closest('[data-opt]'))) { var act = b.getAttribute('data-opt') === 'activate'; if (act && !canActivate()) { K.toast('Finish everything in the list first.', true); return; } S.D.activate = act; draw(); }
     else if ((b = t.closest('[data-up]'))) { var f0 = dr.querySelector('[data-file="' + b.getAttribute('data-up') + '"]'); if (f0) f0.click(); }
-    else if (t.closest('[data-pw-show]')) { var p = $('cd-pw'); p.type = p.type === 'password' ? 'text' : 'password'; }
-    else if (t.closest('[data-pw-gen]')) {
-      var a = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', n = new Uint32Array(10), out = ''; (window.crypto || window.msCrypto).getRandomValues(n);
-      for (var i = 0; i < n.length; i++) out += a.charAt(n[i] % a.length);
-      var pe = $('cd-pw'); pe.removeAttribute('readonly'); pe.value = out + '7'; pe.type = 'text'; readStep();
-    }
+    else if (t.closest('[data-eid-find]')) EtelIdPick.find(S.D, 'courier', draw);
+    else if ((b = t.closest('[data-eid-link]'))) EtelIdPick.link(S.D, 'courier', b, linked);
     else if (t.closest('[data-copy-msg]')) copy(S.msg || '');
     else if (t.closest('[data-again]')) open();
   });
-  dr.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('[data-f]'); if (f && f.classList.contains('bad')) mark(f.getAttribute('data-f'), ''); readStep(); });
+  dr.addEventListener('input', function (e) {
+    if (e.target.id === 'eid-q' && EtelIdPick.typed(S.D)) { draw(); var q = $('eid-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); return; }
+    var f = e.target.closest && e.target.closest('[data-f]'); if (f && f.classList.contains('bad')) mark(f.getAttribute('data-f'), ''); readStep(); });
   dr.addEventListener('change', function (e) {
     var k = e.target.getAttribute && e.target.getAttribute('data-file');
     if (k && e.target.files && e.target.files[0]) { pick(k, e.target.files[0]); e.target.value = ''; } else readStep();
   });
-  dr.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-up],[data-opt]')) { e.preventDefault(); e.target.click(); } });
+  dr.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'eid-q') { e.preventDefault(); EtelIdPick.find(S.D, 'courier', draw); return; } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-up],[data-opt]')) { e.preventDefault(); e.target.click(); } });
   ['dragenter', 'dragover'].forEach(function (n) { dr.addEventListener(n, function (e) { var u = e.target.closest && e.target.closest('[data-up]'); if (u) { e.preventDefault(); u.classList.add('over'); } }); });
   ['dragleave', 'drop'].forEach(function (n) { dr.addEventListener(n, function (e) { var u = e.target.closest && e.target.closest('[data-up]'); if (u) { e.preventDefault(); u.classList.remove('over'); if (n === 'drop' && e.dataTransfer && e.dataTransfer.files[0]) pick(u.getAttribute('data-up'), e.dataTransfer.files[0]); } }); });
-  setTimeout(function () { var b = $('cd-name'); if (b) { b.removeAttribute('readonly'); b.focus(); } }, 320);
+  setTimeout(function () { var b = $('eid-q'); if (b) b.focus(); }, 320);
 }
 
 window.EtelCourierRegister = { open: open };

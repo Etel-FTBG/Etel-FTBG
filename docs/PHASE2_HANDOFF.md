@@ -1615,6 +1615,12 @@ Order, one draft PR each:
 - "Sign in with EtelID" answered `bad_return`: the address without `.html` is now registered (`EtelId/includes/class-etelid-sso.php`).
 - A phone that was already stuck needs one sign-out and sign-in in the app.
 
+### Register couriers and drivers from their Etel-ID (29 Dec 2026, draft PR; step 1 of 2)
+- Courier and Driver desks: find by phone / Etel Code / Etel-ID; name and phone come from EtelID; no password (they sign in with Etel-ID).
+- Fayda ID not required (owner's choice). A desk-registered courier with a Ride-only Etel-ID may do courier work only (`lib/desk_etelid.php`, `users.desk_vouched_at`).
+- An existing customer account is upgraded; an existing courier/driver account is only linked.
+- Step 2 (not built): the person applies by themselves and an admin approves.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi

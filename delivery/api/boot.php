@@ -425,6 +425,9 @@ function get_auth_user($pdo) {
        $GLOBALS['ETEL_LIMITED_BLOCK'] in the dispatch below before they load,
        so this one check covers every authenticated action they contain. */
     if (!empty($GLOBALS['ETEL_LIMITED_BLOCK']) && !empty($u['etelid_limited'])) {
+        /* A courier the desk registered may do courier work without a Fayda ID (lib/desk_etelid.php); nothing else opens for them. */
+        require_once __DIR__ . '/lib/desk_etelid.php';
+        if (etel_desk_courier_ok($pdo, $u, isset($GLOBALS['action']) ? $GLOBALS['action'] : '')) return $u;
         require_once __DIR__ . '/etelid_bridge.php';
         if (etelid_bridge_still_limited($pdo, $u)) etel_limited_refuse();
     }
@@ -1938,7 +1941,7 @@ switch ($action) {
     case 'sg_golive': case 'sg_docs_list': case 'sg_doc_submit': case 'admin_sg_doc_review':
         require __DIR__ . '/controllers/SgDocsController.php';
         break;
-    case 'admin_register_person': case 'admin_register_driver': case 'admin_register_courier':
+    case 'admin_register_person': case 'admin_register_driver': case 'admin_register_courier': case 'admin_etelid_person':
         require __DIR__ . '/controllers/PeopleRegisterController.php';
         break;
     case 'admin_sg_update_owner': case 'admin_sg_claim_invite': case 'admin_sg_set_hours': case 'sg_claim_info': case 'sg_claim_complete':
