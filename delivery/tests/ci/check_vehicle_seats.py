@@ -23,7 +23,7 @@ need('qute: 4' in v and 'qute: 3' not in v, 'ride-vehicle-list.js: the built-in 
 need('info.seats' in v and 'd.seats' in v, 'ride-vehicle-list.js must use the seats the server sends')
 a = rd('js/admin-pricing-studio.js')
 need("'seats'" in a and 'Passenger seats' in a and 'delete body.seats' in a, 'admin-pricing-studio.js: a Passenger seats box on every vehicle card; an empty box is not sent')
-need('ride-vehicle-list.js?v=10' in rd('ride/index.html') and 'admin-pricing-studio.js?v=12' in rd('admin.html'), '?v= of ride-vehicle-list.js (10) and admin-pricing-studio.js (12)')
+need('ride-vehicle-list.js?v=10' in rd('ride/index.html') and 'admin-pricing-studio.js?v=13' in rd('admin.html'), '?v= of ride-vehicle-list.js (10) and admin-pricing-studio.js (13)')
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", rd('sw.js')); need(m and int(m.group(1)) >= 461, 'sw.js CACHE_NAME must be etel-v461 or higher')
 if shutil.which('php'):
     r = subprocess.run(['php', os.path.join(D, 'tests/vehicle_seats_test.php')], capture_output=True, text=True)

@@ -12,6 +12,13 @@ if (!function_exists('rides_quote_cap_pct')) {
 
 function rides_quote_cap_pct($pdo) {
     $p = rides_rule_value($pdo, 'ride_quote_cap_pct', 25);
+    /* The owner's box (Admin > Pricing > Ride fares) wins over the old rule; not set = the rule, else 25. */
+    try {
+        $s = $pdo->prepare("SELECT setting_value FROM app_hub_settings WHERE setting_key = 'ride_quote_cap_pct'");
+        $s->execute();
+        $v = $s->fetchColumn();
+        if ($v !== false && $v !== null && $v !== '') $p = $v;
+    } catch (Exception $e) { /* table not there yet */ }
     return max(0, min(200, floatval($p)));
 }
 

@@ -87,6 +87,7 @@ function hub_settings_rules() {
         'maint_enabled' => 'flag', 'maint_text_en' => 'text160', 'maint_text_am' => 'text160',
         'min_version_android' => 'version', 'update_text_en' => 'text160', 'update_text_am' => 'text160', 'update_url_android' => 'storeurl',
         'trust_block_expired_docs' => 'flag', 'trust_block_fake_gps' => 'flag', 'ride_debt_limit' => 'amount', 'ride_open_alert_etb' => 'amount',
+        'ride_quote_cap_pct' => 'percent',
     );
 }
 
@@ -106,6 +107,7 @@ function hub_settings_clean_one($rule, $v, $host) {
         }
         case 'email': return (filter_var($v, FILTER_VALIDATE_EMAIL) && strlen($v) <= 120) ? array($v, '') : array('', 'The email address looks wrong.');
         case 'amount': return preg_match('/^[0-9]{1,6}$/', $v) ? array((string) intval($v), '') : array('', 'The amount must be a whole number of birr (0 to 999999). Use 0 to switch it off.');
+        case 'percent': return (preg_match('/^[0-9]{1,3}$/', $v) && intval($v) <= 100) ? array((string) intval($v), '') : array('', 'The percent must be a whole number from 0 to 100. Use 0 for no cap.');
         case 'flag': return array(($v === '1' || $v === 'true' || $v === 'on') ? '1' : '0', '');
         case 'image': { $e = hub_content_icon_error($v, $host); return $e === '' ? array($v, '') : array('', $e); }
         case 'appkey': { require_once __DIR__ . '/hub_apps.php'; $cat = hub_apps_catalogue(); return (isset($cat[$v]) && $cat[$v][5] === 'app') ? array($v, '') : array('', 'The banner link must be one of the apps.'); }

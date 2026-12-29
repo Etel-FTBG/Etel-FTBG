@@ -430,6 +430,7 @@ jobs:
       - name: Migration numbering and XSS ratchet
         run: |
           node delivery/tests/admin_peak_clock_unit.js
+          php delivery/tests/ride_quote_cap_setting_unit.php
           python3 delivery/tests/ci/check_sso_key_not_to_browsers.py
           python3 delivery/tests/ci/check_migrations.py
           python3 delivery/tests/ci/check_xss_sinks.py
