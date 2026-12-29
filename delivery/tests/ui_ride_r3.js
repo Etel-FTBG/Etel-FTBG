@@ -234,7 +234,7 @@ const PAGE = () => {
     t(tag + 'tapping the route line also goes back', (await c.p.evaluate(() => document.getElementById('view-book').getAttribute('data-step'))) === '1');
     // the Later button opens the schedule sheet
     await toStep2(c.p); await c.p.click('#etel-schedule-btn'); await c.p.waitForTimeout(500);
-    t(tag + '"Book for later" still opens the schedule sheet', !!(await c.p.$('#etel-sched-close')));
+    t(tag + '"Book for later" still opens the schedule sheet', !!(await c.p.$('.w1-win #w1-go')));
     // applied promo stays visible on step 2
     await c.p.evaluate(() => { const b = document.getElementById('rp-box'); if (b) b.innerHTML = '<div class="rp-chip" role="status"><b>SAVE10</b> <span>about ETB 30 off</span></div>'; }); await c.p.waitForTimeout(400);
     t(tag + 'an applied promo stays visible on step 2', !!(await c.p.evaluate(() => window.__t.rect('#rp-box'))));

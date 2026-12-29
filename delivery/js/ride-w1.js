@@ -109,9 +109,11 @@
       }
     });
   }
-  function wrapCancel() {
-    if (typeof window.showCancelReasons !== 'function' || window.showCancelReasons.w1 || typeof window.submitCancel !== 'function') return;
-    var w = function () { chosen = ''; drawCancel(); }; w.w1 = true; window.showCancelReasons = w;
+  var wrapped = false;
+  function wrapCancel() {   /* once, as soon as the app's own function is there */
+    if (wrapped || typeof window.showCancelReasons !== 'function' || typeof window.submitCancel !== 'function') return;
+    wrapped = true;
+    window.showCancelReasons = function () { chosen = ''; drawCancel(); };
   }
 
   /* ---------- "Last seen" ---------- */
