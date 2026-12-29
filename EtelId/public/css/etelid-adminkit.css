@@ -67,3 +67,60 @@ html[data-eid-theme="dark"] .eap-modal{--s:#161A23;--s2:#1C212C;--t:#EEF1F7;--t2
 .eap-modal .eap-badge img{width:100%;height:100%;object-fit:cover}
 .eap-modal .eap-logo-lbl{margin-bottom:8px;font-size:14px;font-weight:700}
 .eap-modal .eap-wfull{width:100%;margin-bottom:6px}
+/* ---- Updater, Fayda register, Diagnostics (A2) ---- */
+.eap-modal .eap-msg.warn{background:var(--tint);color:var(--gt)}
+.eap-modal .eap-pad{padding:12px;margin-bottom:12px}
+.eap-modal .eap-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+.eap-modal .eap-small{margin-top:4px;font-size:13px;font-weight:400}
+.eap-modal .eap-strong{font-weight:700}
+.eap-modal .eap-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.eap-modal .eap-grow{flex:1}
+.eap-modal .eap-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.eap-modal .eap-link{display:inline-flex;align-items:center;min-height:44px;color:var(--gt);font-weight:700;text-decoration:underline}
+.eap-modal .eap-linki{color:var(--gt);font-weight:700;text-decoration:underline}
+.eap-modal .eap-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:14px;font-size:14px}
+.eap-modal .eap-drop{display:block;margin:0 0 12px;padding:24px 16px;border:2px dashed var(--b);border-radius:16px;background:var(--s2);text-align:center;cursor:pointer}
+.eap-modal .eap-drop:hover,.eap-modal .eap-drop.drag{border-color:var(--g);background:var(--tint)}
+.eap-modal .eap-drop-t{font-size:16px;font-weight:700;color:var(--t)}
+.eap-modal .eap-drop-s{margin-top:4px;font-size:14px;color:var(--t2)}
+.eap-modal .eap-drop-f{margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--gt);word-break:break-all}
+.eap-modal .eap-prog-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px}
+.eap-modal .eap-prog{height:8px;margin-bottom:12px;border-radius:999px;background:var(--s2);overflow:hidden}
+.eap-modal .eap-prog i{display:block;height:100%;width:0;background:#F6C22B}
+.eap-modal .eap-files{margin-bottom:12px}
+.eap-modal .eap-files>div{display:flex;flex-direction:column;gap:6px}
+.eap-modal .eap-filerow{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;font-size:14px}
+.eap-modal .eap-filerow.ok{background:var(--okbg);color:var(--ok)}.eap-modal .eap-filerow.err{background:var(--errbg);color:var(--err)}
+.eap-modal .eap-updrow{display:flex;gap:8px;align-items:center;padding:8px}
+.eap-modal .eap-updname{flex:none;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eap-modal .eap-updrow .eap-input{flex:1;min-width:0}
+.eap-modal .eap-step{margin:4px 0 10px;font-size:16px;font-weight:700;color:var(--t)}
+.eap-modal .eap-formgap{margin-top:18px}
+.eap-modal .eap-wfull{width:100%}
+.eap-modal .pf-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.eap-modal .pf-field label{font-size:14px;font-weight:500;color:var(--t2)}
+.eap-modal .pf-field input:not([type=radio]),.eap-modal .pf-field select{display:block;width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--b);border-radius:12px;background:var(--s);color:var(--t);font:inherit;font-size:16px}
+.eap-modal .pf-field input:focus,.eap-modal .pf-field select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(246,194,43,.35)}
+.eap-modal .pf-section{grid-column:1/-1;margin-top:8px;padding-bottom:6px;border-bottom:1px solid var(--b);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gt)}
+.eap-modal .eap-grid2 .pf-section{grid-column:1/-1}
+.eap-modal .pf-radios{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px}
+.eap-modal .pf-radios label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:var(--t)}
+.eap-modal .pf-radios input{width:22px;height:22px;accent-color:#B8860B}
+.eap-modal .fayda-shot-box{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:8/5;padding:8px;border:2px dashed var(--b);border-radius:14px;background:var(--s2);color:var(--t2);font:inherit;font-size:14px;text-align:center;cursor:pointer;overflow:hidden}
+.eap-modal .fayda-shot-box.has-image{border-style:solid;border-color:var(--g);padding:0}
+.eap-modal .fayda-shot-box img{width:100%;height:100%;object-fit:cover}
+.eap-modal .eap-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.eap-modal .eid-dstat{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border:1px solid var(--b);border-radius:12px;background:var(--s2);text-align:center}
+.eap-modal .eid-dstat-n{font-size:16px;font-weight:700;line-height:1.2;color:var(--t2)}
+.eap-modal .eid-dstat-l{font-size:13px;color:var(--t2)}
+.eap-modal .eid-dstat.ok .eid-dstat-n{color:var(--ok)}.eap-modal .eid-dstat.err .eid-dstat-n{color:var(--err)}.eap-modal .eid-dstat.warn .eid-dstat-n{color:var(--gt)}
+.eap-modal .eap-console{min-height:200px;max-height:360px;overflow-y:auto;padding:8px 10px;border:1px solid var(--b);border-radius:12px;background:var(--s2);font-size:13px}
+.eap-modal .eap-logrow{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--b)}
+.eap-modal .eap-logts{flex:none;min-width:58px;color:var(--t2)}
+.eap-modal .eap-logtag{flex:none;min-width:30px;padding:0 4px;border-radius:6px;background:var(--s);color:var(--t2);text-align:center;font-weight:700}
+.eap-modal .eap-logtag.ok{background:var(--okbg);color:var(--ok)}.eap-modal .eap-logtag.er{background:var(--errbg);color:var(--err)}.eap-modal .eap-logtag.wn{background:var(--tint);color:var(--gt)}.eap-modal .eap-logtag.in{color:var(--t)}
+.eap-modal .eap-logmsg{flex:1;min-width:0;color:var(--t);line-height:1.5;word-break:break-word}
+.eap-modal .eap-logpre{margin:4px 0 0;padding:6px;max-height:100px;overflow:auto;border:1px solid var(--b);border-radius:8px;background:var(--s);color:var(--t2);white-space:pre-wrap;word-break:break-all;font-size:13px}
+.eap-modal .eap-c-in{color:#1B6EC2}html[data-eid-theme="dark"] .eap-modal .eap-c-in{color:#7DB8FF}
+.eap-modal .eap-c-ok{color:var(--ok)}.eap-modal .eap-c-wn{color:var(--gt)}
+@media (max-width:480px){.eap-modal .eap-stats{grid-template-columns:repeat(3,1fr)}}
