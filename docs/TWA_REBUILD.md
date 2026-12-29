@@ -35,3 +35,28 @@ If the first package or its key file is lost: tell Claude. Then the plan is a ne
 - `servicegiver.html` had no manifest link, so `core.js` (pwaInit) added the DELIVERY manifest (`manifest.php`) to it. PWABuilder and "Install app" on the Service page therefore got the Delivery name, start page and logo. Now the page links `manifest-service.json` (before `core.js`), so PWABuilder finds the Service manifest by itself. Still type the Manifest URL and Icon URLs from the table when you build, to be safe.
 - `sw.js` cache `etel-v444` (the service worker keeps a copy of `servicegiver.html`). Guard `check_service_manifest.py`, browser test `tests/ui_service_manifest.js`.
 - The old installed Service web app (not the phone app) keeps its old manifest until the person opens the page online once and the cache updates.
+
+## The 26 Dec 2026 rebuild opens "ethelmarket.comhttps" (found 29 Dec 2026)
+Dagi's Courier app shows "This site can't be reached ... ethelmarket.comhttps" (DNS_PROBE_FINISHED_NXDOMAIN) and does not open.
+
+- I downloaded the five APKs from `ethelmarket.com/delivery/apk/` (all modified 26 Dec 2026) and read the launch address inside each (`resources.arsc`).
+- **Courier, Ride, Driver and Service are broken.** Each has the launch address `https://ethelmarket.comhttps://ethelmarket.com/delivery/<app>/?source=pwa`, for example `https://ethelmarket.comhttps://ethelmarket.com/delivery/courier/?source=pwa`. That is the Host (`https://ethelmarket.com`) with a FULL address glued behind it, so the phone looks for a site called `ethelmarket.comhttps`.
+- **Delivery is fine**: its launch address is `https://ethelmarket.com/delivery/login.html`.
+- The website, `assetlinks.json` and the manifests are fine and need no change. The mistake is inside the PWABuilder settings of the 26 Dec build: a full address was typed in the **Start URL** box.
+
+### Fix: rebuild Courier, Ride, Driver and Service (same keystore, higher version code)
+In PWABuilder (Package for stores > Android > Options) the two boxes must hold exactly:
+
+| App | Host (no https://) | Start URL (a path that starts with /) |
+|---|---|---|
+| Courier | `ethelmarket.com` | `/delivery/courier/?source=pwa` |
+| Ride | `ethelmarket.com` | `/delivery/ride/?source=pwa` |
+| Driver | `ethelmarket.com` | `/delivery/driver/?source=pwa` |
+| Service | `ethelmarket.com` | `/delivery/servicegiver.html?source=pwa` |
+| Delivery (ok today) | `ethelmarket.com` | `/delivery/login.html` |
+
+- Use the same `signing.keystore` as before and a version code higher than the broken build.
+- Upload each new APK to `public_html/delivery/apk/` with the same file name. Tell Claude; I download it and read the launch address before anyone installs it. It must be one address that starts `https://ethelmarket.com/delivery/` and contains `https` only once.
+- Apps already installed from the broken build only get fixed by installing the new APK over them (same key). Uninstall is not needed.
+- Not tested: installing the APKs on a phone.
+
