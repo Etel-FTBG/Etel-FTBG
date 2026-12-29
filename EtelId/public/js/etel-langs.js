@@ -167,9 +167,22 @@
     var base = mySrc ? mySrc.replace(/js\/[^\/?#]*(\?.*)?$/, '') : '/delivery/';
     var s = document.createElement('script');
     s.src = base + 'i18n/' + cur + '.js' + ((/\?[^#]*$/.exec(mySrc) || [''])[0]); s.async = true;   /* Etel-ID: the dictionary has the version of this script's own address */
+    /* Etel-ID: the admin's corrections (data-fix on this script tag) load AFTER the Amharic dictionary and the page waits for them, so the corrected word is the first one shown */
+    var fixUrl = (me && me.getAttribute('data-fix')) || '';
+    if (cur === 'am' && fixUrl) {
+      fixPending = true; setTimeout(releaseFix, 3000);
+      var loadFix = function () { var f = document.createElement('script'); f.src = fixUrl; f.async = true; f.onload = releaseFix; f.onerror = releaseFix; document.head.appendChild(f); };
+      s.onload = loadFix; s.onerror = releaseFix;
+    }
     document.head.appendChild(s);
   }
+  /* Etel-ID: corrections typed by the admin (Admin tools > Amharic words) arrive here AFTER the built dictionary and win over it.
+     Until they have arrived (or failed, or 3 seconds passed) the built dictionary is held back, so no page ever shows an uncorrected word first. */
+  var fixPending = false, heldAm = null;
+  function releaseFix() { if (!fixPending) return; fixPending = false; var d = heldAm || DICTS.am || {}; heldAm = null; add('am', d); }
+  function fix(code, map) { var d = (fixPending && heldAm) ? heldAm : (DICTS[code] || {}); Object.keys(map || {}).forEach(function (k) { d[k] = map[k]; }); if (fixPending) heldAm = d; else add(code, d); }
   function add(code, dict) {
+    if (code === 'am' && code === cur && fixPending) { heldAm = dict || {}; return; }
     DICTS[code] = dict || {};
     if (code === cur) {
       var plain = {}; PATS = [];
@@ -408,6 +421,6 @@
     }, 750);
   }
 
-  window.EtelLangs = { flag: flag, list: LANGS, get: get, set: set, add: add, open: openSheet, _walk: function () { run([document.body]); } };
+  window.EtelLangs = { flag: flag, list: LANGS, get: get, set: set, add: add, fix: fix, open: openSheet, _walk: function () { run([document.body]); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

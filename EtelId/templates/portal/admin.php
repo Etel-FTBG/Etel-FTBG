@@ -29,6 +29,7 @@ $ad_tools = $is_admin ? array(
     array( 'openPagesModal', 'new', 'plus',        'New page',         'Write a new page' ),
     array( 'openMenusModal', '', 'menu',        'Menus',            'Navigation menu items' ),
     array( 'openMediaModal', '', 'camera',      'Media',            'Images and files' ),
+    array( 'openAmharicModal', '', 'globe', 'Amharic words', 'Fix any Amharic word, no developer needed' ),
     array( 'openAppsSoonModal', '', 'grid',      'Apps coming soon', 'Choose which apps show as coming soon' ),
     array( 'openEidDiag', '', 'alert',       'Diagnostics',      'Check that Etel-ID works' ),
 ) : array();

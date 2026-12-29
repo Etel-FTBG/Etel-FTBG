@@ -21,18 +21,37 @@ import build_langs as bl   # esc() and CODES
 SRC_JS = os.path.join(root, 'delivery', 'js', 'etel-langs.js')
 OUT_JS = os.path.join(root, 'EtelId', 'public', 'js', 'etel-langs.js')
 OUT_DIR = os.path.join(root, 'EtelId', 'public', 'i18n')
+OUT_BASE = os.path.join(root, 'EtelId', 'data', 'am-base.json')
 SHARED = os.path.join(root, 'tools', 'i18n', 'strings.tsv')
 EXTRA = os.path.join(root, 'tools', 'i18n', 'etelid_strings.tsv')
 
 SOON = "(function(){try{var s=document.createElement('script');s.src='/EtelGroup/js/etel-soon.js?v=2';document.head.appendChild(s)}catch(e){}})();\n"
 DICT_OLD = "s.src = base + 'i18n/' + cur + '.js?v=13'; s.async = true;"
-DICT_NEW = "s.src = base + 'i18n/' + cur + '.js' + ((/\\?[^#]*$/.exec(mySrc) || [''])[0]); s.async = true;   /* Etel-ID: the dictionary has the version of this script's own address */"
+DICT_NEW = ("s.src = base + 'i18n/' + cur + '.js' + ((/\\?[^#]*$/.exec(mySrc) || [''])[0]); s.async = true;   /* Etel-ID: the dictionary has the version of this script's own address */\n"
+            "    /* Etel-ID: the admin's corrections (data-fix on this script tag) load AFTER the Amharic dictionary and the page waits for them, so the corrected word is the first one shown */\n"
+            "    var fixUrl = (me && me.getAttribute('data-fix')) || '';\n"
+            "    if (cur === 'am' && fixUrl) {\n"
+            "      fixPending = true; setTimeout(releaseFix, 3000);\n"
+            "      var loadFix = function () { var f = document.createElement('script'); f.src = fixUrl; f.async = true; f.onload = releaseFix; f.onerror = releaseFix; document.head.appendChild(f); };\n"
+            "      s.onload = loadFix; s.onerror = releaseFix;\n"
+            "    }")
+FIX_ANCHOR = "  function add(code, dict) {\n"
+FIX_FN = ("  /* Etel-ID: corrections typed by the admin (Admin tools > Amharic words) arrive here AFTER the built dictionary and win over it.\n"
+          "     Until they have arrived (or failed, or 3 seconds passed) the built dictionary is held back, so no page ever shows an uncorrected word first. */\n"
+          "  var fixPending = false, heldAm = null;\n"
+          "  function releaseFix() { if (!fixPending) return; fixPending = false; var d = heldAm || DICTS.am || {}; heldAm = null; add('am', d); }\n"
+          "  function fix(code, map) { var d = (fixPending && heldAm) ? heldAm : (DICTS[code] || {}); Object.keys(map || {}).forEach(function (k) { d[k] = map[k]; }); if (fixPending) heldAm = d; else add(code, d); }\n")
+ADD_HOLD_OLD = "  function add(code, dict) {\n"
+ADD_HOLD_NEW = "  function add(code, dict) {\n    if (code === 'am' && code === cur && fixPending) { heldAm = dict || {}; return; }\n"
+EXP_OLD = "set: set, add: add,"
+EXP_NEW = "set: set, add: add, fix: fix,"
 
 
 def patched_js():
     s = open(SRC_JS, encoding='utf-8').read()
-    assert SOON in s and DICT_OLD in s, 'delivery/js/etel-langs.js changed: update the patches in tools/i18n/build_etelid_langs.py'
+    assert SOON in s and DICT_OLD in s and FIX_ANCHOR in s and EXP_OLD in s, 'delivery/js/etel-langs.js changed: update the patches in tools/i18n/build_etelid_langs.py'
     s = s.replace(SOON, '/* (Coming Soon injection removed: Etel-ID has its own gate) */\n', 1).replace(DICT_OLD, DICT_NEW, 1)
+    s = s.replace(FIX_ANCHOR, FIX_FN + ADD_HOLD_NEW, 1).replace(EXP_OLD, EXP_NEW, 1)
     head = '/* ETEL-ID COPY of delivery/js/etel-langs.js: made by tools/i18n/build_etelid_langs.py. Do not edit here. */\n'
     return head + s
 
@@ -65,13 +84,30 @@ def dicts():
         lines.append(',\n'.join('"%s":"%s"' % (bl.esc(k), bl.esc(d[k])) for k in keys))
         lines.append('});\n')
         res[code] = '\n'.join(lines)
+        if code == 'am':
+            raw = dict(d)
+    res['am_raw'] = raw
     return res
+
+
+def am_base():
+    """Every English text the Amharic editor can list. 'etelid' = the Etel-ID words (etelid_strings.tsv, empty = no Amharic yet);
+    'shared' = the other words of the built Amharic dictionary (the Delivery words), only those not already in 'etelid'."""
+    import json
+    raw = dicts()['am_raw']
+    etelid = {k: (v.get('am') or '') for k, v in table(EXTRA, ['am']).items()}
+    for k in etelid:
+        if not etelid[k] and raw.get(k):
+            etelid[k] = raw[k]
+    shared = {k: v for k, v in raw.items() if k not in etelid}
+    return json.dumps({'etelid': etelid, 'shared': shared}, ensure_ascii=True, sort_keys=True, indent=0) + '\n'
 
 
 def main():
     check = '--check' in sys.argv
-    want = {OUT_JS: patched_js()}
+    want = {OUT_JS: patched_js(), OUT_BASE: am_base()}
     for code, txt in dicts().items():
+        if code == 'am_raw': continue
         want[os.path.join(OUT_DIR, code + '.js')] = txt
     bad = 0
     for path, txt in want.items():
