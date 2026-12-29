@@ -11,7 +11,17 @@ function profile() {
   return fetch(ETEL.api + '?action=courier_get_profile', { headers: { 'Authorization': 'Bearer ' + Auth.getToken() } })
     .then(function (r) { return r.json(); }).catch(function () { return null; });
 }
+/* On a computer screen the phone skin (courier-k9.css) does not apply, and the page's own theme painted this card's text dark on the dark card. */
+function readable() {
+  if (document.getElementById('cap-css')) return;
+  var c = 'html body #cap-box#cap-box ', light = '{color:#f4efe0!important;-webkit-text-fill-color:#f4efe0!important}', dark = '{color:#1c1500!important;-webkit-text-fill-color:#1c1500!important}';
+  var s = document.createElement('style'); s.id = 'cap-css';
+  s.textContent = '@media (min-width:900px){' + c + '*' + light + c + 'h2,' + c + 'h3,' + c + '#cdx-cap > b{color:#F2CC6B!important;-webkit-text-fill-color:#F2CC6B!important}' +
+    c + '#cap-again,' + c + '#cap-again *,' + c + '#cdx-cap button,' + c + '#cdx-cap button *' + dark + c + 'ul{list-style:none;padding:0}}';
+  document.head.appendChild(s);
+}
 function card(status, note, code) {
+  readable();
   var rejected = status === 'rejected';
   var box = document.getElementById('cap-box');
   if (!box) {

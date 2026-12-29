@@ -23,6 +23,7 @@ function fixItems() { return (D && D.fix && D.fix.status === 'open' && D.fix.ite
 function banner() {
   var el = document.getElementById('cdx'), it = fixItems();
   if (!it.length) { if (el) el.remove(); return; }
+  css();
   if (!el) {
     el = document.createElement('div'); el.id = 'cdx'; el.setAttribute('role', 'alert');
     el.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:2147482000;background:#2b2147;border:1px solid #D4AF37;border-radius:14px;padding:12px 14px;color:#f4efe0;font-family:system-ui,sans-serif;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.45)';
@@ -64,7 +65,10 @@ function css() {
     '.cdf-up{width:100%;padding:12px;border-radius:10px;border:1px dashed rgba(255,255,255,.4);background:transparent;color:#fff;font-size:14px;cursor:pointer}' +
     '.cdf-go{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#D4AF37,#8B7230);color:#1c1500;font-weight:700;font-size:16px;cursor:pointer;margin-top:8px}' +
     '.cdf-x{width:100%;padding:12px;margin-top:8px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:transparent;color:inherit;font-size:14px;cursor:pointer}#cdf-msg{margin:10px 0 0;font-size:13px;color:#ffb4bc;min-height:18px}' +
-    '#cdf h2,#cdf h3{color:#F2CC6B!important;-webkit-text-fill-color:#F2CC6B}#cdf p,#cdf .cdf-l,#cdf .cdf-x{color:#f4efe0!important;-webkit-text-fill-color:#f4efe0}';
+    /* computer screens: the phone skin (courier-k9.css) does not apply and the page's theme painted these texts dark on the dark form */
+    '@media (min-width:900px){html body #cdx#cdx div{color:#f4efe0!important;-webkit-text-fill-color:#f4efe0!important}html body #cdx#cdx b{color:#F2CC6B!important;-webkit-text-fill-color:#F2CC6B!important}' +
+    'html body #cdf#cdf h2,html body #cdf#cdf h3{color:#F2CC6B!important;-webkit-text-fill-color:#F2CC6B!important}' +
+    'html body #cdf#cdf p,html body #cdf#cdf p b,html body #cdf#cdf .cdf-l,html body #cdf#cdf .cdf-x{color:#f4efe0!important;-webkit-text-fill-color:#f4efe0!important}}';
   document.head.appendChild(s);
 }
 function readTexts() { var o = {}; Array.prototype.forEach.call(document.querySelectorAll('#cdf [data-t]'), function (i) { o[i.getAttribute('data-t')] = i.value; UP['t_' + i.getAttribute('data-t')] = i.value; }); return o; }
