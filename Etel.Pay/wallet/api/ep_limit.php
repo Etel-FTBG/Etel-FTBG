@@ -30,6 +30,21 @@ function ep_daily_limit_problem($pdo, $uid, $amount) {
     }
 }
 
+/* For the Limits and safety page only (read, never decides a payment): the limit that applies and today's total.
+   The same limit and the same rows as the check above. array() when it cannot be read. */
+function ep_daily_limit_status($pdo, $uid) {
+    try {
+        $q = $pdo->prepare('SELECT option_value FROM ' . EP_TBL_PREFIX . 'options WHERE option_name = ? LIMIT 1');
+        $q->execute(array('etel_pay_daily_limit'));
+        $limit = ep_daily_limit_pick($q->fetchColumn(), defined('EP_DAILY_LIMIT') ? EP_DAILY_LIMIT : 0);
+        $s = $pdo->prepare('SELECT COALESCE(SUM(amount),0) FROM ' . EP_TBL_TX . ' WHERE sender_ep_id = ? AND currency = "ETB" AND type NOT IN ("withdraw","refund") AND created_at >= CURDATE()');
+        $s->execute(array($uid));
+        return array('daily_limit' => (float)$limit, 'sent_today' => round((float)$s->fetchColumn(), 2));
+    } catch (Exception $e) {
+        return array();
+    }
+}
+
 /* For the wallet API (not the NFC file): stop here, with the transaction undone, when the payment is over the limit. */
 function ep_daily_limit_guard($pdo, $uid, $amount) {
     $p = ep_daily_limit_problem($pdo, $uid, $amount);

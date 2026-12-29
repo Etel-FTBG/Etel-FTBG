@@ -87,7 +87,7 @@ const TX = [
 
   o = await open({ w: 390, theme: 'light', lang: 'en', empty: true, pin: false, kyc: 'unverified', amount: 1234567890.5 });
   t('empty: a short friendly line', /No payments yet/.test(await text(o.pg, '#tx-list')));
-  t('no PIN yet: the card says so and links to set it', /Set your PIN/.test(await text(o.pg, '#chip-pin')) && (await o.pg.getAttribute('#chip-pin', 'href')) === 'profile');
+  t('no PIN yet: the card says so and links to set it', /Set your PIN/.test(await text(o.pg, '#chip-pin')) && (await o.pg.getAttribute('#chip-pin', 'href')) === 'safety.html');
   t('not verified: the card links to verify', /Not verified/.test(await text(o.pg, '#chip-ver')) && (await o.pg.getAttribute('#chip-ver', 'href')) === 'kyc');
   t('a very big balance stays inside the card', await o.pg.evaluate(() => { const a = document.querySelector('#bal-amt'), c = document.querySelector('.bal'); return !!a && !!c && a.getBoundingClientRect().right <= c.getBoundingClientRect().right - 8; }));
   await o.ctx.close();

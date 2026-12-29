@@ -418,6 +418,7 @@ case 'ep_home_status': {
         $s = _ep_get_settings();
         $out['fee'] = isset($s['platform_fee']) ? (float)$s['platform_fee'] : 0;
     }
+    if (function_exists('ep_daily_limit_status')) $out += ep_daily_limit_status($pdo, $uid);   // for Limits and safety
     ep_ok($out);
 }
 

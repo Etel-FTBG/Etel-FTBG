@@ -90,7 +90,7 @@
       var j = await EP_API.call('ep_home_status');
       if (!j || !j.success || !j.data) return;
       level = j.data.level || 0;
-      chip('chip-pin', !!j.data.has_pin, j.data.has_pin ? w('pinOn') : w('pinOff'), j.data.has_pin ? 'shield' : 'lock', 'profile');
+      chip('chip-pin', !!j.data.has_pin, j.data.has_pin ? w('pinOn') : w('pinOff'), j.data.has_pin ? 'shield' : 'lock', 'safety.html');
       paintVerify();
     } catch (e) { /* no chip */ }
   }

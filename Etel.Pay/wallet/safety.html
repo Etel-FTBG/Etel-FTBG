@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F6FA">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ETEL Pay — Limits and safety</title>
+<link rel="manifest" href="manifest.php">
+<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
+<link rel="preload" href="fonts/outfit-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/ep-base.css?v=3">
+<link rel="stylesheet" href="css/ep-send.css?v=1">
+<link rel="stylesheet" href="css/ep-safety.css?v=1">
+<script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
+<script src="js/pay-theme.js?v=3"></script>
+</head>
+<body class="ep2">
+<div class="send">
+  <header class="hd">
+    <a class="hd-back" href="profile" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-left"/></svg></a>
+    <div class="hd-who"><h1 data-w="title">Limits and safety</h1><span data-w="sub">Keep your money safe</span></div>
+    <span data-etel-lang-host class="hd-lang"></span>
+    <div class="hd-apps" id="hd-apps"></div>
+  </header>
+  <div class="note note-err" id="off" role="status" hidden><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-alert"/></svg><span data-w="off">No internet. Check your connection.</span></div>
+  <section class="lim-card">
+    <div class="lim-top"><b id="level"><span class="skel skel-l"></span></b><a id="verify" href="kyc" hidden></a></div>
+    <p id="sent" data-no-i18n="1"></p>
+    <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+    <p id="limit" data-no-i18n="1"></p>
+  </section>
+  <div class="note note-err" id="load-err" role="alert" hidden><span data-w="loadErr">Could not load your limits.</span><button type="button" class="retry" id="retry" data-w="retry">Try again</button></div>
+
+  <div class="card rows">
+    <button class="row" type="button" id="pin-row" aria-expanded="false" disabled><span class="ri"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-lock"/></svg></span><span class="rt"><b data-w="pinT"></b><span data-w="pinS"></span></span><span class="st" id="pin-state" hidden></span></button>
+    <a class="row" id="two-step" href="https://id.etel.et/"><span class="ri"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-shield"/></svg></span><span class="rt"><b data-w="twoT"></b><span data-w="twoS"></span></span><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-right"/></svg></a>
+    <button class="row" type="button" id="signout"><span class="ri"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-phone"/></svg></span><span class="rt"><b data-w="phoneT"></b><span data-w="phoneS"></span></span><span class="st off" data-w="signOut"></span></button>
+  </div>
+  <form class="card ask" id="pin-form" hidden novalidate>
+    <div data-for="change"><label class="lbl" for="old-pin" data-w="oldPin"></label><div class="field"><input id="old-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
+    <div data-for="set"><label class="lbl" for="id-pass" data-w="idPass"></label><div class="field"><input id="id-pass" type="password" autocomplete="current-password"></div></div>
+    <label class="lbl" for="new-pin" data-w="newPin"></label><div class="field"><input id="new-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+    <label class="lbl" for="rep-pin" data-w="repPin"></label><div class="field"><input id="rep-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+    <div id="code-box" hidden><label class="lbl" for="code" data-w="codeL"></label><div class="field"><input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div></div>
+    <p class="hint" data-for="change" data-w="changeHint"></p>
+    <div class="note note-err" id="pin-err" role="alert" hidden></div>
+    <button type="submit" class="btn btn-gold" id="pin-go" data-w="savePin"></button>
+  </form>
+  <div class="card rows">
+    <button class="row" type="button" id="report-row"><span class="ri"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-alert"/></svg></span><span class="rt"><b data-w="repT"></b><span data-w="repS"></span></span><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-right"/></svg></button>
+  </div>
+</div>
+
+<nav class="ep-nav" aria-label="Main">
+  <a class="ep-nav-btn" href="wallet"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-home"/></svg><span data-w="home"></span></a>
+  <a class="ep-nav-btn" href="history"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-history"/></svg><span data-w="histNav"></span></a>
+  <a class="ep-nav-btn" href="qr#scan"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-columns"/></svg><span data-w="scan"></span></a>
+  <a class="ep-nav-btn on" href="profile"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-user"/></svg><span data-w="me"></span></a>
+</nav>
+
+<div class="veil" id="report" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rep-title">
+    <div class="sheet-head"><h2 id="rep-title" data-w="repT"></h2><button type="button" class="x" id="rep-close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-x"/></svg></button></div>
+    <div class="card rows">
+      <a class="row" id="wrong-pay" href="history"><span class="ri"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-cash"/></svg></span><span class="rt"><b data-w="wrongT"></b><span data-w="wrongS"></span></span><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-right"/></svg></a>
+      <button class="row" type="button" id="lost-btn" aria-expanded="false"><span class="ri"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-phone"/></svg></span><span class="rt"><b data-w="lostT"></b><span data-w="lostS"></span></span><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-down"/></svg></button>
+      <div id="lost" hidden><p class="hint" id="lost-text" data-w="lostHow"></p><button type="button" class="btn btn-gold" id="lost-pin" data-w="changePin"></button></div>
+      <a class="row" id="other" href="/delivery/help/?app=pay"><span class="ri"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-help"/></svg></span><span class="rt"><b data-w="otherT"></b><span data-w="otherS"></span></span><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-right"/></svg></a>
+    </div>
+  </div>
+</div>
+<div id="ep-toast"></div>
+<script src="js/config.js?v=4.2"></script>
+<script src="js/api.js?v=5"></script>
+<script src="js/core.js?v=4.3"></script>
+<script src="js/safety.js?v=1"></script>
+<script src="/delivery/js/etel-apps.js?v=3" data-app="pay" defer></script>
+</body>
+</html>
