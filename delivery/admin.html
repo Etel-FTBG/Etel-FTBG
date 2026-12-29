@@ -818,6 +818,15 @@ html{color-scheme:light}
 
                 <div id="panel-settings" class="panel" style="display:none">
                     <div id="set-pro"><!-- built by js/admin-settings-pro.js: the boxes below are moved into its tabs --></div>
+                    <div class="data-section" id="order-sms-box">
+                        <div class="section-title">Order messages by SMS</div>
+                        <p id="osms-note" style="max-width:560px;font-size:13px;margin:0 0 12px">Send the customer a short text when their order changes. It costs SMS credit, so it is OFF until you turn it on. The text holds only the order code and the status. A customer can switch it off in their own settings.</p>
+                        <label style="display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:12px"><input type="checkbox" id="osms-on"> Send order messages by SMS</label>
+                        <div id="osms-events" style="margin-bottom:12px"></div>
+                        <label style="display:block;font-size:13px;margin-bottom:12px">Most texts one customer can get in a day (1 to 50)<input type="number" id="osms-cap" class="filter-sel" min="1" max="50" step="1" style="width:100px;margin-left:8px"></label>
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-primary" id="osms-save" type="button">Save</button><span id="osms-msg" role="status" style="font-size:13px"></span></div>
+                        <p style="font-size:12px;opacity:.8;margin:12px 0 0;max-width:560px">One English text uses 1 credit (up to 160 letters). An Amharic text uses 1 credit for each 70 letters, so it costs about double. The Amharic wording is a draft until a native speaker checks it.</p>
+                    </div>
                     <div class="data-section">
                         <div class="section-title">Account Settings</div>
                         <div style="max-width:420px">
@@ -1635,6 +1644,7 @@ html{color-scheme:light}
     <script src="js/admin-photo-coverage.js?v=3"></script>
     <script src="js/admin-menucat-list.js?v=1"></script>
     <script src="js/admin-dispatch-settings.js?v=3"></script>
+    <script src="js/admin-order-sms.js?v=1"></script>
     <script src="js/admin-ratings.js?v=1"></script>
     <script src="js/admin-money.js?v=4"></script>
     <script src="js/admin-dispatch.js?v=3"></script>
