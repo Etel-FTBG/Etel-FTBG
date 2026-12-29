@@ -24,6 +24,7 @@ require_once __DIR__ . '/lib/backup.php';
 try {
     trk_ensure_profile();
     trk_check_offline();
+    trk_breach_check();
     // Service and paper reminders (every 10 minutes) and yesterday's driving numbers (a few vehicles per run)
     if ((int)date('i') % 10 === 0 || getenv('TRK_CRON_FORCE')) { $nr = trk_reminders_run(); if ($nr > 0) { echo 'reminders raised: ' . $nr . "\n"; } }
     trk_daily_finalize(25);

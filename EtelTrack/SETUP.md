@@ -168,3 +168,10 @@ When a tracker sends the emergency button, every signed-in screen shows it on to
 - **Sound:** a browser plays sound only after the page was touched once. After signing in this is already so. If a screen says "Sound is off", press **Turn on sound**.
 - The control room screen must stay signed in (a sign-in lasts 12 hours) and the computer must not sleep.
 - To test without a tracker: add a test vehicle (Manage > Vehicles), keep its code and key, and open `https://YOUR-SITE/api/device.php?id=CODE&key=KEY&sos=1`. **This is a real alert: tell your team first.** Delete the test vehicle afterwards. The key stays in the browser history, so never do this with a real tracker's key.
+
+## Alarms (both are off until you switch them on)
+
+- **A vehicle that does not come back.** Zones > pencil (or a new zone) with a rule that alerts when a vehicle leaves > **If it does not come back** > Warn again after 5, 10, 15 or 30 minutes. First the normal warning; after that time a second warning; after the same time again a loud alarm on every screen until an officer presses **I am handling it**. It stops by itself when the vehicle is back. Each zone counts by itself.
+- **Engine start and stop.** Fleet > open a vehicle > **Engine alarm**: off, always, or only between two hours. It needs a tracker connected to the ignition wire; without the wire no engine alarm comes.
+- The every-minute job sends the Telegram and email messages and raises the second warning when nobody has the map open.
+- Etel Track never sends anything to the vehicle: it cannot stop the engine or lock the doors.

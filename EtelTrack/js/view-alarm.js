@@ -72,6 +72,10 @@
     $('#al-nosound').classList.toggle('hidden', on);
   }
 
+  // the emergency button, or a vehicle that stayed out of its area
+  function isSos(e) { return e.type !== 'breach'; }
+  function title(e) { return t(isSos(e) ? 'Emergency' : 'Out of its area'); }
+
   /* ---------- take it ---------- */
   TRK.takeEmergency = function (id) {
     if (S.busy) { return; }
@@ -99,8 +103,8 @@
     var o = document.createElement('div');
     o.id = 'alarm';
     o.innerHTML = '<div class="al-box" role="alertdialog" aria-modal="true" aria-labelledby="al-title" tabindex="-1">' +
-      '<div class="al-head"><span class="al-mark">' + TRK.icon('sos') + '</span><h2 id="al-title">' + esc(t('Emergency')) + '</h2>' +
-      '<p>' + esc(t('Button pressed')) + ' <b data-since="' + e.ts + '">' + waited(e.ts) + '</b> ' + esc(t('ago')) + '</p><p id="al-count"></p></div>' +
+      '<div class="al-head"><span class="al-mark">' + TRK.icon(isSos(e) ? 'sos' : 'zone') + '</span><h2 id="al-title">' + esc(title(e)) + '</h2>' +
+      '<p>' + esc(t(isSos(e) ? 'Button pressed' : 'Alarm')) + ' <b data-since="' + e.ts + '">' + waited(e.ts) + '</b> ' + esc(t('ago')) + '</p><p id="al-count"></p></div>' +
       '<div class="al-body"><div class="lv-head"><span class="fleet-pic" style="--c:var(--red-fill)">' + (window.TRK_VEH ? TRK_VEH.svg(e.vtype) : '') + '</span>' +
       '<div class="f"><h3>' + esc(e.plate) + '</h3><div class="muted">' + esc([e.label, e.driver_name].filter(Boolean).join(', ')) + '</div></div></div>' +
       (known(e) ? '<div class="al-map" id="al-map"></div>' : '') +
@@ -124,7 +128,7 @@
     if (known(e) && window.L) {
       S.mp = TRK.map.create($('#al-map'));
       S.mp.map.setView([e.lat, e.lng], 15);
-      L.marker([e.lat, e.lng], { icon: TRK.map.icon({ status: 'parked', heading: 0, plate: e.plate, vtype: e.vtype, sos: 1 }, false), keyboard: false }).addTo(S.mp.map);
+      L.marker([e.lat, e.lng], { icon: TRK.map.icon({ status: 'parked', heading: 0, plate: e.plate, vtype: e.vtype, sos: isSos(e) ? 1 : 0 }, !isSos(e)), keyboard: false }).addTo(S.mp.map);
       setTimeout(function () { if (S.mp) { S.mp.map.invalidateSize(); } }, 80);
     }
     $('.al-box', o).focus();
@@ -137,7 +141,7 @@
     var key = e.id + '|' + S.open.length;
     if (b.getAttribute('data-k') !== key || !b.firstChild) {
       b.setAttribute('data-k', key);
-      b.innerHTML = '<button type="button">' + TRK.icon('sos') + '<span><b>' + esc(t('EMERGENCY')) + ' ' + esc(e.plate) + '</b> · <i data-since="' + e.ts + '">' + waited(e.ts) + '</i>' +
+      b.innerHTML = '<button type="button">' + TRK.icon(isSos(e) ? 'sos' : 'zone') + '<span><b>' + esc(t(isSos(e) ? 'EMERGENCY' : 'OUT OF AREA')) + ' ' + esc(e.plate) + '</b> · <i data-since="' + e.ts + '">' + waited(e.ts) + '</i>' +
         (S.open.length > 1 ? ' · +' + (S.open.length - 1) : '') + '</span><u>' + esc(t('Open')) + '</u></button>';
       b.firstChild.onclick = function () { delete S.small[S.open[0].id]; draw(); };
     }
@@ -149,7 +153,7 @@
     if (S.shown !== e.id || !$('#alarm')) { screen(e); }
     var nb = $('#al-nearby'), h = nearHtml(e);
     if (nb && nb.getAttribute('data-h') !== h) { nb.setAttribute('data-h', h); nb.innerHTML = h; }
-    $('#al-count').textContent = S.open.length > 1 ? S.open.length + ' ' + t('emergencies are open') : '';
+    $('#al-count').textContent = S.open.length > 1 ? S.open.length + ' ' + t(S.open.every(isSos) ? 'emergencies are open' : 'alarms are open') : '';
     paintSound();
   }
 
@@ -159,7 +163,9 @@
     S.open = d.emergencies || [];
     // tell the others who took it
     (d.handled || []).forEach(function (h) {
-      if (!S.told[h.id] && d.time - h.ack_ts < 120) { TRK.toast(h.plate + ': ' + h.ack_by + ' ' + t('is handling the emergency.')); }
+      if (!S.told[h.id] && d.time - h.ack_ts < 120) {
+        TRK.toast(h.plate + (h.ack_by === 'System: back in area' ? ' ' + t('is back in its area.') : ': ' + h.ack_by + ' ' + t(isSos(h) ? 'is handling the emergency.' : 'is handling it.')), h.ack_by === 'System: back in area' ? 'good' : '');
+      }
       S.told[h.id] = 1;
     });
     if (!S.loop) { S.loop = setInterval(tick, 1600); }

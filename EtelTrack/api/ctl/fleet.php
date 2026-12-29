@@ -16,6 +16,7 @@ function act_fleet_live($u) {
     trk_ensure_profile();
     if (trk_demo_running()) { trk_demo_tick(); }
     trk_check_offline();
+    trk_breach_check();
     $sc = trk_scope_sql($u, 'agency_id');
     $rows = q_all('SELECT * FROM trk_vehicles WHERE active = 1 AND ' . $sc[0] . ' ORDER BY plate', $sc[1]);
     $out = array();

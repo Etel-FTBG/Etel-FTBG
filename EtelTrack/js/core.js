@@ -31,6 +31,10 @@
     'Choose a vehicle': 'ተሽከርካሪ ይምረጡ', 'Choose a vehicle to see its trips.': 'ጉዞዎቹን ለማየት ተሽከርካሪ ይምረጡ።', 'Play': 'አጫውት', 'Pause': 'አቁም', 'Position': 'ቦታ', 'Playing speed': 'የማጫወቻ ፍጥነት', 'Which day': 'የትኛው ቀን', 'Older, or a time of day': 'የቆየ ቀን ወይም ሰዓት', 'From': 'ከ', 'To': 'እስከ', 'to': 'እስከ', 'Show': 'አሳይ', 'Loading...': 'በመጫን ላይ...', 'trip': 'ጉዞ', 'no trips': 'ጉዞ የለም',
     'still driving': 'አሁንም እየነዳ ነው', 'Only the newest 200 trips are listed.': 'የቅርብ 200 ጉዞዎች ብቻ ተዘርዝረዋል።', 'No GPS points in this time.': 'በዚህ ጊዜ የጂፒኤስ ነጥብ የለም።', 'Start': 'መነሻ', 'End': 'መድረሻ', 'Stop': 'ማቆሚያ', 'Alerts in this time': 'በዚህ ጊዜ የነበሩ ማንቂያዎች', 'Vehicle': 'ተሽከርካሪ',
     'Sunday': 'እሑድ', 'Monday': 'ሰኞ', 'Tuesday': 'ማክሰኞ', 'Wednesday': 'ረቡዕ', 'Thursday': 'ሐሙስ', 'Friday': 'ዓርብ', 'Saturday': 'ቅዳሜ',
+    'Engine started': 'ሞተር ተነሳ', 'Engine stopped': 'ሞተር ጠፋ', 'Out of its area': 'ከተፈቀደለት ቦታ ውጭ', 'Back in its area': 'ወደ ተፈቀደለት ቦታ ተመለሰ',
+    'If it does not come back': 'ካልተመለሰ', 'No more warnings': 'ሌላ ማስጠንቀቂያ የለም', 'Warn again after': 'እንደገና አስጠንቅቅ፦ ከ', 'minutes': 'ደቂቃ በኋላ', 'Then a loud alarm after the same time again.': 'ከዚያም ተመሳሳይ ጊዜ ካለፈ በኋላ ከፍተኛ ማንቂያ።', 'Warns again after': 'እንደገና የሚያስጠነቅቀው ከ',
+    'Engine alarm': 'የሞተር ማንቂያ', 'Alarm when the engine starts or stops': 'ሞተር ሲነሳ ወይም ሲጠፋ ማንቂያ', 'Off': 'ጠፍቷል', 'Always': 'ሁልጊዜ', 'Only between two hours': 'በሁለት ሰዓታት መካከል ብቻ', 'From hour': 'ከሰዓት', 'To hour': 'እስከ ሰዓት', 'Only for a tracker connected to the ignition wire. Without the wire no engine alarm comes.': 'ከማስነሻ ሽቦ ጋር ለተገናኘ መከታተያ ብቻ። ያለ ሽቦ የሞተር ማንቂያ አይመጣም።',
+    'Outside for longer than allowed': 'ከተፈቀደው በላይ ውጭ ቆይቷል', 'Alarm': 'ማንቂያ', 'OUT OF AREA': 'ከቦታ ውጭ', 'alarms are open': 'ማንቂያዎች ክፍት ናቸው', 'is handling it.': 'እየያዘው ነው።', 'is back in its area.': 'ወደ ቦታው ተመልሷል።',
     'DEMO: these vehicles are simulated.': 'ማሳያ፦ እነዚህ ተሽከርካሪዎች የተመሰሉ ናቸው።', 'No vehicles here yet.': 'እስካሁን ተሽከርካሪ የለም።', 'never': 'ፈጽሞ',
     'Messages: not being sent': 'መልዕክቶች፦ እየተላኩ አይደለም', 'Messages: some are failing': 'መልዕክቶች፦ አንዳንዶቹ አልተላኩም', 'Messages: job running': 'መልዕክቶች፦ ስራው እየሠራ ነው',
     'No backup for 36 hours': 'ለ36 ሰዓታት ምትኬ የለም', 'Backup': 'ምትኬ',
@@ -114,6 +118,8 @@
     online: { label: 'Back online', icon: 'on' }, battery: { label: 'Low battery', icon: 'battery' },
     geo_enter: { label: 'Entered zone', icon: 'zone' }, geo_exit: { label: 'Left zone', icon: 'zone' },
     maint: { label: 'Service', icon: 'list' }, paper: { label: 'Paper', icon: 'shield' },
+    engine_on: { label: 'Engine started', icon: 'car' }, engine_off: { label: 'Engine stopped', icon: 'car' },
+    breach: { label: 'Out of its area', icon: 'zone' }, breach_back: { label: 'Back in its area', icon: 'zone' },
     fuel: { label: 'Fuel drop', icon: 'gauge' }, power: { label: 'Power cut', icon: 'battery' }, temp: { label: 'Temperature', icon: 'gauge' }, door: { label: 'Door opened', icon: 'shield' }
   };
 
