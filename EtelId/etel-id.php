@@ -38,7 +38,9 @@ function etelid_langs_script() {
     foreach ( array_merge( array( ETELID_PATH . 'public/js/etel-langs.js' ), (array) glob( ETELID_PATH . 'public/i18n/*.js' ) ) as $f ) {
         $t = (int) @filemtime( $f ); if ( $t > $v ) $v = $t;
     }
-    echo '<script src="' . esc_url( ETELID_URL . 'public/js/etel-langs.js?v=' . $v ) . '" data-walk-am="1" defer></script>' . "\n";
+    /* data-fix: the admin's Amharic corrections, loaded after the built dictionary (class-etelid-am-fix.php) */
+    $fix = class_exists( 'EtelID_Am_Fix' ) ? ' data-fix="' . esc_url( EtelID_Am_Fix::fix_url() ) . '"' : '';
+    echo '<script src="' . esc_url( ETELID_URL . 'public/js/etel-langs.js?v=' . $v ) . '" data-walk-am="1"' . $fix . ' defer></script>' . "\n";
 }
 
 /* A saved sibling-system address (Driver / Rider / Customer app ...) made safe for every name EtelID is opened on:
@@ -101,6 +103,7 @@ $includes = array(
     'includes/class-etelid-push.php',          /* phone alerts (web push) for the console bell: keys, phones, the 5-minute check */
     'includes/class-etelid-push-api.php',
     'includes/class-etelid-console-api.php',   /* standalone admin console: issue / check-in / QR / settings */
+    'includes/class-etelid-am-fix.php',        /* admin-editable Amharic corrections (Admin tools > Amharic words) */
     'includes/class-etelid-admin-panels.php',  /* NEW v3.11.0 — in-portal Members/Pages/Media/Menus/Branding controller */
     'includes/class-etelid-service-api.php',   /* NEW v3.9.1 - SSO service endpoints */
     'includes/class-etelid-sso.php',           /* hand-off sign-in: one-time code from the signed-in EtelID to an app */
@@ -147,6 +150,7 @@ function etelid_boot() {
     EtelID_Ajax::init();
     EtelID_Auth_Ajax::init();
     EtelID_Admin_Panels::init();
+    EtelID_Am_Fix::init();
     EtelID_Console_API::init();
     EtelID_Staff_API::init();
     EtelID_Inbox_API::init();
