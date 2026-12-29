@@ -40,7 +40,7 @@ The menu: Live map, Alerts, Fleet, Replay, Reports, Manage. **Vehicles** is unde
 > "The control room does not need to watch the map all day. The system calls you."
 
 ### 4:00 to 5:30. Replay and trips (menu: Replay, or vehicle profile)
-1. Replay: choose a vehicle, **Today**, press play. "Every second of the route is kept."
+1. Replay: choose a vehicle. The day shows as trips; press one trip, then press play. "Every second of the route is kept."
 2. Open the vehicle profile: **Trips** card (start, end, distance, top speed) and **Driving score** (over the limit, harsh braking).
 > "If there is a complaint or an accident, you can prove where the vehicle was. The score shows which drivers need training." 
 Say: "The score is worked out from GPS speed. A sensor in the vehicle makes it more exact."

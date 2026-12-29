@@ -1,0 +1,31 @@
+/* ETEL TRACK - Replay as trips (TR4, mockup T8). Loaded after alarm.css. */
+#view .rp { position: absolute; inset: 0; display: grid; grid-template-columns: 360px 1fr; }
+.rp-panel { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 16px; min-height: 0; z-index: 2; }
+.rp-mapbox { grid-column: 2; grid-row: 1; position: relative; }
+.rp .map-ctl { left: 12px; right: auto; }
+.rp-head { display: flex; gap: 8px; align-items: center; } .rp-veh { flex: 1; min-width: 0; } .rp-veh select { width: 100%; min-height: 46px; font-weight: 700; font-size: 16px; }
+#rp-day { min-height: 46px; white-space: nowrap; }
+.rp-sum { margin: 8px 0 4px; font-size: 15px; } #rp-err:empty { display: none; }
+.rp-player { display: flex; align-items: center; gap: 12px; margin: 8px 0 10px; }
+.rp-play { width: 56px; height: 56px; flex: none; border: 0; border-radius: 50%; background: var(--gold); color: #061230; display: grid; place-items: center; cursor: pointer; }
+.rp-play .ic { width: 24px; height: 24px; }
+.rp-now { flex: 1; min-width: 0; } .rp-line { display: flex; justify-content: space-between; gap: 8px; }
+.rp-now input[type=range] { width: 100%; height: 30px; margin: 0; accent-color: var(--gold-deep); }
+.rp-x { min-width: 56px; min-height: 44px; justify-content: center; }
+.rp-trip { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-bottom: 8px; padding: 8px 14px; border: 0; border-radius: 14px; background: var(--panel-2); color: var(--ink); text-align: left; cursor: pointer; }
+.rp-trip .f { flex: 1; min-width: 0; } .rp-trip .f b, .rp-trip small { display: block; } .rp-trip small { color: var(--muted); }
+.rp-trip.on { background: var(--gold-soft); box-shadow: inset 4px 0 0 var(--gold); }
+#rp-stats .stats4 { margin-top: 14px; }
+.rp-p { background: #061230; color: #F6C22B; border: 2px solid #fff; border-radius: 8px; text-align: center; font-weight: 700; font-size: 13px; line-height: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.rp-days { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; } .rp-days .btn { min-height: 46px; justify-content: center; }
+.rp-back { display: none; }
+
+@media (max-width: 900px) {
+  body.on-replay .top { display: none; }
+  #view .rp { display: block; }
+  .rp-mapbox { position: absolute; left: 0; right: 0; top: 0; height: 42%; }
+  .rp-panel { position: absolute; left: 0; right: 0; bottom: 0; top: 42%; border: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(6,18,48,.18); z-index: 620; }
+  .rp .map-ctl { left: auto; right: 10px; top: auto; bottom: 26px; }
+  .rp .leaflet-control-zoom { display: none; }
+  .rp-back { display: grid; position: absolute; left: 12px; top: 12px; z-index: 660; border-radius: 50%; }
+}

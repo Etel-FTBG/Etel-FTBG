@@ -164,7 +164,11 @@ function act_history($u) {
     trk_audit_view($u, 'view_route', $v['plate'] . ' ' . date('Y-m-d H:i', $r[0]) . ' to ' . date('Y-m-d H:i', $r[1]));
     $al = q_all('SELECT id, type, severity, message, ts, lat, lng FROM trk_alerts WHERE vehicle_id = ? AND ts >= ? AND ts <= ? ORDER BY ts LIMIT 200',
         array((int)$v['id'], $r[0], $r[1]));
-    ok(array('vehicle' => trk_public_vehicle($v), 'from' => $r[0], 'to' => $r[1], 'points' => $pts, 'stats' => $st, 'alerts' => $al));
+    // The period as trips, oldest first. A trip ends after 5 minutes of standing still. Place names only from zones.
+    $trips = trk_trips($v, $r[0], $r[1], 201);
+    $more = count($trips) > 200;
+    ok(array('vehicle' => trk_public_vehicle($v), 'from' => $r[0], 'to' => $r[1], 'points' => $pts, 'stats' => $st, 'alerts' => $al,
+        'trips' => array_reverse(array_slice($trips, 0, 200)), 'more_trips' => $more));
 }
 
 function act_report($u) {
