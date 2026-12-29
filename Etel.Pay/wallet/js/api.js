@@ -32,7 +32,21 @@ const EP_API = (function() {
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify(body)
     });
-    return r.json();
+    const j = await r.json();
+    if (r.status === 401 && body.token) _ended(j);
+    return j;
+  }
+
+  // The saved sign-in is old: forget it and go to Sign in. Other 401s (a wrong password) do not.
+  function _ended(j) {
+    if (!/^Session expired/.test((j && j.data && j.data.message) || '')) return;
+    try {
+      const code = new URLSearchParams(location.search).get('code');
+      if (code && /pay(\.html)?$/.test(location.pathname)) sessionStorage.setItem('ep_return', 'pay.html?code=' + code);
+      sessionStorage.setItem('ep_expired', '1');
+    } catch (e) { /* still go to Sign in */ }
+    EP_CORE.clearToken();
+    EP_CORE.nav('login');
   }
 
   // ── /action endpoint ─────────────────────────────────────────
@@ -64,6 +78,10 @@ const EP_API = (function() {
     // Generic dispatch -- for actions without a dedicated wrapper below
     // (e.g. ep_login_etelid, ep_forgot_pin used directly by login.html)
     call,
+    // true once, right after an old sign-in was thrown out: the Sign in page then says why
+    wasEnded() {
+      try { const v = sessionStorage.getItem('ep_expired'); sessionStorage.removeItem('ep_expired'); return !!v; } catch (e) { return false; }
+    },
 
     // Auth
     login(phone, pin)      { return call('etel_pay_login',  { phone, pin }); },
