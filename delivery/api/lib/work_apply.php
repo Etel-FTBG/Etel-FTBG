@@ -1,0 +1,68 @@
+<?php
+// "Work with ETEL": a signed-in customer applies for courier work by themselves. Their name, photo, Fayda and next of kin come from their
+// Etel-ID; they give only the job details; an admin approves in Admin > Couriers before they can take any job. Drivers apply in the Driver
+// app (its own form), and drivers who want deliveries use lib/driver_courier.php. ASCII only.
+if (!defined('APP_VER')) { http_response_code(403); exit; }
+require_once __DIR__ . '/desk_etelid.php';
+if (!function_exists('etel_courier_approval_ready')) require_once __DIR__ . '/courier_approval.php';
+if (!function_exists('etel_courier_details_ensure')) require_once __DIR__ . '/courier_details.php';
+if (!function_exists('etel_ensure_courier_vehicle_column')) require_once __DIR__ . '/courier_schema.php';
+
+function etel_apply_vehicles() { return array('motorcycle', 'bicycle', 'bajaj', 'car', 'qute', 'minibus', 'ev_car'); }
+
+// array(role, state: none | pending | approved | rejected)
+function etel_apply_state($pdo, $u) {
+    $role = isset($u['role']) ? (string) $u['role'] : '';
+    $state = 'none';
+    try {
+        $q = $pdo->prepare('SELECT approval_status FROM couriers WHERE user_id = ? ORDER BY id DESC LIMIT 1');
+        $q->execute(array(intval($u['id'])));
+        $s = $q->fetchColumn();
+        if ($s !== false) $state = $s ? (string) $s : 'approved';
+    } catch (Exception $e) { /* no courier table: nothing applied */ }
+    return array('role' => $role, 'state' => $state);
+}
+
+// $copyPhoto($dataUri, $uid) saves the Etel-ID photo and returns its address ('' when it could not).
+function etel_apply_courier($pdo, $u, $in, $copyPhoto) {
+    $no = function ($msg) { return array('ok' => false, 'message' => $msg); };
+    $uid = intval($u['id']);
+    if ($u['role'] === 'driver') return $no('You are a driver. Ask for the courier job inside the Driver app.');
+    if ($u['role'] === 'courier') return $no('You already applied or are already a courier.');
+    if ($u['role'] !== 'customer') return $no('This account can not apply. Ask the ETEL office.');
+    $q = $pdo->prepare('SELECT etel_id FROM users WHERE id = ?');
+    $q->execute(array($uid));
+    $etelId = (string) $q->fetchColumn();
+    if ($etelId === '') return $no('Sign out, then sign in with your Etel-ID and try again.');
+    $vt = isset($in['vehicle_type']) ? strtolower(trim((string) $in['vehicle_type'])) : '';
+    if (!in_array($vt, etel_apply_vehicles(), true)) return $no('Choose how you travel.');
+    $plate = strtoupper(substr(trim(isset($in['plate_number']) ? (string) $in['plate_number'] : ''), 0, 20));
+    if (etel_courier_vehicle_needs_plate($vt) && $plate === '') return $no('Enter your plate number.');
+    if (!etel_courier_vehicle_needs_plate($vt)) $plate = '';
+    $zone = substr(trim(isset($in['home_zone']) ? (string) $in['home_zone'] : ''), 0, 60);
+    $found = etel_desk_find($etelId);
+    if (!$found['ok']) return $no($found['message']);
+    if (!etel_courier_approval_ready($pdo)) return $no('Applications are not available just now. Ask the ETEL office.');
+    // schema first: DDL ends a transaction
+    etel_courier_details_ensure($pdo); etel_ensure_courier_vehicle_column($pdo); etel_desk_ensure($pdo);
+    $x = etel_desk_extras($found['member']);
+    $photo = $x['photo'] !== '' ? (string) call_user_func($copyPhoto, $x['photo'], $uid) : '';
+    try {
+        $pdo->beginTransaction();
+        $up = $pdo->prepare("UPDATE users SET role = 'courier' WHERE id = ? AND role = 'customer'");
+        $up->execute(array($uid));
+        if (!$up->rowCount()) throw new Exception('role changed meanwhile');
+        $pdo->prepare('DELETE FROM couriers WHERE user_id = ?')->execute(array($uid));
+        $pdo->prepare("INSERT INTO couriers (user_id, courier_code, vehicle_type, plate_number, home_zone, zone, status, approval_status, created_at) VALUES (?,?,?,?,?,?,'offline','pending',?)")
+            ->execute(array($uid, 'C-' . str_pad($uid, 5, '0', STR_PAD_LEFT), $vt, $plate, $zone, $zone, date('Y-m-d H:i:s')));
+        $pdo->prepare('DELETE FROM courier_details WHERE user_id = ?')->execute(array($uid));
+        $pdo->prepare('INSERT INTO courier_details (user_id, id_type, id_number, selfie_url, emergency_name, emergency_phone, created_by) VALUES (?,?,?,?,?,?,0)')
+            ->execute(array($uid, $x['fayda'] ? 'etelid' : '', $x['fayda'] ? ($x['fin'] !== '' ? $x['fin'] : strtoupper($etelId)) : '', $photo, $x['kin_name'], $x['kin_phone']));
+        $pdo->commit();
+    } catch (Exception $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('[ETEL] courier apply ' . $uid . ': ' . $e->getMessage());
+        return $no('Could not send your application. Try again.');
+    }
+    return array('ok' => true, 'message' => 'Sent. An ETEL admin will check your details.');
+}

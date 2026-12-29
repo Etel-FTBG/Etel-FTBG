@@ -3452,34 +3452,10 @@ case 'driver_update_profile': {
         $sets[] = 'identity_match=?'; $vals[] = $identityMatch;
     }
 
-    /* Only auto-onboard once vehicle info AND both identity photos are
-       set, AND (no license claim submitted yet, so nothing to gate on,
-       OR the license claim matched EtelID). A mismatch or
-       unreachable-EtelID result leaves onboarded=0 so the driver shows
-       up as pending in admin_get_drivers rather than being silently
-       blocked with an error. */
-    // No license name/DOB claim means nothing was cross-checked against EtelID, so the
-    // driver stays pending for admin approval (admin_approve_driver_identity) instead
-    // of being auto-onboarded with no verification at all.
-    $effectiveMatch = ($newLicName && $newLicDob) ? $identityMatch : 'unverified';
-    $justOnboarded = false;
-    if ($newType && $newPlate && $newSelfie && $newLicPhoto && $effectiveMatch === 'matched') { $sets[] = 'onboarded=1'; $justOnboarded = true; }
-
+    /* A new driver is never switched on by this form: an admin approves each one (Admin > Ride drivers), which also gives the
+       account the driver role (admin_approve_driver_identity). Until then the Driver app shows "waiting for approval". */
     $vals[] = $u['id'];
     $pdo->prepare("UPDATE ride_drivers SET " . implode(',', $sets) . " WHERE user_id=?")->execute($vals);
-
-    // The driver registration wizard (and the whole rest of the driver
-    // app) is reachable by ANY authenticated user - rides_driver_profile()
-    // auto-creates a ride_drivers row for whoever hits it, with no role
-    // check at all. Nothing anywhere ever promoted users.role to 'driver'
-    // once someone actually finished onboarding, which is why a customer
-    // account could complete the entire registration flow and still get
-    // redirected to the wrong app on next login, plus a permanent (if
-    // toast-only, non-blocking) "Driver account required" warning inside
-    // the driver app itself. Promote on first successful clean onboarding.
-    if ($justOnboarded) {
-        $pdo->prepare("UPDATE users SET role='driver' WHERE id=?")->execute(array($u['id']));
-    }
 
     $resp = array('updated' => true);
     if ($newLicName && $newLicDob) {

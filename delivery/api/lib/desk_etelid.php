@@ -52,6 +52,7 @@ function etel_desk_mark($pdo, $uid, $etelId) {
 // May this Ride-only account do this? Only courier work, only for a courier the desk registered. Any doubt: no.
 function etel_desk_courier_ok($pdo, $u, $action) {
     if (empty($u['role']) || $u['role'] !== 'courier') return false;
+    if ($action === 'courier_get_profile' || $action === 'courier_go_offline') return true;   // to see "waiting for approval"
     if (!preg_match('/^(courier_|order_chat_|(request|check)_(pickup|delivery)_confirmation$)/', (string) $action)) return false;
     try {
         $q = $pdo->prepare('SELECT desk_vouched_at FROM users WHERE id = ?');
@@ -92,4 +93,10 @@ function etel_desk_save_photo($data, $dir, $prefix, $uid) {
     if (!is_dir($dir) && !@mkdir($dir, 0755, true)) return '';
     $name = $prefix . intval($uid) . '_' . time() . '_' . bin2hex(openssl_random_pseudo_bytes(4)) . '.' . $ext;
     return @file_put_contents($dir . '/' . $name, $raw) === false ? '' : $name;
+}
+
+// An admin approved this courier: that is the same promise the desk makes.
+function etel_desk_vouch($pdo, $uid) {
+    etel_desk_ensure($pdo);
+    $pdo->prepare('UPDATE users SET desk_vouched_at = ? WHERE id = ?')->execute(array(date('Y-m-d H:i:s'), intval($uid)));
 }

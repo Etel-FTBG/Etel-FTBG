@@ -1941,6 +1941,9 @@ switch ($action) {
     case 'sg_golive': case 'sg_docs_list': case 'sg_doc_submit': case 'admin_sg_doc_review':
         require __DIR__ . '/controllers/SgDocsController.php';
         break;
+    case 'work_apply_status': case 'work_apply_courier':
+        require __DIR__ . '/controllers/WorkApplyController.php';
+        break;
     case 'admin_register_person': case 'admin_register_driver': case 'admin_register_courier': case 'admin_etelid_person':
         require __DIR__ . '/controllers/PeopleRegisterController.php';
         break;
