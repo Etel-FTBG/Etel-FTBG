@@ -32,7 +32,7 @@ t(strpos(rd("$root/templates/profile-update.php"), '<?php etelid_langs_script();
 t(strpos($o, 'etelid-card.css') === false && strpos(rd("$root/templates/profile-update.php"), 'file_get_contents') === false, 'the old card css is no longer pasted into the page (it was not used here)');
 t(strpos($o, 'Hana &lt;b&gt;Bekele') !== false && strpos($o, 'Hana <b>') === false, 'the name is escaped everywhere');
 foreach (array('pf-form', 'pf-photo-btn', 'pf-photo-url', 'pf-photo-file', 'pf-photo-preview', 'pf-av-display', 'pf-display-name', 'pf-curpw-wrap', 'pf-submit-btn', 'pf-submit-lbl', 'pf-err', 'pf-ok') as $id) t(strpos($o, 'id="' . $id . '"') !== false, "id $id is unchanged");
-foreach (array('photo_url', 'full_name', 'full_name_am', 'dob', 'sex', 'blood_type', 'nationality', 'phone', 'email', 'current_password', 'region', 'zone', 'woreda', 'primary_company_slug', 'role', 'department') as $f) t(strpos($o, 'name="' . $f . '"') !== false, "field name $f is unchanged");
+foreach (array('photo_url', 'full_name', 'full_name_am', 'dob', 'sex', 'blood_type', 'nationality', 'phone', 'email', 'current_password', 'region', 'zone', 'woreda') as $f) t(strpos($o, 'name="' . $f . '"') !== false, "field name $f is unchanged");
 t(preg_match('/name="phone"[^>]*readonly/', $o) === 1 || preg_match('/readonly[^>]*name="phone"/', $o) === 1, 'the phone stays read-only');
 t(substr_count($o, 'readonly') >= 5, 'the four identity numbers stay read-only');
 t(strpos($o, 'value="1234567890123456"') !== false, 'the member still sees their own FIN here');

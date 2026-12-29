@@ -668,14 +668,6 @@ class EtelID_DB {
         ));
     }
 
-    public static function get_by_card( $card ) {
-        global $wpdb;
-        $clean = preg_replace( '/\s+/', '', $card );
-        return $wpdb->get_row( $wpdb->prepare(
-            "SELECT " . self::member_cols() . " FROM " . self::t_members() . " WHERE REPLACE(card_number,' ','') = %s LIMIT 1", $clean
-        ));
-    }
-
     public static function find_by_phone( $phone ) {
         global $wpdb;
         // Compare by the last 9 digits rather than an exact string match -

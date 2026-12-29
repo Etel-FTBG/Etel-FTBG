@@ -25,7 +25,7 @@ t(strpos($pg, 'type="number"') !== false && strpos($pg, 'inputmode="decimal"') !
 /* script: same calls and fields */
 $acts = array(); if (preg_match_all("/post\('(etelid_[a-z0-9_]+)'/", $js, $m)) $acts = array_unique($m[1]); sort($acts);
 t($acts === array('etelid_nfc_owner_freeze', 'etelid_nfc_owner_limit', 'etelid_nfc_owner_state'), 'the script calls exactly the same 3 server actions as the old code', implode(',', $acts));
-t(strpos($js, "{ limit: ") !== false && strpos($js, "freeze: frozen ? '0' : '1'") !== false, 'it still sends limit, and freeze as the strings 0 / 1 like before');
+t(strpos($js, "{ limit: ") !== false && strpos($js, "freeze: '0', current_password:") !== false && strpos($js, "{ freeze: '1' }") !== false, 'it still sends limit, and freeze as the strings 0 / 1; unfreezing also sends current_password (privacy step)');
 t(strpos($js, 'innerHTML') === false && strpos($js, 'confirm(') === false && strpos($js, 'alert(') === false && strpos($js, 'eval(') === false, 'no innerHTML, confirm, alert or eval (server text is set with textContent)');
 t(strpos($js, 'Tap again to FREEZE') !== false && strpos($js, 'Tap again to UNFREEZE') !== false && strpos($js, '6000') !== false, 'freeze still needs two taps (6 seconds) and says so');
 t(strpos($a2, 'innerHTML') === false && strpos($a2, 'beforeinstallprompt') !== false && strpos($a2, 'standalone') !== false && strpos($a2, 'application/manifest+json') !== false, 'add-to-home-screen keeps the install prompt, standalone check and manifest; no innerHTML');

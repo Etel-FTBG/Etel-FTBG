@@ -195,6 +195,8 @@ jobs:
         run: php EtelId/tests/premium_a1_unit.php
       - name: EtelId Premium A2 Updater, Fayda register and Diagnostics dialogs unit test
         run: php EtelId/tests/premium_a2_unit.php
+      - name: EtelId privacy step (lookups show less, company/role locked, unfreeze needs password) unit test
+        run: php EtelId/tests/privacy_step_unit.php
 
   etelpay:
     runs-on: ubuntu-latest

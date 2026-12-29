@@ -1019,14 +1019,8 @@ class EtelID_Auth_Ajax {
             }
         }
 
-        /* Resolve company slug to name */
-        if ( isset( $_POST['primary_company_slug'] ) ) {
-            $companies = EtelID_Generator::companies();
-            $slug = sanitize_key( $_POST['primary_company_slug'] );
-            if ( isset( $companies[ $slug ] ) ) {
-                $data['primary_company'] = $companies[ $slug ]['name'];
-            }
-        }
+        /* Company, role and department are set by Etel staff: a member cannot change them here, whatever is posted
+         * (the form shows them read-only). */
 
         /* Validation */
         if ( empty( $data['full_name'] ) ) {

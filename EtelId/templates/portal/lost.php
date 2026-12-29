@@ -24,7 +24,7 @@ $l_state = ! $l_st['has_card'] ? 'none' : ( $l_st['blocked'] ? 'blocked' : 'acti
 
   <div class="eid-lost-panel" data-for="active">
     <div class="eid-lost-box"><span class="eid-sec-ic eid-lost-ic"><?php echo EtelID_UI::icon( 'lock' ); ?></span><div><b>Block your card in one tap</b><span>Block it now if it is lost, stolen or broken. Nobody can use it after that: no tap, no pay, no emergency info.</span></div></div>
-    <p class="eid-lost-keep"><?php echo EtelID_UI::icon( 'shield-check' ); ?><span>Your Etel-ID and your apps keep working on your phone.</span></p>
+    <p class="eid-lost-keep"><?php echo EtelID_UI::icon( 'shield-check' ); ?><span>Your Etel-ID and your apps keep working on your phone. To switch the card on again, open My NFC card and type your password.</span></p>
     <button type="button" class="eid-lost-block" id="eid-lost-block" onclick="eidCardBlock(this)">Block my card</button>
   </div>
 

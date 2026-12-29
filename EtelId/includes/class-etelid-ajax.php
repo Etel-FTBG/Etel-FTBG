@@ -133,7 +133,8 @@ class EtelID_Ajax {
         if ( ! EtelID_Security::rate_limit( 'verify_ajax_' . EtelID_Security::get_ip(), 30, 900 ) ) {
             wp_send_json_error( array( 'message' => 'Too many lookups. Please wait a few minutes and try again.' ) );
         }
-        /* Etel-ID only. A National ID (FIN) is private: it must never confirm whose it is. */
+        /* Etel-ID only. A National ID (FIN) and a card number are private: they must never confirm whose it is.
+         * The answer holds the same as the public verify page: Etel-ID, name, status and the page address. No company. */
         $member = EtelID_DB::get_by_etel_id( $q );
         if ( ! $member ) wp_send_json_error( array( 'message' => 'ID not found.' ) );
         EtelID_DB::increment_scan( $member->id );
@@ -142,7 +143,6 @@ class EtelID_Ajax {
             'etel_id' => $member->etel_id,
             'name'    => $member->full_name,
             'status'  => $member->status,
-            'company' => $member->primary_company,
             'url'     => EtelID_QR::verify_url( $member->etel_id ),
         ));
     }

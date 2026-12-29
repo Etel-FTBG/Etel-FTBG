@@ -1,6 +1,6 @@
 /* Etel-ID "My NFC card" page (Premium v2, M2 part 2): status, Freeze / Unfreeze, daily tap-to-pay limit, recent activity.
    Replaces portal-nfc-card.js with the SAME server calls and fields (etelid_nfc_owner_state, etelid_nfc_owner_limit {limit},
-   etelid_nfc_owner_freeze {freeze: '1' or '0'}). Everything from the server is set with textContent. Freeze keeps its two taps. */
+   etelid_nfc_owner_freeze {freeze: '1', or freeze: '0' with current_password since the privacy step}). Everything from the server is set with textContent. Freeze keeps its two taps. */
 (function () {
   'use strict';
   function $(id) { return document.getElementById(id); }
@@ -37,6 +37,7 @@
       $('eid-nm-lim-txt').textContent = 'Most money your card can pay in one day by tap-to-pay. ' + (lim > 0 ? 'Used today: ' + money(st.spent_today) + ' of ' + money(lim) + ' ETB.' : 'Now: no limit.');
       $('p-nfc-limit').value = lim > 0 ? lim : '';
       $('p-nfc-limit-save').disabled = false; $('p-nfc-freeze').disabled = false;
+      $('eid-nm-pwrow').hidden = !frozen; $('eid-nm-pw').value = '';   /* unfreezing needs the password */
       frzLabel();
       var box = $('eid-nm-events'), ev = st.events || [], ico = $('eid-nm-icons');
       box.textContent = ''; $('eid-nm-none').hidden = ev.length > 0; box.hidden = !ev.length;
@@ -67,13 +68,14 @@
     $('p-nfc-freeze').addEventListener('click', function () {
       var btn = this;
       if (!armed) {
+        if (frozen && !$('eid-nm-pw').value) { msg('eid-nm-msg', 'To unfreeze your card, enter your password first.', 'err'); $('eid-nm-pw').focus(); return; }
         armed = true; btn.classList.add('armed'); btn.textContent = frozen ? 'Tap again to UNFREEZE' : 'Tap again to FREEZE';
         msg('eid-nm-msg', frozen ? 'Tap the button once more to unfreeze your card.' : 'Tap the button once more. Your card will stop working until you unfreeze it.');
         timer = setTimeout(function () { armed = false; frzLabel(); }, 6000);
         return;
       }
       clearTimeout(timer); btn.disabled = true; btn.textContent = 'Please wait...';
-      S.post('etelid_nfc_owner_freeze', { freeze: frozen ? '0' : '1' }).then(function (res) {
+      S.post('etelid_nfc_owner_freeze', frozen ? { freeze: '0', current_password: $('eid-nm-pw').value } : { freeze: '1' }).then(function (res) {
         if (res && res.success) { render(res.data); msg('eid-nm-msg', ''); }
         else { armed = false; btn.disabled = false; frzLabel(); msg('eid-nm-msg', S.msgOf(res, 'Could not change the card. Please reload and try again.'), 'err'); }
       });
