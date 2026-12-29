@@ -28,7 +28,8 @@ function etel_cdoc_missing($det, $vehicle, $plate) {
     $d = is_array($det) ? $det : array();
     $g = function ($k) use ($d) { return isset($d[$k]) ? trim((string)$d[$k]) : ''; };
     $out = array();
-    if ($g('id_type') === '' || $g('id_number') === '' || $g('id_photo_url') === '') $out[] = 'id';
+    /* 'etelid': the Courier desk took their identity from a Fayda on file in Etel-ID; no picture is copied here. */
+    if ($g('id_type') === '' || $g('id_number') === '' || ($g('id_photo_url') === '' && $g('id_type') !== 'etelid')) $out[] = 'id';
     if ($g('selfie_url') === '') $out[] = 'selfie';
     if ($vehicle === 'motorcycle' && ($g('licence_number') === '' || $g('licence_photo_url') === '')) $out[] = 'licence';
     if ($g('emergency_name') === '' || $g('emergency_phone') === '') $out[] = 'emergency';

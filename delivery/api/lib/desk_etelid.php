@@ -59,3 +59,37 @@ function etel_desk_courier_ok($pdo, $u, $action) {
         return (string) $q->fetchColumn() !== '';
     } catch (Exception $e) { return false; }
 }
+
+// What Etel-ID already holds for this member, so the desk does not ask again. Empty values mean "ask at the desk".
+function etel_desk_extras($member) {
+    $out = array('photo' => '', 'fayda' => false, 'fin' => '', 'kin_name' => '', 'kin_phone' => '', 'dob' => '');
+    $k = etelid_bridge_service_call('kyc', array('identifier' => $member['phone'], 'type' => 'phone', 'desk' => 1), 10);
+    if (!is_array($k) || empty($k['member']['etel_id']) || $k['member']['etel_id'] !== $member['etel_id']) return $out;
+    if (!empty($k['member']['dob']) && preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/', $k['member']['dob'])) $out['dob'] = $k['member']['dob'];
+    $d = isset($k['desk']) && is_array($k['desk']) ? $k['desk'] : array();
+    $g = function ($key) use ($d) { return isset($d[$key]) ? trim((string) $d[$key]) : ''; };
+    if (strpos($g('photo'), 'data:image/') === 0 && strlen($g('photo')) < 2000000) $out['photo'] = $g('photo');
+    $out['fayda'] = !empty($d['fayda_on_file']);
+    $fin = preg_replace('/[^0-9]/', '', $g('fin'));
+    if (strlen($fin) === 12 || strlen($fin) === 16) $out['fin'] = $fin;
+    $kin = preg_replace('/[^0-9]/', '', $g('kin_phone'));
+    if ($g('kin_name') !== '' && strlen($kin) >= 9 && substr($kin, -9) !== substr(preg_replace('/[^0-9]/', '', $member['phone']), -9)) {
+        $out['kin_name'] = substr($g('kin_name'), 0, 100);
+        $out['kin_phone'] = $g('kin_phone');
+    }
+    return $out;
+}
+
+// Saves a data: picture as a real file (checked by its first bytes). Returns the file name, '' when it is not a picture.
+function etel_desk_save_photo($data, $dir, $prefix, $uid) {
+    if (!preg_match('#^data:image/(jpeg|png|webp);base64,#', (string) $data, $m)) return '';
+    $raw = base64_decode(substr($data, strlen($m[0])), true);
+    if ($raw === false) return '';
+    if (substr($raw, 0, 3) === "\xFF\xD8\xFF") $ext = 'jpg';
+    elseif (substr($raw, 0, 4) === "\x89PNG") $ext = 'png';
+    elseif (substr($raw, 0, 4) === 'RIFF' && substr($raw, 8, 4) === 'WEBP') $ext = 'webp';
+    else return '';
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) return '';
+    $name = $prefix . intval($uid) . '_' . time() . '_' . bin2hex(openssl_random_pseudo_bytes(4)) . '.' . $ext;
+    return @file_put_contents($dir . '/' . $name, $raw) === false ? '' : $name;
+}

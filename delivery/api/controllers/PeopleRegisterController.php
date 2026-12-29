@@ -179,6 +179,7 @@ case 'admin_register_driver': {
         return $u;
     };
     $selfie = $photo('selfie_url', 'driver_selfies');
+    if ($desk && $selfie === '') $selfie = etel_desk_copy_photo($desk, 'driver_selfies', 'selfie_', intval($admin['id']));
     $licPhoto = $photo('license_photo_url', 'driver_licenses');
     $docs = array();
     $docTypes = array('insurance', 'technical_inspection', 'road_fund');
@@ -354,12 +355,19 @@ case 'admin_register_courier': {
         return $u;
     };
     $idPhoto = $photo('id_photo_url'); $selfie = $photo('selfie_url'); $licPhoto = $photo('licence_photo_url');
+    if ($desk && $selfie === '') $selfie = etel_desk_copy_photo($desk, 'driver_documents', 'csel_', intval($admin['id']));
+    if ($idType === 'etelid') $idType = '';   // only the server sets this, from EtelID
+    if ($desk && $idPhoto === '' && $desk['extras']['fayda']) {
+        $idType = 'etelid';
+        $idNumber = $desk['extras']['fin'] !== '' ? $desk['extras']['fin'] : strtoupper($desk['member']['etel_id']);
+    }
+    $hasId = $idType !== '' && $idNumber !== '' && ($idPhoto !== '' || $idType === 'etelid');
     require_once __DIR__ . '/../lib/vehicle_photos.php';
     $vp = etel_vp_body_strict($body);
 
     $activate = !empty($body['activate']);
     if ($activate) {
-        if ($idType === '' || $idNumber === '' || $idPhoto === '') fail('To approve the courier now, add the ID kind, number and photo', 400);
+        if (!$hasId) fail('To approve the courier now, add the ID kind, number and photo', 400);
         if ($selfie === '') fail('To approve the courier now, add the selfie', 400);
         if ($vt !== 'on_foot' && !etel_vp_complete($vp)) fail('To approve the courier now, add the three vehicle photos (front, side and back)', 400);
         if ($emName === '' || $emPhone === '') fail('To approve the courier now, add an emergency contact (name and phone)', 400);
@@ -425,7 +433,7 @@ case 'admin_register_courier': {
     etel_phone_unlock($pdo, $phone);
     if ($desk) etel_desk_flag_limited($pdo, $uid, $desk['member']);
     $missing = array();
-    if ($idNumber === '' || $idPhoto === '') $missing[] = 'ID';
+    if (!$hasId) $missing[] = 'ID';
     if ($selfie === '') $missing[] = 'selfie';
     if ($emName === '' || $emPhone === '') $missing[] = 'emergency contact';
     if ($vt !== 'on_foot' && !etel_vp_complete($vp)) $missing[] = 'vehicle photos';

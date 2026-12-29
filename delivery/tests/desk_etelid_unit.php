@@ -5,6 +5,7 @@ define('APP_VER', 't');
 $GLOBALS['eid'] = array();
 function etelid_bridge_service_call($route, $args, $t = 5) {
     if ($GLOBALS['eid'] === null) return null;                                    // EtelID not reachable
+    if ($route === 'kyc') return isset($GLOBALS['kyc']) && !empty($args['desk']) ? $GLOBALS['kyc'] : null;
     $k = $args['identifier'];
     return isset($GLOBALS['eid'][$k]) ? array('ok' => true, 'member' => $GLOBALS['eid'][$k]) : array('code' => 'not_found');
 }
@@ -51,6 +52,28 @@ check('only for a courier account', !etel_desk_courier_ok($pdo, array('id' => 5,
 $boot = file_get_contents(__DIR__ . '/../api/boot.php');
 check('boot.php asks before refusing a Ride-only account', strpos($boot, 'etel_desk_courier_ok(') !== false);
 check('boot.php routes the lookup', strpos($boot, "case 'admin_etelid_person'") !== false);
+/* what Etel-ID already has: photo, Fayda, next of kin (from the EtelID "kyc" service with desk=1) */
+$jpg = 'data:image/jpeg;base64,' . base64_encode("\xFF\xD8\xFF\xE0" . str_repeat('x', 40));
+$GLOBALS['kyc'] = array('member' => array('etel_id' => 'ET-1', 'dob' => '1999-02-03'), 'desk' => array('photo' => $jpg, 'fayda_on_file' => true, 'fin' => '1234 5678 9012', 'kin_name' => 'Hana', 'kin_phone' => '0922000000'));
+$x = etel_desk_extras($mem);
+check('photo, Fayda, number, next of kin and birth date come from EtelID', $x['photo'] === $jpg && $x['fayda'] && $x['fin'] === '123456789012' && $x['kin_name'] === 'Hana' && $x['kin_phone'] === '0922000000' && $x['dob'] === '1999-02-03');
+$GLOBALS['kyc']['desk']['kin_phone'] = '+251 911 000 001';
+check('their own number is not their emergency contact', etel_desk_extras($mem)['kin_phone'] === '');
+$GLOBALS['kyc']['member']['etel_id'] = 'ET-9';
+check('details of another member with the same number are never used', !etel_desk_extras($mem)['fayda'] && etel_desk_extras($mem)['photo'] === '');
+unset($GLOBALS['kyc']['desk']); $GLOBALS['kyc']['member']['etel_id'] = 'ET-1';
+check('an EtelID not updated yet gives nothing (the desk asks)', etel_desk_extras($mem)['photo'] === '' && !etel_desk_extras($mem)['fayda']);
+$dir = sys_get_temp_dir() . '/desk_t_' . getmypid();
+$f = etel_desk_save_photo($jpg, $dir, 'csel_', 7);
+check('the photo is saved as a file', preg_match('/^csel_7_[0-9]+_[0-9a-f]{8}\.jpg$/', $f) === 1 && is_file("$dir/$f"));
+check('anything that is not a picture is not saved', etel_desk_save_photo('data:image/jpeg;base64,' . base64_encode('<?php x'), $dir, 'csel_', 7) === '' && etel_desk_save_photo('https://x/y.jpg', $dir, 'csel_', 7) === '');
+if ($f !== '') { unlink("$dir/$f"); rmdir($dir); }
+require __DIR__ . '/../api/lib/courier_docs.php';
+$det = array('id_type' => 'etelid', 'id_number' => 'ET-1', 'selfie_url' => 'x', 'emergency_name' => 'a', 'emergency_phone' => 'b');
+check('a courier identified by Etel-ID is not asked for an ID photo', !in_array('id', etel_cdoc_missing($det, 'bicycle', ''), true));
+$kyc = file_get_contents(__DIR__ . '/../../EtelId/includes/class-etelid-service-kyc.php');
+check('EtelID sends these only when the desk asks', strpos($kyc, "get_param('desk')") !== false && strpos($kyc, 'next_of_kin_phone') !== false);
+
 $GLOBALS['eid'] = null;
 $r = etel_desk_find('0911000001');
 check('EtelID not reachable is said plainly', !$r['ok'] && $r['code'] === 503);

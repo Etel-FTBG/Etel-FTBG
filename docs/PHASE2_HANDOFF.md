@@ -1620,6 +1620,7 @@ Order, one draft PR each:
 - Fayda ID not required (owner's choice). A desk-registered courier with a Ride-only Etel-ID may do courier work only (`lib/desk_etelid.php`, `users.desk_vouched_at`).
 - An existing customer account is upgraded; an existing courier/driver account is only linked.
 - Step 2 (not built): the person applies by themselves and an admin approves.
+- Desks also take the Etel-ID photo, Fayda (no picture copied; `id_type = 'etelid'`), next of kin, and for drivers name and birth date; they ask only for the rest. Needs the EtelID plugin file `class-etelid-service-kyc.php`.
 
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 

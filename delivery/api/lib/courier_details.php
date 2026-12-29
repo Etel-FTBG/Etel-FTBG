@@ -27,7 +27,7 @@ function etel_courier_details_ensure($pdo) {
     $done = true;
 }
 
-function etel_courier_id_types() { return array('national_id' => 'National ID', 'kebele_id' => 'Kebele ID', 'passport' => 'Passport', 'driving_licence' => 'Driving licence'); }
+function etel_courier_id_types() { return array('national_id' => 'National ID', 'kebele_id' => 'Kebele ID', 'passport' => 'Passport', 'driving_licence' => 'Driving licence', 'etelid' => 'Etel-ID (Fayda on file)'); }
 
 /* How a courier travels: the vehicles that need a plate (and, for the desk's checklist, a licence). */
 /* Every motor vehicle has a plate (motorcycle, car, bajaj, qute, minibus, EV, any other); a bicycle or walking does not. */

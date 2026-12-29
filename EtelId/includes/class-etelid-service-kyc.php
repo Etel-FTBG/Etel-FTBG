@@ -108,7 +108,22 @@ class EtelID_Service_KYC {
         }
         EtelID_DB::log_kyc_access( (int) $member['id'], 'svc-kyc:' . $app );
 
-        return rest_ensure_response(array('member' => $response['member'], 'kyc' => $response['kyc'], 'cross_system' => $response['cross_system']));
+        $out = array('member' => $response['member'], 'kyc' => $response['kyc'], 'cross_system' => $response['cross_system']);
+        /* Delivery's Courier and Driver desks (desk=1): what the member already gave Etel-ID, so staff do not ask again.
+         * The photo is a data: URI (esc_url would empty it). No Fayda picture is ever sent. */
+        if ($req->get_param('desk')) {
+            $full    = EtelID_DB::get_member((int) $member['id']);
+            $missing = $full ? EtelID_DB::missing_profile_items($full) : array('fayda_front');
+            $photo   = isset($member['photo_url']) ? (string) $member['photo_url'] : '';
+            $out['desk'] = array(
+                'photo'         => preg_match('#^data:image/(jpeg|png|webp);base64,#', $photo) ? $photo : '',
+                'fayda_on_file' => !in_array('fayda_front', $missing, true) && !in_array('fayda_back', $missing, true),
+                'fin'           => isset($member['fayda_fin']) ? (string) $member['fayda_fin'] : '',
+                'kin_name'      => isset($member['next_of_kin_name']) ? (string) $member['next_of_kin_name'] : '',
+                'kin_phone'     => isset($member['next_of_kin_phone']) ? (string) $member['next_of_kin_phone'] : '',
+            );
+        }
+        return rest_ensure_response($out);
     }
 
     private static function level_label($level) {
