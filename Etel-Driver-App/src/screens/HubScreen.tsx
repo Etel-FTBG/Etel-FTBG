@@ -181,11 +181,14 @@ export default function HubScreen({ navigation }: Props) {
         )}
       </View>
       <TabBar tab={tab} onTab={setTab} />
+      {/* Keeps the phone's status bar clear: a page scrolls under it otherwise. */}
+      <View pointerEvents="none" style={[styles.strip, { height: Math.max(insets.top, 24), backgroundColor: p.bg }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  strip: { position: 'absolute', top: 0, left: 0, right: 0 },
   content: { paddingHorizontal: 16, paddingBottom: 24 },
 });

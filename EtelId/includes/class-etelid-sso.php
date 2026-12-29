@@ -30,6 +30,10 @@ class EtelID_SSO {
                 'https://ethelmarket.com/delivery/admin-login.html',
                 'https://ride.etel.et/admin-login.html',
                 'https://delivery.etel.et/admin-login.html',
+                /* the web server drops ".html", so the page's own address has none */
+                'https://ethelmarket.com/delivery/admin-login',
+                'https://ride.etel.et/admin-login',
+                'https://delivery.etel.et/admin-login',
                 /* 21 Dec 2026: the staff and admin names (docs/ETET_NAMES5.md). The page opens on "/" (front door), "/admin-login" or "/admin-login.html" */
                 'https://admin.etel.et/',
                 'https://admin.etel.et/admin-login',

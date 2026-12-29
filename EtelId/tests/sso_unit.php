@@ -100,6 +100,11 @@ $m = EtelID_DB::get_member( $dagi );
 function code_from( $url ) { return preg_match( '/#etelid_code=([a-f0-9]{64})&etelid_state=/', (string) $url, $x ) ? $x[1] : ''; }
 function redeem( $code, $app, $state ) { return EtelID_Service_API::sso_redeem( new WP_REST_Request( array( 'code' => $code, 'app' => $app, 'state' => $state ) ) ); }
 
+/* the live admin sign-in page has no ".html": the server removes it, and the page sends its own address as the return address */
+foreach ( array( 'https://ethelmarket.com/delivery/admin-login', 'https://ride.etel.et/admin-login', 'https://delivery.etel.et/admin-login' ) as $bare ) {
+    check( "delivery-admin may return to $bare", in_array( $bare, EtelID_SSO::apps()['delivery-admin']['returns'], true ) );
+}
+
 /* ---- start ---- */
 reset_limits();
 check( 'not signed in: sent to the EtelID login page, no code made', EtelID_SSO::start_target( null, array( 'app' => 'gebeya', 'return' => $GEB, 'state' => $state ) ) === 'https://id.etel.et/login/' && count( $GLOBALS['__transients'] ) === 0 );

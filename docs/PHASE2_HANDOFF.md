@@ -1609,6 +1609,12 @@ Order, one draft PR each:
 - ETEL AI (still "Coming Soon") no longer recognises a person signed in through Delivery, the app or Etel-ID. Before it goes live, give it its own
   limited key. The ETEL AI app's own sign-in still keeps its key in web storage.
 
+### Admin sign-in loop in the app (29 Dec 2026, draft PR)
+- Cause: the app put its own sign-in into the Admin pages; the server had ended it after 15 idle minutes.
+- Now Admin pages keep their own sign-in (own storage names, `hub/session.ts`), and other pages in the app do not run the idle timer.
+- "Sign in with EtelID" answered `bad_return`: the address without `.html` is now registered (`EtelId/includes/class-etelid-sso.php`).
+- A phone that was already stuck needs one sign-out and sign-in in the app.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
