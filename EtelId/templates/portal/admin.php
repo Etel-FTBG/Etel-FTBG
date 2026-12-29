@@ -34,7 +34,7 @@ $ad_tools = $is_admin ? array(
     array( 'openEidDiag', '', 'alert',       'Diagnostics',      'Check that Etel-ID works' ),
 ) : array();
 ?>
-<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-adminkit.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-adminkit.css' ) ); ?>">
+<?php /* Its stylesheet (the admin kit) is linked in the head of templates/portal.php, for every member. */ ?>
 <section class="eid-admin-view" id="eid-admin-view">
 
   <header class="eid-mc-hd">
