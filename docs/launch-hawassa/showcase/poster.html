@@ -27,6 +27,7 @@ body{font-family:Outfit,"Noto Sans Ethiopic",sans-serif;-webkit-font-smoothing:a
 .ph img{display:block;width:390px;height:844px;border-radius:42px}
 .ph:after{content:"";position:absolute;left:50%;top:14px;width:92px;height:24px;margin-left:-46px;border-radius:14px;background:#05080F;display:none}
 </style></head><body><div id="poster"></div>
+<script src="qr.js"></script>
 <script>
 var Q=new URLSearchParams(location.search),P=Q.get('p')||'ride',L=Q.get('l')||'en',S=Q.get('s')||'p';
 var SIZES={p:[1080,1920],f:[1080,1350],l:[1200,630],a:[1212,1704]};
@@ -55,10 +56,10 @@ var c=C[P],t=c[L],n=c.scr.length;
 var el=document.getElementById('poster');el.style.width=W+'px';el.style.height=H+'px';
 // layout config per size
 var G={
- p:{logo:[150,64],hfs:124,hy:240,suby:0,sfs:50,pc:[570,1.06],cta:[1540,96,540,44],bd:[1672,92,24],note:[1782,20],d5:232,d3:310,band:0},
- f:{logo:[104,28],hfs:90,hy:140,sfs:38,pc:[330,.80],pcsub:[410,.73],cta:[1042,80,470,38],bd:[1140,74,20],note:[1228,16],d5:222,d3:300,band:1},
+ p:{logo:[150,64],hfs:124,hy:240,suby:0,sfs:50,pc:[570,1.0],cta:[1470,96,540,44],bd:[1590,92,24],note:[1694,20],ct:[1726,150,60,960],d5:232,d3:310,band:0},
+ f:{logo:[104,28],hfs:90,hy:140,sfs:38,pc:[330,.74],pcsub:[410,.68],cta:[1040,80,470,38],ctaLeft:1,bd:[1164,74,20],note:[1258,16],ct:[1020,122,590,430],d5:222,d3:300,band:1},
  l:{},
- a:{logo:[140,62],hfs:116,hy:214,sfs:46,pc:[536,.94],cta:[1362,92,520,42],bd:[1480,92,24],note:[1584,19],d5:258,d3:345,band:0}
+ a:{logo:[140,62],hfs:116,hy:214,sfs:46,pc:[520,.86],cta:[1292,92,520,42],bd:[1410,92,24],note:[1514,19],ct:[1540,120,60,1092],d5:258,d3:345,band:0}
 }[S];
 var HS=L==='am'?.86:1;
 var svg='<svg id="bg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><defs>'+
@@ -80,6 +81,13 @@ function badges(x,y,w,h,fs,cols,items,steps){
  items.forEach(function(b,i){s+='<div style="min-height:'+h+'px;border-radius:'+Math.round(fs*.8)+'px;padding:.5em .7em">'+(steps?'<i style="width:1.55em;height:1.55em;font-size:.95em">'+(i+1)+'</i>':CHK)+'<span>'+b+'</span></div>'});
  return s+'</div>';
 }
+var LAB=L==='am'?['ይቃኙ ወይም ይጎብኙ','ድጋፍ']:['Scan or visit','Support'],PH1='0961 159 999',PH2='0989 184 444';
+function qrSvg(px){var M=window.QR_M,n=M.length,pad=2,u=px/(n+2*pad),r='';M.forEach(function(row,y){var x=0;while(x<n){if(row[x]==='1'){var x0=x;while(x<n&&row[x]==='1')x++;r+='<rect x="'+((x0+pad)*u)+'" y="'+((y+pad)*u)+'" width="'+((x-x0)*u+.4)+'" height="'+(u+.4)+'" />'}else x++}});
+ return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 '+px+' '+px+'" style="display:block;background:#fff;border-radius:'+px*.08+'px" fill="#061230" shape-rendering="crispEdges">'+r+'</svg>'}
+function contact(x,y,w,h){var tw=w-h-24,one=tw>560,f=h*.34,sm=h*(one?.2:.17);
+ return '<div class="contact" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;display:flex;align-items:center;justify-content:center;gap:'+Math.round(h*.18)+'px;z-index:20">'+qrSvg(h)+
+  '<div style="line-height:1.15"><div style="font-size:'+sm*.9+'px;color:#C9D3EC;font-weight:400">'+LAB[0]+'</div><div style="font-size:'+f+'px;font-weight:700;color:#F6C22B;letter-spacing:-.01em">etel.et</div>'+
+  '<div style="font-size:'+sm+'px;color:#fff;font-weight:700;margin-top:'+h*.04+'px">'+LAB[1]+(one?': '+PH1+'  \u00b7  '+PH2:': '+PH1+'<br>&nbsp;&nbsp;'+PH2.replace(/./g,function(c,i){return i<0?c:c}))+'</div></div></div>'}
 var items=t.bd||t.steps,steps=!!t.steps;
 if(S!=='l'){
  var lg=G.logo[0];add('<img class="logo" src="'+c.logo+'" style="width:'+lg+'px;height:'+lg+'px;left:'+(W-lg)/2+'px;top:'+G.logo[1]+'px">');
@@ -105,10 +113,11 @@ idx.forEach(function(si,k){
 add(ph);
 if(S!=='l'){
  var ct=G.cta,bw=ct[2];
- add('<div class="btn" style="left:'+(W-bw)/2+'px;top:'+ct[0]+'px;width:'+bw+'px;height:'+ct[1]+'px;line-height:'+ct[1]+'px;border-radius:'+ct[1]/2+'px;font-size:'+ct[3]*HS*1.0+'px;z-index:20">'+t.cta+'</div>');
+ add('<div class="btn" style="left:'+(G.ctaLeft?60:(W-bw)/2)+'px;top:'+ct[0]+'px;width:'+bw+'px;height:'+ct[1]+'px;line-height:'+ct[1]+'px;border-radius:'+ct[1]/2+'px;font-size:'+ct[3]*HS*1.0+'px;z-index:20">'+t.cta+'</div>');
  var cols=items.length,bm=60,bwid=W-2*bm,ex=0;
  add(badges(bm,G.bd[0],bwid,G.bd[1],G.bd[2]*(L==='am'?.9:1),cols,items,steps).replace('class="bd"','class="bd" style="z-index:20"').replace('style="left','style="z-index:20;left').replace('class="bd" style="z-index:20" style="z-index:20;','class="bd" style="z-index:20;'));
  add('<div class="note" style="top:'+G.note[0]+'px;font-size:'+G.note[1]+'px">'+NOTE[L]+'</div>');
+ add(contact(G.ct[2],G.ct[0],G.ct[3],G.ct[1]));
 }else{
  var lg=88;add('<img class="logo" src="'+c.logo+'" style="width:'+lg+'px;height:'+lg+'px;left:52px;top:36px">');
  var fs=64*HS*(t.sub?.95:1);
@@ -119,6 +128,7 @@ if(S!=='l'){
  var by=yy+90,cols2=items.length===4?2:(steps?3:1);
  if(items.length===3&&!steps)cols2=1;
  add(badges(52,by,steps?500:(items.length===4?500:290),42,16,cols2,items,steps).replace('class="bd"','class="bd" style="z-index:20"').replace('style="left','style="z-index:20;left').replace('class="bd" style="z-index:20" style="z-index:20;','class="bd" style="z-index:20;'));
+ add('<div class="contact" style="left:52px;bottom:44px;font-size:19px;color:#fff;font-weight:700;z-index:20"><span style="color:#F6C22B">etel.et</span>  \u00b7  '+LAB[1]+': '+PH1+'  \u00b7  '+PH2+'</div>');
  add('<div class="note" style="text-align:left;left:52px;right:auto;bottom:16px;font-size:14px;top:auto">'+NOTE[L]+'</div>');
 }
 document.fonts.ready.then(function(){var im=[].slice.call(document.images),k=0;im.forEach(function(i){if(i.complete)k++;else i.onload=i.onerror=function(){if(++k===im.length)document.title='ready'}});if(k===im.length)document.title='ready'});
