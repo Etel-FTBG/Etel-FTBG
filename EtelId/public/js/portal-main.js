@@ -24,22 +24,22 @@ function eapNfcSearchDebounced(){
 async function eapNfcSearch(){
   var box = document.getElementById('eap-nfc-results');
   var q = document.getElementById('eap-nfc-search').value.trim();
-  box.innerHTML = '<div style="color:#666;font-size:13px;padding:10px;">Loading…</div>';
+  box.innerHTML = '<div class="eap-m" style="font-size:13px;padding:10px;">Loading…</div>';
   var res = await _eidPanel('etelid_panel_members_list', { source: 'etelid', page: 1, search: q, status: '' });
   if (!res.success || !res.data.members || !res.data.members.length) {
-    box.innerHTML = '<div style="color:#666;font-size:13px;padding:10px;">No members found.</div>';
+    box.innerHTML = '<div class="eap-m" style="font-size:13px;padding:10px;">No members found.</div>';
     return;
   }
   var html = '';
   res.data.members.forEach(function(m){
     html += '<div class="eap-row" onclick=\'eapNfcSelect(' + eapEsc(JSON.stringify(m.id)) + ',' + eapEsc(JSON.stringify(m.name)) + ',' + eapEsc(JSON.stringify(m.etel_id)) + ')\'>'
-      + '<div style="flex:1;"><div style="font-weight:700;color:#e8e2d4;">' + eapEsc(m.name||'—') + '</div>'
-      + '<div style="font-size:13px;color:#998;">' + eapEsc(m.etel_id||'') + '</div></div>'
+      + '<div style="flex:1;"><div class="eap-t" style="font-weight:700;">' + eapEsc(m.name||'—') + '</div>'
+      + '<div class="eap-m" style="font-size:13px;">' + eapEsc(m.etel_id||'') + '</div></div>'
       + (m.status && m.status!=='active' ? '<span class="eap-pill ' + eapEsc(m.status) + '">' + eapEsc(m.status) + '</span>' : '')
       + '</div>';
   });
   if (res.data.total > res.data.members.length) {
-    html += '<div style="color:#666;font-size:13px;padding:8px;text-align:center;">Showing first ' + res.data.members.length + ' of ' + res.data.total + ' — refine search to narrow down.</div>';
+    html += '<div class="eap-m" style="font-size:13px;padding:8px;text-align:center;">Showing first ' + res.data.members.length + ' of ' + res.data.total + ' — refine search to narrow down.</div>';
   }
   box.innerHTML = html;
 }
@@ -123,7 +123,7 @@ function openBiometricCenterModal(e){
   _eapOpen('eap-biometric-modal');
   document.getElementById('eap-bio-search').value = '';
   document.getElementById('eap-bio-search-results').innerHTML = '';
-  document.getElementById('eap-bio-detail').innerHTML = '<div style="color:#666;font-size:13px;padding:14px;text-align:center;">Search for a member to view their biometric enrollment.</div>';
+  document.getElementById('eap-bio-detail').innerHTML = '<div class="eap-m" style="font-size:13px;padding:14px;text-align:center;">Search for a member to view their biometric enrollment.</div>';
 }
 function closeBiometricCenterModal(){ _eapClose('eap-biometric-modal'); }
 
@@ -131,65 +131,65 @@ async function eapBioSearch(){
   var q = document.getElementById('eap-bio-search').value.trim();
   var resultsEl = document.getElementById('eap-bio-search-results');
   if (!q) { resultsEl.innerHTML = ''; return; }
-  resultsEl.innerHTML = '<div style="color:#666;font-size:13px;">Searching…</div>';
+  resultsEl.innerHTML = '<div class="eap-m" style="font-size:13px;">Searching…</div>';
   var res = await _eidPanel('etelid_panel_biometric_search', { q: q });
-  if (!res.success || !(res.data.members||[]).length) { resultsEl.innerHTML = '<div style="color:#888;font-size:13px;">No members found.</div>'; return; }
+  if (!res.success || !(res.data.members||[]).length) { resultsEl.innerHTML = '<div class="eap-m" style="font-size:13px;">No members found.</div>'; return; }
   resultsEl.innerHTML = res.data.members.map(function(m){
-    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid rgba(212,175,55,.12);border-radius:8px;margin-bottom:6px;cursor:pointer;" onclick="eapBioLoad(' + m.id + ')">' +
-      '<span style="font-size:13px;color:#eee;">' + eapEsc(m.full_name) + ' <span style="color:#888;font-family:monospace;font-size:13px;">' + eapEsc(m.etel_id) + '</span></span>' +
-      '<span style="font-size:13px;color:#888;font-family:monospace;">' + eapEsc(m.phone) + '</span>' +
+    return '<div class="eap-panel" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:6px;cursor:pointer;" onclick="eapBioLoad(' + m.id + ')">' +
+      '<span class="eap-t" style="font-size:13px;">' + eapEsc(m.full_name) + ' <span class="eap-m" style="font-family:monospace;font-size:13px;">' + eapEsc(m.etel_id) + '</span></span>' +
+      '<span class="eap-m" style="font-size:13px;font-family:monospace;">' + eapEsc(m.phone) + '</span>' +
     '</div>';
   }).join('');
 }
 
 async function eapBioLoad(memberId){
   var detailEl = document.getElementById('eap-bio-detail');
-  detailEl.innerHTML = '<div style="color:#666;font-size:13px;padding:14px;">Loading…</div>';
+  detailEl.innerHTML = '<div class="eap-m" style="font-size:13px;padding:14px;">Loading…</div>';
   var res = await _eidPanel('etelid_panel_biometric_get', { member_id: memberId });
-  if (!res.success) { detailEl.innerHTML = '<div style="color:#f66;font-size:13px;padding:14px;">' + eapEsc((res.data && res.data.message) || 'Failed to load.') + '</div>'; return; }
+  if (!res.success) { detailEl.innerHTML = '<div class="eap-bad" style="font-size:13px;padding:14px;">' + eapEsc((res.data && res.data.message) || 'Failed to load.') + '</div>'; return; }
 
   var d = res.data;
   var wa = d.webauthn;
   var waHtml = wa.enrolled
-    ? '<span style="color:#6ee7a0;font-weight:700;">✓ Registered</span> — enrolled by ' + (wa.enrolled_by || 'self') +
+    ? '<span class="eap-ok" style="font-weight:700;">✓ Registered</span> — enrolled by ' + (wa.enrolled_by || 'self') +
       ' <button class="eap-btn-ghost" style="margin-left:10px;padding:4px 10px;font-size:13px;" onclick="eapBioRevoke(' + memberId + ')">Revoke</button>'
-    : '<span style="color:#888;">Not registered</span> — member can register from their own portal (“Face / Fingerprint” tile)';
+    : '<span class="eap-m">Not registered</span> — member can register from their own portal (“Face / Fingerprint” tile)';
 
   var logHtml = (d.log||[]).length
     ? '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;">' +
-        '<thead><tr style="text-align:left;color:#888;font-size:13px;text-transform:uppercase;"><th style="padding:4px 8px;">Method</th><th style="padding:4px 8px;">Result</th><th style="padding:4px 8px;">When</th></tr></thead>' +
+        '<thead><tr class="eap-m" style="text-align:left;font-size:13px;text-transform:uppercase;"><th style="padding:4px 8px;">Method</th><th style="padding:4px 8px;">Result</th><th style="padding:4px 8px;">When</th></tr></thead>' +
         '<tbody>' + d.log.map(function(l){
-          return '<tr style="border-top:1px solid rgba(255,255,255,.06);"><td style="padding:4px 8px;color:#ddd;">' + eapEsc(l.method) + '</td>' +
-            '<td style="padding:4px 8px;color:' + (l.result==='success'?'#6ee7a0':'#f66') + ';">' + eapEsc(l.result) + '</td>' +
-            '<td style="padding:4px 8px;color:#888;">' + eapEsc(l.created_at) + '</td></tr>';
+          return '<tr class="eap-bt"><td class="eap-t" style="padding:4px 8px;">' + eapEsc(l.method) + '</td>' +
+            '<td class="' + (l.result==='success'?'eap-ok':'eap-bad') + '" style="padding:4px 8px;">' + eapEsc(l.result) + '</td>' +
+            '<td class="eap-m" style="padding:4px 8px;">' + eapEsc(l.created_at) + '</td></tr>';
         }).join('') + '</tbody></table>'
-    : '<div style="color:#888;font-size:13px;margin-top:8px;">No check-ins yet.</div>';
+    : '<div class="eap-m" style="font-size:13px;margin-top:8px;">No check-ins yet.</div>';
 
   detailEl.innerHTML =
-    '<div style="border:1px solid rgba(212,175,55,.15);border-radius:10px;padding:14px;margin-bottom:12px;">' +
-      '<div style="font-weight:700;color:#eee;margin-bottom:2px;">' + d.member.full_name + '</div>' +
-      '<div style="font-size:13px;color:#888;font-family:monospace;margin-bottom:12px;">' + d.member.etel_id + ' · ' + d.member.phone + '</div>' +
+    '<div class="eap-panel" style="border-radius:10px;padding:14px;margin-bottom:12px;">' +
+      '<div class="eap-t" style="font-weight:700;margin-bottom:2px;">' + d.member.full_name + '</div>' +
+      '<div class="eap-m" style="font-size:13px;font-family:monospace;margin-bottom:12px;">' + d.member.etel_id + ' · ' + d.member.phone + '</div>' +
 
-      '<div style="font-size:13px;font-weight:700;color:#D4AF37;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">🆔 Device Biometric (Face / Fingerprint)</div>' +
+      '<div class="eap-g" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Device Biometric (Face / Fingerprint)</div>' +
       '<div style="font-size:13px;margin-bottom:14px;">' + waHtml + '</div>' +
 
-      '<div style="font-size:13px;font-weight:700;color:#D4AF37;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">📡 NFC / RFID Card</div>' +
+      '<div class="eap-g" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">NFC / RFID Card</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:6px;">' +
         '<input type="text" id="eap-bio-nfc-input" class="eap-input" style="flex:1;font-family:monospace" placeholder="e.g. A3:F1:04:BC:9E" value="' + (d.nfc_uid||'') + '">' +
         '<button class="eap-btn-gold" onclick="eapBioSaveNfc(' + memberId + ')">Save</button>' +
       '</div>' +
       '<div id="eap-bio-nfc-msg" style="font-size:13px;min-height:16px;"></div>' +
     '</div>' +
-    '<div style="font-size:13px;font-weight:700;color:#D4AF37;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Recent Check-ins</div>' +
+    '<div class="eap-g" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Recent Check-ins</div>' +
     logHtml;
 }
 
 async function eapBioSaveNfc(memberId){
   var msgEl = document.getElementById('eap-bio-nfc-msg');
   var uid = document.getElementById('eap-bio-nfc-input').value.trim();
-  msgEl.style.color = '#999'; msgEl.textContent = 'Saving…';
+  msgEl.className = 'eap-m'; msgEl.textContent = 'Saving…';
   var res = await _eidPanel('etelid_panel_biometric_nfc_save', { member_id: memberId, nfc_uid: uid });
-  msgEl.style.color = res.success ? '#6ee7a0' : '#f66';
+  msgEl.className = res.success ? 'eap-ok' : 'eap-bad';
   msgEl.textContent = res.success ? (res.data.message || 'Saved.') : ((res.data && res.data.message) || 'Failed.');
 }
 
@@ -205,37 +205,35 @@ function closeCompanyRolesModal(){ _eapClose('eap-company-roles-modal'); }
 
 function eapCrRoleBadge(role){
   var priv = ['admin','owner','creator'].indexOf(String(role).toLowerCase()) !== -1;
-  return '<span style="padding:2px 8px;border-radius:99px;font-size:13px;font-weight:700;' +
-    (priv ? 'background:rgba(212,175,55,.18);color:#D4AF37' : 'background:rgba(255,255,255,.08);color:#999') +
-    '">' + role.replace(/[<>&]/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]; }) + '</span>';
+  return '<span class="eap-pill ' + (priv ? 'eap-g' : 'eap-m') + '">' + role.replace(/[<>&]/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]; }) + '</span>';
 }
 
 async function eapCrLoad(filterSlug){
   var listEl = document.getElementById('eap-cr-list');
-  listEl.innerHTML = '<div style="color:#666;font-size:13px;padding:14px;">Loading…</div>';
+  listEl.innerHTML = '<div class="eap-m" style="font-size:13px;padding:14px;">Loading…</div>';
   var res = await _eidPanel('etelid_panel_company_roles_list', { company_slug: filterSlug || '' });
-  if (!res.success) { listEl.innerHTML = '<div style="color:#f66;font-size:13px;padding:14px;">' + eapEsc((res.data && res.data.message) || 'Failed to load.') + '</div>'; return; }
+  if (!res.success) { listEl.innerHTML = '<div class="eap-bad" style="font-size:13px;padding:14px;">' + eapEsc((res.data && res.data.message) || 'Failed to load.') + '</div>'; return; }
 
   var dl = document.getElementById('eap-cr-known-slugs');
   dl.innerHTML = (res.data.known_slugs || []).map(function(s){ return '<option value="' + s + '">'; }).join('');
 
   var links = res.data.links || [];
-  if (!links.length) { listEl.innerHTML = '<div style="color:#666;font-size:13px;padding:14px;">No company links yet.</div>'; return; }
+  if (!links.length) { listEl.innerHTML = '<div class="eap-m" style="font-size:13px;padding:14px;">No company links yet.</div>'; return; }
 
   var rows = links.map(function(l){
-    return '<tr style="border-bottom:1px solid rgba(255,255,255,.06);">' +
-      '<td style="padding:8px 10px;color:#eee;">' + eapEsc(l.full_name) + '</td>' +
-      '<td style="padding:8px 10px;font-family:monospace;font-size:13px;color:#ddd;">' + eapEsc(l.etel_id) + '</td>' +
-      '<td style="padding:8px 10px;font-family:monospace;font-size:13px;color:#ddd;">' + eapEsc(l.phone) + '</td>' +
-      '<td style="padding:8px 10px;font-family:monospace;font-size:13px;color:#D4AF37;">' + eapEsc(l.company_slug) + '</td>' +
+    return '<tr class="eap-bb">' +
+      '<td class="eap-t" style="padding:8px 10px;">' + eapEsc(l.full_name) + '</td>' +
+      '<td class="eap-t" style="padding:8px 10px;font-family:monospace;font-size:13px;">' + eapEsc(l.etel_id) + '</td>' +
+      '<td class="eap-t" style="padding:8px 10px;font-family:monospace;font-size:13px;">' + eapEsc(l.phone) + '</td>' +
+      '<td class="eap-g" style="padding:8px 10px;font-family:monospace;font-size:13px;">' + eapEsc(l.company_slug) + '</td>' +
       '<td style="padding:8px 10px;">' + eapCrRoleBadge(l.role_at) + '</td>' +
-      '<td style="padding:8px 10px;font-size:13px;color:#888;">' + eapEsc(l.linked_at) + '</td>' +
+      '<td class="eap-m" style="padding:8px 10px;font-size:13px;">' + eapEsc(l.linked_at) + '</td>' +
       '<td style="padding:8px 10px;"><button class="eap-btn-ghost" style="padding:4px 10px;font-size:13px;" onclick="eapCrRemove(' + l.id + ')">Remove</button></td>' +
     '</tr>';
   }).join('');
 
   listEl.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
-    '<thead><tr style="text-align:left;border-bottom:1px solid rgba(212,175,55,.15);color:#999;font-size:13px;text-transform:uppercase;">' +
+    '<thead><tr class="eap-m eap-bb" style="text-align:left;font-size:13px;text-transform:uppercase;">' +
       '<th style="padding:8px 10px;">Member</th><th style="padding:8px 10px;">Etel-ID</th><th style="padding:8px 10px;">Phone</th>' +
       '<th style="padding:8px 10px;">Company Slug</th><th style="padding:8px 10px;">Role</th><th style="padding:8px 10px;">Linked</th><th></th>' +
     '</tr></thead><tbody>' + rows + '</tbody></table>';
@@ -246,18 +244,18 @@ async function eapCrSet(){
   var identifier = document.getElementById('eap-cr-identifier').value.trim();
   var slug = document.getElementById('eap-cr-slug').value.trim();
   var role = document.getElementById('eap-cr-role').value;
-  if (!identifier || !slug || !role) { msgEl.style.color = '#f66'; msgEl.textContent = 'Fill in member, company slug and role.'; return; }
+  if (!identifier || !slug || !role) { msgEl.className = 'eap-bad'; msgEl.textContent = 'Fill in member, company slug and role.'; return; }
 
-  msgEl.style.color = '#999'; msgEl.textContent = 'Saving…';
+  msgEl.className = 'eap-m'; msgEl.textContent = 'Saving…';
   var res = await _eidPanel('etelid_panel_company_roles_set', { member_identifier: identifier, company_slug: slug, role_at: role });
   if (res.success) {
-    msgEl.style.color = '#6ee7a0'; msgEl.textContent = (res.data && res.data.message) || 'Saved.';
+    msgEl.className = 'eap-ok'; msgEl.textContent = (res.data && res.data.message) || 'Saved.';
     document.getElementById('eap-cr-identifier').value = '';
     document.getElementById('eap-cr-slug').value = '';
     document.getElementById('eap-cr-role').value = '';
     eapCrLoad();
   } else {
-    msgEl.style.color = '#f66'; msgEl.textContent = (res.data && res.data.message) || 'Failed to save.';
+    msgEl.className = 'eap-bad'; msgEl.textContent = (res.data && res.data.message) || 'Failed to save.';
   }
 }
 
@@ -293,13 +291,13 @@ function eapMemSwitch(src){
     roleEl.style.display = '';
     statusEl.style.display = 'none';
   }
-  document.getElementById('eap-mem-detail').innerHTML = '<div style="color:#666;font-size:13px;text-align:center;padding:40px 20px;">← Select a member from the list to view full details</div>';
+  document.getElementById('eap-mem-detail').innerHTML = '<div class="eap-m" style="font-size:13px;text-align:center;padding:40px 20px;">← Select a member from the list to view full details</div>';
   eapMemLoad(1);
 }
 async function eapMemLoad(page){
   _eapMemPage = page || 1;
   var listEl = document.getElementById('eap-mem-list');
-  listEl.innerHTML = '<div style="color:#666;font-size:13px;">Loading…</div>';
+  listEl.innerHTML = '<div class="eap-m" style="font-size:13px;">Loading…</div>';
   document.getElementById('eap-mem-pager').innerHTML = '';
   var res = await _eidPanel('etelid_panel_members_list', {
     source: _eapMemSrc, page: _eapMemPage,
@@ -307,17 +305,17 @@ async function eapMemLoad(page){
     status: document.getElementById('eap-mem-status').value,
     role:   document.getElementById('eap-mem-role').value
   });
-  if (!res.success) { listEl.innerHTML = '<div style="color:#ef9a9a;font-size:13px;">' + eapEsc(res.data && res.data.message || 'Failed to load.') + '</div>'; return; }
+  if (!res.success) { listEl.innerHTML = '<div class="eap-bad" style="font-size:13px;">' + eapEsc(res.data && res.data.message || 'Failed to load.') + '</div>'; return; }
   var d = res.data;
   if (d.configured === false) {
-    listEl.innerHTML = '<div style="color:#998;font-size:13px;padding:20px;text-align:center;">' + eapEsc(d.message) + '</div>';
+    listEl.innerHTML = '<div class="eap-m" style="font-size:13px;padding:20px;text-align:center;">' + eapEsc(d.message) + '</div>';
     return;
   }
   if (!d.members.length) {
     if (d.message) {
-      listEl.innerHTML = '<div style="color:#ef9a9a;font-size:13px;padding:20px;text-align:center;">⚠️ ' + eapEsc(d.message) + '</div>';
+      listEl.innerHTML = '<div class="eap-bad" style="font-size:13px;padding:20px;text-align:center;">' + eapEsc(d.message) + '</div>';
     } else {
-      listEl.innerHTML = '<div style="color:#666;font-size:13px;padding:20px;text-align:center;">No members found.</div>';
+      listEl.innerHTML = '<div class="eap-m" style="font-size:13px;padding:20px;text-align:center;">No members found.</div>';
     }
     return;
   }
@@ -333,7 +331,7 @@ async function eapMemLoad(page){
           : '<span class="eap-pill suspended" style="margin-left:6px;">Pass 1 only · FIN ' + eapEsc(m.fayda_fin) + '</span>';
       }
       if (m.pass2_status === 'pending') {
-        verifyBadge += '<span class="eap-pill suspended" style="margin-left:6px;background:rgba(212,175,55,.18);color:#F2CC6B;">⏳ Pass 2 review pending</span>';
+        verifyBadge += '<span class="eap-pill suspended eap-g eap-item" style="margin-left:6px;">Pass 2 review pending</span>';
       } else if (m.pass2_status === 'rejected') {
         verifyBadge += '<span class="eap-pill suspended" style="margin-left:6px;">Pass 2 rejected</span>';
       }
@@ -345,15 +343,14 @@ async function eapMemLoad(page){
       if (m.courier_code) sub += ' · ' + eapEsc(m.courier_code);
       if (m.rating) sub += ' · ★' + m.rating;
       if (m.total_deliveries) sub += ' · ' + m.total_deliveries + ' trips';
-      var roleColor = {customer:'#60B4FF',driver:'#F2CC6B',service_giver:'#6ee7a0',courier:'#F2A25C',admin:'#ef9a9a'}[m.role]||'#998';
-      verifyBadge = m.role ? '<span style="font-size:13px;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,.06);color:' + roleColor + ';text-transform:uppercase;letter-spacing:.04em;margin-left:6px;">' + eapEsc(m.role) + '</span>' : '';
+      var roleColor = _EAP_ROLE[m.role]||'eap-m';
+      verifyBadge = m.role ? '<span class="eap-pill ' + roleColor + '" style="text-transform:uppercase;letter-spacing:.04em;margin-left:6px;">' + eapEsc(m.role) + '</span>' : '';
     }
     var initials = (m.name||m.full_name||'?').split(' ').slice(0,2).map(function(w){return eapEsc(w[0]||'');}).join('').toUpperCase();
-    var avatarBg = _eapMemSrc==='pay' ? '#1a120a' : (_eapMemSrc==='delivery' ? '#0a1a10' : '#0a0d1a');
-    html += '<div class="eap-row" onclick="eapMemOpenDetail(' + (m.id||0) + ')" style="gap:12px;">'
-      + '<div style="width:36px;height:36px;border-radius:50%;background:' + avatarBg + ';border:1px solid rgba(212,175,55,.3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#D4AF37;flex-shrink:0;">' + initials + '</div>'
-      + '<div style="flex:1;min-width:0;"><div style="font-weight:700;color:#e8e2d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + eapEsc(m.name||m.full_name||'—') + '</div>'
-      + '<div style="font-size:13px;color:#998;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sub + '</div></div>'
+        html += '<div class="eap-row" onclick="eapMemOpenDetail(' + (m.id||0) + ')" style="gap:12px;">'
+      + '<div class="eap-av" style="width:36px;height:36px;font-size:13px;">' + initials + '</div>'
+      + '<div style="flex:1;min-width:0;"><div class="eap-t" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + eapEsc(m.name||m.full_name||'—') + '</div>'
+      + '<div class="eap-m" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sub + '</div></div>'
       + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">' + statusPill + verifyBadge + '</div>'
       + '</div>';
   });
@@ -361,31 +358,31 @@ async function eapMemLoad(page){
   if (d.pages > 1) {
     var p = '';
     if (d.page > 1) p += '<button class="eap-btn-ghost" onclick="eapMemLoad(' + (d.page-1) + ')">← Prev</button>';
-    p += '<span style="font-size:13px;color:#998;align-self:center;">Page ' + d.page + ' of ' + d.pages + '</span>';
+    p += '<span class="eap-m" style="font-size:13px;align-self:center;">Page ' + d.page + ' of ' + d.pages + '</span>';
     if (d.page < d.pages) p += '<button class="eap-btn-ghost" onclick="eapMemLoad(' + (d.page+1) + ')">Next →</button>';
     document.getElementById('eap-mem-pager').innerHTML = p;
   }
 }
 async function eapMemOpenExternalDetail(id){
   var det = document.getElementById('eap-mem-detail');
-  det.innerHTML = '<div style="color:#666;font-size:13px;">Loading…</div>';
+  det.innerHTML = '<div class="eap-m" style="font-size:13px;">Loading…</div>';
   var res = await _eidPanel('etelid_panel_members_external_detail', { source: _eapMemSrc, id: id });
-  if (!res.success) { det.innerHTML = '<div style="color:#ef9a9a;font-size:13px;">⚠️ ' + eapEsc(res.data && res.data.message || 'Failed to load.') + '</div>'; return; }
+  if (!res.success) { det.innerHTML = '<div class="eap-bad" style="font-size:13px;">' + eapEsc(res.data && res.data.message || 'Failed to load.') + '</div>'; return; }
   var d = res.data.detail || {};
   var html = '';
 
   /* ── Shared avatar helper ── */
   function _memAvatar(name, bg, size) {
     var ini = (name||'?').split(' ').slice(0,2).map(function(w){return(w[0]||'').toUpperCase();}).join('');
-    return '<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+bg+';border:2px solid rgba(212,175,55,.4);display:flex;align-items:center;justify-content:center;font-size:'+(size/3)+'px;font-weight:700;color:#D4AF37;flex-shrink:0;">'+ini+'</div>';
+    return '<div class="eap-av" style="width:'+size+'px;height:'+size+'px;font-size:'+(size/3)+'px;">'+ini+'</div>';
   }
   function _memStatBox(label, val, color) {
-    return '<div style="flex:1;min-width:80px;background:rgba(255,255,255,.04);border:1px solid rgba(212,175,55,.12);border-radius:8px;padding:10px 12px;">'
-      +'<div style="font-size:13px;color:#998;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">'+label+'</div>'
-      +'<div style="font-size:14px;font-weight:700;color:'+(color||'#e8e2d4')+';">'+val+'</div></div>';
+    return '<div class="eap-item" style="flex:1;min-width:80px;border-radius:8px;padding:10px 12px;">'
+      +'<div class="eap-m" style="font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">'+label+'</div>'
+      +'<div class="'+(color||'eap-t')+'" style="font-size:14px;font-weight:700;">'+val+'</div></div>';
   }
   function _memSection(title) {
-    return '<div style="font-size:13px;font-weight:700;color:#998;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px;border-top:1px solid rgba(212,175,55,.08);padding-top:14px;">'+title+'</div>';
+    return '<div class="eap-m eap-bt" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px;padding-top:14px;">'+title+'</div>';
   }
   function _statusPill(s) {
     var c={'active':'active','verified':'active','online':'active','approved':'active','suspended':'suspended','offline':'suspended','rejected':'suspended','pending':''}[s]||'';
@@ -397,49 +394,49 @@ async function eapMemOpenExternalDetail(id){
     var uName = eapEsc(u.full_name || u.name || '—');
     html += '<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">'
       + _memAvatar(uName,'#1a0d05',52)
-      + '<div><div style="font-size:16px;font-weight:700;color:#e8e2d4;">'+uName+'</div>'
-      + '<div style="font-size:13px;color:#998;margin-top:2px;">'+eapEsc(u.phone||'—')+(u.email?' · '+eapEsc(u.email):'')+'</div>'
+      + '<div><div class="eap-t" style="font-size:16px;font-weight:700;">'+uName+'</div>'
+      + '<div class="eap-m" style="font-size:13px;margin-top:2px;">'+eapEsc(u.phone||'—')+(u.email?' · '+eapEsc(u.email):'')+'</div>'
       + '<div style="margin-top:6px;">'+_statusPill(u.kyc_status||'none')+'</div></div>'
       + '<div style="margin-left:auto;text-align:right;">'
-      + '<div style="font-size:22px;font-weight:800;color:#F2CC6B;">'+parseFloat(u.balance_etb||0).toLocaleString()+' <span style="font-size:13px;font-weight:400;">ETB</span></div>'
-      + (u.balance_usd ? '<div style="font-size:13px;color:#998;">'+parseFloat(u.balance_usd).toFixed(2)+' USD</div>' : '')
+      + '<div class="eap-g" style="font-size:22px;font-weight:800;">'+parseFloat(u.balance_etb||0).toLocaleString()+' <span style="font-size:13px;font-weight:400;">ETB</span></div>'
+      + (u.balance_usd ? '<div class="eap-m" style="font-size:13px;">'+parseFloat(u.balance_usd).toFixed(2)+' USD</div>' : '')
       + '</div></div>';
 
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">'
-      + _memStatBox('Joined',(u.created_at||'—').substring(0,10),'#e8e2d4')
-      + _memStatBox('KYC Level',u.kyc_level||'0','#F2CC6B')
-      + (u.fayda_fin ? _memStatBox('FAYDA FIN',u.fayda_fin,'#6ee7a0') : '')
+      + _memStatBox('Joined',(u.created_at||'—').substring(0,10),'eap-t')
+      + _memStatBox('KYC Level',u.kyc_level||'0','eap-g')
+      + (u.fayda_fin ? _memStatBox('FAYDA FIN',u.fayda_fin,'eap-ok') : '')
       + '</div>';
 
     if (d.kyc) {
       html += _memSection('KYC Documents');
       html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">'
-        + (d.kyc.doc_front ? '<div style="position:relative;"><img src="'+d.kyc.doc_front+'" style="width:130px;height:85px;object-fit:cover;border-radius:8px;border:1px solid rgba(212,175,55,.25);cursor:pointer;" onclick="window.open(this.src)"><div style="font-size:13px;color:#998;text-align:center;margin-top:2px;">Front</div></div>' : '')
-        + (d.kyc.doc_back  ? '<div><img src="'+d.kyc.doc_back+'" style="width:130px;height:85px;object-fit:cover;border-radius:8px;border:1px solid rgba(212,175,55,.25);cursor:pointer;" onclick="window.open(this.src)"><div style="font-size:13px;color:#998;text-align:center;margin-top:2px;">Back</div></div>' : '')
-        + (d.kyc.selfie    ? '<div><img src="'+d.kyc.selfie+'" style="width:85px;height:85px;object-fit:cover;border-radius:50%;border:2px solid rgba(212,175,55,.4);cursor:pointer;" onclick="window.open(this.src)"><div style="font-size:13px;color:#998;text-align:center;margin-top:2px;">Selfie</div></div>' : '')
+        + (d.kyc.doc_front ? '<div style="position:relative;"><img class="eap-panel" src="'+d.kyc.doc_front+'" style="width:130px;height:85px;object-fit:cover;border-radius:8px;cursor:pointer;" onclick="window.open(this.src)"><div class="eap-m" style="font-size:13px;text-align:center;margin-top:2px;">Front</div></div>' : '')
+        + (d.kyc.doc_back  ? '<div><img class="eap-panel" src="'+d.kyc.doc_back+'" style="width:130px;height:85px;object-fit:cover;border-radius:8px;cursor:pointer;" onclick="window.open(this.src)"><div class="eap-m" style="font-size:13px;text-align:center;margin-top:2px;">Back</div></div>' : '')
+        + (d.kyc.selfie    ? '<div><img class="eap-sel" src="'+d.kyc.selfie+'" style="width:85px;height:85px;object-fit:cover;border-radius:50%;cursor:pointer;" onclick="window.open(this.src)"><div class="eap-m" style="font-size:13px;text-align:center;margin-top:2px;">Selfie</div></div>' : '')
         + '</div>';
-      html += '<div style="font-size:13px;color:#998;margin-bottom:4px;">Type: <strong style="color:#e8e2d4;">'+(d.kyc.doc_type||'—')+'</strong> · Status: '+_statusPill(d.kyc.status||'pending')
+      html += '<div class="eap-m" style="font-size:13px;margin-bottom:4px;">Type: <strong class="eap-t">'+(d.kyc.doc_type||'—')+'</strong> · Status: '+_statusPill(d.kyc.status||'pending')
         + (d.kyc.submitted_at ? ' · Submitted '+d.kyc.submitted_at.substring(0,10) : '')+'</div>';
     } else {
       html += _memSection('KYC Documents');
-      html += '<div style="font-size:13px;color:#666;padding:12px;background:rgba(255,255,255,.03);border-radius:6px;text-align:center;">No KYC documents submitted.</div>';
+      html += '<div class="eap-m eap-item" style="font-size:13px;padding:12px;border-radius:6px;text-align:center;">No KYC documents submitted.</div>';
     }
 
     html += _memSection('Recent Transactions');
     var txs = d.transactions || [];
     if (!txs.length) {
-      html += '<div style="font-size:13px;color:#666;padding:12px;background:rgba(255,255,255,.03);border-radius:6px;text-align:center;">No transactions yet.</div>';
+      html += '<div class="eap-m eap-item" style="font-size:13px;padding:12px;border-radius:6px;text-align:center;">No transactions yet.</div>';
     } else {
       html += '<div style="display:flex;flex-direction:column;gap:4px;">';
       txs.forEach(function(t){
         var isOut = (t.sender_ep_id == id);
         var dir = isOut ? '↑' : '↓';
-        var dirColor = isOut ? '#ef9a9a' : '#6ee7a0';
+        var dirColor = isOut ? 'eap-bad' : 'eap-ok';
         var dirLabel = isOut ? 'Sent' : 'Received';
-        html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.07);">'
-          + '<div style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:13px;color:'+dirColor+';">'+dir+'</div>'
-          + '<div style="flex:1;"><div style="font-size:13px;color:#e8e2d4;">'+dirLabel+' · '+(t.type||'transfer')+'</div><div style="font-size:13px;color:#666;">'+(t.tx_ref||'—')+' · '+(t.created_at||'').substring(0,10)+'</div></div>'
-          + '<div style="text-align:right;"><div style="font-weight:700;color:'+dirColor+';">'+(isOut?'-':'+')+parseFloat(t.amount||0).toLocaleString()+' '+(t.currency||'ETB')+'</div><div style="font-size:13px;">'+_statusPill(t.status||'')+'</div></div>'
+        html += '<div class="eap-item" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;">'
+          + '<div class="eap-av '+dirColor+'" style="width:28px;height:28px;font-size:13px;">'+dir+'</div>'
+          + '<div style="flex:1;"><div class="eap-t" style="font-size:13px;">'+dirLabel+' · '+(t.type||'transfer')+'</div><div class="eap-m" style="font-size:13px;">'+(t.tx_ref||'—')+' · '+(t.created_at||'').substring(0,10)+'</div></div>'
+          + '<div style="text-align:right;"><div class="'+dirColor+'" style="font-weight:700;">'+(isOut?'-':'+')+parseFloat(t.amount||0).toLocaleString()+' '+(t.currency||'ETB')+'</div><div style="font-size:13px;">'+_statusPill(t.status||'')+'</div></div>'
           + '</div>';
       });
       html += '</div>';
@@ -449,61 +446,61 @@ async function eapMemOpenExternalDetail(id){
     /* ── Delivery & Ride detail ── */
     var du = d.user || {};
     var duName = du.name || '—';
-    var roleColor = {customer:'#60B4FF',driver:'#F2CC6B',service_giver:'#6ee7a0',courier:'#F2A25C',admin:'#ef9a9a'}[du.role]||'#998';
+    var roleColor = _EAP_ROLE[du.role]||'eap-m';
     var driverOnline = d.driver && d.driver.online == 1;
 
     html += '<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">'
       + _memAvatar(duName,'#0a1a10',52)
-      + '<div style="flex:1;"><div style="font-size:16px;font-weight:700;color:#e8e2d4;">'+duName+'</div>'
-      + '<div style="font-size:13px;color:#998;margin-top:2px;">'+(du.phone||'—')+'</div>'
+      + '<div style="flex:1;"><div class="eap-t" style="font-size:16px;font-weight:700;">'+duName+'</div>'
+      + '<div class="eap-m" style="font-size:13px;margin-top:2px;">'+(du.phone||'—')+'</div>'
       + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">'
-      + (du.role ? '<span style="font-size:13px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.07);color:'+roleColor+';text-transform:uppercase;letter-spacing:.05em;">'+du.role.replace('_',' ')+'</span>' : '')
+      + (du.role ? '<span class="eap-pill '+roleColor+'" style="text-transform:uppercase;letter-spacing:.05em;">'+du.role.replace('_',' ')+'</span>' : '')
       + (du.status ? _statusPill(du.status) : '')
-      + (d.driver ? '<span class="eap-pill '+(driverOnline?'active':'suspended')+'">'+(driverOnline?'🟢 Online':'⚫ Offline')+'</span>' : '')
+      + (d.driver ? '<span class="eap-pill '+(driverOnline?'active':'suspended')+'">'+(driverOnline?'Online':'Offline')+'</span>' : '')
       + '</div></div>'
-      + '<div style="text-align:right;font-size:13px;color:#666;">Joined<br><span style="color:#e8e2d4;">'+(du.created_at||'—').substring(0,10)+'</span></div>'
+      + '<div class="eap-m" style="text-align:right;font-size:13px;">Joined<br><span class="eap-t">'+(du.created_at||'—').substring(0,10)+'</span></div>'
       + '</div>';
 
     /* Stats row */
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">';
     if (d.driver) {
-      html += _memStatBox('Driver Rating','★ '+(d.driver.rating||'0.0'),'#F2CC6B')
-        + _memStatBox('Trips Rated',d.driver.rating_count||0,'#e8e2d4');
+      html += _memStatBox('Driver Rating','★ '+(d.driver.rating||'0.0'),'eap-g')
+        + _memStatBox('Trips Rated',d.driver.rating_count||0,'eap-t');
     }
     if (d.courier) {
-      html += _memStatBox('Courier Code',d.courier.courier_code||'—','#e8e2d4')
-        + _memStatBox('Deliveries',d.courier.completed_deliveries||d.courier.total_deliveries||0,'#e8e2d4')
-        + _memStatBox('Rating','★ '+(d.courier.average_rating||d.courier.rating||0),'#F2CC6B');
-      if (d.courier.total_earnings) html += _memStatBox('Earnings',parseFloat(d.courier.total_earnings).toLocaleString()+' ETB','#6ee7a0');
+      html += _memStatBox('Courier Code',d.courier.courier_code||'—','eap-t')
+        + _memStatBox('Deliveries',d.courier.completed_deliveries||d.courier.total_deliveries||0,'eap-t')
+        + _memStatBox('Rating','★ '+(d.courier.average_rating||d.courier.rating||0),'eap-g');
+      if (d.courier.total_earnings) html += _memStatBox('Earnings',parseFloat(d.courier.total_earnings).toLocaleString()+' ETB','eap-ok');
     }
     if (!d.driver && !d.courier) {
       var rideCount = (d.rides||[]).length;
       var orderCount = (d.orders||[]).length;
-      html += _memStatBox('Rides',rideCount,'#e8e2d4') + _memStatBox('Orders',orderCount,'#e8e2d4');
+      html += _memStatBox('Rides',rideCount,'eap-t') + _memStatBox('Orders',orderCount,'eap-t');
     }
     html += '</div>';
 
     /* Action buttons */
-    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding:12px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid rgba(212,175,55,.1);">'
+    html += '<div class="eap-item" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding:12px;border-radius:8px;">'
       + '<button class="eap-btn-ghost" style="font-size:13px;" onclick="eapExtUserStatus('+id+',\'active\')">✓ Activate</button>'
       + '<button class="eap-btn-ghost" style="font-size:13px;" onclick="eapExtUserStatus('+id+',\'suspended\')">⊘ Suspend</button>'
-      + '<div id="eap-ext-msg-'+id+'" style="font-size:13px;color:#D4AF37;align-self:center;margin-left:8px;"></div>'
+      + '<div class="eap-g" id="eap-ext-msg-'+id+'" style="font-size:13px;align-self:center;margin-left:8px;"></div>'
       + '</div>';
 
     /* Recent Orders */
     html += _memSection('Recent Orders');
     var orders = d.orders || [];
     if (!orders.length) {
-      html += '<div style="font-size:13px;color:#666;padding:12px;background:rgba(255,255,255,.03);border-radius:6px;text-align:center;margin-bottom:4px;">No orders yet.</div>';
+      html += '<div class="eap-m eap-item" style="font-size:13px;padding:12px;border-radius:6px;text-align:center;margin-bottom:4px;">No orders yet.</div>';
     } else {
       html += '<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:4px;">';
       orders.forEach(function(o){
-        var sc = {completed:'#6ee7a0',cancelled:'#ef9a9a',pending:'#F2CC6B'}[o.status]||'#998';
-        html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.07);">'
-          + '<div style="flex:1;"><div style="font-size:13px;color:#e8e2d4;">'+(o.order_code||'#'+o.id)+' · '+(o.from_zone||'—')+' → '+(o.to_zone||'—')+'</div>'
-          + '<div style="font-size:13px;color:#666;">'+(o.placed_at||'').substring(0,10)+'</div></div>'
-          + '<div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:#e8e2d4;">'+parseFloat(o.fare_total||0).toLocaleString()+' ETB</div>'
-          + '<div style="font-size:13px;color:'+sc+';">'+eapEsc(o.status)+'</div></div>'
+        var sc = {completed:'eap-ok',cancelled:'eap-bad',pending:'eap-g'}[o.status]||'eap-m';
+        html += '<div class="eap-item" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;">'
+          + '<div style="flex:1;"><div class="eap-t" style="font-size:13px;">'+(o.order_code||'#'+o.id)+' · '+(o.from_zone||'—')+' → '+(o.to_zone||'—')+'</div>'
+          + '<div class="eap-m" style="font-size:13px;">'+(o.placed_at||'').substring(0,10)+'</div></div>'
+          + '<div style="text-align:right;"><div class="eap-t" style="font-size:13px;font-weight:700;">'+parseFloat(o.fare_total||0).toLocaleString()+' ETB</div>'
+          + '<div class="'+sc+'" style="font-size:13px;">'+eapEsc(o.status)+'</div></div>'
           + '</div>';
       });
       html += '</div>';
@@ -513,17 +510,17 @@ async function eapMemOpenExternalDetail(id){
     html += _memSection('Recent Rides');
     var rides = d.rides || [];
     if (!rides.length) {
-      html += '<div style="font-size:13px;color:#666;padding:12px;background:rgba(255,255,255,.03);border-radius:6px;text-align:center;">No rides yet.</div>';
+      html += '<div class="eap-m eap-item" style="font-size:13px;padding:12px;border-radius:6px;text-align:center;">No rides yet.</div>';
     } else {
       html += '<div style="display:flex;flex-direction:column;gap:4px;">';
       rides.forEach(function(r){
-        var sc = {completed:'#6ee7a0',cancelled:'#ef9a9a',in_progress:'#F2CC6B'}[r.status]||'#998';
-        html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.07);">'
-          + '<div style="font-size:18px;">🚖</div>'
-          + '<div style="flex:1;"><div style="font-size:13px;color:#e8e2d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+eapEsc(r.pickup_address||'—')+' → '+eapEsc(r.dropoff_address||'—')+'</div>'
-          + '<div style="font-size:13px;color:#666;">'+(r.created_at||'').substring(0,10)+(r.distance_km?' · '+parseFloat(r.distance_km).toFixed(1)+'km':'')+'</div></div>'
-          + '<div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:#e8e2d4;">'+parseFloat(r.fare_final||0).toLocaleString()+' ETB'+(r.rating?' <span style="color:#F2CC6B;">★'+r.rating+'</span>':'')+'</div>'
-          + '<div style="font-size:13px;color:'+sc+';">'+eapEsc(r.status)+'</div></div>'
+        var sc = {completed:'eap-ok',cancelled:'eap-bad',in_progress:'eap-g'}[r.status]||'eap-m';
+        html += '<div class="eap-item" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;">'
+          + '<div class="eap-m" style="font-size:13px;">Ride</div>'
+          + '<div style="flex:1;"><div class="eap-t" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+eapEsc(r.pickup_address||'—')+' → '+eapEsc(r.dropoff_address||'—')+'</div>'
+          + '<div class="eap-m" style="font-size:13px;">'+(r.created_at||'').substring(0,10)+(r.distance_km?' · '+parseFloat(r.distance_km).toFixed(1)+'km':'')+'</div></div>'
+          + '<div style="text-align:right;"><div class="eap-t" style="font-size:13px;font-weight:700;">'+parseFloat(r.fare_final||0).toLocaleString()+' ETB'+(r.rating?' <span class="eap-g">★'+r.rating+'</span>':'')+'</div>'
+          + '<div class="'+sc+'" style="font-size:13px;">'+eapEsc(r.status)+'</div></div>'
           + '</div>';
       });
       html += '</div>';
@@ -536,9 +533,9 @@ async function eapMemOpenDetail(id){
   if (_eapMemSrc !== 'etelid') { eapMemOpenExternalDetail(id); return; }
   var det = document.getElementById('eap-mem-detail');
   det.style.display = 'block';
-  det.innerHTML = '<div style="color:#666;font-size:13px;">Loading…</div>';
+  det.innerHTML = '<div class="eap-m" style="font-size:13px;">Loading…</div>';
   var res = await _eidPanel('etelid_panel_members_get', { id: id });
-  if (!res.success) { det.innerHTML = '<div style="color:#ef9a9a;font-size:13px;">' + eapEsc(res.data.message) + '</div>'; return; }
+  if (!res.success) { det.innerHTML = '<div class="eap-bad" style="font-size:13px;">' + eapEsc(res.data.message) + '</div>'; return; }
   var m = res.data.member;
   var kycLevel = parseInt(m.kyc_level || 0, 10);
   var verifyHtml = eapFaydaSectionHtml(m, id);
@@ -571,34 +568,34 @@ async function eapMemOpenDetail(id){
 function eapFaydaSectionHtml(m, id) {
   var kycLevel = parseInt(m.kyc_level || 0, 10);
   var hasPhotos = m.fayda_front_image && m.fayda_back_image;
-  var html = '<div style="background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.2);border-radius:8px;padding:14px;margin-bottom:14px;">';
+  var html = '<div class="eap-item" style="border-radius:8px;padding:14px;margin-bottom:14px;">';
 
   /* Status row */
   if (m.fayda_fin || hasPhotos) {
     var levelLabel = kycLevel >= 2 ? 'Pass 2 complete - verified' : (kycLevel === 1 ? 'Pass 1 only - Fayda quick-register' : 'No verification');
     var levelClass = kycLevel >= 2 ? 'active' : 'suspended';
     html += '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">'
-      + (m.fayda_fin ? '<div><div style="font-size:13px;color:#998;text-transform:uppercase;">Fayda FIN</div><div style="font-family:monospace;color:#e8e2d4;">' + eapEsc(m.fayda_fin) + '</div></div>' : '')
-      + '<div><div style="font-size:13px;color:#998;text-transform:uppercase;">Verification</div><span class="eap-pill ' + levelClass + '">' + levelLabel + '</span></div>'
-      + (m.pass2_completed_at ? '<div><div style="font-size:13px;color:#998;text-transform:uppercase;">Pass 2 Completed</div><div style="color:#e8e2d4;font-size:13px;">' + eapEsc(m.pass2_completed_at) + '</div></div>' : '')
+      + (m.fayda_fin ? '<div><div class="eap-m" style="font-size:13px;text-transform:uppercase;">Fayda FIN</div><div class="eap-t" style="font-family:monospace;">' + eapEsc(m.fayda_fin) + '</div></div>' : '')
+      + '<div><div class="eap-m" style="font-size:13px;text-transform:uppercase;">Verification</div><span class="eap-pill ' + levelClass + '">' + levelLabel + '</span></div>'
+      + (m.pass2_completed_at ? '<div><div class="eap-m" style="font-size:13px;text-transform:uppercase;">Pass 2 Completed</div><div class="eap-t" style="font-size:13px;">' + eapEsc(m.pass2_completed_at) + '</div></div>' : '')
       + '</div>';
   } else {
-    html += '<div style="font-size:13px;color:#998;margin-bottom:12px;">No Fayda ID on file for this member yet.</div>';
+    html += '<div class="eap-m" style="font-size:13px;margin-bottom:12px;">No Fayda ID on file for this member yet.</div>';
   }
 
   /* Existing photos, if any */
   if (hasPhotos) {
     html += '<div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">'
-      + '<div><div style="font-size:13px;color:#998;margin-bottom:4px;">FRONT</div><img src="' + eapEsc(m.fayda_front_image) + '" style="max-width:160px;max-height:110px;border-radius:6px;border:1px solid rgba(212,175,55,.25);object-fit:cover;"></div>'
-      + '<div><div style="font-size:13px;color:#998;margin-bottom:4px;">BACK</div><img src="' + eapEsc(m.fayda_back_image) + '" style="max-width:160px;max-height:110px;border-radius:6px;border:1px solid rgba(212,175,55,.25);object-fit:cover;"></div>'
+      + '<div><div class="eap-m" style="font-size:13px;margin-bottom:4px;">FRONT</div><img class="eap-panel" src="' + eapEsc(m.fayda_front_image) + '" style="max-width:160px;max-height:110px;border-radius:6px;object-fit:cover;"></div>'
+      + '<div><div class="eap-m" style="font-size:13px;margin-bottom:4px;">BACK</div><img class="eap-panel" src="' + eapEsc(m.fayda_back_image) + '" style="max-width:160px;max-height:110px;border-radius:6px;object-fit:cover;"></div>'
       + '</div>';
   }
 
   /* Pending member self-submission - approve/reject */
   if (m.pass2_status === 'pending') {
-    html += '<div style="background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:10px 12px;margin-bottom:12px;">'
-      + '<div style="font-size:13px;color:#F2CC6B;margin-bottom:8px;">⏳ ' + eapEsc(m.full_name) + ' submitted Pass 2 - check the Fayda ID photos above, then approve or reject.</div>'
-      + '<div style="font-size:13px;color:#d9d2c0;margin-bottom:8px;line-height:1.6;">'
+    html += '<div class="eap-item" style="border-radius:8px;padding:10px 12px;margin-bottom:12px;">'
+      + '<div class="eap-g" style="font-size:13px;margin-bottom:8px;">' + eapEsc(m.full_name) + ' submitted Pass 2 - check the Fayda ID photos above, then approve or reject.</div>'
+      + '<div class="eap-t" style="font-size:13px;margin-bottom:8px;line-height:1.6;">'
       + 'Occupation: ' + eapEsc(m.occupation || '-') + '<br>Income range: ' + eapEsc(m.income_range || '-')
       + '<br>Source of funds: ' + eapEsc(m.source_of_funds || '-')
       + '<br>Next of kin: ' + eapEsc(m.next_of_kin_name || '-') + ' / ' + eapEsc(m.next_of_kin_phone || '-')
@@ -609,15 +606,15 @@ function eapFaydaSectionHtml(m, id) {
       + '<button class="eap-btn-danger" onclick="eapMemFaydaReview(' + id + ',\'reject\')">✕ Reject</button>'
       + '</div></div>';
   } else if (m.pass2_status === 'rejected' && m.pass2_review_note) {
-    html += '<div style="font-size:13px;color:#ef9a9a;margin-bottom:12px;">Last rejection note: ' + eapEsc(m.pass2_review_note) + '</div>';
+    html += '<div class="eap-bad" style="font-size:13px;margin-bottom:12px;">Last rejection note: ' + eapEsc(m.pass2_review_note) + '</div>';
   }
 
   /* Admin capture/upload - always available, instant approve */
-  html += '<div style="border-top:1px solid rgba(212,175,55,.15);padding-top:12px;">'
-    + '<div style="font-size:13px;color:#998;text-transform:uppercase;margin-bottom:8px;">' + (hasPhotos ? 'Replace' : 'Capture') + ' Fayda ID (instant Pass 2 approval)</div>'
+  html += '<div class="eap-bt" style="padding-top:12px;">'
+    + '<div class="eap-m" style="font-size:13px;text-transform:uppercase;margin-bottom:8px;">' + (hasPhotos ? 'Replace' : 'Capture') + ' Fayda ID (instant Pass 2 approval)</div>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
-    + '<label class="eap-btn-ghost" style="cursor:pointer;"><input type="file" accept="image/*" capture="environment" id="eap-fayda-front-' + id + '" style="display:none;" onchange="eapFaydaPreview(' + id + ',\'front\')">📷 Front Photo</label>'
-    + '<label class="eap-btn-ghost" style="cursor:pointer;"><input type="file" accept="image/*" capture="environment" id="eap-fayda-back-' + id + '" style="display:none;" onchange="eapFaydaPreview(' + id + ',\'back\')">📷 Back Photo</label>'
+    + '<label class="eap-btn-ghost" style="cursor:pointer;"><input type="file" accept="image/*" capture="environment" id="eap-fayda-front-' + id + '" style="display:none;" onchange="eapFaydaPreview(' + id + ',\'front\')">Front Photo</label>'
+    + '<label class="eap-btn-ghost" style="cursor:pointer;"><input type="file" accept="image/*" capture="environment" id="eap-fayda-back-' + id + '" style="display:none;" onchange="eapFaydaPreview(' + id + ',\'back\')">Back Photo</label>'
     + '</div>'
     + '<div id="eap-fayda-preview-' + id + '" style="display:flex;gap:8px;margin-bottom:8px;"></div>'
     + '<button class="eap-btn-gold" id="eap-fayda-submit-' + id + '" onclick="eapMemFaydaUpload(' + id + ')" disabled>Save &amp; Approve Pass 2</button>'
@@ -637,7 +634,7 @@ function eapFaydaPreview(id, side) {
     _eapFaydaData[id][side] = e.target.result;
     var prev = document.getElementById('eap-fayda-preview-' + id);
     var existing = document.getElementById('eap-fayda-prev-img-' + id + '-' + side);
-    var imgHtml = '<img id="eap-fayda-prev-img-' + id + '-' + side + '" src="' + e.target.result + '" style="max-width:120px;max-height:80px;border-radius:6px;border:1px solid rgba(212,175,55,.3);">';
+    var imgHtml = '<img class="eap-panel" id="eap-fayda-prev-img-' + id + '-' + side + '" src="' + e.target.result + '" style="max-width:120px;max-height:80px;border-radius:6px;">';
     if (existing) { existing.outerHTML = imgHtml; } else { prev.insertAdjacentHTML('beforeend', imgHtml); }
     var btn = document.getElementById('eap-fayda-submit-' + id);
     if (_eapFaydaData[id].front && _eapFaydaData[id].back) btn.disabled = false;
@@ -656,6 +653,7 @@ async function eapMemFaydaUpload(id) {
   else btn.disabled = false;
 }
 function eapEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var _EAP_ROLE = {customer:'eap-c-blue',driver:'eap-g',service_giver:'eap-ok',courier:'eap-c-orange',admin:'eap-bad'};
 
 async function eapMemFaydaReview(id, decision) {
   var noteEl = document.getElementById('eap-fayda-note-' + id);
@@ -707,14 +705,14 @@ function eapPagesShowList(){
 }
 async function eapPagesLoad(){
   var el = document.getElementById('eap-pages-list');
-  el.innerHTML = '<div style="color:#666;font-size:13px;">Loading…</div>';
+  el.innerHTML = '<div class="eap-m" style="font-size:13px;">Loading…</div>';
   var res = await _eidPanel('etelid_panel_pages_list', {});
-  if (!res.success || !res.data.pages.length) { el.innerHTML = '<div style="color:#666;font-size:13px;padding:14px;">No pages yet.</div>'; return; }
+  if (!res.success || !res.data.pages.length) { el.innerHTML = '<div class="eap-m" style="font-size:13px;padding:14px;">No pages yet.</div>'; return; }
   var html = '';
   res.data.pages.forEach(function(p){
     html += '<div class="eap-row">'
-      + '<div style="flex:1;cursor:pointer;" onclick="eapPageEdit(' + p.id + ')"><div style="font-weight:700;color:#e8e2d4;">' + eapEsc(p.title) + '</div>'
-      + '<div style="font-size:13px;color:#998;">' + eapEsc(p.status) + ' · modified ' + eapEsc(p.modified) + '</div></div>'
+      + '<div style="flex:1;cursor:pointer;" onclick="eapPageEdit(' + p.id + ')"><div class="eap-t" style="font-weight:700;">' + eapEsc(p.title) + '</div>'
+      + '<div class="eap-m" style="font-size:13px;">' + eapEsc(p.status) + ' · modified ' + eapEsc(p.modified) + '</div></div>'
       + '<button class="eap-btn-danger" style="padding:4px 10px;" onclick="event.stopPropagation();eapPageDelete(' + p.id + ')">Delete</button></div>';
   });
   el.innerHTML = html;
@@ -758,9 +756,9 @@ function openMediaModal(e){ if(e)e.preventDefault(); _eapOpen('eap-media-modal')
 function closeMediaModal(){ _eapClose('eap-media-modal'); }
 async function eapMediaLoad(){
   var el = document.getElementById('eap-media-grid');
-  el.innerHTML = '<div style="color:#666;font-size:13px;">Loading…</div>';
+  el.innerHTML = '<div class="eap-m" style="font-size:13px;">Loading…</div>';
   var res = await _eidPanel('etelid_panel_media_list', {});
-  if (!res.success || !res.data.media.length) { el.innerHTML = '<div style="color:#666;font-size:13px;">No media yet.</div>'; return; }
+  if (!res.success || !res.data.media.length) { el.innerHTML = '<div class="eap-m" style="font-size:13px;">No media yet.</div>'; return; }
   var html = '';
   res.data.media.forEach(function(m){
     html += '<div class="eap-media-item"><img src="' + m.thumb + '" loading="lazy"><button class="eap-media-del" onclick="eapMediaDelete(' + m.id + ')">✕</button></div>';
@@ -796,7 +794,7 @@ async function eapMenusLoad(){
 async function eapMenuLoadItems(){
   var menuId = document.getElementById('eap-menu-select').value;
   var wrap = document.getElementById('eap-menu-items');
-  wrap.innerHTML = '<div style="color:#666;font-size:13px;">Loading…</div>';
+  wrap.innerHTML = '<div class="eap-m" style="font-size:13px;">Loading…</div>';
   if (!menuId) { wrap.innerHTML = ''; return; }
   var res = await _eidPanel('etelid_panel_menu_items', { menu_id: menuId });
   wrap.innerHTML = '';
@@ -891,9 +889,9 @@ async function eapRpSearch(){
   var el = document.getElementById('eap-rp-results');
   el.innerHTML = 'Searching…';
   var res = await _eidPanel('etelid_panel_members_list', { source: 'etelid', page: 1, search: q, status: '' });
-  if (!res.success || !res.data.members.length) { el.innerHTML = '<div style="color:#666;font-size:13px;">No matches.</div>'; return; }
+  if (!res.success || !res.data.members.length) { el.innerHTML = '<div class="eap-m" style="font-size:13px;">No matches.</div>'; return; }
   el.innerHTML = res.data.members.slice(0,8).map(function(m){
-    return '<div class="eap-row" onclick="eapRpPick(' + m.id + ',' + eapEsc(JSON.stringify(String(m.name) + ' · ' + String(m.etel_id))) + ')">' + eapEsc(m.name) + ' <span style="color:#998;font-size:13px;">' + eapEsc(m.etel_id) + ' · ' + eapEsc(m.phone) + '</span></div>';
+    return '<div class="eap-row" onclick="eapRpPick(' + m.id + ',' + eapEsc(JSON.stringify(String(m.name) + ' · ' + String(m.etel_id))) + ')">' + eapEsc(m.name) + ' <span class="eap-m" style="font-size:13px;">' + eapEsc(m.etel_id) + ' · ' + eapEsc(m.phone) + '</span></div>';
   }).join('');
 }
 function eapRpPick(id, label){

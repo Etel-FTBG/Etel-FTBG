@@ -6,7 +6,7 @@
     var a = document.querySelectorAll('.eid-home-tabs a');
     for (var i = 0; i < a.length; i++) a[i].classList.toggle('on', a[i].getAttribute('data-view') === view);
   }
-  var HASH = { card: '#card', security: '#security', profile: '#profile', apps: '#apps', emergency: '#emergency', lost: '#lost', accounts: '#accounts', nfc: '#nfc' };
+  var HASH = { card: '#card', security: '#security', profile: '#profile', apps: '#apps', emergency: '#emergency', lost: '#lost', accounts: '#accounts', nfc: '#nfc', admin: '#admin' };
   window.eidView = function (view, anchor) {
     root.setAttribute('data-eid-view', view);
     tabs(view);
@@ -20,13 +20,6 @@
   function fromHash() { for (var k in HASH) if (HASH[k] === location.hash) return k; return 'home'; }
   window.addEventListener('hashchange', function () { window.eidView(fromHash()); });
   if (fromHash() !== 'home') window.eidView(fromHash()); else tabs('home');
-
-  /* Open "More tools" and scroll to one of its parts (until those parts move into the new pages). */
-  window.eidOpenMore = function (id) {
-    window.eidView('home');
-    var m = document.getElementById('eid-more'); if (m) m.open = true;
-    var e = document.getElementById(id); if (e) e.scrollIntoView();
-  };
 
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.eidFlip = function () {

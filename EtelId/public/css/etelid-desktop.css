@@ -19,7 +19,6 @@
   .p-wrap .eid-home-r{display:block;grid-column:2}
   .p-wrap .eid-home-r>:first-child{margin-top:0}
   .p-wrap .eid-home-apps-row{flex-wrap:wrap;overflow:visible}
-  .p-wrap .eid-more{max-width:none}
 
   /* the other pages: a readable width, left aligned next to the menu */
   .p-wrap .eid-mycard,.p-wrap .eid-security-view,.p-wrap .eid-profile-view,.p-wrap .eid-apps-view,.p-wrap .eid-emerg-view,.p-wrap .eid-lost-view{max-width:720px;margin:0;padding-bottom:40px}

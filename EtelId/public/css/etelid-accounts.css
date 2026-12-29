@@ -1,7 +1,7 @@
 /* Etel-ID Connect & Pay accounts page and the Telegram row (Premium v2, M2). Flat colours, no motion. */
 .eid-accounts-view{display:none}
 html[data-eid-view="accounts"] .eid-accounts-view{display:block}
-html[data-eid-view="accounts"] #eid-home,html[data-eid-view="accounts"] #eid-more{display:none}
+html[data-eid-view="accounts"] #eid-home{display:none}
 .eid-accounts-view .eid-ac-note{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--eh-t2)}
 .eid-accounts-view .eid-ac-note svg{width:20px;height:20px;flex:none;margin-top:1px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--eh-gt)}
 .eid-accounts-view .eid-ac-card{padding:2px 12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s)}

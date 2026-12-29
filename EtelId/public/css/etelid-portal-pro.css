@@ -67,24 +67,10 @@ html[data-eid-theme="light"] body{background:#f4efe0}
 #etelid-limited-banner div,#etelid-pv-banner div,#etelid-pv-banner span{color:var(--pk-ink)!important}
 
 /* ---------- admin / feature modals: premium carbon in both themes ---------- */
-.eap-modal{background:rgba(8,6,18,.7);backdrop-filter:blur(5px)}
-.eap-box,.eid-gold-box{background:linear-gradient(165deg,#1b1b2a 0%,#12121d 100%)!important;border:1.5px solid rgba(212,175,55,.4)!important;border-radius:22px!important;box-shadow:0 24px 80px rgba(0,0,0,.7)}
+.eid-gold-box{background:linear-gradient(165deg,#1b1b2a 0%,#12121d 100%)!important;border:1.5px solid rgba(212,175,55,.4)!important;border-radius:22px!important;box-shadow:0 24px 80px rgba(0,0,0,.7)}
 .eid-gold-box::after{display:none}
-.eap-head{background:linear-gradient(165deg,#1b1b2a 0%,#161625 100%);border-bottom:1.5px solid #34324a}
-.eap-title{font-family:var(--pk-fh)!important;color:#F2CC6B;font-size:17px}
-.eap-sub{color:#b4ae9a}
-.eap-close{border:1.5px solid #4a4666;border-radius:10px;color:#e9e2cc}.eap-close:hover{border-color:#D4AF37;color:#fff}
-.eap-field label{color:#b4ae9a;font-family:var(--pk-fx)!important;font-weight:700;letter-spacing:.07em}
-.eap-input,.pf-field input,.pf-field select{background:#232337;border:1.5px solid #34324a;border-radius:12px;color:#f4efe0;font-family:var(--pk-fx)!important;padding:10px 12px}
-.eap-input:focus,.pf-field input:focus,.pf-field select:focus{border-color:#D4AF37;box-shadow:0 0 0 3px rgba(212,175,55,.22)}
-.eap-btn-gold{background:linear-gradient(135deg,#e6c24f,#b8921f);color:#1c1500;border-radius:12px;font-family:var(--pk-fx)!important;font-weight:700;box-shadow:0 8px 18px -8px rgba(184,146,31,.65)}
-.eap-btn-ghost{border:1.5px solid #4a4666;border-radius:12px;color:#e9e2cc;font-family:var(--pk-fx)!important}.eap-btn-ghost:hover{border-color:#D4AF37}
-.eap-btn-danger{border:1.5px solid rgba(255,138,152,.5);border-radius:12px;background:rgba(255,138,152,.08);color:#ff9aa8}
-.eap-tab{background:#232337;border:1.5px solid #34324a;border-radius:10px;color:#b4ae9a;font-family:var(--pk-fx)!important;font-weight:600}
-.eap-tab.active{background:rgba(212,175,55,.14);border-color:#D4AF37;color:#F2CC6B}
-.eap-row{border-bottom:1px solid #2b2b42}.eap-row:hover{background:rgba(212,175,55,.07)}
-.eap-pill{font-family:var(--pk-fx)!important;font-weight:700}
-.eap-media-item{background:#232337;border:1.5px solid #34324a;border-radius:12px}
+.pf-field input,.pf-field select{background:#232337;border:1.5px solid #34324a;border-radius:12px;color:#f4efe0;font-family:var(--pk-fx)!important;padding:10px 12px}
+.pf-field input:focus,.pf-field select:focus{border-color:#D4AF37;box-shadow:0 0 0 3px rgba(212,175,55,.22)}
 .pf-section{color:#F2CC6B}.fayda-shot-box{border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.06)}
 
 @media (max-width:600px){.p-nav{padding:8px 10px;gap:6px}.p-nav-right{gap:6px}.p-nav-brand{min-width:0;gap:8px;flex-shrink:1}.p-nav-text{min-width:0}.p-nav-main{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}.p-signout{padding:0;width:40px;height:40px;justify-content:center}.p-signout .p-signout-t{display:none}.p-signout i{font-size:18px;margin:0}.p-brand-logos img{width:34px;height:34px}.p-brand-logos img+img{margin-left:-10px}.p-wrap{padding:16px 12px 60px}.p-hero{padding:18px}.p-hero h2{font-size:18px}.p-hero .p-hero-logos{display:none}.p-nav-sub{display:none}}
