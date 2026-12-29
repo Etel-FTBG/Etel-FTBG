@@ -153,6 +153,11 @@
   EP_CORE.onReady(function () {
     EP_CORE.registerSW();
     if (!EP_CORE.requireAuth()) return;
+    try {   // a person who signed in to pay a link goes back to it, once
+      var back = sessionStorage.getItem('ep_return');
+      sessionStorage.removeItem('ep_return');
+      if (back && /^pay\.html\?code=[a-z0-9]{6,32}$/i.test(back)) { location.replace(back); return; }
+    } catch (e) { /* stay on Home */ }
     lang = EP_CORE.getLang() === 'am' ? 'am' : 'en';
     try { hidden = localStorage.getItem(HIDE) === '1'; } catch (e) { /* shown */ }
     words(); drawLines(); serviceLinks(); signal(); paintBalance();

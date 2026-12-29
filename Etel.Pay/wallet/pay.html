@@ -1,211 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F6FA">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>ETEL Pay — Payment</title>
 <link rel="manifest" href="manifest.php">
-<link rel="stylesheet" href="css/pay.css">
-<style>
-.pay-hero{text-align:center;padding:40px 20px 24px}
-.pay-avatar{width:80px;height:80px;border-radius:50%;background:var(--glass);border:2px solid var(--gold-brd);
-  display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px;overflow:hidden}
-.pay-avatar img{width:100%;height:100%;object-fit:cover}
-.pay-name{font-family:var(--fd);font-size:22px;font-weight:700;color:var(--text);margin-bottom:4px}
-.pay-phone{font-size:13px;color:var(--text-3);font-family:var(--fm)}
-.pay-label{font-size:15px;color:var(--text-2);margin:12px 0 4px}
-.pay-amount-fixed{font-family:var(--fm);font-size:36px;font-weight:700;color:var(--gold);text-align:center;margin:8px 0}
-.pay-note{font-size:13px;color:var(--text-3);text-align:center;margin-bottom:20px}
-.pay-result{text-align:center;padding:40px 20px}
-.pay-result .big{font-size:64px;margin-bottom:16px}
-</style>
+<link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
+<link rel="preload" href="fonts/outfit-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/ep-base.css?v=3">
+<link rel="stylesheet" href="css/ep-send.css?v=1">
+<link rel="stylesheet" href="css/ep-receive.css?v=1">
 <script src="/delivery/js/etel-langs.js?v=13" data-lang-key="ep_lang" data-walk-am="1" data-old="#ep-lang-btn"></script>
 <script src="js/pay-theme.js?v=3"></script>
-<script src="js/pay-desktop.js?v=3"></script>
-<link rel="stylesheet" href="css/pay-theme.css?v=2">
-<link rel="stylesheet" href="css/pay-desktop.css?v=1">
 </head>
-<body>
-<div id="app">
-  <div class="ep-body" id="pay-loading" style="padding:60px 20px;text-align:center">
-    <div class="ep-dots"><span></span><span></span><span></span></div>
-    <p style="margin-top:16px;color:var(--text-3);font-size:14px">Loading payment…</p>
-  </div>
+<body class="ep2">
+<div class="send">
+  <header class="hd">
+    <a class="hd-back" href="wallet" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-left"/></svg></a>
+    <div class="hd-who"><h1 data-w="payT"></h1><span data-w="paySub"></span></div>
+    <span data-etel-lang-host class="hd-lang"></span>
+    <div class="hd-apps" id="hd-apps"></div>
+  </header>
+  <div class="note note-err" id="off" role="status" hidden><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-alert"/></svg><span data-w="off">No internet. Check your connection.</span></div>
 
-  <div id="pay-body" style="display:none">
-    <div class="pay-hero">
-      <div class="pay-avatar" id="pay-av">💳</div>
-      <div class="pay-name" id="pay-name">—</div>
-      <div class="pay-phone" id="pay-phone">—</div>
-      <div class="pay-label" id="pay-lbl"></div>
-      <div class="pay-note" id="pay-note"></div>
+  <p class="done-p" id="pay-loading"><span class="skel skel-card"></span></p>
+  <section id="pay-body" hidden>
+    <div class="card qr-card">
+      <span class="qr-av" id="pay-av" data-no-i18n="1"></span>
+      <b class="qr-name" id="pay-name" data-no-i18n="1"></b>
+      <span class="qr-phone" id="pay-phone" data-no-i18n="1"></span>
+      <p class="pay-for" id="pay-lbl" data-no-i18n="1"></p>
+      <p class="hint qr-hint" id="pay-note" data-no-i18n="1"></p>
+      <p class="qr-amount" id="pay-amt" data-no-i18n="1" hidden></p>
     </div>
-
-    <div style="padding:0 20px 40px">
-      <!-- Fixed amount -->
-      <div id="pay-fixed-wrap" style="display:none">
-        <div class="pay-amount-fixed" id="pay-amount-display">—</div>
-      </div>
-
-      <!-- Open amount -->
-      <div id="pay-open-wrap" style="display:none">
-        <div class="ep-label mb-4">Amount (ETB)</div>
-        <input class="ep-input" type="number" id="pay-amount-input"
-          placeholder="Enter amount" min="1" inputmode="decimal"
-          style="font-size:22px;margin-bottom:16px">
-      </div>
-
-      <!-- Logged in: pay directly -->
-      <div id="pay-action-loggedin" style="display:none">
-        <div class="ep-card mb-12" style="background:rgba(212,168,67,.06)">
-          <div style="font-size:12px;color:var(--text-3)">Paying from</div>
-          <div style="font-size:15px;font-weight:600;color:var(--text);margin-top:2px" id="pay-from-phone">—</div>
-          <div style="font-size:13px;color:var(--gold);font-family:var(--fm)" id="pay-from-bal">Balance: —</div>
-        </div>
-        <button class="ep-btn ep-btn-gold" onclick="doPayNow()" id="pay-now-btn">Pay Now</button>
-        <p style="font-size:11px;color:var(--text-3);text-align:center;margin-top:8px">
-          Secured by ETEL Pay · Instant transfer
-        </p>
-      </div>
-
-      <!-- Not logged in: prompt to login -->
-      <div id="pay-action-guest" style="display:none">
-        <div class="ep-card mb-12" style="border-color:var(--gold)">
-          <p style="font-size:14px;color:var(--text-2);margin:0;line-height:1.6">
-            💡 You need an ETEL Pay account to send this payment.<br>It's free and takes 30 seconds.
-          </p>
-        </div>
-        <button class="ep-btn ep-btn-gold" onclick="EP_CORE.nav('register')">Create Free Account</button>
-        <button class="ep-btn ep-btn-ghost" onclick="EP_CORE.nav('login')" style="margin-top:8px">I already have an account</button>
-      </div>
-
+    <div id="pay-open" hidden>
+      <label class="lbl" for="pay-input" data-w="amountEtb"></label>
+      <div class="field"><input id="pay-input" type="text" inputmode="decimal" maxlength="9" autocomplete="off"></div>
     </div>
-  </div>
-
-  <!-- Result -->
-  <div id="pay-result" style="display:none">
-    <div class="pay-result">
-      <div class="big" id="result-icon">✅</div>
-      <h2 style="font-family:var(--fd);font-size:22px;color:var(--gold);margin-bottom:8px" id="result-title">Payment Sent!</h2>
-      <p style="color:var(--text-3);font-size:14px;line-height:1.6" id="result-msg"></p>
-      <button class="ep-btn ep-btn-gold" onclick="EP_CORE.nav('wallet')" style="margin-top:24px">View Wallet</button>
+    <div id="signed" hidden>
+      <p class="hint" id="pay-from"></p>
+      <div class="note note-err" id="pay-err" role="alert" hidden></div>
+      <button type="button" class="btn btn-gold" id="pay-go" disabled data-w="payNow"></button>
     </div>
-  </div>
-
-  <!-- Error -->
-  <div id="pay-error" style="display:none">
-    <div class="pay-result">
-      <div class="big">❌</div>
-      <h2 style="font-family:var(--fd);font-size:20px;color:var(--err);margin-bottom:8px">Link Not Found</h2>
-      <p style="color:var(--text-3);font-size:14px">This payment link is invalid, expired, or has already been used.</p>
-      <button class="ep-btn ep-btn-ghost" onclick="EP_CORE.nav('wallet')" style="margin-top:20px">Go to Wallet</button>
+    <div id="guest" hidden>
+      <p class="done-p" data-w="guest"></p>
+      <button type="button" class="btn btn-gold" id="guest-signin" data-w="signIn"></button>
     </div>
-  </div>
+  </section>
+  <section id="pay-error" hidden>
+    <div class="card qr-card"><b class="qr-name" data-w="deadT"></b><p class="hint qr-hint" data-w="dead"></p></div>
+    <a class="btn btn-line link-row" href="wallet" data-w="home"></a>
+  </section>
+</div>
 
+<div class="veil" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head"><h2 id="sheet-title" data-w="confirm"></h2><button type="button" class="x" id="sheet-x" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-x"/></svg></button></div>
+    <dl class="card sum" id="sum"></dl>
+    <p class="pin-l" data-w="enterPin"></p>
+    <div class="pin-dots" id="pin-dots" aria-live="polite"><i></i><i></i><i></i><i></i></div>
+    <div class="note note-err" id="pin-err" role="alert" hidden></div>
+    <div class="keys" id="pinpad" data-no-i18n="1"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Delete">⌫</button></div>
+    <button type="button" class="btn btn-gold" id="pay" disabled><span class="spin" id="pay-spin" hidden></span><span data-w="pay"></span><span id="pay-sum" data-no-i18n="1"></span></button>
+  </div>
+</div>
+<div class="done" id="paid" hidden>
+  <div class="done-in">
+    <span class="done-ok"><svg class="ic" aria-hidden="true"><use href="img/etel-icons.svg#i-check"/></svg></span>
+    <h2 data-w="paid"></h2>
+    <p class="done-amt" id="paid-amt" data-no-i18n="1"></p>
+    <p class="done-p" id="paid-ref" data-no-i18n="1"></p>
+    <a class="btn btn-gold" href="wallet" data-w="ok"></a>
+    <a class="done-link" href="history" data-w="history"></a>
+  </div>
 </div>
 <div id="ep-toast"></div>
 <script src="js/config.js?v=4.2"></script>
 <script src="js/api.js?v=4.3"></script>
 <script src="js/core.js?v=4.3"></script>
-<script src="js/devpanel.js?v=2"></script>
-<script>
-var _link = null;
-var _code  = '';
-
-EP_CORE.onReady(async function() {
-  // Get code from URL: /Etel.Pay/pay/CODE or ?code=CODE
-  var path  = window.location.pathname;
-  var parts = path.split('/');
-  _code = parts[parts.length - 1] || '';
-  if (!_code || _code === 'pay.html' || _code === 'pay') {
-    var params = new URLSearchParams(window.location.search);
-    _code = params.get('code') || '';
-  }
-
-  if (!_code) { show('error'); return; }
-
-  // Load link info (no auth needed)
-  try {
-    var j = await EP_API.call('ep_paylink_info', {code: _code});
-    if (!j.success) { show('error'); return; }
-    _link = j.data;
-    renderLink(_link);
-  } catch(e) { show('error'); }
-});
-
-function renderLink(l) {
-  // Avatar
-  var av = document.getElementById('pay-av');
-  if (l.recipient && l.recipient.avatar) {
-    av.innerHTML = '<img src="'+EP_CORE.esc(l.recipient.avatar)+'" alt="">';
-  }
-  document.getElementById('pay-name').textContent  = l.recipient ? (l.recipient.name || l.recipient.phone) : '—';
-  document.getElementById('pay-phone').textContent = l.recipient ? l.recipient.phone : '';
-  document.getElementById('pay-lbl').textContent   = l.label || 'Payment Request';
-  if (l.note) document.getElementById('pay-note').textContent = l.note;
-
-  if (l.amount) {
-    document.getElementById('pay-fixed-wrap').style.display = 'block';
-    document.getElementById('pay-amount-display').textContent = 'ETB ' + EP_CORE.numFmt(l.amount);
-  } else {
-    document.getElementById('pay-open-wrap').style.display = 'block';
-  }
-
-  // Check auth
-  var loggedIn = EP_CORE.loadSaved();
-  if (loggedIn) {
-    document.getElementById('pay-from-phone').textContent = EP_CORE.getPhone();
-    document.getElementById('pay-action-loggedin').style.display = 'block';
-    // Load balance
-    EP_API.getBalance().then(function(b) {
-      if (b.success) {
-        document.getElementById('pay-from-bal').textContent = 'Balance: ETB ' + EP_CORE.numFmt(b.data.etb);
-      }
-    }).catch(function(){});
-  } else {
-    document.getElementById('pay-action-guest').style.display = 'block';
-  }
-
-  show('body');
-}
-
-async function doPayNow() {
-  var amount = _link.amount || parseFloat(document.getElementById('pay-amount-input').value) || 0;
-  if (amount <= 0) { EP_CORE.toast('Enter amount', 'err'); return; }
-
-  var btn = document.getElementById('pay-now-btn');
-  var restore = EP_CORE.btnLoading(btn);
-  try {
-    var j = await EP_CORE.withPin(function(pin){ return EP_API.call('ep_paylink_pay', {code: _code, amount: amount, pin: pin}); });
-    restore();
-    if (!j) return;
-    if (j.success) {
-      document.getElementById('result-title').textContent = 'Payment Sent! ✅';
-      document.getElementById('result-msg').textContent =
-        'ETB ' + EP_CORE.numFmt(j.data.amount) + ' sent to ' +
-        (_link.recipient ? (_link.recipient.name || _link.recipient.phone) : 'recipient') +
-        '. Reference: ' + j.data.ref;
-      show('result');
-    } else {
-      EP_CORE.toast((j.data && j.data.message) || 'Payment failed', 'err');
-    }
-  } catch(e) { restore(); EP_CORE.toast('Network error', 'err'); }
-}
-
-function show(which) {
-  ['loading','body','result','error'].forEach(function(s) {
-    var el = document.getElementById('pay-'+s);
-    if (el) el.style.display = s===which ? 'block' : 'none';
-  });
-}
-</script>
-<script src="js/desktop-shell.js?v=2"></script>
-<!-- ETEL AI -- cross-company assistant widget -->
-<script src="/EtelAi/etel-ai-widget.js" data-project="pay"></script>
-<script src="/delivery/js/etel-help-fab.js" data-app="pay" defer></script>
+<script src="js/pin-sheet.js?v=1"></script>
+<script src="js/paypage.js?v=1"></script>
 <script src="/delivery/js/etel-apps.js?v=3" data-app="pay" defer></script>
 </body>
 </html>
