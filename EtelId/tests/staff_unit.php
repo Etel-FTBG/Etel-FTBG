@@ -22,11 +22,13 @@ $t( 'issue needs members.issue', $S::action_cap( 'etelid_console_issue' ), 'memb
 $t( 'an action NOT in the map is Super Admin only', $S::action_cap( 'etelid_panel_members_delete' ), 'owner.only' );
 $t( 'a made-up new action is closed by default', $S::action_cap( 'etelid_panel_brand_new_thing' ), 'owner.only' );
 foreach ( array( 'etelid_staff_overview', 'etelid_staff_add', 'etelid_staff_test', 'etelid_staff_demo_end', 'etelid_staff_demo_create', 'etelid_panel_pages_save', 'etelid_panel_branding_save', 'etelid_panel_company_roles_set', 'etelid_panel_reset_2fa', 'etelid_console_settings_save', 'etelid_console_2fa_set' ) as $a ) $t( "$a is Super Admin only", $S::action_cap( $a ), 'owner.only' );
+$t( 'staff unfreeze of a member card needs biometric.manage', $S::action_cap( 'etelid_panel_biometric_nfc_unfreeze' ), 'biometric.manage' );
 $all = $S::all_caps();
 foreach ( $S::action_map() as $a => $c ) $t( "map: $a uses a known capability", isset( $all[ $c ] ), true );
 
 // ---- ready-made roles ----
 $roles = $S::standard_roles();
+foreach ( array( 'NFC / Biometric Officer' => true, 'Support Agent' => false, 'Registrar' => false, 'Security Auditor' => false, 'Card Printing Officer' => false ) as $rn => $may ) $t( "$rn " . ( $may ? 'may' : 'may not' ) . ' unfreeze a member card (biometric.manage)', in_array( 'biometric.manage', $roles[ $rn ][1], true ), $may );
 $t( 'seven ready-made roles', count( $roles ), 7 );
 foreach ( $roles as $n => $r ) { $bad = array_diff( $r[1], array_keys( $all ) ); $t( "role $n holds only known capabilities", $bad, array() ); $t( "role $n never holds owner.only", in_array( 'owner.only', $r[1], true ), false ); }
 $t( 'Security Auditor and Reporting User cannot change anything', array_filter( array_merge( $roles['Security Auditor'][1], $roles['Reporting User'][1] ), function ( $c ) { return preg_match( '/manage|issue|review|reset/', $c ); } ), array() );

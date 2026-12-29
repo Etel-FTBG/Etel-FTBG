@@ -59,6 +59,7 @@ class EtelID_Staff {
             'etelid_panel_biometric_search' => 'biometric.view',
             'etelid_panel_biometric_get'    => 'biometric.view',
             'etelid_panel_biometric_nfc_save' => 'biometric.manage',
+            'etelid_panel_biometric_nfc_unfreeze' => 'biometric.manage',
             'etelid_panel_biometric_webauthn_revoke' => 'biometric.manage',
             'etelid_panel_audit_list'     => 'audit.view',
             'etelid_console_issue_options' => 'members.issue',

@@ -124,3 +124,4 @@ html[data-eid-theme="dark"] .eap-modal{--s:#161A23;--s2:#1C212C;--t:#EEF1F7;--t2
 .eap-modal .eap-c-in{color:#1B6EC2}html[data-eid-theme="dark"] .eap-modal .eap-c-in{color:#7DB8FF}
 .eap-modal .eap-c-ok{color:var(--ok)}.eap-modal .eap-c-wn{color:var(--gt)}
 @media (max-width:480px){.eap-modal .eap-stats{grid-template-columns:repeat(3,1fr)}}
+.eap-modal .eap-msg .eap-btn-ghost{display:flex;margin-top:8px}
