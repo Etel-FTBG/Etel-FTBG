@@ -7,6 +7,7 @@ body{margin:0;background:#0b1330;color:#f2f4fa;font:15px/1.5 system-ui,-apple-sy
 .wa .card b{display:block;font-size:17px;margin-bottom:2px}
 .wa .card span{color:#b9c2da;font-size:13px}
 .wa label{display:block;margin:0 0 14px;font-weight:600}
+.wa [hidden]{display:none}
 .wa select,.wa input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border-radius:12px;border:1px solid #2b376b;background:#101a3d;color:#f2f4fa;font:inherit}
 .wa .gold{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:#f4c430;color:#161000;font:800 16px system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
 .wa .gold:disabled{opacity:.6}

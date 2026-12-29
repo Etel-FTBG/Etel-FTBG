@@ -23,6 +23,9 @@ function etel_cdoc_photo($url, $uid, $prefix) {
     return is_file(dirname(__DIR__, 2) . '/uploads/driver_documents/' . $m[1]) ? $url : false;
 }
 
+/* 'etelid' (Fayda on file in Etel-ID, no photo needed) is set by the server only: a courier may keep it, never claim it. */
+function etel_cdoc_id_claim_ok($new, $stored) { return $new !== 'etelid' || $stored === 'etelid'; }
+
 /* Keys (see etel_cdoc_items) still missing, from the details row (or null), the vehicle type and the plate. */
 function etel_cdoc_missing($det, $vehicle, $plate) {
     $d = is_array($det) ? $det : array();
