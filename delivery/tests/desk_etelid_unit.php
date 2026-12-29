@@ -80,6 +80,9 @@ foreach (array('courier-docs.js', 'courier-approval.js') as $js) {
     foreach (array('index.html', 'courier-index.html') as $page) $v[] = preg_match('/' . preg_quote($js, '/') . '\?v=([0-9]+)/', file_get_contents(__DIR__ . '/../courier/' . $page), $m) ? $m[1] : '-';
     check("both courier pages load the same $js", $v[0] === $v[1] && intval($v[0]) > 1);
 }
+$sg = file_get_contents(__DIR__ . '/../js/admin-sg-register.js');
+check('the business desk asks who the owner is first, like the courier desk', strpos($sg, 'data-sec="owner"') !== false && strpos($sg, 'data-sec="owner"') < strpos($sg, 'data-sec="biz"'));
+check('a note for the other way of registering stays hidden', strpos($sg, '.ak-reg [hidden]{display:none!important}') !== false);
 $kyc = file_get_contents(__DIR__ . '/../../EtelId/includes/class-etelid-service-kyc.php');
 check('EtelID sends these only when the desk asks', strpos($kyc, "get_param('desk')") !== false && strpos($kyc, 'next_of_kin_phone') !== false);
 
