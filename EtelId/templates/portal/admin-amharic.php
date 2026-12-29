@@ -14,6 +14,16 @@ if ( empty( $is_admin ) ) return;
       <button type="button" class="eap-close" onclick="closeAmharicModal()">&#10005;</button>
     </div>
     <div class="eap-body">
+      <details class="eap-amhelp">
+        <summary>How to use this</summary>
+        <ol>
+          <li>Type part of a word in Search (English or Amharic).</li>
+          <li>Change the Amharic in the box, then tap Save. The row says "Corrected by you".</li>
+          <li>Open the page in Amharic. The new word shows for every member.</li>
+          <li>"Back to the built word" removes your correction.</li>
+        </ol>
+        <p>Keep marks like {n} or {t} exactly as in the English. Plain text only. If a word does not change on the page, reload it. Tap "Copy my corrections" now and then and send them to the developer, so the fixes are also kept in the code.</p>
+      </details>
       <div class="eap-amtools">
         <div class="eap-field"><label for="eid-am-q">Search (English or Amharic)</label><input type="search" id="eid-am-q" class="eap-input" autocomplete="off"></div>
         <div class="eap-field"><label for="eid-am-group">Which words</label>
