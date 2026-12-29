@@ -75,6 +75,7 @@ class EtelID_Admin_Panels {
             'etelid_panel_biometric_search'  => 'biometric_search',
             'etelid_panel_biometric_get'     => 'biometric_get',
             'etelid_panel_biometric_nfc_save'   => 'biometric_nfc_save',
+            'etelid_panel_biometric_nfc_unfreeze' => 'biometric_nfc_unfreeze',
             'etelid_panel_biometric_webauthn_revoke' => 'biometric_webauthn_revoke',
             'etelid_panel_reset_2fa'                 => 'admin_reset_2fa',
             'etelid_panel_audit_list'                => 'audit_list',   /* standalone admin console */
@@ -801,8 +802,34 @@ class EtelID_Admin_Panels {
                 'enrolled_by' => $has_webauthn ? $bio->enrolled_by : '',
             ),
             'nfc_uid' => $bio ? $bio->nfc_uid : '',
+            'nfc_frozen' => self::nfc_is_frozen( $m->id ),
             'log'     => $log_out,
         ) );
+    }
+
+    /* true when the member has an NFC card in the frozen state (a lost card they blocked, or one they froze). */
+    private static function nfc_is_frozen( $member_id ) {
+        if ( ! class_exists( 'EtelID_NFC_Owner' ) ) return false;
+        foreach ( (array) EtelID_NFC_Owner::cards_for( (int) $member_id ) as $c ) {
+            if ( 'frozen' === $c->status ) return true;
+        }
+        return false;
+    }
+
+    /* A member who cannot unfreeze their own card (forgot the password, lost the phone) asks staff. Staff with the NFC /
+       Biometric role (or the site admin) switch it back on AFTER checking it is really the member. The card owner sees it in
+       their card activity, and it is written to the audit log with who did it. Never touches a revoked card. */
+    public static function biometric_nfc_unfreeze() {
+        $actor = self::guard();
+        $mid = isset( $_POST['member_id'] ) ? (int) $_POST['member_id'] : 0;
+        $m = $mid ? EtelID_DB::get_member( $mid ) : null;
+        if ( ! $m ) wp_send_json_error( array( 'message' => 'Member not found.' ) );
+        if ( ! class_exists( 'EtelID_NFC_Owner' ) || EtelID_NFC_Owner::set_frozen( (int) $m->id, false ) < 1 ) {
+            wp_send_json_error( array( 'message' => 'This member has no frozen card.' ) );
+        }
+        EtelID_NFC_Owner::record( (int) $m->id, 'freeze', 'Etel staff switched your card back on' );
+        EtelID_DB::log( $m->id, $m->etel_id, 'nfc_card_unfrozen', 'NFC card unfrozen by staff (' . $actor->etel_id . ')' );
+        wp_send_json_success( array( 'message' => 'The card is active again.', 'nfc_frozen' => false ) );
     }
 
     public static function biometric_nfc_save() {

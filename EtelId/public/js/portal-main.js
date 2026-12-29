@@ -179,6 +179,8 @@ async function eapBioLoad(memberId){
         '<button class="eap-btn-gold" onclick="eapBioSaveNfc(' + memberId + ')">Save</button>' +
       '</div>' +
       '<div id="eap-bio-nfc-msg" style="font-size:13px;min-height:16px;"></div>' +
+      (d.nfc_frozen ? '<div class="eap-msg warn"><strong>This member\'s NFC card is frozen.</strong> If you have checked it is really the member, you can switch it back on. ' +
+        '<button type="button" class="eap-btn-ghost" id="eap-bio-unfreeze" onclick="eapBioUnfreeze(' + memberId + ')">Unfreeze the card</button></div>' : '') +
     '</div>' +
     '<div class="eap-g" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Recent Check-ins</div>' +
     logHtml;
@@ -193,6 +195,14 @@ async function eapBioSaveNfc(memberId){
   msgEl.textContent = res.success ? (res.data.message || 'Saved.') : ((res.data && res.data.message) || 'Failed.');
 }
 
+async function eapBioUnfreeze(memberId){
+  if (!confirm('Unfreeze this member\'s NFC card? Do this only after you have checked it is really the member.')) return;
+  var btn = document.getElementById('eap-bio-unfreeze'); if (btn) btn.disabled = true;
+  var res = await _eidPanel('etelid_panel_biometric_nfc_unfreeze', { member_id: memberId });
+  if (res.success) { eapBioLoad(memberId); return; }
+  if (btn) btn.disabled = false;
+  var m = document.getElementById('eap-bio-nfc-msg'); m.className = 'eap-bad'; m.textContent = (res.data && res.data.message) || 'Could not unfreeze the card.';
+}
 async function eapBioRevoke(memberId){
   if (!confirm('Revoke this member\'s registered device biometric? They will need to register again.')) return;
   var res = await _eidPanel('etelid_panel_biometric_webauthn_revoke', { member_id: memberId });
