@@ -116,12 +116,12 @@ function etel_order_sms_settings_save($pdo, $on, $events, $cap) {
  * $cfg: etel_order_sms_settings();  $user: the customer's settings_json as an array;  $phone: raw phone;  $provider: etel_sms_provider();
  * $sent_today: texts this customer already got today;  $already: a text for this order + event was already tried.
  * Returns 'send' or the reason it is not sent. */
-function etel_order_sms_decide($cfg, $event, $user, $phone, $provider, $sent_today, $already) {
+function etel_order_sms_decide($cfg, $event, $user, $phone, $provider, $sent_today, $already, $sms_key = 'notif_order_sms') {
     if (!is_array($cfg) || empty($cfg['on'])) return 'off';
     if (!isset($cfg['events']) || !in_array($event, $cfg['events'], true)) return 'event_not_chosen';
     if (!is_array($user)) $user = array();
     if (array_key_exists('notif_order_updates', $user) && !$user['notif_order_updates']) return 'customer_updates_off';
-    if (array_key_exists('notif_order_sms', $user) && !$user['notif_order_sms']) return 'customer_sms_off';
+    if (array_key_exists($sms_key, $user) && !$user[$sms_key]) return 'customer_sms_off';
     if ($provider === '' || $provider === null) return 'no_provider';
     if (etel_sms_msisdn($phone) === '') return 'no_phone';
     if ($already) return 'already';
