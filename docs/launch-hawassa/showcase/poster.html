@@ -24,6 +24,8 @@ body{font-family:Outfit,"Noto Sans Ethiopic",sans-serif;-webkit-font-smoothing:a
 .note{text-align:center;left:0;right:0;color:#8F9CC0;font-weight:400}
 .ph{padding:8px;border-radius:50px;background:#05080F;width:406px;height:860px;
  box-shadow:0 0 0 1.5px rgba(255,255,255,.2),0 0 0 3px rgba(5,8,15,.9),0 60px 70px -18px rgba(0,0,0,.7),0 22px 30px rgba(0,0,0,.4)}
+.pw{position:absolute;padding:10px;border-radius:26px;background:#05080F;box-shadow:0 0 0 1.5px rgba(255,255,255,.2),0 0 0 3px rgba(5,8,15,.9),0 60px 70px -18px rgba(0,0,0,.7),0 22px 30px rgba(0,0,0,.4)}
+.pw img{display:block;width:100%;border-radius:16px}
 .ph img{display:block;width:390px;height:844px;border-radius:42px}
 .ph:after{content:"";position:absolute;left:50%;top:14px;width:92px;height:24px;margin-left:-46px;border-radius:14px;background:#05080F;display:none}
 </style></head><body><div id="poster"></div>
@@ -47,6 +49,15 @@ driver:{logo:IMG+'etel-driver-coin.webp',scr:['drv-online','drv-request','drv-mo
 agent:{logo:'../../../EtelGroup/icons/brand/etel-group-master.webp',scr:['agent-home','agent-code','agent-riders'],am:{},
  en:{h:['Become an','<b>ETEL Agent.</b>'],sub:'Earn for every new rider',cta:'Become an agent',bd:['Your own code and QR','See all your riders','Book rides for customers']},
  am:{h:['<b>የኢትኤል ወኪል</b>','ይሁኑ።'],sub:'ለእያንዳንዱ አዲስ ተሳፋሪ ገቢ ያግኙ',cta:'ወኪል ይሁኑ',bd:['የራስዎ ኮድ እና QR','ተሳፋሪዎችዎን ይመልከቱ','ለደንበኞች ጉዞ ይዘዙ']}},
+courier:{logo:IMG+'logo-courier.webp',scr:['cou-jobs','cou-offer','cou-pickup'],am:{},
+ en:{h:['Deliver with','<b>ETEL.</b>'],sub:'Join in 3 steps',cta:'Join as a courier',steps:['Sign up','Send your documents','Go online']},
+ am:{h:['ከ<b>ኢትኤል</b> ጋር','ያደርሱ።'],sub:'በ3 ደረጃ ይቀላቀሉ',cta:'ተላላኪ ይሁኑ',steps:['ይመዝገቡ','ሰነዶችዎን ይላኩ','መስመር ላይ ይውጡ']}},
+customer:{logo:'../../../EtelGroup/icons/brand/etel-group-master.webp',scr:['signin','ride-home','ride-choose','cust-home','cust-track'],am:{0:'signin-am',1:'ride-home-am'},
+ en:{h:['Ride or order','with <b>ETEL.</b>'],cta:'Get started',bd:['One ETEL account','Price before you ride','Trip PIN for safety','Live courier tracking']},
+ am:{h:['ጉዞ ወይም ትዕዛዝ','ከ<b>ኢትኤል</b> ጋር'],cta:'ይጀምሩ',bd:['አንድ የኢትኤል መለያ','ዋጋ ከመሳፈር በፊት','ለደህንነት የጉዞ ፒን','ተላላኪውን በቀጥታ ይከታተሉ']}},
+staff:{logo:IMG+'logo-admin.webp',scr:[],wide:'admin-dash',am:{},
+ en:{h:['Work with','<b>ETEL.</b>'],sub:'Join our team in Hawassa',cta:'Apply now',bd:['Work in Hawassa','Help riders, drivers and shops','Use our live control room']},
+ am:{h:['ከ<b>ኢትኤል</b> ጋር','ይሥሩ።'],sub:'ቡድናችንን በሀዋሳ ይቀላቀሉ',cta:'አሁን ያመልክቱ',bd:['በሀዋሳ ይሥሩ','ተሳፋሪዎችን፣ አሽከርካሪዎችን እና ሱቆችን ይርዱ','የቀጥታ መቆጣጠሪያ ክፍላችንን ይጠቀሙ']}},
 shop:{logo:IMG+'etel-delivery-coin.webp',scr:['cust-home','cust-shop','cust-item'],am:{},
  en:{h:['Sell with','<b>ETEL Delivery.</b>'],sub:'No cost to join',cta:'Open your shop',bd:['Your shop in the app','Photo for every item','Couriers deliver it']},
  am:{h:['በ<b>ኢትኤል ዴሊቨሪ</b>','ይሽጡ።'],sub:'ለመቀላቀል ምንም ክፍያ የለም',cta:'ሱቅዎን ይክፈቱ',bd:['ሱቅዎ በመተግበሪያው ውስጥ','ለእያንዳንዱ ዕቃ ፎቶ','ተላላኪዎች ያደርሳሉ']}}
@@ -98,6 +109,8 @@ if(S!=='l'){
 // phones
 var idx=[];for(var i=0;i<n;i++)idx.push(i);
 if(S==='l'&&n===5)idx=[1,2,3];
+if(c.wide){var WG={p:[60,700,960],f:[120,430,840],a:[106,600,1000],l:[640,170,520]}[S];idx=[];
+ el.insertAdjacentHTML('beforeend','<div class="pw" style="left:'+WG[0]+'px;top:'+WG[1]+'px;width:'+WG[2]+'px;z-index:5"><img src="screens/'+c.wide+'.webp"></div>');}
 var m=idx.length,mid=(m-1)/2,d,pcy,pcs,rot,scl;
 var ph='';
 if(S==='l'){pcs=.8;d=205;pcy=70;var cx=940;scl=[.64,.8,.64];rot=[-5,0,5];if(m!==3){}}
