@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/../lib/demo.php';
 require_once __DIR__ . '/fleet.php';
+require_once __DIR__ . '/../lib/alerts.php';
 
 function act_alerts_list($u) {
     $sc = trk_scope_sql($u, 'v.agency_id');
@@ -14,6 +15,7 @@ function act_alerts_list($u) {
     if ($type !== '') { $where[] = 'a.type = ?'; $args[] = $type; }
     $vid = (int)arg('vehicle_id', 0);
     if ($vid > 0) { $where[] = 'a.vehicle_id = ?'; $args[] = $vid; }
+    if (arg('grouped', '')) { ok(trk_alert_groups($where, $args)); }
     $since = arg('since_id', null);   // the open page asks: what is new since the last alert I saw? Emergencies first.
     if ($since !== null) { $where[] = 'a.id > ?'; $args[] = (int)$since; }
     $order = $since !== null ? "CASE WHEN a.severity = 'critical' THEN 0 ELSE 1 END, a.id DESC" : 'a.ts DESC, a.id DESC';
@@ -23,23 +25,40 @@ function act_alerts_list($u) {
     ok(array('alerts' => $rows));
 }
 
+// Take one alert ({id}), mark the alerts of one line ({ids}), or mark everything as seen.
+// An emergency is only ever taken one at a time, by its own id: the first person wins.
 function act_alert_ack($u) {
     $u = trk_user('officer');
     $sc = trk_scope_sql($u, 'v.agency_id');
     $id = (int)arg('id', 0);
+    $one = 'SELECT a.id, a.type, a.ack_ts, a.ack_by, v.plate FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE a.id = ? AND ' . $sc[0];
     if ($id > 0) {
-        $a = q_one('SELECT a.id FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE a.id = ? AND ' . $sc[0],
-            array_merge(array($id), $sc[1]));
+        $a = q_one($one, array_merge(array($id), $sc[1]));
         if (!$a) { fail('Alert not found', 404); }
-        q('UPDATE trk_alerts SET ack_ts = ?, ack_by = ? WHERE id = ? AND ack_ts = 0', array(time(), $u['name'], $id));
-        trk_audit($u, 'alert_ack', 'Alert ' . $id);
-        ok(true);
+        $mine = q('UPDATE trk_alerts SET ack_ts = ?, ack_by = ? WHERE id = ? AND ack_ts = 0', array(time(), $u['name'], $id))->rowCount() === 1;
+        if ($mine) {
+            if ($a['type'] === 'sos') { trk_audit($u, 'emergency_handle', $a['plate'] . ' alert ' . $id); }
+            else { trk_audit($u, 'alert_ack', 'Alert ' . $id); }
+        }
+        $a = q_one($one, array_merge(array($id), $sc[1]));
+        ok(array('mine' => $mine, 'ack_by' => $a['ack_by'], 'ack_ts' => (int)$a['ack_ts']));
     }
-    // all open alerts in my scope
-    $ids = q_all('SELECT a.id FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE a.ack_ts = 0 AND ' . $sc[0], $sc[1]);
-    foreach ($ids as $r) { q('UPDATE trk_alerts SET ack_ts = ?, ack_by = ? WHERE id = ?', array(time(), $u['name'], (int)$r['id'])); }
-    trk_audit($u, 'alert_ack_all', count($ids) . ' alerts');
-    ok(array('count' => count($ids)));
+    $ids = arg('ids', null);
+    if (is_array($ids)) {
+        $n = 0;
+        foreach (array_slice($ids, 0, 3000) as $x) {
+            $a = q_one($one, array_merge(array((int)$x), $sc[1]));
+            if (!$a || $a['type'] === 'sos') { continue; }
+            $n += q('UPDATE trk_alerts SET ack_ts = ?, ack_by = ? WHERE id = ? AND ack_ts = 0', array(time(), $u['name'], (int)$x))->rowCount();
+        }
+        if ($n) { trk_audit($u, 'alert_ack', $n . ' alerts'); }
+        ok(array('count' => $n));
+    }
+    // everything open in my scope, except emergencies
+    $rows = q_all("SELECT a.id FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE a.ack_ts = 0 AND a.type <> 'sos' AND " . $sc[0], $sc[1]);
+    foreach ($rows as $r) { q('UPDATE trk_alerts SET ack_ts = ?, ack_by = ? WHERE id = ? AND ack_ts = 0', array(time(), $u['name'], (int)$r['id'])); }
+    trk_audit($u, 'alert_ack_all', count($rows) . ' alerts');
+    ok(array('count' => count($rows)));
 }
 
 function act_geo_list($u) {

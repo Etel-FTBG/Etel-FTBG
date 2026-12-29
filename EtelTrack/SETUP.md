@@ -160,3 +160,11 @@ Upload the files and press Ctrl+F5. Old databases upgrade by themselves (new col
 **How long data is kept** (deleted automatically at night): GPS history 90 days (`TRK_KEEP_DAYS`), alerts 365 (`TRK_KEEP_ALERTS_DAYS`), audit log 730 (`TRK_KEEP_AUDIT_DAYS`), driving score numbers 365 (`TRK_KEEP_DAILY_DAYS`). Values that are too small are ignored. My security shows the rules and the last clean-up.
 
 **Who looked at what.** The Audit log now also records who opened a driver profile, a vehicle route (Replay) or a report (the same person and the same thing within 10 minutes is written once).
+
+## The emergency screen
+
+When a tracker sends the emergency button, every signed-in screen shows it on top of the page, with sound, until one officer or administrator presses **I am handling it**.
+
+- **Sound:** a browser plays sound only after the page was touched once. After signing in this is already so. If a screen says "Sound is off", press **Turn on sound**.
+- The control room screen must stay signed in (a sign-in lasts 12 hours) and the computer must not sleep.
+- To test without a tracker: add a test vehicle (Manage > Vehicles), keep its code and key, and open `https://YOUR-SITE/api/device.php?id=CODE&key=KEY&sos=1`. **This is a real alert: tell your team first.** Delete the test vehicle afterwards. The key stays in the browser history, so never do this with a real tracker's key.
