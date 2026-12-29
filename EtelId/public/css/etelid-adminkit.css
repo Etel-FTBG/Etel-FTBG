@@ -136,3 +136,7 @@ html[data-eid-theme="dark"] .eap-modal{--s:#161A23;--s2:#1C212C;--t:#EEF1F7;--t2
 .eap-modal .eap-amacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .eap-modal .eap-amst{font-size:14px}
 @media (min-width:640px){.eap-modal .eap-amtools{grid-template-columns:2fr 1fr 1fr}}
+.eap-modal .eap-amhelp{margin:0 0 12px;border:1px solid var(--b);border-radius:12px;padding:0 14px}
+.eap-modal .eap-amhelp summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:14px}
+.eap-modal .eap-amhelp ol{margin:0 0 8px;padding-left:20px;font-size:14px;line-height:1.6}
+.eap-modal .eap-amhelp p{margin:0 0 12px;font-size:14px;line-height:1.6}

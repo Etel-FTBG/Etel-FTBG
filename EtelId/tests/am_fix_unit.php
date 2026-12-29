@@ -74,4 +74,5 @@ $main = rd("$root/etel-id.php"); t(strpos($main, 'class-etelid-am-fix.php') !== 
 $lj = rd("$root/public/js/etel-langs.js"); t(strpos($lj, "getAttribute('data-fix')") !== false && strpos($lj, 'function fix(code, map)') !== false && strpos($lj, 'fix: fix,') !== false && strpos($lj, 's.onload = loadFix') !== false, 'the language script loads the corrections AFTER the dictionary and merges them over it');
 t(strpos($lj, 'fixPending') !== false && strpos($lj, 'setTimeout(releaseFix, 3000)') !== false && strpos($lj, "if (code === 'am' && code === cur && fixPending) { heldAm") !== false, 'the built dictionary is held back until the corrections arrive (or fail, or 3 seconds pass): no page shows an uncorrected word first');
 t(strpos(rd("$root/public/i18n/am.js"), 'etelid_am_edits') === false, 'the built dictionary files are untouched (corrections live in the setting, not the files)');
+$tp = rd("$root/templates/portal/admin-amharic.php"); t(strpos($tp, '<details class="eap-amhelp">') !== false && strpos($tp, 'How to use this') !== false && strpos($tp, 'Back to the built word') !== false, 'the editor has a short "How to use this" help');
 exit($bad ? 1 : 0);
