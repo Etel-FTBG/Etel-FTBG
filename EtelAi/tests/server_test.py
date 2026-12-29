@@ -269,6 +269,8 @@ def t_files(app, p):
     check('removed files are not in the repo', left == [], left)
     bk = os.listdir(os.path.join(AI, 'backups')) if os.path.isdir(os.path.join(AI, 'backups')) else []
     check('backups hold only the web rule', sorted(bk) == ['.htaccess'], bk[:5])
+    check('the web file updater is gone', not os.path.exists(os.path.join(AI, 'updater.php'))
+          and 'UPDATER' not in read('.htaccess'))
     check('an example keys file has no real key', 'PUT-YOUR-KEY-HERE' in read('api/providers.example.json'))
     check('no open CORS for the whole folder', 'Access-Control-Allow-Origin' not in read('.htaccess'))
     check('no rewrite to the removed api.php', 'api.php' not in read('api/.htaccess'))
