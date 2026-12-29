@@ -10,7 +10,7 @@ function add() {
   if (!out || document.getElementById('work-link')) return;
   var a = document.createElement('a');
   a.id = 'work-link'; a.href = 'apply.html';
-  a.textContent = (function () { try { return localStorage.getItem('etel_lang') === 'am'; } catch (e) { return false; } })() ? 'ከETEL ጋር ይስሩ (ተላላኪ / ሹፌር)' : 'Work with ETEL: courier or driver';
+  a.textContent = (function () { try { return localStorage.getItem('etel_lang') === 'am'; } catch (e) { return false; } })() ? 'ከETEL ጋር ይስሩ (ተላላኪ / ሹፌር / ንግድ)' : 'Work with ETEL: courier, driver or business';
   a.style.cssText = 'display:block;text-align:center;padding:12px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(255,215,0,.3);color:#FFD700;font-size:13px;font-weight:600;text-decoration:none';
   out.parentNode.insertBefore(a, out);
 }

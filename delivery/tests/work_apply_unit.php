@@ -39,6 +39,22 @@ check('it is not vouched: an admin has to approve', !etel_desk_courier_ok($pdo, 
 check('but they can see they are waiting', etel_desk_courier_ok($pdo, $u(5), 'courier_get_profile'));
 check('applying twice is refused', !etel_apply_courier($pdo, $u(5), $ok, $copy)['ok']);
 check('the state says pending', etel_apply_state($pdo, $u(5)) === array('role' => 'courier', 'state' => 'pending'));
+/* ---- a business (service giver) applies ---- */
+$pdo->exec('CREATE TABLE service_givers (id INTEGER PRIMARY KEY, user_id INT, service_giver_code TEXT, business_name TEXT, service_type TEXT, vehicle_type TEXT, zone TEXT, address TEXT, identification_number TEXT, status TEXT, is_online INT, average_rating REAL, total_deliveries INT, completed_deliveries INT, failed_deliveries INT, total_earnings REAL, rating_count INT, created_at TEXT, lat REAL, lng REAL)');
+$pdo->exec("INSERT INTO users (id,name,phone,role,etel_id) VALUES (8,'S','0911000001','customer','ET-1')");
+$biz = array('business_name' => 'Abel Kitchen', 'service_type' => 'restaurant', 'zone' => 'Tabor', 'address' => 'near the lake', 'lat' => '7.05', 'lng' => '38.48');
+check('a courier account can not also be a business', !etel_apply_business($pdo, $u(5), $biz)['ok']);
+check('a business name is needed', !etel_apply_business($pdo, $u(8), array('business_name' => ' ') + $biz)['ok']);
+check('a type must be chosen', !etel_apply_business($pdo, $u(8), array('service_type' => 'casino') + $biz)['ok']);
+check('a zone is needed', !etel_apply_business($pdo, $u(8), array('zone' => '') + $biz)['ok']);
+$r = etel_apply_business($pdo, $u(8), $biz);
+$g = $pdo->query('SELECT * FROM service_givers WHERE user_id=8')->fetch(PDO::FETCH_ASSOC);
+check('it waits for Verify: pending, closed, hidden from customers', $r['ok'] && $g['status'] === 'pending' && intval($g['is_online']) === 0 && $g['business_name'] === 'Abel Kitchen' && $g['service_giver_code'] === 'SG-00008' && $u(8)['role'] === 'service_giver');
+check('the owner may set the business up with a Ride-only Etel-ID', etel_desk_courier_ok($pdo, $u(8), 'sg_update_profile') && etel_desk_courier_ok($pdo, $u(8), 'order_chat_send'));
+check('but nothing else opens', !etel_desk_courier_ok($pdo, $u(8), 'equb_join_group') && !etel_desk_courier_ok($pdo, $u(8), 'courier_accept_order'));
+check('the state says the business is pending', etel_apply_state($pdo, $u(8)) === array('role' => 'service_giver', 'state' => 'pending'));
+check('the desk registration takes an Etel-ID', strpos(file_get_contents(__DIR__ . '/../api/boot.php'), 'etel_desk_start($pdo, $body, \'service_giver\')') !== false);
+
 $src = function ($f) { return file_get_contents(__DIR__ . '/../' . $f); };
 check('admin approval vouches for them', strpos($src('api/controllers/UserAdminController.php'), 'etel_desk_vouch(') !== false);
 $ride = $src('api/controllers/RideController.php');

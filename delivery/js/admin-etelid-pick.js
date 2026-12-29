@@ -13,8 +13,9 @@ function html(D) {
     '<button type="button" class="ak-btn gold" data-eid-find>Find</button></div><small id="eid-note" data-h="They need an Etel-ID with a verified phone number." role="status">They need an Etel-ID with a verified phone number.</small></div>';
   if (!p) return out;
   out += '<div class="dv-box" style="margin-top:0"><div style="font-weight:800;font-size:16px">' + esc(p.full_name) + '</div><div class="ak-fh" style="margin:2px 0">' + esc(p.phone) + ' · ' + esc(p.etel_id) + '</div>' +
-    '<div class="ak-fh" style="margin:0">From their Etel-ID: ' + esc([p.photo ? 'photo' : '', p.fayda ? 'Fayda ID' : '', p.kin_phone ? 'emergency contact' : ''].filter(Boolean).join(', ') || 'name and phone only') + '. The steps ask only for the rest.' +
-    (p.fayda ? '' : ' Check an ID in person.') + '</div></div>';
+    '<div class="ak-fh" style="margin:0">' + (D.business ? (p.fayda ? 'Fayda ID is on file in their Etel-ID.' : 'No Fayda ID on their Etel-ID yet. Check an ID in person.') :
+    'From their Etel-ID: ' + esc([p.photo ? 'photo' : '', p.fayda ? 'Fayda ID' : '', p.kin_phone ? 'emergency contact' : ''].filter(Boolean).join(', ') || 'name and phone only') + '. The steps ask only for the rest.' +
+    (p.fayda ? '' : ' Check an ID in person.')) + '</div></div>';
   if (p.account === 'taken') out += '<p class="ak-fh" style="color:var(--red,#d6364a)">' + esc(p.account_text) + '</p>';
   else if (p.account === 'link') out += '<p class="ak-fh">They already have this account. Link it so they can sign in with their Etel-ID password.</p><button type="button" class="ak-btn gold" data-eid-link>Link account</button>';
   else if (p.account === 'upgrade') out += '<p class="ak-fh">Their customer account becomes this account too.</p>';
@@ -32,7 +33,7 @@ function fill(D, role) {
   var p = D.person;
   drop(D);
   if (p.photo) D.selfie = { url: 'etelid', preview: p.photo, etelid: true };
-  var put = role === 'courier' ? (p.kin_phone ? { en: p.kin_name, ep: p.kin_phone.replace(/\s/g, '') } : {}) : { lname: p.full_name, ldob: p.dob || '' };
+  var put = role === 'courier' ? (p.kin_phone ? { en: p.kin_name, ep: p.kin_phone.replace(/\s/g, '') } : {}) : role === 'driver' ? { lname: p.full_name, ldob: p.dob || '' } : {};
   Object.keys(put).forEach(function (k) { if (!D[k] && put[k]) { D[k] = put[k]; D.filled.push(k); } });
 }
 /* the selfie to send: '' for the Etel-ID photo, which the server copies itself */
@@ -52,7 +53,7 @@ function find(D, role, redraw) {
 function typed(D) { var i = document.getElementById('eid-q'); if (i && D.person && i.value.trim() !== D.q) { D.person = null; D.name = ''; D.phone = ''; drop(D); return true; } return false; }
 function link(D, role, btn, done) {
   btn.disabled = true;
-  K.api('admin_register_' + role, { etel_id: D.person.etel_id }).then(function (res) {
+  K.api(role === 'service_giver' ? 'admin_create_service_giver' : 'admin_register_' + role, { etel_id: D.person.etel_id }).then(function (res) {
     btn.disabled = false;
     if (!K.okRes(res)) { note(K.failText(res)); return; }
     done(K.data(res));

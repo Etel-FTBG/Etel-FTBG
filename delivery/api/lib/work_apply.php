@@ -1,6 +1,6 @@
 <?php
 // "Work with ETEL": a signed-in customer applies for courier work by themselves. Their name, photo, Fayda and next of kin come from their
-// Etel-ID; they give only the job details; an admin approves in Admin > Couriers before they can take any job. Drivers apply in the Driver
+// Etel-ID; they give only the job details; an admin approves in Admin > Couriers before they can take any job. A business applies the same way. Drivers apply in the Driver
 // app (its own form), and drivers who want deliveries use lib/driver_courier.php. ASCII only.
 if (!defined('APP_VER')) { http_response_code(403); exit; }
 require_once __DIR__ . '/desk_etelid.php';
@@ -14,6 +14,12 @@ function etel_apply_vehicles() { return array('motorcycle', 'bicycle', 'bajaj', 
 function etel_apply_state($pdo, $u) {
     $role = isset($u['role']) ? (string) $u['role'] : '';
     $state = 'none';
+    if ($role === 'service_giver') {
+        $q = $pdo->prepare('SELECT status FROM service_givers WHERE user_id = ? LIMIT 1');
+        $q->execute(array(intval($u['id'])));
+        $s = (string) $q->fetchColumn();
+        return array('role' => $role, 'state' => $s === 'verified' ? 'approved' : ($s !== '' ? $s : 'none'));
+    }
     try {
         $q = $pdo->prepare('SELECT approval_status FROM couriers WHERE user_id = ? ORDER BY id DESC LIMIT 1');
         $q->execute(array(intval($u['id'])));
@@ -65,4 +71,53 @@ function etel_apply_courier($pdo, $u, $in, $copyPhoto) {
         return $no('Could not send your application. Try again.');
     }
     return array('ok' => true, 'message' => 'Sent. An ETEL admin will check your details.');
+}
+
+function etel_apply_types() { return array('restaurant', 'cafe', 'fastfood', 'grocery', 'pharmacy', 'laundry', 'electronics', 'retail', 'delivery', 'custom'); }
+
+// A signed-in customer asks to sell on ETEL. The business is "pending" (closed, hidden from customers) until an admin presses Verify; the
+// owner can meanwhile add the papers, menu and hours in the business app. The owner's name and phone are their account's (from Etel-ID).
+function etel_apply_business($pdo, $u, $in) {
+    $no = function ($msg) { return array('ok' => false, 'message' => $msg); };
+    $uid = intval($u['id']);
+    if ($u['role'] === 'service_giver') return $no('You already have a business account.');
+    if ($u['role'] !== 'customer') return $no('This account can not apply. Ask the ETEL office.');
+    $q = $pdo->prepare('SELECT etel_id FROM users WHERE id = ?');
+    $q->execute(array($uid));
+    $etelId = (string) $q->fetchColumn();
+    if ($etelId === '') return $no('Sign out, then sign in with your Etel-ID and try again.');
+    $t = function ($k, $max) use ($in) {
+        $v = trim(preg_replace('/\s+/u', ' ', isset($in[$k]) ? (string) $in[$k] : ''));
+        return function_exists('mb_substr') ? mb_substr($v, 0, $max, 'UTF-8') : substr($v, 0, $max);
+    };
+    $name = $t('business_name', 120);
+    if (strlen($name) < 2) return $no('Enter the business name.');
+    $type = $t('service_type', 30);
+    if (!in_array($type, etel_apply_types(), true)) return $no('Choose the kind of business.');
+    $zone = $t('zone', 60);
+    if ($zone === '') return $no('Choose your area.');
+    $lat = isset($in['lat']) && is_numeric($in['lat']) ? floatval($in['lat']) : null;
+    $lng = isset($in['lng']) && is_numeric($in['lng']) ? floatval($in['lng']) : null;
+    if ($lat === null || $lng === null || abs($lat) > 90 || abs($lng) > 180) { $lat = null; $lng = null; }
+    $found = etel_desk_find($etelId);
+    if (!$found['ok']) return $no($found['message']);
+    etel_desk_ensure($pdo);
+    try { $pdo->query('SELECT lat, lng FROM service_givers WHERE 1=0'); }
+    catch (Exception $e) { $pdo->exec('ALTER TABLE service_givers ADD COLUMN lat DECIMAL(10,7) NULL, ADD COLUMN lng DECIMAL(10,7) NULL'); }
+    try {
+        $pdo->beginTransaction();
+        $up = $pdo->prepare("UPDATE users SET role = 'service_giver' WHERE id = ? AND role = 'customer'");
+        $up->execute(array($uid));
+        if (!$up->rowCount()) throw new Exception('role changed meanwhile');
+        $pdo->prepare("INSERT INTO service_givers (user_id,service_giver_code,business_name,service_type,vehicle_type,zone,address,identification_number,status,is_online,average_rating,total_deliveries,completed_deliveries,failed_deliveries,total_earnings,rating_count,created_at) VALUES (?,?,?,?,'on_foot',?,?,'','pending',0,0,0,0,0,0,0,?)")
+            ->execute(array($uid, 'SG-' . str_pad($uid, 5, '0', STR_PAD_LEFT), $name, $type, $zone, $t('address', 200), date('Y-m-d H:i:s')));
+        if ($lat !== null) $pdo->prepare('UPDATE service_givers SET lat = ?, lng = ? WHERE user_id = ?')->execute(array($lat, $lng, $uid));
+        etel_desk_mark($pdo, $uid, $etelId);
+        $pdo->commit();
+    } catch (Exception $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('[ETEL] business apply ' . $uid . ': ' . $e->getMessage());
+        return $no('Could not send your application. Try again.');
+    }
+    return array('ok' => true, 'message' => 'Sent. An ETEL admin will check your business.');
 }

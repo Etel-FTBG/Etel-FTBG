@@ -22,6 +22,15 @@ case 'work_apply_courier': {
     ok($r);
     break;
 }
+case 'work_apply_business': {
+    rate_limit_check($pdo, 'apply:' . intval($u['id']), 8, 3600, 3600);
+    rate_limit_fail($pdo, 'apply:' . intval($u['id']));
+    $r = etel_apply_business($pdo, $u, $body);
+    if (!$r['ok']) fail($r['message'], 400);
+    error_log('[ETEL][apply] business application from user ' . intval($u['id']));
+    ok($r);
+    break;
+}
 default:
     fail('Unknown action: ' . $action, 404);
 }

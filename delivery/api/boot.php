@@ -1742,6 +1742,8 @@ switch ($action) {
     }
     case 'admin_create_service_giver': {
         $pdo = db(); $sgAdmin = require_admin($pdo);
+        $desk = null;   // the owner found by their Etel-ID: name and phone come from EtelID (lib/desk_register.php)
+        if (!empty($body['etel_id']) && empty($body['draft'])) { require_once __DIR__ . '/lib/desk_register.php'; $desk = etel_desk_start($pdo, $body, 'service_giver'); }
         $name = isset($body['name']) ? trim($body['name']) : '';
         $phone = isset($body['phone']) ? preg_replace('/[^0-9+]/','',trim($body['phone'])) : '';
         $pw = isset($body['password']) ? $body['password'] : '';
@@ -1778,14 +1780,19 @@ switch ($action) {
         if (!$pw || strlen($pw)<8) fail('Password must be at least 8 characters',400);
         // Any written form of the number counts (0924.., +251924.., 924..): same person, same account.
         if (!etel_phone_lock($pdo, $phone)) fail('Please try again in a moment', 429);
-        if (etel_phone_taken($pdo, $phone)) fail('Phone number already registered',409);
+        if (!($desk && $desk['upgrade']) && etel_phone_taken($pdo, $phone)) fail('Phone number already registered',409);
         try { $pdo->query('SELECT lat,lng FROM service_givers LIMIT 1'); } catch(Exception $e) { try { $pdo->exec('ALTER TABLE service_givers ADD COLUMN lat DECIMAL(10,7) NULL, ADD COLUMN lng DECIMAL(10,7) NULL'); } catch(Exception $e2){} }
         try {
             $pdo->beginTransaction();
             $hash = password_hash($pw, PASSWORD_DEFAULT);
             $iu = $pdo->prepare('INSERT INTO users (name,phone,password_hash,role,active,created_at) VALUES (?,?,?,"service_giver",1,NOW())');
-            $iu->execute(array($name,$phone,$hash));
-            $user_id = intval($pdo->lastInsertId());
+            if ($desk && $desk['upgrade']) {   // their customer account becomes the business account
+                $user_id = $desk['upgrade'];
+                $pdo->prepare("UPDATE users SET role = 'service_giver' WHERE id = ? AND role = 'customer'")->execute(array($user_id));
+            } else {
+                $iu->execute(array($name,$phone,$hash));
+                $user_id = intval($pdo->lastInsertId());
+            }
             if (!$user_id) { $pdo->rollBack(); fail('Failed to create user',500); }
             $sg_code = 'SG-'.str_pad($user_id,5,'0',STR_PAD_LEFT);
             $isg = $pdo->prepare('INSERT INTO service_givers (user_id,service_giver_code,business_name,service_type,vehicle_type,zone,address,identification_number,status,is_online,average_rating,total_deliveries,completed_deliveries,failed_deliveries,total_earnings,rating_count,created_at) VALUES (?,?,?,?,?,?,?,?,?,0,0.00,0,0,0,0.00,0,NOW())');
@@ -1796,7 +1803,9 @@ switch ($action) {
                 $pdo->prepare("INSERT INTO sg_documents (sg_id, doc_type, file_url, status, uploaded_by, reviewed_at) VALUES (?,?,?, 'approved', ?, NOW()) ON DUPLICATE KEY UPDATE file_url = VALUES(file_url), status = 'approved', reviewed_at = NOW()")->execute(array($sg_id, $pdt, $pu, intval($sgAdmin['id'])));
             }
             $claim = $draft ? etel_sg_claim_issue($pdo, $sg_id, $user_id, $placeholder) : null;
+            if ($desk) etel_desk_mark($pdo, $user_id, $desk['member']['etel_id']);
             $pdo->commit();
+            if ($desk) etel_desk_flag_limited($pdo, $user_id, $desk['member']);
             ok(array('message'=>$draft ? 'Business pre-registered' : 'Service giver created','user_id'=>$user_id,'service_giver_id'=>$sg_id,'code'=>$sg_code,
                      'draft'=>$draft,'claim_code'=>$claim ? $claim['code'] : null,'claim_expires_at'=>$claim ? $claim['expires_at'] : null));
         } catch(Exception $e) { $pdo->rollBack(); fail_ex($e, 'Creation failed', 500); }
@@ -1941,7 +1950,7 @@ switch ($action) {
     case 'sg_golive': case 'sg_docs_list': case 'sg_doc_submit': case 'admin_sg_doc_review':
         require __DIR__ . '/controllers/SgDocsController.php';
         break;
-    case 'work_apply_status': case 'work_apply_courier':
+    case 'work_apply_status': case 'work_apply_courier': case 'work_apply_business':
         require __DIR__ . '/controllers/WorkApplyController.php';
         break;
     case 'admin_register_person': case 'admin_register_driver': case 'admin_register_courier': case 'admin_etelid_person':
