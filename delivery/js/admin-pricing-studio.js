@@ -119,6 +119,14 @@ function surgeAt(dow, minute) {
   return null;
 }
 
+/* The same time on the Ethiopian clock (6 hours behind): 18:00 is 12 o'clock in the evening. */
+function ethClock(t) {
+  var p = String(t || '').split(':'), h = (parseInt(p[0], 10) || 0) % 24, m = p[1] || '00';
+  var part = h >= 6 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'daytime' : h >= 18 && h < 21 ? 'evening' : 'night';
+  return (((h + 6) % 12) || 12) + ':' + m + ' ' + part;
+}
+function ethRange(start, end) { return 'Ethiopian time: ' + ethClock(start) + ' to ' + ethClock(end); }
+
 /* ---------- views ---------- */
 function calcOut() {
   var c = S.calc, row = rowFor(c.vt);
@@ -187,6 +195,7 @@ function peakView() {
     return '<div class="ps-win" data-i="' + i + '"><label class="ak-fl wide">Label<input class="ak-in" data-f="label" maxlength="40" placeholder="Morning rush" value="' + esc(w.label) + '"></label>' +
       '<div class="ak-fl wide">Days<div class="ps-days">' + DAYS.map(function (n, d) { return '<button type="button" class="ps-day" data-day="' + (d + 1) + '" aria-pressed="' + (w.days.indexOf(d + 1) >= 0) + '" aria-label="' + n + '" title="' + n + '">' + n.charAt(0) + '</button>'; }).join('') + '</div></div>' +
       '<div class="ak-fl wide">Hours<div class="ps-time"><input class="ak-in" type="time" data-f="start" aria-label="Starts" value="' + esc(w.start) + '"><span>to</span><input class="ak-in" type="time" data-f="end" aria-label="Ends" value="' + (mid ? '23:59' : esc(w.end)) + '"' + (mid ? ' disabled' : '') + '></div>' +
+      '<div class="ps-note" data-eth>' + esc(ethRange(w.start, w.end)) + '</div>' +
       '<label class="ak-sw" style="margin-top:6px"><input type="checkbox" data-f="midnight"' + (mid ? ' checked' : '') + '><span>Until midnight</span></label></div>' +
       '<label class="ak-fl">Multiplier<input class="ak-in" type="number" data-f="multiplier" step="0.01" min="0.1" max="5" placeholder="' + esc(S.surge) + '" value="' + esc(w.multiplier != null ? w.multiplier : '') + '"></label>' +
       '<button type="button" class="ak-btn danger" data-rm-win="' + i + '" aria-label="Remove ' + esc(w.label || 'window') + '">🗑️</button></div>';
@@ -202,6 +211,7 @@ function readWindows() {
     w.label = el.querySelector('[data-f=label]').value.trim(); w.start = el.querySelector('[data-f=start]').value || '00:00';
     w.end = el.querySelector('[data-f=midnight]').checked ? '24:00' : (el.querySelector('[data-f=end]').value || '00:00');
     var m = el.querySelector('[data-f=multiplier]').value.trim(); w.multiplier = m ? parseFloat(m) : null;
+    var eth = el.querySelector('[data-eth]'); if (eth) eth.textContent = ethRange(w.start, w.end);
   });
 }
 
