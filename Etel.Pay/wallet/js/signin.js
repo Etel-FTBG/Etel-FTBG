@@ -6,11 +6,11 @@
     en: { tag: 'Your money for every ETEL service', sso: 'Continue with Etel-ID', or: 'or', phone: 'Phone number or Etel Code', pin: 'Etel-ID password',
           signin: 'Sign in', create: 'No account? Create your Etel-ID', pinNote: 'PIN for every payment', help: 'Help', off: 'No internet. Check your connection.',
           empty: 'Enter your phone number or Etel Code, and your password.', failed: 'Etel-ID could not check you. Try again.', broken: 'Something went wrong. Try again.',
-          cancel: 'Sign-in cancelled.' },
+          cancel: 'Sign-in cancelled.', again: 'Please sign in again.' },
     am: { tag: 'ለሁሉም ETEL አገልግሎት ገንዘብዎ', sso: 'በEtel-ID ይቀጥሉ', or: 'ወይም', phone: 'ስልክ ቁጥር ወይም Etel Code', pin: 'የEtel-ID የይለፍ ቃል',
           signin: 'ግባ', create: 'መለያ የለዎትም? Etel-ID ይፍጠሩ', pinNote: 'ለእያንዳንዱ ክፍያ PIN', help: 'እገዛ', off: 'ኢንተርኔት የለም። ግንኙነትዎን ያረጋግጡ።',
           empty: 'ስልክ ቁጥር ወይም Etel Code እና የይለፍ ቃል ያስገቡ።', failed: 'Etel-ID ማረጋገጥ አልተሳካም። እንደገና ይሞክሩ።', broken: 'የሆነ ችግር ተፈጥሯል። እንደገና ይሞክሩ።',
-          cancel: 'መግባቱ ተሰርዟል።' }
+          cancel: 'መግባቱ ተሰርዟል።', again: 'እባክዎ እንደገና ይግቡ።' }
   };
   var lang = 'en', busy = false;
   function $(id) { return document.getElementById(id); }
@@ -99,5 +99,6 @@
     var saved = 'en';
     try { saved = EP_CORE.getLang() || 'en'; } catch (e) { /* default */ }
     applyLang(saved);
+    if (EP_API.wasEnded()) window.showErr(w().again);
   });
 })();

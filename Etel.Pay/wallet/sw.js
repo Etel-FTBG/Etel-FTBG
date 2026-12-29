@@ -6,7 +6,7 @@
  *   Navigation          → Network-first → offline.html fallback
  */
 
-const CACHE     = 'etelpay-v38';   // bumped: Y5 (Receive, payment links)
+const CACHE     = 'etelpay-v39';   // bumped: old sign-in goes to Sign in
 //   // bumped: PIN prompt + escaping in core.js/api.js, on top of the theme files
 const PRECACHE  = [
   './login',
