@@ -8,7 +8,7 @@ small { font-size: 13px; }
 .al-row a:not(.btn), .tbl a:not(.btn), .stat a, .empty a, .muted a:not(.btn) { color: var(--blue); }
 /* dark: a chosen chip or tab must stand out from the dark panel */
 html[data-theme="dark"] .chip.on, html[data-theme="dark"] .seg button.on, html[data-theme="dark"] .fleet-tabs a.on { background: #EEF1F7; border-color: #EEF1F7; color: #061230; }
-html[data-theme="dark"] .btn:not(.gold):not(.ghost):not(.danger) { background: #2C3A66; }
+html[data-theme="dark"] .btn:not(.gold):not(.ghost):not(.danger):not(.soft) { background: #2C3A66; }
 .leaflet-container .leaflet-control-attribution { font-size: 13px; }
 
 /* ---- side menu (computer) ---- */

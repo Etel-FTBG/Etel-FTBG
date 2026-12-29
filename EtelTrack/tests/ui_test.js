@@ -60,12 +60,12 @@ const go = async (page, menu, to) => { await page.click('[data-nav=' + menu + ']
     await page.click('[data-nav=live]'); await page.waitForSelector('.vrow');
     await sleep(900);
     check('12 vehicles in the list', (await page.$$eval('.vrow', r => r.length)) === 12);
-    check('12 markers on the map', (await page.$$eval('.vm', r => r.length)) === 12);
+    check('12 vehicles on the map (alone or in a group)', (await page.$$eval('.vm', r => r.length)) + (await page.$$eval('.vgroup', g => g.reduce((a, e) => a + Number(e.dataset.n), 0))) === 12);
     check('markers are small vehicle pictures, not big circles (a page style once made them 90 px circles)', await page.$$eval('.vm', r => r.every(e => e.getBoundingClientRect().width <= 70 && e.querySelector('.veh svg') && parseFloat(getComputedStyle(e.querySelector('.veh svg')).height) < 64)));
-    check('different vehicle types have different pictures (car, bus, ambulance, motorbike, truck)', (await page.$$eval('.vm .veh svg', r => new Set(r.map(e => e.innerHTML)).size)) >= 5);
-    check('KPI strip shows totals', /12/.test(await page.textContent('#lv-kpis')));
+    check('different vehicle types have different pictures (car, bus, ambulance, motorbike, truck)', (await page.$$eval('.vrow .fleet-pic svg', r => new Set(r.map(e => e.innerHTML)).size)) >= 5);
+    check('the filters show the total', /12/.test(await page.textContent('#lv-chips [data-f=all]')));
     await page.screenshot({ path: shots + '/03-live.png' });
-    await page.click('.vrow >> nth=0'); await page.waitForSelector('#lv-drawer:not(.hidden)'); await page.waitForFunction(() => /km/.test(document.getElementById('lv-drawer').textContent) && !/\.\.\./.test(document.getElementById('lv-drawer').querySelector('.stats4').textContent));
+    await page.click('.vrow >> nth=0'); await page.waitForSelector('#lv-drawer:not(.hidden)'); await page.waitForFunction(() => /km/.test(document.getElementById('lv-drawer').textContent) && !/…/.test(document.getElementById('lv-drawer').querySelector('.lv-stats').textContent));
     check('vehicle drawer shows details', /Replay/.test(await page.textContent('#lv-drawer')));
     await sleep(700);
     await page.screenshot({ path: shots + '/04-live-vehicle.png' });

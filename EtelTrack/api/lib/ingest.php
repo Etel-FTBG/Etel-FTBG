@@ -26,6 +26,8 @@ function trk_has_fix($p) {
     return abs($lat) >= 0.0001 || abs($lng) >= 0.0001;
 }
 
+function trk_motion($ign, $spd) { return (int)$ign === 0 ? 'parked' : ((float)$spd >= 3 ? 'moving' : 'idle'); }
+
 // The emergency button. One press is one alert: the same press sent again, or a button held down,
 // is recognised by the time it was pressed (60 seconds around it).
 function trk_sos($v, $p, $ts, $now) {
@@ -81,6 +83,10 @@ function trk_ingest($v, $p) {
         array((int)$v['id'], $ts, $lat, $lng, round($spd, 1), $hdg, $ign, $bat));
 
     if ($ts < (int)$v['last_ts']) { return 'ok'; }   // late, buffered point: kept for history only
+
+    // Since when is it moving, standing with the engine on, or parked? After a silence the old time is not carried over.
+    $same = (int)$v['last_ts'] > 0 && $ts - (int)$v['last_ts'] <= TRK_OFFLINE_SEC && trk_motion($v['last_ign'], $v['last_speed']) === trk_motion($ign, $spd);
+    q('UPDATE trk_vehicles SET state_ts = ? WHERE id = ?', array($same ? (int)$v['state_ts'] : $ts, (int)$v['id']));
 
     q('UPDATE trk_vehicles SET last_lat=?, last_lng=?, last_speed=?, last_heading=?, last_ign=?, last_bat=?,
         last_ts=?, last_server_ts=? WHERE id=?',
