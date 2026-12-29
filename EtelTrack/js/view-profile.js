@@ -134,7 +134,8 @@
     var d = S.d, v = d.vehicle, st = TRK.STATUS[v.status], drv = d.driver;
     var paper = P.worst(d.docs.map(function (x) { return x.status; }));
     var title = [v.make, v.model, v.year || '', v.color].filter(function (x) { return x; }).join(' ');
-    var h = '<div class="page"><div class="prof-head">' + P.photo(v.photo, v.plate) +
+    var pic = v.photo || !window.TRK_VEH ? P.photo(v.photo, v.plate) : '<div class="prof-ph veh" aria-hidden="true">' + TRK_VEH.svg(v.vtype) + '</div>';
+    var h = '<div class="page"><div class="prof-head">' + pic +
       '<div class="info"><h1>' + esc(v.plate) + '</h1><div class="sub">' + esc(v.label || v.vtype) + (title ? ' &middot; ' + esc(title) : '') + '</div>' +
       '<div class="row gap" style="margin-top:10px;flex-wrap:wrap"><span class="pill"><span class="dot" style="--c:' + st.color + '"></span>' + t(st.label) + '</span>' +
       '<span class="pill">Papers: ' + P.st(paper) + '</span>' + (d.agency_name ? '<span class="pill">' + esc(d.agency_name) + '</span>' : '') +

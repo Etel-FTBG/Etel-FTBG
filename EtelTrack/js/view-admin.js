@@ -37,7 +37,7 @@
       }
       var h = '<table class="tbl"><thead><tr><th>' + t('Plate') + '</th><th>Type</th><th>' + t('Agency') + '</th><th>' + t('Driver') + '</th><th>Tracker code</th><th>Status</th><th class="r">Limit</th><th></th></tr></thead><tbody>';
       V.rows.forEach(function (v) {
-        h += '<tr><td><b>' + esc(v.plate) + '</b><br><small class="muted">' + esc(v.label) + '</small></td><td>' + esc(v.vtype) + '</td><td>' + esc(agName(v.agency_id)) + '</td><td>' + esc(v.driver_name || '-') + '</td>' +
+        h += '<tr><td><div class="rep-veh"><span class="fleet-pic">' + (window.TRK_VEH ? TRK_VEH.svg(v.vtype) : '') + '</span><div><b>' + esc(v.plate) + '</b><small class="muted">' + esc(v.label) + '</small></div></div></td><td>' + esc(v.vtype) + '</td><td>' + esc(agName(v.agency_id)) + '</td><td>' + esc(v.driver_name || '-') + '</td>' +
           '<td class="mono">' + esc(v.device_code) + (v.is_demo ? ' <span class="pill">demo</span>' : '') + '</td>' +
           '<td><span class="pill"><span class="dot" style="--c:' + TRK.STATUS[v.status].color + '"></span>' + t(TRK.STATUS[v.status].label) + '</span><br><small class="muted">' + (v.last_ts ? TRK.ago(v.last_ts) : '') + '</small></td>' +
           '<td class="r">' + (v.speed_limit || '-') + '</td><td class="row gap end">' +

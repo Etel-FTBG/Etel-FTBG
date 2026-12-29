@@ -194,6 +194,8 @@
     if (!allowed) { location.hash = '#/live'; return; }
     if (TRK.cur && TRK.cur.unmount) { TRK.cur.unmount(); }
     TRK.cur = v; TRK.curId = p.id;
+    // a form left open does not follow to the next page. A key that is shown only once stays until "Done".
+    if ($('#modal') && !$('#modal .keybox')) { TRK.closeModal(); }
     $('#page-title').textContent = t(v.title);
     document.title = t(v.title) + ' - Etel Track';
     var sec = SECTION[p.id] || p.id;

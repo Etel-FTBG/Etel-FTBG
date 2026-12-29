@@ -94,6 +94,26 @@
   }
   new MutationObserver(labelTables).observe($('#view'), { childList: true, subtree: true });
 
+  /* ---------- no connection: a page that could not load says so, and can be tried again ---------- */
+  var LOAD = { vehicles: 'agencies_list', vehicle: 'vehicle_profile', drivers: 'drivers_list', driver: 'driver_get', zones: 'geo_list',
+    team: 'agencies_list', notify: 'notify_get', security: 'sec_status', integrations: 'apikey_list', audit: 'audit_list' };
+  function noConnection(page) {
+    if (TRK.curId !== page) { return; }
+    var el = $('#view');
+    el.innerHTML = '<div class="page"><div class="card state">' + TRK.icon('live') + '<h2>' + esc(t('No connection')) + '</h2><p class="muted">' +
+      esc(t('This page could not be loaded. Check the internet and try again.')) + '</p><button type="button" class="btn gold" data-retry>' + esc(t('Try again')) + '</button></div></div>';
+    $('[data-retry]', el).onclick = function () { window.dispatchEvent(new HashChangeEvent('hashchange')); };
+  }
+  var api = TRK.api;
+  TRK.api = function (action, data) {
+    var page = TRK.curId;
+    return api(action, data).then(function (j) {
+      // after the page has had its turn, so that its own message does not cover this one
+      if (j._status === 0 && LOAD[page] === action) { setTimeout(function () { noConnection(page); }, 0); }
+      return j;
+    });
+  };
+
   var off = function () { S = null; };
   TRK.views.fleet = { title: 'Fleet', role: 'viewer', mount: mountFleet, unmount: off, onFleet: fleetList };
   TRK.views.more = { title: 'More', role: 'viewer', mount: function (el) { mountHub(el, true); }, unmount: off, onFleet: hubSys };

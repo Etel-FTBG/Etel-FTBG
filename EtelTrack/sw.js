@@ -1,7 +1,7 @@
 /* ETEL TRACK - service worker. Makes the app installable and shows a friendly page when there is no network.
    Rule: the network always wins. Nothing from /api/ is ever stored (positions and tokens must be fresh).
    Change CACHE when this file or offline.html changes. */
-var CACHE = 'etel-track-v9';
+var CACHE = 'etel-track-v10';
 var SHELL = ['offline.html', 'icons/icon-192.png', 'fonts/outfit-400.woff2', 'fonts/outfit-700.woff2'];
 
 self.addEventListener('install', function (e) {

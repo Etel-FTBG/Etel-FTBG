@@ -118,7 +118,7 @@
       var d = r.data, pol = S.d.policy;
       var rules = d.retention;
       $('#se-admin').innerHTML = systemCard(d.system) +
-        '<div class="card pad" id="se-bk"><h3>Backups <button class="btn sm gold" id="bk-run">' + TRK.icon('download') + ' Back up now</button></h3>' +
+        '<div class="card pad" id="se-bk"><h3>Backups <button class="btn sm" id="bk-run">' + TRK.icon('download') + ' Back up now</button></h3>' +
         (d.stale ? '<p class="err" style="margin:0 0 8px">' + (d.backups.length ? 'The last backup is more than 36 hours old. Check that the cron job runs every minute.' : 'No backup yet. The cron job makes one each night, or press Back up now.') + '</p>' : '') +
         '<p class="muted">A backup is made every night and the last ' + d.keep + ' are kept (with ' + d.positions_days + ' days of GPS history). ' +
         (d.encrypted_on ? '<span class="st ok">Encrypted</span>' : '<span class="st expired">Not encrypted</span> Set <code>TRK_BACKUP_KEY</code> (16+ random characters) in <code>api/config.php</code> to encrypt them.') +
