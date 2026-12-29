@@ -86,6 +86,8 @@ const chipN = (page, k) => page.$eval('#lv-chips [data-f=' + k + '] b', e => Num
     console.log('Emergency');
     await sleep(1100); await dev('&spd=0&ign=0&sos=1');
     await page.waitForFunction(() => document.querySelector('.vm.sos'), null, { timeout: 12000 });
+    // the emergency screen (TR3) comes on top: make it small to look at the map
+    await page.waitForSelector('#al-small', { timeout: 12000 }); await page.click('#al-small');
     check('the emergency vehicle is on top of the list, in red words', /SOS-1/.test(await page.textContent('#lv-list .vrow:first-child')) && /Emergency/.test(await page.textContent('#lv-list .vrow:first-child')));
     for (let i = 0; i < 6; i++) { await page.click('.leaflet-control-zoom-out'); await sleep(200); }
     check('zoomed out it is never inside a group', (await page.$$('.vm.sos')).length === 1);
@@ -98,6 +100,8 @@ const chipN = (page, k) => page.$eval('#lv-chips [data-f=' + k + '] b', e => Num
     check('its card says the button was pressed and leads to Alerts', (await page.getAttribute('.lv-alarm', 'href')) === '#/alerts');
     await page.screenshot({ path: shots + '/computer-sos.png' });
     await ctx.close();
+    // somebody takes it, so the phone part looks at the map itself
+    for (const e of (await api('fleet_live', {}, T)).data.emergencies) await api('alert_ack', { id: e.id }, T);
 
     for (const [w, h] of [[360, 780], [390, 844]]) {
       for (const theme of ['light', 'dark']) {
