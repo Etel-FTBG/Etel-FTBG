@@ -10,7 +10,7 @@ function etel_desk_taken_text($role) {
 
 // admin_etelid_person {q, role}: who this is and which account they would get.
 function etel_desk_answer_person($pdo, $body) {
-    $role = (isset($body['role']) && $body['role'] === 'driver') ? 'driver' : 'courier';
+    $role = (isset($body['role']) && in_array($body['role'], array('driver', 'service_giver'), true)) ? $body['role'] : 'courier';
     $r = etel_desk_find(isset($body['q']) ? $body['q'] : '');
     if (!$r['ok']) fail($r['message'], $r['code']);
     etel_desk_ensure($pdo);

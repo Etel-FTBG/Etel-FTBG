@@ -51,9 +51,14 @@ function etel_desk_mark($pdo, $uid, $etelId) {
 
 // May this Ride-only account do this? Only courier work, only for a courier the desk registered. Any doubt: no.
 function etel_desk_courier_ok($pdo, $u, $action) {
-    if (empty($u['role']) || $u['role'] !== 'courier') return false;
-    if ($action === 'courier_get_profile' || $action === 'courier_go_offline') return true;   // to see "waiting for approval"
-    if (!preg_match('/^(courier_|order_chat_|(request|check)_(pickup|delivery)_confirmation$)/', (string) $action)) return false;
+    $role = isset($u['role']) ? $u['role'] : '';
+    if ($role === 'courier') {
+        if ($action === 'courier_get_profile' || $action === 'courier_go_offline') return true;   // to see "waiting for approval"
+        $work = '/^(courier_|order_chat_|(request|check)_(pickup|delivery)_confirmation$)/';
+    } elseif ($role === 'service_giver') {
+        $work = '/^(sg_|order_chat_)/';                        // their own business; customers see it only after Verify
+    } else return false;
+    if (!preg_match($work, (string) $action)) return false;
     try {
         $q = $pdo->prepare('SELECT desk_vouched_at FROM users WHERE id = ?');
         $q->execute(array(intval($u['id'])));
