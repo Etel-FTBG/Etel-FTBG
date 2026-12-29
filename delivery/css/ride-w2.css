@@ -1,0 +1,42 @@
+/* ETEL Ride W2: Saved places, Settings, Report a problem, Contact support, Invite friends, driver card. Builds on css/ride-w1.css (same window and tokens). */
+html body .w1[data-kind="places"] .w1-win,html body .w1[data-kind="settings"] .w1-win{top:0;max-width:none;max-height:none;border-radius:0;background:var(--w1-s2);padding:max(14px,env(safe-area-inset-top,0px)) 18px max(24px,env(safe-area-inset-bottom,0px))}
+html body .w1[data-kind="places"] .w1-body,html body .w1[data-kind="settings"] .w1-body,html body .w1[data-kind="places"] .w1-head,html body .w1[data-kind="settings"] .w1-head{max-width:520px;margin-left:auto!important;margin-right:auto!important}
+html body .w1[data-kind="places"] .w1-head,html body .w1[data-kind="settings"] .w1-head{flex-direction:row-reverse;align-items:center;justify-content:flex-end;margin-bottom:14px!important}
+html body .w1[data-kind="places"] .w1-head>div,html body .w1[data-kind="settings"] .w1-head>div{flex:1}
+html body .w1[data-kind="places"] .w1-head .w1-x,html body .w1[data-kind="settings"] .w1-head .w1-x{background:var(--w1-s);border:1px solid var(--w1-b)}
+html body .w1 .w2-group{background:var(--w1-s);border:1px solid var(--w1-b);border-radius:16px;padding:4px 12px}
+html body .w1 .w2-form{padding-bottom:12px;padding-top:12px}
+html body .w1 .w2-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;color:var(--w1-t)!important;-webkit-text-fill-color:var(--w1-t)!important;text-align:start;text-decoration:none;font-weight:400!important;cursor:pointer}
+html body .w1 .w2-group>.w2-row+.w2-row,html body .w1 .w2-group>.w2-inner+.w2-row,html body .w1 .w2-group>.w2-row+.w2-inner,html body .w1 #w2-contacts .w2-row{border-top:1px solid var(--w1-b)}
+html body .w1 .w2-ico{flex:none;width:40px;height:40px;border-radius:12px;background:var(--w1-s2);color:var(--w1-t2);display:grid;place-items:center}
+html body .w1 .w2-m{display:block;flex:1;min-width:0}
+html body .w1 .w2-m b{display:block;font-size:16px!important;font-weight:700!important;color:var(--w1-t)!important}
+html body .w1 .w2-m small{display:block;font-size:13px!important;color:var(--w1-t2)!important;overflow-wrap:anywhere}
+html body .w1 .w2-row>.w1-ic{color:var(--w1-t2)}
+html body .w1 .w2-row[role="switch"]>i{flex:none;width:50px;height:30px;border-radius:15px;background:var(--w1-t2);position:relative}
+html body .w1 .w2-row[role="switch"]>i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+html body .w1 .w2-row[aria-checked="true"]>i{background:#0F7552}
+html body .w1 .w2-row[aria-checked="true"]>i::after{left:23px}
+html body .w1 .w2-inner{display:flex;flex-direction:column;gap:8px;padding:8px 0 12px}
+html body .w1 .w2-inner[hidden],html body .w1 #w2-namebox[hidden]{display:none}
+html body .w1 .w2-inner .w1-btn{margin:0}
+html body .w1 .w2-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body .w1 .w2-pad{padding:10px 0;margin:0!important}
+html body .w1 .w2-del{flex:none;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:12px;background:none;color:var(--w1-bad);display:grid;place-items:center;cursor:pointer}
+html body .w1 .w2-quiet{display:block;width:100%;min-height:44px;margin:6px 0 0;padding:6px;border:0;background:none;color:var(--w1-t2)!important;-webkit-text-fill-color:var(--w1-t2)!important;font-size:14px!important;cursor:pointer}
+html body .w1 .w2-quiet.red{color:var(--w1-bad)!important;-webkit-text-fill-color:var(--w1-bad)!important;font-size:15px!important;font-weight:700}
+html body .w1 a.w1-btn{text-decoration:none}
+html body .w1 textarea.w1-in.w2-area{padding:12px 14px;min-height:84px;resize:vertical}
+html body .w1 .w2-code{margin-top:12px!important;padding:16px;border-radius:16px;background:#FDF3D3;color:#061230;text-align:center}
+html body .w1 .w2-code span{display:block;font-size:14px!important;color:#4A5573!important}
+html body .w1 .w2-code b{display:block;font-size:30px!important;font-weight:700!important;letter-spacing:3px!important;color:#061230!important;overflow-wrap:anywhere;user-select:all}
+html body .w1 .w2-facts{margin:10px 0 0;padding:2px 14px;border:1px solid var(--w1-b);border-radius:14px}
+html body .w1 .w2-facts>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
+html body .w1 .w2-facts>div+div{border-top:1px solid var(--w1-b)}
+html body .w1 .w2-facts dt{margin:0;font-size:14px!important;color:var(--w1-t2)!important;-webkit-text-fill-color:var(--w1-t2)!important}
+html body .w1 .w2-facts dd{display:flex;align-items:center;gap:10px;margin:0;font-size:15px!important;font-weight:700;color:var(--w1-t)!important;-webkit-text-fill-color:var(--w1-t)!important;text-align:end;overflow-wrap:anywhere}
+html body .w1 .w2-plate{border:2px solid var(--w1-t);border-radius:8px;padding:3px 8px}
+html body .w1 .w2-av{width:72px;height:72px;margin:10px auto 0!important;border-radius:50%;background:var(--w1-acbg);color:var(--w1-ac);display:grid;place-items:center;overflow:hidden;font-size:22px!important;font-weight:700}
+html body .w1 .w2-av img{width:100%;height:100%;object-fit:cover}
+/* SOS stays on top: on a full page it sits on the header line, so it covers no row. */
+html:has(.w1[data-kind="places"]) body #sos-fab,html:has(.w1[data-kind="settings"]) body #sos-fab{top:calc(env(safe-area-inset-top,0px) + 14px)!important}
