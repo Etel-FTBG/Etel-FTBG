@@ -1,0 +1,15 @@
+/* "Work with ETEL" (apply.html): navy base, one gold button. */
+body{margin:0;background:#0b1330;color:#f2f4fa;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wa{max-width:420px;margin:0 auto;padding:24px 18px 40px}
+.wa h1{font-size:24px;margin:0 0 6px}
+.wa p{color:#b9c2da;margin:0 0 16px}
+.wa .card{display:block;width:100%;box-sizing:border-box;text-align:left;background:#17214a;border:1px solid #2b376b;border-radius:16px;padding:16px;margin:0 0 12px;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+.wa .card b{display:block;font-size:17px;margin-bottom:2px}
+.wa .card span{color:#b9c2da;font-size:13px}
+.wa label{display:block;margin:0 0 14px;font-weight:600}
+.wa select,.wa input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border-radius:12px;border:1px solid #2b376b;background:#101a3d;color:#f2f4fa;font:inherit}
+.wa .gold{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:#f4c430;color:#161000;font:800 16px system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+.wa .gold:disabled{opacity:.6}
+.wa .back{display:inline-block;background:none;border:0;color:#b9c2da;font:inherit;padding:0;margin:0 0 14px;cursor:pointer;text-decoration:underline}
+.wa .err{color:#ffb4b4;min-height:22px;margin:10px 0 0}
+.wa button:focus-visible,.wa a:focus-visible,.wa select:focus-visible,.wa input:focus-visible{outline:3px solid #fff;outline-offset:2px}

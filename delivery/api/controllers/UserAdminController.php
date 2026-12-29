@@ -220,6 +220,7 @@ case 'admin_courier_set_approval': {
         $pdo->prepare('UPDATE couriers SET approval_status = ?, approval_note = ?, approval_at = NOW() WHERE user_id = ?')->execute(array($status, $note !== '' ? $note : null, $id));
         if ($status !== 'approved') $pdo->prepare("UPDATE couriers SET status = 'offline' WHERE user_id = ?")->execute(array($id));
     } catch (PDOException $e) { fail_ex($e, 'Could not update the courier', 500); }
+    if ($status === 'approved') { try { require_once __DIR__ . '/../lib/desk_etelid.php'; etel_desk_vouch($pdo, $id); } catch (Exception $e) { error_log('[ETEL] courier vouch ' . $id . ': ' . $e->getMessage()); } }
     $promoted = false;
     if ($asDriver && $status === 'approved') { require_once __DIR__ . '/../lib/driver_courier.php'; $promoted = etel_dc_promote($pdo, $id); }
     if ($status !== 'pending') { try { require_once __DIR__ . '/../lib/driver_fix.php'; etel_fix_ensure($pdo); $pdo->prepare("UPDATE driver_fix_requests SET status='closed' WHERE driver_user_id=? AND status <> 'closed'")->execute(array($id)); } catch (Exception $e) { /* the request stays open: harmless */ } }
