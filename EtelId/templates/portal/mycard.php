@@ -31,6 +31,7 @@ $m_card = ( is_array( $m_nfc ) && count( $m_nfc ) ) ? $m_nfc[0] : null;
     <a class="eid-act" href="<?php echo esc_url( $verify_url ); ?>" target="_blank" rel="noopener"><?php echo EtelID_UI::icon( 'shield-check' ); ?><span>Verify page</span></a>
   </div>
   <p class="eid-mc-note" id="eid-save-msg" role="status"></p>
+  <p class="eid-mc-note eid-mc-scans"><span>QR code scans:</span> <b data-no-i18n="1"><?php echo (int) $member->qr_scan_count; ?></b></p>
 
   <section class="eid-home-nfc eid-mycard-nfc">
     <span class="eid-home-nfc-ic"><?php echo EtelID_UI::icon( 'idcard' ); ?></span>

@@ -38,7 +38,7 @@ const small = () => { const out = []; const vis = e => { const q = e.getBounding
           const r = {}; const root = document.documentElement;
           r.view = root.getAttribute('data-eid-view');
           const vis = e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(e).display !== 'none'; };
-          r.home = vis(document.getElementById('eid-home')); r.card = vis(document.getElementById('eid-mycard')); r.more = vis(document.getElementById('eid-more'));
+          r.home = vis(document.getElementById('eid-home')); r.card = vis(document.getElementById('eid-mycard')); r.more = !!document.getElementById('eid-more') && vis(document.getElementById('eid-more'));
           r.tabOn = (document.querySelector('.eid-home-tabs a.on') || {}).getAttribute ? document.querySelector('.eid-home-tabs a.on').getAttribute('data-view') : '';
           r.faces = document.querySelectorAll('#eid-flip .eid-card').length;
           r.overflowX = document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;

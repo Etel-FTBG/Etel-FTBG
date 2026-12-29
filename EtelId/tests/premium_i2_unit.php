@@ -74,9 +74,15 @@ t(preg_match('/[^\x00-\x7F]/', $home) === 0, 'home.php is ASCII only');
 t(!preg_match('/->(phone|email|dob|blood_type|fin|nationality)\b/', $home), 'home never reads phone, email, birth date, blood type or FIN');
 t(strpos($home, 'ti ti-') === false && !preg_match('/&#1[2-9][0-9]{4};|&#x1F/', $home), 'no icon font and no emoji in home');
 t(substr_count($home, 'EtelID_UI::icon') >= 6, 'icons come from the ETEL sprite');
-/* nothing lost: the old tools are still in the portal (moved into "More tools") */
-foreach (array('openTwoFaModal', 'openBioRegisterModal', 'eidChangePw()', 'flipCard()', 'print_url', 'driver_app_url', 'openFaydaModal') as $old) t(strpos($portal, $old) !== false, "old tool still in portal: $old");
-t(strpos($portal, 'eid-more') !== false, 'old tiles sit under a "More tools" section');
+/* M3: the old member tiles are gone from "More tools"; every one has a premium home (checked here), and members see no "More tools" at all */
+foreach (array('flipCard()', 'openTwoFaModal(event)', 'openBioRegisterModal(event)', 'p-card-3d', 'Personal Details', 'Identity Numbers') as $old) t(strpos($portal, $old) === false, "old member tool is gone from portal.php: $old");
+$sec = rd("$root/templates/portal/security.php"); $myc = rd("$root/templates/portal/mycard.php"); $prof = rd("$root/templates/portal/profile.php");
+t(strpos($sec, 'eidChangePw()') !== false && strpos($sec, 'openTwoFaModal(event)') !== false && strpos($sec, 'openBioRegisterModal(event)') !== false, 'Change password, two-step and Face/fingerprint live on the Security page');
+t(strpos($myc, 'eidFlip()') !== false && strpos($myc, '$print_url') !== false && strpos($myc, '$verify_url') !== false && strpos($myc, 'qr_scan_count') !== false, 'flip, print, verify and the QR scan count live on the Card page');
+t(strpos($prof, "home_url( '/profile/' )") !== false, 'Edit profile is on the Profile page');
+t(strpos($home, 'driver_app_url') !== false && strpos($home, 'rider_app_url') !== false && strpos($home, 'customer_app_url') !== false && strpos($home, '$more_apps') !== false, 'the app tiles live on the Home page');
+t(preg_match("/if \\( \\\$is_admin \\|\\| EtelID_Staff::console_access\\( \\\$member \\) \\) : .*?\\?>\\s*<details class=\"eid-more\" id=\"eid-more\">/s", $portal) === 1, '"More tools" is drawn only for the admin and for staff');
+t(strpos($portal, 'openFaydaModal') !== false, 'the admin tools are still there (they move in A1 to A3)');
 t(filesize("$root/templates/portal.php") <= 168218, 'portal.php did not grow (' . filesize("$root/templates/portal.php") . ' <= 168218)');
 t(strpos(rd("$root/public/js/etelid-portal-pro.js"), 'p-hero') === false, 'old welcome hero removed (the new Home has the greeting)');
 
