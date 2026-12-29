@@ -155,6 +155,14 @@ function trk_migrate() {
     // Since when the vehicle has been moving / standing / parked (0 = not known)
     try { $pdo->exec('ALTER TABLE trk_vehicles ADD COLUMN state_ts INT NOT NULL DEFAULT 0'); } catch (Exception $e) { }
 
+    // Alarms: warn again when a vehicle stays out of a zone; engine start / stop per vehicle. All off until switched on.
+    foreach (array('trk_geofences ADD COLUMN escalate_min INT NOT NULL DEFAULT 0', 'trk_gf_state ADD COLUMN out_since INT NOT NULL DEFAULT 0',
+        'trk_gf_state ADD COLUMN out_level INT NOT NULL DEFAULT 0', 'trk_gf_state ADD COLUMN alert_id INT NOT NULL DEFAULT 0',
+        'trk_vehicles ADD COLUMN engine_alarm INT NOT NULL DEFAULT 0', 'trk_vehicles ADD COLUMN engine_from INT NOT NULL DEFAULT 20',
+        'trk_vehicles ADD COLUMN engine_to INT NOT NULL DEFAULT 6') as $c) {
+        try { $pdo->exec('ALTER TABLE ' . $c); } catch (Exception $e) { }
+    }
+
     // Indexes: MySQL has no IF NOT EXISTS, so ignore "already there".
     $idx = array(
         array('trk_positions', 'ix_pos_vt', 'vehicle_id, ts'),
@@ -214,6 +222,9 @@ function trk_ensure_profile() {
         q_val('SELECT COUNT(*) FROM trk_state');
         q_val('SELECT vtypes FROM trk_geofences LIMIT 1');
         q_val('SELECT state_ts FROM trk_vehicles LIMIT 1');
+        q_val('SELECT escalate_min FROM trk_geofences LIMIT 1');
+        q_val('SELECT out_since, out_level, alert_id FROM trk_gf_state LIMIT 1');
+        q_val('SELECT engine_alarm, engine_from, engine_to FROM trk_vehicles LIMIT 1');
     } catch (Exception $e) {
         trk_migrate();
     }

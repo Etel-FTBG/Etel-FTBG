@@ -6,16 +6,20 @@
 
 require_once __DIR__ . '/geo.php';
 require_once __DIR__ . '/sensors.php';
+require_once __DIR__ . '/breach.php';
+define('TRK_BACK_BY', 'System: back in area');
 
 define('TRK_MAX_LATE', 259200);   // a point may arrive up to 3 days late
 
 function trk_alert($vid, $type, $sev, $msg, $lat, $lng, $ts) {
     q('INSERT INTO trk_alerts (vehicle_id, type, severity, message, lat, lng, ts) VALUES (?,?,?,?,?,?,?)',
         array((int)$vid, $type, $sev, clean_str($msg, 250), (float)$lat, (float)$lng, (int)$ts));
+    $id = q_id();
     // Tell people by Telegram / email. Never lets a sending problem break the GPS intake.
     try { require_once __DIR__ . '/notify.php'; trk_notify_alert($vid, $type, $sev, $msg, $lat, $lng, $ts); } catch (Exception $e) { }
     // Signed events for other systems (webhooks, Phase 6)
     try { require_once __DIR__ . '/notify.php'; trk_hooks_alert($vid, $type, $sev, $msg, $lat, $lng, $ts); } catch (Exception $e) { }
+    return $id;
 }
 
 // Does the point hold a real GPS position? (0,0 and missing values mean "no fix".)
@@ -101,6 +105,8 @@ function trk_ingest($v, $p) {
         }
     }
 
+    trk_engine_alarm($v, $ign, isset($p['ign']) && $p['ign'] !== '', $lat, $lng, $ts);
+
     // Sensors (fuel, temperature, external power, door), when the tracker sends them
     try { $sens = trk_sens_clean($p); if ($sens) { trk_sens_ingest($v, $sens, $ts, $lat, $lng, $ign, $spd); } } catch (Exception $e) { }
 
@@ -126,7 +132,7 @@ function trk_ingest($v, $p) {
     foreach ($gfs as $g) {
         if (!trk_zone_for($g, $v['vtype'])) { continue; }
         $in = trk_inside($lat, $lng, $g) ? 1 : 0;
-        $st = q_one('SELECT inside FROM trk_gf_state WHERE vehicle_id = ? AND geofence_id = ?', array((int)$v['id'], (int)$g['id']));
+        $st = q_one('SELECT inside, out_level, alert_id FROM trk_gf_state WHERE vehicle_id = ? AND geofence_id = ?', array((int)$v['id'], (int)$g['id']));
         if (!$st) {
             q('INSERT INTO trk_gf_state (vehicle_id, geofence_id, inside) VALUES (?,?,?)', array((int)$v['id'], (int)$g['id'], $in));
             continue;
@@ -138,7 +144,9 @@ function trk_ingest($v, $p) {
         }
         if ($in === 0 && ($g['rule'] === 'exit' || $g['rule'] === 'both')) {
             trk_alert($v['id'], 'geo_exit', 'warning', $name . ' left zone: ' . $g['name'], $lat, $lng, $ts);
+            trk_breach_exit($v['id'], $g, $ts);
         }
+        if ($in === 1) { trk_breach_back($v, $g, $st, $lat, $lng, $ts); }
     }
     return 'ok';
 }

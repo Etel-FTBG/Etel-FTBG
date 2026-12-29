@@ -13,7 +13,7 @@ $trkAuth = array(
     'logout' => 'auth', 'sec_status' => 'security', 'totp_setup' => 'security', 'totp_confirm' => 'security', 'totp_disable' => 'security', 'recovery_new' => 'security', 'session_revoke' => 'security', 'session_revoke_others' => 'security', 'user_totp_reset' => 'security', 'backup_list' => 'backup', 'backup_run' => 'backup', 'backup_download' => 'backup', 'backup_delete' => 'backup', 'me' => 'auth', 'password_change' => 'admin',
     'fleet_live' => 'fleet', 'vehicle_get' => 'fleet', 'vehicle_save' => 'fleet', 'vehicle_rekey' => 'fleet',
     'vehicle_delete' => 'fleet', 'history' => 'fleet', 'report' => 'fleet',
-    'alerts_list' => 'ops', 'alert_ack' => 'ops', 'geo_list' => 'ops', 'geo_save' => 'ops', 'geo_delete' => 'ops',
+    'alerts_list' => 'ops', 'alert_ack' => 'ops', 'vehicle_alarm_save' => 'ops', 'geo_list' => 'ops', 'geo_save' => 'ops', 'geo_delete' => 'ops',
     'demo_start' => 'ops', 'demo_stop' => 'ops',
     'agencies_list' => 'admin', 'agency_save' => 'admin', 'users_list' => 'admin', 'user_save' => 'admin',
     'user_delete' => 'admin', 'audit_list' => 'admin',

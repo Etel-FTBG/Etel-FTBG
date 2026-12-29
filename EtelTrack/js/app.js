@@ -172,7 +172,7 @@
       if (!r.success) { return; }
       // emergencies come first in the answer: show all of them, and at most 5 alerts when they are others
       // the emergency button has its own screen
-      r.data.alerts.filter(function (a, i) { return a.type !== 'sos' && (a.severity === 'critical' || i < 5); }).reverse().forEach(function (a) {
+      r.data.alerts.filter(function (a, i) { return a.type !== 'sos' && !(a.type === 'breach' && a.severity === 'critical') && (a.severity === 'critical' || i < 5); }).reverse().forEach(function (a) {
         TRK.toast(a.message, a.severity === 'critical' ? 'crit' : '');
         if (a.severity === 'critical') { TRK.beep(); }
       });

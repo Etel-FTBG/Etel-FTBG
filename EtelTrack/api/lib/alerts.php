@@ -8,9 +8,9 @@
 // Open emergencies (oldest first) and the ones somebody took in the last 10 minutes.
 function trk_emergencies($u) {
     $sc = trk_scope_sql($u, 'v.agency_id');
-    $sql = "SELECT a.id, a.vehicle_id, a.message, a.lat, a.lng, a.ts, a.ack_by, a.ack_ts, v.plate, v.label, v.vtype, v.driver_name, v.phone
-        FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE a.type = 'sos' AND " . $sc[0];
-    $out = array('open' => q_all($sql . ' AND a.ack_ts = 0 ORDER BY a.ts, a.id LIMIT 20', $sc[1]),
+    $sql = "SELECT a.id, a.type, a.vehicle_id, a.message, a.lat, a.lng, a.ts, a.ack_by, a.ack_ts, v.plate, v.label, v.vtype, v.driver_name, v.phone
+        FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE (a.type = 'sos' OR (a.type = 'breach' AND a.severity = 'critical')) AND " . $sc[0];
+    $out = array('open' => q_all($sql . " AND a.ack_ts = 0 ORDER BY CASE WHEN a.type = 'sos' THEN 0 ELSE 1 END, a.ts, a.id LIMIT 20", $sc[1]),
         'handled' => q_all($sql . ' AND a.ack_ts > ? ORDER BY a.ack_ts DESC LIMIT 5', array_merge($sc[1], array(time() - 600))));
     foreach ($out as $k => $rows) {
         foreach ($rows as $i => $r) {

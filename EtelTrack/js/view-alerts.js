@@ -32,9 +32,10 @@
   function emergencies() {
     var box = $('#al-em'); if (!box) { return; }
     var list = (TRK.fleet && TRK.fleet.emergencies) || [];
-    var show = S.type === '' || S.type === 'sos';
+    var show = S.type === '' || S.type === 'sos' || S.type === 'breach';
+    if (S.type) { list = list.filter(function (e) { return e.type === S.type; }); }
     var h = !show ? '' : list.map(function (e) {
-      return '<div class="card al-card"><div class="al-cardh"><span class="al-mark">' + TRK.icon('sos') + '</span><div class="f"><h3>' + esc(t('Emergency button pressed')) + '</h3><div><b>' + esc(e.plate) + '</b> ' + esc([e.label, e.driver_name].filter(Boolean).join(', ')) + '</div>' +
+      return '<div class="card al-card"><div class="al-cardh"><span class="al-mark">' + TRK.icon(e.type === 'breach' ? 'zone' : 'sos') + '</span><div class="f"><h3>' + esc(t(e.type === 'breach' ? 'Out of its area' : 'Emergency button pressed')) + '</h3><div><b>' + esc(e.plate) + '</b> ' + esc([e.label, e.driver_name].filter(Boolean).join(', ')) + '</div>' +
         '<small class="muted">' + esc(e.message) + '</small></div><div class="al-wait"><b data-since="' + e.ts + '">' + TRK.alarmWaited(e.ts) + '</b><small>' + esc(t('waiting for an answer')) + '</small></div></div>' +
         '<div class="al-acts">' + (TRK.can('officer') ? '<button type="button" class="btn al-take" data-take="' + e.id + '">' + TRK.icon('check') + ' ' + esc(t('I am handling it')) + '</button>' : '') +
         (e.phone ? '<a class="btn soft" href="tel:' + esc(e.phone) + '">' + TRK.icon('phone') + ' ' + esc(t('Call driver')) + '</a>' : '') +
@@ -76,15 +77,15 @@
       if (!S || asked !== S.status + '|' + S.type) { return; }
       var box = $('#al-list');
       if (!r.success) { box.innerHTML = '<div class="empty">' + esc(r.message) + '</div>'; return; }
-      // open emergencies are the cards above the list
-      var rows = r.data.groups.filter(function (g) { return !(g.type === 'sos' && !g.ack_ts); });
+      // open emergencies and loud alarms are the cards above the list
+      var rows = r.data.groups.filter(function (g) { return !((g.type === 'sos' || (g.type === 'breach' && g.severity === 'critical')) && !g.ack_ts); });
       $('#al-more').textContent = r.data.more ? t('Older alerts are not shown here.') : '';
       if (!rows.length) { box.innerHTML = '<div class="empty">' + TRK.icon('shield') + '<div>' + esc(t(S.status === 'open' ? 'No other open alerts.' : 'No alerts.')) + '</div></div>'; return; }
       box.innerHTML = rows.map(function (a, i) {
         var ty = TRK.ALERT[a.type] || { label: a.type, icon: 'bell' };
         return '<div class="al-row ' + (a.ack_ts ? 'done' : '') + '"><span class="sev ' + a.severity + '">' + TRK.icon(ty.icon) + '</span>' +
           '<div><b><a href="#/live?id=' + a.vehicle_id + '">' + esc(a.plate) + '</a> · ' + esc(t(ty.label)) + (a.n > 1 ? ' <span class="al-times">' + a.n + ' ' + esc(t('times')) + '</span>' : '') + '</b><br><span>' + esc(a.message) + '</span><br>' +
-          '<small>' + esc((a.label ? a.label + ' · ' : '') + time(a.ts)) + (a.ack_ts ? ' · ' + esc(t(a.type === 'sos' ? 'handled by' : 'seen by') + ' ' + a.ack_by + ', ' + time(a.ack_ts)) : '') + '</small></div>' +
+          '<small>' + esc((a.label ? a.label + ' · ' : '') + time(a.ts)) + (a.ack_ts ? ' · ' + esc(a.ack_by === 'System: back in area' ? t('Back in its area') + ', ' + time(a.ack_ts) : t(a.type === 'sos' ? 'handled by' : 'seen by') + ' ' + a.ack_by + ', ' + time(a.ack_ts)) : '') + '</small></div>' +
           '<div class="row gap">' + (a.lat ? '<a class="btn sm ghost" href="#/replay?id=' + a.vehicle_id + '&at=' + a.ts + '">' + esc(t('Replay')) + '</a>' : '') +
           (!a.ack_ts && TRK.can('officer') ? '<button class="btn sm soft" data-ack="' + i + '">' + esc(t('Mark as seen')) + '</button>' : '') + '</div></div>';
       }).join('');
