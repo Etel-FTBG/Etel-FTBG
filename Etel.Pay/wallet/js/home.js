@@ -99,7 +99,7 @@
   function row(tx) {
     var inn = EP_CORE.txDirection(tx) === 'in', state = tx.status === 'pending' || tx.status === 'reversed' || tx.status === 'failed' ? tx.status : '';
     var who = inn ? tx.sender_name || tx.sender_phone : tx.receiver_name || tx.receiver_phone;
-    var kind = tx.type === 'deposit' ? w('added') : tx.type === 'withdraw' ? w('debit') : tx.type === 'refund' ? w('refund') : inn ? w('received') : tx.type === 'payment' ? w('payment') : w('sent');
+    var kind = tx.type === 'deposit' || (inn && !tx.sender_ep_id) ? w('added') : tx.type === 'withdraw' ? w('debit') : tx.type === 'refund' ? w('refund') : inn ? w('received') : tx.type === 'payment' ? w('payment') : w('sent');
     var a = el('a', 'tx'); a.href = 'history';
     var dot = el('span', 'ti ' + (state ? 'wait' : inn ? 'in' : 'out')); dot.appendChild(icon(state === 'pending' ? 'clock' : inn ? 'down-right' : 'up-right'));
     var mid = el('span', 'tm'); var name = el('b', '', who || kind); name.setAttribute('data-no-i18n', '1');
