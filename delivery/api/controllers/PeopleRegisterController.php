@@ -115,12 +115,22 @@ case 'admin_register_person': {
     break;
 }
 
+case 'admin_etelid_person': {
+    $pdo = db();
+    $admin = require_admin($pdo, 'users.manage');
+    require_once __DIR__ . '/../lib/desk_register.php';
+    etel_desk_answer_person($pdo, $body);
+    break;
+}
+
 case 'admin_register_driver': {
     $pdo = db();
     $admin = require_admin($pdo, 'users.manage');
     require_once __DIR__ . '/../lib/ride_fare.php';
     require_once __DIR__ . '/../lib/schema_helpers.php';
 
+    require_once __DIR__ . '/../lib/desk_register.php';
+    $desk = etel_desk_start($pdo, $body, 'driver');   // from their Etel-ID: name and phone come from EtelID
     $T = function ($k, $max) use ($body) {
         $v = isset($body[$k]) ? trim(preg_replace('/\s+/u', ' ', (string) $body[$k])) : '';
         return function_exists('mb_substr') ? mb_substr($v, 0, $max, 'UTF-8') : substr($v, 0, $max);
@@ -232,7 +242,7 @@ case 'admin_register_driver': {
     require_once __DIR__ . '/../lib/driver_licence_doc.php'; etel_licence_doc_ensure($pdo);   // the licence end-date column (DDL: before the transaction)
     etel_vp_ensure($pdo);   // adds the picture columns before the transaction (DDL ends transactions)
     if (!etel_phone_lock($pdo, $phone)) fail('Please try again in a moment', 429);
-    if (etel_phone_taken($pdo, $phone)) { etel_phone_unlock($pdo, $phone); fail('That phone number already has an ETEL account', 409); }
+    if (!($desk && $desk['upgrade']) && etel_phone_taken($pdo, $phone)) { etel_phone_unlock($pdo, $phone); fail('That phone number already has an ETEL account', 409); }
 
     $userCols = etel_table_columns($pdo, 'users');
     $fields = array('name', 'phone', 'password_hash', 'role'); $marks = array('?', '?', '?', '?');
@@ -241,8 +251,13 @@ case 'admin_register_driver': {
     $fields[] = 'created_at'; $marks[] = 'NOW()';
     try {
         $pdo->beginTransaction();
-        $pdo->prepare('INSERT INTO users (' . implode(',', $fields) . ') VALUES (' . implode(',', $marks) . ')')->execute($values);
-        $uid = intval($pdo->lastInsertId());
+        if ($desk && $desk['upgrade']) {   // their customer account becomes the driver account
+            $uid = $desk['upgrade'];
+            $pdo->prepare("UPDATE users SET role = 'driver' WHERE id = ? AND role = 'customer'")->execute(array($uid));
+        } else {
+            $pdo->prepare('INSERT INTO users (' . implode(',', $fields) . ') VALUES (' . implode(',', $marks) . ')')->execute($values);
+            $uid = intval($pdo->lastInsertId());
+        }
         if (!$uid) throw new Exception('no user id');
         $cols = array('user_id' => $uid, 'online' => 0, 'vehicle_type' => $vt, 'vehicle_make' => $make, 'vehicle_color' => $color, 'vehicle_year' => $yr, 'vehicle_plate' => $plate,
             'license_number' => $licNum, 'license_name' => $licName, 'license_dob' => ($licDob !== '' ? $licDob : null), 'identity_match' => $identity,
@@ -254,6 +269,7 @@ case 'admin_register_driver': {
                        ON DUPLICATE KEY UPDATE ' . implode(',', array_map(function ($n) { return "$n = VALUES($n)"; }, array_slice($names, 1))))
             ->execute(array_values($cols));
         etel_vp_save($pdo, 'driver', $uid, $vp);
+        if ($desk) etel_desk_mark($pdo, $uid, $desk['member']['etel_id']);
         $pdo->commit();
     } catch (Exception $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -261,6 +277,7 @@ case 'admin_register_driver': {
         fail_ex($e, 'Could not register this driver', 500);
     }
     etel_phone_unlock($pdo, $phone);
+    if ($desk) etel_desk_flag_limited($pdo, $uid, $desk['member']);
     $missing = array();
     if ($licName === '' || $licNum === '' || $licDob === '') $missing[] = 'licence details';
     if ($licExp === '') $missing[] = 'licence end date';
@@ -280,6 +297,8 @@ case 'admin_register_courier': {
     require_once __DIR__ . '/../lib/courier_details.php';
     require_once __DIR__ . '/../lib/courier_approval.php';
 
+    require_once __DIR__ . '/../lib/desk_register.php';
+    $desk = etel_desk_start($pdo, $body, 'courier');   // from their Etel-ID: name and phone come from EtelID
     $T = function ($k, $max) use ($body) {
         $v = isset($body[$k]) ? trim(preg_replace('/\s+/u', ' ', (string) $body[$k])) : '';
         return function_exists('mb_substr') ? mb_substr($v, 0, $max, 'UTF-8') : substr($v, 0, $max);
@@ -358,7 +377,7 @@ case 'admin_register_courier': {
     }
 
     if (!etel_phone_lock($pdo, $phone)) fail('Please try again in a moment', 429);
-    if (etel_phone_taken($pdo, $phone)) { etel_phone_unlock($pdo, $phone); fail('That phone number already has an ETEL account', 409); }
+    if (!($desk && $desk['upgrade']) && etel_phone_taken($pdo, $phone)) { etel_phone_unlock($pdo, $phone); fail('That phone number already has an ETEL account', 409); }
 
     $userCols = etel_table_columns($pdo, 'users');
     $fields = array('name', 'phone', 'password_hash', 'role'); $marks = array('?', '?', '?', '?');
@@ -368,8 +387,13 @@ case 'admin_register_courier': {
     $code = '';
     try {
         $pdo->beginTransaction();
-        $pdo->prepare('INSERT INTO users (' . implode(',', $fields) . ') VALUES (' . implode(',', $marks) . ')')->execute($values);
-        $uid = intval($pdo->lastInsertId());
+        if ($desk && $desk['upgrade']) {   // their customer account becomes the courier account
+            $uid = $desk['upgrade'];
+            $pdo->prepare("UPDATE users SET role = 'courier' WHERE id = ? AND role = 'customer'")->execute(array($uid));
+        } else {
+            $pdo->prepare('INSERT INTO users (' . implode(',', $fields) . ') VALUES (' . implode(',', $marks) . ')')->execute($values);
+            $uid = intval($pdo->lastInsertId());
+        }
         if (!$uid) throw new Exception('no user id');
         $code = 'C-' . str_pad($uid, 5, '0', STR_PAD_LEFT);
         $cc = etel_table_columns($pdo, 'couriers');
@@ -391,6 +415,7 @@ case 'admin_register_courier': {
                        VALUES (?,?,?,?,?,?,?,?,?,?,?)')->execute(array($uid, $idType, $idNumber, $idPhoto, $selfie, $licNum, $licPhoto, $emName, $emPhone, $address, intval($admin['id'])));
         etel_vp_save($pdo, 'courier', $uid, $vp);
         if ($vInfo !== '') $pdo->prepare('UPDATE courier_details SET vehicle_info = ? WHERE user_id = ?')->execute(array($vInfo, $uid));
+        if ($desk) etel_desk_mark($pdo, $uid, $desk['member']['etel_id']);
         $pdo->commit();
     } catch (Exception $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -398,6 +423,7 @@ case 'admin_register_courier': {
         fail_ex($e, 'Could not register this courier', 500);
     }
     etel_phone_unlock($pdo, $phone);
+    if ($desk) etel_desk_flag_limited($pdo, $uid, $desk['member']);
     $missing = array();
     if ($idNumber === '' || $idPhoto === '') $missing[] = 'ID';
     if ($selfie === '') $missing[] = 'selfie';
