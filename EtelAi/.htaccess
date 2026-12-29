@@ -37,9 +37,6 @@ AddType image/png .png
     Header set Expires "0"
 </FilesMatch>
 
-# Enable CORS
-Header always set Access-Control-Allow-Origin "*"
-
 # Allow microphone (needed for ETEL AI's voice input) - something outside
 # this .htaccess (WAF/server-level, not caching - this folder already
 # disables caching entirely above) has been forcing microphone=() on
@@ -48,3 +45,8 @@ Header always set Access-Control-Allow-Origin "*"
 Header always set Permissions-Policy "microphone=(self)"
 
 Options -Indexes
+
+# The server error log is not a public file
+<Files "error_log">
+    Require all denied
+</Files>

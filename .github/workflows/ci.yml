@@ -4,12 +4,33 @@ name: Delivery CI
 # the change would have broken something the tests cover - fix before merging.
 on:
   pull_request:
-    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', 'EtelTrack/**', '.github/workflows/ci.yml']
+    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', 'EtelTrack/**', 'EtelAi/**', '.github/workflows/ci.yml']
   push:
     branches: [main]
-    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', 'EtelTrack/**', '.github/workflows/ci.yml']
+    paths: ['Etel.Pay/**', 'delivery/**', 'EtelId/**', 'EtelERP/**', 'EtelERP-Frappe/**', 'EtelGebeya/**', 'EtelMadeya/**', 'EtelTrack/**', 'EtelAi/**', '.github/workflows/ci.yml']
 
 jobs:
+  etelai:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root_pw
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_mysql, curl, mbstring' }
+      - name: PHP syntax (ETEL AI)
+        run: find EtelAi -name '*.php' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
+      - name: Server tests (temporary database, pretend AI and company servers)
+        env: { MYSQL_PWD: root_pw, MYSQL_ADMIN_ARGS: '-h127.0.0.1 -uroot', ETELAI_TEST_DB_USER: root, ETELAI_TEST_DB_PASS: root_pw }
+        run: python3 EtelAi/tests/server_test.py
+
   eteltrack:
     runs-on: ubuntu-latest
     steps:

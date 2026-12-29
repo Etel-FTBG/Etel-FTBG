@@ -5,7 +5,7 @@
 //
 // v1 never let keys touch this endpoint by design (keys lived only in
 // secrets.php, edited on cPanel). v2 deliberately relaxes that: keys
-// can now be added/removed/toggled from the admin dashboard, each
+// can be added/removed/toggled from the admin dashboard (they are kept in the database), each
 // provider can hold several, and chat.php automatically rotates past
 // one that hits its quota. Trade-off worth knowing: a key is now
 // sitting in a JSON file a browser can write to, gated only by the
@@ -30,37 +30,18 @@
 //   - action=toggle_key {provider_id, key_id, enabled}
 // ============================================================
 
-header('Content-Type: application/json');
-$_etel_o = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : ''; header('Access-Control-Allow-Origin: ' . (in_array($_etel_o, array('https://ethelmarket.com', 'https://etel.et', 'https://www.etel.et', 'https://id.etel.et'), true) ? $_etel_o : 'https://ethelmarket.com')); header('Vary: Origin');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
+require_once __DIR__ . '/lib/settings.php';
+etelai_headers('GET, POST, OPTIONS');
+etelai_catch_all();
 
 require_once __DIR__ . '/secrets.php';
 require_once __DIR__ . '/admin-check.php';
-
-define('PROVIDERS_PATH', __DIR__ . '/providers.json');
-
-function providers_load() {
-    $raw = @file_get_contents(PROVIDERS_PATH);
-    $cfg = $raw ? json_decode($raw, true) : null;
-    if (!is_array($cfg) || !isset($cfg['providers'])) {
-        http_response_code(500);
-        echo json_encode(array('ok' => false, 'error' => 'providers.json missing or invalid'));
-        exit;
-    }
-    return $cfg;
-}
-
-function providers_save($cfg) {
-    return @file_put_contents(PROVIDERS_PATH, json_encode($cfg, JSON_PRETTY_PRINT));
-}
 
 // "AIzaSyABC123xyz9" -> "AIza...yz9" - enough to tell keys apart in the
 // list without ever reconstructing the real value from what's shown.
 function providers_mask_key($key) {
     $len = strlen($key);
-    if ($len <= 8) return str_repeat('•', $len);
+    if ($len <= 8) return str_repeat('*', $len);
     return substr($key, 0, 4) . '...' . substr($key, -3);
 }
 
@@ -70,19 +51,8 @@ function providers_key_status($k) {
     return 'active';
 }
 
-$cfg = providers_load();
-
-try {
-    $pdo = new PDO(
-        'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-        DB_USER, DB_PASS,
-        array(PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION)
-    );
-} catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode(array('ok' => false, 'error' => 'Database error'));
-    exit;
-}
+$pdo = etelai_db();
+$cfg = etelai_providers_load();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // This list includes masked keys, models, tunnel URLs, and live error
@@ -145,7 +115,7 @@ if ($action === 'toggle') {
     }
     unset($p);
     if (!$found) { http_response_code(404); echo json_encode(array('ok' => false, 'error' => 'Unknown provider: ' . $id)); exit; }
-    if (providers_save($cfg) === false) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save providers.json - check file permissions')); exit; }
+    if (!etelai_providers_save($cfg)) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save. Please try again.')); exit; }
     echo json_encode(array('ok' => true, 'data' => array('id' => $id, 'enabled' => $enabled)));
     exit;
 }
@@ -195,7 +165,7 @@ if ($action === 'add_key') {
     }
     unset($p);
     if (!$found) { http_response_code(404); echo json_encode(array('ok' => false, 'error' => 'Unknown provider: ' . $providerId)); exit; }
-    if (providers_save($cfg) === false) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save providers.json')); exit; }
+    if (!etelai_providers_save($cfg)) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save. Please try again.')); exit; }
     echo json_encode(array('ok' => true, 'data' => array('added' => true)));
     exit;
 }
@@ -240,7 +210,7 @@ if ($action === 'update_key') {
     }
     unset($p);
     if (!$found) { http_response_code(404); echo json_encode(array('ok' => false, 'error' => 'Key not found.')); exit; }
-    if (providers_save($cfg) === false) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save providers.json')); exit; }
+    if (!etelai_providers_save($cfg)) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save. Please try again.')); exit; }
     echo json_encode(array('ok' => true, 'data' => array('updated' => true)));
     exit;
 }
@@ -274,15 +244,15 @@ if ($action === 'test_key') {
         // header), "contents"/"parts" instead of "messages", and its own
         // endpoint path. Mirrors etelai_call_gemini() in chat.php exactly,
         // just as a single-shot test rather than the full tool-calling loop.
-        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model)
-             . ':generateContent?key=' . rawurlencode($target['key']);
+        $gbase = !empty($target['base']) ? rtrim($target['base'], '/') : 'https://generativelanguage.googleapis.com/v1beta';
+        $url = $gbase . '/models/' . rawurlencode($model) . ':generateContent';
         $ch = curl_init($url);
         curl_setopt_array($ch, array(
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 25,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_POST => true,
-            CURLOPT_HTTPHEADER => array('Content-Type: application/json'),
+            CURLOPT_HTTPHEADER => array('Content-Type: application/json', 'x-goog-api-key: ' . $target['key']),
             CURLOPT_POSTFIELDS => json_encode(array(
                 'contents' => array(array('role' => 'user', 'parts' => array(array('text' => 'Reply with exactly the word: pong')))),
                 'generationConfig' => array('maxOutputTokens' => 30),
@@ -381,7 +351,7 @@ if ($action === 'remove_key') {
     }
     unset($p);
     if (!$found) { http_response_code(404); echo json_encode(array('ok' => false, 'error' => 'Key not found.')); exit; }
-    if (providers_save($cfg) === false) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save providers.json')); exit; }
+    if (!etelai_providers_save($cfg)) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save. Please try again.')); exit; }
     echo json_encode(array('ok' => true, 'data' => array('removed' => true)));
     exit;
 }
@@ -409,7 +379,7 @@ if ($action === 'toggle_key') {
     }
     unset($p);
     if (!$found) { http_response_code(404); echo json_encode(array('ok' => false, 'error' => 'Key not found.')); exit; }
-    if (providers_save($cfg) === false) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save providers.json')); exit; }
+    if (!etelai_providers_save($cfg)) { http_response_code(500); echo json_encode(array('ok' => false, 'error' => 'Could not save. Please try again.')); exit; }
     echo json_encode(array('ok' => true, 'data' => array('id' => $keyId, 'enabled' => $enabled)));
     exit;
 }

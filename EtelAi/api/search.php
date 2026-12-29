@@ -1,20 +1,24 @@
 <?php
-// ─────────────────────────────────────────────────────────────
-// ETEL OS — Web Search Proxy  v1.0
+// -------------------------------------------------------------
+// ETEL OS - Web Search Proxy  v1.0
 // Keeps API keys server-side; normalises results from multiple providers.
 // Providers (in priority order):
-//   1. Serper.dev  — Google results, 2 500 free/month  (SERPER_API_KEY env var)
-//   2. DuckDuckGo  — Instant Answer + abstracts        (no key)
-//   3. Wikipedia   — Factual fallback                  (no key)
-// ─────────────────────────────────────────────────────────────
-header('Content-Type: application/json; charset=utf-8');
-$_etel_o = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : ''; header('Access-Control-Allow-Origin: ' . (in_array($_etel_o, array('https://ethelmarket.com', 'https://etel.et', 'https://www.etel.et', 'https://id.etel.et'), true) ? $_etel_o : 'https://ethelmarket.com')); header('Vary: Origin');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+//   1. Serper.dev  - Google results, 2 500 free/month  (SERPER_API_KEY env var)
+//   2. DuckDuckGo  - Instant Answer + abstracts        (no key)
+//   3. Wikipedia   - Factual fallback                  (no key)
+// -------------------------------------------------------------
+require_once __DIR__ . '/lib/limits.php';
+etelai_headers('GET, POST, OPTIONS');
+etelai_catch_all();
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
+// Only a signed-in member may search: it spends the search quota. Same daily limit as the chat.
+$token = isset($_SERVER['HTTP_X_ETEL_TOKEN']) ? (string) $_SERVER['HTTP_X_ETEL_TOKEN'] : '';
+if ($token === '' && isset($_POST['token']) && is_string($_POST['token'])) { $token = $_POST['token']; }
+$member = etelai_member_from_token($token);
+if (!$member) { etelai_fail('Sign in with EtelID to search.', 401); }
 
-$query = trim($_GET['q'] ?? $_POST['q'] ?? '');
+$query = $_GET['q'] ?? $_POST['q'] ?? '';
+$query = is_string($query) ? trim($query) : '';
 if (!$query) {
     echo json_encode(['ok' => false, 'error' => 'No query']); exit;
 }
@@ -22,7 +26,10 @@ if (strlen($query) > 400) {
     echo json_encode(['ok' => false, 'error' => 'Query too long']); exit;
 }
 
-// ── 1. SERPER.DEV (Google results — best quality) ─────────────
+$stop = etelai_quota_take(etelai_db(), $member);
+if ($stop !== '') { etelai_fail(etelai_limit_text($stop, false), 429); }
+
+// -- 1. SERPER.DEV (Google results - best quality) -------------
 $serperKey = getenv('SERPER_API_KEY');
 if ($serperKey) {
     $results = search_serper($query, $serperKey);
@@ -32,17 +39,17 @@ if ($serperKey) {
     }
 }
 
-// ── 2. DUCKDUCKGO Instant Answer ─────────────────────────────
+// -- 2. DUCKDUCKGO Instant Answer -----------------------------
 $results = search_ddg($query);
 
-// ── 3. WIKIPEDIA supplemental results ────────────────────────
+// -- 3. WIKIPEDIA supplemental results ------------------------
 if (count($results) < 3) {
     $results = array_merge($results, search_wikipedia($query));
 }
 
 echo json_encode(['ok' => true, 'results' => array_slice($results, 0, 6), 'source' => 'ddg+wiki', 'query' => $query]);
 
-// ─────────────────────────────────────────────────────────────
+// -------------------------------------------------------------
 function search_serper(string $query, string $key): ?array {
     $payload = json_encode(['q' => $query, 'num' => 6, 'gl' => 'et']);
     $ctx = stream_context_create(['http' => [

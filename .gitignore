@@ -92,3 +92,11 @@ EtelGebeya/public/uploads/
 
 # ETEL Pay updater backups stay on the server, never in git
 Etel.Pay/wallet/backups/
+
+# ETEL AI: keys and settings stay on the server
+EtelAi/api/providers.json
+EtelAi/api/providers.backup.php
+EtelAi/api/models-config.json
+EtelAi/backups/*
+!EtelAi/backups/.htaccess
+EtelAi/tests/__pycache__/
