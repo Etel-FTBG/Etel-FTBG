@@ -2,7 +2,7 @@
 // Checks of api/lib/order_sms.php: the decision, the wording, the settings and the once-per-event log. A real (in-memory) database,
 // a fake SMS sender: nothing is ever sent.  Run: php delivery/tests/order_sms_test.php
 require __DIR__ . '/../api/lib/order_sms.php';
-$f = 0; function t($n, $c) { global $f; if (!$c) { $f++; echo "FAIL: $n\n"; } }
+$f = 0; $total = 0; function t($n, $c) { global $f, $total; $total++; if (!$c) { $f++; echo "FAIL: $n\n"; } }
 
 $on = array('on' => true, 'events' => array('on_the_way', 'delivered'), 'cap' => 3);
 $off = array('on' => false, 'events' => array('delivered'), 'cap' => 3);
@@ -99,5 +99,5 @@ etel_notify_order_status($e, 1); etel_notify_order_status($e, 1);
 t('end to end: switched on, the customer gets ONE text even if the change is reported twice', count($got) === 1 && $got[0][0] === '0911234567' && $got[0][1] === 'ETEL: your order E-1 is on the way.');
 etel_notify_order_status($e, 2); etel_notify_order_status($e, 3);
 t('end to end: a customer who switched SMS off, or order updates off, gets nothing', count($got) === 1);
-echo $f ? "FAILED $f\n" : "ok\n";
+echo $f ? "FAILED $f\n" : "ok ($total checks)\n";
 exit($f ? 1 : 0);
