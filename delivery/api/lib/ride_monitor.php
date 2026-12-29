@@ -8,7 +8,7 @@
  * in pricing_rules (0 turns that rule off):
  *   watch_searching_minutes   default 10   searching, nobody accepted
  *   watch_pickup_minutes      default 25   accepted, driver has not arrived or started
- *   watch_gps_silent_minutes  default 10   in_progress, no GPS point for this long
+ *   watch_gps_silent_minutes  default 10   in_progress, the phone has not reported for this long
  *   watch_long_trip_minutes   default 120  in_progress for this long in total
  *   watch_arrived_minutes     default 15   arrived, passenger has not confirmed
  *   watch_issue_minutes       default 60   sweeper issue still open for an admin
@@ -115,12 +115,12 @@ function rides_monitor_scan($pdo, $limit = 40) {
 
     // 3. in_progress but the phone stopped reporting GPS (meter is not running)
     if ($t['gps'] > 0) {
-        $run("SELECT $cols,
-                     TIMESTAMPDIFF(MINUTE, COALESCE((SELECT MAX(pp.recorded_at) FROM ride_path_points pp WHERE pp.ride_id=r.id), r.started_at), NOW()) AS mins $join
+        // The phone's last report, whether the car moved or not (never before the trip started).
+        $heard = "GREATEST(COALESCE((SELECT rd.last_seen FROM ride_drivers rd WHERE rd.user_id=r.driver_id), r.started_at), r.started_at)";
+        $run("SELECT $cols, TIMESTAMPDIFF(MINUTE, $heard, NOW()) AS mins $join
               WHERE r.status='in_progress' AND r.started_at IS NOT NULL
                 AND r.started_at < DATE_SUB(NOW(), INTERVAL ? MINUTE)
-                AND COALESCE((SELECT MAX(pp.recorded_at) FROM ride_path_points pp WHERE pp.ride_id=r.id), r.started_at)
-                    < DATE_SUB(NOW(), INTERVAL ? MINUTE)
+                AND $heard < DATE_SUB(NOW(), INTERVAL ? MINUTE)
               ORDER BY r.id ASC LIMIT " . $limit, array($t['gps'], $t['gps']), function ($r) use ($t) {
             $m = intval($r['mins']);
             return rides_monitor_item('gps', $r, $m, 'critical',

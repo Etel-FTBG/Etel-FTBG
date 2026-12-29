@@ -113,6 +113,7 @@ $backup = array('stale' => false, 'hours' => null, 'sent' => 0);
 $noPush = $isCli ? (isset($argv) && in_array('push=0', $argv, true)) : (isset($_GET['push']) && $_GET['push'] === '0');
 try { if ($cs_test === 'sweep') throw new Exception('test failure in the sweep'); $swept = rides_sweep_stuck($pdo, array('limit' => 50, 'push' => true)); }
 catch (Exception $e) { $cs_errors[] = 'sweep: ' . $e->getMessage(); } catch (Throwable $e) { $cs_errors[] = 'sweep: ' . $e->getMessage(); }
+try { if (!$noPush) { require_once __DIR__ . '/lib/ride_still.php'; etel_ride_still_sweep($pdo); } } catch (Exception $e) { $cs_errors[] = 'still: ' . $e->getMessage(); } catch (Throwable $e) { $cs_errors[] = 'still: ' . $e->getMessage(); }
 try { $watch = rides_monitor_run($pdo, !$noPush); }
 catch (Exception $e) { $cs_errors[] = 'trip watch: ' . $e->getMessage(); } catch (Throwable $e) { $cs_errors[] = 'trip watch: ' . $e->getMessage(); }
 // Expire courier job offers even when nobody's screen is polling (offers are lazy otherwise).

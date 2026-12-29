@@ -49,7 +49,7 @@ function drawer() {
   var dist = d.distance_km ? fmt(d.distance_km, 1) + ' km' + (d.driven_km && Math.abs(d.driven_km - d.distance_km) >= 0.05 ? ' (driven ' + fmt(d.driven_km, 1) + ' km)' : '') : '';
   b += '<section><h3>Trip</h3>' + kv([['Rider', esc(d.rider.name || '-') + (d.rider.phone ? ' <span class="num">' + esc(mask(d.rider.phone)) + '</span>' : '') + (d.for_other && d.for_other.name ? ' <span class="ordp-dim">for ' + esc(d.for_other.name) + '</span>' : '')],
     ['Driver', d.driver ? drv + (veh ? '<br><span class="ordp-dim">' + veh + '</span>' : '') : '<span class="ordp-dim">None yet</span>'],
-    ['Route', esc(d.from || '-') + ' → ' + esc(d.to || (d.open_trip ? 'Open trip' : '-'))], ['Distance', dist ? esc(dist) : ''], ['Vehicle', esc(vname(d.vehicle))],
+    ['Route', esc(d.from || '-') + ' → ' + esc(d.to || (d.open_trip ? 'Open trip' : '-'))], ['Distance', dist ? esc(dist) : ''], ['Filled distance', d.gap_km > 0 ? esc(fmt(d.gap_km, 2) + ' km joined by a straight line (no GPS report for 1 minute or more)') : ''], ['Vehicle', esc(vname(d.vehicle))],
     ['Payment', esc(PAYM[d.pay_method] || d.pay_method || '')]]) + '</section>';
   if (d.over) b += '<div class="ordp-note bad">' + ic('alert') + '<div><b>The meter went far past the quote</b><span>Quote ETB ' + fmt(d.quote, 2) + ', charged ETB ' + fmt(d.final, 2) + '. Allowed up to ETB ' + fmt(d.limit, 2) + ' (quote + ' + esc(d.cap_pct) + '%).</span></div></div>';
   var L = d.lines || {}, m = '';

@@ -176,6 +176,7 @@ function etel_rp_extra($pdo, $id) {
             'plate' => (string) $r['plate'], 'vehicle' => (string) $r['driver_vehicle'], 'make' => (string) $r['vehicle_make'], 'color' => (string) $r['vehicle_color'], 'rating' => floatval($r['driver_avg'])) : null,
         'from' => (string) $r['pickup_address'], 'to' => (string) $r['dropoff_address'],
         'distance_km' => round(floatval($r['distance_km']), 2), 'driven_km' => round(floatval($r['traveled_km']), 2),
+        'gap_km' => isset($r['gap_km']) ? round(floatval($r['gap_km']), 2) : 0,
         'quote' => $est, 'final' => $fin, 'agreed' => $agreed, 'diff_pct' => $pct, 'over' => $isOver, 'cap_pct' => $capPct, 'limit' => $limit,
         'pay_method' => (string) $r['payment_method'], 'paid' => round(floatval($r['fare_paid']), 2),
         'promo_code' => isset($r['promo_code']) ? (string) $r['promo_code'] : '', 'promo_discount' => isset($r['promo_discount']) ? round(floatval($r['promo_discount']), 2) : 0,

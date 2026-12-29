@@ -60,6 +60,9 @@ try {
     error_log('[ETEL][trip_share] DB connect failed: ' . $e->getMessage());
     ts_reply(array('success' => false, 'message' => 'Server unavailable'), 503);
 }
+// The same clock the trip was written with (as boot.php), so the age of the position is right.
+date_default_timezone_set('Africa/Addis_Ababa');
+try { $pdo->exec("SET time_zone = '" . date('P') . "'"); } catch (Exception $e) { /* keep the server zone */ }
 
 $token = isset($_GET['t']) ? trim($_GET['t']) : '';
 if ($token === '' || !preg_match('/^[a-f0-9]{10,40}$/', $token)) {
@@ -72,6 +75,7 @@ try {
                 d.name AS driver_name,
                 rd.vehicle_plate, rd.vehicle_type, rd.vehicle_make, rd.vehicle_color,
                 rd.lat AS driver_lat, rd.lng AS driver_lng, rd.selfie_url AS driver_photo,
+                IF(rd.lat IS NULL, NULL, TIMESTAMPDIFF(SECOND, rd.last_seen, NOW())) AS position_age_seconds,
                 CASE WHEN rd.rating_count > 0 THEN ROUND(rd.rating_sum/rd.rating_count,1) ELSE 0 END AS driver_rating
          FROM rides r
          LEFT JOIN users d ON d.id = r.driver_id
@@ -109,6 +113,7 @@ ts_reply(array(
         'driver_lng'      => $r['driver_lng'] !== null ? floatval($r['driver_lng']) : null,
         'pickup_address'  => $r['pickup_address'],
         'dropoff_address' => $r['dropoff_address'],
-        'started_at'      => $r['created_at']
+        'started_at'      => $r['created_at'],
+        'position_age_seconds' => $r['position_age_seconds'] === null ? null : intval($r['position_age_seconds'])
     )
 ));

@@ -220,6 +220,7 @@ require_once __DIR__ . '/../lib/ride_statement.php';
 require_once __DIR__ . '/../lib/ride_price_offer.php';
 require_once __DIR__ . '/../lib/ride_for_other.php';
 require_once __DIR__ . '/../lib/ride_quote_cap.php';   // fare versus quote: warn the rider, cap the final fare
+require_once __DIR__ . '/../lib/ride_still.php';       // trip reliability
 
 /* True only if $url points at a file THIS user uploaded through upload.php for
    the given type: upload.php names files "<prefix><userId>_<time>_<hex>.<ext>"
@@ -1386,6 +1387,7 @@ case 'ride_status': {
                 d.name AS driver_name, d.phone AS driver_phone,
                 rd.vehicle_plate, rd.vehicle_type, rd.vehicle_make, rd.vehicle_color,
                 rd.lat AS driver_lat, rd.lng AS driver_lng,
+                IF(rd.lat IS NULL, NULL, TIMESTAMPDIFF(SECOND, rd.last_seen, NOW())) AS driver_position_age,
                 rd.selfie_url AS driver_photo,
                 CASE WHEN rd.rating_count > 0 THEN ROUND(rd.rating_sum/rd.rating_count,1) ELSE 0 END AS driver_rating
          FROM rides r
@@ -1456,6 +1458,7 @@ case 'my_active_ride': {
                 d.name AS driver_name, d.phone AS driver_phone,
                 rd.vehicle_plate, rd.vehicle_type, rd.vehicle_make, rd.vehicle_color,
                 rd.lat AS driver_lat, rd.lng AS driver_lng,
+                IF(rd.lat IS NULL, NULL, TIMESTAMPDIFF(SECOND, rd.last_seen, NOW())) AS driver_position_age,
                 rd.selfie_url AS driver_photo,
                 CASE WHEN rd.rating_count > 0 THEN ROUND(rd.rating_sum/rd.rating_count,1) ELSE 0 END AS driver_rating
          FROM rides r
@@ -2310,6 +2313,7 @@ case 'driver_update_location': {
                 // the two zones differ on this host (same bug already fixed
                 // for wait_started_at), which inflated the plausible-distance
                 // ceiling to hundreds of km and disabled the glitch guard.
+                etel_ride_gap_note($pdo, $r['id'], $add, isset($prev['secs']) ? $prev['secs'] : null);
                 $refMoves = $isFirstPoint || $add > 0 || ($d !== null && $d >= $maxPlausibleKm);
                 if ($refMoves) {
                     $pdo->prepare("UPDATE rides SET last_lat=?, last_lng=?, last_location_at=?, traveled_km=? WHERE id=?")
@@ -2361,6 +2365,10 @@ case 'driver_update_location': {
             }
         }
     } catch (Exception $e) { error_log('[ETEL][meter] ' . $e->getMessage()); }
+    if ($meter) {   // parked on a trip: ask once whether it is finished
+        try { require_once __DIR__ . '/../push.php'; etel_ride_still_push($pdo, $meter['ride_id']); }
+        catch (Exception $e) { error_log('[ETEL][still] ' . $e->getMessage()); }
+    }
     ok(array('updated' => true, 'meter' => $meter));
     break;
 }
@@ -3769,6 +3777,14 @@ case 'driver_toggle_wait': {
         'wait_cap_minutes'    => rides_wait_cap_minutes($pdo),
         'meter_fare'          => $fareCalc['fare'],
     ));
+    break;
+}
+
+case 'driver_trip_still_waiting': {
+    $rid = isset($body['ride_id']) ? intval($body['ride_id']) : 0;
+    if (!$rid) fail('ride_id is required');
+    if (!etel_ride_still_quiet($pdo, $rid, $u['id'])) fail('Ride not found or not in progress', 404);
+    ok(array('quiet_minutes' => ETEL_RIDE_STILL_QUIET_MIN));
     break;
 }
 
