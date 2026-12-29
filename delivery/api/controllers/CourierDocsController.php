@@ -49,7 +49,10 @@ case 'courier_docs_save': {
     $T = function ($k, $max) use ($body) { return isset($body[$k]) ? mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', (string)$body[$k])), 0, $max) : null; };
     $types = etel_courier_id_types();
     $idType = $T('id_type', 20);
-    if ($idType !== null && $idType !== '') { if (!isset($types[$idType])) fail('Choose the kind of ID'); $set[] = 'id_type = ?'; $val[] = $idType; }
+    $had = etel_courier_details_get($pdo, $uid);
+    $hadType = $had && !empty($had['id_type']) ? (string) $had['id_type'] : '';
+    if ($idType !== null && $idType !== '') { if (!isset($types[$idType]) || !etel_cdoc_id_claim_ok($idType, $hadType)) fail('Choose the kind of ID'); $set[] = 'id_type = ?'; $val[] = $idType; }
+    if ($hadType === 'etelid' && ($idType === null || $idType === '' || $idType === 'etelid')) unset($body['id_number']);   // the number came from Etel-ID
     foreach (array('id_number' => 60, 'licence_number' => 60, 'emergency_name' => 100, 'emergency_phone' => 30, 'address' => 200) as $k => $max) {
         $v = $T($k, $max);
         if ($v !== null && $v !== '') { $set[] = $k . ' = ?'; $val[] = $v; }

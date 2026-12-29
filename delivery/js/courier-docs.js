@@ -63,7 +63,8 @@ function css() {
     '#cdf input:not([type=file]),#cdf select{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#1d1a31;color:#fff;font-size:15px}' +
     '.cdf-up{width:100%;padding:12px;border-radius:10px;border:1px dashed rgba(255,255,255,.4);background:transparent;color:#fff;font-size:14px;cursor:pointer}' +
     '.cdf-go{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#D4AF37,#8B7230);color:#1c1500;font-weight:700;font-size:16px;cursor:pointer;margin-top:8px}' +
-    '.cdf-x{width:100%;padding:12px;margin-top:8px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:transparent;color:inherit;font-size:14px;cursor:pointer}#cdf-msg{margin:10px 0 0;font-size:13px;color:#ffb4bc;min-height:18px}';
+    '.cdf-x{width:100%;padding:12px;margin-top:8px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:transparent;color:inherit;font-size:14px;cursor:pointer}#cdf-msg{margin:10px 0 0;font-size:13px;color:#ffb4bc;min-height:18px}' +
+    '#cdf h2,#cdf h3{color:#F2CC6B!important;-webkit-text-fill-color:#F2CC6B}#cdf p,#cdf .cdf-l,#cdf .cdf-x{color:#f4efe0!important;-webkit-text-fill-color:#f4efe0}';
   document.head.appendChild(s);
 }
 function readTexts() { var o = {}; Array.prototype.forEach.call(document.querySelectorAll('#cdf [data-t]'), function (i) { o[i.getAttribute('data-t')] = i.value; UP['t_' + i.getAttribute('data-t')] = i.value; }); return o; }
@@ -74,11 +75,15 @@ function openForm() {
   if (old) readTexts();
   var el = old || document.createElement('div'); el.id = 'cdf'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   var types = D.id_types || {}, cur = (UP.t_id_type != null) ? UP.t_id_type : (D.text.id_type || 'national_id');
-  var opts = Object.keys(types).map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(types[k]) + '</option>'; }).join('');
+  /* 'etelid': the Fayda is on file in their Etel-ID (only the server sets it): nothing to send, unless the admin asked for a fix */
+  var onFile = D.text.id_type === 'etelid' && fixItems().indexOf('id') < 0;
+  if (cur === 'etelid') cur = 'national_id';
+  var opts = Object.keys(types).filter(function (k) { return k !== 'etelid'; }).map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(types[k]) + '</option>'; }).join('');
   var h = '<div class="in"><h2>Your documents</h2><p>Send clear photos. An ETEL admin checks them before you can start work. Your details are private.</p>';
   if (D.fix && D.fix.status === 'open') h += '<p style="color:#ffce54"><b>The admin asked you to fix:</b> ' + esc(names(D.fix.items).join(', ')) + '.' + (D.fix.note ? ' ' + esc(D.fix.note) : '') + '</p>';
-  h += '<h3>Identity</h3><label class="cdf-f' + (fixItems().indexOf('id') >= 0 ? ' fx' : '') + '"><span class="cdf-l">Kind of ID</span><select data-t="id_type">' + opts + '</select></label>' +
-    textField('id_number', 'ID number', 'ID number', 'id') + photoField('id_photo_url', 'ID photo', 'Take a photo of your ID', 'courier_id', 'id') +
+  h += '<h3>Identity</h3>' + (onFile ? '<p>✓ Your Fayda ID is on file in your Etel-ID. Nothing to send.</p>' :
+    '<label class="cdf-f' + (fixItems().indexOf('id') >= 0 ? ' fx' : '') + '"><span class="cdf-l">Kind of ID</span><select data-t="id_type">' + opts + '</select></label>' +
+    textField('id_number', 'ID number', 'ID number', 'id') + photoField('id_photo_url', 'ID photo', 'Take a photo of your ID', 'courier_id', 'id')) +
     photoField('selfie_url', 'Selfie (your face)', 'Take a selfie', 'courier_selfie', 'selfie');
   if (D.needs_licence) h += '<h3>Driving licence</h3>' + textField('licence_number', 'Licence number', 'Licence number', 'licence') + photoField('licence_photo_url', 'Licence photo', 'Photo of your licence', 'courier_licence', 'licence');
   if (D.needs_plate || D.needs_vehicle_photos) h += '<h3>Vehicle</h3>';
