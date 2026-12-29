@@ -609,6 +609,8 @@ function rides_complete_and_pay($pdo, $rideId, $driverId, $fare, $paymentMethod,
             rides_incentives_after_complete($pdo, $rideId, $driverId);
         } catch (Exception $e) { error_log('[ETEL][incentives] ride ' . $rideId . ': ' . $e->getMessage()); }
     }
+    /* Ride message by SMS (lib/ride_sms.php): off until an admin turns it on; once per ride; never throws. After the money is settled. */
+    try { require_once __DIR__ . '/ride_sms.php'; etel_ride_sms_event($pdo, $rideId, 'finished'); } catch (Exception $e) { /* the text is best effort */ }
     return true;
 }
 }

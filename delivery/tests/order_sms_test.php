@@ -76,7 +76,7 @@ $base = __DIR__ . '/../api/';
 $notify = file_get_contents($base . 'lib/order_notify.php'); $ctl = file_get_contents($base . 'controllers/OrderSmsController.php'); $boot = file_get_contents($base . 'boot.php');
 t('every order change reaches the SMS through etel_notify_order_status', strpos($notify, "order_sms.php") !== false && strpos($notify, 'etel_order_sms_for_order(') !== false);
 t('the SMS hook is wrapped so it can never break an order', preg_match('/try \{\s*require_once __DIR__ \. \'\/order_sms\.php\';.*?\} catch \(Exception \$e\)/s', $notify) === 1);
-t('both admin actions need settings.manage', substr_count($ctl, "require_admin(\$pdo, 'settings.manage')") === 2);
+t('every admin action (order and ride) needs settings.manage', substr_count($ctl, "require_admin(\$pdo, 'settings.manage')") === 4);
 t('both admin actions are routed in boot.php', strpos($boot, "case 'admin_get_order_sms': case 'admin_save_order_sms':") !== false);
 t('nothing logs a phone number or a message text', !preg_match('/error_log\([^;]*(phone|\$text|\$key)/i', file_get_contents($base . 'lib/order_sms.php') . $ctl));
 t('a customer can switch it off (allowed in customer_update_settings, shown in the app)', strpos(file_get_contents($base . 'controllers/OrderController.php'), "'notif_order_sms'") !== false && strpos(file_get_contents(__DIR__ . '/../js/customer-sms-switch.js'), 'notif_order_sms') !== false && strpos(file_get_contents(__DIR__ . '/../customer.html'), 'js/customer-sms-switch.js') !== false);
