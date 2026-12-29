@@ -41,7 +41,9 @@ case 'admin_get_ride_fare_rules': {
         if ($sv !== false && $sv !== null && $sv !== '') $surge = floatval($sv);
     } catch (Exception $e) { /* table may not exist yet - default stands */ }
     require_once __DIR__ . '/../lib/ride_open_alert.php';   /* audit I3: the open-trip fare alert level (owner setting) */
-    ok(array('rules' => $rules, 'ride_surge_multiplier' => $surge, 'open_alert_etb' => rides_open_alert_level($pdo), 'open_alert_default' => rides_open_alert_default()));
+    require_once __DIR__ . '/../lib/ride_fare.php';
+    require_once __DIR__ . '/../lib/ride_quote_cap.php';
+    ok(array('rules' => $rules, 'ride_surge_multiplier' => $surge, 'quote_cap_pct' => rides_quote_cap_pct($pdo), 'open_alert_etb' => rides_open_alert_level($pdo), 'open_alert_default' => rides_open_alert_default()));
     break;
 }
 
