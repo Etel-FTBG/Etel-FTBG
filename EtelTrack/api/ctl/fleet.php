@@ -6,18 +6,29 @@
 require_once __DIR__ . '/../lib/demo.php';
 require_once __DIR__ . '/../lib/report.php';
 require_once __DIR__ . '/../lib/system.php';
+require_once __DIR__ . '/../lib/care.php';
+require_once __DIR__ . '/profile.php';
 
 function trk_vtypes() { return array('car', 'bus', 'truck', 'ambulance', 'motorbike', 'other'); }
 
 function act_fleet_live($u) {
+    trk_ensure_profile();
     if (trk_demo_running()) { trk_demo_tick(); }
     trk_check_offline();
     $sc = trk_scope_sql($u, 'agency_id');
     $rows = q_all('SELECT * FROM trk_vehicles WHERE active = 1 AND ' . $sc[0] . ' ORDER BY plate', $sc[1]);
     $out = array();
     $sum = array('total' => 0, 'moving' => 0, 'idle' => 0, 'parked' => 0, 'offline' => 0, 'never' => 0);
+    // Agency names, and which of MY vehicles have an emergency that nobody has taken yet
+    $ag = array();
+    foreach (q_all('SELECT id, name FROM trk_agencies') as $a) { $ag[(int)$a['id']] = $a['name']; }
+    $sos = array();
+    $ss = trk_scope_sql($u, 'v.agency_id');
+    foreach (q_all("SELECT DISTINCT a.vehicle_id FROM trk_alerts a JOIN trk_vehicles v ON v.id = a.vehicle_id WHERE a.type = 'sos' AND a.ack_ts = 0 AND " . $ss[0], $ss[1]) as $x) { $sos[(int)$x['vehicle_id']] = 1; }
     foreach ($rows as $v) {
         $p = trk_public_vehicle($v);
+        $p['agency'] = isset($ag[(int)$v['agency_id']]) ? $ag[(int)$v['agency_id']] : '';
+        $p['sos'] = isset($sos[(int)$v['id']]) ? 1 : 0;
         $out[] = $p;
         $sum['total']++;
         $sum[$p['status']]++;
@@ -43,11 +54,20 @@ function act_vehicle_get($u) {
     $dayStart = strtotime('today');
     $st = trk_trip_stats(trk_positions($v['id'], $dayStart, 2147483647));
     unset($st['stops']);
+    $st['trips'] = count(trk_trips_from_rows(trk_positions($v['id'], $dayStart, 2147483647), time()));
+    // Driver's licence and the vehicle's papers, as words the card can show ('none' = no date recorded)
+    $driver = null;
+    if (isset($v['driver_id']) && (int)$v['driver_id'] > 0) {
+        $d = q_one('SELECT license_expiry FROM trk_drivers WHERE id = ?', array((int)$v['driver_id']));
+        if ($d) { $driver = array('license' => trk_doc_status($d['license_expiry'])); }
+    }
+    $papers = array();
+    foreach (q_all("SELECT expiry FROM trk_documents WHERE owner_type = 'vehicle' AND owner_id = ? AND expiry > 0", array((int)$v['id'])) as $x) { $papers[] = trk_doc_status($x['expiry']); }
     $alerts = q_all('SELECT id, type, severity, message, ts, ack_ts FROM trk_alerts WHERE vehicle_id = ? ORDER BY ts DESC LIMIT 8', array((int)$v['id']));
     $trail = q_all('SELECT lat, lng FROM trk_positions WHERE vehicle_id = ? AND ts >= ? ORDER BY ts', array((int)$v['id'], time() - 1800));
     $tr = array();
     foreach (trk_downsample($trail, 150) as $t) { $tr[] = array((float)$t['lat'], (float)$t['lng']); }
-    ok(array('vehicle' => trk_public_vehicle($v), 'today' => $st, 'alerts' => $alerts, 'trail' => $tr));
+    ok(array('driver' => $driver, 'papers' => $papers ? trk_worst($papers) : 'none', 'vehicle' => trk_public_vehicle($v), 'today' => $st, 'alerts' => $alerts, 'trail' => $tr));
 }
 
 function act_vehicle_save($u) {

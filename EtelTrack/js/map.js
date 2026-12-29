@@ -41,10 +41,10 @@
     icon: function (v, selected) {
       var st = TRK.STATUS[v.status] || TRK.STATUS.never;
       var moving = v.status === 'moving';
-      var html = '<div class="vm ' + v.status + (selected ? ' sel' : '') + '" style="--c:' + st.color + ';--rot:' + (v.heading || 0) + 'deg">' +
-        (selected ? '<span class="halo"></span>' : '') + (moving ? '<span class="pulse"></span>' : '') +
+      var html = '<div class="vm ' + v.status + (selected ? ' sel' : '') + (v.sos ? ' sos' : '') + '" style="--c:' + st.color + ';--rot:' + (v.heading || 0) + 'deg">' +
+        (v.sos ? '<span class="alarm"></span>' : (selected ? '<span class="halo"></span>' : '')) + (moving ? '<span class="pulse"></span>' : '') +
         '<div class="veh">' + (window.TRK_VEH ? TRK_VEH.svg(v.vtype) : '') + '</div>' +
-        '<span class="lbl">' + TRK.esc(v.plate) + '</span></div>';
+        '<span class="lbl">' + (v.sos ? TRK.esc(TRK.t('Emergency')) + ' · ' : '') + TRK.esc(v.plate) + '</span></div>';
       return L.divIcon({ html: html, className: '', iconSize: [64, 64], iconAnchor: [32, 32] });
     },
     // Colour of a speed on the green-amber-red scale (0 to limit*1.3)

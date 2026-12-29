@@ -17,7 +17,12 @@
     'Stops': 'ማቆሚያዎች', 'Drivers': 'ሹፌሮች', 'Add driver': 'ሹፌር ጨምር', 'Documents': 'ሰነዶች', 'Profile': 'መገለጫ', 'Licence': 'መንጃ ፈቃድ', 'Sign in with EtelID': 'በኢተል መታወቂያ ግባ', 'Sign in with email': 'በኢሜይል ግባ', 'Moving time': 'የእንቅስቃሴ ጊዜ', 'Notifications': 'ማሳወቂያዎች', 'Language': 'ቋንቋ', 'Theme': 'ገጽታ', 'Map': 'ካርታ', 'Satellite': 'ሳተላይት',
     'Fleet': 'መኪኖች', 'Manage': 'አስተዳደር', 'More': 'ተጨማሪ', 'Manage vehicles': 'ተሽከርካሪዎችን አስተዳድር', 'My alerts': 'የእኔ ማንቂያዎች', 'My security': 'የእኔ ደህንነት',
     'Integrations': 'ግንኙነቶች', 'Install app': 'መተግበሪያውን ጫን', 'Light': 'ብርሃን', 'Dark': 'ጨለማ', 'active': 'ንቁ', 'Off': 'ጠፍቷል', 'On': 'በርቷል', 'Two-step login': 'ባለ ሁለት ደረጃ መግቢያ',
-    'No signal yet': 'እስካሁን ምልክት የለም', 'No vehicles here yet.': 'እስካሁን ተሽከርካሪ የለም።', 'never': 'ፈጽሞ',
+    'No signal yet': 'እስካሁን ምልክት የለም', 'Engine on': 'ሞተር በርቷል', 'Emergency': 'ድንገተኛ', 'Emergency button pressed': 'የድንገተኛ ቁልፍ ተጭኗል', 'All': 'ሁሉም', 'limit': 'ገደብ',
+    'trips': 'ጉዞዎች', 'score': 'ነጥብ', 'Fastest today': 'ዛሬ ከፍተኛ ፍጥነት', 'No driver': 'ሹፌር የለም', 'Licence OK': 'መንጃ ፈቃድ ደህና', 'Licence ends soon': 'መንጃ ፈቃዱ ሊያበቃ ነው', 'Licence ended': 'መንጃ ፈቃዱ አብቅቷል', 'No licence date': 'የፈቃድ ቀን አልተመዘገበም',
+    'Papers OK': 'ሰነዶች ደህና', 'A paper ends soon': 'አንድ ሰነድ ሊያበቃ ነው', 'A paper has ended': 'አንድ ሰነድ አብቅቷል', 'Call driver': 'ለሹፌሩ ደውል', 'Following': 'በመከተል ላይ', 'Share': 'አጋራ', 'Details': 'ዝርዝር',
+    'Recent alerts': 'የቅርብ ማንቂያዎች', 'vehicles close together': 'ተሽከርካሪዎች በቅርበት', 'Show list': 'ዝርዝሩን አሳይ', 'Hide list': 'ዝርዝሩን ደብቅ', 'Back': 'ተመለስ', 'Close': 'ዝጋ',
+    'Plate, name or driver': 'ሰሌዳ፣ ስም ወይም ሹፌር', 'min': 'ደቂቃ', 'h': 'ሰዓት', 'd': 'ቀን', 'Nothing found.': 'ምንም አልተገኘም።', 'Add a vehicle': 'ተሽከርካሪ ጨምር',
+    'now': 'አሁን', 's': 'ሰከንድ', 'DEMO: these vehicles are simulated.': 'ማሳያ፦ እነዚህ ተሽከርካሪዎች የተመሰሉ ናቸው።', 'No vehicles here yet.': 'እስካሁን ተሽከርካሪ የለም።', 'never': 'ፈጽሞ',
     'Messages: not being sent': 'መልዕክቶች፦ እየተላኩ አይደለም', 'Messages: some are failing': 'መልዕክቶች፦ አንዳንዶቹ አልተላኩም', 'Messages: job running': 'መልዕክቶች፦ ስራው እየሠራ ነው',
     'No backup for 36 hours': 'ለ36 ሰዓታት ምትኬ የለም', 'Backup': 'ምትኬ',
     'System check': 'የስርዓት ምርመራ', 'Every-minute job: last run': 'በየደቂቃው የሚሠራው ስራ፦ መጨረሻ የሠራበት', 'Last good backup': 'መጨረሻ የተሳካ ምትኬ',
@@ -53,13 +58,15 @@
   TRK.$ = function (sel, root) { return (root || document).querySelector(sel); };
   TRK.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   TRK.ago = function (ts) {
-    if (!ts) { return 'never'; }
+    var t = TRK.t;
+    if (!ts) { return t('never'); }
     var s = Math.max(0, Math.floor(Date.now() / 1000) - ts);
-    if (s < 10) { return 'now'; }
-    if (s < 60) { return s + 's ago'; }
-    if (s < 3600) { return Math.floor(s / 60) + ' min ago'; }
-    if (s < 86400) { return Math.floor(s / 3600) + ' h ago'; }
-    return Math.floor(s / 86400) + ' d ago';
+    var ago = function (n, unit) { return lang === 'am' ? 'ከ' + n + ' ' + t(unit) + ' በፊት' : n + ' ' + unit + ' ago'; };
+    if (s < 10) { return t('now'); }
+    if (s < 60) { return ago(s, 's'); }
+    if (s < 3600) { return ago(Math.floor(s / 60), 'min'); }
+    if (s < 86400) { return ago(Math.floor(s / 3600), 'h'); }
+    return ago(Math.floor(s / 86400), 'd');
   };
   TRK.pad = function (n) { return (n < 10 ? '0' : '') + n; };
   TRK.hm = function (ts) { var d = new Date(ts * 1000); return TRK.pad(d.getHours()) + ':' + TRK.pad(d.getMinutes()); };
@@ -89,7 +96,7 @@
     return TRK.user && lv[TRK.user.role] >= lv[role];
   };
   TRK.STATUS = {
-    moving: { label: 'Moving', color: '#0F7552', text: 'var(--green)' }, idle: { label: 'Idle', color: '#C98A00', text: 'var(--amber)' },
+    moving: { label: 'Moving', color: '#0F7552', text: 'var(--green)' }, idle: { label: 'Engine on', color: '#C98A00', text: 'var(--amber)' },
     parked: { label: 'Parked', color: '#1E4FA8', text: 'var(--blue)' }, offline: { label: 'Offline', color: '#7A8296', text: 'var(--muted)' },
     never: { label: 'No signal yet', color: '#8A94A6', text: 'var(--muted)' }
   };
@@ -132,6 +139,7 @@
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
     menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    back: '<path d="M15 6l-6 6 6 6"/>',
     car: '<path d="M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>', chev: '<path d="M9 6l6 6-6 6"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', check: '<path d="M20 6L9 17l-5-5"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
   };

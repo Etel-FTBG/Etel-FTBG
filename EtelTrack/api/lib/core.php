@@ -213,6 +213,8 @@ function trk_public_vehicle($v) {
         'lat' => $v['last_ts'] ? (float)$v['last_lat'] : null, 'lng' => $v['last_ts'] ? (float)$v['last_lng'] : null,
         'speed' => (float)$v['last_speed'], 'heading' => (int)$v['last_heading'],
         'ign' => (int)$v['last_ign'], 'bat' => (int)$v['last_bat'], 'last_ts' => (int)$v['last_ts'],
-        'status' => trk_vehicle_status($v)
+        'status' => trk_vehicle_status($v),
+        // only for parked and engine-on: since when (0 = not known)
+        'since' => in_array(trk_vehicle_status($v), array('idle', 'parked'), true) && isset($v['state_ts']) ? (int)$v['state_ts'] : 0
     );
 }

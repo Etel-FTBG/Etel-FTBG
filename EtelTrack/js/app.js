@@ -150,6 +150,7 @@
       if (!r.success) { return; }
       TRK.fleet = r.data;
       TRK.system(r.data.system);
+      $('#demo-bar').textContent = t('DEMO: these vehicles are simulated.');
       $('#demo-bar').classList.toggle('hidden', !r.data.demo);
       $('#setup-bar').textContent = t('setup.html is still on the server. Delete it in cPanel File Manager.');
       $('#setup-bar').classList.toggle('hidden', !r.data.setup_file);

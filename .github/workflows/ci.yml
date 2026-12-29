@@ -47,6 +47,7 @@ jobs:
           node EtelTrack/tests/api_tr0a_test.js
           node EtelTrack/tests/api_tr0b_test.js
           node EtelTrack/tests/api_tr1_test.js
+          node EtelTrack/tests/api_tr2_test.js
           node EtelTrack/tests/api_late_alert_test.js
       - name: Tracker sketch check (not a test of real hardware)
         run: node EtelTrack/tools/sketch_check/run.js
