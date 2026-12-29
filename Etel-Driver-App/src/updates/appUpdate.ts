@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+import * as Updates from 'expo-updates';
 import { SITE_ORIGIN } from '../hub/apps';
 import {
   installerSupported,
@@ -38,6 +39,8 @@ export interface AppUpdateState {
 }
 
 const BASE = SITE_ORIGIN + '/app/';
+// The channel is part of the installed build: "production" is the Google Play build, which Play updates by itself.
+const fromPlay = () => Updates.channel === 'production';
 let state: AppUpdateState = { phase: 'none', info: null, received: 0, total: 0, speed: 0, message: '' };
 let apkPath = '';
 let lastCheck = 0;
@@ -64,7 +67,7 @@ export const currentBuild = () => ({ code: installedVersionCode(), name: install
 
 // Looks for a newer APK. Quiet when there is none, the file is missing, or the phone is offline.
 export async function checkAppUpdate(force = false): Promise<void> {
-  if (!installerSupported) return;
+  if (!installerSupported || fromPlay()) return;
   if (state.phase !== 'none' && state.phase !== 'available') return;
   if (!force && Date.now() - lastCheck < 10 * 60 * 1000) return;
   lastCheck = Date.now();

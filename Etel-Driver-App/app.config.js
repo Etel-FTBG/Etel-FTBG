@@ -2,11 +2,17 @@ require('dotenv').config();
 
 const base = require('./app.base.json').expo;
 
+// The "production" build is the one for Google Play (PLAY_STORE.md). Play does not allow an app that installs its own updates,
+// so that build loses the permission to install apps (src/updates/appUpdate.ts also never offers an APK there).
+const play = process.env.EAS_BUILD_PROFILE === 'production';
+const blocked = base.android.blockedPermissions.concat(play ? ['android.permission.REQUEST_INSTALL_PACKAGES'] : []);
+
 module.exports = {
   expo: {
     ...base,
     android: {
       ...base.android,
+      blockedPermissions: blocked,
       config: {
         googleMaps: {
           apiKey: process.env.GOOGLE_MAPS_API_KEY || '',

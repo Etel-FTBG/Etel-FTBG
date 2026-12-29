@@ -3,6 +3,16 @@
 The Play Store takes an **app bundle (.aab)**, not the APK. The `production` build profile already makes one, signed by
 Expo (EAS) with a key it keeps for you. Version codes go up by themselves (`autoIncrement`).
 
+## The Play build does not update itself
+Google Play forbids it. The `production` build has no permission to install apps and never shows the "New ETEL version" card
+(`app.config.js`, `src/updates/appUpdate.ts`). The APK on our website keeps its own updater.
+
+## Things Google may refuse (read before you submit)
+- The app asks **every** account for all 7 permissions before it opens, also customers (background location, display over other
+  apps, camera). Play usually refuses an app that demands permissions a person does not need. If it does, the Play build would
+  have to ask a customer only for what they use. That is a decision for the owner.
+- "Display over other apps" and background location need the declarations and video below.
+
 ## Building the bundle
 Expo website > Workflows > Run workflow > **Android production bundle (Google Play)**. It is manual only (it never starts by itself), so it uses build time only when you press it. Download the .aab from the build page, then upload it in Play Console. The same can be done from a computer with `npx eas-cli build -p android --profile production`.
 
@@ -30,7 +40,7 @@ Expo website > Workflows > Run workflow > **Android production bundle (Google Pl
   Expect a review of several days; submit it early.
 - **Background location disclosure**: before the system dialog the app shows its own screen (title "ETEL uses your location in the background", with Agree and Not now). Film this screen in the declaration video.
 - **Battery**: the restricted `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission was removed. The app opens the phone's battery list and the person picks "Don't optimise" for ETEL. Do not declare that permission in the console.
-- **Account deletion**: in the app, Profile > Privacy and account > Delete my account (a request that reaches Admin Support); web page `delete-account.html`.
+- **Account deletion**: in the app, Account > Delete my account (a request that reaches Admin Support); web page `delete-account.html`.
 - **"Display over other apps" (SYSTEM_ALERT_WINDOW)**: used for the golden ETEL light that shows while a driver is
   online inside other apps. If Google objects, remove the permission and the overlay module and ship without it.
 - **App access**: give reviewers a test driver login (phone and password), since most screens need an account.
