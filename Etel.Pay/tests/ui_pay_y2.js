@@ -58,10 +58,10 @@ const TX = [
     t('a name with tags is shown as plain text' + id, rows.length === 5 && rows[0].includes('<b>M</b>'));
     t('top-up notice still shows' + id, await pg.locator('#tu-alerts .tu-alert').count() === 1);
     t('no sideways scroll' + id, await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
-    t('touch targets 44px' + id, await pg.evaluate(() => ['.act', '#bal-eye', '.ep-nav a', '.svc a', '#avatar-btn'].every(s => { const l = document.querySelectorAll(s); return l.length && Array.from(l).every(e => { const r = e.getBoundingClientRect(); return r.width >= 43.5 && r.height >= 43.5; }); })));
+    t('touch targets 44px' + id, await pg.evaluate(() => (window.innerWidth > 1000 ? ['.act', '#bal-eye', '.ed-side nav a', '.svc a', '.ed-side #ep-theme-btn'] : ['.act', '#bal-eye', '.ep-nav a', '.svc a', '#avatar-btn']).every(s => { const l = document.querySelectorAll(s); return l.length && Array.from(l).every(e => { const r = e.getBoundingClientRect(); return r.width >= 43.5 && r.height >= 43.5; }); })));
     t('nothing under 13px' + id, await pg.evaluate(() => { const l = Array.from(document.querySelectorAll('.home *, .ep-nav *')).filter(e => e.childElementCount === 0 && e.textContent.trim() && e.getBoundingClientRect().width && !e.closest('#etel-lang-btn')); return l.length > 10 && l.every(e => parseFloat(getComputedStyle(e).fontSize) >= 13); }));
-    t('no floating round buttons' + id, !(await box(pg, '#etel-help-fab')) && !(await box(pg, '#etelai-bubble')) && !(await box(pg, '#ep-theme-btn')) && !!(await box(pg, '#hd-apps #etel-apps-btn')));
-    const nav = await box(pg, '.ep-nav'), card = await box(pg, '.bal');
+    t('no floating round buttons' + id, !(await box(pg, '#etel-help-fab')) && !(await box(pg, '#etelai-bubble')) && !!(await box(pg, '#ep-theme-btn')) === (w > 1000) && (w <= 1000 || !!(await box(pg, '.ed-side #ep-theme-btn'))) && !!(await box(pg, '#hd-apps #etel-apps-btn')));
+    const nav = await box(pg, w > 1000 ? '.ed-side' : '.ep-nav'), card = await box(pg, '.bal');
     if (w > 1000) t('computer: menu on the left' + id, !!nav && !!card && nav.r <= card.l);
     else t('phone: menu at the bottom, card and actions on the first screen' + id, !!nav && nav.b >= 843 && !!(await box(pg, '.acts')) && (await box(pg, '.acts')).b < nav.t);
     if (SHOTS) await pg.screenshot({ path: `${SHOTS}/wallet-${w}-${theme}-${lang}.png` });

@@ -106,6 +106,7 @@
     $('pinpart').hidden = hasPin === false; $('newpin').hidden = hasPin !== false;
     pin = ''; say('pin-err', ''); dots();
     $('sheet').hidden = false;
+    var box = $('sheet').firstElementChild; box.tabIndex = -1; box.focus();   // so a computer keyboard types the PIN
   }
   function close() { if (sending) return; pin = ''; $('sheet').hidden = true; }
   function busy(on) { sending = on; $('pay-spin').hidden = !on; $('sheet-x').disabled = on; dots(); }

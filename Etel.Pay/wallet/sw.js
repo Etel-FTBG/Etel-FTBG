@@ -6,7 +6,7 @@
  *   Navigation          → Network-first → offline.html fallback
  */
 
-const CACHE     = 'etelpay-v42';   // bumped: Y7 (Limits and safety)
+const CACHE     = 'etelpay-v43';   // bumped: Y8 (computer layout)
 //   // bumped: PIN prompt + escaping in core.js/api.js, on top of the theme files
 const PRECACHE  = [
   './login',
@@ -24,6 +24,8 @@ const PRECACHE  = [
   './js/history.js',
   './js/receipt.js',
   './js/safety.js',
+  './js/ep-desktop.js',
+  './css/ep-desktop.css',
   './css/ep-safety.css',
   './css/ep-history.css',
   './js/pin-sheet.js',

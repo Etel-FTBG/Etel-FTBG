@@ -1,0 +1,32 @@
+/* ETEL Pay on a computer (1024px and wider): a side menu and two columns. Phones are not changed. Built by js/ep-desktop.js. */
+.ed-side { display: none; }
+@media (min-width: 1024px) {
+  html.ed body.ep2 { padding-left: 248px; }
+  html.ed .ep-nav, html.ed .send .hd-back, html.ed .hd-av { display: none; }
+  .ed-side { position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; width: 248px; display: flex; flex-direction: column; gap: 4px; padding: 20px 12px; overflow-y: auto; background: var(--s); border-right: 1px solid var(--b); }
+  .ed-brand { font-size: 20px; font-weight: 800; padding: 0 14px 14px; }
+  .ed-brand span { color: var(--gt); }
+  .ed-side nav { display: flex; flex-direction: column; gap: 4px; }
+  .ep2 .ed-side nav a, .ep2 .ed-help { display: flex; align-items: center; gap: 12px; min-height: var(--tap); padding: 0 14px; border-radius: 12px; font-size: 16px; color: var(--t3); text-decoration: none; }
+  .ep2 .ed-side nav a.on { background: var(--tint); color: var(--gt); font-weight: 700; }
+  .ep2 .ed-side nav a:hover, .ep2 .ed-help:hover { background: var(--bg); }
+  .ed-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; }
+  .ed-side #ep-theme-pop { left: 0; bottom: 52px; }
+
+  html.ed .send { max-width: 960px; margin: 0 auto; padding: 20px 32px 32px; }
+  html.ed .home { max-width: 1100px; margin: 0 auto; padding: 20px 32px 32px; }
+  html.ed .hd-who h1 { font-size: 24px; }
+  html.ed .help { display: none; }
+  html.ed .cols { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); }
+  .ed-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 8px; }
+  .ed-cols > div { min-width: 0; }
+  .ed-cols.narrow { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
+  .ed-cols > div > :first-child { margin-top: 0; }
+  .ed-cols .sums { grid-template-columns: 1fr; }
+  .ed-cols .chips { flex-wrap: wrap; }
+  .ed-cols .day:first-child { margin-top: 0; }
+  html.ed[data-page="qr"] .tabs, html.ed[data-page="qr"] #tab-scan { max-width: 460px; }
+  html.ed[data-page="history"] #receipt { justify-content: flex-end; align-items: stretch; }
+  html.ed[data-page="history"] #receipt .sheet { max-height: none; height: 100%; border-radius: 24px 0 0 24px; padding-top: 20px; }
+}
+@media print { .ed-side { display: none !important; } html.ed body.ep2 { padding-left: 0; } }
