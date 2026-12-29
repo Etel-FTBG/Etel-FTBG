@@ -130,15 +130,31 @@ export function canGoOnline(role: EtelRole | undefined): boolean {
 
 const ALL_KEYS = ['etel_token', 'etel_user', 'etel_courier', 'etel_service_giver', 'etel_sso'];
 
+// Admin pages keep their OWN sign-in, under their own names, so the app never overwrites it and the admin idle rule (15 minutes)
+// applies to it alone. It is forgotten when the app is signed out or another account signs in.
+const ADMIN_PAGE = `(/^(admin|staff)\\.etel\\.et$/.test(location.hostname)||/\\/admin([-.][^\\/]*)?$/.test(location.pathname))`;
+const OWN_KEYS = ['etel_token', 'etel_user', 'etel_last_active', 'etel_last_active_tok'];
+const forgetAdmin = OWN_KEYS.map((k) => `localStorage.removeItem('${k}__admin');`).join('');
+const OWN_STORAGE =
+  `var P=Storage.prototype,own=${JSON.stringify(OWN_KEYS)},n=function(s,k){return s===localStorage&&own.indexOf(k)>=0?k+'__admin':k;};` +
+  `['getItem','setItem','removeItem'].forEach(function(f){var o=P[f];P[f]=function(k,v){return f==='setItem'?o.call(this,n(this,k),v):o.call(this,n(this,k));};});`;
+
 // Runs inside each web app before it loads: puts the hub login where the web app looks for it, or clears the old
 // one after the hub signed out.
 export function sessionJs(s: HubSession | null): string {
   if (!s) {
-    return `(function(){try{${ALL_KEYS.map((k) => `localStorage.removeItem('${k}');`).join('')}}catch(e){}})();true;`;
+    return `(function(){try{${ALL_KEYS.map((k) => `localStorage.removeItem('${k}');`).join('')}${forgetAdmin}}catch(e){}})();true;`;
   }
   const user = JSON.stringify({ id: s.id, name: s.name, phone: s.phone, role: s.role });
   return (
     `(function(){try{` +
+    // An admin is also sent to the general login page (after a sign-out): that one must not get the app sign-in either, or it
+    // jumps straight back to Admin, which sends them out again.
+    `var admin=typeof location!=='undefined'&&(${ADMIN_PAGE}${s.role === 'admin' ? '||/\\/login(\\.html)?$/.test(location.pathname)' : ''});` +
+    `if(localStorage.getItem('etel_admin_owner')!==${JSON.stringify(String(s.id))}){${forgetAdmin}localStorage.setItem('etel_admin_owner',${JSON.stringify(String(s.id))});}` +
+    `if(admin){${OWN_STORAGE}return;}` +
+    // The idle timer of the web pages would end the app's own sign-in (the app cannot sign these pages in again).
+    `if(typeof window!=='undefined')window.__etelIdle=true;` +
     `localStorage.setItem('etel_token',${JSON.stringify(s.token)});` +
     `localStorage.setItem('etel_user',${JSON.stringify(user)});` +
     // The Etel-ID session key is never written into a page. Remove a copy left by an older version (the ETEL AI app's own
