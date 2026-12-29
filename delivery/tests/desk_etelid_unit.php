@@ -74,6 +74,12 @@ check('a courier identified by Etel-ID is not asked for an ID photo', !in_array(
 check('a courier can not claim "Fayda on file" themselves', function_exists('etel_cdoc_id_claim_ok') && !etel_cdoc_id_claim_ok('etelid', 'national_id') && !etel_cdoc_id_claim_ok('etelid', ''));
 check('it stays when the server set it, and other kinds are free', function_exists('etel_cdoc_id_claim_ok') && etel_cdoc_id_claim_ok('etelid', 'etelid') && etel_cdoc_id_claim_ok('passport', 'etelid'));
 check('the save refuses it', strpos(file_get_contents(__DIR__ . '/../api/controllers/CourierDocsController.php'), 'etel_cdoc_id_claim_ok(') !== false);
+/* the live /courier/ address shows courier-index.html (see .htaccess), so both pages must load the same fixed scripts */
+foreach (array('courier-docs.js', 'courier-approval.js') as $js) {
+    $v = array();
+    foreach (array('index.html', 'courier-index.html') as $page) $v[] = preg_match('/' . preg_quote($js, '/') . '\?v=([0-9]+)/', file_get_contents(__DIR__ . '/../courier/' . $page), $m) ? $m[1] : '-';
+    check("both courier pages load the same $js", $v[0] === $v[1] && intval($v[0]) > 1);
+}
 $kyc = file_get_contents(__DIR__ . '/../../EtelId/includes/class-etelid-service-kyc.php');
 check('EtelID sends these only when the desk asks', strpos($kyc, "get_param('desk')") !== false && strpos($kyc, 'next_of_kin_phone') !== false);
 
