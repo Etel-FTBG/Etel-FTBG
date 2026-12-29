@@ -15,7 +15,7 @@ function etel_desk_answer_person($pdo, $body) {
     if (!$r['ok']) fail($r['message'], $r['code']);
     etel_desk_ensure($pdo);
     $a = etel_desk_account($pdo, $r['member'], $role);
-    ok($r['member'] + array('account' => $a['mode'], 'account_text' => $a['mode'] === 'taken' ? etel_desk_taken_text($a['role']) : ''));
+    ok($r['member'] + etel_desk_extras($r['member']) + array('account' => $a['mode'], 'account_text' => $a['mode'] === 'taken' ? etel_desk_taken_text($a['role']) : ''));
 }
 
 // Called at the start of admin_register_driver / _courier. null when no Etel-ID was sent (the typed form). Otherwise the name, phone and
@@ -38,10 +38,19 @@ function etel_desk_start($pdo, &$body, $role) {
     $body['name'] = $m['full_name'];
     $body['phone'] = $m['phone'];
     $body['password'] = bin2hex(openssl_random_pseudo_bytes(16));   // never used: they sign in with Etel-ID
-    return array('member' => $m, 'upgrade' => $a['mode'] === 'upgrade' ? $a['id'] : 0);
+    return array('member' => $m, 'extras' => etel_desk_extras($m), 'upgrade' => $a['mode'] === 'upgrade' ? $a['id'] : 0);
 }
 
 function etel_desk_flag_limited($pdo, $uid, $member) {
     require_once __DIR__ . '/../etelid_bridge.php';
     try { etelid_bridge_set_limited($pdo, $uid, !$member['full_id']); } catch (Exception $e) { /* set again at their sign-in */ }
+}
+
+// Their Etel-ID profile photo, copied into the folder a desk photo would be in. Returns the same kind of address as upload.php, or ''.
+function etel_desk_copy_photo($desk, $folder, $prefix, $adminId) {
+    $name = etel_desk_save_photo($desk['extras']['photo'], dirname(__DIR__, 2) . '/uploads/' . $folder, $prefix, $adminId);
+    if ($name === '') return '';
+    $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $base = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
+    return $proto . '://' . $_SERVER['HTTP_HOST'] . $base . '/uploads/' . $folder . '/' . $name;
 }

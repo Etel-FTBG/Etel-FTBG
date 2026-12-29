@@ -135,6 +135,7 @@ function stepHtml() {
     '<div class="dv-2">' + field('dv-lnum', 'Licence number', inp('dv-lnum', D.lnum, 'type="text" placeholder="Driver\'s licence number"'), '') + field('dv-ldob', 'Date of birth', '<input id="dv-ldob" class="ak-in" type="date" value="' + esc(D.ldob) + '">', 'The driver must be at least 18.') + '</div>' +
     field('dv-lexp', 'Licence valid until', '<input id="dv-lexp" class="ak-in" type="date" value="' + esc(D.lexp) + '" min="' + esc(todayIso()) + '">', 'The end date printed on the licence. It shows in the driver\'s Documents, and the driver is reminded before it ends.', true) +
     '<div class="dv-f"><span>Photo of the licence</span></div>' + upBox('dv-lic', D.lic, 'Photograph the licence', 'Flat, bright, all four corners and the text readable.', 'lic', 'environment');
+  if (i === 4 && D.selfie && D.selfie.etelid) return '<h3 class="dv-h">Selfie</h3><p class="dv-p">This is their Etel-ID photo. Check it is the person in front of you, or tap it to take a new one.</p>' + upBox('dv-self', D.selfie, 'Take or choose a selfie', '', 'selfie', 'user');
   if (i === 4) return '<h3 class="dv-h">Selfie</h3><p class="dv-p">A clear photo of the driver\'s face, so riders and ETEL know who is behind the wheel.</p>' +
     upBox('dv-self', D.selfie, 'Take or choose a selfie', 'Face the camera, good light.', 'selfie', 'user') +
     '<ul class="dv-tips"><li><u>1</u>Remove any head covering or sunglasses</li><li><u>2</u>Hold the camera level with the face</li><li><u>3</u>Only the driver in the photo</li><li><u>4</u>A plain wall behind is best</li></ul>';
@@ -179,7 +180,9 @@ function validateStep(i, silent) {
   if (i === 1) { if (!D.vt) { ok = false; if (!silent) { var e = $('dv-vt-err'); if (e) e.textContent = 'Choose a service.'; } } }
   if (i === 2) { need('dv-plate', !D.plate, 'Enter the plate number.'); need('dv-year', D.year !== '' && !/^(19[89]\d|20\d\d)$/.test(D.year), 'Four digits, like 2018, or leave it empty.'); }
   if (i === 3) {
-    var any = D.lname || D.lnum || D.ldob || D.lexp || D.lic;
+    // a name and birth date filled in from Etel-ID do not by themselves mean "a licence was entered"
+    var own = function (k) { return !!D[k] && (D.filled || []).indexOf(k) < 0; };
+    var any = own('lname') || D.lnum || own('ldob') || D.lexp || D.lic;
     if (any) { need('dv-lname', !D.lname, 'Enter the name on the licence.'); need('dv-ldob', !D.ldob || !age18(D.ldob), 'Enter the date of birth. The driver must be at least 18.'); need('dv-lexp', !D.lexp || D.lexp < todayIso(), !D.lexp ? 'Enter the date the licence is valid until.' : 'This licence has already ended. Ask the driver for a valid licence.'); }
   }
   if (i === 5) DOCS.forEach(function (d) { var x = D.docs[d[0]]; if (x.exp || x.f) { need('dv-exp-' + d[0], !x.exp, 'Enter the date it is valid until.'); if (!x.f && ok) { ok = false; if (!silent) K.toast('Add a photo of the ' + d[1].toLowerCase() + ', or clear its date.', true); } } });
@@ -252,7 +255,7 @@ function submit(btn) {
   for (var i = 0; i < STEPS.length - 1; i++) if (!validateStep(i, false)) { go(i); $('dv-msg').textContent = 'Check the highlighted fields.'; validateStep(i, false); return; }
   if (S.busy) { $('dv-msg').textContent = 'Wait for the photos to finish uploading.'; return; }
   var D = S.D, p = { etel_id: D.person.etel_id, name: D.name, phone: D.phone, vehicle_type: eff(), vehicle_other_label: D.vt === 'other' ? D.oname : '', vehicle_make: D.make, vehicle_color: D.color, vehicle_year: D.year, vehicle_plate: D.plate,
-    license_name: D.lname, license_number: D.lnum, license_dob: D.ldob, license_expiry_date: D.lexp, license_photo_url: D.lic && D.lic.url || '', selfie_url: D.selfie && D.selfie.url || '', vehicle_photo_front: D.vf && D.vf.url || '', vehicle_photo_side: D.vs && D.vs.url || '', vehicle_photo_back: D.vb && D.vb.url || '', activate: D.activate ? 1 : 0, confirm_mismatch: D.confirm ? 1 : 0, docs: {} };
+    license_name: D.lname, license_number: D.lnum, license_dob: D.ldob, license_expiry_date: D.lexp, license_photo_url: D.lic && D.lic.url || '', selfie_url: EtelIdPick.selfie(D), vehicle_photo_front: D.vf && D.vf.url || '', vehicle_photo_side: D.vs && D.vs.url || '', vehicle_photo_back: D.vb && D.vb.url || '', activate: D.activate ? 1 : 0, confirm_mismatch: D.confirm ? 1 : 0, docs: {} };
   DOCS.forEach(function (d) { var x = D.docs[d[0]]; if (x.f && x.f.url && x.exp) p.docs[d[0]] = { expiry_date: x.exp, receipt_url: x.f.url }; });
   btn.disabled = true; $('dv-msg').textContent = 'Registering…';
   K.api('admin_register_driver', p).then(function (res) {

@@ -57,18 +57,23 @@ function zoneField(D) {
   if (z && z.length) return field('cd-zone', 'Home zone', '<select id="cd-zone" class="ak-in"><option value="">Choose a zone</option>' + z.map(function (x) { return '<option value="' + esc(x) + '"' + (D.zone === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>', 'Where they usually start work.');
   return field('cd-zone', 'Home zone', inp('cd-zone', D.zone, 'type="text" placeholder="e.g. Tabor"'), 'Optional. Where they usually start work.');
 }
+function licenceBox(D) {
+  return '<div class="dv-doc" style="margin-top:6px"><h5>Driving licence <small style="font-weight:400;color:var(--mute)">(motorcycle)</small></h5><div class="ak-fh" style="margin:0 0 8px">A motorcycle courier needs a valid licence.</div>' +
+      field('cd-lnum', 'Licence number', inp('cd-lnum', D.lnum, 'type="text" placeholder="Driver\'s licence number" style="text-transform:uppercase"'), '') + upBox('cd-lic', D.lic, 'Photograph the licence', 'Front side, text readable.', 'lic', 'environment') + '</div>';
+}
 function stepHtml() {
   var D = S.D, i = S.step;
   if (i === 0) return '<h3 class="dv-h">Who is it?</h3><p class="dv-p">Their name and phone come from their Etel-ID, so there is nothing to type again. They sign in with their Etel-ID password.</p>' + EtelIdPick.html(D);
   if (i === 1) return '<h3 class="dv-h">How will they travel?</h3><p class="dv-p">The vehicle decides which jobs they are offered.</p><div class="dv-svc" role="group" aria-label="Vehicle">' +
     VEH.map(function (v) { return '<button type="button" data-vt="' + v[0] + '" class="' + (D.vt === v[0] ? 'on' : '') + '" aria-pressed="' + (D.vt === v[0]) + '"><span class="pic">' + pic(v[0], 110, v[1]) + '</span><b>' + esc(v[2]) + '</b><small>' + esc(v[3]) + '</small></button>'; }).join('') + '</div>' +
     '<div style="height:14px"></div>' + (D.vt === 'other' ? field('cd-oname', 'Name of the vehicle', inp('cd-oname', D.oname, 'type="text" maxlength="40" placeholder="e.g. Tuk tuk, Van, Pickup"'), 'This becomes the vehicle type.', true) : '') + '<div class="dv-f"><span>Vehicle details <small style="font-weight:400">(optional)</small></span></div><div class="dv-2">' + field('cd-make', 'Make and model', inp('cd-make', D.make, 'type="text" maxlength="80" placeholder="e.g. Bajaj RE, Toyota Hiace"'), '') + field('cd-color', 'Colour', inp('cd-color', D.color, 'type="text" maxlength="80" placeholder="e.g. Blue"'), '') + '</div>' + field('cd-notes', 'Notes', inp('cd-notes', D.notes, 'type="text" maxlength="80" placeholder="Anything else about the vehicle"'), '') + '<div class="dv-f"><span>Photos of the vehicle (3 sides)</span></div><div class="ak-fh" style="margin:0 0 8px">One clear photo of the front, the side and the back.</div><div class="dv-3">' + upBox('cd-vf', D.vf, 'Front', 'Whole front', 'vf', 'environment') + upBox('cd-vs', D.vs, 'Side', 'Whole side', 'vs', 'environment') + upBox('cd-vb', D.vb, 'Back', 'Whole back', 'vb', 'environment') + '</div><div style="height:10px"></div>' + (needsPlate() ? field('cd-plate', 'Plate number', inp('cd-plate', D.plate, 'type="text" placeholder="e.g. 3-12345 AA" style="font-family:ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase"'), '', true) : '') + zoneField(D);
+  if (i === 2 && D.person && D.person.fayda) return '<h3 class="dv-h">Identity</h3><div class="dv-box" style="margin-top:0"><b>✅ Fayda ID on file in their Etel-ID</b><div class="ak-fh" style="margin:4px 0 0">Nothing to enter. The ID picture stays in Etel-ID.</div></div>' + (D.vt === 'motorcycle' ? licenceBox(D) : '');
   if (i === 2) return '<h3 class="dv-h">Identity</h3><p class="dv-p">ETEL hands orders and cash to its couriers, so every courier is identified. These are kept private: only signed, expiring links are shown, only to staff.</p>' +
     '<div class="dv-f"><span>Kind of ID</span></div><div class="dv-tabs" role="group" aria-label="Kind of ID">' + IDS.map(function (x) { return '<button type="button" data-idt="' + x[0] + '" class="' + (D.idt === x[0] ? 'on' : '') + '" aria-pressed="' + (D.idt === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
     field('cd-idn', 'ID number', inp('cd-idn', D.idn, 'type="text" placeholder="As printed on the ID" style="text-transform:uppercase"'), '', false) +
     '<div class="dv-f"><span>Photo of the ID</span></div>' + upBox('cd-idp', D.idp, 'Photograph the ID', 'Flat, bright, all four corners, text readable.', 'idp', 'environment') +
-    (D.vt === 'motorcycle' ? '<div class="dv-doc" style="margin-top:6px"><h5>Driving licence <small style="font-weight:400;color:var(--mute)">(motorcycle)</small></h5><div class="ak-fh" style="margin:0 0 8px">A motorcycle courier needs a valid licence.</div>' +
-      field('cd-lnum', 'Licence number', inp('cd-lnum', D.lnum, 'type="text" placeholder="Driver\'s licence number" style="text-transform:uppercase"'), '') + upBox('cd-lic', D.lic, 'Photograph the licence', 'Front side, text readable.', 'lic', 'environment') + '</div>' : '');
+    (D.vt === 'motorcycle' ? licenceBox(D) : '');
+  if (i === 3 && D.selfie && D.selfie.etelid) return '<h3 class="dv-h">Selfie</h3><p class="dv-p">This is their Etel-ID photo. Check it is the person in front of you, or tap it to take a new one.</p>' + upBox('cd-self', D.selfie, 'Take or choose a selfie', '', 'selfie', 'user');
   if (i === 3) return '<h3 class="dv-h">Selfie</h3><p class="dv-p">A clear photo of the courier\'s face, so ETEL and customers know who is delivering.</p>' +
     upBox('cd-self', D.selfie, 'Take or choose a selfie', 'Face the camera, good light.', 'selfie', 'user') +
     '<ul class="dv-tips"><li><u>1</u>Remove sunglasses and any head covering that hides the face</li><li><u>2</u>Hold the camera level with the face</li><li><u>3</u>Only the courier in the photo</li><li><u>4</u>A plain wall behind is best</li></ul>';
@@ -84,7 +89,7 @@ function checks() {
     ['Person found by Etel-ID', EtelIdPick.ready(D), true, 0],
     ['Vehicle' + (needsPlate() ? ' and plate number' : ''), (D.vt !== 'other' || !!D.oname) && (!needsPlate() || !!D.plate), true, 1],
     ['Vehicle photos: front, side and back', !!(D.vf && D.vf.url && D.vs && D.vs.url && D.vb && D.vb.url), false, 1],
-    ['ID: kind, number and photo', !!(D.idn && D.idp && D.idp.url), false, 2]
+    ['ID: kind, number and photo', !!((D.person && D.person.fayda) || (D.idn && D.idp && D.idp.url)), false, 2]
   ];
   if (D.vt === 'motorcycle') rows.push(['Driving licence: number and photo', !!(D.lnum && D.lic && D.lic.url), false, 2]);
   rows.push(['Selfie', !!(D.selfie && D.selfie.url), false, 3]);
@@ -170,7 +175,7 @@ function submit(btn) {
   for (var i = 0; i < STEPS.length - 1; i++) if (!validateStep(i, false)) { go(i); validateStep(i, false); $('cd-msg').textContent = 'Check the highlighted fields.'; return; }
   if (S.busy) { $('cd-msg').textContent = 'Wait for the photos to finish uploading.'; return; }
   var D = S.D, p = { etel_id: D.person.etel_id, name: D.name, phone: D.phone, vehicle_type: D.vt, vehicle_other_label: D.vt === 'other' ? D.oname : '', vehicle_make: D.make, vehicle_color: D.color, vehicle_notes: D.notes, plate_number: needsPlate() ? D.plate : '', home_zone: D.zone, id_type: D.idt, id_number: D.idn, id_photo_url: D.idp && D.idp.url || '',
-    selfie_url: D.selfie && D.selfie.url || '', vehicle_photo_front: D.vf && D.vf.url || '', vehicle_photo_side: D.vs && D.vs.url || '', vehicle_photo_back: D.vb && D.vb.url || '', licence_number: D.vt === 'motorcycle' ? D.lnum : '', licence_photo_url: D.vt === 'motorcycle' && D.lic && D.lic.url || '', emergency_name: D.en, emergency_phone: D.ep, address: D.addr,
+    selfie_url: EtelIdPick.selfie(D), vehicle_photo_front: D.vf && D.vf.url || '', vehicle_photo_side: D.vs && D.vs.url || '', vehicle_photo_back: D.vb && D.vb.url || '', licence_number: D.vt === 'motorcycle' ? D.lnum : '', licence_photo_url: D.vt === 'motorcycle' && D.lic && D.lic.url || '', emergency_name: D.en, emergency_phone: D.ep, address: D.addr,
     activate: D.activate ? 1 : 0, confirm_duplicate: D.confirm ? 1 : 0 };
   btn.disabled = true; $('cd-msg').textContent = 'Registering…';
   K.api('admin_register_courier', p).then(function (res) {
