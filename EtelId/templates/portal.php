@@ -8,13 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 $member = EtelID_Auth::get_current_member();
 if ( ! $member ) { wp_redirect( home_url('/login/') ); exit; }
 
-$companies    = EtelID_DB::get_companies( $member->id );
-$log          = EtelID_DB::get_log( $member->id, 6 );
 $verify_url   = EtelID_QR::verify_url( $member->etel_id );
 /* rawurlencode handles Ethiopic characters in ID prefix (e.g. ኤ.E-2026-00002) */
 $print_url    = home_url('/print/'  . rawurlencode($member->etel_id));
-/* QR through the shared EtelID_QR method (local cache), 220px made, shown at 160px. */
-$qr_img = EtelID_QR::img( $member->etel_id, 220, '2A1A06', 'FFFEF8', 160, 6 );
 $org_name     = get_option('etelid_org_name','Etel Group');
 /* Quick-launch links to the group's other apps. The addresses are options (Etel-ID > Settings), nothing is hardcoded. */
 $driver_app_url   = etelid_short_app_url( etelid_sibling_url( get_option('etelid_driver_app_url', '') ?: 'https://ethelmarket.com/delivery/driver/' ) );
@@ -37,7 +33,6 @@ $init  = '';
 foreach ($parts as $p) { if ($p) $init .= strtoupper(substr($p,0,1)); }
 $init  = substr($init,0,2);
 
-$status_color = $member->status==='active' ? '#22c55e' : ($member->status==='suspended' ? '#ef4444' : '#f59e0b');
 $expiry_ts    = $member->expiry_date ? strtotime($member->expiry_date) : 0;
 $days_left    = $expiry_ts ? max(0, round(($expiry_ts - time()) / 86400)) : 0;
 $expiry_warn  = $days_left > 0 && $days_left < 90;
@@ -66,24 +61,7 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 <?php echo $card_css; ?>
 
-.p-status-dot{
-  width:10px;height:10px;border-radius:50%;
-  background:<?php echo $status_color; ?>;
-  box-shadow:0 0 0 3px <?php echo $status_color; ?>33;
-  animation:pulse-dot 2s ease infinite;
-  color:<?php echo $status_color; ?>;
-  flex-shrink:0;
-}
 .p-status-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g3);letter-spacing:1.5px;text-transform:uppercase;}
-.p-status-val{font-family:'Outfit',sans-serif;font-size:13px;color:#fff;font-weight:700;letter-spacing:.5px;}
-.p-status-sep{color:rgba(212,175,55,.25);font-size:18px;}
-.p-tier{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:4px 12px;border-radius:20px;
-  background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.3);
-  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g3);
-  text-transform:uppercase;letter-spacing:1px;
-}
 <?php if($expiry_warn): ?>
 .p-expiry-warn{
   display:flex;align-items:center;gap:10px;
@@ -159,86 +137,7 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
 .p-action.admin{border-color:rgba(34,197,94,.22);background:rgba(34,197,94,.06);}
 .p-action.admin:hover{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.1);}
 .p-action.admin .p-action-icon{background:linear-gradient(135deg,#166534,#15803d);}
-
-/* ════════════════════════════════════════════════
-   MAIN GRID
-════════════════════════════════════════════════ */
-.p-grid{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-bottom:20px;}
 @media(max-width:800px){.p-grid{grid-template-columns:1fr;}}
-
-/* ════════════════════════════════════════════════
-   GLASS CARD
-════════════════════════════════════════════════ */
-.p-card{
-  background:var(--glass);
-  border:1.5px solid var(--glass-border);
-  border-radius:18px;overflow:hidden;
-  backdrop-filter:blur(14px);
-  box-shadow:0 8px 36px rgba(10,5,0,.35),inset 0 1px 0 rgba(255,255,255,.07);
-  animation:slide-up .4s ease both;
-}
-.p-card-head{
-  padding:15px 20px;
-  background:var(--glass-head);
-  border-bottom:1.5px solid rgba(212,175,55,.28);
-  display:flex;align-items:center;gap:10px;
-  position:relative;overflow:hidden;
-}
-/* Gold shimmer line at bottom of card head */
-.p-card-head::after{
-  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,var(--g4),transparent);
-}
-.p-card-head-icon{
-  width:34px;height:34px;border-radius:10px;
-  background:linear-gradient(135deg,var(--g6),var(--g8));
-  display:flex;align-items:center;justify-content:center;
-  font-size:16px;flex-shrink:0;
-  box-shadow:0 2px 8px rgba(0,0,0,.3);
-}
-.p-card-head h3{
-  font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
-  color:var(--g1);flex:1;margin:0;letter-spacing:.3px;
-}
-.p-card-body{padding:20px;}
-
-/* ════════════════════════════════════════════════
-   3D ID CARD VIEWER
-════════════════════════════════════════════════ */
-.p-card-scene{
-  width:100%;max-width:440px;
-  margin:0 auto;cursor:pointer;position:relative;
-}
-.p-card-wrap{
-  width:100%;aspect-ratio:460/290;
-  position:relative;
-  filter:drop-shadow(0 18px 40px rgba(0,0,0,.55)) drop-shadow(0 5px 10px rgba(80,40,0,.4));
-  animation:card-in .7s ease both;
-  transform-style:preserve-3d;
-  will-change:transform;
-}
-/* Each face occupies the full card area */
-.p-card-face{
-  position:absolute;
-  top:0;left:0;right:0;bottom:0;
-  width:100%;height:100%;
-  border-radius:10px;overflow:hidden;
-  transition:opacity .5s ease, transform .5s ease;
-}
-/* FRONT: visible by default */
-.p-card-face:first-child{
-  opacity:1;
-  transform:scale(1);
-  z-index:2;
-  pointer-events:auto;
-}
-/* BACK: hidden by default */
-.p-card-face-back{
-  opacity:0;
-  transform:scale(0.97);
-  z-index:1;
-  pointer-events:none;
-}
 /* FLIPPED state: front hides, back shows */
 .p-card-wrap.flipped .p-card-face:first-child{
   opacity:0;
@@ -257,24 +156,7 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
   position:absolute!important;
   inset:0;border-radius:10px;
 }
-/* Scan line */
-.p-card-scan{
-  position:absolute;left:0;right:0;height:2px;
-  z-index:10;
-  background:linear-gradient(90deg,transparent,rgba(212,175,55,.7) 50%,transparent);
-  pointer-events:none;opacity:0;animation:scan-line 2.5s linear infinite;
-}
 @keyframes scan-line{0%{top:0;opacity:.8}80%{opacity:.8}100%{top:100%;opacity:0}}
-.p-card-scene:hover .p-card-scan{opacity:1;}
-/* Card controls row */
-.p-card-controls{
-  display:flex;align-items:center;justify-content:center;gap:12px;
-  margin-top:14px;flex-wrap:wrap;
-}
-.p-card-side{
-  font-family:'Outfit',sans-serif;font-size:13px;
-  color:rgba(212,175,55,.45);letter-spacing:2px;text-transform:uppercase;
-}
 .p-flip-btn{
   display:inline-flex;align-items:center;gap:7px;
   padding:9px 20px;background:rgba(212,175,55,.1);
@@ -284,140 +166,8 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
   cursor:pointer;transition:all .2s;
 }
 .p-flip-btn:hover{background:rgba(212,175,55,.2);border-color:rgba(212,175,55,.6);color:var(--g1);}
-
-/* ════════════════════════════════════════════════
-   CHANGE PASSWORD PANEL
-════════════════════════════════════════════════ */
-.p-pw-label{
-  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);
-  letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:6px;
-}
-.p-pw-input{
-  width:100%;padding:11px 14px;
-  background:rgba(212,175,55,.07);
-  border:1.5px solid rgba(212,175,55,.25);
-  border-radius:8px;font-size:15px;font-family:'Outfit',sans-serif;
-  color:var(--g1);margin-bottom:12px;
-  transition:border-color .2s,box-shadow .2s;
-}
-.p-pw-input:focus{border-color:var(--g4);outline:none;box-shadow:0 0 0 3px rgba(212,175,55,.15);}
-.p-pw-input::placeholder{color:rgba(212,175,55,.3);}
-.p-pw-btn{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:11px 22px;border:none;border-radius:9px;
-  background:linear-gradient(135deg,var(--g9),var(--g7),var(--g5),var(--g4));
-  color:var(--g1);font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
-  cursor:pointer;letter-spacing:.3px;
-  box-shadow:0 4px 0 var(--g9),0 6px 18px rgba(80,40,0,.3);
-  transition:all .15s;position:relative;overflow:hidden;
-}
-.p-pw-btn::before{
-  content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
-  animation:shimmer 2.5s infinite;
-}
-.p-pw-btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--g9),0 8px 22px rgba(80,40,0,.35);}
-.p-pw-msg{font-family:'Outfit',sans-serif;font-size:13px;margin-top:10px;padding:8px 12px;border-radius:6px;}
-.p-pw-ok {background:rgba(34,197,94,.1);color:#86efac;border:1px solid rgba(34,197,94,.22);}
-.p-pw-err{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.22);}
-
-/* ════════════════════════════════════════════════
-   PERSONAL DETAILS GRID
-════════════════════════════════════════════════ */
-.p-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 @media(max-width:500px){.p-details{grid-template-columns:1fr;}}
-.p-detail{
-  padding:11px 14px;
-  background:rgba(212,175,55,.05);
-  border:1px solid rgba(212,175,55,.15);
-  border-radius:10px;transition:all .15s;
-}
-.p-detail:hover{background:rgba(212,175,55,.1);border-color:rgba(212,175,55,.3);}
-.p-detail-lbl{
-  font-family:'Outfit',sans-serif;font-size:13px;
-  color:var(--g5);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;
-}
-.p-detail-val{font-size:14px;font-weight:700;color:var(--g1);line-height:1.3;}
-.p-detail-val-am{
-  font-family:'Noto Sans Ethiopic',sans-serif;
-  font-size:13px;color:var(--g3);display:block;margin-top:2px;
-}
-/* Company chips */
-.p-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;}
-.p-chip{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:7px 12px;border-radius:8px;
-  background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.2);
-  font-family:'Outfit',sans-serif;font-size:13px;color:var(--g2);
-  transition:all .15s;
-}
-.p-chip:hover{background:rgba(212,175,55,.13);border-color:rgba(212,175,55,.4);}
-.p-chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-
-/* ════════════════════════════════════════════════
-   RIGHT COLUMN — QR + IDENTITY
-════════════════════════════════════════════════ */
-.p-qr-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px;}
-.p-qr-frame{
-  background:var(--g1);padding:8px;border-radius:10px;
-  border:2px solid var(--g4);
-  box-shadow:4px 4px 0 var(--g5),6px 6px 0 var(--g6),8px 8px 0 var(--g8),
-             0 20px 40px rgba(0,0,0,.3);
-  line-height:0;transition:transform .3s;
-}
-.p-qr-frame:hover{transform:translateY(-4px) scale(1.02);}
-.p-qr-frame img{display:block;border-radius:6px;}
-.p-qr-lbl{
-  font-family:'Outfit',sans-serif;font-size:13px;
-  color:var(--g5);letter-spacing:2px;text-transform:uppercase;
-}
-/* ID fields */
-.p-id-fields{display:flex;flex-direction:column;gap:9px;}
-.p-id-field{
-  padding:10px 14px;
-  background:rgba(212,175,55,.06);
-  border:1px solid rgba(212,175,55,.18);
-  border-radius:10px;transition:background .15s;
-}
-.p-id-field:hover{background:rgba(212,175,55,.1);}
-.p-id-lbl{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
-.p-id-val{font-family:'Outfit',sans-serif;font-size:14px;color:var(--g1);font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:6px;}
 .p-id-val.lg{font-size:18px;color:var(--g2);}
-/* Copy button */
-.p-copy{background:none;border:none;color:var(--g5);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:4px;transition:all .15s;}
-.p-copy:hover{color:var(--g3);background:rgba(212,175,55,.1);}
-/* Status badge */
-.p-badge{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:5px 14px;border-radius:20px;
-  font-family:'Outfit',sans-serif;font-size:13px;
-  font-weight:700;text-transform:uppercase;letter-spacing:1px;
-}
-.p-badge-active   {background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.28);}
-.p-badge-suspended{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.28);}
-.p-badge-pending  {background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.28);}
-
-/* ════════════════════════════════════════════════
-   ACTIVITY LOG
-════════════════════════════════════════════════ */
-.p-activity{display:flex;flex-direction:column;gap:5px;}
-.p-act-item{
-  display:flex;align-items:center;gap:11px;
-  padding:9px 13px;
-  background:rgba(212,175,55,.04);
-  border:1px solid rgba(212,175,55,.12);
-  border-radius:8px;transition:background .15s;
-}
-.p-act-item:hover{background:rgba(212,175,55,.09);}
-.p-act-icon{
-  width:30px;height:30px;border-radius:8px;
-  background:linear-gradient(135deg,var(--g7),var(--g8));
-  display:flex;align-items:center;justify-content:center;
-  font-size:13px;flex-shrink:0;
-}
-.p-act-name{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g2);font-weight:700;}
-.p-act-detail{font-size:13px;color:var(--g5);margin-top:1px;}
-.p-act-time{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g6);margin-top:1px;}
 
 /* ════════════════════════════════════════════════
    FOOTER
@@ -427,9 +177,6 @@ $fayda_nonce      = $is_admin ? wp_create_nonce( 'etelid_auth' ) : '';
   font-family:'Outfit',sans-serif;font-size:13px;
   color:rgba(212,175,55,.28);letter-spacing:2px;text-transform:uppercase;
 }
-
-.p-links-empty{font-size:13px;color:var(--g5);text-align:center;padding:14px 0;}
-.p-link-val{font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 </style>
 <?php /* Premium ETEL overlay (light/dark theme) - separate files so a stale cached copy of the old portal cannot hide it. */ ?>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-portal-pro.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-portal-pro.css' ) ); ?>">
@@ -683,58 +430,11 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 
   <?php include ETELID_PATH . 'templates/portal/home.php'; include ETELID_PATH . 'templates/portal/mycard.php'; include ETELID_PATH . 'templates/portal/security.php'; include ETELID_PATH . 'templates/portal/profile.php'; include ETELID_PATH . 'templates/portal/apps.php'; include ETELID_PATH . 'templates/portal/emergency.php'; include ETELID_PATH . 'templates/portal/lost.php'; include ETELID_PATH . 'templates/portal/accounts.php'; include ETELID_PATH . 'templates/portal/nfcmanage.php'; include ETELID_PATH . 'templates/portal/secflows.php'; ?>
 
+  <?php if ( $is_admin || EtelID_Staff::console_access( $member ) ) : /* members have no tools left here: everything moved into the premium pages (M1 to M3) */ ?>
   <details class="eid-more" id="eid-more"><summary>More tools</summary>
 
   <!-- ════ ACTION BUTTONS ════ -->
   <div class="p-actions">
-    <a href="<?php echo esc_url($print_url); ?>" target="_blank" class="p-action">
-      <div class="p-action-icon">🖨</div>
-      <span class="p-action-lbl">Print Card</span>
-    </a>
-    <a href="<?php echo esc_url($verify_url); ?>" target="_blank" class="p-action">
-      <div class="p-action-icon">🔗</div>
-      <span class="p-action-lbl">Verify Page</span>
-    </a>
-    <div class="p-action" onclick="eidChangePw()">
-      <div class="p-action-icon">&#128272;</div>
-      <span class="p-action-lbl">Change Password</span>
-    </div>
-    <div class="p-action" onclick="flipCard()">
-      <div class="p-action-icon">🔄</div>
-      <span class="p-action-lbl">Flip Card</span>
-    </div>
-    <a href="<?php echo esc_url(home_url('/profile/')); ?>" class="p-action">
-      <div class="p-action-icon">✏️</div>
-      <span class="p-action-lbl">Edit Profile</span>
-    </a>
-    <div class="p-action" onclick="openBioRegisterModal(event)">
-      <div class="p-action-icon">🆔</div>
-      <span class="p-action-lbl">Face / Fingerprint</span>
-    </div>
-    <div class="p-action" onclick="openTwoFaModal(event)">
-      <div class="p-action-icon">🔐</div>
-      <span class="p-action-lbl">Two-step sign-in</span>
-    </div>
-    <a href="<?php echo esc_url($driver_app_url); ?>" target="_blank" class="p-action">
-      <div class="p-action-icon logo-icon"><img src="<?php echo esc_url(ETELID_URL.'public/images/logo-driver.webp?v=3'); ?>" alt="Etel Driver"></div>
-      <span class="p-action-lbl">Driver App</span>
-    </a>
-    <a href="<?php echo esc_url($rider_app_url); ?>" target="_blank" class="p-action">
-      <div class="p-action-icon logo-icon"><img src="<?php echo esc_url(ETELID_URL.'public/images/logo-ride.webp?v=3'); ?>" alt="Etel Ride"></div>
-      <span class="p-action-lbl">Rider App</span>
-    </a>
-    <a href="<?php echo esc_url($customer_app_url); ?>" target="_blank" class="p-action">
-      <div class="p-action-icon logo-icon"><img src="<?php echo esc_url(ETELID_URL.'public/images/etel-delivery-coin.webp?v=3'); ?>" alt="Etel Delivery"></div>
-      <span class="p-action-lbl">Customer App</span>
-    </a>
-
-    <?php foreach ( $more_apps as $ma ) : $ma_url = etelid_sibling_url( get_option( $ma[2], '' ) ?: $ma[3] ); ?>
-    <a href="<?php echo esc_url($ma_url); ?>" target="_blank" rel="noopener" class="p-action">
-      <div class="p-action-icon logo-icon"><img src="<?php echo esc_url( ETELID_URL . 'public/images/' . $ma[1] . '?v=3' ); ?>" alt="<?php echo esc_attr( $ma[0] ); ?>"></div>
-      <span class="p-action-lbl"><?php echo esc_html( $ma[0] ); ?></span>
-    </a>
-    <?php endforeach; ?>
-
     <?php if ( ! $is_admin && EtelID_Staff::console_access( $member ) ): ?>
     <div class="p-admin-divider">
       <span class="p-admin-label">Staff</span>
@@ -832,218 +532,8 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
     <?php endif; ?>
   </div>
 
-  <!-- ════ MAIN GRID ════ -->
-  <div class="p-grid">
-
-    <!-- LEFT: ID Card + Details -->
-    <div style="display:flex;flex-direction:column;gap:20px;">
-
-      <!-- 3D ID Card -->
-      <div class="p-card">
-        <div class="p-card-head">
-          <div class="p-card-head-icon">🪪</div>
-          <h3>Your Etel-ID Card</h3>
-          <span style="font-family:'Outfit',sans-serif;font-size:13px;color:var(--g5);letter-spacing:1px;">CLICK TO FLIP</span>
-        </div>
-        <div class="p-card-body">
-          <div class="p-card-scene" onclick="flipCard()">
-            <div class="p-card-wrap" id="p-card-3d">
-              <!-- Specular sheen overlay -->
-              <div class="p-card-sheen" style="
-                position:absolute;inset:0;z-index:50;pointer-events:none;
-                border-radius:10px;opacity:0;transition:opacity .15s;
-                mix-blend-mode:overlay;
-              "></div>
-              <div class="p-card-face">
-                <?php include ETELID_PATH.'templates/card-front.php'; ?>
-              </div>
-              <div class="p-card-face p-card-face-back">
-                <?php include ETELID_PATH.'templates/card-back.php'; ?>
-              </div>
-            </div>
-            <div class="p-card-scan"></div>
-          </div>
-          <div class="p-card-controls">
-            <span class="p-card-side" id="p-card-side-lbl">FRONT SIDE</span>
-            <button class="p-flip-btn" onclick="event.stopPropagation();flipCard()">
-              <i class="ti ti-refresh"></i> Flip Card
-            </button>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Personal Details -->
-      <div class="p-card">
-        <div class="p-card-head">
-          <div class="p-card-head-icon">👤</div>
-          <h3>Personal Details</h3>
-        </div>
-        <div class="p-card-body">
-          <div class="p-details">
-            <div class="p-detail">
-              <div class="p-detail-lbl">Full Name</div>
-              <div class="p-detail-val"><?php echo esc_html($member->full_name); ?>
-                <?php if ($member->full_name_am): ?><span class="p-detail-val-am"><?php echo esc_html($member->full_name_am); ?></span><?php endif; ?>
-              </div>
-            </div>
-            <div class="p-detail">
-              <div class="p-detail-lbl">Date of Birth</div>
-              <div class="p-detail-val"><?php echo esc_html($member->dob); ?>
-                <?php if (!empty($member->dob_eth)): ?><span class="p-detail-val-am"><?php echo esc_html($member->dob_eth); ?></span><?php endif; ?>
-              </div>
-            </div>
-            <div class="p-detail">
-              <div class="p-detail-lbl">Sex</div>
-              <div class="p-detail-val"><?php echo esc_html($member->sex); ?></div>
-            </div>
-            <div class="p-detail">
-              <div class="p-detail-lbl">Blood Type</div>
-              <div class="p-detail-val"><?php echo esc_html($member->blood_type ?: '—'); ?></div>
-            </div>
-            <div class="p-detail">
-              <div class="p-detail-lbl">Nationality</div>
-              <div class="p-detail-val"><?php echo esc_html($member->nationality); ?></div>
-            </div>
-            <div class="p-detail">
-              <div class="p-detail-lbl">Phone</div>
-              <div class="p-detail-val"><?php echo esc_html($member->phone); ?></div>
-            </div>
-            <?php if ($member->email): ?>
-            <div class="p-detail" style="grid-column:1/-1;">
-              <div class="p-detail-lbl">Email</div>
-              <div class="p-detail-val" style="font-size:13px;"><?php echo esc_html($member->email); ?></div>
-            </div>
-            <?php endif; ?>
-            <?php if ($member->region): ?>
-            <div class="p-detail">
-              <div class="p-detail-lbl">Region / Zone</div>
-              <div class="p-detail-val" style="font-size:13px;"><?php echo esc_html($member->region); ?><?php if($member->zone) echo ' · '.esc_html($member->zone); ?></div>
-            </div>
-            <?php endif; ?>
-            <div class="p-detail">
-              <div class="p-detail-lbl">Issue Date</div>
-              <div class="p-detail-val" style="font-size:13px;"><?php echo esc_html($member->issue_date); ?>
-                <?php if (!empty($member->issue_date_eth)): ?><span class="p-detail-val-am"><?php echo esc_html($member->issue_date_eth); ?></span><?php endif; ?>
-              </div>
-            </div>
-            <div class="p-detail">
-              <div class="p-detail-lbl">Expiry Date</div>
-              <div class="p-detail-val" style="font-size:13px;<?php echo $expiry_warn?'color:#fcd34d;':'' ?>"><?php echo esc_html($member->expiry_date); ?></div>
-            </div>
-          </div>
-          <?php if ($member->primary_company || $member->role): ?>
-          <div style="margin-top:13px;padding:11px 14px;background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.18);border-radius:10px;">
-            <div class="p-detail-lbl" style="margin-bottom:5px;">Company & Role</div>
-            <div class="p-detail-val"><?php echo esc_html( EtelID_Labels::company( '', $member->primary_company ) ); ?>
-              <?php if($member->role): ?> <span style="color:var(--g4);">·</span> <?php echo esc_html( EtelID_Labels::role( $member->role ) ); ?><?php endif; ?>
-            </div>
-          </div>
-          <?php endif; ?>
-          <?php if ($companies): ?>
-          <div class="p-chips">
-            <?php
-            $chip_colors = array('#C8922A','#3b82f6','#22c55e','#a855f7','#ef4444','#f59e0b','#06b6d4','#ec4899');
-            $ci = 0;
-            foreach ($companies as $co):
-              $cc = $chip_colors[$ci % count($chip_colors)]; $ci++;
-            ?>
-            <div class="p-chip">
-              <div class="p-chip-dot" style="background:<?php echo $cc; ?>;box-shadow:0 0 5px <?php echo $cc; ?>;"></div>
-              <?php echo esc_html( EtelID_Labels::company( isset($co->company_slug) ? $co->company_slug : '', $co->company_name ) ); ?>
-              <?php if (!empty($co->role_at) && strtolower($co->role_at) !== 'member'): ?>
-              <span style="color:var(--g5);font-size:13px;">· <?php echo esc_html( EtelID_Labels::role( $co->role_at ) ); ?></span>
-              <?php endif; ?>
-            </div>
-            <?php endforeach; ?>
-          </div>
-          <?php endif; ?>
-        </div>
-      </div>
-
-    </div><!-- /left col -->
-
-    <!-- RIGHT: QR + Identity + Activity -->
-    <div style="display:flex;flex-direction:column;gap:20px;">
-
-      <!-- Identity Numbers + QR -->
-      <div class="p-card">
-        <div class="p-card-head">
-          <div class="p-card-head-icon">📲</div>
-          <h3>Identity Numbers</h3>
-        </div>
-        <div class="p-card-body">
-          <div class="p-qr-wrap">
-            <div class="p-qr-frame">
-              <?php echo $qr_img; /* already a complete, escaped <img> tag from EtelID_QR::img() - includes its own width/height/alt */ ?>
-            </div>
-            <div class="p-qr-lbl">Scan to verify identity</div>
-          </div>
-          <div class="p-id-fields">
-            <div class="p-id-field">
-              <div class="p-id-lbl">Etel-ID</div>
-              <div class="p-id-val lg"><?php echo esc_html($member->etel_id); ?>
-                <button class="p-copy" onclick="pCopy('<?php echo esc_js($member->etel_id); ?>',this)" title="Copy"><i class="ti ti-copy"></i></button>
-              </div>
-            </div>
-            <div class="p-id-field">
-              <div class="p-id-lbl">FIN Number</div>
-              <div class="p-id-val"><?php echo esc_html($member->fin); ?>
-                <button class="p-copy" onclick="pCopy('<?php echo esc_js($member->fin); ?>',this)" title="Copy"><i class="ti ti-copy"></i></button>
-              </div>
-            </div>
-            <div class="p-id-field">
-              <div class="p-id-lbl">Card Number</div>
-              <div class="p-id-val" style="font-size:13px;letter-spacing:2px;"><?php echo esc_html($member->card_number); ?></div>
-            </div>
-            <div class="p-id-field">
-              <div class="p-id-lbl">Status</div>
-              <div class="p-badge p-badge-<?php echo esc_attr($member->status); ?>"><?php echo esc_html(ucfirst($member->status)); ?></div>
-            </div>
-            <div class="p-id-field">
-              <div class="p-id-lbl">QR Scan Count</div>
-              <div class="p-id-val"><?php echo (int)$member->qr_scan_count; ?> times</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Activity -->
-      <?php if ($log): ?>
-      <div class="p-card">
-        <div class="p-card-head">
-          <div class="p-card-head-icon">📋</div>
-          <h3>Recent Activity</h3>
-        </div>
-        <div class="p-card-body" style="padding:14px;">
-          <div class="p-activity">
-            <?php
-            $icons = array('login'=>'🔑','verified'=>'✅','printed'=>'🖨','updated'=>'✏️','registered'=>'🎉','issued'=>'🪪','login_failed'=>'❌','checkin'=>'📡','suspended'=>'🔒');
-            foreach ($log as $entry):
-              $ev   = isset($entry->event)  ? $entry->event  : (isset($entry->action) ? $entry->action : '');
-              $det  = isset($entry->detail) ? $entry->detail : '';
-              $icon = isset($icons[$ev]) ? $icons[$ev] : '📌';
-              $time = $entry->created_at ? human_time_diff(strtotime($entry->created_at),time()).' ago' : '';
-            ?>
-            <div class="p-act-item">
-              <div class="p-act-icon"><?php echo $icon; ?></div>
-              <div style="flex:1;min-width:0;">
-                <div class="p-act-name"><?php echo esc_html(str_replace('_',' ',ucfirst($ev))); ?></div>
-                <?php if ($det): ?><div class="p-act-detail"><?php echo esc_html($det); ?></div><?php endif; ?>
-                <div class="p-act-time"><?php echo esc_html($time); ?></div>
-              </div>
-            </div>
-            <?php endforeach; ?>
-          </div>
-        </div>
-      </div>
-      <?php endif; ?>
-
-    </div><!-- /right col -->
-
-  </div><!-- /grid -->
-
   </details><!-- /eid-more -->
+  <?php endif; ?>
 
   <div class="p-footer">
     <?php echo esc_html($org_name); ?> · ኢትኤል ቡድን · <?php echo esc_html( EtelID_Labels::site( get_option('etelid_org_website','etel.et') ) ); ?>
@@ -1185,27 +675,6 @@ async function removePlatformLogo(type, key) {
   loadLinks();
 }
 
-/* ── Flip card ── */
-function flipCard() {
-  _P.flip = !_P.flip;
-  var el = document.getElementById('p-card-3d');
-  if (el) el.classList.toggle('flipped', _P.flip);
-  var lbl = document.getElementById('p-card-side-lbl');
-  if (lbl) lbl.textContent = _P.flip ? 'BACK SIDE' : 'FRONT SIDE';
-}
-
-/* Front face shown by default via CSS opacity */
-
-/* ── Copy to clipboard ── */
-function pCopy(text, btn) {
-  navigator.clipboard.writeText(text).then(function() {
-    var orig = btn.innerHTML;
-    btn.innerHTML = '<i class="ti ti-check"></i>';
-    btn.style.color = '#86efac';
-    setTimeout(function() { btn.innerHTML = orig; btn.style.color = ''; }, 1800);
-  });
-}
-
 /* ── Sign out ── */
 function doSignOut() {
   fetch(_P.ajax, {
@@ -1218,81 +687,6 @@ function doSignOut() {
   });
 }
 
-/* ── Premium 3D tilt + coin parallax + specular sheen ── */
-(function() {
-  var scene = document.querySelector('.p-card-scene');
-  var card  = document.getElementById('p-card-3d');
-  if (!scene || !card) return;
-  if (!window.matchMedia('(hover:hover)').matches) return;
-
-  var raf = null;
-  var curX = 0, curY = 0, tarX = 0, tarY = 0;
-
-  function lerp(a,b,t){ return a + (b-a)*t; }
-
-  function animate() {
-    curX = lerp(curX, tarX, 0.12);
-    curY = lerp(curY, tarY, 0.12);
-    var rotY =  curX * 22;
-    var rotX = -curY * 14;
-
-    if (!_P.flip) {
-      card.style.transform =
-        'perspective(1000px) rotateX('+rotX+'deg) rotateY('+rotY+'deg) scale(1.04)';
-      card.style.filter =
-        'drop-shadow('+(4+curX*14)+'px '+(18+curY*10)+'px '+
-        (42+Math.abs(curX)*22)+'px rgba(0,0,0,.65))'+
-        ' drop-shadow(0 4px 10px rgba(80,40,0,.3))';
-    }
-
-    /* Coin parallax — floats opposite direction = depth illusion */
-    var coins = card.querySelectorAll('.efc-coin-watermark, .ecb-coin-watermark');
-    coins.forEach(function(c) {
-      c.style.transform =
-        'translate(calc(-50% + '+(curX*-26)+'px), calc(-50% + '+(curY*-18)+'px))';
-    });
-
-    if (Math.abs(curX-tarX)>.0005 || Math.abs(curY-tarY)>.0005) {
-      raf = requestAnimationFrame(animate);
-    } else { raf = null; }
-  }
-
-  scene.addEventListener('mousemove', function(e) {
-    var r = scene.getBoundingClientRect();
-    tarX = (e.clientX - r.left) / r.width  - 0.5;
-    tarY = (e.clientY - r.top)  / r.height - 0.5;
-
-    /* Moving specular sheen */
-    var sheen = card.querySelector('.p-card-sheen');
-    if (sheen) {
-      var px = ((e.clientX-r.left)/r.width *100).toFixed(1);
-      var py = ((e.clientY-r.top) /r.height*100).toFixed(1);
-      sheen.style.background =
-        'radial-gradient(circle at '+px+'% '+py+'%, '+
-        'rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 40%, transparent 65%)';
-      sheen.style.opacity = '1';
-    }
-    if (!raf) raf = requestAnimationFrame(animate);
-  });
-
-  scene.addEventListener('mouseleave', function() {
-    tarX = 0; tarY = 0;
-    var sheen = card.querySelector('.p-card-sheen');
-    if (sheen) sheen.style.opacity = '0';
-    card.style.transition = 'transform .55s cubic-bezier(.22,.68,0,1.1), filter .35s ease';
-    card.style.transform  = '';
-    card.style.filter     = '';
-    var coins = card.querySelectorAll('.efc-coin-watermark, .ecb-coin-watermark');
-    coins.forEach(function(c) {
-      c.style.transition = 'transform .55s cubic-bezier(.22,.68,0,1.1)';
-      c.style.transform  = 'translate(-50%,-50%)';
-    });
-    setTimeout(function() {
-      card.style.transition = '';
-      coins.forEach(function(c){ c.style.transition=''; });
-    }, 600);
-  });
-})();
 </script>
 
 <!-- ══ ETEL Updater Modal ═══════════════════════════════════════ -->

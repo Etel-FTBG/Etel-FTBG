@@ -65,15 +65,11 @@ async function open(b, w, h, theme, lang, reduce) {
         /* share link */
         await p.evaluate(() => { window.__shared = 0; navigator.share = function () { window.__shared++; return Promise.resolve(); }; });
         await p.click('#eid-share'); t(await p.evaluate(() => window.__shared === 1), tag + 'Share link uses the phone share sheet');
-        /* the old tools are still reachable */
-        await p.click('#eid-more > summary'); await p.waitForTimeout(150);
-        t(await p.evaluate(() => { const e = document.querySelector('#eid-more .p-actions'); const q = e && e.getBoundingClientRect(); return !!q && q.height > 40; }), tag + 'More tools opens the old tiles');
-        t(await p.evaluate(() => document.querySelectorAll('#eid-more .p-action').length >= 10 && !!document.querySelector('#eid-more [onclick*="openTwoFaModal"]') && !!document.querySelector('#eid-more [onclick*="flipCard"]')), tag + 'old tools (print, two-step, flip card ... 10+ tiles) are still there');
-        /* the last content is not hidden behind the tabs */
+        /* M3: a member has no "More tools" any more (every tool has a premium home) and the page still ends above the tab bar */
+        t(await p.evaluate(() => !document.getElementById('eid-more')), tag + 'no "More tools" section for a member (M3)');
         if (vn === 'phone') {
-          await p.evaluate(() => { document.querySelector('#eid-more').removeAttribute('open'); window.scrollTo(0, document.body.scrollHeight); });
-          await p.waitForTimeout(150);
-          t(await p.evaluate(() => { const s = document.querySelector('#eid-more > summary').getBoundingClientRect(); const tb = document.querySelector('.eid-home-tabs').getBoundingClientRect(); return s.bottom <= tb.top + 1; }), tag + 'last block is not covered by the tab bar');
+          await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(150);
+          t(await p.evaluate(() => { const f = document.querySelector('.p-footer').getBoundingClientRect(); const tb = document.querySelector('.eid-home-tabs').getBoundingClientRect(); return f.bottom <= tb.top + 1; }), tag + 'last block (footer) is not covered by the tab bar');
         }
         await ctx.close();
       }
