@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var OPEN = { openFaydaModal: 1, openMembersModal: 1, openNfcModal: 1, openResetPwModal: 1, openCompanyRolesModal: 1, openBiometricCenterModal: 1,
-    openUpdaterModal: 1, openBrandingModal: 1, openPagesModal: 1, openMenusModal: 1, openMediaModal: 1, openEidDiag: 1 };
+    openUpdaterModal: 1, openBrandingModal: 1, openPagesModal: 1, openMenusModal: 1, openMediaModal: 1, openAppsSoonModal: 1, openEidDiag: 1 };
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.eid-ad-row[data-fn]') : null;
     if (!b) return;

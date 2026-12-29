@@ -125,3 +125,6 @@ html[data-eid-theme="dark"] .eap-modal{--s:#161A23;--s2:#1C212C;--t:#EEF1F7;--t2
 .eap-modal .eap-c-ok{color:var(--ok)}.eap-modal .eap-c-wn{color:var(--gt)}
 @media (max-width:480px){.eap-modal .eap-stats{grid-template-columns:repeat(3,1fr)}}
 .eap-modal .eap-msg .eap-btn-ghost{display:flex;margin-top:8px}
+.eap-modal .eap-checks{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.eap-modal .eap-check{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 12px;border:1px solid var(--b);border-radius:12px;background:var(--s);font-size:16px;font-weight:500;color:var(--t);cursor:pointer}
+.eap-modal .eap-check input{width:24px;height:24px;flex:none;accent-color:#B8860B}

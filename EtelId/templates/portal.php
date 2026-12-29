@@ -530,7 +530,7 @@ function doSignOut() {
 
 </script>
 
-<?php /* the three big admin dialogs sit here, outside the page container, so nothing can cover them */ include ETELID_PATH . 'templates/portal/admin-updater.php'; include ETELID_PATH . 'templates/portal/admin-fayda.php'; include ETELID_PATH . 'templates/portal/admin-diag.php'; ?>
+<?php /* the three big admin dialogs sit here, outside the page container, so nothing can cover them */ include ETELID_PATH . 'templates/portal/admin-updater.php'; include ETELID_PATH . 'templates/portal/admin-fayda.php'; include ETELID_PATH . 'templates/portal/admin-diag.php'; include ETELID_PATH . 'templates/portal/admin-apps.php'; ?>
 
 <!-- ── Members Controller ── -->
 <div id="eap-members-modal" class="eap-modal">

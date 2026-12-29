@@ -85,7 +85,7 @@ foreach ( $more_apps as $h_ma ) {
     <div class="eid-home-apps-row">
       <?php foreach ( $h_apps as $a ) : $soon = in_array( $a[0], $h_soon, true ); ?>
       <a class="eid-app<?php echo $soon ? ' eid-app-soon' : ''; ?>" href="<?php echo $soon ? '#eid-apps' : esc_url( $a[3] ); ?>"<?php echo $soon ? ' aria-disabled="true"' : ' target="_blank" rel="noopener"'; ?>>
-        <img src="<?php echo esc_url( $a[2] ); ?>" alt=""><span><?php echo esc_html( $a[1] ); ?></span>
+        <img src="<?php echo esc_url( $a[2] ); ?>" alt=""><span><?php echo esc_html( $a[1] ); ?></span><?php if ( $soon ) : ?><small class="eid-app-tag">Soon</small><?php endif; ?>
       </a>
       <?php endforeach; ?>
     </div>

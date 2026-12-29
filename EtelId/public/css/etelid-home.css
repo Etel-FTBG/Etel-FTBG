@@ -34,8 +34,9 @@ html[data-eid-theme="dark"] body{background:#0D0F14}
 .eid-home-apps-row::-webkit-scrollbar{display:none}
 .eid-app{flex:none;width:72px;min-height:44px;text-align:center;font-size:13px;color:var(--eh-t);text-decoration:none}
 .eid-app img{display:block;width:56px;height:56px;border-radius:16px;margin:0 auto 4px;object-fit:cover;background:#061230}
-.eid-app-soon{opacity:.5}
-.eid-app-soon span{color:var(--eh-t3)}
+.eid-app-soon img{opacity:.45}
+.eid-app-soon span{color:var(--eh-t2)}
+.eid-app-tag{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--eh-t2)}
 .eid-home-nfc{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px;border:1px solid var(--eh-b);border-radius:16px;background:var(--eh-s);min-height:60px}
 .eid-home-nfc-ic{width:40px;height:40px;border-radius:12px;background:var(--eh-tint);color:var(--eh-gt);display:flex;align-items:center;justify-content:center;flex:none}
 .eid-home-nfc-tx{flex:1;min-width:0}
