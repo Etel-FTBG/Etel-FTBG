@@ -34,6 +34,7 @@ html,body{background:#061230;font-family:Outfit,"Noto Sans Ethiopic",sans-serif;
 .slogo{left:60px;bottom:26px;width:64px;height:64px;object-fit:contain}
 .blank{border:2px dashed rgba(246,194,43,.35);border-radius:24px}
 </style></head><body><div id="deck"></div>
+<script src="../showcase/qr.js"></script>
 <script>
 var Q=new URLSearchParams(location.search),L=Q.get('l')||'en';
 var CHK='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F6C22B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -75,6 +76,12 @@ function bullets(b,x,y,w,fs){return '<div class="bul" style="left:'+x+'px;top:'+
 function ph(name,cx,cy,s,r,z){return '<div class="ph" style="left:'+(cx-203)+'px;top:'+(cy-430)+'px;transform:scale('+s+') rotate('+r+'deg);z-index:'+z+'"><img src="'+SC+name+'.webp"></div>'}
 function fan(list,cx,cy,s){var o=[-1,0,1],sc=[.86,1,.86],r=[-5,0,5],h='';list.forEach(function(n,i){var a=Math.abs(o[i]);h+=ph(n,cx+o[i]*406*s*.86,cy+a*28,sc[i]*s,r[i],10-a)});return h}
 function steps(st,x,y,w,gap,hh){var h='';st.forEach(function(s,i){h+='<div class="card row" style="left:'+x+'px;top:'+(y+i*(hh+gap))+'px;width:'+w+'px;height:'+hh+'px"><div class="num">'+(i+1)+'</div><div><b style="font-size:'+50*(L==='am'?.82:1)+'px">'+s[0]+'</b><span style="font-size:'+35*(L==='am'?.86:1)+'px">'+s[1]+'</span></div></div>'});return h}
+
+function qrSvg(px){var M=window.QR_M,n=M.length,pad=2,u=px/(n+2*pad),r='';M.forEach(function(row,y){var x=0;while(x<n){if(row[x]==='1'){var x0=x;while(x<n&&row[x]==='1')x++;r+='<rect x="'+((x0+pad)*u)+'" y="'+((y+pad)*u)+'" width="'+((x-x0)*u+.4)+'" height="'+(u+.4)+'"/>'}else x++}});
+ return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 '+px+' '+px+'" style="display:block;flex:none;background:#fff;border-radius:'+px*.07+'px" fill="#061230" shape-rendering="crispEdges">'+r+'</svg>'}
+function contactBoxes(){var am=L==='am',l1=am?'ይቃኙ ወይም ይጎብኙ':'Scan or visit',l2=am?'ድጋፍ':'Support';
+ return '<div class="card" style="left:240px;top:690px;width:680px;height:230px;display:flex;align-items:center;gap:34px;padding:0 30px">'+qrSvg(180)+'<div><div style="font-size:30px;color:#C9D3EC">'+l1+'</div><div style="font-size:72px;font-weight:700;color:#F6C22B;line-height:1.1">etel.et</div></div></div>'+
+ '<div class="card" style="left:1000px;top:690px;width:680px;height:230px;padding:26px 40px"><div style="font-size:30px;color:#C9D3EC">'+l2+'</div><div style="font-size:60px;font-weight:700;line-height:1.15;margin-top:8px">0961 159 999<br>0989 184 444</div></div>'}
 var t=T;
 slide('<img src="'+LOGO+'" style="left:100px;top:90px;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">'+head(t.s1,100,360,900,108)+'<div class="sub" style="left:100px;top:'+(L==='am'?700:690)+'px;width:860px;font-size:'+50*(L==='am'?.86:1)+'px;color:#F6C22B;font-weight:700">'+t.s1.sub+'</div>'+fan(['cust-home','cust-shop','cust-item'],1390,540,.92),1,1);
 slide(head(t.s2,100,230,900,96)+bullets(t.s2.b,100,560,780,44)+ph('cust-home',1330,540,.88,-4,5)+ph('cust-track',1650,600,.8,5,4)+'<div class="foot" style="left:150px;top:1010px">'+t.note+'</div>');
@@ -92,8 +99,7 @@ slide(head(t.s8,100,230,900,100)+bullets(t.s8.b,100,540,780,42)+ph('cust-home-da
 slide(head(t.s9,100,200,1000,100)+steps(t.s9.st,100,455,1000,22,160)+ph('cust-item',1560,540,.9,3,5));
 slide('<img src="'+LOGO+'" style="left:885px;top:70px;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))">'+head({h:t.s10.h},0,260,1920,104).replace('class="h" style="left:0px','class="h" style="text-align:center;left:0px')+
  '<div class="btn" style="left:'+(960-300)+'px;top:520px;width:600px;height:120px;line-height:120px;font-size:'+54*(L==='am'?.86:1)+'px">'+t.s10.btn+'</div>'+
- '<div class="blank" style="left:260px;top:700px;width:640px;height:190px"></div><div class="blank" style="left:1020px;top:700px;width:640px;height:190px"></div>'+
- '<div class="foot" style="left:260px;top:900px;width:640px;text-align:center;font-size:26px">'+t.s10.l1+'</div><div class="foot" style="left:1020px;top:900px;width:640px;text-align:center;font-size:26px">'+t.s10.l2+'</div>'+
+ contactBoxes()+
  '<div class="sub" style="left:0;width:1920px;text-align:center;top:965px;font-size:'+40*(L==='am'?.86:1)+'px">'+t.s10.q+'</div>',10,1);
 document.getElementById('deck').innerHTML=out;
 document.fonts.ready.then(function(){var im=[].slice.call(document.images),k=0;im.forEach(function(i){if(i.complete)k++;else i.onload=i.onerror=function(){if(++k===im.length)document.title='ready'}});if(k===im.length)document.title='ready'});

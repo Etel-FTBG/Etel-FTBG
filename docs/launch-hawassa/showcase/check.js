@@ -7,7 +7,7 @@ for(const p of ['ride','delivery','driver','agent','shop'])for(const l of ['en',
  await pg.goto('file://'+path.join(__dirname,'poster.html')+`?p=${p}&l=${l}&s=${s}`);
  await pg.waitForFunction(()=>document.title==='ready');
  const r=await pg.evaluate(([w,h])=>{const out=[];const R=e=>e.getBoundingClientRect();
-  const T=[...document.querySelectorAll('.h,.sub,.btn,.bd div,.note,.logo')].map(e=>({n:e.className||e.tagName,r:R(e),t:e.textContent.slice(0,18)}));
+  const T=[...document.querySelectorAll('.h,.sub,.btn,.bd div,.note,.logo,.contact')].map(e=>({n:e.className||e.tagName,r:R(e),t:e.textContent.slice(0,18)}));
   const ph=[...document.querySelectorAll('.ph')].map(e=>R(e));
   T.forEach(a=>{if(a.r.left<-1||a.r.top<-1||a.r.right>w+1||a.r.bottom>h+1)out.push('outside '+a.n+' '+a.t)});
   // text really inside its box (no wrap overflow)
