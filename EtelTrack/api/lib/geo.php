@@ -80,18 +80,22 @@ function trk_positions($vid, $from, $to, $cols = 'ts, lat, lng, speed', $part = 
 // Segments that imply more than 250 km/h are GPS jumps and are ignored.
 function trk_trip_stats($rows, $stopSec = 300) {
     $dist = 0.0; $max = 0.0; $moveSec = 0; $stops = array(); $n = 0;
+    $days = array();   // calendar day (Addis Ababa) => array(km, points)
     $p = null; $still = null;   // the point before, and the first point of the current stand-still
     $stop = function ($a, $b) use (&$stops, $stopSec) {
         if ((int)$b['ts'] - (int)$a['ts'] >= $stopSec) { $stops[] = array('from' => (int)$a['ts'], 'to' => (int)$b['ts'], 'lat' => (float)$a['lat'], 'lng' => (float)$a['lng']); }
     };
     foreach ($rows as $r) {
         $n++;
+        $day = (int)floor(((int)$r['ts'] + 10800) / 86400);
+        if (!isset($days[$day])) { $days[$day] = array(0.0, 0); }
+        $days[$day][1]++;
         if ((float)$r['speed'] > $max) { $max = (float)$r['speed']; }
         if ($p !== null) {
             $dt = (int)$r['ts'] - (int)$p['ts'];
             $km = trk_hav((float)$p['lat'], (float)$p['lng'], (float)$r['lat'], (float)$r['lng']);
             if ($dt > 0 && ($km / ($dt / 3600.0)) <= 250) {
-                $dist += $km;
+                $dist += $km; $days[$day][0] += $km;
                 if ((float)$r['speed'] >= 3 && $dt <= 600) { $moveSec += $dt; }
             }
         }
@@ -101,5 +105,5 @@ function trk_trip_stats($rows, $stopSec = 300) {
     }
     if ($still !== null) { $stop($still, $p); }
     return array('distance_km' => round($dist, 2), 'max_speed' => round($max, 1),
-        'moving_sec' => $moveSec, 'stops' => $stops, 'points' => $n);
+        'moving_sec' => $moveSec, 'stops' => $stops, 'points' => $n, 'days' => $days);
 }

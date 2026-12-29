@@ -51,7 +51,7 @@ Say: "The score is worked out from GPS speed. A sensor in the vehicle makes it m
 > "No more expired insurance. The system warns 14 days before."
 
 ### 6:30 to 7:30. Reports (menu: Reports)
-1. Choose the last 7 days, press **PDF**: a clean report per vehicle (distance, stops, speeding, alerts). Open it.
+1. Show the answer at the top (the last 7 days), then the days and "Needs attention". Press **Download PDF**: a clean report per vehicle (distance, stops, speeding, alerts). Open it.
 > "Your director gets this on paper or by email." (Only say "by email every Monday" if the email setup on server B is finished.)
 
 ### 7:30 to 8:30. Share a vehicle (vehicle profile, button Share)
