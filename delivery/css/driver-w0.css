@@ -1,0 +1,48 @@
+/* ETEL Driver W0: trip reliability windows (DW1, DW2, DW3, DW8). Sizes and colours from docs/phase2-mockups/ride-windows. Light is the default.
+   z-index 9450: above the tab bar, help bubble (900) and Hot areas chip (9400); BELOW SOS (9500 and its overlay 99997). */
+html body{--w0-s:#151922;--w0-s2:#1A1F2A;--w0-t:#EEF1F7;--w0-t2:#A9B1C3;--w0-b:#262C38;--w0-bad:#F48A80;--w0-badBg:#352022;--w0-warn:#F2B24C;--w0-warnBg:#312A1C;--w0-money:#F6C22B;--w0-moneyBg:#2C2715;--w0-no:#F6C22B;--w0-noT:#061230}
+html body.light-mode{--w0-s:#FFFFFF;--w0-s2:#F2F5FA;--w0-t:#061230;--w0-t2:#4A5573;--w0-b:#E1E6F0;--w0-bad:#C62828;--w0-badBg:#FDECEC;--w0-warn:#8A5A00;--w0-warnBg:#FFF4DB;--w0-money:#6B4E00;--w0-moneyBg:#FDF3D3;--w0-no:#061230;--w0-noT:#F6C22B}
+html body .w0,html body #w0-gps{font-family:Outfit,'Noto Sans Ethiopic',system-ui,sans-serif;text-align:start}
+html body .w0 *,html body #w0-gps *{box-sizing:border-box;font-family:inherit!important;letter-spacing:normal!important;text-transform:none!important;text-shadow:none!important}
+html body .w0 h2,html body .w0 p,html body .w0 b,html body .w0 span,html body .w0 small,html body .w0 dt,html body .w0 dd,html body .w0 li,html body .w0 label,html body .w0 div,html body #w0-gps b,html body #w0-gps div,html body #w0-gps p{-webkit-text-fill-color:currentColor!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;margin:0}
+html body .w0-shade{position:fixed;inset:0;z-index:9450;background:rgba(6,18,48,.55)}
+html body .w0-win{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:calc(100% - 118px);overflow-y:auto;z-index:9451;background:var(--w0-s);color:var(--w0-t);border:0!important;border-radius:24px 24px 0 0;padding:16px 18px max(22px,env(safe-area-inset-bottom,0px));outline:none!important;box-shadow:none!important}
+html body .w0-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
+html body .w0-head>div{flex:1;min-width:0}
+html body .w0-head h2{font-size:22px!important;font-weight:700!important;line-height:1.25;color:var(--w0-t)!important}
+html body .w0-head p{font-size:14px!important;line-height:1.4;color:var(--w0-t2)!important}
+html body .w0-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--w0-s2);color:var(--w0-t);display:grid;place-items:center;cursor:pointer;padding:0}
+html body .w0-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body .w0 .w0-btn,html body #w0-gps .w0-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:10px 0 0;padding:6px 12px;border:1px solid var(--w0-b);border-radius:14px;background:var(--w0-s);color:var(--w0-t)!important;-webkit-text-fill-color:var(--w0-t)!important;font-size:16px!important;font-weight:700!important;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
+html body .w0 .w0-btn.gold,html body #w0-gps .w0-btn.gold{background:#F6C22B;border-color:#F6C22B;color:#061230!important;-webkit-text-fill-color:#061230!important}
+html body .w0 .w0-btn:disabled{opacity:.7;cursor:progress}
+html body .w0 button:focus-visible,html body .w0 a:focus-visible,html body .w0 textarea:focus-visible,html body #w0-gps button:focus-visible{outline:3px solid #1F7BFF;outline-offset:2px}
+html body .w0-note{display:flex;align-items:flex-start;gap:10px;margin-top:12px!important;padding:12px;border-radius:14px;font-size:14px!important;line-height:1.4;color:var(--w0-t)!important}
+html body .w0-note b{display:block;font-size:14px!important;font-weight:700!important;color:var(--w0-t)!important}
+html body .w0-note.warn{background:var(--w0-warnBg)}
+html body .w0-note.warn .w0-ic{color:var(--w0-warn)}
+html body .w0-note.bad{background:var(--w0-badBg)}
+html body .w0-note.bad .w0-ic{color:var(--w0-bad)}
+html body .w0-steps{list-style:none;margin:10px 0 0;padding:0}
+html body .w0-steps li{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px!important;color:var(--w0-t)}
+html body .w0-steps i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px!important;font-weight:700;background:var(--w0-no);color:var(--w0-noT)!important;-webkit-text-fill-color:var(--w0-noT)!important}
+html body .w0-facts{margin:12px 0 0;padding:4px 14px;border:1px solid var(--w0-b);border-radius:16px}
+html body .w0-facts>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+html body .w0-facts>div+div{border-top:1px solid var(--w0-b)}
+html body .w0-facts dt{font-size:14px!important;color:var(--w0-t2)!important}
+html body .w0-facts dd{font-size:15px!important;font-weight:700;color:var(--w0-t)!important}
+html body .w0 .w0-money{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--w0-moneyBg);color:var(--w0-money)!important}
+html body .w0-help{font-size:14px!important;line-height:1.4;color:var(--w0-t2)!important}
+html body .w0 .w0-help:not(:empty),html body #w0-gps .w0-help:not(:empty){margin-top:10px!important}
+html body .w0-none{margin-top:14px!important;font-size:15px!important;line-height:1.4;color:var(--w0-t)!important}
+html body .w0 .w0-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 0;margin:6px 0 0;border:0;border-bottom:1px solid var(--w0-b);background:none;color:var(--w0-t)!important;text-align:start;text-decoration:none;cursor:pointer}
+html body .w0 .w0-row>span{display:block;flex:1;min-width:0}
+html body .w0 .w0-row b{display:block;font-size:16px!important;font-weight:700!important;color:var(--w0-t)!important}
+html body .w0 .w0-row small{display:block;font-size:13px!important;color:var(--w0-t2)!important;overflow-wrap:anywhere}
+html body .w0 .w0-label{display:block;margin-top:12px!important;font-size:14px!important;color:var(--w0-t2)!important;-webkit-text-fill-color:var(--w0-t2)!important}
+html body .w0 textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid var(--w0-b);border-radius:14px;background:var(--w0-s);color:var(--w0-t);-webkit-text-fill-color:var(--w0-t);font-size:16px!important;resize:vertical}
+html body #w0-gps[hidden]{display:none}
+html body #w0-gps{margin:0 0 12px;color:var(--w0-t)}
+html body #w0-gps .w0-note{margin-top:0!important}
+/* While GPS is stopped the one gold button is "Turn location on": End trip stays, quiet. */
+html[data-w0-gps="1"] body #d5-trip .d5-main{background:var(--w0-s)!important;color:var(--w0-t)!important;-webkit-text-fill-color:var(--w0-t)!important;border:1px solid var(--w0-b)!important}
