@@ -13,32 +13,39 @@ function trk_day_start($ts) { return (int)strtotime(date('Y-m-d', (int)$ts) . ' 
 // $rows: position rows ordered by ts (an array, or trk_positions()). Returns a list of trips, oldest first.
 function trk_trips_from_rows($rows, $now) {
     $trips = array(); $cur = null; $prev = null; $stillSec = 300; $gapSec = 600;
-    $close = function ($c, $last) {
-        $c['end_ts'] = (int)$last['ts']; $c['end_lat'] = (float)$last['lat']; $c['end_lng'] = (float)$last['lng'];
+    // Times come from the moving points. The PLACES come from where it stood just before and just after (within 2 minutes).
+    $close = function ($c, $last, $rest) {
+        $at = ($rest !== null && (int)$rest['ts'] - (int)$last['ts'] <= 120) ? $rest : $last;
+        $c['end_ts'] = (int)$last['ts']; $c['end_lat'] = (float)$at['lat']; $c['end_lng'] = (float)$at['lng'];
         return $c;
     };
+    $rest = null;   // the first standing point after the last moving one
     foreach ($rows as $r) {
         $mov = ((float)$r['speed'] >= 4);
         if ($cur !== null) {
             $dt = (int)$r['ts'] - (int)$prev['ts'];
-            if ($dt > $gapSec) { $trips[] = $close($cur, $last); $cur = null; }
+            if ($dt > $gapSec) { $trips[] = $close($cur, $last, $rest); $cur = null; }
             else {
                 $km = trk_hav((float)$prev['lat'], (float)$prev['lng'], (float)$r['lat'], (float)$r['lng']);
                 if ($dt > 0 && $km / ($dt / 3600.0) <= 250) { $cur['km'] += $km; }
                 if ((float)$r['speed'] > $cur['max_speed']) { $cur['max_speed'] = (float)$r['speed']; }
-                if ($mov) { $last = $r; }
-                elseif ((int)$r['ts'] - (int)$last['ts'] >= $stillSec) { $trips[] = $close($cur, $last); $cur = null; }
+                if ($mov) { $last = $r; $rest = null; }
+                else {
+                    if ($rest === null) { $rest = $r; }
+                    if ((int)$r['ts'] - (int)$last['ts'] >= $stillSec) { $trips[] = $close($cur, $last, $rest); $cur = null; }
+                }
             }
         }
         if ($cur === null && $mov) {
-            $cur = array('start_ts' => (int)$r['ts'], 'start_lat' => (float)$r['lat'], 'start_lng' => (float)$r['lng'], 'km' => 0.0, 'max_speed' => (float)$r['speed']);
-            $last = $r;
+            $from = ($prev !== null && (float)$prev['speed'] < 4 && (int)$r['ts'] - (int)$prev['ts'] <= 120) ? $prev : $r;
+            $cur = array('start_ts' => (int)$r['ts'], 'start_lat' => (float)$from['lat'], 'start_lng' => (float)$from['lng'], 'km' => 0.0, 'max_speed' => (float)$r['speed']);
+            $last = $r; $rest = null;
         }
         $prev = $r;
     }
     $ongoing = false;
     if ($cur !== null) {
-        $trips[] = $close($cur, $last);
+        $trips[] = $close($cur, $last, $rest);
         $ongoing = ((int)$prev['ts'] >= $now - TRK_OFFLINE_SEC);
     }
     $out = array();
@@ -60,10 +67,10 @@ function trk_zone_name($lat, $lng, $zones) {
     return '';
 }
 
-// Trips of one vehicle in a time range, newest first (at most 60), with zone names for the start and the end.
-function trk_trips($v, $from, $to) {
+// Trips of one vehicle in a time range, newest first (at most $max), with zone names for the start and the end.
+function trk_trips($v, $from, $to, $max = 60) {
     $trips = array_reverse(trk_trips_from_rows(trk_positions($v['id'], $from, $to), time()));
-    $trips = array_slice($trips, 0, 60);
+    $trips = array_slice($trips, 0, $max);
     $zones = q_all('SELECT name, shape, data FROM trk_geofences WHERE active = 1 AND (agency_id = 0 OR agency_id = ?)', array((int)$v['agency_id']));
     foreach ($trips as $k => $t) {
         $trips[$k]['start_zone'] = trk_zone_name($t['start_lat'], $t['start_lng'], $zones);
