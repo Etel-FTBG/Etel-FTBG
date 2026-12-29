@@ -163,9 +163,10 @@
   TRK.refreshFleet = function () { polling = false; poll(false); };
 
   function announceAlerts(since) {
-    TRK.api('alerts_list', { status: 'open', limit: 5 }).then(function (r) {
+    TRK.api('alerts_list', { status: 'open', since_id: since, limit: 20 }).then(function (r) {
       if (!r.success) { return; }
-      r.data.alerts.filter(function (a) { return a.id > since; }).reverse().forEach(function (a) {
+      // emergencies come first in the answer: show all of them, and at most 5 alerts when they are others
+      r.data.alerts.filter(function (a, i) { return a.severity === 'critical' || i < 5; }).reverse().forEach(function (a) {
         TRK.toast((a.severity === 'critical' ? 'EMERGENCY: ' : '') + a.message, a.severity === 'critical' ? 'crit' : '');
         if (a.severity === 'critical') { TRK.beep(); }
       });
