@@ -38,3 +38,6 @@ html[data-eid-view="nfc"] #eid-home{display:none}
 .eid-a2 ol{margin:0 0 4px 20px;padding:0;font-size:14px;line-height:1.7;color:var(--eh-t)}
 .eid-a2 .eid-a2-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:0 0 10px;border:0;border-radius:14px;background:#F6C22B;color:#061230;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .eid-mc-acc+.eid-mc-acc{margin-top:8px}
+.eid-nfcm-view .eid-nm-pw{margin-top:12px}
+.eid-nfcm-view .eid-nm-pw input{display:block;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--eh-b);border-radius:12px;background:var(--eh-s);color:var(--eh-t);font:inherit;font-size:16px}
+.eid-nfcm-view .eid-nm-pw input:focus{outline:none;border-color:var(--eh-g);box-shadow:0 0 0 3px rgba(246,194,43,.35)}

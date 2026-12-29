@@ -23,9 +23,9 @@ foreach (array('blank' => $blank, 'ok' => $ok, 'sus' => $sus, 'rev' => $rev, 'no
 t(strpos($blank, 'etelid-vform.css') !== false && strpos($blank, 'etelid-fonts.css') !== false && strpos($blank, 'etelid-public.css') === false && strpos($blank, 'etelid-icons.css') === false, 'loads its own css and the fonts; the old public css and the icon font are gone');
 t(strpos($blank, 'class="eid-vf"') !== false, 'everything sits in one box with the class eid-vf');
 t(preg_match('/<label[^>]*for="eid-vf-q"/', $blank) === 1 && strpos($blank, 'id="eid-vf-q"') !== false, 'the field has a real label');
-t(strpos($ok, 'Verified') !== false && strpos($ok, 'EG-2026-00007') !== false && strpos($ok, 'Hana Bekele') !== false && strpos($ok, 'Etel Group') !== false && strpos($ok, '2030-12-01') !== false, 'a valid ID shows status, Etel-ID, name, company and expiry (as before)');
+t(strpos($ok, 'Verified') !== false && strpos($ok, 'EG-2026-00007') !== false && strpos($ok, 'Hana Bekele') !== false && strpos($ok, 'Etel Group') === false && strpos($ok, '2030-12-01') !== false, 'a valid ID shows status, Etel-ID, name and expiry, and NO company (privacy step)');
 t(strpos($ok, 'https://x/verify/EG-2026-00007') !== false, 'and a link to the public verify page');
-t(strpos($card, 'Hana Bekele') !== false, 'a 16-digit card number still finds the member (not changed here)');
+t(strpos($card, 'Hana Bekele') === false && strpos($card, 'No Etel-ID found') !== false, 'a 16-digit card number no longer finds anyone (privacy step)');
 t(strpos($ok . $card . $sus . $rev, 'SENTINEL') === false && strpos($ok . $card, '4532007') === false, 'nothing private is shown: no phone, email, birth date, FIN, blood type, region or card number');
 t(strpos($sus, 'suspended') !== false && strpos($rev, 'revoked') !== false, 'suspended and revoked IDs say so');
 t(strpos($none, 'No Etel-ID found') !== false && strpos($none, 'Hana') === false, 'an unknown ID: a clear message, no name');

@@ -11,7 +11,6 @@ if ( ! $member ) { wp_redirect( home_url( '/login/' ) ); exit; }
 
 $org_name   = get_option( 'etelid_org_name', 'Etel Group' );
 $org_site   = EtelID_Labels::site( get_option( 'etelid_org_website', 'etel.et' ) );
-$companies  = EtelID_Generator::companies();
 $regions    = EtelID_Generator::regions();
 $blood      = EtelID_Generator::blood_types();
 $nonce      = wp_create_nonce( 'etelid_profile_update' );
@@ -171,18 +170,11 @@ $fid_note    = isset( $member->pass2_review_note ) ? $member->pass2_review_note 
       </section>
 
       <section class="eid-pf-sec">
-        <h2 class="eid-pf-h"><?php echo EtelID_UI::icon( 'store' ); ?> Company &amp; Role</h2>
+        <h2 class="eid-pf-h"><?php echo EtelID_UI::icon( 'store' ); ?> Company &amp; Role <em>Set by Etel staff</em></h2>
         <div class="eid-pf-grid">
-          <div class="eid-af-field"><label class="eid-af-label" for="pf-company">Primary Company</label>
-            <select class="eid-af-select no-icon" id="pf-company" name="primary_company_slug">
-<?php foreach ( $companies as $slug => $co ) : ?>
-              <option value="<?php echo esc_attr( $slug ); ?>"<?php selected( strtolower( str_replace( ' ', '-', $member->primary_company ) ), $slug ); ?>><?php echo esc_html( $co['name'] ); ?></option>
-<?php endforeach; ?>
-            </select></div>
-          <div class="eid-af-field"><label class="eid-af-label" for="pf-role">Role / Position</label>
-            <input type="text" class="eid-af-input no-icon" id="pf-role" name="role" value="<?php echo esc_attr( $member->role ); ?>" placeholder="e.g. Staff, Customer"></div>
-          <div class="eid-af-field"><label class="eid-af-label" for="pf-dept">Department</label>
-            <input type="text" class="eid-af-input no-icon" id="pf-dept" name="department" value="<?php echo esc_attr( isset( $member->department ) ? $member->department : '' ); ?>" placeholder="e.g. Operations"></div>
+          <div class="eid-af-field"><label class="eid-af-label" for="pf-r-co">Primary Company</label><input type="text" class="eid-af-input no-icon" id="pf-r-co" readonly value="<?php echo esc_attr( $member->primary_company ); ?>"></div>
+          <div class="eid-af-field"><label class="eid-af-label" for="pf-r-role">Role / Position</label><input type="text" class="eid-af-input no-icon" id="pf-r-role" readonly value="<?php echo esc_attr( $member->role ); ?>"></div>
+          <div class="eid-af-field"><label class="eid-af-label" for="pf-r-dept">Department</label><input type="text" class="eid-af-input no-icon" id="pf-r-dept" readonly value="<?php echo esc_attr( isset( $member->department ) ? $member->department : '' ); ?>"></div>
         </div>
       </section>
 

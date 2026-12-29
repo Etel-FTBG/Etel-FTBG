@@ -20,6 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) exit;
     <div class="eid-nm-card">
       <div class="eid-nm-top"><span class="eid-pill" id="eid-nm-pill">Active</span><span class="eid-nm-taps" id="eid-nm-taps"></span></div>
       <p class="eid-nm-hint" id="eid-nm-hint"></p>
+      <div class="eid-nm-pw" id="eid-nm-pwrow" hidden>
+        <label class="eid-nm-lbl" for="eid-nm-pw">Your password, to unfreeze the card</label>
+        <input type="password" id="eid-nm-pw" autocomplete="current-password">
+      </div>
       <button type="button" class="eid-nm-freeze" id="p-nfc-freeze">Freeze my card</button>
       <p class="eid-nm-msg" id="eid-nm-msg" role="status"></p>
     </div>

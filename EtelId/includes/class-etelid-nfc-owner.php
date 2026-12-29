@@ -217,6 +217,24 @@ class EtelID_NFC_Owner {
     public static function ajax_freeze() {
         $member = self::member_or_die();
         $freeze = ! empty( $_POST['freeze'] ) && '0' !== $_POST['freeze'];
+        /* Freezing stays one tap (a lost card must stop at once). UNFREEZING needs the member's current password: a thief with the
+         * phone or an open session must not be able to switch a blocked card back on. Staff can still unfreeze from the console. */
+        if ( ! $freeze ) {
+            $pwk = 'unfreeze_' . (int) $member->id;
+            if ( EtelID_Security::fail_blocked( $pwk, 5, 900 ) ) {
+                wp_send_json_error( array( 'message' => 'Too many wrong passwords. Try again in 15 minutes.' ) );
+            }
+            $cur = isset( $_POST['current_password'] ) ? (string) wp_unslash( $_POST['current_password'] ) : '';
+            if ( $cur === '' ) {
+                wp_send_json_error( array( 'message' => 'To unfreeze your card, enter your current password.', 'need_password' => true ) );
+            }
+            if ( ! EtelID_Auth::verify_password( $cur, $member->pin_hash ) ) {
+                EtelID_Security::fail_hit( $pwk, 900 );
+                EtelID_DB::log( $member->id, $member->etel_id, 'login_failed', 'Wrong password when unfreezing card' );
+                wp_send_json_error( array( 'message' => 'Your current password is not correct.' ) );
+            }
+            EtelID_Security::fail_clear( $pwk );
+        }
         $n = self::set_frozen( $member->id, $freeze );
         if ( $n < 1 ) {
             wp_send_json_error( array( 'message' => $freeze ? 'No active card to freeze.' : 'No frozen card to unfreeze.' ) );
@@ -230,7 +248,7 @@ class EtelID_NFC_Owner {
 
     /* Freeze from the tap page: the OWNER taps their own card, signs in with
        their own EtelID (password checked again here), and may freeze it.
-       Freeze only: to unfreeze, the card is off, so the owner uses the portal. */
+       Freeze only: to unfreeze, the card is off, so the owner uses the portal (and types the password there). */
     public static function ajax_tap_freeze() {
         if ( ! check_ajax_referer( 'etelid_public', 'nonce', false ) ) {
             wp_send_json_error( array( 'message' => 'Session expired, please reload the page.' ) );
