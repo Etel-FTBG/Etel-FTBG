@@ -22,6 +22,12 @@ function css() {
   var s = document.createElement('style'); s.id = 'ak-reg-css';
   s.textContent = [
     '.ak-dr.ak-reg{width:min(720px,100vw)}',
+    '.ak-reg [hidden]{display:none!important}',
+    /* the "Who is the owner?" box (js/admin-etelid-pick.js): its classes are styled by the driver desk only inside its own panel */
+    '.ak-reg .dv-f>span{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--mute);margin-bottom:5px}.ak-reg .dv-f>span em{color:var(--red,#d6364a);font-style:normal}',
+    '.ak-reg .dv-f{display:block;margin-bottom:10px}.ak-reg .dv-f small{display:block;margin-top:4px;font-size:11.5px;color:var(--mute)}.ak-reg .dv-f.bad small{color:var(--red,#d6364a)}',
+    '.ak-reg .dv-pw{display:flex;gap:6px}.ak-reg .dv-pw .ak-in{flex:1;min-width:0;font-size:15px;padding:11px 12px}',
+    '.ak-reg .dv-box{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:rgba(212,175,55,.07)}',
     '.ak-reg .rg-top{position:sticky;top:-16px;z-index:3;margin:-16px -18px 14px;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}',
     '.ak-reg .rg-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
     '.ak-reg .rg-mode button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}',
@@ -96,16 +102,16 @@ function form() {
       '<button type="button" data-mode="draft" class="' + (!live ? 'on' : '') + '"><b>🕒 Pre-register</b><span>Waiting, not live. The owner claims it with a link</span></button></div>' +
     '<div class="rg-prog"><div class="rg-bar"><i id="rg-bar"></i></div><b id="rg-count">0 of 3 ready</b></div></div>' +
 
-    '<section class="rg-sec" data-sec="biz"><h4><span class="rg-n">1</span>The business</h4>' +
-      field('rg-biz', 'Business name', inp('rg-biz', 'type="text" autocomplete="off" placeholder="e.g. Hawassa Express Delivery"'), '', true) +
-      '<div class="rg-f"><span>Type</span></div><div class="rg-types" role="group" aria-label="Business type">' + tiles + '</div>' +
-      field('rg-addr', 'Description or address', inp('rg-addr', 'type="text" autocomplete="off" placeholder="e.g. Near the stadium, next to the bank"'), 'Optional. Helps customers and couriers find it.') + '</section>' +
-
-    '<section class="rg-sec" data-sec="owner"><h4><span class="rg-n">2</span>Owner and sign-in</h4>' +
+    '<section class="rg-sec" data-sec="owner"><h4><span class="rg-n">1</span>Who is the owner?</h4>' +
       '<div class="rg-note" data-only="draft"><span>🕒</span><div>No phone or password needed now. The account gets a spare number and cannot be signed in to. After you register it you get a <b>claim link</b>: the owner opens it and types their own phone and password.</div></div>' +
       '<div data-only="live"><div id="rg-eid">' + EtelIdPick.html(S.D) + '</div></div>' +
       '<div data-only="draft"><div class="rg-2">' + field('rg-owner', 'Owner name', inp('rg-owner', 'type="text" autocomplete="off" placeholder="Full name"'), 'Optional. The business name is used until the owner sets theirs.') +
       field('rg-phone', 'Owner phone', inp('rg-phone', 'type="tel" inputmode="tel" autocomplete="off" placeholder="09XXXXXXXX"'), 'Optional. Leave empty to use a spare number.') + '</div></div></section>' +
+
+    '<section class="rg-sec" data-sec="biz"><h4><span class="rg-n">2</span>The business</h4>' +
+      field('rg-biz', 'Business name', inp('rg-biz', 'type="text" autocomplete="off" placeholder="e.g. Hawassa Express Delivery"'), '', true) +
+      '<div class="rg-f"><span>Type</span></div><div class="rg-types" role="group" aria-label="Business type">' + tiles + '</div>' +
+      field('rg-addr', 'Description or address', inp('rg-addr', 'type="text" autocomplete="off" placeholder="e.g. Near the stadium, next to the bank"'), 'Optional. Helps customers and couriers find it.') + '</section>' +
 
     '<section class="rg-sec" data-sec="loc"><h4><span class="rg-n">3</span>Location</h4>' +
       '<div class="rg-find"><u>🔎</u><input id="rg-find" class="ak-in" type="search" autocomplete="off" placeholder="Search a place, shop or area in Hawassa" aria-label="Search the map"><small id="rg-find-hint">Type a name like Google Maps, pick a result and the pin moves there. You can still tap the map to fine-tune.</small></div>' +
@@ -197,7 +203,13 @@ function success(d, info) {
   S.dr.querySelector('.ak-dr-foot').innerHTML = '<button type="button" class="ak-btn" data-again>Register another</button><button type="button" class="ak-btn gold" data-view="' + esc(d.service_giver_id) + '">Open in the list</button>';
 }
 
-function paintOwner() { var w = $('rg-eid'); if (w) w.innerHTML = EtelIdPick.html(S.D); refresh(); }
+function paintOwner() {
+  var w = $('rg-eid'); if (w) w.innerHTML = EtelIdPick.html(S.D);
+  /* the Fayda number from their Etel-ID, so it is not typed again; taken out again when the owner changes */
+  var idn = $('rg-idn'), fin = (S.D.person && S.D.person.fin) || '';
+  if (idn && (!idn.value || idn.value === S.fin)) idn.value = fin;
+  S.fin = fin; refresh();
+}
 /* they already had a business account: linked, nothing else to fill in */
 function linked(d) {
   S.dr.querySelector('.ak-dr-body').innerHTML = '<div class="rg-done"><div class="rg-ok">✓</div><h3 style="margin:0 0 4px">Account linked</h3><p>' + esc(d.name) + ' can now sign in to the business app with their Etel-ID password.</p></div>';
@@ -302,7 +314,7 @@ function open(opts) {
   var zoneEl = $('sg-zone-sel'); if (zoneEl) { var tick = setInterval(function () { if (!S.dr || !document.body.contains(zoneEl)) { clearInterval(tick); return; } refresh(); }, 600); }
   setTimeout(function () { if (typeof initSGMap === 'function' && $('sg-map')) initSGMap(); }, 300);
   initSearch(dr, 0);
-  setTimeout(function () { var b = $('rg-biz'); if (b) b.focus(); }, 320);
+  setTimeout(function () { var b = $(S.mode === 'live' ? 'eid-q' : 'rg-biz'); if (b) b.focus(); }, 320);
 }
 
 window.EtelSgRegister = { open: open };
