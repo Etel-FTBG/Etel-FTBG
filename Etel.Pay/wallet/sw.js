@@ -6,7 +6,7 @@
  *   Navigation          → Network-first → offline.html fallback
  */
 
-const CACHE     = 'etelpay-v44';   // bumped: Me and Verify ID, new look
+const CACHE     = 'etelpay-v45';   // bumped: Analytics, new look
 //   // bumped: PIN prompt + escaping in core.js/api.js, on top of the theme files
 const PRECACHE  = [
   './login',
@@ -26,6 +26,8 @@ const PRECACHE  = [
   './js/safety.js',
   './js/ep-desktop.js',
   './js/me.js',
+  './js/analytics.js',
+  './css/ep-analytics.css',
   './js/verify.js',
   './css/ep-me.css',
   './css/ep-desktop.css',

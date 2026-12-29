@@ -254,14 +254,16 @@ case 'ep_analytics': {
 case 'ep_my_analytics': {
     $uid = ep_auth_id();
     $pdo = ep_db();
-    $since = date('Y-m-d', strtotime('-30 days'));
+    $period = in_str('period');   // only these four; anything else is 30 days
+    if (!in_array($period, array('7d', '30d', '90d', 'all'), true)) $period = '30d';
+    $since = $period === 'all' ? '2020-01-01' : date('Y-m-d', strtotime('-' . intval($period) . ' days'));
     $sent     = $pdo->prepare('SELECT COALESCE(SUM(amount),0),COUNT(*) FROM ' . EP_TBL_TX . ' WHERE sender_ep_id=? AND status="completed" AND created_at>=?');
     $sent->execute(array($uid,$since)); $sr = $sent->fetch(PDO::FETCH_NUM);
     $received = $pdo->prepare('SELECT COALESCE(SUM(amount),0),COUNT(*) FROM ' . EP_TBL_TX . ' WHERE receiver_ep_id=? AND status="completed" AND created_at>=?');
     $received->execute(array($uid,$since)); $rr = $received->fetch(PDO::FETCH_NUM);
-    $daily    = $pdo->prepare('SELECT DATE(created_at) as d, type, COALESCE(SUM(amount),0) as vol FROM ' . EP_TBL_TX . ' WHERE (sender_ep_id=? OR receiver_ep_id=?) AND created_at>=? GROUP BY DATE(created_at),type ORDER BY d ASC');
+    $daily    = $pdo->prepare('SELECT DATE(created_at) as d, type, COALESCE(SUM(amount),0) as vol FROM ' . EP_TBL_TX . ' WHERE (sender_ep_id=? OR receiver_ep_id=?) AND status="completed" AND created_at>=? GROUP BY DATE(created_at),type ORDER BY d ASC');
     $daily->execute(array($uid,$uid,$since));
-    ep_ok(array('period'=>'30d','sent'=>array('amount'=>(float)$sr[0],'count'=>(int)$sr[1]),'received'=>array('amount'=>(float)$rr[0],'count'=>(int)$rr[1]),'daily'=>$daily->fetchAll()));
+    ep_ok(array('period'=>$period,'sent'=>array('amount'=>(float)$sr[0],'count'=>(int)$sr[1]),'received'=>array('amount'=>(float)$rr[0],'count'=>(int)$rr[1]),'daily'=>$daily->fetchAll()));
 }
 
 /* -- 6. DISPUTES / REFUNDS ------------------------------------- */

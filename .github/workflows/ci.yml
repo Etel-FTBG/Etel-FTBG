@@ -227,6 +227,8 @@ jobs:
         run: php Etel.Pay/tests/pay_y8_unit.php
       - name: ETEL Pay - Me and Verify ID
         run: php Etel.Pay/tests/pay_me_unit.php
+      - name: ETEL Pay - Analytics
+        run: php Etel.Pay/tests/pay_an_unit.php
       - name: ETEL Pay Y0 - daily send limit and PIN checks (real send code on a test database), one name, no floating buttons
         run: php Etel.Pay/tests/pay_y0_unit.php
       - name: ETEL Pay Y1 - style base and the new Sign in page

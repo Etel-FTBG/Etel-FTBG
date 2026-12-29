@@ -17,7 +17,7 @@
   }
   function here(href) {
     var bits = href.split('#'), name = bits[0].replace('.html', '');
-    if (name !== (page === 'kyc' ? 'profile' : page)) return false;
+    if (name !== (page === 'kyc' || page === 'analytics' ? 'profile' : page)) return false;
     return page !== 'qr' || (bits[1] === 'scan') === (location.hash === '#scan');
   }
   function menu() {
@@ -61,6 +61,7 @@
     if (page === 'qr') split(document.getElementById('tab-get'), '', function (n) { return !n.matches('.qr-card'); });
     if (page === 'history') split(main, TOP, right('#list, #list-err, #more'), 'narrow');
     if (page === 'profile') split(main, TOP, function (n) { return !n.matches('.me-card, .stats, #load-err'); }, 'narrow');
+    if (page === 'analytics') split(main, TOP + ', .chips, #load-err', right('#an-days'));
     if (page === 'pay-links') split(main, TOP, right('#links-list, #list-err'));
     if (page === 'safety') split(main, TOP, function (n) { return n.id === 'pin-form' || !!n.querySelector('#pin-row'); });
   }
