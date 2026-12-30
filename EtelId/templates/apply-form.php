@@ -33,6 +33,7 @@ $css = function ( $f ) { return esc_url( ETELID_URL . 'public/css/' . $f . '.css
 <link rel="stylesheet" href="<?php echo $css( 'etelid-theme' ); ?>">
 <link rel="stylesheet" href="<?php echo $css( 'etelid-auth' ); ?>">
 <link rel="stylesheet" href="<?php echo $css( 'etelid-apply' ); ?>">
+<link rel="stylesheet" href="<?php echo $css( 'etelid-webcam' ); ?>">
 <script src="<?php echo $js( 'etelid-theme' ); ?>" data-default="light"></script>
 </head>
 <body>
@@ -184,8 +185,8 @@ $css = function ( $f ) { return esc_url( ETELID_URL . 'public/css/' . $f . '.css
           <div class="af-photo-picker"><div class="af-photo-prev" id="eid-photo-preview"><?php echo EtelID_UI::icon( 'user' ); ?></div>
             <div><b>No photo yet</b><span>Use the camera directly, or choose one from your gallery</span></div></div>
           <div class="af-picks">
-            <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" id="eid-photo-front" accept="image/*" capture="user" onchange="etelIDPhotoFile(this)"><?php echo EtelID_UI::icon( 'camera' ); ?> Take Selfie (Front Camera)</label>
-            <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" id="eid-photo-back" accept="image/*" capture="environment" onchange="etelIDPhotoFile(this)"><?php echo EtelID_UI::icon( 'camera' ); ?> Take Photo (Back Camera)</label>
+            <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" id="eid-photo-front" accept="image/*" capture="user" data-webcam="user" onchange="etelIDPhotoFile(this)"><?php echo EtelID_UI::icon( 'camera' ); ?> Take Selfie (Front Camera)</label>
+            <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" id="eid-photo-back" accept="image/*" capture="environment" data-webcam="user" onchange="etelIDPhotoFile(this)"><?php echo EtelID_UI::icon( 'camera' ); ?> Take Photo (Back Camera)</label>
             <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" id="eid-photo-gallery" accept="image/*" onchange="etelIDPhotoFile(this)"><?php echo EtelID_UI::icon( 'upload' ); ?> Choose from Gallery</label>
           </div>
           <span class="eid-af-help">JPG, PNG or WebP &middot; The camera buttons will ask for permission the first time - allow it to take the photo.</span>
@@ -195,12 +196,12 @@ $css = function ( $f ) { return esc_url( ETELID_URL . 'public/css/' . $f . '.css
           <span class="eid-af-help">Add both sides now to speed up verification, or skip and add them later from your portal.</span>
           <p class="af-side">Front of Fayda ID</p>
           <div class="af-picks">
-            <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" accept="image/*" capture="environment" id="eid-fayda-front-cam" onchange="etelIDFaydaFile('front', this)"><?php echo EtelID_UI::icon( 'camera' ); ?> Take Photo</label>
+            <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" accept="image/*" capture="environment" data-webcam="environment" id="eid-fayda-front-cam" onchange="etelIDFaydaFile('front', this)"><?php echo EtelID_UI::icon( 'camera' ); ?> Take Photo</label>
             <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" accept="image/*" id="eid-fayda-front-gallery" onchange="etelIDFaydaFile('front', this)"><?php echo EtelID_UI::icon( 'upload' ); ?> Choose from Gallery</label>
           </div>
           <p class="af-side">Back of Fayda ID</p>
           <div class="af-picks">
-            <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" accept="image/*" capture="environment" id="eid-fayda-back-cam" onchange="etelIDFaydaFile('back', this)"><?php echo EtelID_UI::icon( 'camera' ); ?> Take Photo</label>
+            <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" accept="image/*" capture="environment" data-webcam="environment" id="eid-fayda-back-cam" onchange="etelIDFaydaFile('back', this)"><?php echo EtelID_UI::icon( 'camera' ); ?> Take Photo</label>
             <label class="eid-cam-btn-ghost af-pick"><input type="file" class="af-file" accept="image/*" id="eid-fayda-back-gallery" onchange="etelIDFaydaFile('back', this)"><?php echo EtelID_UI::icon( 'upload' ); ?> Choose from Gallery</label>
           </div>
           <div class="af-fayda-prev" id="eid-fayda-preview"></div>
@@ -243,6 +244,7 @@ $css = function ( $f ) { return esc_url( ETELID_URL . 'public/css/' . $f . '.css
   <p class="eid-auth-card-footer"><?php echo esc_html( $org_name ); ?> &middot; <?php echo esc_html( $org_site ); ?></p>
 </div>
 <script src="<?php echo $js( 'apply-core' ); ?>"></script>
+<script src="<?php echo $js( 'etel-webcam' ); ?>"></script>
 <script src="<?php echo $js( 'apply-photos' ); ?>"></script>
 <script src="<?php echo $js( 'apply-flow' ); ?>"></script>
 <?php etelid_langs_script(); ?>

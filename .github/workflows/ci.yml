@@ -214,6 +214,8 @@ jobs:
         run: php EtelId/tests/am_fix_unit.php
       - name: EtelId Home role apps unit test
         run: php EtelId/tests/role_apps_unit.php
+      - name: EtelId camera on a computer unit test
+        run: php EtelId/tests/webcam_unit.php
 
   etelpay:
     runs-on: ubuntu-latest

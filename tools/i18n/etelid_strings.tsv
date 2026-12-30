@@ -838,3 +838,14 @@ Etel Gebeya	ኢትኤል ገበያ
 Etel Madeya	ኢትኤል ማደያ
 Agent	ወኪል
 Investor	ባለሀብት
+Camera	ካሜራ
+Choose a photo	ፎቶ ምረጥ
+Opening the camera...	ካሜራውን በመክፈት ላይ...
+Look at the camera, then tap Take photo.	ካሜራውን ይመልከቱ፣ ከዚያ «ፎቶ አንሳ» ይጫኑ።
+Hold the ID card inside the frame, then tap Take photo.	መታወቂያውን በክፈፉ ውስጥ ያድርጉ፣ ከዚያ «ፎቶ አንሳ» ይጫኑ።
+This browser has no camera. Please choose a photo instead.	ይህ ማሰሻ ካሜራ የለውም። እባክዎ ፎቶ ይምረጡ።
+The camera is blocked. Allow the camera for this site in your browser, or choose a photo instead.	ካሜራው ታግዷል። በማሰሻዎ ውስጥ ለዚህ ድረ-ገጽ ካሜራውን ይፍቀዱ፣ ወይም ፎቶ ይምረጡ።
+No camera was found on this computer. Please choose a photo instead.	በዚህ ኮምፒውተር ላይ ካሜራ አልተገኘም። እባክዎ ፎቶ ይምረጡ።
+Could not open the camera. Please choose a photo instead.	ካሜራውን መክፈት አልተቻለም። እባክዎ ፎቶ ይምረጡ።
+Could not take the photo. Try again, or choose a photo.	ፎቶውን ማንሳት አልተቻለም። እንደገና ይሞክሩ፣ ወይም ፎቶ ይምረጡ።
+This browser cannot attach the photo. Please choose a photo instead.	ይህ ማሰሻ ፎቶውን ማያያዝ አይችልም። እባክዎ ፎቶ ይምረጡ።

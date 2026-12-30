@@ -42,6 +42,7 @@ $init_tab  = ( get_query_var('etelid_page') === 'signup' ) ? 'signup' : 'login';
 <?php echo EtelID_Labels::base_css_tag(); ?>
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-theme.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-theme.css' ) ); ?>">
 <link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-auth.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-auth.css' ) ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( ETELID_URL . 'public/css/etelid-webcam.css?v=' . (int) @filemtime( ETELID_PATH . 'public/css/etelid-webcam.css' ) ); ?>">
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/etelid-theme.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/etelid-theme.js' ) ); ?>" data-default="light"></script>
 </head>
 <body>
@@ -99,7 +100,7 @@ var _PORTAL  = '<?php echo esc_js( home_url( "/portal/" ) ); ?>';
 var _SPRITE  = '<?php echo esc_js( EtelID_UI::sprite_url() ); ?>';
 var _ZONES_BY_REGION = <?php echo wp_json_encode( $zones_by_region ); ?>;
 </script>
-<?php foreach ( array( 'auth-core', 'auth-passkey', 'auth-signup', 'auth-camera' ) as $_j ) : ?>
+<?php foreach ( array( 'auth-core', 'auth-passkey', 'auth-signup', 'auth-camera', 'etel-webcam' ) as $_j ) : ?>
 <script src="<?php echo esc_url( ETELID_URL . 'public/js/' . $_j . '.js?v=' . (int) @filemtime( ETELID_PATH . 'public/js/' . $_j . '.js' ) ); ?>"></script>
 <?php endforeach; ?>
 <?php etelid_langs_script(); ?>
