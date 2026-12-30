@@ -78,7 +78,7 @@ $rp_sms_on = class_exists( 'EtelID_Phone_Verify' ) && in_array( 'sms', EtelID_Ph
       <div class="eid-af-field">
         <label class="eid-af-label" for="rp-new-password">New password <span class="req">*</span></label>
         <div class="eid-af-input-wrap">
-          <input type="password" class="eid-af-input no-icon" id="rp-new-password" placeholder="At least 6 characters" autocomplete="new-password">
+          <input type="password" class="eid-af-input no-icon" id="rp-new-password" placeholder="At least 8 characters" autocomplete="new-password">
           <button type="button" class="eid-pw-toggle" data-for="rp-new-password" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button>
         </div>
         <div class="eid-pw-strength" id="rp-strength"><div class="eid-pw-strength-bar"><div class="eid-pw-strength-fill" id="rp-strength-fill"></div></div><span class="eid-pw-strength-lbl" id="rp-strength-lbl"></span></div>
