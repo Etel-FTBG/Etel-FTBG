@@ -34,3 +34,11 @@ To go back, change it to `'report'`, or `'off'` to remove the header.
 ## Later
 A stricter policy that also blocks inline scripts needs the pages' inline
 handlers (`onclick=...`) rewritten first. That is a separate piece of work.
+
+## Camera on a computer (Permissions-Policy)
+The camera window on the create-account and application pages (`public/js/etel-webcam.js`) needs the browser to be allowed to use the camera on id.etel.et.
+The web SERVER (the main site's `.htaccess` in cPanel, not this plugin) sends `Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(self)`.
+`camera=()` switches the camera off for every page, whatever the person clicks in the browser. It must read `camera=(self)`:
+`Permissions-Policy: geolocation=(self), camera=(self), microphone=(), payment=(self)`.
+`self` allows only our own pages (never another site inside a frame). Until then the window says "The camera is turned off for this page by the website settings" and "Choose a photo" still works.
+Delivery already did the same (`delivery/.htaccess`, `camera=(self)`).

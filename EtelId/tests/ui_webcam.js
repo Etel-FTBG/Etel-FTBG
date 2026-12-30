@@ -63,6 +63,10 @@ const dlgVisible = p => p.evaluate(() => { const d = document.querySelector('.et
     await p.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(Object.assign(new Error('x'), { name: 'NotFoundError' })); });
     await p.click('#cam-btns-photo .eid-cam-btn'); await p.waitForTimeout(600);
     t(/No camera was found/.test(await p.innerText('#etel-wc-msg')), tag + 'no camera on the computer: says so'); await p.click('#etel-wc-cancel');
+    /* ---- the SERVER switches the camera off (Permissions-Policy camera=()) ---- */
+    await p.evaluate(() => { window.__gum = 0; const o = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = c => { window.__gum++; return o(c); }; Object.defineProperty(document, 'permissionsPolicy', { configurable: true, get: () => ({ allowsFeature: f => f !== 'camera' }) }); });
+    await p.click('#cam-btns-photo .eid-cam-btn'); await p.waitForTimeout(500);
+    t(/turned off for this page by the website settings/.test(await p.innerText('#etel-wc-msg')) && !/Allow the camera/.test(await p.innerText('#etel-wc-msg')) && await p.evaluate(() => window.__gum === 0), tag + 'server policy blocks the camera: says so (not "allow it in your browser") and never asks for the camera'); await p.click('#etel-wc-cancel');
     t(errs.length === 0, tag + 'no script error (refused) ' + JSON.stringify(errs)); await ctx.close();
     /* ---- application form ---- */
     [ctx, p, errs] = await page(b, 'cam-apply.html', { w, h, theme, lang });

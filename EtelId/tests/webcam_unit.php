@@ -15,6 +15,7 @@ t(strpos($js, 'getUserMedia') !== false && strpos($js, 'audio: false') !== false
 t(strpos($js, 'stream.getTracks().forEach') !== false && strpos($js, 'function stop()') !== false, 'the camera is switched off when the window closes');
 t(strpos($js, "dispatchEvent(new Event('change'") !== false && strpos($js, 'dt.items.add(file)') !== false, 'the photo goes into the same input and fires its normal change event (the page code is unchanged)');
 t(strpos($js, '__etelWcSkip') !== false && strpos($js, 'Choose a photo') !== false, 'no camera / refused: "Choose a photo" opens the normal file picker');
+t(strpos($js, 'document.permissionsPolicy || document.featurePolicy') !== false && strpos($js, 'allowsFeature') !== false && substr_count($js, 'policyBlocks()') >= 3 && strpos($js, 'turned off for this page by the website settings') !== false, 'a server Permissions-Policy that switches the camera off is detected and explained (not "allow the camera in your browser")');
 t(strpos($js, 'XMLHttpRequest') === false && strpos($js, 'fetch(') === false && strpos($js, 'sendBeacon') === false, 'no image is sent anywhere by this file');
 t(strpos($js, "'Escape'") !== false && strpos($js, "'aria-modal'") !== false && strpos($js, "'role', 'dialog'") !== false, 'the window is a dialog: Escape closes it');
 t(strpos($css, 'min-height:44px') !== false && !preg_match('/gradient/', $css) && !preg_match('/font-size:\s*(1[0-2]|[0-9])px/', $css), 'buttons are 44px, no gradient, no text under 13px');
