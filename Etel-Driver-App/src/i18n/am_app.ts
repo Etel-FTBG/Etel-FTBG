@@ -25,4 +25,8 @@ export const AM_APP: Record<string, string> = {
   'Could not send': 'መላክ አልተቻለም',
   'Check your connection and try again, or open the deletion page.': 'ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ፣ ወይም የመሰረዣ ገጹን ይክፈቱ።',
   'Open the page': 'ገጹን ክፈት',
+  'Use ETEL now, allow later': 'አሁን ETEL ይጠቀሙ፤ ፈቃዱን በኋላ ይስጡ',
+  'Some phone permissions are off': 'አንዳንድ የስልክ ፈቃዶች አልተሰጡም',
+  'Allow them so trips and alerts arrive on time. You can still use ETEL.': 'ጉዞዎች እና ማንቂያዎች በሰዓቱ እንዲደርሱ ይፍቀዱ። ETELን አሁንም መጠቀም ይችላሉ።',
+  'Remind me later': 'በኋላ አስታውሰኝ',
 };
