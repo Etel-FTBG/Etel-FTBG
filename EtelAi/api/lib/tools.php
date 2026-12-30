@@ -1,7 +1,9 @@
 <?php
 // ETEL AI - the tools the AI may use, and the call to Etel Delivery. ASCII only.
 // Booking, ordering and cancelling are OFF. They come back with the Confirm button (step A2).
+// So do the tools that need to know the person (their ride, their order): they need the passes of A2.
 require_once __DIR__ . '/privacy.php';
+require_once __DIR__ . '/session.php';
 
 // name => array(Delivery action, description, parameters)
 function etelai_tool_list() {
@@ -10,7 +12,6 @@ function etelai_tool_list() {
     $named = array('type' => 'array', 'items' => array('type' => 'object', 'properties' => array(
         'name' => array('type' => 'string'), 'quantity' => array('type' => 'integer'))));
     $zone = array('type' => 'string', 'description' => 'Only if the person names a zone. Otherwise leave it out.');
-    $none = new stdClass();
     return array(
         'get_ride_quote' => array('agent_ride_quote', 'Estimated ETEL Ride fare in ETB. Give a destination place name or a distance in km. Pickup is the device location.', array(
             'vehicle_type' => array('type' => 'string', 'enum' => array('bajaj', 'moto', 'car', 'minibus')),
@@ -18,8 +19,6 @@ function etelai_tool_list() {
         'search_items' => array('agent_search_items', 'Search the Etel Delivery market for something to buy.', array('query' => array('type' => 'string'))),
         'find_and_quote' => array('agent_find_and_quote', 'Find named items and give the price with delivery. It does not order.', array('items' => $named, 'to_zone' => $zone)),
         'get_order_quote' => array('agent_order_quote', 'Price with delivery for item ids. It does not order.', array('items' => $items, 'to_zone' => $zone)),
-        'get_ride_status' => array('agent_ride_status', 'Status of the person\'s own active ride.', $none),
-        'get_order_status' => array('agent_order_status', 'Status of the person\'s own latest order.', $none),
     );
 }
 
@@ -43,14 +42,13 @@ function etelai_tools_to_openai_format($geminiTools) {
 }
 
 // Runs one tool. A name that is not in the list does nothing.
-// $extra: the person's session key and device position. The AI never sees them.
+// $extra: the device position. The AI never sees it.
 function etelai_run_tool($name, $args, $extra, $member) {
     $list = etelai_tool_list();
     if (!isset($list[$name])) {
         return array('error' => 'This is not possible in the chat. Ask the person to use the Etel Ride or Etel Delivery app.');
     }
-    $token = isset($extra['etel_sso_token']) ? $extra['etel_sso_token'] : '';
-    return etelai_clean_tool_result(etelai_call_delivery($list[$name][0], $args, $extra), $member, $token);
+    return etelai_clean_tool_result(etelai_call_delivery($list[$name][0], $args, $extra), $member, etelai_cookie_value(ETELAI_COOKIE));
 }
 
 function etelai_call_delivery($action, $args, $extra) {

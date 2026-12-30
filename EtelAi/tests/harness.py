@@ -1,6 +1,7 @@
 """Shared test setup for ETEL AI: a temporary database, a private copy of EtelAi,
 a PRETEND AI provider and a PRETEND Delivery server. Nothing real is called."""
-import json, os, shutil, socket, subprocess, tempfile, threading, time, urllib.request, urllib.error
+import http.client, json, os, shutil, socket, subprocess, tempfile, threading, time
+import urllib.parse, urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +50,10 @@ class Pretend:
         self.delivery = []  # (action, body)
         self.script = []    # queued AI answers: str or {'tool': name, 'args': {}}
         self.fail = False
+        self.roles = {}      # phone -> role at etel-ai in EtelID
+        self.codes = {}      # one-time code -> (member answer, state)
+        self.redeems = []
+        self.id_down = False
         self.lock = threading.Lock()
         outer = self
 
@@ -64,8 +69,28 @@ class Pretend:
                 self.end_headers()
                 self.wfile.write(raw)
 
+            def etelid(self, b):
+                if outer.id_down:
+                    return self.send(500, {})
+                if self.headers.get('X-Etel-Service-Key') != 'test-etelid-key':
+                    return self.send(403, {'code': 'forbidden'})
+                if self.path.endswith('/sso_redeem'):
+                    outer.redeems.append(b)
+                    got = outer.codes.pop(b.get('code'), None)
+                    if not got or b.get('app') != 'etel-ai' or b.get('state') != got[1]:
+                        return self.send(401, {'code': 'bad_code', 'message': 'Invalid or expired code.'})
+                    return self.send(200, {'ok': True, 'member': got[0]})
+                if self.path.endswith('/check_role'):
+                    role = outer.roles.get(b.get('phone'))
+                    if not role or b.get('company_slug') != 'etel-ai':
+                        return self.send(404, {'code': 'not_found'})
+                    return self.send(200, {'ok': True, 'role_at': role})
+                return self.send(404, {})
+
             def do_POST(self):
                 body = self.rfile.read(int(self.headers.get('Content-Length') or 0)).decode()
+                if self.path.startswith('/etelid/'):
+                    return self.etelid(json.loads(body or '{}'))
                 if self.path.startswith('/delivery'):
                     action = self.path.split('action=')[-1]
                     outer.delivery.append((action, json.loads(body or '{}')))
@@ -107,6 +132,8 @@ class Pretend:
         self.delivery = []
         self.script = []
         self.fail = False
+        self.id_down = False
+        self.redeems = []
 
 
 class App:
@@ -124,7 +151,11 @@ class App:
         shutil.copy(os.path.join(REPO, 'EtelGroup', 'php', 'coming_soon.php'), os.path.join(self.root, 'EtelGroup', 'php'))
         env = dict(os.environ, ETELAI_DB_HOST=DB_HOST, ETELAI_DB_NAME=DB, ETELAI_DB_USER=DB_USER,
                    ETELAI_DB_PASS='wrong' if bad_db else DB_PASS, ETELAI_DB_PREFIX='Etelid_',
-                   ETELAI_DELIVERY_API_BASE=pretend.url + '/delivery', ETELAI_DELIVERY_SERVICE_KEY='test-delivery-key')
+                   ETELAI_DELIVERY_API_BASE=pretend.url + '/delivery', ETELAI_DELIVERY_SERVICE_KEY='test-delivery-key',
+                   ETELAI_ETELID_KEY='test-etelid-key', ETELAI_ETELID_API=pretend.url + '/etelid',
+                   ETELAI_ETELID_SSO='https://id.example.test/sso/start')
+        self.pretend = pretend
+        self.sessions = {}
         if soon:
             soon_file = os.path.join(self.tmp, 'soon.data.php')
             with open(soon_file, 'w') as f:
@@ -142,6 +173,38 @@ class App:
             except OSError:
                 time.sleep(0.05)
 
+    def http(self, path, body=None, headers=None, method=None):
+        """Like a browser request, but no redirects are followed. Returns (code, headers, text)."""
+        c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=40)
+        h = dict({'Content-Type': 'application/json', 'Host': 'ethelmarket.com'}, **(headers or {}))
+        c.request(method or ('POST' if body is not None else 'GET'), '/EtelAi/api/' + path,
+                  json.dumps(body) if body is not None else None, h)
+        r = c.getresponse()
+        out = (r.status, r.headers, r.read().decode('utf-8', 'replace'))
+        c.close()
+        return out
+
+    def start(self, host='ethelmarket.com'):
+        code, h, _ = self.http('auth.php?action=start', headers={'Host': host})
+        jar = cookies(h)
+        to = h.get('Location') or ''
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(to).query)
+        return code, to, {k: v[0] for k, v in q.items()}, jar
+
+    def sign_in(self, member, origin='https://ethelmarket.com'):
+        """The whole hand-off with the pretend EtelID. Returns the headers of a signed-in browser."""
+        _, _, q, jar = self.start()
+        code = os.urandom(32).hex()
+        self.pretend.codes[code] = (member, q.get('state'))
+        status, h, text = self.http('auth.php?action=redeem', {'code': code, 'state': q.get('state')},
+                                    {'Cookie': 'etelai_st=' + jar.get('etelai_st', ('', ''))[0], 'Origin': origin})
+        got = cookies(h).get('etelai_s')
+        if status != 200 or not got:
+            return None
+        cookie = 'etelai_s=' + got[0]
+        me = json.loads(self.http('auth.php?action=me', headers={'Cookie': cookie})[2])['data']
+        return {'Cookie': cookie, 'X-CSRF': me['csrf'], 'Origin': origin}
+
     def call(self, path, body=None, headers=None, raw=None):
         data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
         req = urllib.request.Request('http://127.0.0.1:%d/EtelAi/api/%s' % (self.port, path), data=data,
@@ -158,15 +221,28 @@ class App:
 
     def chat(self, message, token=None, ip='41.0.0.1', **extra):
         body = dict({'message': message, 'project': 'delivery'}, **extra)
-        if token:
-            body['token'] = token
-        return self.call('chat.php', body, {'X-Test-Ip': ip})
+        return self.call('chat.php', body, dict({'X-Test-Ip': ip}, **(token or {})))
 
     def close(self):
         self.proc.kill()
         self.proc.wait()
         self.log.close()
         shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+def cookies(headers):
+    """name -> (value, whole Set-Cookie line)"""
+    out = {}
+    for line in headers.get_all('Set-Cookie') or []:
+        name, value = line.split(';')[0].split('=', 1)
+        out[name] = (value, line)
+    return out
+
+
+def identity(mid):
+    """What EtelID answers about a member made with add_member()."""
+    row = sql('SELECT etel_id, full_name, phone, email, status FROM Etelid_etelid_members WHERE id=%d' % mid)[0]
+    return dict(zip(('etel_id', 'full_name', 'phone', 'email', 'status'), row))
 
 
 def default_providers(pretend, gemini=False):

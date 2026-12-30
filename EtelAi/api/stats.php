@@ -20,28 +20,8 @@ require_once __DIR__ . '/lib/core.php';
 etelai_catch_all();
 require_once __DIR__ . '/admin-check.php';
 
-$body = json_decode(file_get_contents('php://input'), true);
-if (!is_array($body)) $body = array();
-
-try {
-    $pdo = new PDO(
-        'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-        DB_USER, DB_PASS,
-        array(PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION)
-    );
-} catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode(array('ok' => false, 'error' => 'DB connection failed'));
-    exit;
-}
-
-$token = isset($body['token']) ? (string) $body['token'] : '';
-$admin = etelai_verify_admin_token($pdo, $token);
-if (!$admin) {
-    http_response_code(401);
-    echo json_encode(array('ok' => false, 'error' => 'Unauthorized - please sign in again'));
-    exit;
-}
+$pdo = etelai_db();
+etelai_require_admin();
 
 $p = DB_PREFIX;
 $stats = array('members_remembered' => 0, 'total_facts' => 0, 'messages_last_7d' => 0, 'memory_installed' => false);

@@ -15,7 +15,7 @@
 // GET  -> providers with their keys, each key's actual secret MASKED
 //         (only ever shown as e.g. "AIza...xyz9") - the raw key is
 //         never sent back to the browser once it's been saved.
-// POST actions (all require {token, ...}, admin-only):
+// POST actions (admin only, signed in):
 //   - (no action / action=toggle) {id, enabled}      - provider on/off (unchanged from v1)
 //   - action=add_key    {provider_id, label, key, model, base?}
 //   - action=update_key {provider_id, key_id, model?, label?, base?, key?}
@@ -59,13 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // logs - the exact data the admin-only dashboard exists to protect.
     // This branch used to run before any admin check at all (fixed here):
     // anyone who hit this URL with no session got the full config back.
-    $getToken = isset($_GET['token']) ? (string) $_GET['token'] : '';
-    $getAdmin = etelai_verify_admin_token($pdo, $getToken);
-    if (!$getAdmin) {
-        http_response_code(401);
-        echo json_encode(array('ok' => false, 'error' => 'Unauthorized - please sign in again'));
-        exit;
-    }
+    etelai_require_admin();
 
     $out = array();
     foreach ($cfg['providers'] as $p) {
@@ -95,13 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 $body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body)) $body = array();
 
-$token = isset($body['token']) ? (string) $body['token'] : '';
-$admin = etelai_verify_admin_token($pdo, $token);
-if (!$admin) {
-    http_response_code(401);
-    echo json_encode(array('ok' => false, 'error' => 'Unauthorized - please sign in again'));
-    exit;
-}
+etelai_require_admin();
 
 $action = isset($body['action']) ? $body['action'] : 'toggle';
 

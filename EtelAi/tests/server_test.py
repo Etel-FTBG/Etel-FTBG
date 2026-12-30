@@ -3,11 +3,11 @@
 Needs php and a MariaDB or MySQL that MYSQL_ADMIN_ARGS can manage (default: -uroot)."""
 import hashlib, json, os, re, sys, time
 from harness import (AI, App, Pretend, FAILS, check, sql, setup_db, drop_db, add_member,
-                     default_providers)
+                     default_providers,
+                     identity, cookies)
 
-TOK1 = hashlib.sha256(b'member-one').hexdigest()
-TOK2 = hashlib.sha256(b'member-two').hexdigest()
-TOK3 = hashlib.sha256(b'member-admin').hexdigest()
+TOK1, TOK2, TOK3 = {}, {}, {}   # the signed-in browsers, filled in main()
+RAW1 = hashlib.sha256(b'member-one').hexdigest()   # an EtelID session key, which ETEL AI must no longer accept
 PHONE1 = '+251911000111'
 
 
@@ -94,14 +94,14 @@ def t_login(app, p):
     check('the old action name is closed too', c[0] == 410, c[0])
     check('known and unknown phones get the same answer', a[0] == b[0] and a[2] == b[2])
     check('no session is made', sql('SELECT COUNT(*) FROM Etelid_etelid_sessions')[0][0] == before)
-    v = app.call('etel-os.php?action=verify_token', {'token': TOK1})
-    check('an existing session still works', v[0] == 200, v[0])
-    check('the answer has no ID number', '456700000001' not in v[2] and '"fin"' not in v[2], v[2])
+    for act in ('verify_token', 'etelid_verify', 'logout'):
+        v = app.call('etel-os.php?action=' + act, {'token': RAW1})
+        check('the old address answers no question: ' + act, v[0] in (404, 410) and 'Abel' not in v[2], v[:2])
 
 
-PRIVATE = ['456700000001', '911000111', 'member1@example.test', 'EG-2026-00001', 'Tesfaye', TOK1,
+PRIVATE = ['456700000001', '911000111', 'member1@example.test', 'EG-2026-00001', 'Tesfaye',
            'Etel Ride Company', '922333444', 'other@example.test', '4567 1111 2222', 'OtherPerson',
-           '911222333', 'Secret Street', 'Kebele 07 house']
+           '911222333', 'Secret Street', 'Kebele 07 house', RAW1]
 
 
 def t_privacy(app, p):
@@ -111,16 +111,20 @@ def t_privacy(app, p):
     app.chat('remember my home address is Kebele 07 house 12', token=TOK1)
     app.chat('remember I like strong coffee', token=TOK1)
     check('memory commands do not call the AI', p.ai == [], p.ai)
-    p.script = [{'tool': 'get_ride_status'}, 'Your driver is coming.']
-    app.chat('where is my driver? call me on 0922333444, mail other@example.test, id 4567 1111 2222 3333', token=TOK1)
+    p.script = [{'tool': 'get_ride_quote', 'args': {'distance_km': 2}}, 'About ETB 85.']
+    app.chat('how much to the lake? call me on 0922333444, mail other@example.test, id 4567 1111 2222 3333, key ' + RAW1, token=TOK1)
     app.chat('and now?', token=TOK1, conversation_id=None)
     app.chat('again', token=TOK1)
     sent = '\n'.join(p.ai)
     check('something was sent', len(p.ai) >= 3, len(p.ai))
-    check('the tool ran', any(a == 'agent_ride_status' for a, _ in p.delivery), p.delivery)
+    check('the tool ran', any(a == 'agent_ride_quote' for a, _ in p.delivery), p.delivery)
+    check('no EtelID session key goes to Delivery', 'sso_token' not in json.dumps(p.delivery), p.delivery)
+    offered = [t['function']['name'] for t in json.loads(p.ai[0]).get('tools', [])]
+    check('tools that need to know the person wait for step A2',
+          offered and 'get_ride_status' not in offered and 'get_order_status' not in offered, offered)
     for secret in PRIVATE:
-        label = 'session key' if secret == TOK1 else secret
-        check('never sent: ' + label, secret not in sent)
+        check('never sent: ' + ('session key' if secret == RAW1 else secret), secret not in sent)
+    check('never sent: the ETEL AI cookie', TOK1['Cookie'].split('=')[1] not in sent)
     check('the first name is sent', 'Abel' in sent)
     check('a normal saved fact is sent', 'strong coffee' in sent)
     check('a price is not hidden', '85' in sent)
@@ -156,7 +160,7 @@ def t_conversations(app, p):
     check('a chat is read only by its owner', 'ALPHAWORD' not in ''.join(p.ai))
     check('a chat is changed only by its owner', after == before, (before, after))
     check('a chat number that is not theirs gives a new chat', r[0] == 200 and r[1]['data']['conversation_id'] != a, r[:2])
-    h = app.call('chat.php?action=history&conversation_id=%d' % a, {'token': TOK2})
+    h = app.call('chat.php?action=history&conversation_id=%d' % a, {}, TOK2)
     check('history is given only for your own chat', h[1]['data']['messages'] == [], h[1])
 
 
@@ -210,15 +214,14 @@ def t_keys(app, p):
     check('a copy is kept', os.path.exists(backup) and 'TESTKEY-kimi-abcdef123456' in open(backup).read())
     code, _, text = app.call('providers.backup.php')
     check('the copy shows nothing on the web', code == 404 and 'TESTKEY' not in text, (code, text))
-    phone = re.search(r"\['(\+251\d+)'\]", read('api/admin-check.php')).group(1)
-    add_member(9, 'Admin Person', phone, TOK3)
-    code, r, text = app.call('providers.php?token=' + TOK3)
+    code, r, text = app.call('providers.php', headers=TOK3)
     check('admin still sees the keys, hidden', code == 200 and 'TEST...456' in text and 'abcdef123456' not in text, text)
-    code, r, text = app.call('providers.php', {'token': TOK3, 'action': 'add_key', 'provider_id': 'kimi',
-                                              'label': 'k2', 'key': 'NEWKEY-9999999999', 'model': 'pretend-2'})
+    code, r, text = app.call('providers.php', {'action': 'add_key', 'provider_id': 'kimi', 'label': 'k2',
+                                              'key': 'NEWKEY-9999999999', 'model': 'pretend-2'}, TOK3)
     check('admin can still add a key', code == 200 and 'NEWKEY' in sql(
         "SELECT value FROM Etelid_etelai_settings WHERE name='providers'")[0][0], text)
     check('providers list needs sign-in', app.call('providers.php')[0] == 401)
+    check('a member without the role is refused', app.call('providers.php', headers=TOK1)[0] == 403)
 
 
 def t_gemini(app, p):
@@ -245,7 +248,7 @@ def t_search_and_soon(app, p):
     code = app.call('search.php?q=hawassa', headers={'X-Test-Ip': '41.0.0.9'})[0]
     check('search needs a signed-in member', code == 401, code)
     set_limit('limit_member_day', 0)
-    code = app.call('search.php?q=hawassa', headers={'X-Etel-Token': TOK1})[0]
+    code = app.call('search.php?q=hawassa', headers=TOK1)[0]
     check('search uses the same daily limit', code == 429, code)
     set_limit('limit_member_day', 40)
     soon = App(p, soon=True)
@@ -287,16 +290,165 @@ def t_files(app, p):
     check('memory tables are made by themselves', n[0][0] == '2', n)
 
 
+def signin_cookie_ok(line, days=None):
+    l = line.lower()
+    ok = 'httponly' in l and 'secure' in l and 'samesite=lax' in l and 'path=/etelai/' in l
+    return ok and (days is None or 'max-age=%d' % (days * 86400) in l)
+
+
+def t_signin(app, p):
+    section('Sign in with EtelID')
+    reset(p)
+    code, to, q, jar = app.start()
+    check('start sends the browser to EtelID for app etel-ai', code == 302 and to.startswith('https://id.example.test/sso/start?')
+          and q.get('app') == 'etel-ai', (code, to))
+    check('the return address is this site', q.get('return') == 'https://ethelmarket.com/EtelAi/login.html', q)
+    check('the other site name returns to itself', app.start('etel.et')[2].get('return') == 'https://etel.et/EtelAi/login.html')
+    code2, to2, _, _ = app.start('evil.example')
+    check('an unknown host name is moved to the main site first',
+          code2 == 302 and to2 == 'https://ethelmarket.com/EtelAi/api/auth.php?action=start', to2)
+    state = q.get('state', '')
+    st = jar.get('etelai_st', ('', ''))
+    check('the state is random and tied to this browser', len(state) >= 32 and st[0] == state and signin_cookie_ok(st[1]), st)
+
+    who = identity(1)
+    good = os.urandom(32).hex()
+    p.codes[good] = (who, state)
+    r = app.http('auth.php?action=redeem', {'code': good, 'state': state}, {'Origin': 'https://ethelmarket.com'})
+    check('a code without this browser\'s state is refused', r[0] == 401 and 'etelai_s=' not in str(r[1]) and not p.redeems, r[0])
+    r = app.http('auth.php?action=redeem', {'code': good, 'state': state},
+                 {'Cookie': 'etelai_st=' + state, 'Origin': 'https://evil.example'})
+    check('sign-in from another site is refused', r[0] == 403 and not p.redeems, r[0])
+    r = app.http('auth.php?action=redeem', {'code': good, 'state': state},
+                 {'Cookie': 'etelai_st=' + state, 'Origin': 'https://ethelmarket.com'})
+    got = cookies(r[1]).get('etelai_s', ('', ''))
+    check('a good code signs in', r[0] == 200 and got[0], r[::2])
+    check('the cookie is HttpOnly, Secure, Lax, 30 days', signin_cookie_ok(got[1], 30), got[1])
+    check('the key is not in the answer', got[0] not in r[2])
+    stored = sql('SELECT * FROM Etelid_etelai_sessions') if got[0] else []
+    check('only a hash of the key is kept', got[0] and got[0] not in str(stored)
+          and hashlib.sha256(got[0].encode()).hexdigest() in str(stored), len(stored))
+    r = app.http('auth.php?action=me', headers={'Cookie': 'etelai_s=' + got[0]})
+    d = json.loads(r[2])['data']
+    check('me: signed in, first name', d.get('signed_in') and d['member']['first_name'] == 'Abel', d)
+    check('me: no phone and no ID number', PHONE1[1:] not in r[2] and '4567' not in r[2], r[2])
+    check('the raw EtelID session key does not sign anybody in',
+          not json.loads(app.http('auth.php?action=me', headers={'Cookie': 'etelai_s=' + RAW1})[2])['data']['signed_in'])
+    app.chat('raw key', token={'X-Etel-Token': RAW1}, conversation_id=None)
+    app.chat('raw key in body', ip='41.0.3.1')
+    r = app.call('chat.php', {'message': 'hi', 'token': RAW1}, {'X-Test-Ip': '41.0.3.2'})
+    check('nor does it in the chat', r[1]['data']['member_name'] is None, r[1])
+    add_member(7, 'Blocked Person', '+251911000777', 'x7')
+    sql("UPDATE Etelid_etelid_members SET status='suspended' WHERE id=7")
+    check('a suspended account gets no session', app.sign_in(identity(7)) is None)
+    p.id_down = True
+    check('no sign-in while EtelID does not answer', app.sign_in(who) is None)
+    p.id_down = False
+
+
+def t_sessions(app, p):
+    section('The ETEL AI session: forged requests, sign out, end')
+    reset(p)
+    one = app.sign_in(identity(2))
+    two = app.sign_in(identity(2))
+    n = len(p.ai)
+    body = {'message': 'hello', 'conversation_id': None}
+    for label, hdr in (('without the check value', {'Cookie': one['Cookie'], 'Origin': one['Origin']}),
+                       ('with a wrong check value', dict(one, **{'X-CSRF': 'a' * 64})),
+                       ('from another site', dict(one, Origin='https://evil.example'))):
+        r = app.call('chat.php', body, hdr)
+        check('a change ' + label + ' is refused', r[0] == 403, r[0])
+    check('and nothing was sent or spent', len(p.ai) == n)
+    check('with the check value it works', app.call('chat.php', body, one)[0] == 200)
+    check('search needs the check value too',
+          app.call('search.php?q=x', headers={'Cookie': one['Cookie']})[0] == 403)
+    check('sign out needs the check value', app.call('auth.php?action=logout', {}, {'Cookie': one['Cookie']})[0] == 403)
+
+    def signed(h):
+        return json.loads(app.http('auth.php?action=me', headers={'Cookie': h['Cookie']})[2])['data']['signed_in']
+
+    app.call('auth.php?action=logout', {}, one)
+    check('sign out ends this session only', not signed(one) and signed(two))
+    three = app.sign_in(identity(2))
+    app.call('auth.php?action=logout_all', {}, three)
+    check('sign out everywhere ends all of them', not signed(two) and not signed(three))
+    four = app.sign_in(identity(2))
+    sql('UPDATE Etelid_etelai_sessions SET expires_at = DATE_SUB(NOW(), INTERVAL 1 DAY)')
+    check('a session ends after its time', not signed(four))
+    keep = app.sign_in(identity(2))
+    app.call('chat.php', {'message': 'keep me', 'conversation_id': None}, keep)
+    count = "SELECT COUNT(*) FROM Etelid_etelai_messages WHERE member_id=2"
+    before = sql(count)
+    r = app.call('chat.php?action=clear_history', headers={'Cookie': keep['Cookie']})
+    check('opening an address cannot change anything', r[0] == 405 and sql(count) == before and before[0][0] != '0', r[:2])
+    five = app.sign_in(identity(2))
+    sql("UPDATE Etelid_etelid_members SET status='revoked' WHERE id=2")
+    check('a revoked account is signed out at once', not signed(five))
+    sql("UPDATE Etelid_etelid_members SET status='active' WHERE id=2")
+    TOK1.update(app.sign_in(identity(1)))
+    TOK2.update(app.sign_in(identity(2)))
+    TOK3.update(app.sign_in(identity(9)))
+
+
+def t_admin(app, p):
+    section('Admin rights come from the role in EtelID')
+    reset(p)
+    me = json.loads(app.http('auth.php?action=me', headers=TOK3)[2])['data']['member']
+    check('the admin is shown as admin', me['is_admin'] is True, me)
+    check('a member is not', json.loads(app.http('auth.php?action=me', headers=TOK1)[2])['data']['member']['is_admin'] is False)
+    for role in ('admin', 'Owner', 'creator'):
+        p.roles[identity(1)['phone']] = role
+        check('role %s may open the admin data' % role, app.call('providers.php', headers=TOK1)[0] == 200)
+    p.roles[identity(1)['phone']] = 'Dispatcher'
+    check('another role may not', app.call('providers.php', headers=TOK1)[0] == 403)
+    del p.roles[identity(1)['phone']]
+    p.roles.pop(identity(9)['phone'])
+    check('a removed role stops at once', app.call('providers.php', headers=TOK3)[0] == 403)
+    p.roles[identity(9)['phone']] = 'admin'
+    p.id_down = True
+    check('no answer from EtelID means no admin', app.call('providers.php', headers=TOK3)[0] == 403)
+    p.id_down = False
+    check('stats and usage for the admin', app.call('stats.php', {}, TOK3)[0] == 200
+          and app.call('usage.php', headers=TOK3)[0] == 200)
+    check('own usage for a member', app.call('usage.php?action=me', headers=TOK1)[0] == 200)
+    check('own projects for a member', app.call('projects.php?action=list', headers=TOK1)[0] == 200)
+    for f in ('api/admin-check.php', 'api/etel-os.php', 'index.html', 'admin.html'):
+        check('no admin phone number written in ' + f, not re.search(r'924445206|ADMIN_PHONES|adminPhone', read(f)))
+
+
+def t_browser_rules(app, p):
+    section('Other Etel sites and the pages')
+    for o in ('https://pay.etel.et', 'https://ride.etel.et', 'https://id.etel.et', 'https://etel.et'):
+        h = app.http('auth.php?action=me', headers={'Origin': o})[1]
+        check('cookie requests allowed from ' + o, h.get('Access-Control-Allow-Origin') == o
+              and h.get('Access-Control-Allow-Credentials') == 'true', dict(h))
+    for o in ('https://evil.example', 'https://evil.etel.et', 'https://etel.et.evil.example'):
+        h = app.http('auth.php?action=me', headers={'Origin': o})[1]
+        check('not allowed from ' + o, not h.get('Access-Control-Allow-Origin') and not h.get('Access-Control-Allow-Credentials'), dict(h))
+    for f in ('etel-ai-widget.js', 'etelid-login.js', 'js/core.js', 'js/login.js', 'js/customer-chat.js'):
+        src = read(f)
+        check('no sign-in key in web storage: ' + f, 'etel_sso' not in src and 'etelid_auth' not in src
+              and not re.search(r'setItem\([^)]*(token|csrf)', src, re.I))
+    check('the helper offers Open ETEL AI', 'Open ETEL AI' in read('etel-ai-widget.js'))
+    check('the sign-in page has no password box', 'type="password"' not in read('login.html'))
+
+
 def main():
     p = Pretend()
     setup_db()
-    add_member(1, 'Abel Tesfaye', PHONE1, TOK1)
-    add_member(2, 'Sara Bekele', '+251911000222', TOK2)
+    add_member(1, 'Abel Tesfaye', PHONE1, RAW1)
+    add_member(2, 'Sara Bekele', '+251911000222', 'x2')
+    add_member(9, 'Admin Person', '+251911000999', 'x9')
+    p.roles['+251911000999'] = 'admin'
     sql('CREATE TABLE Etelid_etelai_settings (name VARCHAR(60) PRIMARY KEY, value MEDIUMTEXT, updated_at DATETIME) '
         'CHARACTER SET utf8mb4')
     app = App(p)
     try:
-        for t in (t_limits, t_caps, t_login, t_privacy, t_conversations, t_actions_off, t_errors, t_keys,
+        for tok, mid in ((TOK1, 1), (TOK2, 2), (TOK3, 9)):
+            got = app.sign_in(identity(mid))
+            check('test member %d can sign in' % mid, got is not None)
+            tok.update(got or {})
+        for t in (t_signin, t_sessions, t_admin, t_browser_rules, t_limits, t_caps, t_login, t_privacy, t_conversations, t_actions_off, t_errors, t_keys,
                   t_gemini, t_search_and_soon, t_files):
             try:
                 t(app, p)

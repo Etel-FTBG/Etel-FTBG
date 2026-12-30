@@ -8,13 +8,12 @@
 //   3. Wikipedia   - Factual fallback                  (no key)
 // -------------------------------------------------------------
 require_once __DIR__ . '/lib/limits.php';
+require_once __DIR__ . '/lib/session.php';
 etelai_headers('GET, POST, OPTIONS');
 etelai_catch_all();
 
 // Only a signed-in member may search: it spends the search quota. Same daily limit as the chat.
-$token = isset($_SERVER['HTTP_X_ETEL_TOKEN']) ? (string) $_SERVER['HTTP_X_ETEL_TOKEN'] : '';
-if ($token === '' && isset($_POST['token']) && is_string($_POST['token'])) { $token = $_POST['token']; }
-$member = etelai_member_from_token($token);
+$member = etelai_current_member(true); // a search spends quota, so it counts as a change
 if (!$member) { etelai_fail('Sign in with EtelID to search.', 401); }
 
 $query = $_GET['q'] ?? $_POST['q'] ?? '';

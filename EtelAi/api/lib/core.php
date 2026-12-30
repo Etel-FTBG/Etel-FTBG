@@ -8,14 +8,24 @@ ini_set('log_errors', '1');
 
 require_once __DIR__ . '/../secrets.php';
 
+// The only other sites that may call ETEL AI with a person's cookie. Exact names, no patterns.
+function etelai_allowed_origins() {
+    return array('https://ethelmarket.com', 'https://www.ethelmarket.com', 'https://etel.et', 'https://www.etel.et',
+        'https://id.etel.et', 'https://pay.etel.et', 'https://ride.etel.et', 'https://delivery.etel.et',
+        'https://shop.etel.et', 'https://gas.etel.et');
+}
+
 function etelai_headers($methods = 'POST, GET, OPTIONS') {
     header('Content-Type: application/json; charset=utf-8');
-    $o = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
-    $allowed = array('https://ethelmarket.com', 'https://etel.et', 'https://www.etel.et', 'https://id.etel.et');
-    header('Access-Control-Allow-Origin: ' . (in_array($o, $allowed, true) ? $o : 'https://ethelmarket.com'));
+    header('Cache-Control: no-store');
     header('Vary: Origin');
-    header('Access-Control-Allow-Methods: ' . $methods);
-    header('Access-Control-Allow-Headers: Content-Type, X-Etel-Token');
+    $o = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
+    if (in_array($o, etelai_allowed_origins(), true)) {
+        header('Access-Control-Allow-Origin: ' . $o);
+        header('Access-Control-Allow-Credentials: true');
+        header('Access-Control-Allow-Methods: ' . $methods);
+        header('Access-Control-Allow-Headers: Content-Type, X-CSRF');
+    }
     if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 }
 
@@ -49,22 +59,3 @@ function etelai_db() {
 }
 
 function etelai_etelid_tbl($t) { return DB_PREFIX . 'etelid_' . $t; }
-
-// The signed-in member for a session key, or null.
-function etelai_member_from_token($token) {
-    if (!is_string($token) || $token === '') { return null; }
-    $pdo  = etelai_db();
-    $stmt = $pdo->prepare(
-        'SELECT s.member_id, m.etel_id, m.fin, m.full_name, m.phone, m.status
-         FROM ' . etelai_etelid_tbl('sessions') . ' s
-         JOIN ' . etelai_etelid_tbl('members') . ' m ON m.id = s.member_id
-         WHERE s.token = ? AND s.expires_at > NOW() LIMIT 1'
-    );
-    $stmt->execute(array($token));
-    $member = $stmt->fetch();
-    if (!$member || $member['status'] !== 'active') { return null; }
-    $stmt2 = $pdo->prepare('SELECT company_slug, company_name, role_at AS role FROM ' . etelai_etelid_tbl('companies') . ' WHERE member_id = ?');
-    $stmt2->execute(array($member['member_id']));
-    $member['companies'] = $stmt2->fetchAll();
-    return $member;
-}

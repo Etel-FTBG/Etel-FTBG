@@ -105,6 +105,12 @@ foreach ( array( 'https://ethelmarket.com/delivery/admin-login', 'https://ride.e
     check( "delivery-admin may return to $bare", in_array( $bare, EtelID_SSO::apps()['delivery-admin']['returns'], true ) );
 }
 
+/* ETEL AI: its sign-in page only, on both site names (the web server may drop ".html") */
+$want = array();
+foreach ( array( 'ethelmarket.com', 'www.ethelmarket.com', 'etel.et', 'www.etel.et' ) as $h ) { $want[] = "https://$h/EtelAi/login.html"; $want[] = "https://$h/EtelAi/login"; }
+$ai = isset( EtelID_SSO::apps()['etel-ai'] ) ? EtelID_SSO::apps()['etel-ai']['returns'] : array();
+check( 'etel-ai is registered with exactly its return addresses', $ai === $want, json_encode( $ai ) );
+
 /* ---- start ---- */
 reset_limits();
 check( 'not signed in: sent to the EtelID login page, no code made', EtelID_SSO::start_target( null, array( 'app' => 'gebeya', 'return' => $GEB, 'state' => $state ) ) === 'https://id.etel.et/login/' && count( $GLOBALS['__transients'] ) === 0 );
