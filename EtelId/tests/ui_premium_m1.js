@@ -85,10 +85,10 @@ const S = {
     await p.click('.eid-sec-row[onclick="eidChangePw()"]'); await p.waitForTimeout(200); const base = posts.length; await p.click('#eid-sh-pw-go'); await p.waitForTimeout(150);
     t(await p.evaluate(() => /fill in all fields/.test(document.getElementById('eid-sh-pw-msg').textContent)) && posts.length === base, 'password: empty submit shows a message and sends nothing');
     await p.fill('#pw-old', 'a'); await p.fill('#pw-new', '123'); await p.fill('#pw-cfm', '123'); await p.click('#eid-sh-pw-go'); await p.waitForTimeout(100);
-    t(await p.evaluate(() => /at least 6/.test(document.getElementById('eid-sh-pw-msg').textContent)) && posts.length === base, 'password: a short password shows the rule and sends nothing');
-    await p.fill('#pw-new', '123456'); await p.fill('#pw-cfm', '1234567'); await p.click('#eid-sh-pw-go'); await p.waitForTimeout(100);
+    t(await p.evaluate(() => /at least 8/.test(document.getElementById('eid-sh-pw-msg').textContent)) && posts.length === base, 'password: a short password shows the rule and sends nothing');
+    await p.fill('#pw-new', '12345678'); await p.fill('#pw-cfm', '123456789'); await p.click('#eid-sh-pw-go'); await p.waitForTimeout(100);
     t(await p.evaluate(() => /do not match/.test(document.getElementById('eid-sh-pw-msg').textContent)) && posts.length === base, 'password: different passwords show a message and send nothing');
-    await p.fill('#pw-cfm', '123456'); await p.click('#eid-sh-pw-go'); await p.waitForTimeout(300);
+    await p.fill('#pw-cfm', '12345678'); await p.click('#eid-sh-pw-go'); await p.waitForTimeout(300);
     t(await p.evaluate(() => { const m = document.getElementById('eid-sh-pw-msg'); return /wrong/.test(m.textContent) && !m.querySelector('b') && m.classList.contains('err') && !document.getElementById('eid-sh-pw-go').disabled; }), 'password: a server error is shown as plain text and the button works again');
     await p.click('#eid-sh-pw .eid-sheet-x'); await p.waitForTimeout(100);
     await p.click('.eid-sec-row[onclick="openTwoFaModal(event)"]'); await p.waitForTimeout(400);

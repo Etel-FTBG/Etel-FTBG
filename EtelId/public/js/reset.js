@@ -62,7 +62,7 @@
 
   function strength() {
     var pw = $('rp-new-password').value, score = 0;
-    if (pw.length >= 6) score++;
+    if (pw.length >= 8) score++;
     if (pw.length >= 10 && /[A-Z]/.test(pw) && /[0-9]/.test(pw)) score++;
     if (pw.length >= 10 && /[^A-Za-z0-9]/.test(pw) && /[A-Z]/.test(pw) && /[0-9]/.test(pw)) score++;
     var fill = $('rp-strength-fill'), lbl = $('rp-strength-lbl');
@@ -77,7 +77,7 @@
     clearErr();
     var code = $('rp-code').value.trim(), np = $('rp-new-password').value, cp = $('rp-confirm-password').value;
     if (!code || code.length !== 6) { showErr('Enter the 6-digit code.'); return; }
-    if (!np || np.length < 6) { showErr('Password must be at least 6 characters.'); return; }
+    if (!np || np.length < 8) { showErr('Password must be at least 8 characters.'); return; }
     if (np !== cp) { showErr('Passwords do not match.'); return; }
     var btn = $('rp-reset-btn'); btn.disabled = true; $('rp-reset-txt').textContent = 'Updating...';
     post({ action: 'etelid_reset_password', nonce: NONCE, identifier: identifier, code: code, new_password: np }).then(function (res) {

@@ -40,7 +40,7 @@ t(strpos($js, 'etelid_forgot_password') !== false && strpos($js, 'etelid_reset_p
 foreach (array('identifier', 'channel', 'nonce', 'code', 'new_password') as $f) t(strpos($js, "$f:") !== false, "sends the field $f");
 t(preg_match('/(confirm_password|member_id|user_id)/', $js) === 0, 'sends no extra field (the confirmation never leaves the browser)');
 t(strpos($js, 'wait_seconds') !== false && strpos($js, 'contact_support') !== false, 'still handles the "wait" and "contact support" answers (no code was sent)');
-t(strpos($js, 'length < 6') !== false || strpos($js, '< 6') !== false, 'same rule: at least 6 characters (policy not changed)');
+t(strpos($js, 'length < 8') !== false, 'the page asks for 8 characters, the same as the server');
 t(strpos($js, '60') !== false && strpos($js, 'setInterval') !== false, 'resend cooldown of 60 seconds is kept');
 t(strpos($js, '[^0-9]') !== false, 'code field takes digits only');
 t(strpos($js, 'eval(') === false && strpos($js, 'innerHTML') === false && strpos($js, 'confirm(') === false, 'no eval, no innerHTML, no confirm');

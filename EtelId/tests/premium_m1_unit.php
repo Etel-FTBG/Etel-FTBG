@@ -39,7 +39,7 @@ t(preg_match_all('/innerHTML/', $js) === 1 && strpos($js, 'createSvgTag') !== fa
 t(strpos($js, '.style.color') === false && strpos($js, 'style.cssText') === false, 'no inline colours or styles: messages use classes');
 foreach (array('window.openTwoFaModal', 'window.closeTwoFaModal', 'window.openBioRegisterModal', 'window.closeBioRegisterModal', 'window.eidChangePw') as $f) t(strpos($js, $f . ' =') !== false, "$f is defined (the Home and Security pages call it)");
 t(strpos($js, 'Escape') !== false && strpos($js, 'focus()') !== false && strpos($js, 'aria-hidden') !== false || strpos($js, 'hidden = ') !== false, 'Escape closes, focus moves into the sheet and back');
-t(strpos($js, 'length < 6') !== false && strpos($js, 'Passwords do not match.') !== false, 'the same password rules as before (6 characters, must match)');
+t(strpos($js, 'length < 8') !== false && strpos($js, 'Passwords do not match.') !== false, '8 characters like the server, and must match');
 $all = $css . $js . $part;
 t(preg_match('/[^\x00-\x7F]/', $all) === 0, 'ASCII only');
 t(preg_match('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B50}\x{2705}]/u', $all) === 0, 'no emoji');

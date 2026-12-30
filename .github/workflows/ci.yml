@@ -158,6 +158,8 @@ jobs:
         run: php EtelId/tests/portal_apps_unit.php
       - name: EtelId Premium I0 small fixes unit test
         run: php EtelId/tests/premium_i0_unit.php
+      - name: EtelID - set a new password screen and first-visit banners
+        run: php EtelId/tests/premium_mustchange_unit.php
       - name: EtelId Premium I1 sign-in and create account unit test
         run: php EtelId/tests/premium_i1_unit.php
       - name: EtelId Premium I2 card and Home unit test
