@@ -66,6 +66,12 @@
       }, 'image/jpeg', 0.9);
     });
   }
+  /* True when the SERVER's Permissions-Policy header switches the camera off for this page (for example camera=()): no browser setting can fix that,
+     so the window says so instead of telling the person to allow the camera. */
+  function policyBlocks() {
+    try { var pp = document.permissionsPolicy || document.featurePolicy; return !!(pp && pp.allowsFeature && !pp.allowsFeature('camera')); } catch (e) { return false; }
+  }
+  var POLICY_MSG = 'The camera is turned off for this page by the website settings. Please choose a photo instead.';
   function say(t, bad) { var m = document.getElementById('etel-wc-msg'); if (m) { m.textContent = t || ''; m.className = 'etel-wc-msg' + (bad ? ' bad' : ''); } }
 
   function open(inp) {
@@ -76,6 +82,7 @@
     var take = document.getElementById('etel-wc-take'), pick = document.getElementById('etel-wc-pick');
     take.disabled = true; pick.hidden = false; say('Opening the camera...');
     dlg.hidden = false; document.documentElement.classList.add('etel-wc-open'); pick.focus();
+    if (policyBlocks()) { say(POLICY_MSG, true); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('This browser has no camera. Please choose a photo instead.', true); return; }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: guided ? { ideal: 'environment' } : 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
       if (active !== inp || dlg.hidden) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -84,6 +91,7 @@
       take.disabled = false; say(guided ? 'Hold the ID card inside the frame, then tap Take photo.' : 'Look at the camera, then tap Take photo.'); take.focus();
     }).catch(function (err) {
       var n = err && err.name;
+      if (policyBlocks()) { say(POLICY_MSG, true); return; }
       say(n === 'NotAllowedError' || n === 'SecurityError' ? 'The camera is blocked. Allow the camera for this site in your browser, or choose a photo instead.' : (n === 'NotFoundError' || n === 'OverconstrainedError' ? 'No camera was found on this computer. Please choose a photo instead.' : 'Could not open the camera. Please choose a photo instead.'), true);
     });
   }
