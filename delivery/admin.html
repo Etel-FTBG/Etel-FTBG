@@ -840,6 +840,12 @@ html{color-scheme:light}
                         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-primary" id="rsms-save" type="button">Save</button><span id="rsms-msg" role="status" style="font-size:13px"></span></div>
                         <p style="font-size:12px;opacity:.8;margin:12px 0 0;max-width:560px">One English text uses 1 credit (up to 160 letters). An Amharic text uses 1 credit for each 70 letters, so it costs about double. The Amharic wording is a draft until a native speaker checks it.</p>
                     </div>
+                    <div class="data-section" id="role-sync-box">
+                        <div class="section-title">Etel-ID roles</div>
+                        <p style="max-width:560px;font-size:13px;margin:0 0 12px">Etel-ID Home shows the Courier, Service Giver, Agent and Equb apps to people who hold that role. This sends those roles from Delivery to Etel-ID. It runs by itself when you approve or reject a courier or an agent. Press the button to send everyone now (only what changed is sent).</p>
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-primary" id="rsync-run" type="button">Send roles to Etel-ID</button><span id="rsync-msg" role="status" style="font-size:13px"></span></div>
+                        <p style="font-size:12px;opacity:.8;margin:12px 0 0;max-width:560px">Only the app name is sent, never a company or a role text, so this cannot give anyone a staff or admin role. Etel-ID needs the scope sync_app_role on the Delivery key (or the master key).</p>
+                    </div>
                     <div class="data-section">
                         <div class="section-title">Account Settings</div>
                         <div style="max-width:420px">
@@ -1658,6 +1664,7 @@ html{color-scheme:light}
     <script src="js/admin-menucat-list.js?v=1"></script>
     <script src="js/admin-dispatch-settings.js?v=3"></script>
     <script src="js/admin-order-sms.js?v=2"></script>
+    <script src="js/admin-role-sync.js?v=1"></script>
     <script src="js/admin-ratings.js?v=1"></script>
     <script src="js/admin-money.js?v=4"></script>
     <script src="js/admin-dispatch.js?v=3"></script>

@@ -214,6 +214,7 @@ case 'admin_fa_agent_decide': {
         if (isset($body['roles']) && is_array($body['roles'])) { fa_roles_ensure($pdo); $rl = fa_roles_clean($body['roles']); $pdo->prepare('UPDATE fa_agents SET roles = ? WHERE id = ?')->execute(array($rl ? implode(',', $rl) : 'none', $id)); fa_audit($pdo, 'admin', $adm['id'], 'agent_roles_set', 'agent', $id, '', array('roles' => $rl)); }
         fa_audit($pdo, 'admin', $adm['id'], 'agent_approved', 'agent', $id, '', array('code' => $code));
         fa_notify($pdo, $id, 'agent_approved', array());
+        try { require_once __DIR__ . '/../lib/etelid_role_sync.php'; etel_role_sync_user($pdo, intval($a['user_id'])); } catch (Exception $e) { /* Etel-ID Home update is best effort */ }
         ok(array('status' => 'approved', 'code' => $code));
     }
     if (in_array($dec, array('reject', 'suspend'), true)) {
@@ -222,6 +223,7 @@ case 'admin_fa_agent_decide': {
         $pdo->prepare("UPDATE fa_agents SET status=?, decided_by=?, decided_at=NOW(), decision_reason=?, updated_at=NOW() WHERE id=?")->execute(array($st, $adm['id'], $reason, $id));
         fa_audit($pdo, 'admin', $adm['id'], 'agent_' . $st, 'agent', $id, $reason, array());
         fa_notify($pdo, $id, 'agent_' . $st, array());
+        try { require_once __DIR__ . '/../lib/etelid_role_sync.php'; etel_role_sync_user($pdo, intval($a['user_id'])); } catch (Exception $e) { /* Etel-ID Home update is best effort */ }
         ok(array('status' => $st));
     }
     if ($dec === 'reinstate') {
@@ -229,6 +231,7 @@ case 'admin_fa_agent_decide': {
         $reason = fa_adm_reason($body, true);
         $pdo->prepare("UPDATE fa_agents SET status='approved', decided_by=?, decided_at=NOW(), decision_reason='', updated_at=NOW() WHERE id=?")->execute(array($adm['id'], $id));
         fa_audit($pdo, 'admin', $adm['id'], 'agent_reinstated', 'agent', $id, $reason, array());
+        try { require_once __DIR__ . '/../lib/etelid_role_sync.php'; etel_role_sync_user($pdo, intval($a['user_id'])); } catch (Exception $e) { /* Etel-ID Home update is best effort */ }
         ok(array('status' => 'approved'));
     }
     fail('Unknown decision');

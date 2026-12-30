@@ -218,6 +218,10 @@ jobs:
         run: php EtelId/tests/role_apps_unit.php
       - name: EtelId camera on a computer unit test
         run: php EtelId/tests/webcam_unit.php
+      - name: EtelId role sync service route unit test
+        run: php EtelId/tests/role_sync_service_unit.php
+      - name: Delivery roles to Etel-ID test
+        run: php delivery/tests/role_sync_test.php
 
   etelpay:
     runs-on: ubuntu-latest

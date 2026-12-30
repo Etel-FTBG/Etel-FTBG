@@ -1,0 +1,85 @@
+<?php
+// Checks of api/lib/etelid_role_sync.php (Delivery roles -> Etel-ID) with a real in-memory database and a FAKE sender: nothing is ever sent.
+// Run: php delivery/tests/role_sync_test.php
+require __DIR__ . '/../api/lib/etelid_role_sync.php';
+$f = 0; $total = 0; function t($n, $c) { global $f, $total; $total++; if (!$c) { $f++; echo "FAIL: $n\n"; } }
+ini_set('error_log', '/dev/null');
+t('the four apps', array_keys(etel_role_sync_apps()) === array('courier', 'servicegiver', 'agent', 'equb'));
+t('the file is plain ASCII', !preg_match('/[^\x00-\x7F]/', file_get_contents(__DIR__ . '/../api/lib/etelid_role_sync.php')));
+$pdo = new PDO('sqlite::memory:'); $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$pdo->exec("CREATE TABLE users (id INTEGER PRIMARY KEY, etel_id TEXT, phone TEXT)");
+$pdo->exec("CREATE TABLE couriers (id INTEGER PRIMARY KEY, user_id INT, active INT DEFAULT 1, approval_status TEXT DEFAULT 'approved')");
+$pdo->exec("CREATE TABLE service_givers (id INTEGER PRIMARY KEY, user_id INT, active INT DEFAULT 1, status TEXT)");
+$pdo->exec("CREATE TABLE fa_agents (id INTEGER PRIMARY KEY, user_id INT, status TEXT)");
+$pdo->exec("CREATE TABLE equb_members (id INTEGER PRIMARY KEY, user_id INT, status TEXT)");
+$pdo->exec("INSERT INTO users VALUES (1,'EG-2026-00001','0911000001'),(2,'','0911000002'),(3,'','' ),(4,'EG-2026-00004','0911000004'),(5,'EG-2026-00005','0911000005')");
+$pdo->exec("INSERT INTO couriers (user_id, approval_status) VALUES (1,'approved'),(4,'pending'),(5,'rejected')");
+$pdo->exec("INSERT INTO service_givers (user_id, status) VALUES (2,'verified'),(4,'pending')");
+$pdo->exec("INSERT INTO fa_agents (user_id, status) VALUES (1,'approved'),(5,'suspended')");
+$pdo->exec("INSERT INTO equb_members (user_id, status) VALUES (1,'active'),(2,'left')");
+$h1 = etel_role_sync_holds($pdo, 1); $h2 = etel_role_sync_holds($pdo, 2); $h4 = etel_role_sync_holds($pdo, 4); $h5 = etel_role_sync_holds($pdo, 5);
+t('user 1 is an approved courier, agent and equb member, not a service giver', $h1 === array('courier' => true, 'servicegiver' => false, 'agent' => true, 'equb' => true));
+t('user 2: a verified service giver; an equb member who left does not count', $h2 === array('courier' => false, 'servicegiver' => true, 'agent' => false, 'equb' => false));
+t('a PENDING courier or service giver holds nothing', $h4 === array('courier' => false, 'servicegiver' => false, 'agent' => false, 'equb' => false));
+t('a REJECTED courier and a SUSPENDED agent hold nothing', $h5 === array('courier' => false, 'servicegiver' => false, 'agent' => false, 'equb' => false));
+$calls = array(); $mode = 'ok';
+$GLOBALS['ETEL_ROLE_SYNC_SENDER'] = function ($ident, $app, $grant) use (&$calls, &$mode) {
+    $calls[] = array($ident, $app, $grant);
+    if ($mode === 'ok') return array('ok' => true, 'code' => 'ok');
+    if ($mode === 'nomember') return array('ok' => false, 'code' => 'not_found');
+    return array('ok' => false, 'code' => $mode);
+};
+$r = etel_role_sync_user($pdo, 1);
+t('user 1: three roles sent, by Etel-ID', $r['sent'] === 3 && $r['failed'] === 0 && count($calls) === 3 && $calls[0][0] === 'EG-2026-00001');
+$apps = array_map(function ($c) { return $c[1] . ':' . ($c[2] ? 'grant' : 'revoke'); }, $calls); sort($apps);
+t('they are courier, agent and equb, all grants (service giver is not sent: never held)', $apps === array('agent:grant', 'courier:grant', 'equb:grant'));
+$calls = array(); $r = etel_role_sync_user($pdo, 1);
+t('the same person again: NOTHING is sent (only changes are sent)', $r['sent'] === 0 && count($calls) === 0);
+$pdo->exec("UPDATE fa_agents SET status='suspended' WHERE user_id=1");
+$calls = array(); $r = etel_role_sync_user($pdo, 1);
+t('a suspended agent: only the agent role is taken away', $r['sent'] === 1 && $calls === array(array('EG-2026-00001', 'agent', false)));
+$calls = array(); $r = etel_role_sync_user($pdo, 2);
+t('a person with no Etel-ID is found by phone', $r['sent'] === 1 && $calls === array(array('0911000002', 'servicegiver', true)));
+$calls = array(); $r = etel_role_sync_user($pdo, 3);
+t('a person with neither Etel-ID nor phone is skipped', $r['sent'] === 0 && count($calls) === 0);
+$calls = array(); $r = etel_role_sync_user($pdo, 4);
+t('a pending courier: nothing is sent (never held, nothing to take away)', $r['sent'] === 0 && count($calls) === 0);
+$pdo->exec("UPDATE couriers SET approval_status='approved' WHERE user_id=4");
+$calls = array(); $r = etel_role_sync_user($pdo, 4);
+t('when the admin approves the courier, the role is sent', $r['sent'] === 1 && $calls === array(array('EG-2026-00004', 'courier', true)));
+$mode = 'nomember'; $calls = array(); $r = etel_role_sync_user($pdo, 5); $pdo->exec("UPDATE couriers SET approval_status='approved' WHERE user_id=5"); $r = etel_role_sync_user($pdo, 5);
+t('a person Etel-ID does not know is counted as "no Etel-ID account"', $r['nomember'] === 1 && $r['sent'] === 0 && $pdo->query("SELECT state FROM etelid_role_sync WHERE user_id=5 AND app='courier'")->fetchColumn() === 'nomember');
+$mode = 'forbidden'; $pdo->exec("INSERT INTO users VALUES (6,'EG-2026-00006','0911000006')"); $pdo->exec("INSERT INTO couriers (user_id, approval_status) VALUES (6,'approved')");
+$r = etel_role_sync_user($pdo, 6);
+t('a refused key is a failure with a plain sentence for the admin', $r['failed'] === 1 && $r['sent'] === 0 && strpos($r['why'], 'sync_app_role') !== false);
+$mode = 'no_answer'; $r = etel_role_sync_user($pdo, 6);
+t('no answer from Etel-ID: failure, and it is tried again next time', $r['failed'] === 1 && strpos($r['why'], 'did not answer') !== false);
+$mode = 'ok'; $calls = array(); $r = etel_role_sync_user($pdo, 6);
+t('then, when Etel-ID answers, it is sent', $r['sent'] === 1);
+$GLOBALS['ETEL_ROLE_SYNC_SENDER'] = function () { throw new Exception('boom'); };
+$pdo->exec("INSERT INTO users VALUES (7,'EG-2026-00007','0911000007')"); $pdo->exec("INSERT INTO couriers (user_id, approval_status) VALUES (7,'approved')");
+$r = etel_role_sync_user($pdo, 7);
+t('a sender that throws never breaks the caller', $r['failed'] >= 1);
+$GLOBALS['ETEL_ROLE_SYNC_SENDER'] = function ($i, $a, $g) use (&$calls) { $calls[] = array($i, $a, $g); return array('ok' => true, 'code' => 'ok'); };
+$calls = array(); $tot = etel_role_sync_all($pdo, 300);
+t('"send everyone" goes through all people once and sends the rest', $tot['people'] === 6 && $tot['stopped'] === false && $tot['failed'] === 0);
+$s = etel_role_sync_stats($pdo);
+t('the counts of given / taken away are shown; the person who had no account yet is sent once Etel-ID knows them', $s['granted'] >= 6 && $s['revoked'] >= 1 && $s['nomember'] === 0 && $pdo->query("SELECT state FROM etelid_role_sync WHERE user_id=5 AND app='courier'")->fetchColumn() === 'granted');
+$GLOBALS['ETEL_ROLE_SYNC_SENDER'] = function () { return array('ok' => false, 'code' => 'forbidden'); };
+$pdo->exec("DELETE FROM etelid_role_sync"); $calls = array();
+$tot = etel_role_sync_all($pdo, 300);
+t('when Etel-ID keeps refusing, "send everyone" stops early (5 people in a row) with the reason', $tot['stopped'] === true && $tot['people'] === 5 && strpos($tot['why'], 'sync_app_role') !== false);
+t('a limit is respected', ($GLOBALS['ETEL_ROLE_SYNC_SENDER'] = function () { return array('ok' => true, 'code' => 'ok'); }) && etel_role_sync_all($pdo, 2)['people'] === 2);
+
+// wiring
+$base = __DIR__ . '/../api/';
+$ua = file_get_contents($base . 'controllers/UserAdminController.php'); $fa = file_get_contents($base . 'controllers/FieldAgentAdminController.php');
+$ctl = file_get_contents($base . 'controllers/RoleSyncController.php'); $boot = file_get_contents($base . 'boot.php'); $auth = file_get_contents($base . 'controllers/AuthController.php');
+t('approving or rejecting a courier syncs that person (wrapped so it never breaks the approval)', preg_match("/try \{ require_once __DIR__ \. '\/\.\.\/lib\/etelid_role_sync\.php'; etel_role_sync_user\(\\\$pdo, \\\$id\); \} catch \(Exception \\\$e\)/", $ua) === 1);
+t('approving, rejecting, suspending and reinstating an agent each sync that person', substr_count($fa, "etel_role_sync_user(\$pdo, intval(\$a['user_id']))") === 3);
+t('both admin actions need settings.manage and are routed', substr_count($ctl, "require_admin(\$pdo, 'settings.manage')") === 2 && strpos($boot, "case 'admin_get_role_sync': case 'admin_run_role_sync':") !== false);
+t('SIGN-IN CODE IS NOT TOUCHED: AuthController never mentions the role sync', strpos($auth, 'role_sync') === false);
+t('nothing logs a phone number, an Etel-ID or a key', !preg_match('/error_log\([^;]*(phone|ident|\$key|etel_id)/i', file_get_contents($base . 'lib/etelid_role_sync.php') . $ctl));
+t('only the app name goes to Etel-ID (no company, no role text)', preg_match("/array\('identifier' => \\\$identifier, 'app' => \\\$app, 'grant'/", file_get_contents($base . 'lib/etelid_role_sync.php')) === 1 && strpos(file_get_contents($base . 'lib/etelid_role_sync.php'), 'company_slug') === false && strpos(file_get_contents($base . 'lib/etelid_role_sync.php'), 'role_at') === false);
+echo $f ? "FAILED $f\n" : "ok ($total checks)\n";
+exit($f ? 1 : 0);
