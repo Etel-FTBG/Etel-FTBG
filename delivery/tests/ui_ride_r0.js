@@ -18,6 +18,14 @@ const AREAS = [
 function lum(c) { const a = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }
 function ratio(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
 const inter = (a, b) => a && b && a.width > 0 && b.width > 0 && !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+// the row of the new menu that does what the old row #id did (opens "More" or "Help" first when needed)
+async function menuRow(p, id) {
+  if (!(await p.evaluate(() => !!document.querySelector('#r9 [data-r9="more"]') && document.querySelector('#r9 [data-r9="more"]').offsetHeight > 0))) { await p.evaluate(() => openMyProfile()); await p.waitForTimeout(300); }
+  const key = id === 'r0-help' ? 'help' : 'more';
+  if ((await p.getAttribute('#r9 [data-r9="' + key + '"]', 'aria-expanded')) !== 'true') { await p.click('#r9 [data-r9="' + key + '"]'); await p.waitForTimeout(250); }
+  if (id === 'r0-help') return '#r9 [data-r9="h-sup"]';
+  return '#r9 [data-r9="o' + (await p.getAttribute('#' + id, 'data-r9-i')) + '"]';
+}
 (async () => {
   await new Promise(r => srv.listen(0, r)); const HOST = 'http://127.0.0.1:' + srv.address().port; const b0 = await chromium.launch();
   const fontReq = [];
@@ -74,7 +82,8 @@ const inter = (a, b) => a && b && a.width > 0 && b.width > 0 && !(a.right <= b.l
     t(tag + 'header does not run off the screen', !!name && name.right <= W, JSON.stringify(name));
     // 7 menu reaches the three tools (they left the map)
     await p.evaluate(() => { if (window.openMyProfile) openMyProfile(); }); await p.waitForTimeout(300);
-    const rows = await p.evaluate(() => ['r0-refresh', 'r0-apps', 'r0-theme', 'r0-help'].map(id => { const e = document.getElementById(id); return !!e && e.getBoundingClientRect().height >= 44; }));
+    const rows = [];
+    for (const id of ['r0-refresh', 'r0-apps', 'r0-theme', 'r0-help']) { const sel = await menuRow(p, id); rows.push(await p.evaluate(s => { const e = document.querySelector(s); return !!e && e.getBoundingClientRect().height >= 44; }, sel)); }
     t(tag + 'menu has Refresh, ETEL apps, Help (44px)', rows.every(Boolean), JSON.stringify(rows));
     await ctx.close();
   }
@@ -104,15 +113,15 @@ const inter = (a, b) => a && b && a.width > 0 && b.width > 0 && !(a.right <= b.l
     await p.evaluate(() => document.querySelector('.eta-ov [data-close]').click());
     // menu button opens the menu
     await p.click('#r0-menu-btn'); await p.waitForTimeout(400);
-    t('menu button opens the menu', await p.evaluate(() => { const e = document.getElementById('r0-refresh'); return !!e && e.getBoundingClientRect().height > 0; }));
+    t('menu button opens the menu', await p.evaluate(() => { const e = document.querySelector('#r9 [data-r9="more"]'); return !!e && e.getBoundingClientRect().height > 0; }));
     // theme row
     const before = await p.evaluate(() => document.documentElement.getAttribute('data-etel-theme'));
-    await p.click('#r0-theme'); await p.waitForTimeout(300);
+    await p.click(await menuRow(p, 'r0-theme')); await p.waitForTimeout(300);
     const after = await p.evaluate(() => document.documentElement.getAttribute('data-etel-theme'));
     t('theme row switches the theme (' + before + ' -> ' + after + ')', before !== after);
     // apps row
     await p.evaluate(() => openMyProfile()); await p.waitForTimeout(300);
-    await p.click('#r0-apps'); await p.waitForTimeout(400);
+    await p.click(await menuRow(p, 'r0-apps')); await p.waitForTimeout(400);
     t('ETEL apps row opens the apps sheet', await p.evaluate(() => { const e = document.getElementById('etel-apps-sheet'); return !!e && e.getBoundingClientRect().height > 0 && getComputedStyle(document.getElementById('etel-apps-bg')).display !== 'none'; }));
     await p.keyboard.press('Escape'); await p.evaluate(() => { const x = document.getElementById('etel-apps-x'); if (x) x.click(); });
     // help row goes to the help page
@@ -120,12 +129,12 @@ const inter = (a, b) => a && b && a.width > 0 && b.width > 0 && !(a.right <= b.l
     const href = await p.evaluate(() => { const a = document.getElementById('etel-help-fab'); return a ? a.href : ''; });
     t('help button exists (hidden) with a link', /help/i.test(href), href);
     await p.route(/\/help\//, r => r.fulfill({ contentType: 'text/html', body: '<title>help</title>' }));
-    await p.click('#r0-help'); await p.waitForTimeout(800);
+    await p.click(await menuRow(p, 'r0-help')); await p.waitForTimeout(800);
     t('Help row goes to the help page', /help/i.test(p.url()), p.url());
     // refresh row reloads
     await p.goto(HOST + '/delivery/ride/index.html', { waitUntil: 'load' }); await p.waitForTimeout(2500);
     await p.evaluate(() => { window.__marker = 1; openMyProfile(); }); await p.waitForTimeout(300);
-    await p.click('#r0-refresh'); await p.waitForTimeout(1500);
+    await p.click(await menuRow(p, 'r0-refresh')); await p.waitForTimeout(1500);
     t('Refresh row reloads the page', await p.evaluate(() => !window.__marker));
     await ctx.close();
   }

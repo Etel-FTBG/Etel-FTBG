@@ -60,7 +60,7 @@ const inter = (a, b) => a && b && !(a.right <= b.left + 0.5 || b.right <= a.left
         t(tag + 'tab ' + i.tab + ' font is Outfit / Noto Sans Ethiopic', /Outfit|Noto Sans Ethiopic/.test(i.ff) && !/Sora|Syne|Cormorant|JetBrains/.test(i.ff), i.ff);
         t(tag + 'tab ' + i.tab + ' icon is a sprite line icon', /etel-icons\.svg#i-/.test(i.use), i.use);
         t(tag + 'tab ' + i.tab + ' text contrast >= 4.5 (' + ratio(rgb(i.col), barBg).toFixed(2) + ')', ratio(rgb(i.col), barBg) >= 4.5);
-        if (i.active) { const c = rgb(i.col); t(tag + 'active tab is blue, not gold', c[2] > c[0] + 40 && c[2] > c[1], i.col); }
+        if (i.active) { const c = rgb(i.col); t(tag + 'active tab is gold', c[0] > c[2] + 60 && c[1] > c[2], i.col); }
       }
       t(tag + 'one active tab (Book)', tabs.items.filter(i => i.active).map(i => i.tab).join() === 'book', tabs.items.filter(i => i.active).map(i => i.tab).join());
     }

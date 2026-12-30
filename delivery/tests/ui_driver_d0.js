@@ -64,8 +64,8 @@ const SCAN = () => { const out = { emoji: [], small: [], grad: [], fam: [], pct:
   }
   // the other debt states (390 light)
   let r = await load(b, HOST, 390, 'light', 'en', { owed: 520, limit: 500, blocked: true, left: 0 });
-  let d = await r.p.evaluate(() => { const e = document.getElementById('etel-debt-note'); return e && { state: e.dataset.state, text: e.textContent.replace(/\s+/g, ' '), pay: e.querySelector('button').offsetHeight }; });
-  t('over the limit: red state, says cash trips are paused, Pay now is 44px or more', d && d.state === 'blocked' && /paused/i.test(d.text) && d.pay >= 44, JSON.stringify(d)); await r.ctx.close();
+  let d = await r.p.evaluate(() => { const e = document.getElementById('d9-limit-home'), b = e && e.querySelector('.d9-pay'), n = document.getElementById('etel-debt-note'); return e && { text: e.textContent.replace(/\s+/g, ' '), pay: b ? b.offsetHeight : 0, bar: n ? n.offsetHeight : 0 }; });
+  t('over the limit: the "Cash trips are paused" card with a Pay button of 44px or more, the plain bar hidden', d && /paused/i.test(d.text) && d.pay >= 44 && d.bar === 0, JSON.stringify(d)); await r.ctx.close();
   r = await load(b, HOST, 390, 'light', 'en', { owed: 5000, limit: 0, blocked: false });
   t('rule switched off (limit 0): nothing shows', await r.p.evaluate(() => { const e = document.getElementById('etel-debt-note'); return !e || e.hidden; })); await r.ctx.close();
   r = await load(b, HOST, 390, 'light', 'en', null, { fail: true });

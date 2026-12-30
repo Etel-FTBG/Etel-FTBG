@@ -15,12 +15,14 @@ const srv = http.createServer((q, r) => { let p = path.join(ROOT, decodeURICompo
     await p.route('**/api/boot.php**', r => { let d = {}; try { d = JSON.parse(r.request().postData() || '{}'); } catch (e) {} calls.push(d.action); let data = {};
       if (d.action === 'admin_get_my_capabilities') data = { capabilities: ['*'], role: 'admin' };
       else if (d.action === 'admin_system_health') data = { overall: 'ok', checks: [{ name: 'Cron job', status: 'ok', detail: 'Ran 2 min ago' }, { name: 'Backups', status: 'warn', detail: 'No backup yet' }] };
+      else if (d.action === 'admin_rides_page') data = { rows: [], counts: { all: 0, searching: 0, on_trip: 0, completed: 0, cancelled: 0, over_quote: 0 }, page: 1, pages: 1, total: 0, vehicles: [], generated_at: '2026-12-01 10:00:00' };
       else data = { rides: [], issues: [], changes: [], flagged: [], requests: [], drivers: [], findings: [], checks: [], items: [], list: [], total: 0, stats: {}, counts: {}, watch: { findings: [] } };
       r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data }) }); });
     await p.goto(HOST + '/delivery/admin.html'); await p.waitForTimeout(2500);
     await p.locator('#aws-switch .aws-chip[data-ws="ride"]').click(); await p.waitForTimeout(400);
     await p.locator('#panel-wshome .aws-tile[data-go="rides"]').click(); await p.waitForTimeout(1500);
     const n = mode.n;
+    await p.locator('#ridp-more > summary').click(); await p.waitForTimeout(500);   // the two cards are under "More details" on the Rides page
     t(n + ': the System health card is drawn and on screen', await p.evaluate(() => { const e = document.getElementById('rdk-health'); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 50 && r.height > 20 && getComputedStyle(e).display !== 'none'; }));
     const txt = await p.evaluate(() => (document.getElementById('rdk-health') || {}).innerText || '');
     t(n + ': it names the checks (Cron job, Backups)', /Cron job/.test(txt) && /Backups/.test(txt), txt.slice(0, 120));

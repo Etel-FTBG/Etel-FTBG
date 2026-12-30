@@ -9,6 +9,7 @@
 
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
+const LANG = process.env.ETEL_LANG === 'am' ? 'am' : 'en';   // English here; Amharic is ui_ride_r11_am.js (both together took over 9 minutes)
 const ROOT = process.env.ETEL_ROOT || path.join(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', MIME[path.extname(p)] || 'application/octet-stream'); r.end(fs.readFileSync(p)); });
@@ -80,7 +81,7 @@ const PAGE = () => {
 
 (async () => {
   await new Promise(r => srv.listen(0, r)); const b0 = await chromium.launch();
-  for (const [W, H] of [[360, 740], [390, 844], [430, 932]]) for (const theme of ['light', 'dark']) for (const lang of ['en', 'am']) {
+  for (const [W, H] of [[360, 740], [390, 844], [430, 932]]) for (const theme of ['light', 'dark']) for (const lang of [LANG]) {
     const tag = W + '/' + theme + '/' + lang + ': '; const am = lang === 'am';
     const mk = async (M) => { const c = await open(b0, W, H, theme, lang, M); await c.p.evaluate(PAGE); return c; };
     const TX = (p, sel) => p.evaluate(s => window.__t.txt(s), sel);
