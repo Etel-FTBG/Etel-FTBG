@@ -33,7 +33,7 @@ function etel_shield_defaults() {
         'max_body_kb'       => 2048,         /* biggest request the API accepts */
         'allow_ips'         => array(),      /* never limited or blocked (office, owner) - exact address or CIDR */
         'deny_ips'          => array(),      /* always blocked */
-        'waf_exempt_actions' => array('admin_doc*', 'admin_legal_save', 'admin_hub_content_save', 'admin_hub_settings_save'),
+        'waf_exempt_actions' => array('admin_doc*', 'admin_legal_save', 'admin_agreement_save', 'admin_hub_content_save', 'admin_hub_settings_save'),
         'keep_days'         => 30
     );
 }
