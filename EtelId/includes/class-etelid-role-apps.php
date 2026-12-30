@@ -23,6 +23,18 @@ class EtelID_Role_Apps {
         );
     }
 
+    /* The roles another Etel system (Delivery) may set for a member, and ONLY these. app => array( company slug, company name, role text ).
+     * Each has its OWN company slug, so one never overwrites another and never touches a staff role (etel-delivery: admin, Dispatcher ...).
+     * The role text contains the word that slugs_for() looks for, so the Home tile follows. Used by the service route sync_app_role. */
+    public static function synced() {
+        return array(
+            'courier'      => array( 'delivery-courier',      'Etel Delivery - Courier',       'Courier' ),
+            'servicegiver' => array( 'delivery-servicegiver', 'Etel Delivery - Service Giver', 'Service Giver' ),
+            'agent'        => array( 'delivery-agent',        'Etel Delivery - Agent',         'Agent' ),
+            'equb'         => array( 'delivery-equb',         'Etel Delivery - Equb',          'Equb' ),
+        );
+    }
+
     /* "Service_Giver" and "service-giver" read as "service giver". */
     public static function norm( $s ) {
         return trim( preg_replace( '/\s+/', ' ', strtolower( str_replace( array( '_', '-' ), ' ', (string) $s ) ) ) );

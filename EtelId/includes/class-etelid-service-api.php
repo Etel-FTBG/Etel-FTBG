@@ -46,6 +46,7 @@ class EtelID_Service_API {
         'check_role'          => 'check_role',
         'list_company_roles'  => 'list_company_roles',
         'set_company_role'    => 'set_company_role',
+        'sync_app_role'       => 'sync_app_role',
         'remove_company_role' => 'remove_company_role',
         'member_count'        => 'member_count',
         'list_companies'      => 'list_companies',
@@ -637,6 +638,40 @@ class EtelID_Service_API {
             'message' => $member->full_name . ' is now ' . $role . ' for ' . $company_name . '.',
             'full_name' => $member->full_name, 'etel_id' => $member->etel_id, 'phone' => $member->phone,
         ) );
+    }
+
+    /* ---- POST /service/sync_app_role ----------------------------------
+       Delivery tells Etel-ID that a member holds (or no longer holds) the Courier / Service Giver / Agent / Equb role there, so Etel-ID Home can show
+       that app. NARROW on purpose (unlike set_company_role): the caller names only the app, never a company or a role text. The pair is fixed in
+       EtelID_Role_Apps::synced() and each app has its own company slug, so this route can never touch a staff role, grant admin, or change any other company.
+       It never creates a member. grant=1 adds the link, grant=0 switches that one link off. Idempotent. Needs the scope "sync_app_role" (or the master key). */
+    public static function sync_app_role( $request ) {
+        $identifier = sanitize_text_field( (string) $request->get_param( 'identifier' ) );
+        $app        = sanitize_key( (string) $request->get_param( 'app' ) );
+        $grant      = (string) $request->get_param( 'grant' );
+        $grant      = ( $grant === '1' || $grant === 'true' );
+        $map        = EtelID_Role_Apps::synced();
+        if ( ! $identifier )         return new WP_Error( 'bad_request', 'identifier (phone or Etel-ID) is required.', array( 'status' => 400 ) );
+        if ( ! isset( $map[ $app ] ) ) return new WP_Error( 'bad_request', 'Unknown app.', array( 'status' => 400 ) );
+        $member = EtelID_DB::get_by_etel_id( strtoupper( $identifier ) );
+        if ( ! $member ) $member = EtelID_DB::find_by_phone( $identifier );
+        if ( ! $member ) return new WP_Error( 'not_found', 'No member found.', array( 'status' => 404 ) );
+        list( $slug, $name, $role ) = $map[ $app ];
+        if ( $grant ) {
+            EtelID_DB::set_company_role( $member->id, $slug, $name, $role );
+            EtelID_DB::log( $member->id, $member->etel_id, 'company_role_set', "Role '{$role}' ({$slug}) set from Delivery (app: " . self::caller_label() . ')' );
+        } else {
+            $rows = EtelID_DB::get_companies( (int) $member->id );
+            if ( is_array( $rows ) ) {
+                foreach ( $rows as $c ) {
+                    if ( isset( $c->company_slug ) && $c->company_slug === $slug ) {
+                        EtelID_DB::remove_company_link( (int) $c->id );
+                        EtelID_DB::log( $member->id, $member->etel_id, 'company_role_removed', "Role '{$role}' ({$slug}) removed from Delivery (app: " . self::caller_label() . ')' );
+                    }
+                }
+            }
+        }
+        return rest_ensure_response( array( 'ok' => true, 'app' => $app, 'grant' => $grant ) );
     }
 
     /* ---- POST /service/remove_company_role ---------------------------
