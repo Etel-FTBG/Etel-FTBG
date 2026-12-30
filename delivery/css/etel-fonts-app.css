@@ -1,0 +1,9 @@
+/* ETEL Ride and Driver: the fonts from delivery/fonts/, no request to Google. Sora and Syne (old headings) use the Outfit files. */
+@font-face{font-family:'Outfit';font-weight:100 500;font-display:swap;src:url(../fonts/outfit-400.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:600 900;font-display:swap;src:url(../fonts/outfit-700.woff2) format('woff2')}
+@font-face{font-family:'Sora';font-weight:100 500;font-display:swap;src:url(../fonts/outfit-400.woff2) format('woff2')}
+@font-face{font-family:'Sora';font-weight:600 900;font-display:swap;src:url(../fonts/outfit-700.woff2) format('woff2')}
+@font-face{font-family:'Syne';font-weight:100 500;font-display:swap;src:url(../fonts/outfit-400.woff2) format('woff2')}
+@font-face{font-family:'Syne';font-weight:600 900;font-display:swap;src:url(../fonts/outfit-700.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans Ethiopic';font-weight:100 500;font-display:swap;src:url(../fonts/noto-sans-ethiopic-400.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans Ethiopic';font-weight:600 900;font-display:swap;src:url(../fonts/noto-sans-ethiopic-700.woff2) format('woff2')}

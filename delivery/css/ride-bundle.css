@@ -177,7 +177,7 @@ html,body{height:100%;overflow:hidden;font-family:var(--f);color:var(--text);bac
    Loaded LAST on every page — additive, never breaks existing JS/IDs.
    ════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap');
+
 
 /* ── DESIGN TOKENS ─────────────────────────────────────────── */
 :root {
@@ -522,7 +522,7 @@ a:hover { color: var(--etl-gold); text-shadow:none; }
 }
 
 /* ---- source: css/etel-phase5.css ---- */
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap');
+
 
 /* ════════════════════════════════════════════════════════════════
    ETEL PHASE 5 — Global Branding System v3.7.3-r2
@@ -752,7 +752,7 @@ button.primary-gold{
  * ████████████████████████████████████████████████████████████████
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap');
+
 
 /* ════════════════════════════════════════════════════════════════
    §1  TOKENS
