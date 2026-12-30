@@ -311,7 +311,7 @@ function vMe() {
   return shell('<h1>' + esc(t('me.title')) + '</h1><div class="list"><div class="li"><div class="m"><small>' + esc(t('me.name')) + '</small><b>' + esc(a.name) + '</b></div><span class="chip gold">' + esc(t('tier.' + a.tier)) + '</span></div>' +
     '<div class="li"><div class="m"><small>' + esc(t('me.venue')) + '</small><b>' + esc(a.venue) + '</b></div></div></div>' +
     '<form id="pf" class="card" style="margin-top:16px"><label class="fld" style="margin-top:0"><span>' + esc(t('me.telebirr')) + '</span><input class="in ltr" name="payout" inputmode="tel" value="' + esc(a.payout_phone) + '"></label><div style="margin-top:12px"><button class="btn" type="submit">' + ic('check') + esc(t('c.save')) + '</button></div></form>' +
-    '<div class="stack" style="margin-top:16px"><a class="btn" href="#/rules">' + ic('info') + esc(t('me.rules')) + '</a><a class="btn" href="#/support">' + ic('chat') + esc(t('me.support')) + '</a>' +
+    '<div class="stack" style="margin-top:16px"><a class="btn" href="#/rules">' + ic('info') + esc(t('me.rules')) + '</a><a class="btn" href="#/support">' + ic('chat') + esc(t('me.support')) + '</a><a class="btn" href="../agreement.html">' + ic('info') + 'My agreements</a>' +
     (S.installEv ? '<button class="btn" data-act="install">' + ic('plus') + esc(t('me.install')) + '</button>' : '') +
     '<button class="btn" data-act="lang">' + ic('globe') + esc(t('c.langname')) + '</button><button class="btn danger" data-act="signout">' + esc(t('me.signout')) + '</button></div>');
 }
