@@ -2,7 +2,7 @@
 // ETEL_ROOT=/path/to/older/checkout node delivery/tests/ui_ride_r3.js   runs it against another copy of the repo (to show the test fails on old code).
 // At 360x740, 390x844, 430x932, light and dark, English and Amharic, with a mocked API (no Google Maps key in the mock, so the test opens the Book view itself):
 //  1 step 2 frame: header away, round Back button + SOS on one row, Back returns to step 1
-//  2 route line, Myself | Someone else, three main vehicle rows (blue ring on the selected one, price pill, minutes in green), "+ Moto, EV Bajaj, Minibus" link
+//  2 route line, Myself | Someone else, three main vehicle rows (gold ring on the selected one, price pill, minutes in green), "+ Moto, EV Bajaj, Minibus" link
 //  3 payment line (Cash . Offer your price   Change), the payment options open and close, ONE gold 52px Request button, no slide, no old fare card
 //  4 Offer your price sheet: usual price, - / +, limits, warning, confirm, remove, Escape, focus stays inside, error + Try again, offline, "not available"
 //  5 Who is riding? sheet: name + phone checks, "For <name>", sent with the booking; booking sends the offer; two taps = one booking
@@ -95,8 +95,8 @@ const PAGE = () => {
     const more = await TX('#r3-more'); t(tag + 'the rest are behind "+ Moto, EV Bajaj, Minibus"', more === '+ Moto, EV Bajaj, Minibus' && !!(await R('#r3-more')), more);
     const rects = []; for (const ty of vis) { const r = await R('#vtype-row [data-vtype="' + ty + '"]'); rects.push(r); t(tag + ty + ' row is 60px+ high and inside the screen', !!r && r.height >= 60 && r.left >= 0 && r.right <= W + 0.5, JSON.stringify(r)); }
     let ov = false; for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) if (inter(rects[i], rects[j])) ov = true; t(tag + 'rows do not overlap', !ov);
-    const blue = theme === 'dark' ? 'rgb(77, 148, 255)' : 'rgb(31, 123, 255)';
-    t(tag + 'selected row has a 2px blue ring', (await CS('#vtype-row .vtype-chip.active', 'borderTopWidth')) === '2px' && (await CS('#vtype-row .vtype-chip.active', 'borderTopColor')) === blue, (await CS('#vtype-row .vtype-chip.active', 'borderTopColor')));
+    const gold = theme === 'dark' ? 'rgb(246, 194, 43)' : 'rgb(184, 134, 11)';
+    t(tag + 'selected row has a 2px gold ring', (await CS('#vtype-row .vtype-chip.active', 'borderTopWidth')) === '2px' && (await CS('#vtype-row .vtype-chip.active', 'borderTopColor')) === gold, (await CS('#vtype-row .vtype-chip.active', 'borderTopColor')));
     t(tag + 'rows are flat (no gradient, no shadow)', (await CS('#vtype-row .vtype-chip', 'backgroundImage')) === 'none' && (await CS('#vtype-row .vtype-chip', 'boxShadow')) === 'none');
     t(tag + 'vehicle name is 16px Outfit bold', (await CS('#vtype-row .vt-name', 'fontSize')) === '16px' && /Outfit/.test(await CS('#vtype-row .vt-name', 'fontFamily')) && +(await CS('#vtype-row .vt-name', 'fontWeight')) >= 700);
     t(tag + 'price is a pill with 14px bold text', (await CS('#vtype-row .vt-price', 'fontSize')) === '14px' && +(await CS('#vtype-row .vt-price', 'fontWeight')) >= 700 && (await CS('#vtype-row .vt-price', 'backgroundColor')) !== 'rgba(0, 0, 0, 0)');
@@ -104,7 +104,7 @@ const PAGE = () => {
     const green = theme === 'dark' ? 'rgb(76, 199, 150)' : 'rgb(15, 117, 82)';
     t(tag + 'minutes away are green', (await CS('#vtype-row [data-vtype="bajaj"] .vt-when', 'color')) === green, await CS('#vtype-row [data-vtype="bajaj"] .vt-when', 'color'));
     t(tag + 'minutes away text', (await TX('#vtype-row [data-vtype="bajaj"] .vt-when')) === (am ? '3 ደቂቃ ይርቃል' : '3 min away'), await TX('#vtype-row [data-vtype="bajaj"] .vt-when'));
-    t(tag + 'Qute says "has doors"', (await TX('#vtype-row [data-vtype="qute"] .vt-eta')) === (am ? '3 መቀመጫ · በር አለው' : '3 seats · has doors'), await TX('#vtype-row [data-vtype="qute"] .vt-eta'));
+    t(tag + 'Qute says "has doors"', (await TX('#vtype-row [data-vtype="qute"] .vt-eta')) === (am ? '4 መቀመጫ · በር አለው' : '4 seats · has doors'), await TX('#vtype-row [data-vtype="qute"] .vt-eta'));
     t(tag + 'vehicle picture is 64px wide or less', await p.evaluate(() => [...document.querySelectorAll('#vtype-row .vtype-chip .vt-icon img')].every(i => i.getBoundingClientRect().width <= 64.5)));
     // expand the rest
     await p.click('#r3-more'); await p.waitForTimeout(200);
