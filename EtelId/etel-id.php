@@ -103,6 +103,7 @@ $includes = array(
     'includes/class-etelid-push.php',          /* phone alerts (web push) for the console bell: keys, phones, the 5-minute check */
     'includes/class-etelid-push-api.php',
     'includes/class-etelid-console-api.php',   /* standalone admin console: issue / check-in / QR / settings */
+    'includes/class-etelid-role-apps.php',     /* Home: apps shown by the member's role (Courier, Service Giver, Agent, Equb, Investor) */
     'includes/class-etelid-am-fix.php',        /* admin-editable Amharic corrections (Admin tools > Amharic words) */
     'includes/class-etelid-admin-panels.php',  /* NEW v3.11.0 — in-portal Members/Pages/Media/Menus/Branding controller */
     'includes/class-etelid-service-api.php',   /* NEW v3.9.1 - SSO service endpoints */

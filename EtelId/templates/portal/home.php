@@ -28,6 +28,8 @@ $h_apps  = array(
     array( 'delivery', 'Delivery',  $h_img . 'etel-delivery-coin.webp',   $customer_app_url ),
     array( 'driver',   'Driver',    $h_img . 'logo-driver.webp',          $driver_app_url ),
 );
+/* Apps by role (Courier, Service Giver, Agent, Equb, Investor): only for a member who holds that role; an admin sees all (includes/class-etelid-role-apps.php). */
+if ( class_exists( 'EtelID_Role_Apps' ) ) { foreach ( EtelID_Role_Apps::for_member( $member, ! empty( $is_admin ) ) as $h_ra ) $h_apps[] = $h_ra; }
 foreach ( $more_apps as $h_ma ) {
     $h_apps[] = array( strtolower( preg_replace( '/^Etel/i', '', $h_ma[0] ) ), preg_replace( '/^Etel/i', 'Etel ', $h_ma[0] ), $h_img . $h_ma[1], etelid_sibling_url( get_option( $h_ma[2], '' ) ? get_option( $h_ma[2], '' ) : $h_ma[3] ) );
 }
