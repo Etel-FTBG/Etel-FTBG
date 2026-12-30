@@ -67,7 +67,7 @@
   $('eid-sh-pw-go').addEventListener('click', function () {
     var old = $('pw-old').value, nw = $('pw-new').value, cfm = $('pw-cfm').value, btn = this, lbl = $('eid-sh-pw-lbl');
     if (!old || !nw || !cfm) { say('eid-sh-pw-msg', 'Please fill in all fields.', 'err'); return; }
-    if (nw.length < 6) { say('eid-sh-pw-msg', 'Password must be at least 6 characters.', 'err'); return; }
+    if (nw.length < 8) { say('eid-sh-pw-msg', 'Password must be at least 8 characters.', 'err'); return; }
     if (nw !== cfm) { say('eid-sh-pw-msg', 'Passwords do not match.', 'err'); return; }
     btn.disabled = true; lbl.textContent = 'Updating...'; say('eid-sh-pw-msg', '');
     post('etelid_auth_change_password', { old_password: old, new_password: nw, confirm_password: cfm }).then(function (res) {

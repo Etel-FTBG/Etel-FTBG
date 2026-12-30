@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
   <div class="eid-sheet" id="eid-sh-pw" role="dialog" aria-modal="true" aria-labelledby="eid-sh-pw-t" hidden>
     <div class="eid-sheet-bk" data-close></div>
     <div class="eid-sheet-box">
-      <header class="eid-sheet-hd"><div><h2 id="eid-sh-pw-t">Change password</h2><p>Use at least 6 characters</p></div><button type="button" class="eid-sheet-x" aria-label="Close" data-close><?php echo EtelID_UI::icon( 'x' ); ?></button></header>
+      <header class="eid-sheet-hd"><div><h2 id="eid-sh-pw-t">Change password</h2><p>Use at least 8 characters</p></div><button type="button" class="eid-sheet-x" aria-label="Close" data-close><?php echo EtelID_UI::icon( 'x' ); ?></button></header>
       <div class="eid-sh-f"><label for="pw-old">Current password</label><div class="eid-sh-in eid-sh-pw"><input type="password" id="pw-old" autocomplete="current-password"><button type="button" class="eid-sh-eye" data-eye="pw-old" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
       <div class="eid-sh-f"><label for="pw-new">New password</label><div class="eid-sh-in eid-sh-pw"><input type="password" id="pw-new" autocomplete="new-password"><button type="button" class="eid-sh-eye" data-eye="pw-new" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>
       <div class="eid-sh-f"><label for="pw-cfm">Repeat new password</label><div class="eid-sh-in eid-sh-pw"><input type="password" id="pw-cfm" autocomplete="new-password"><button type="button" class="eid-sh-eye" data-eye="pw-cfm" aria-label="Show or hide password"><?php echo EtelID_UI::icon( 'eye' ); ?></button></div></div>

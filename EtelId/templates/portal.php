@@ -235,7 +235,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 (function(){
   var box=document.getElementById('etelid-pv-banner'); if(!box) return;
   var msg=document.getElementById('etelid-pv-msg'), codeRow=document.getElementById('etelid-pv-code'), input=document.getElementById('etelid-pv-input');
-  function say(t,bad){ msg.textContent=t; msg.style.color=bad?'#ff9a8a':'#9be3a6'; }
+  function say(t,bad){ msg.textContent=t; msg.style.setProperty('color',bad?'var(--fr-err)':'var(--fr-ok)','important'); }
   function call(action,extra){
     var body='action='+encodeURIComponent(action)+'&nonce='+encodeURIComponent(_P.nonce);
     Object.keys(extra||{}).forEach(function(k){ body+='&'+encodeURIComponent(k)+'='+encodeURIComponent(extra[k]); });
@@ -288,90 +288,7 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 </div>
 <?php endif; ?>
 
-<?php if ( $etelid_must_change ): ?>
-<div id="etelid-mcp-overlay" style="position:fixed;inset:0;background:rgba(8,4,0,.86);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Outfit',sans-serif;">
-  <div style="max-width:420px;width:100%;background:rgba(26,14,0,.95);border:1px solid rgba(212,175,55,.35);border-radius:16px;padding:26px;">
-    <h2 style="font-family:'Outfit',sans-serif;color:#E8C84A;font-size:17px;margin-bottom:8px;display:flex;align-items:center;gap:8px;"><i class="ti ti-lock"></i> Set a new password</h2>
-    <p style="font-size:13px;color:#cbbf9a;margin-bottom:16px;line-height:1.5;">Your account was created with a temporary password. Please set your own password to continue.</p>
-    <label style="display:block;font-size:13px;color:#D4AF37;margin-bottom:5px;">Temporary password</label>
-    <input type="password" id="mcp-old" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.28);border-radius:8px;padding:10px 12px;color:#fff;font-family:inherit;font-size:13px;margin-bottom:10px;">
-    <label style="display:block;font-size:13px;color:#D4AF37;margin-bottom:5px;">New password (min 8 characters)</label>
-    <input type="password" id="mcp-new" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.28);border-radius:8px;padding:10px 12px;color:#fff;font-family:inherit;font-size:13px;margin-bottom:10px;">
-    <div id="mcp-pw-checklist" style="display:none;font-size:13px;margin:-4px 0 10px;line-height:1.7;">
-      <div id="mcp-pwc-len" data-label="At least 8 characters" style="color:#cbbf9a;">[ ] At least 8 characters</div>
-      <div id="mcp-pwc-upper" data-label="One uppercase letter (A-Z)" style="color:#cbbf9a;">[ ] One uppercase letter (A-Z)</div>
-      <div id="mcp-pwc-lower" data-label="One lowercase letter (a-z)" style="color:#cbbf9a;">[ ] One lowercase letter (a-z)</div>
-      <div id="mcp-pwc-num" data-label="One number (0-9)" style="color:#cbbf9a;">[ ] One number (0-9)</div>
-      <div id="mcp-pwc-special" data-label="One special character (!@#$%...)" style="color:#cbbf9a;">[ ] One special character (!@#$%...)</div>
-    </div>
-    <label style="display:block;font-size:13px;color:#D4AF37;margin-bottom:5px;">Confirm new password</label>
-    <input type="password" id="mcp-confirm" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.28);border-radius:8px;padding:10px 12px;color:#fff;font-family:inherit;font-size:13px;margin-bottom:14px;">
-    <button type="button" id="mcp-submit" style="width:100%;background:linear-gradient(135deg,#E8C84A,#C8922A);color:#1A0E00;font-family:'Outfit',sans-serif;font-weight:700;border:none;border-radius:10px;padding:12px;cursor:pointer;font-size:13px;">Change Password &amp; Continue</button>
-    <div id="mcp-msg" style="font-size:13px;margin-top:10px;display:none;border-radius:8px;padding:9px 11px;"></div>
-  </div>
-</div>
-<script>
-(function(){
-  var btn = document.getElementById('mcp-submit');
-  var msg = document.getElementById('mcp-msg');
-  /* Live strength checklist, same shape as the registration wizard's
-   * (templates/auth-page.php) - purely informational like there (the
-   * only hard requirement, here and server-side in
-   * EtelID_Auth_Ajax::change_password(), is the 8-character minimum),
-   * but shown here too so a person changing their temp password gets
-   * the same guidance as someone registering fresh. */
-  function mcpPwCheckItem(id, met) {
-    var el = document.getElementById(id);
-    el.style.color = met ? '#86efac' : '#cbbf9a';
-    el.textContent = (met ? '[OK] ' : '[ ] ') + el.getAttribute('data-label');
-  }
-  document.getElementById('mcp-new').addEventListener('input', function() {
-    var pw = this.value;
-    var checklist = document.getElementById('mcp-pw-checklist');
-    if (!pw) { checklist.style.display = 'none'; return; }
-    checklist.style.display = 'block';
-    mcpPwCheckItem('mcp-pwc-len',     pw.length >= 8);
-    mcpPwCheckItem('mcp-pwc-upper',   /[A-Z]/.test(pw));
-    mcpPwCheckItem('mcp-pwc-lower',   /[a-z]/.test(pw));
-    mcpPwCheckItem('mcp-pwc-num',     /[0-9]/.test(pw));
-    mcpPwCheckItem('mcp-pwc-special', /[^A-Za-z0-9]/.test(pw));
-  });
-  btn.addEventListener('click', function(){
-    var oldP = document.getElementById('mcp-old').value;
-    var newP = document.getElementById('mcp-new').value;
-    var cfP  = document.getElementById('mcp-confirm').value;
-    if (!oldP || newP.length < 8 || newP !== cfP) {
-      msg.style.display='block'; msg.style.background='rgba(239,68,68,.12)'; msg.style.color='#fca5a5';
-      msg.textContent = (!oldP) ? 'Enter your temporary password.' : (newP.length<8 ? 'New password must be at least 8 characters.' : 'Passwords do not match.');
-      return;
-    }
-    btn.disabled = true; btn.textContent = 'Saving…';
-    var fd = new FormData();
-    fd.append('action','etelid_auth_change_password');
-    fd.append('nonce', '<?php echo esc_js( $nonce ); ?>');
-    fd.append('old_password', oldP);
-    fd.append('new_password', newP);
-    fd.append('confirm_password', cfP);
-    fetch('<?php echo esc_url( $ajax ); ?>', { method:'POST', body: fd, credentials:'same-origin' })
-      .then(function(r){ return r.json(); })
-      .then(function(j){
-        if (j.success) {
-          document.getElementById('etelid-mcp-overlay').remove();
-        } else {
-          msg.style.display='block'; msg.style.background='rgba(239,68,68,.12)'; msg.style.color='#fca5a5';
-          msg.textContent = (j.data && j.data.message) ? j.data.message : 'Could not change password.';
-          btn.disabled = false; btn.textContent = 'Change Password & Continue';
-        }
-      })
-      .catch(function(){
-        msg.style.display='block'; msg.style.background='rgba(239,68,68,.12)'; msg.style.color='#fca5a5';
-        msg.textContent = 'Network error. Please try again.';
-        btn.disabled = false; btn.textContent = 'Change Password & Continue';
-      });
-  });
-})();
-</script>
-<?php endif; ?>
+<?php include ETELID_PATH . 'templates/portal/mustchange.php'; ?>
 
 <!-- ════ CONTENT ════ -->
 <div class="p-wrap">

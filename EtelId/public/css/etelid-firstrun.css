@@ -1,0 +1,24 @@
+/* Etel-ID first visit: the "Set a new password" screen (builds on etelid-sheet.css) and the phone / limited-profile banners. */
+.eid-mc{align-items:flex-start;overflow-y:auto;padding:12px}
+.eid-mc .eid-sheet-bk{position:fixed}
+.eid-sheet.eid-mc .eid-sheet-box{margin:auto 0;max-width:440px;max-height:none;overflow:visible;border-radius:20px;padding:22px 18px 18px}
+.eid-mc-hd{text-align:center;margin-bottom:16px}
+.eid-mc-badge{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--tint);color:var(--gt)}
+.eid-sheet .eid-mc-badge .eid-ic{width:26px;height:26px}
+.eid-mc-hd h2{margin:10px 0 4px;font-size:22px;line-height:1.3;font-weight:700;color:var(--t)}
+.eid-mc-hd p,.eid-mc-tip{margin:0;font-size:14px;line-height:1.5;color:var(--t2)}
+.eid-mc-tip{margin-top:6px;font-size:13px}
+.eid-mc-rules{list-style:none;margin:8px 0 0;padding:0;font-size:14px;color:var(--t2)}
+.eid-mc-rules li{display:flex;align-items:center;gap:8px;line-height:1.7}
+.eid-mc-rules i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--b)}
+.eid-mc-rules li.met{color:var(--ok);font-weight:500}
+.eid-mc-rules li.met i{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 3px var(--s)}
+.eid-mc-extra{font-size:13px}
+.eid-mc-out{display:block;margin:8px auto 0;min-height:44px;padding:0 20px;border:0;background:transparent;color:var(--t2);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline}
+
+/* banners: navy text on a light tint, one gold button; dark theme below */
+#etelid-pv-banner,#etelid-limited-banner{--fr-bg:#FDF3D3;--fr-line:#B8860B;--fr-t:#061230;--fr-ok:#0F7552;--fr-err:#B3261E;--fr-s:#FFFFFF;background:var(--fr-bg)!important;border:1px solid var(--fr-line)!important;font-family:'Outfit','Noto Sans Ethiopic',system-ui,sans-serif!important}
+html[data-eid-theme="dark"] #etelid-pv-banner,html[data-eid-theme="dark"] #etelid-limited-banner{--fr-bg:#2C2715;--fr-line:#F6C22B;--fr-t:#EEF1F7;--fr-ok:#4CC796;--fr-err:#FF8A80;--fr-s:#161A23}
+#etelid-pv-banner div,#etelid-pv-banner span,#etelid-pv-banner strong,#etelid-pv-banner b,#etelid-limited-banner div,#etelid-limited-banner strong{color:var(--fr-t)!important;font-size:14px!important}
+#etelid-pv-banner button,#etelid-limited-banner a{display:inline-flex!important;align-items:center;min-height:44px;padding:0 16px!important;border:0!important;border-radius:12px!important;background:#F6C22B!important;color:#061230!important;font-size:14px!important;font-weight:700}
+#etelid-pv-banner input{min-height:44px;background:var(--fr-s)!important;color:var(--fr-t)!important;border:1px solid var(--fr-line)!important;font-size:16px!important}
