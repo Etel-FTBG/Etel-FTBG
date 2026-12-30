@@ -18,9 +18,9 @@ class EtelID_DB { static function log($id, $e, $ev, $d) { $GLOBALS['logs'][] = $
 require "$root/includes/class-etelid-admin-panels.php";
 function call($fn, $post = array()) { $_POST = $post; $_REQUEST = array('action' => 'x'); try { EtelID_Admin_Panels::$fn(); } catch (Stop $s) { return $s->out; } return null; }
 $r = call('apps_soon_get');
-t($r && $r['ok'] && count($r['data']['apps']) === 6 && !array_filter($r['data']['apps'], function ($a) { return $a['soon']; }), 'by default 6 apps are listed and none is "coming soon"');
+t($r && $r['ok'] && count($r['data']['apps']) === 11 && !array_filter($r['data']['apps'], function ($a) { return $a['soon']; }), 'by default 11 apps are listed and none is "coming soon"');
 $slugs = array_map(function ($a) { return $a['slug']; }, $r['data']['apps']);
-t($slugs === array('ride', 'delivery', 'driver', 'pay', 'gebeya', 'madeya'), 'the apps are Ride, Delivery, Driver, Etel Pay, Etel Gebeya, Etel Madeya (the slugs the Home page checks)');
+t($slugs === array('ride', 'delivery', 'driver', 'pay', 'gebeya', 'madeya', 'courier', 'servicegiver', 'agent', 'equb', 'investor'), 'the apps are Ride, Delivery, Driver, Etel Pay, Etel Gebeya, Etel Madeya and the five role apps (the slugs the Home page checks)');
 $r = call('apps_soon_save', array('soon' => 'pay,gebeya'));
 t($r && $r['ok'] && $GLOBALS['opt']['etelid_apps_soon'] === 'pay,gebeya', 'saving stores the chosen slugs');
 $on = array_map(function ($a) { return $a['slug']; }, array_filter($r['data']['apps'], function ($a) { return $a['soon']; }));

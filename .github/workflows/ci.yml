@@ -211,6 +211,8 @@ jobs:
         run: php EtelId/tests/apps_soon_unit.php
       - name: EtelId admin-editable Amharic words unit test
         run: php EtelId/tests/am_fix_unit.php
+      - name: EtelId Home role apps unit test
+        run: php EtelId/tests/role_apps_unit.php
 
   etelpay:
     runs-on: ubuntu-latest

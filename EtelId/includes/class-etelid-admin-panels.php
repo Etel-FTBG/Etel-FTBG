@@ -816,6 +816,7 @@ class EtelID_Admin_Panels {
         return array(
             'ride' => 'Ride', 'delivery' => 'Delivery', 'driver' => 'Driver',
             'pay' => 'Etel Pay', 'gebeya' => 'Etel Gebeya', 'madeya' => 'Etel Madeya',
+            'courier' => 'Courier', 'servicegiver' => 'Service Giver', 'agent' => 'Agent', 'equb' => 'Equb', 'investor' => 'Investor',
         );
     }
 
