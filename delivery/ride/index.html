@@ -1183,7 +1183,7 @@ function loadRideSettings() {
       '<div style="font-size:12px;color:var(--dim);margin-bottom:12px">Request a copy of your data, or ask us to delete your account.</div>' +
       '<button class="ra-row-btn" onclick="requestRidePrivacyAction(\'export\')" style="margin-right:8px">Request My Data</button>' +
       '<button class="ra-row-btn danger" onclick="EtelDeleteAccount.open()">Delete My Account</button>' +
-      '<div style="font-size:12px;margin-top:12px"><a href="../privacy.html" target="_blank" rel="noopener" style="color:var(--gold)">Privacy Policy</a> &middot; <a href="../terms.html" target="_blank" rel="noopener" style="color:var(--gold)">Terms</a></div>' +
+      '<div style="font-size:12px;margin-top:12px"><a href="../agreement.html" style="color:var(--gold)">My agreements</a> &middot; <a href="../privacy.html" target="_blank" rel="noopener" style="color:var(--gold)">Privacy Policy</a> &middot; <a href="../terms.html" target="_blank" rel="noopener" style="color:var(--gold)">Terms</a></div>' +
       '</div>';
   });
 }
@@ -1609,5 +1609,6 @@ function apiBase() {
 <script src="../js/etel-apps.js?v=3" data-app="ride" defer></script>
 <link rel="stylesheet" href="../css/ride-w1.css?v=1"><script src="../js/ride-w1.js?v=1" defer></script><script src="../js/ride-w1-schedule.js?v=1" defer></script>
 <link rel="stylesheet" href="../css/ride-w2.css?v=1"><script src="../js/ride-w2.js?v=2" defer></script><script src="../js/ride-w2-more.js?v=1" defer></script><!-- W2: Saved places, Settings, Report, Support, Invite, driver card --><!-- W1: Cancel, Last seen, Schedule; the window that Tip uses (loaded last) -->
+<script src="../js/agreement-prompt.js?v=1" defer></script>
 </body>
 </html>
