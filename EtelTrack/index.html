@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/alarm.css?v=1">
 <link rel="stylesheet" href="css/replay.css?v=1">
 <link rel="stylesheet" href="css/reports.css?v=1">
+<link rel="stylesheet" href="css/signin.css?v=1">
 </head>
 <body>
 <div id="toasts" aria-live="polite"></div>
@@ -29,32 +30,30 @@
 <section id="login" class="hidden">
   <div class="login-art">
     <div class="brand"><span class="brand-mark" id="lg-mark"></span> Etel Track</div>
-    <div>
-      <h1>Every government vehicle, <em>one control room.</em></h1>
-      <p>Live position, speed, route history and instant alerts for the whole fleet. Built for ministries, city administrations and public services.</p>
-    </div>
-    <div class="login-feats">
-      <div><b>Live</b>Positions every few seconds</div>
-      <div><b>Zones</b>Alerts when a vehicle crosses a border</div>
-      <div><b>Replay</b>Any trip, any day, second by second</div>
-      <div><b>Audit</b>Every action is recorded</div>
+    <div class="lg-say">
+      <h1 data-i="Know where every vehicle is.">Know where every vehicle is.</h1>
+      <h1><em data-i="Now.">Now.</em></h1>
+      <p data-i="Live map, emergency alerts, routes and reports for your whole fleet.">Live map, emergency alerts, routes and reports for your whole fleet.</p>
     </div>
   </div>
   <div class="login-form">
     <form class="login-box" id="login-form" autocomplete="on">
-      <h2 data-i="Sign in">Sign in</h2>
-      <p class="muted pad-b">Authorized staff only. All sign-ins are recorded.</p>
+      <div class="lg-brand"><span class="brand-mark" id="lg-mark2"></span> Etel Track</div>
+      <h2 data-i="Welcome">Welcome</h2>
+      <p class="muted pad-b" data-i="Sign in to your control room.">Sign in to your control room.</p>
       <label class="field"><span id="lg-id-label" data-i="Email">Email</span><input type="email" id="lg-email" autocomplete="username" required></label>
       <label class="field"><span data-i="Password">Password</span><input type="password" id="lg-pass" autocomplete="current-password" required></label>
-      <label class="field hidden" id="lg-code-box"><span>6-digit code from your authenticator app</span><input id="lg-code" inputmode="numeric" maxlength="12" autocomplete="one-time-code"></label>
+      <label class="field hidden" id="lg-code-box"><span data-i="6-digit code from your authenticator app">6-digit code from your authenticator app</span><input id="lg-code" inputmode="numeric" maxlength="12" autocomplete="one-time-code"></label>
+      <label class="lg-stay hidden" id="lg-stay-box"><input type="checkbox" id="lg-stay" checked><span><b data-i="Stay signed in on this device">Stay signed in on this device</b><small data-i="Untick it on a shared computer.">Untick it on a shared computer.</small></span></label>
       <div class="err" id="lg-err" role="alert"></div>
-      <button class="btn gold" style="width:100%;justify-content:center;padding:12px" type="submit" id="lg-btn"><span data-i="Sign in">Sign in</span></button>
-      <button type="button" class="btn ghost hidden" id="lg-mode" style="width:100%;justify-content:center;margin-top:10px"></button>
-      <div class="row between" style="margin-top:14px">
-        <button type="button" class="btn ghost sm" id="lg-lang"></button>
-        <a class="muted" href="setup.html" id="lg-setup" style="font-size:12px">First-time setup</a>
+      <button class="btn gold lg-wide" type="submit" id="lg-btn"></button>
+      <div class="lg-or hidden" id="lg-or"></div>
+      <button type="button" class="btn soft lg-wide hidden" id="lg-mode"></button>
+      <p class="lg-note" data-i="Only for approved staff. Sign-ins are recorded.">Only for approved staff. Sign-ins are recorded.</p>
+      <div class="row between">
+        <button type="button" class="btn ghost" id="lg-lang"></button>
+        <a class="muted lg-setup" href="setup.html" id="lg-setup" data-i="First-time setup">First-time setup</a>
       </div>
-      <p class="gov-note">By Etel Family Technology and Business Group. Vehicle tracking system, version 1.0.</p>
     </form>
   </div>
 </section>
@@ -77,7 +76,9 @@
 </div>
 
 <script src="vendor/leaflet/leaflet.js?v=1"></script>
-<script src="js/core.js?v=16"></script>
+<script src="js/core.js?v=17"></script>
+<script src="js/am-words1.js?v=1"></script>
+<script src="js/am-words2.js?v=1"></script>
 <script src="js/vehicle-icons.js?v=2"></script>
 <script src="js/map.js?v=11"></script>
 <script src="js/view-live.js?v=5"></script>
@@ -96,6 +97,7 @@
 <script src="js/view-security.js?v=4"></script>
 <script src="js/view-admin.js?v=7"></script>
 <script src="js/view-frame.js?v=3"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/am.js?v=1"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

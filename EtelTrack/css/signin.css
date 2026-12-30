@@ -1,0 +1,17 @@
+/* ETEL TRACK - sign in (TR7, mockup T4) */
+.login-art { justify-content: flex-start; gap: 24px; }
+.lg-say { margin-top: auto; position: relative; z-index: 1; }
+.login-art .lg-say h1 { margin: 0; font-size: 38px; max-width: 600px; } .lg-say p { margin-top: 14px; }
+.login-form { background: var(--panel); min-height: 100vh; min-height: 100dvh; }
+.lg-brand { display: none; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; margin-bottom: 22px; }
+.login-box .field input { min-height: 48px; }
+.lg-stay { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; margin: 0 0 8px; cursor: pointer; }
+.lg-stay input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+.lg-stay b { display: block; font-size: 15px; } .lg-stay small { display: block; color: var(--muted); }
+.lg-wide { width: 100%; justify-content: center; min-height: 48px; }
+.lg-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; margin: 12px 0; }
+.lg-or::before, .lg-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.lg-note { color: var(--muted); font-size: 13px; margin: 16px 0 10px; }
+#lg-lang { min-height: 44px; }
+.lg-setup { font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 900px) { .lg-brand { display: flex; } .login-form { padding: 24px 18px; } }
