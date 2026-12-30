@@ -680,6 +680,7 @@ jobs:
           python3 delivery/tests/ci/check_driver_w0.py
           python3 delivery/tests/ci/check_ride_w1.py
           python3 delivery/tests/ci/check_ride_w2.py
+          python3 delivery/tests/ci/check_help_styles.py
           python3 delivery/tests/ci/check_ride_w3.py
           python3 delivery/tests/ci/check_driver_w1.py
           python3 delivery/tests/ci/check_speed_apps.py
