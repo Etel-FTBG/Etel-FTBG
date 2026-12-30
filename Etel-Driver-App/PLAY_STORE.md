@@ -8,9 +8,9 @@ Google Play forbids it. The `production` build has no permission to install apps
 (`app.config.js`, `src/updates/appUpdate.ts`). The APK on our website keeps its own updater.
 
 ## Things Google may refuse (read before you submit)
-- The app asks **every** account for all 7 permissions before it opens, also customers (background location, display over other
-  apps, camera). Play usually refuses an app that demands permissions a person does not need. If it does, the Play build would
-  have to ask a customer only for what they use. That is a decision for the owner.
+- The app shows all 7 permissions to **every** account at first open, also customers (background location, display over other
+  apps, camera). Nobody has to allow them ("Use ETEL now, allow later"), but Play may still question asking a customer for ones
+  they do not need. If it does, the Play build would have to ask a customer only for what they use.
 - "Display over other apps" and background location need the declarations and video below.
 
 ## Building the bundle

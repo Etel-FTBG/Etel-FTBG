@@ -1623,6 +1623,11 @@ Order, one draft PR each:
 - Businesses (service givers) too: the desk's "Go live now" finds the owner by Etel-ID (no password); `apply.html` has a Business choice (pending until Verify). A Ride-only owner may use `sg_` actions and order chat only. The claim-link page is unchanged.
 - Desks also take the Etel-ID photo, Fayda (no picture copied; `id_type = 'etelid'`), next of kin, and for drivers name and birth date; they ask only for the rest. Needs the EtelID plugin file `class-etelid-service-kyc.php`.
 
+### ETEL app: phone permissions no longer lock anyone out (30 Dec 2026, draft PR)
+- Owner's decision (replaces "all 7 are required"): the page shows at first open with "Use ETEL now, allow later"; the home screen reminds (closing it hides it 3 days).
+- Some phones can not allow one at all (e.g. "Appear on top" turned off by the maker).
+- Unchanged: going online still needs location "all the time".
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi

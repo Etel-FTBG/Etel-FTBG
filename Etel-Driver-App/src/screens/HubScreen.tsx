@@ -13,6 +13,7 @@ import { goOfflineEverywhere, goOnlineEverywhere, goOnlinePreview } from '../hub
 import HubBanner from '../components/HubBanner';
 import WorkCard from '../components/WorkCard';
 import AppUpdateCard from '../components/AppUpdateCard';
+import PermissionReminder from '../components/PermissionReminder';
 import SignedOutHome from '../components/SignedOutHome';
 import CompaniesCard from '../components/CompaniesCard';
 import TabBar, { Tab } from '../components/TabBar';
@@ -166,6 +167,7 @@ export default function HubScreen({ navigation }: Props) {
             contentContainerStyle={[styles.content, { paddingTop: Math.max(insets.top, 24) + 8 }]}>
             <HomeHeader session={session} />
             <AppUpdateCard />
+            <PermissionReminder />
             {working ? (
               <>
                 {onlineCard}

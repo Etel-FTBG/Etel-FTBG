@@ -11,12 +11,12 @@ import { PermKey, PermState, askPerm, checkAll, permsFor } from './permissions';
 import { useSession } from '../hub/session';
 import { featureOn } from '../hub/apps';
 import { useHubConfig } from '../hub/appConfig';
+import { openSetup, readLater, saveLater, showSetup, useReopened } from './later';
 
-// ETEL cannot do its job without these, so the app stays on this page until every one that THIS account needs is allowed: a driver, courier
-// or service giver must allow everything (camera, location all the time, notifications, display over other apps, no battery limits,
-// auto-start); so must every other account. It re-checks each time the person comes back from the phone's Settings
-// (so a permission taken away later brings this page back), and goes away by itself once nothing is missing.
-// The owner can switch this off, or limit it to admins, in Admin > ETEL app > Features ("Force the phone permissions").
+// ETEL works best with these, so this page shows at first open until each one that the account can use is allowed. It never locks anyone out:
+// some phones can not allow one of them, so "allow later" opens the app and the home screen reminds (components/PermissionReminder). It
+// re-checks each time the person comes back from the phone's Settings, and goes away by itself once nothing is missing.
+// The owner can switch the page and the reminder off, or limit them to admins, in Admin > ETEL app > Features.
 export default function PermissionGate({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   const { p: c } = useTheme();
@@ -28,6 +28,10 @@ export default function PermissionGate({ children }: { children: React.ReactNode
   const [state, setState] = useState<Record<PermKey, PermState> | null>(null);
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
+  const [saidLater, setSaidLater] = useState<boolean | null>(null);
+  const reopened = useReopened();
+  useEffect(() => { readLater().then(setSaidLater); }, []);
+  const later = () => { saveLater(); setSaidLater(true); openSetup(false); };
 
   const refresh = useCallback(async () => setState(await checkAll()), []);
   useEffect(() => {
@@ -58,7 +62,7 @@ export default function PermissionGate({ children }: { children: React.ReactNode
   };
 
   const bar = <StatusBar style={c.mode === 'dark' ? 'light' : 'dark'} />;
-  if (!state) {
+  if (!state || saidLater === null) {
     return (
       <View style={[styles.root, styles.center, { backgroundColor: c.bg }]}>
         {bar}
@@ -66,7 +70,7 @@ export default function PermissionGate({ children }: { children: React.ReactNode
       </View>
     );
   }
-  if (!force || !missing.length) return <>{children}</>;
+  if (!showSetup(force, missing.length, saidLater, reopened)) return <>{children}</>;
 
   const done = list.length - missing.length;
   const words = setupWords(done, list.length);
@@ -109,6 +113,9 @@ export default function PermissionGate({ children }: { children: React.ReactNode
       <View style={[styles.bottom, { backgroundColor: c.surface, borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, 12) }]}>
         <Pressable style={[styles.cta, { backgroundColor: c.goldFill }, busy && { opacity: 0.6 }]} onPress={allowAll} disabled={busy} accessibilityRole="button">
           <Text style={[styles.ctaT, { color: c.onGold }]}>{busy ? 'Please wait…' : words.button}</Text>
+        </Pressable>
+        <Pressable onPress={later} style={styles.link} accessibilityRole="button">
+          <Text style={[styles.linkT, { color: c.text }]}>Use ETEL now, allow later</Text>
         </Pressable>
         <Pressable onPress={() => Linking.openSettings().catch(() => {})} style={styles.link} accessibilityRole="button">
           <Text style={[styles.linkT, { color: c.textSecondary }]}>Open phone settings</Text>
