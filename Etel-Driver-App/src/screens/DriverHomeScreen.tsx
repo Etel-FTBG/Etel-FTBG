@@ -255,8 +255,6 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
   const toFix = asks?.go ? { title: 'The office asks you to fix something', sub: asks.words.map(t).join(', ') }
     : wrong.length ? { title: 'Fix my documents', sub: DOCS.filter((d) => wrong.includes(d.key)).map((d) => t(d.name)).join(', ') } : null;
   const page = { top, hidden: asked || inTrip };
-  // Under an open page the sheet is taken away, so it cannot take the finger that scrolls the page.
-  const covered = !!over && !page.hidden;
   const group = { user, shown, onBusy: setPaying, onNavigate: (lat: number, lng: number, name: string) => navigate((mapApp || 'google') as MapApp, lat, lng, name), onPost: () => openWeb('group') };
   const away = goal ? awayFrom(data.place, goal.lat, goal.lng) : null;
   const noNet = driving && !net;
@@ -274,10 +272,10 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
         <HomeMap place={data.place} mayRead={data.mayRead === true} hexes={inTrip ? [] : data.hexes} size={data.hexSize} top={top + (inTrip ? 84 : asked ? 0 : 52)} bottom={sheetH - 20} target={target} way={way} />
         {inTrip && trip ? (
           <RideTop top={top} place={flow.view === 'pay' ? '' : goalName} go={!!goal} offline={noNet} away={away ? `${away.km.toFixed(1)} ${t(driving ? 'km left' : 'km')}` : ''} sending={sos} onSos={askSos} onChoose={() => setMaps(true)} onMaps={() => (mapApp ? openMap(mapApp as MapApp) : setMaps(true))} />
-        ) : asked || covered ? null : (
+        ) : asked ? null : (
           <HomeTop top={top} state={data.state} city={lang === 'am' ? data.cityAm : data.city} busy={busyNames(data.areas)} onMenu={() => setMenu(true)} onBusy={() => setAreas(true)} />
         )}
-        <View onLayout={(e) => { const h = Math.round(e.nativeEvent.layout.height); if (h > 0) setSheetH(h); }} style={[styles.sheet, covered && styles.gone, { backgroundColor: p.surface, maxHeight: Math.round(inTrip ? height - top - (noNet ? 236 : 140) : height * (asked ? 0.84 : 0.68)) }]}>
+        <View onLayout={(e) => setSheetH(Math.round(e.nativeEvent.layout.height))} style={[styles.sheet, { backgroundColor: p.surface, maxHeight: Math.round(inTrip ? height - top - (noNet ? 236 : 140) : height * (asked ? 0.84 : 0.68)) }]}>
           <View style={[styles.grab, { backgroundColor: p.border }]} />
           <ScrollView style={styles.scroll} contentContainerStyle={[styles.pad, (picking || asked) && { paddingBottom: Math.max(insets.bottom, 14) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {picking && trip ? <PickupSheet flow={flow} ride={trip} away={away} onCall={call} onChat={() => setInside('chat')} unread={unread} onGroup={tag ? () => setInside('group') : undefined} />
@@ -308,7 +306,6 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  gone: { display: 'none' },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10, elevation: 12, shadowColor: '#061230', shadowOpacity: 0.12, shadowRadius: 24, shadowOffset: { width: 0, height: -6 } },
   grab: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 10 },
   scroll: { flexGrow: 0, flexShrink: 1 },
