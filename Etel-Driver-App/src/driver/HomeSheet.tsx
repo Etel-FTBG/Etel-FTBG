@@ -5,6 +5,8 @@ import { Text, useLanguage } from '../i18n';
 import { font } from '../theme/fonts';
 import { useTheme } from '../theme/ThemeContext';
 import { birr, debtView, hoursText, ratingText, WebPage } from './homeLogic';
+import { Gold, Money, Quiet } from './Bits';
+import { askPrice } from './rideLogic';
 import type { HomeData } from './useDriverHome';
 
 type Icon = keyof typeof Ionicons.glyphMap;
@@ -16,30 +18,8 @@ export interface HomeSheetProps {
   onAreas: () => void;
   onAllow: () => void;
   onRetry: () => void;
+  onRide: () => void; // see the new ride
   onPage: (page: WebPage) => void;
-}
-
-function Gold({ icon, label, onPress, busy }: { icon?: Icon; label: string; onPress: () => void; busy?: boolean }) {
-  const { p } = useTheme();
-  return (
-    <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityState={{ busy: !!busy }} style={[styles.btn, { backgroundColor: p.goldFill }, busy && styles.wait]}>
-      {busy ? <ActivityIndicator color={p.onGold} /> : icon ? <Ionicons name={icon} size={20} color={p.onGold} /> : null}
-      <Text style={[styles.btnT, { color: p.onGold }]}>{label}</Text>
-    </Pressable>
-  );
-}
-function Quiet({ icon, label, onPress, busy }: { icon?: Icon; label: string; onPress: () => void; busy?: boolean }) {
-  const { p } = useTheme();
-  return (
-    <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" style={[styles.btn, styles.line, { backgroundColor: p.surface, borderColor: p.border }, busy && styles.wait]}>
-      {icon ? <Ionicons name={icon} size={20} color={p.text} /> : null}
-      <Text style={[styles.btnT, { color: p.text }]}>{label}</Text>
-    </Pressable>
-  );
-}
-function Money({ n, big }: { n: unknown; big?: boolean }) {
-  const { p } = useTheme();
-  return <Text style={[big ? styles.big : styles.amt, { color: p.moneyText, backgroundColor: p.moneyBg }]}>{'ETB ' + birr(n)}</Text>;
 }
 
 function DebtCard({ data, onPay }: { data: HomeData; onPay: () => void }) {
@@ -75,7 +55,7 @@ function DebtCard({ data, onPay }: { data: HomeData; onPay: () => void }) {
 }
 
 // The sheet on the map: offline, online (with a new ride), in a trip, or a problem.
-export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, onAllow, onRetry, onPage }: HomeSheetProps) {
+export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, onAllow, onRetry, onRide, onPage }: HomeSheetProps) {
   const { p } = useTheme();
   const { t } = useLanguage();
   const { driver, state } = data;
@@ -122,10 +102,10 @@ export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, on
           <View style={[styles.card, styles.ride, { borderColor: p.gold, backgroundColor: p.tint }]} accessibilityLiveRegion="assertive">
             <View style={styles.between}>
               <Text style={[styles.h3, { color: p.text }]}>{n === 1 ? '1 new ride' : `${n} ${t('new rides')}`}</Text>
-              <Money n={Number(ride.rider_offer) > 0 ? ride.rider_offer : ride.fare_final || ride.fare_estimate} />
+              <Money n={askPrice(ride)} />
             </View>
             <Text style={[styles.sub, { color: p.textSecondary }]}>{`${km.toFixed(1)} ${t('km')} ${t('to pickup')}`}</Text>
-            <Gold icon="eye-outline" label="See ride" onPress={() => onPage('requests')} />
+            <Gold icon="eye-outline" label="See ride" onPress={onRide} />
           </View>
         ) : (
           <View>
@@ -205,8 +185,6 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, lineHeight: 20, fontFamily: font.regular, flexShrink: 1 },
   strong: { fontSize: 16, lineHeight: 24, fontFamily: font.bold },
   earn: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  big: { fontSize: 32, lineHeight: 44, fontFamily: font.bold, borderRadius: 10, paddingHorizontal: 10, overflow: 'hidden', alignSelf: 'flex-start', marginTop: 2 },
-  amt: { fontSize: 16, lineHeight: 26, fontFamily: font.bold, borderRadius: 8, paddingHorizontal: 8, overflow: 'hidden' },
   link: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' },
   linkT: { fontSize: 14, lineHeight: 21, fontFamily: font.bold },
   details: { flexDirection: 'row', alignItems: 'center', gap: 2 },
@@ -225,8 +203,4 @@ const styles = StyleSheet.create({
   chip: { minHeight: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
   note: { borderRadius: 14, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   noteT: { flex: 1, fontSize: 14, lineHeight: 21, fontFamily: font.regular },
-  btn: { minHeight: 52, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12 },
-  line: { borderWidth: 1 },
-  wait: { opacity: 0.7 },
-  btnT: { fontSize: 16, lineHeight: 24, fontFamily: font.bold },
 });

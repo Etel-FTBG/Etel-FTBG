@@ -1,7 +1,7 @@
 // The rules of the native Driver Home (pictures ND1 and driver-1). No React and no phone modules here, so tests can load them.
 // The server decides: online, trip, money, debt limit. This file only turns its answers into words and shapes.
 export type HomeState = 'loading' | 'offline' | 'online' | 'trip';
-export type WebPage = 'requests' | 'pull' | 'money' | 'chats' | 'profile' | 'topup' | 'group' | 'hail';
+export type WebPage = 'requests' | 'pull' | 'money' | 'chats' | 'profile' | 'topup' | 'group' | 'hail' | 'ridechat';
 
 export interface BusyArea { lat: number; lng: number; level?: string; requests?: number; waiting?: number; idle_drivers?: number; distance_km?: number | null; area?: string }
 export interface Hex { q: number; r: number; heat?: number }
@@ -106,6 +106,8 @@ const PAGES: Record<WebPage, [string, string]> = {
   topup: ['money', "window.openEtelMoneyTopup&&(window.openEtelMoneyTopup(),1)"],
   group: ['requests', "(b=document.querySelector('#d2-home [data-a=\"group\"]'))&&(b.click(),1)"],
   hail: ['requests', "(b=document.querySelector('#hc-card [data-a=\"big\"]'))&&(b.click(),1)"],
+  // RideChat is a `const` of the page: it is not on `window`.
+  ridechat: ['requests', "typeof RideChat==='object'&&window.DRV&&DRV.activeRide&&(RideChat.open(DRV.activeRide.id,'driver'),1)"],
 };
 export function pageScript(page: string | undefined): string {
   if (!page || !Object.prototype.hasOwnProperty.call(PAGES, page)) return '';
