@@ -63,7 +63,7 @@ export default function TopUp({ user, debt, ways, first, onChapa, onBusy, onChan
     ask('Send this request?', `ETB ${n.toLocaleString('en-US')} · ${t(topWay(key).name)}${key === 'etelpay' ? '\n' + reference.trim() : ''}`, 'Send request', async () => {
       const last = list.fresh ? Math.max(0, ...(list.data?.topups || []).map((x) => Number(x.id) || 0)) : null;
       try {
-        const url = photo && key !== 'cash' ? await uploadImage(photo) : '';
+        const url = photo && key !== 'cash' ? await uploadImage(photo, 'topup_receipt') : '';
         await topUpOnce({ way: key, amount: n, reference, note, photo: url }, last);
         setAmount('');
         setReference('');

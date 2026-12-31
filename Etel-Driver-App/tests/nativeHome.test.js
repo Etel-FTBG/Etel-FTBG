@@ -63,7 +63,7 @@ t.ok('same gold as the web map', [0, 0.4, 1].every((h) => H.heatGold(h, 1) === '
 
 // 8. Tabs that are not native yet open the same page of the web Driver.
 t.ok('five tabs', H.TABS && H.TABS.map((x) => x.key).join() === 'home,offers,money,chats,profile');
-t.ok('each tab has its web page', ['profile:profile'].every((x) => { const [k, w] = x.split(':'); return H.TABS && H.TABS.find((y) => y.key === k).page === w; }));
+t.ok('no tab opens the web Driver any more', H.TABS && H.TABS.every((x) => !x.page && x.icon));
 const ran = (page, win) => { const calls = []; const w = win(calls); const js = H.pageScript(page); if (js) new Function('window', 'document', 'setTimeout', js)(w, { querySelector: () => ({ click: () => calls.push('click') }), getElementById: () => ({}) }, (f) => { if (calls.n = (calls.n || 0) + 1, calls.n < 5) { w.switchPage = (p) => calls.push(p); f(); } }); return calls; };
 t.ok('waits for the page, then opens the tab once', ran('money', () => ({})).join() === 'money');
 t.ok('Pay now opens the top up', ran('topup', (c) => ({ switchPage: (p) => c.push(p), openEtelMoneyTopup: () => c.push('topup') })).join() === 'money,topup');
@@ -82,7 +82,7 @@ t.ok('files under 30 KB', files.every((f) => read('src/driver/' + f).length < 30
 const am = read('src/i18n/am_driver.ts');
 const said = new Set(); for (const m of all.matchAll(/(?:t\(|>|label: |title=|title: |label=|accessibilityLabel=|Alert\.alert\(|, |Error\(|text: )'([A-Z][^'\n]{2,})'/g)) said.add(m[1]);
 for (const m of all.matchAll(/<Text[^>]*>([A-Z][^<{]+)<\/Text>/g)) said.add(m[1]);
-const dict = am + read('src/i18n/am_money.ts') + read('src/i18n/am_offers.ts') + read('src/i18n/am_app.ts') + read('src/i18n/am.ts');
+const dict = am + read('src/i18n/am_money.ts') + read('src/i18n/am_offers.ts') + read('src/i18n/am_profile.ts') + read('src/i18n/am_app.ts') + read('src/i18n/am.ts');
 const miss = [...said].filter((s) => s !== 'DriverHome' && s !== 'SOS' && !dict.includes("'" + s + "'") && !dict.includes('"' + s + '"'));
 t.ok('every word has an Amharic draft', said.size > 20 && miss.length === 0, miss.join(' | '));
 t.end();

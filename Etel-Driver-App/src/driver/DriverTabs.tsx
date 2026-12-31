@@ -6,10 +6,10 @@ import { Text } from '../i18n';
 import { font } from '../theme/fonts';
 import { useTheme } from '../theme/ThemeContext';
 import { tap } from '../utils/haptics';
-import { NativeTab, TABS, WebPage } from './homeLogic';
+import { NativeTab, TABS } from './homeLogic';
 
-// The five tabs of the Driver, blue = chosen. Profile still opens its page of the web Driver. offers = the number on the Offers tab.
-export default function DriverTabs({ now, offers, onTab, onPage }: { now: NativeTab; offers: string; onTab: (tab: NativeTab) => void; onPage: (page: WebPage) => void }) {
+// The five tabs of the Driver, blue = chosen. offers = the number on the Offers tab.
+export default function DriverTabs({ now, offers, onTab }: { now: NativeTab; offers: string; onTab: (tab: NativeTab) => void }) {
   const { p } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -18,7 +18,7 @@ export default function DriverTabs({ now, offers, onTab, onPage }: { now: Native
         const on = t.key === now;
         const colour = on ? p.blueText : p.textMuted;
         return (
-          <Pressable key={t.key} style={styles.item} onPress={() => { tap(); if (t.page) onPage(t.page); else onTab(t.key as NativeTab); }} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+          <Pressable key={t.key} style={styles.item} onPress={() => { tap(); onTab(t.key); }} accessibilityRole="tab" accessibilityState={{ selected: on }}>
             {on ? <View style={[styles.mark, { backgroundColor: p.blue }]} /> : null}
             <View>
               <Ionicons name={t.icon as keyof typeof Ionicons.glyphMap} size={22} color={colour} />

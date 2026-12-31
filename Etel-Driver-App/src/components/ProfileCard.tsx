@@ -18,7 +18,8 @@ import { reloadOpenPages } from '../hub/webHost';
 import { useNavigation } from '@react-navigation/native';
 
 // The Account page (approved picture A9): who is signed in, the app's settings, safety, and sign out.
-export default function ProfileCard({ session }: { session: HubSession }) {
+// plain = without the name on top (the Profile of the native Driver shows it already).
+export default function ProfileCard({ session, plain }: { session: HubSession; plain?: boolean }) {
   const { p, mode, toggle: toggleTheme } = useTheme();
   const { lang, toggle: toggleLang } = useLanguage();
   const navigation = useNavigation<any>();
@@ -70,7 +71,7 @@ export default function ProfileCard({ session }: { session: HubSession }) {
   const legal = (url: string, title: string) => navigation.navigate('WebApp', { appKey: 'id', url, title });
   return (
     <View>
-      <View style={[styles.who, { backgroundColor: p.navy }]}>
+      {plain ? null : <View style={[styles.who, { backgroundColor: p.navy }]}>
         <View style={[styles.avatar, { borderColor: p.goldFill }]}>
           <Text style={[styles.initial, { color: p.goldFill }]}>{initial}</Text>
         </View>
@@ -80,7 +81,7 @@ export default function ProfileCard({ session }: { session: HubSession }) {
             {translate(ROLE_LABEL[session.role] || session.role)}{session.etelId ? ' · ' + session.etelId : ''}
           </Text>
         </View>
-      </View>
+      </View>}
 
       <Label>App</Label>
       <Card>

@@ -13,7 +13,8 @@ const API_BASE_URL: string =
   'https://ethelmarket.com/delivery/api/boot.php';
 const UPLOAD_URL = API_BASE_URL.replace(/boot\.php$/, 'upload.php');
 
-export async function uploadImage(localUri: string): Promise<string> {
+// type = what the photo is (the list is in upload.php): the server puts each kind in its own folder.
+export async function uploadImage(localUri: string, type?: string): Promise<string> {
   const token = await getToken();
   const form = new FormData();
   const filename = localUri.split('/').pop() || `photo_${Date.now()}.jpg`;
@@ -24,6 +25,7 @@ export async function uploadImage(localUri: string): Promise<string> {
   // React Native's fetch/FormData accepts this shape (uri/name/type) for a
   // file part; it isn't standard web FormData typing hence the `as any`.
   form.append('image', { uri: localUri, name: filename, type: mime } as any);
+  if (type) form.append('type', type);
 
   let res: Response;
   try {

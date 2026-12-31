@@ -20,6 +20,7 @@ export interface HomeSheetProps {
   onRetry: () => void;
   onRide: () => void; // see the new ride
   onPage: (page: WebPage) => void;
+  fix: { title: string; sub: string } | null; // documents or details that the driver must fix
 }
 
 // What the driver owes Etel. Without onPay (the Money tab over the limit) the words and the button stand above and below it.
@@ -56,7 +57,7 @@ export function DebtCard({ debt, onPay }: { debt: Debt | null; onPay?: () => voi
 }
 
 // The sheet on the map: offline, online (with a new ride), in a trip, or a problem.
-export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, onAllow, onRetry, onRide, onPage }: HomeSheetProps) {
+export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, onAllow, onRetry, onRide, onPage, fix }: HomeSheetProps) {
   const { p } = useTheme();
   const { t } = useLanguage();
   const { driver, state } = data;
@@ -83,6 +84,17 @@ export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, on
     </View>
   ) : null;
 
+  const toFix = fix ? (
+    <Pressable onPress={() => onPage('profile')} accessibilityRole="button" style={[styles.note, styles.fix, { backgroundColor: p.warnBg }]}>
+      <Ionicons name="alert-circle-outline" size={20} color={p.warnText} />
+      <View style={styles.flex}>
+        <Text style={[styles.linkT, { color: p.text }]}>{fix.title}</Text>
+        <Text style={[styles.small, { color: p.text }]} numberOfLines={2}>{fix.sub}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={p.warnText} />
+    </Pressable>
+  ) : null;
+
   if (state === 'online') {
     const n = data.rides.length;
     const ride = data.rides[0];
@@ -105,6 +117,7 @@ export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, on
           </View>
         )}
         {noGps}
+        {toFix}
         {data.code ? (
           <Pressable onPress={() => onPage('hail')} accessibilityRole="button" style={[styles.card, styles.codeRow, { borderColor: p.border }]}>
             <Ionicons name="qr-code-outline" size={24} color={p.textSecondary} />
@@ -151,6 +164,7 @@ export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, on
         ))}
       </View>
       <DebtCard debt={data.debt} onPay={() => onPage('topup')} />
+      {toFix}
       <Gold icon="flash-outline" label={busy ? 'Going online' : 'Go online'} onPress={onOnline} busy={busy} />
     </View>
   );
@@ -194,5 +208,6 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
   note: { borderRadius: 14, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  fix: { minHeight: 56, paddingVertical: 8 },
   noteT: { flex: 1, fontSize: 14, lineHeight: 21, fontFamily: font.regular },
 });
