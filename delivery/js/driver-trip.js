@@ -114,7 +114,7 @@
       else if (a === 'start') start(true);
       else if (a === 'nopin') start(false);
       else if (a === 'maps' && typeof window.navigateTo === 'function') window.navigateTo(parseFloat(r.pickup_lat || 0), parseFloat(r.pickup_lng || 0));
-      else if (a === 'chat' && window.RideChat) window.RideChat.open(r.id || 0, 'driver');
+      else if (a === 'chat' && typeof RideChat === 'object') RideChat.open(r.id || 0, 'driver');
       else if (a === 'cancel' && typeof window.cancelRide === 'function') window.cancelRide(r.id || 0);
     } catch (er) {}
   }

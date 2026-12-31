@@ -173,6 +173,8 @@ const TRIP = { id: 77, status: 'in_progress', dropoff_address: 'Haile Resort, Ha
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(d => { RIDE.activeRideData = Object.assign({}, d, { driver_rating: 0 }); window.openDriverModal(); }, TRIP); await p.waitForSelector('.w2-plate');
       t(tag + 'driver card: no rating is not shown as 5.0', !/5\.0/.test(await p.textContent(win)) && (am || /New driver/.test(await p.textContent(win))));
+      await p.evaluate(d => { RIDE.activeRideData = d; RIDE.currentRideId = d.id; window.openDriverModal(); }, TRIP); await p.click('.w1-win [data-a="chat"]'); await p.waitForTimeout(700);
+      t(tag + 'driver card: Message opens the chat window', await p.evaluate(() => { const o = document.getElementById('rc-overlay'), ok = !!o && o.classList.contains('rc-open'); RideChat.close(); return ok; }));
       t(tag + 'windows: no page errors', !r.errs.length, r.errs.join('|')); await r.ctx.close();
     } catch (e) { t(tag + 'report/support/invite/driver ran', false, e.message.split('\n')[0]); }
   }

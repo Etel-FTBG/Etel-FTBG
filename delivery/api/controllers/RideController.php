@@ -3648,10 +3648,11 @@ case 'driver_arrived': {
     $fare = rides_quote_cap_apply($pdo, $rid, $fare);   // never more than the estimate plus the cap percent
     rides_flag_fare_review($pdo, $rid, $u['id'], $fare, $km);
     $fare = rides_promo_apply_to_arrived($pdo, $rid);
+    require_once __DIR__ . '/../lib/ride_trip_extra.php';   // cash_due: what the driver collects, already in this answer
     ok(array_merge(array('arrived' => true, 'distance_km' => $km, 'fare' => $fare,
              'surge' => (bool)($finalSurge !== null ? $finalSurge : !empty($r['surge_applied'])),
              'wait_minutes' => round($waitMinutes, 2), 'wait_etb' => $waitEtb,
-             'message' => 'Waiting for customer confirmation'), $breakdownForUi, rides_promo_info($pdo, $rid)));
+             'message' => 'Waiting for customer confirmation'), $breakdownForUi, rides_promo_info($pdo, $rid), etel_trip_extra($pdo, $rid)));
     break;
 }
 

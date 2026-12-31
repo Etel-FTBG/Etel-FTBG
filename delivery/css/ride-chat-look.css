@@ -1,0 +1,15 @@
+/* The chat window between rider and driver (RideChat, #rc-panel), for the driver page and the ride page. Additive: colours and sizes only.
+   The page style gives every span and div the page text colour, so the light theme needs a light window. Light = body.light-mode (driver) or html[data-etel-theme="light"] (rider). */
+html body #rc-panel .rc-meta, html body #rc-panel .rc-sender, html body #rc-panel .rc-day, html body #rc-panel #rc-head-sub{font-size:13px}
+html body #rc-panel .rc-row.mine .rc-bubble:not(#rcx), html body #rc-panel .rc-row.mine .rc-bubble:not(#rcx) *, html body #rc-panel #rc-head-avatar, html body #rc-panel .rc-avatar-sm{color:#1A1206!important}
+html body #rc-panel .rc-row.theirs .rc-bubble{padding-right:80px}
+html body #rc-panel .rc-row.mine .rc-bubble{padding-right:96px}
+html body.light-mode #rc-panel, html[data-etel-theme="light"] body #rc-panel{background:#FFFFFF;border-color:#D9DCE5;color:#12172A}
+html body.light-mode #rc-panel #rc-handle, html[data-etel-theme="light"] body #rc-panel #rc-handle{background:#B9BECC}
+html body.light-mode #rc-panel #rc-head, html[data-etel-theme="light"] body #rc-panel #rc-head, html body.light-mode #rc-panel #rc-quick, html[data-etel-theme="light"] body #rc-panel #rc-quick, html body.light-mode #rc-panel #rc-input-bar, html[data-etel-theme="light"] body #rc-panel #rc-input-bar{border-color:#E3E6EE;background:#FFFFFF}
+html body.light-mode #rc-panel #rc-head-name, html[data-etel-theme="light"] body #rc-panel #rc-head-name{color:#12172A!important}
+html body.light-mode #rc-panel #rc-head-sub, html[data-etel-theme="light"] body #rc-panel #rc-head-sub, html body.light-mode #rc-panel .rc-sender, html[data-etel-theme="light"] body #rc-panel .rc-sender, html body.light-mode #rc-panel .rc-empty-sub, html[data-etel-theme="light"] body #rc-panel .rc-empty-sub, html body.light-mode #rc-panel .rc-row.theirs .rc-meta, html[data-etel-theme="light"] body #rc-panel .rc-row.theirs .rc-meta, html body.light-mode #rc-panel .rc-row.theirs .rc-meta *, html[data-etel-theme="light"] body #rc-panel .rc-row.theirs .rc-meta *{color:#4A5168!important}
+html body.light-mode #rc-panel .rc-day, html[data-etel-theme="light"] body #rc-panel .rc-day{background:#EEF0F5;color:#4A5168!important}
+html body.light-mode #rc-panel #rc-close, html[data-etel-theme="light"] body #rc-panel #rc-close{background:#EEF0F5;border-color:#D9DCE5;color:#12172A}
+html body.light-mode #rc-panel .rc-row.theirs .rc-bubble, html[data-etel-theme="light"] body #rc-panel .rc-row.theirs .rc-bubble, html body.light-mode #rc-panel .rc-typing-bubble, html[data-etel-theme="light"] body #rc-panel .rc-typing-bubble{background:#EEF0F5;border-color:#D9DCE5;color:#12172A!important}
+html body.light-mode #rc-panel .rc-quick-btn, html[data-etel-theme="light"] body #rc-panel .rc-quick-btn{background:#FFFFFF;border-color:#B9BECC;color:#12172A!important}
