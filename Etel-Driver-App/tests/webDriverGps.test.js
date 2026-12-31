@@ -68,6 +68,7 @@ function page(on) {
   t.ok('no answer from the server, or no number typed: no', !switchAllows(30, undefined) && !switchAllows(30, { on: true, min_version_code: 0 }));
   R.setDriverPageOnScreen(true); t.ok('no second alert while the page is on screen, other alerts still show', !R.showAlert({ type: 'new_ride_request' }) && R.showAlert({ type: 'chat' }));
   R.setDriverPageOnScreen(false); t.ok('page not on screen: the alert shows', R.showAlert({ type: 'new_ride_request' }) && R.showAlert(null));
+  t.ok('the tap is counted with the trip number of the alert, whatever its type; no number = not counted', R.alertRide({ type: 'new_ride_request', ride_id: '15' }) === 15 && R.alertRide({ ride_id: 15 }) === 15 && R.alertRide({ ride_id: 'x' }) === 0 && R.alertRide(null) === 0);
   t.ok('a tap opens the Driver only for a ride alert and a driving account', R.tapOpensDriver({ type: 'new_ride_request' }, 'driver') && !R.tapOpensDriver({ type: 'new_ride_request' }, 'customer') && !R.tapOpensDriver({ type: 'chat' }, 'driver'));
   const base = { appGps: true, missing: 2, laterAt: 0, inTrip: false, fromAlert: false, now: clock };
   t.ok('"Get this phone ready" shows for a chosen driver with something missing', Y.showReady(base));

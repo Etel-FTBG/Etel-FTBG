@@ -9,6 +9,7 @@
 //   app_status            { version }               public (no sign-in)  -> { maintenance: { on, text_en, text_am }, update: { required, min, text_en, text_am, url } }
 //   admin_native_driver_get {}                      owner admin         -> { mode, app_gps_mode, min_version_code, drivers } the switches for the native ETEL Driver and for App GPS
 //   admin_native_driver_save { mode?, app_gps_mode?, min_version_code?, add_phone?, remove_id? }   owner admin, logged
+//   admin_driver_week_report {}                     owner admin         -> { weeks: [ { week, drivers: [..] } ], counting_since } the test week report, no phone numbers
 //   admin_hub_settings_save { settings: { welcome_title_en, tagline_en, support_phone, banner_enabled, ... } }  owner admin
 // Owner-only ('owner.only', like the release channels): it decides what every user's phone shows.
 // ============================================================
@@ -41,6 +42,13 @@ case 'admin_native_driver_save': {
     catch (Exception $e) { error_log('[ETEL][native_driver] ' . $e->getMessage()); fail('Could not save. If this keeps happening, run the database update (migration 112).', 500); }
     if ($err !== '') fail($err, 422);
     ok(etel_native_driver_view($pdo));
+    break;
+}
+case 'admin_driver_week_report': {
+    $pdo = db(); require_admin($pdo, 'owner.only');
+    require_once __DIR__ . '/../lib/driver_test_week.php';
+    $sw = etel_native_driver_settings($pdo);
+    ok(etel_week_report($pdo, $sw['ids']));
     break;
 }
 case 'admin_hub_apps_get': {

@@ -1885,6 +1885,17 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - "Get this phone ready" (`PhoneReadyScreen.tsx`): only with App GPS on and something missing; "Do it later" = 3 days; never in a trip or after an alert.
 - Tests: `tests/webDriverGps.test.js`, `backgroundTask.test.js`, `driver_location_batch_smoke.py` part 9b and 10, `ui_admin_etel_driver.js`.
 
+### N1d (31 Dec 2026, draft PR, server files and one line in the app)
+- Test list for Dagi and the drivers, English and Amharic (draft): `docs/driver-test-week.md`.
+- Admin > ETEL app > Native Driver > "Test week" (`js/admin-etel-driver-week.js`, action `admin_driver_week_report`, owner only, no phone numbers): the last 8 weeks by driver.
+- `api/lib/driver_test_week.php` counts. Tables made at first use, no migration: `ride_gps_days` (points from the app that the meter used, and those 60 s or more late),
+  `ride_alert_log` (one row for each trip and driver whose device took the alert; `app` = the ETEL app; `opened_at` = the tap, action `driver_alert_opened`).
+- A number that was not counted yet in a week is null and shows a dash: straight-line km since 29 Dec 2026 (`rides.last_fix_at`), the rest since the upload of N1d.
+- A tap on a browser alert is not counted, only a tap in the ETEL app.
+- "No answer" = cancelled, no driver ever, and this driver has no row in `ride_driver_exclusions` or `ride_counter_offers`.
+- Tests: `tests/driver_test_week_smoke.py`, `tests/ui_admin_etel_driver.js`, `Etel-Driver-App/tests/webDriverGps.test.js`.
+- **After the test week: STOP. Dagi decides about N2 to N5.**
+
 ## Offers pop-up for rider and driver (25 Dec 2026)
 - Problem: price offers were not clear. The rider saw driver offers only in a list on the Searching screen, and only while that screen was open. The driver saw only a small "Rider's offer" tag on the request card.
 - Fix: a clear pop-up card at the top of the screen on both apps. It shows the price in big numbers, who and where, a countdown line, ONE gold "View" button and a quiet "Later". A short chime and a vibration help. Several offers wait in a queue ("+2 more"). The same offer is shown once.

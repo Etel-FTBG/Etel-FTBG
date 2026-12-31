@@ -451,6 +451,13 @@ function etel_push_to_user($pdo, $userId, $payload) {
     $ms = (int)round((microtime(true) - $t0) * 1000);
     if ($ms > 1500) error_log('[ETEL][timing] push to user ' . $userId . ': ' . count($subs) . ' subscription(s) took ' . $ms . ' ms');
 
+    if (isset($payload['data']['type']) && $payload['data']['type'] === 'new_ride_request') {   // counted for the test week report
+        require_once __DIR__ . '/lib/driver_test_week.php';
+        $took = array();
+        foreach ($subs as $i => $sub) $took[] = array(isset($sub['type']) ? $sub['type'] : 'webpush', !empty($out[$i]['ok']));
+        etel_week_alert($pdo, $userId, $payload['data'], $took);
+    }
+
     foreach ($subs as $i => $sub) {
         $type = isset($sub['type']) ? $sub['type'] : 'webpush';
         $r = isset($out[$i]) ? $out[$i] : array('ok' => false, 'http_code' => 0, 'error' => 'no result');
