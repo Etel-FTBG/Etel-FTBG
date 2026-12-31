@@ -381,33 +381,49 @@ class EtelID_Password_Reset {
         return ( $k && 'CHANGE_ME' !== $k ) ? $k : '';
     }
 
+    /* Why the last text could not be sent, in plain words (set by send_via_sms / send_via_smsethiopia). Never holds the key, the phone number or the text:
+       digits runs of 6+ are hidden. Shown to an admin and written to the audit log, so "we could not send the code" can be traced. '' when nothing failed. */
+    public static $last_sms_error = '';
+    public static function last_sms_error() { return (string) self::$last_sms_error; }
+    private static function sms_why( $provider, $code, $body ) {
+        $j = json_decode( (string) $body, true ); $m = '';
+        if ( is_array( $j ) ) { foreach ( array( 'message', 'error', 'error_message', 'detail', 'status' ) as $k ) { if ( isset( $j[ $k ] ) && is_scalar( $j[ $k ] ) && '' !== (string) $j[ $k ] ) { $m = (string) $j[ $k ]; break; } } }
+        else { $m = trim( preg_replace( '/\s+/', ' ', strip_tags( (string) $body ) ) ); }
+        $m = preg_replace( '/\d{6,}/', '#', substr( $m, 0, 160 ) );
+        return $provider . ' answered HTTP ' . (int) $code . ( '' !== $m ? ': ' . $m : '' );
+    }
+
     public static function send_via_smsethiopia( $to_digits, $text ) {
         $key = self::sms_provider_key();
-        if ( ! $key || ! $to_digits ) return false;
+        if ( ! $key ) { self::$last_sms_error = 'No SMS key is set on this server (ETELID_SMSET_API_KEY in wp-config.php).'; return false; }
+        if ( ! $to_digits ) { self::$last_sms_error = 'The phone number is not a valid Ethiopian number.'; return false; }
         $url = defined( 'ETELID_SMSET_API_URL' ) ? ETELID_SMSET_API_URL : 'https://smsethiopia.com/api/sms/send';
         $resp = wp_remote_post( $url, array(
             'timeout' => 10,
             'headers' => array( 'KEY' => $key, 'API_KEY' => $key, 'Content-Type' => 'application/json', 'Accept' => 'application/json' ),
             'body'    => wp_json_encode( array( 'msisdn' => $to_digits, 'text' => (string) $text ) ),
         ) );
-        if ( is_wp_error( $resp ) ) return false;
+        if ( is_wp_error( $resp ) ) { self::$last_sms_error = 'SMS Ethiopia could not be reached from this server (' . preg_replace( '/\d{6,}/', '#', substr( $resp->get_error_message(), 0, 120 ) ) . ').'; return false; }
         $code = (int) wp_remote_retrieve_response_code( $resp );
         $j    = json_decode( wp_remote_retrieve_body( $resp ), true );
         $bad  = is_array( $j ) && ( ( isset( $j['success'] ) && ! $j['success'] ) || isset( $j['error'] ) || isset( $j['error_code'] ) || isset( $j['error_message'] ) );
-        return $code >= 200 && $code < 300 && ! $bad;
+        $ok   = $code >= 200 && $code < 300 && ! $bad;
+        if ( ! $ok ) self::$last_sms_error = self::sms_why( 'SMS Ethiopia', $code, wp_remote_retrieve_body( $resp ) );
+        return $ok;
     }
 
     public static function send_via_sms( $member, $code, $what = 'password reset code', $minutes = 15 ) {
-        if ( empty( $member->phone ) ) return false;
+        self::$last_sms_error = '';
+        if ( empty( $member->phone ) ) { self::$last_sms_error = 'This member has no phone number.'; return false; }
         $to = self::to_e164_digits( $member->phone );
-        if ( ! $to ) return false;
+        if ( ! $to ) { self::$last_sms_error = 'The phone number is not a valid Ethiopian number (09..., +2519... or 2519...).'; return false; }
         $text = "Your Etel-ID {$what} is: {$code} (expires in " . (int) $minutes . " minutes)";
         /* 1. SMSEthiopia (preferred) */
         if ( self::sms_provider_key() && self::send_via_smsethiopia( $to, $text ) ) return true;
         /* 2. Africa's Talking (fallback) */
         $at_key  = defined('ETELID_AT_API_KEY') ? ETELID_AT_API_KEY : getenv('ETELID_AT_API_KEY');
         $at_user = defined('ETELID_AT_USERNAME') ? ETELID_AT_USERNAME : (getenv('ETELID_AT_USERNAME') ?: 'sandbox');
-        if ( ! $at_key ) return false;
+        if ( ! $at_key ) { if ( '' === self::$last_sms_error ) self::$last_sms_error = 'No SMS service is set up.'; return false; }
         $resp = wp_remote_post( 'https://api.africastalking.com/version1/messaging', array(
             'timeout' => 10,
             'headers' => array( 'apiKey' => $at_key, 'Accept' => 'application/json' ),
@@ -418,10 +434,11 @@ class EtelID_Password_Reset {
                 'from'     => 'ETEL',
             ),
         ));
-        if ( is_wp_error( $resp ) ) return false;
+        if ( is_wp_error( $resp ) ) { self::$last_sms_error = ( '' !== self::$last_sms_error ? self::$last_sms_error . ' Then ' : '' ) . 'Africa\'s Talking could not be reached.'; return false; }
         $data = json_decode( wp_remote_retrieve_body( $resp ), true );
-        return isset( $data['SMSMessageData']['Recipients'][0]['status'] )
-            && $data['SMSMessageData']['Recipients'][0]['status'] === 'Success';
+        $ok = isset( $data['SMSMessageData']['Recipients'][0]['status'] ) && $data['SMSMessageData']['Recipients'][0]['status'] === 'Success';
+        if ( ! $ok ) self::$last_sms_error = ( '' !== self::$last_sms_error ? self::$last_sms_error . ' Then ' : '' ) . self::sms_why( 'Africa\'s Talking', (int) wp_remote_retrieve_response_code( $resp ), wp_remote_retrieve_body( $resp ) );
+        return $ok;
     }
 
     /* ── Telegram delivery for the reset code (separate from the

@@ -127,8 +127,11 @@ class EtelID_Phone_Verify {
             ? EtelID_Password_Reset::send_via_whatsapp( $member, $code )
             : EtelID_Password_Reset::send_via_sms( $member, $code, 'phone verification code', self::CODE_MINUTES );
         if ( ! $sent ) {
-            EtelID_DB::log( (int) $member->id, $member->etel_id, 'phone_verify_send_failed', 'Verification code could not be sent by ' . $choice );
-            wp_send_json_error( array( 'message' => 'We could not send the code. Try the other way, or contact Etel support.' ) );
+            $why = ( 'whatsapp' === $choice ) ? '' : EtelID_Password_Reset::last_sms_error();
+            EtelID_DB::log( (int) $member->id, $member->etel_id, 'phone_verify_send_failed', 'Verification code could not be sent by ' . $choice . ( '' !== $why ? ' - ' . $why : '' ) );
+            /* An admin is told WHY (provider answer, no key, no number); everybody else gets the plain sentence only. */
+            $note = ( '' !== $why && EtelID_Auth::is_site_admin( $member ) ) ? ' Admin note: ' . $why : '';
+            wp_send_json_error( array( 'message' => 'We could not send the code. Try the other way, or contact Etel support.' . $note ) );
         }
         set_transient( 'etelid_pv_' . (int) $member->id, array(
             'hash'  => password_hash( $code, PASSWORD_DEFAULT ),
