@@ -1896,6 +1896,12 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Tests: `tests/driver_test_week_smoke.py`, `tests/ui_admin_etel_driver.js`, `Etel-Driver-App/tests/webDriverGps.test.js`.
 - **After the test week: STOP. Dagi decides about N2 to N5.**
 
+### Screen fixes after the first phone pictures (31 Dec 2026, draft PR)
+- `css/driver-app-fit.css` + `js/driver-app-fit.js` (load last): the driver's own vehicle on the map is never turned, it only faces left or right (12 m to one side); "Online" instead of "Ready for rides"; "Go offline" moved from the phone header to the menu (also still on Home); no city pill during a trip.
+- Inside the ETEL app (`html.etel-in-app`) the page does not add the phone's edge room (`env(safe-area-inset-*)`), because the app's bar already does. Only the Driver page; other web apps in the ETEL app may need the same.
+- App: `pushStatus.ts`. The home card says "alerts on" only after the server saved the phone's alert address, else "alerts not ready".
+- Proof: `delivery/tests/ui_driver_app_fit.js` (by hand), `check_driver_app_fit.py`, `Etel-Driver-App/tests/pushStatus.test.js`.
+
 ## Offers pop-up for rider and driver (25 Dec 2026)
 - Problem: price offers were not clear. The rider saw driver offers only in a list on the Searching screen, and only while that screen was open. The driver saw only a small "Rider's offer" tag on the request card.
 - Fix: a clear pop-up card at the top of the screen on both apps. It shows the price in big numbers, who and where, a countdown line, ONE gold "View" button and a quiet "Later". A short chime and a vibration help. Several offers wait in a queue ("+2 more"). The same offer is shown once.

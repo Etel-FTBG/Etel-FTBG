@@ -57,6 +57,7 @@
     ['d1-theme', 'moon', 'Dark or light screen', function () { var b = $('theme-toggle-btn'); if (b) b.click(); }],
     ['d1-map', 'pin', 'Full map', function () { var b = $('drv-map-expand-btn'); if (b) b.click(); }],
     ['d1-battery', 'bolt', 'Battery tip', function () { var b = $('battery-tip-help-btn'); if (b) b.click(); }],
+    ['d1-offline-go', 'x', 'Go offline', function () { if (typeof window.confirmGoOffline === 'function') window.confirmGoOffline(); }],
     ['d1-help', 'help', 'Help and support', function () { var a = $('etel-help-fab'); if (a && a.href) location.href = a.href; }],
     ['d1-exit', 'logout', 'Exit', function () { if (typeof window.doLogout === 'function') window.doLogout(); }]
   ];
@@ -80,6 +81,7 @@
   function openMenu() {
     buildMenu(); lastFocus = document.activeElement;
     var bat = $('d1-battery'); if (bat) bat.hidden = !$('battery-tip-help-btn');
+    var off = $('d1-offline-go'); if (off) off.hidden = !(window.DRV && DRV.isOnline) || !!DRV.activeRide;   /* the header has no room for this button on a phone */
     $('d1-scrim').classList.add('open'); $('d1-menu').classList.add('open');
     var b = $('d1-menu-btn'); if (b) b.setAttribute('aria-expanded', 'true');
     var f = $('d1-refresh'); if (f) f.focus();

@@ -6,6 +6,7 @@ import { useTheme } from '../theme/ThemeContext';
 import { font } from '../theme/fonts';
 import { Company, companiesFor, loadAlertPrefs, setAlerts, setCompanyOnline, useCompanyState } from '../hub/companies';
 import { EtelRole } from '../hub/session';
+import { alertWords, getPushStatus, subscribePushStatus } from '../notifications/pushStatus';
 import { tap } from '../utils/haptics';
 
 // One card per company the account works in, each with its own Alerts switch (the bell) and its own Online switch.
@@ -14,6 +15,11 @@ export default function CompaniesCard({ role }: { role: EtelRole }) {
   const st = useCompanyState();
   const [busy, setBusy] = useState<string | null>(null);
   const list = companiesFor(role);
+  const [push, setPush] = useState(getPushStatus());
+  useEffect(() => {
+    setPush(getPushStatus());
+    return subscribePushStatus(setPush);
+  }, []);
 
   useEffect(() => {
     loadAlertPrefs();
@@ -38,12 +44,13 @@ export default function CompaniesCard({ role }: { role: EtelRole }) {
       {list.map((c) => {
         const on = st.online[c.key];
         const alerts = st.alerts[c.key];
+        const words = alertWords(alerts, push);
         return (
           <View key={c.key} style={[styles.card, { backgroundColor: p.surface, borderColor: p.border }]}>
             <Image source={c.logo} style={styles.logo} />
             <View style={styles.who}>
               <Text style={[styles.title, { color: p.text }]}>{c.title}</Text>
-              <Text style={[styles.sub, { color: p.textSecondary }]}>{translate(on ? 'Online' : 'Offline') + ' · ' + translate(alerts ? 'alerts on' : 'alerts off')}</Text>
+              <Text style={[styles.sub, { color: p.textSecondary }]}>{translate(on ? 'Online' : 'Offline') + (words ? ' · ' + translate(words) : '')}</Text>
             </View>
             <Pressable
               onPress={() => {

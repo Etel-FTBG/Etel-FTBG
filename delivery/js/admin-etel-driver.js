@@ -58,6 +58,7 @@ function save(body, done) {
   return run('admin_native_driver_save', body).then(function (r) {
     if (!K.okRes(r)) { K.toast(K.failText(r, 'Could not save.'), true); return; }
     S.data = K.data(r); K.toast(done); repaint();
+    if (window.ETELDriverWeek && (body.add_phone || body.remove_id)) window.ETELDriverWeek.load();   // the "test driver" marks come from the same list
   });
 }
 function onClick(e) {

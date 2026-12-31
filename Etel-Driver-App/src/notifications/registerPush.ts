@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { savePushToken, removePushToken } from '../api/push';
 import { reportPushProblem } from './pushReport';
+import { getPushStatus, setPushStatus } from './pushStatus';
 import { RIDE_CHANNEL, showAlert } from './alertRules';
 
 // Expo Go dropped remote-push support in SDK 53 - merely IMPORTING
@@ -74,6 +75,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
   }
   if (finalStatus !== 'granted') {
     reportPushProblem('permission');
+    setPushStatus('failed');
     return null;
   }
 
@@ -85,13 +87,16 @@ export async function registerForPushNotifications(): Promise<string | null> {
     cachedToken = tokenResponse.data;
   } catch (e) {
     reportPushProblem('token', e);
+    if (getPushStatus() !== 'ready') setPushStatus('failed'); // a weak internet now does not undo an address the server already has
     return null;
   }
 
   try {
     await savePushToken(cachedToken);
+    setPushStatus('ready');
   } catch (e) {
     reportPushProblem('save', e);
+    if (getPushStatus() !== 'ready') setPushStatus('failed');
     // Non-fatal — the app still works via polling; retried on next
     // registerForPushNotifications() call (e.g. next login).
   }
@@ -100,6 +105,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
 }
 
 export async function unregisterPushNotifications() {
+  setPushStatus('unknown');
   if (!Notifications || !cachedToken) return;
   try {
     await removePushToken(cachedToken);

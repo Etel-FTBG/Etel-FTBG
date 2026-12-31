@@ -15,7 +15,7 @@ const WEEK = { counting_since: '2026-12-31', late_seconds: 60, weeks: [
   for (const mode of [{ n: 'desktop-light', w: 1360, h: 900, th: 'light' }, { n: '390-light', w: 390, h: 844, th: 'light' }, { n: '360-dark', w: 360, h: 800, th: 'dark' }]) {
     const ctx = await b.newContext({ viewport: { width: mode.w, height: mode.h }, serviceWorkers: 'block', deviceScaleFactor: 2 });
     await ctx.addInitScript(th => { window.ETEL_CAPS = ['*']; try { localStorage.setItem('etel_token', 't'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, name: 'Owner', role: 'admin', phone: '0900000000' })); localStorage.setItem('theme', th); } catch (e) {} }, mode.th);
-    const p = await ctx.newPage(); const errs = []; const saves = [];
+    const p = await ctx.newPage(); const errs = []; const saves = []; let weekReads = 0;
     const st = { mode: 'off', app_gps_mode: 'off', min_version_code: 0, drivers: [] };
     p.on('pageerror', e => { if (!/admin-home\.js/.test(e.stack || '')) errs.push(e.message); });
     await p.route('**/api/boot.php**', r => {
@@ -23,7 +23,7 @@ const WEEK = { counting_since: '2026-12-31', late_seconds: 60, weeks: [
       if (a === 'admin_get_my_capabilities') data = { capabilities: ['*'], role: 'admin' };
       else if (a === 'admin_hub_apps_get') data = { apps: [{ key: 'ride', title: 'ETEL Ride', group: 'Mobility', default_mode: 'on', mode: 'on', needs_url: 0, kind: 'app', url: '', default_url: '' }], host: 'ethelmarket.com' };
       else if (a === 'admin_native_driver_get') data = st;
-      else if (a === 'admin_driver_week_report') data = WEEK;
+      else if (a === 'admin_driver_week_report') { data = WEEK; weekReads++; }
       else if (a === 'admin_native_driver_save') {
         saves.push(d);
         if (d.add_phone === '0999999999') { success = false; message = 'No driver has this phone number.'; }
@@ -47,7 +47,8 @@ const WEEK = { counting_since: '2026-12-31', late_seconds: 60, weeks: [
     t(mode.n + ': the APK number is saved', String((saves[1] || {}).min_version_code) === '42');
     await p.fill('[data-hd-phone]', '0999999999'); await p.click('[data-hd-add]'); await p.waitForTimeout(500);
     t(mode.n + ': a refusal keeps the typed number', (await p.inputValue('[data-hd-phone]')) === '0999999999');
-    await p.fill('[data-hd-phone]', '0900000007'); await p.click('[data-hd-add]'); await p.waitForTimeout(500);
+    const wr = weekReads; await p.fill('[data-hd-phone]', '0900000007'); await p.click('[data-hd-add]'); await p.waitForTimeout(500);
+    t(mode.n + ': the test week card is read again after a driver is added', weekReads === wr + 1, weekReads - wr);
     txt = await p.innerText('#panel-etelapp');
     t(mode.n + ': the driver is listed, the name is shown as text', /Sample <b>Driver<\/b>/.test(txt) && /Chosen drivers \(1\)/i.test(txt), txt);
     const n = saves.length; await p.click('[data-hd-mode=all]'); await p.waitForTimeout(500);
