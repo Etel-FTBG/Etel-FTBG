@@ -2149,6 +2149,14 @@ case 'driver_location_batch': {
     break;
 }
 
+/* The driver tapped a "new ride" alert in the ETEL app (only counted, see lib/driver_test_week.php). */
+case 'driver_alert_opened': {
+    require_once __DIR__ . '/../lib/driver_test_week.php';
+    etel_week_opened($pdo, $u['id'], isset($body['ride_id']) ? intval($body['ride_id']) : 0);
+    ok(array('saved' => true));
+    break;
+}
+
 /* Lightweight "still here" ping sent via navigator.sendBeacon right when a
    driver's tab/app goes to the background. sendBeacon cannot set a custom
    Authorization header, so the token travels in the query string instead

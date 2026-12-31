@@ -45,7 +45,7 @@ function view() {
     d.drivers.map(function (x) {
       return '<div class="hd-drv"><div><b>' + esc(x.name) + '</b><div class="hd-note">' + esc(x.phone) + '</div></div><button type="button" class="ak-btn" data-hd-remove="' + Number(x.user_id) + '">Remove</button></div>';
     }).join('') + '</div>';
-  return h;
+  return h + (window.ETELDriverWeek ? window.ETELDriverWeek.view() : '');
 }
 function load() {
   return run('admin_native_driver_get').then(function (r) {
@@ -61,6 +61,7 @@ function save(body, done) {
   });
 }
 function onClick(e) {
+  if (window.ETELDriverWeek && window.ETELDriverWeek.click(e)) return;
   var m = e.target.closest('[data-hd-mode]');
   if (m) {
     var mode = m.getAttribute('data-hd-mode');
@@ -86,6 +87,7 @@ function onClick(e) {
 function open() {
   var el = document.getElementById('panel-etelapp'); if (!el) return;
   if (!el._hd) { el._hd = true; el.addEventListener('click', onClick); }
+  if (window.ETELDriverWeek) window.ETELDriverWeek.load();
   return load();
 }
 window.ETELHubDriver = { view: view, open: open };

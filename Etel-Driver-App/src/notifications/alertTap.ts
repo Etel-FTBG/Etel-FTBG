@@ -1,7 +1,8 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { boot } from '../api/client';
 import { getSession } from '../hub/session';
 import { hostRun } from '../hub/webHost';
-import { tapOpensDriver } from './alertRules';
+import { alertRide, tapOpensDriver } from './alertRules';
 
 type Response = import('expo-notifications').NotificationResponse;
 
@@ -21,6 +22,8 @@ export function listenForAlertTaps(openDriver: () => void): () => void {
     done = r.notification.request.identifier;
     if (!tapOpensDriver(r.notification.request.content.data, getSession()?.role)) return;
     openDriver();
+    const ride = alertRide(r.notification.request.content.data);
+    if (ride) boot('driver_alert_opened', { ride_id: ride }).catch(() => {}); // only a count; an older server does not know it
     // A page that was already open: ask for the requests now. A new page asks by itself when it loads.
     setTimeout(() => hostRun('driver', 'if(window.pollNearby)window.pollNearby();'), 400);
   };

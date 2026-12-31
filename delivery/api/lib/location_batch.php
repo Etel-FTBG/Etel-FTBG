@@ -10,6 +10,7 @@
  */
 require_once __DIR__ . '/ride_meter.php';
 require_once __DIR__ . '/gps_check.php';
+require_once __DIR__ . '/driver_test_week.php';
 
 if (!function_exists('etel_location_batch')) {
 
@@ -64,7 +65,7 @@ function etel_location_batch($pdo, $uid, $body) {
     $seen = $s->fetch(PDO::FETCH_ASSOC);
     $prev = ($seen && $seen['secs'] !== null) ? array('lat' => $seen['lat'], 'lng' => $seen['lng'], 't' => $now - intval($seen['secs'])) : null;
 
-    $used = 0; $newest = null; $lastT = null;
+    $used = 0; $late = 0; $newest = null; $lastT = null;
     $flags = array('low_accuracy' => false, 'wait_auto_stopped' => false, 'wait_cap_reached' => false);
     foreach ($points as $p) {
         $t = (int) floor($p['ts'] / 1000) + $offset;
@@ -100,6 +101,7 @@ function etel_location_batch($pdo, $uid, $body) {
             $flags['wait_cap_reached'] = $flags['wait_cap_reached'] || $f['wait_cap_reached'];
             $lastT = $t;
             $used++;
+            if ($now - $t >= ETEL_WEEK_LATE_SECS) $late++;
         } catch (Exception $e) {
             error_log('[ETEL][meter] batch: ' . $e->getMessage());
             etel_meter_unlock($pdo, $uid);
@@ -113,6 +115,7 @@ function etel_location_batch($pdo, $uid, $body) {
         $pdo->prepare("UPDATE ride_drivers SET lat=?, lng=?, last_seen=NOW(), hex_q=?, hex_r=? WHERE user_id=?")
             ->execute(array($newest['lat'], $newest['lng'], $hexQ, $hexR, $uid));
     }
+    etel_week_points($pdo, $uid, $used, $late);
     $meter = null;
     if ($ride) {
         try { $meter = etel_meter_answer($pdo, $uid, $ride, $flags); }

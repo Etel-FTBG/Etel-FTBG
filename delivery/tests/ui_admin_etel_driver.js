@@ -3,6 +3,13 @@
 const { chromium } = require('playwright');
 const HOST = process.env.ETEL_HOST || 'http://127.0.0.1:8098'; const SHOTS = process.env.ETEL_SHOTS || '/tmp';
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
+const D = (o) => Object.assign({ user_id: 7, name: 'Sample <b>Driver</b>', test: true, trips: 6, km: 41.2, gap_km: 0.4, points: 2210, late_points: 96, alerts: 14, app_alerts: 14, opened: 9, no_answer: 2 }, o);
+const NONE = { gap_km: null, points: null, late_points: null, alerts: null, app_alerts: null, opened: null, no_answer: null };
+const WEEK = { counting_since: '2026-12-31', late_seconds: 60, weeks: [
+  { week: '2027-01-04', drivers: [D(), D({ user_id: 8, name: 'Other Driver', test: false, trips: 3, km: 0, gap_km: 0, points: 0 })] },
+  { week: '2026-12-28', drivers: [D({ trips: 5, km: 32.6, gap_km: 2.1, points: 0, late_points: 0, app_alerts: 0, opened: 0 })] },
+  { week: '2026-12-21', drivers: [D(Object.assign({ trips: 4, km: 24.1 }, NONE))] }, { week: '2026-12-14', drivers: [] },
+  { week: '2026-12-07', drivers: [D(Object.assign({ trips: 1, km: 4.8 }, NONE))] }] };
 (async () => {
   const b = await chromium.launch();
   for (const mode of [{ n: 'desktop-light', w: 1360, h: 900, th: 'light' }, { n: '390-light', w: 390, h: 844, th: 'light' }, { n: '360-dark', w: 360, h: 800, th: 'dark' }]) {
@@ -16,6 +23,7 @@ let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fai
       if (a === 'admin_get_my_capabilities') data = { capabilities: ['*'], role: 'admin' };
       else if (a === 'admin_hub_apps_get') data = { apps: [{ key: 'ride', title: 'ETEL Ride', group: 'Mobility', default_mode: 'on', mode: 'on', needs_url: 0, kind: 'app', url: '', default_url: '' }], host: 'ethelmarket.com' };
       else if (a === 'admin_native_driver_get') data = st;
+      else if (a === 'admin_driver_week_report') data = WEEK;
       else if (a === 'admin_native_driver_save') {
         saves.push(d);
         if (d.add_phone === '0999999999') { success = false; message = 'No driver has this phone number.'; }
@@ -53,6 +61,17 @@ let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fai
     t(mode.n + ': App GPS is saved alone, the native Driver switch does not move', saves.length === g + 1 && saves[g].app_gps_mode === 'chosen' && saves[g].mode === undefined && (await p.getAttribute('[data-hd-gps=chosen]', 'aria-checked')) === 'true' && (await p.getAttribute('[data-hd-mode=chosen]', 'aria-checked')) === 'true');
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); t(mode.n + ': no sideways page scroll', overflow <= 1, String(overflow));
     await p.waitForTimeout(2500); await p.screenshot({ path: SHOTS + '/n1c-admin-' + mode.n + '.png' });
+    let w = await p.innerText('.hd-card:has(.hw-week)');
+    t(mode.n + ': the test week shows the chosen driver by week, newest first', /This week, 4 Jan to 10 Jan/i.test(w) && /Last week, 28 Dec to 3 Jan/i.test(w) && !/Other Driver/.test(w) && /Sample <b>Driver<\/b>/.test(w), w.slice(0, 400));
+    const cells = await p.$$eval('.hw-week', els => els.map(e => [...e.querySelectorAll('dd')].map(d => d.textContent)));
+    t(mode.n + ': the numbers, with the share joined by a straight line', cells[0].join('|') === '6|41.2|0.4 (1.0%)|2210|96|14|14|9|2', cells[0].join('|'));
+    t(mode.n + ': a week that was not counted shows a dash, not 0', cells[2].join('|') === '4|24.1|-|-|-|-|-|-|-', cells[2].join('|'));
+    await p.setViewportSize({ width: mode.w, height: 2600 }); await p.mouse.move(1, 1); await p.waitForTimeout(1800);
+    await p.locator('.hd-card:has(.hw-week)').screenshot({ path: SHOTS + '/n1d-admin-' + mode.n + '.png' });
+    await p.setViewportSize({ width: mode.w, height: mode.h });
+    await p.click('[data-hw-all="1"]'); await p.waitForTimeout(200); w = await p.innerText('.hd-card:has(.hw-week)');
+    t(mode.n + ': All drivers shows the others too, also with 0 km', /Other Driver/.test(w) && !/NaN|Infinity/.test(w));
+    await p.click('[data-hw-more]'); await p.waitForTimeout(200); t(mode.n + ': older weeks open', (await p.$$('.hw-week')).length === 5);
     await p.click('[data-hd-remove="7"]'); await p.waitForTimeout(500);
     t(mode.n + ': the driver can be removed', /Chosen drivers \(0\)/i.test(await p.innerText('#panel-etelapp')));
     const bad = errs.filter(e => !/favicon|manifest|Failed to load resource|Google Maps/.test(e)); t(mode.n + ': no JS errors', bad.length === 0, bad.join(' | '));
