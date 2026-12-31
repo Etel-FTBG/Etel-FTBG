@@ -21,6 +21,7 @@ import { setToken } from '../api/client';
 import { setOnlineState } from '../online/onlineState';
 import { markCompanyOnline } from '../hub/companies';
 import { appGps, ensureTracking, flushSavedPoints, runningTrip, setTripFromPage, startDriverLocationTracking, stopDriverLocationTracking } from '../location/backgroundLocationTask';
+import { nativeDriver } from '../driver/nativeDriver';
 import { registerForPushNotifications } from '../notifications/registerPush';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -40,7 +41,7 @@ function onDriverMessage(msg: { type?: string; id?: number; ride_id?: number }):
     runningTrip().then((r) => { if (r > 0 && asked > 0 && r !== asked) return setTripFromPage(asked); }).catch(() => {});
     const r = appGps.pageAsks(asked);
     reply(r);
-    if (!r.on && appGps.isOn()) ensureTracking();
+    if (!r.on && appGps.isOn()) ensureTracking(nativeDriver.isOn());
   } else if (msg.type === 'page-sent') appGps.pageSent();
   else if (msg.type === 'wait') appGps.forgetAnswer();
   else if (msg.type === 'trip') setTripFromPage(Number(msg.ride_id) || 0).catch(() => {});
@@ -71,7 +72,7 @@ async function onBridgeMessage(e: WebViewMessageEvent, appKey: string) {
       await setToken(msg.token);
       registerForPushNotifications().catch(() => {});
     } else if (msg.type === 'online') {
-      await startDriverLocationTracking();
+      await startDriverLocationTracking(nativeDriver.isOn());
       markCompanyOnline('ride', true);
       setOnlineState(true);
     } else if (msg.type === 'offline') {
@@ -202,7 +203,8 @@ export default function WebHost() {
     lastUser.current = id;
     resetHost();
     const key = primaryAppFor(s?.role);
-    if (key && knownApp(key)) setTimeout(() => warmApp(key), 1500);
+    // With the native Driver on, the web Driver page is not loaded in the background: it opens only for a tab that is not native yet.
+    if (key && knownApp(key)) setTimeout(() => { if (key !== 'driver' || !nativeDriver.isOn()) warmApp(key); }, 1500);
   }, []);
 
   useEffect(() => {

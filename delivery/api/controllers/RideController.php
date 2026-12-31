@@ -2277,6 +2277,7 @@ case 'driver_submit_compliance_document': {
 }
 
 case 'driver_get_demand': {
+    require_once __DIR__ . '/../lib/zones.php';
     /* "Hot areas" for drivers: where ride requests have been piling up in the last
        45 minutes compared with how many idle drivers are there. Only counts per
        area (about 700 m cells) and the area's centre - never a rider, address or
@@ -2344,7 +2345,8 @@ case 'driver_get_demand': {
         }
         $out[] = array('lat' => round($lat, 5), 'lng' => round($lng, 5), 'requests' => $c['n'], 'waiting' => $c['waiting'],
                        'idle_drivers' => $c['idle'], 'score' => round($score, 1), 'level' => $level, 'distance_km' => $km,
-                       'q' => $c['q'], 'r' => $c['r'], 'heat' => round($heat, 2));
+                       'q' => $c['q'], 'r' => $c['r'], 'heat' => round($heat, 2),
+                       'area' => etel_zone_nearest($lat, $lng));   // the name of the nearest zone, for "Busy now" in the app
     }
     usort($out, function ($a, $b) {
         if ($a['score'] != $b['score']) return $a['score'] < $b['score'] ? 1 : -1;

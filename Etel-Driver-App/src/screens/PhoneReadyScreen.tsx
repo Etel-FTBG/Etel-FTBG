@@ -10,7 +10,9 @@ import { useTheme } from '../theme/ThemeContext';
 import { RootStackParamList } from '../navigation/types';
 import LightStatusIcons from '../components/LightStatusIcons';
 import { askPerm, checkPerm, PermState } from '../permissions/permissions';
-import { READY, READY_LATER_KEY, ReadyKey } from '../permissions/phoneReady';
+import { READY, READY_LATER_KEY, ReadyKey, showReady } from '../permissions/phoneReady';
+import { runningTrip } from '../location/backgroundLocationTask';
+import { nativeDriver } from '../driver/nativeDriver';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PhoneReady'>;
 type States = Record<ReadyKey, PermState>;
@@ -21,6 +23,14 @@ export async function readyStates(): Promise<States> {
   return out;
 }
 export const missingOf = (s: States) => READY.filter((r) => s[r.key] === 'ask' || s[r.key] === 'settings');
+
+// Must "Get this phone ready" show now, before the Driver opens?
+export async function phoneSetupDue(): Promise<boolean> {
+  const laterAt = Number(await SecureStore.getItemAsync(READY_LATER_KEY).catch(() => null)) || 0;
+  const missing = missingOf(await readyStates()).length;
+  const inTrip = (await runningTrip()) > 0;
+  return showReady({ appGps: true, missing, laterAt, inTrip, fromAlert: false, now: Date.now() });
+}
 
 // Asked and explained, never required: "Do it later" opens the Driver at once.
 export default function PhoneReadyScreen({ navigation }: Props) {
@@ -35,7 +45,7 @@ export default function PhoneReadyScreen({ navigation }: Props) {
     return () => sub.remove();
   }, [refresh]);
 
-  const openDriver = () => navigation.replace('WebApp', { appKey: 'driver', skipSetup: true });
+  const openDriver = () => (nativeDriver.isOn() ? navigation.navigate('DriverHome', undefined, { pop: true }) : navigation.replace('WebApp', { appKey: 'driver', skipSetup: true }));
   const later = () => {
     SecureStore.setItemAsync(READY_LATER_KEY, String(Date.now())).catch(() => {});
     openDriver();

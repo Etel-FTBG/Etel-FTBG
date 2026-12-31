@@ -3,8 +3,9 @@ import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { savePushToken, removePushToken } from '../api/push';
 import { reportPushProblem } from './pushReport';
+import { translate } from '../i18n';
 import { getPushStatus, setPushStatus } from './pushStatus';
-import { RIDE_CHANNEL, showAlert } from './alertRules';
+import { alertRide, markRung, RIDE_CATEGORY, RIDE_CHANNEL, RIDE_TYPE, showAlert, wasRung } from './alertRules';
 
 // Expo Go dropped remote-push support in SDK 53 - merely IMPORTING
 // expo-notifications there throws a fatal "[runtime not ready]" error,
@@ -67,6 +68,9 @@ export async function registerForPushNotifications(): Promise<string | null> {
     }
   }
 
+  // "See ride" under a new-ride alert. No "Decline": it could not be tested with the app closed.
+  Notifications.setNotificationCategoryAsync(RIDE_CATEGORY, [{ identifier: 'see', buttonTitle: translate('See ride'), options: { opensAppToForeground: true } }]).catch(() => {});
+
   const existing = await Notifications.getPermissionsAsync();
   let finalStatus = existing.status;
   if (finalStatus !== 'granted') {
@@ -102,6 +106,17 @@ export async function registerForPushNotifications(): Promise<string | null> {
   }
 
   return cachedToken;
+}
+
+// The native Home is on screen and the server lists a new ride: ring now, also when the server's own alert is late or never comes.
+export async function ringForRide(ride: number, title: string, body: string): Promise<void> {
+  if (!Notifications || wasRung(ride)) return;
+  const data = { type: RIDE_TYPE, ride_id: ride, local: 1 };
+  markRung(alertRide(data));
+  await Notifications.scheduleNotificationAsync({
+    content: { title, body, data, sound: 'default', categoryIdentifier: RIDE_CATEGORY },
+    trigger: { channelId: RIDE_CHANNEL },
+  }).catch(() => {});
 }
 
 export async function unregisterPushNotifications() {

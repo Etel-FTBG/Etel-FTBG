@@ -11,6 +11,10 @@ html body .drv-topbar .eta-chip svg { flex: none !important; }
 @media (max-width: 480px) {
   html body .drv-topbar .drv-poweroff-btn { display: none !important; }
 }
+/* 5 no coloured band behind the buttons of the header: they lie on the map, as in the approved picture */
+@media (max-width: 899px) {
+  html body.light-mode .drv-topbar, html body:not(.light-mode) .drv-topbar { background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
 html[data-d1-trip="1"] body .drv-topbar .eta-chip { display: none !important; }
 html[data-d1-trip="1"] body .drv-topbar #etel-lang-btn { margin-left: auto !important; }
 

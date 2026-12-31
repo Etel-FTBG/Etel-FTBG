@@ -22,6 +22,14 @@ export interface Palette {
   borderSoft: string;
   glow: string;
   danger: string;
+  // The driver screens: blue = chosen and links, a soft field behind amounts of money, a soft warning.
+  blue: string;
+  blueText: string;
+  blueBg: string;
+  moneyBg: string;
+  moneyText: string;
+  warnBg: string;
+  warnText: string;
 }
 
 const BRAND = { navy: '#061230', goldFill: '#F6C22B', onGold: '#061230' };
@@ -44,6 +52,13 @@ export const DARK: Palette = {
   borderSoft: '#272D39',
   glow: '#2C2715',
   danger: '#E5484D',
+  blue: '#4D94FF',
+  blueText: '#7DB1FF',
+  blueBg: '#172743',
+  moneyBg: '#3A3118',
+  moneyText: '#FFD35A',
+  warnBg: '#312A1C',
+  warnText: '#F2B24C',
 };
 
 export const LIGHT: Palette = {
@@ -64,6 +79,13 @@ export const LIGHT: Palette = {
   borderSoft: '#E3E7EF',
   glow: '#FDF3D3',
   danger: '#C0362C',
+  blue: '#1F7BFF',
+  blueText: '#1368E8',
+  blueBg: '#E3EEFF',
+  moneyBg: '#FFF1C7',
+  moneyText: '#4A3300',
+  warnBg: '#FFF4DB',
+  warnText: '#8A5A00',
 };
 
 // A phone with no saved choice starts light; a saved choice is kept.

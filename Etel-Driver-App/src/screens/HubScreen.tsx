@@ -27,6 +27,7 @@ import { isOnline, subscribeOnline } from '../online/onlineState';
 import { getCounts, hasCounts, refreshCounts, subscribeCounts } from '../online/liveCounts';
 import { canGoOnline, canOpen, useSession } from '../hub/session';
 import { checkForUpdate } from '../updates/updater';
+import { nativeDriver } from '../driver/nativeDriver';
 import { useMemberships } from '../hub/memberships';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Hub'>;
@@ -136,7 +137,8 @@ export default function HubScreen({ navigation }: Props) {
       return;
     }
     tap();
-    navigation.navigate('WebApp', { appKey: a.key });
+    if (a.key === 'driver' && nativeDriver.isOn()) navigation.navigate('DriverHome');
+    else navigation.navigate('WebApp', { appKey: a.key });
   }
 
   const byKey = (key: string) => HUB_APPS.find((a) => a.key === key);

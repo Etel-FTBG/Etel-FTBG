@@ -32,7 +32,7 @@ const bar = rd('src/screens/WebAppScreen.tsx'); const sheet = rd('src/components
 t('navy bar with a gold line', /backgroundColor: p\.navy/.test(bar) && /borderBottomColor: p\.goldFill/.test(bar));
 t('the app\'s own logo and name (the owner\'s still win)', /<AppTileIcon app=\{app\} size=\{36\}/.test(bar) && /appTitle\(app, lang\)/.test(bar));
 t('back, reload and switch', /navigation\.goBack\(\)/.test(bar) && /hostReload\(app\.key\)/.test(bar) && /accessibilityLabel="Switch app"/.test(bar));
-t('switching keeps the screen and only changes the app', /navigation\.setParams\(\{ appKey: a\.key, url: undefined, title: undefined \}\)/.test(bar));
+t('switching keeps the screen and only changes the app', /navigation\.setParams\(\{ appKey: a\.key, url: undefined, title: undefined, page: undefined \}\)/.test(bar));
 t('the sheet shows only the apps this account may open', /homeApps\(role, mem\)/.test(sheet) && /useMemberships\(/.test(sheet));
 t('no switch button before signing in', /session \? \(/.test(bar));
 t('Android back closes the sheet', /onRequestClose=\{onClose\}/.test(sheet));

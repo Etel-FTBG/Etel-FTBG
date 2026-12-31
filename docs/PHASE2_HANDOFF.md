@@ -1896,7 +1896,23 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Tests: `tests/driver_test_week_smoke.py`, `tests/ui_admin_etel_driver.js`, `Etel-Driver-App/tests/webDriverGps.test.js`.
 - **After the test week: STOP. Dagi decides about N2 to N5.**
 
-### Screen fixes after the first phone pictures (31 Dec 2026, draft PR)
+#### N2 (31 Dec 2026, draft PR, app + server files): the native Home. Dagi said "Continue to N2" before the end of the test week
+- Who gets it: `nativeDriverOpens` in `src/hub/driverGate.ts`. The switch AND the owner's number AND at least APK 22 (`NATIVE_MAP_MIN_CODE`): APK 21 has no Google Maps
+  key. App GPS keeps the owner's number (21), so the test week goes on. Role driver or courier. All others: the web Driver, no change.
+- Map guard (`src/driver/nativeDriver.ts`): a note is saved before the map opens and cleared when it is ready or closed. Two notes left in a row on one APK = web Driver.
+- `src/screens/DriverHomeScreen.tsx`, `src/driver/`: `homeLogic.ts` (all rules, no React), `useDriverHome.ts` (reads: rides 5 s, profile 15 s, areas 60 s, debt 120 s, only on
+  screen), `homeActions.ts` (go online / offline sent once; no answer = `driver_get_profile`), `HomeMap`, `HomeTop`, `HomeSheet`, `HomeWindows`, `DriverTabs`.
+- Home is native. Offers, Money, Chats, Profile, a new ride and a trip open the web Driver page on that tab (`WebApp` with `page`, script `pageScript`); Back = native Home,
+  which closes the web page (`closeApp`). `appGps` is always on with the native Driver, so the app is the only sender.
+- Restart: `src/driver/openDriver.ts` asks the server once: trip opens the trip, online opens Home. An alert opens the ride with Home below it.
+- Location "only while using" is enough for the native Driver: Android lets a location service that starts with the app in front go on. NOT tested on a phone.
+- Alerts: one ring for a ride (`wasRung`), Home also rings by itself. Button "See ride" (`categoryId` in `webpush.php`). No "Decline": could not be tested with a closed app.
+- `driver_get_demand` gives `area` (zone name). The APK build stops without the two Google secrets; tick `without_google` to build without.
+- Web Driver: no coloured band behind the header (`driver-app-fit.css?v=2`), no "Keyboard shortcuts" line on the map.
+- Tests: `tests/nativeHome.test.js`, `tests/nativeFlow.test.js`. Pictures `docs/phase2-mockups/driver-native-steps/n2-*.webp`. Amharic `src/i18n/am_driver.ts` is a draft.
+- Not native until N3: accept, PIN, trip. So with N2 alone a ride takes one step more than the web Driver.
+
+## Screen fixes after the first phone pictures (31 Dec 2026, draft PR)
 - `css/driver-app-fit.css` + `js/driver-app-fit.js` (load last): the driver's own vehicle on the map is never turned, it only faces left or right (12 m to one side); "Online" instead of "Ready for rides"; "Go offline" moved from the phone header to the menu (also still on Home); no city pill during a trip.
 - Inside the ETEL app (`html.etel-in-app`) the page does not add the phone's edge room (`env(safe-area-inset-*)`), because the app's bar already does. Only the Driver page; other web apps in the ETEL app may need the same.
 - App: `pushStatus.ts`. The home card says "alerts on" only after the server saved the phone's alert address, else "alerts not ready".

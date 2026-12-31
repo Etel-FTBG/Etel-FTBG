@@ -12,6 +12,8 @@ export interface NearbyRideRequest {
   dropoff_address?: string;
   distance_km?: number;
   fare_final?: number;
+  rider_offer?: number | string; // the price the rider offered
+  fare_estimate?: number;
   expires_at?: string;
   created_at?: string;
   passenger_name?: string;

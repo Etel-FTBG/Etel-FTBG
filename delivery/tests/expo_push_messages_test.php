@@ -21,6 +21,8 @@ check('a normal push has no short expiry', !isset($m[0]['ttl']));
 $m = etel_expo_messages('ExponentPushToken[x]', array('title' => 'New ride request nearby!', 'body' => 'ETB 200', 'data' => array('type' => 'new_ride_request', 'ride_id' => 9, 'url' => '/delivery/driver/')));
 check('a new ride request is TWO messages', count($m) === 2);
 check('it uses the "New rides" channel of the phone app', $m[0]['channelId'] === 'ride_requests');
+check('it asks for the "See ride" button, a normal push does not', isset($m[0]['categoryId']) && $m[0]['categoryId'] === 'ride_request' && !isset($m[1]['categoryId'])
+    && !isset(etel_expo_messages('t', array('data' => array('type' => 'ride_accepted')))[0]['categoryId']));
 check('the visible one expires after 60 seconds', $m[0]['ttl'] === 60 && $m[0]['title'] === 'New ride request nearby!' && $m[0]['priority'] === 'high');
 check('the second is data-only (no title, no body, no sound)', !isset($m[1]['title']) && !isset($m[1]['body']) && !isset($m[1]['sound']));
 check('the second wakes the app: high priority, content available, 60 seconds', $m[1]['priority'] === 'high' && $m[1]['_contentAvailable'] === true && $m[1]['ttl'] === 60);

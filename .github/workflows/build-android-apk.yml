@@ -6,11 +6,16 @@ name: Build Android APK (GitHub)
 #
 # One-time setup: GitHub > Settings > Secrets and variables > Actions > New repository secret
 #   EXPO_TOKEN            an access token from expo.dev > Account settings > Access tokens
-#   GOOGLE_MAPS_API_KEY   (optional) the same Google Maps key the Expo build uses
-#   GOOGLE_SERVICES_JSON  (optional) the whole text of google-services.json from Firebase, for ride alerts
+#   GOOGLE_MAPS_API_KEY   the same Google Maps key the Expo build uses; the map of the native Driver needs it
+#   GOOGLE_SERVICES_JSON  the whole text of google-services.json from Firebase, for ride alerts
 # The finished APK is attached to a GitHub release named app-build-<run number>.
 on:
   workflow_dispatch:
+    inputs:
+      without_google:
+        description: 'Build also when a Google secret is missing (no ride alerts, no native Driver map)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,6 +39,13 @@ jobs:
             echo "::error::Add the EXPO_TOKEN secret first (GitHub > Settings > Secrets and variables > Actions)."
             exit 1
           fi
+      - name: Check the two Google secrets are set (tick "without_google" to build without them)
+        if: ${{ !inputs.without_google }}
+        env:
+          HAS_FIREBASE: ${{ secrets.GOOGLE_SERVICES_JSON != '' }}
+        run: |
+          [ -n "$GOOGLE_MAPS_API_KEY" ] || { echo "::error::Add the GOOGLE_MAPS_API_KEY secret first: the native Driver needs it for its map."; exit 1; }
+          [ "$HAS_FIREBASE" = "true" ] || { echo "::error::Add the GOOGLE_SERVICES_JSON secret first: ride alerts need it."; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 22

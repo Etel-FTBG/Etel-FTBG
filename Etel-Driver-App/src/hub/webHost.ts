@@ -99,6 +99,13 @@ export function deactivateApp(key: string) {
   if (host.active === key) set({ ...host, active: null });
 }
 
+// Closes one page for good (it stops running). Used when the native Driver is open: the web Driver page must not run beside it.
+export function closeApp(key: string) {
+  if (!host.opened.includes(key) || host.active === key) return;
+  used = used.filter((k) => k !== key);
+  set({ ...host, opened: host.opened.filter((k) => k !== key) });
+}
+
 // Sign-out or a different account: nothing may stay alive with the old login.
 export function resetHost() {
   used = [];

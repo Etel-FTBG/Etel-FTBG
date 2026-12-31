@@ -122,8 +122,25 @@ function anyOnline(): boolean {
   return state.online.ride || state.online.delivery || state.online.services;
 }
 
-// Puts the account online or offline in one company, and keeps location and the golden light in step.
-export async function setCompanyOnline(key: CompanyKey, on: boolean): Promise<void> {
+// The server's state changed (or was read): keeps the switches, location and the golden light in step. Sends no online / offline to the server.
+export async function followCompany(key: CompanyKey, on: boolean, whileOpenOk = false): Promise<void> {
+  markCompanyOnline(key, on);
+  if (key === 'delivery') setCourierLocationEnabled(on);
+  if (on) {
+    try {
+      await startDriverLocationTracking(whileOpenOk); // keeps location running while the app is in the background
+    } catch {
+      // background permission refused: still online while the app is open
+    }
+    setOnlineState(true);
+  } else if (!anyOnline()) {
+    await stopDriverLocationTracking().catch(() => {});
+    setOnlineState(false);
+  }
+}
+
+// Puts the account online or offline in one company.
+export async function setCompanyOnline(key: CompanyKey, on: boolean, whileOpenOk = false): Promise<void> {
   const company = COMPANIES[key];
   if (on) {
     if (!(await getToken())) throw new Error('Sign in with your EtelID first.');
@@ -137,24 +154,10 @@ export async function setCompanyOnline(key: CompanyKey, on: boolean): Promise<vo
       lng = pos.coords.longitude;
     }
     await company.goOnline(lat, lng);
-    state = { ...state, online: { ...state.online, [key]: true } };
-    emit();
-    if (key === 'delivery') setCourierLocationEnabled(true);
-    try {
-      await startDriverLocationTracking(); // keeps location running while the app is in the background
-    } catch {
-      // background permission refused: still online while the app is open
-    }
-    setOnlineState(true);
+    await followCompany(key, true, whileOpenOk);
   } else {
     await company.goOffline().catch(() => {});
-    state = { ...state, online: { ...state.online, [key]: false } };
-    emit();
-    if (key === 'delivery') setCourierLocationEnabled(false);
-    if (!anyOnline()) {
-      await stopDriverLocationTracking().catch(() => {});
-      setOnlineState(false);
-    }
+    await followCompany(key, false);
   }
 }
 

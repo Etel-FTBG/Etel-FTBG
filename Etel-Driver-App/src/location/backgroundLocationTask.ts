@@ -172,13 +172,14 @@ export async function setTripFromPage(ride: number): Promise<void> {
 export const runningTrip = knownRide;
 
 // The page is online but the phone gives no points (for example after a restart of the phone): start the location service again.
-// Never asks for a permission here.
+// Never asks for a permission here. `whileOpenOk` (native Driver): "only while using the app" is enough, because Android lets a location service
+// that starts with the app in front go on when the screen goes off.
 let ensuredAt = 0;
-export async function ensureTracking(): Promise<void> {
+export async function ensureTracking(whileOpenOk = false): Promise<void> {
   if (isExpoGo || AppState.currentState !== 'active' || Math.abs(Date.now() - ensuredAt) < 60000) return;
   ensuredAt = Date.now();
   try {
-    if (!(await Location.getBackgroundPermissionsAsync()).granted) return;
+    if (!(await Location.getBackgroundPermissionsAsync()).granted && !(whileOpenOk && (await Location.getForegroundPermissionsAsync()).granted)) return;
     await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, trackingOptions(5000));
     appliedEveryMs = 5000;
     setOnlineState(true);
@@ -220,7 +221,7 @@ TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }) => {
   refreshCounts().catch(() => {});
 });
 
-export async function startDriverLocationTracking() {
+export async function startDriverLocationTracking(whileOpenOk = false) {
   if (isExpoGo) {
     // No real background service available here — the driver still goes
     // online and everything else works, just without a persistent
@@ -232,11 +233,14 @@ export async function startDriverLocationTracking() {
   const { status: fgStatus } = await Location.requestForegroundPermissionsAsync();
   if (fgStatus !== 'granted') throw new Error('Foreground location permission denied');
 
-  // Google Play: the plain-words disclosure comes first, and the person can refuse it.
-  const bgNow = await Location.getBackgroundPermissionsAsync();
-  if (!bgNow.granted && !(await showLocationDisclosure())) throw new Error('Background location permission denied');
-  const { status: bgStatus } = await Location.requestBackgroundPermissionsAsync();
-  if (bgStatus !== 'granted') throw new Error('Background location permission denied');
+  // The native Driver asks for "all the time" in "Get this phone ready" and works without it ("Do it later").
+  if (!whileOpenOk) {
+    // Google Play: the plain-words disclosure comes first, and the person can refuse it.
+    const bgNow = await Location.getBackgroundPermissionsAsync();
+    if (!bgNow.granted && !(await showLocationDisclosure())) throw new Error('Background location permission denied');
+    const { status: bgStatus } = await Location.requestBackgroundPermissionsAsync();
+    if (bgStatus !== 'granted') throw new Error('Background location permission denied');
+  }
 
   sender.flush().catch(() => {}); // anything left from before
   const already = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);

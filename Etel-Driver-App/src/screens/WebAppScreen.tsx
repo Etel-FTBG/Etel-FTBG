@@ -7,14 +7,14 @@ import { Text, useLanguage } from '../i18n';
 import { font } from '../theme/fonts';
 import { RootStackParamList } from '../navigation/types';
 import { HUB_APPS } from '../hub/apps';
-import { activateApp, deactivateApp, hostGoBack, hostReload, useWebHost } from '../hub/webHost';
+import { activateApp, deactivateApp, hostGoBack, hostReload, hostRun, useWebHost } from '../hub/webHost';
 import { useTheme } from '../theme/ThemeContext';
-import * as SecureStore from 'expo-secure-store';
-import { appGps, runningTrip, setWebDriverForeground } from '../location/backgroundLocationTask';
+import { appGps, setWebDriverForeground } from '../location/backgroundLocationTask';
 import { setDriverPageOnScreen } from '../notifications/alertRules';
 import { refreshHubConfig } from '../hub/appConfig';
-import { READY_LATER_KEY, showReady } from '../permissions/phoneReady';
-import { missingOf, readyStates } from './PhoneReadyScreen';
+import { phoneSetupDue } from './PhoneReadyScreen';
+import { nativeDriver } from '../driver/nativeDriver';
+import { pageScript } from '../driver/homeLogic';
 import { appTitle } from '../hub/hubContent';
 import { useSession } from '../hub/session';
 import { tap } from '../utils/haptics';
@@ -95,6 +95,11 @@ export default function WebAppScreen({ route, navigation }: Props) {
     };
   }, [app.key, page.loading, page.failed]);
 
+  // A tab of the native Driver opens its page here (Offers, Money, ...).
+  useEffect(() => {
+    if (app.key === 'driver' && route.params.page && !page.loading && !page.failed) hostRun('driver', pageScript(route.params.page));
+  }, [app.key, route.params.page, page.loading, page.failed]);
+
   // Drivers with "App GPS" on see "Get this phone ready" first when something is missing.
   useEffect(() => {
     if (app.key !== 'driver') return;
@@ -102,10 +107,7 @@ export default function WebAppScreen({ route, navigation }: Props) {
     (async () => {
       await refreshHubConfig();
       if (!appGps.isOn() || route.params.skipSetup) return;
-      const laterAt = Number(await SecureStore.getItemAsync(READY_LATER_KEY).catch(() => null)) || 0;
-      const missing = missingOf(await readyStates()).length;
-      const inTrip = (await runningTrip()) > 0;
-      if (live && showReady({ appGps: true, missing, laterAt, inTrip, fromAlert: false, now: Date.now() })) navigation.replace('PhoneReady');
+      if ((await phoneSetupDue()) && live) navigation.replace('PhoneReady');
     })().catch(() => {});
     return () => {
       live = false;
@@ -143,7 +145,8 @@ export default function WebAppScreen({ route, navigation }: Props) {
           onPick={(a) => {
             setSwitching(false);
             // The screen stays: the page left behind stays alive in WebHost and opens again without a reload.
-            if (a.key !== app.key) navigation.setParams({ appKey: a.key, url: undefined, title: undefined });
+            if (a.key === 'driver' && nativeDriver.isOn()) navigation.navigate('DriverHome', undefined, { pop: true });
+            else if (a.key !== app.key) navigation.setParams({ appKey: a.key, url: undefined, title: undefined, page: undefined });
           }}
         />
       ) : null}

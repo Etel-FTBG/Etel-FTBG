@@ -23,7 +23,7 @@ export function listenForAlertTaps(openDriver: () => void): () => void {
     if (!tapOpensDriver(r.notification.request.content.data, getSession()?.role)) return;
     openDriver();
     const ride = alertRide(r.notification.request.content.data);
-    if (ride) boot('driver_alert_opened', { ride_id: ride }).catch(() => {}); // only a count; an older server does not know it
+    if (ride && !r.notification.request.content.data?.local) boot('driver_alert_opened', { ride_id: ride }).catch(() => {}); // only a count; an older server does not know it
     // A page that was already open: ask for the requests now. A new page asks by itself when it loads.
     setTimeout(() => hostRun('driver', 'if(window.pollNearby)window.pollNearby();'), 400);
   };

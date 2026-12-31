@@ -305,7 +305,7 @@ function etel_expo_messages($token, $payload) {
         'priority'  => 'high',
         'channelId' => $urgent ? 'ride_requests' : 'default',   // the phone app makes both channels (src/notifications/registerPush.ts)
     );
-    if ($urgent) $visible['ttl'] = 60;
+    if ($urgent) { $visible['ttl'] = 60; $visible['categoryId'] = 'ride_request'; }   // the app adds a "See ride" button (alertRules.ts RIDE_CATEGORY); an older app shows none
     $out = array($visible);
     if ($urgent) {
         $out[] = array('to' => $token, 'data' => array_merge($data, array('wake' => 1)), 'priority' => 'high', 'ttl' => 60, '_contentAvailable' => true);
