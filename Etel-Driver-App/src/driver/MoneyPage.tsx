@@ -71,7 +71,7 @@ export default function MoneyPage({ user, debt, start, top, hidden, onBusy, onCh
       <View style={[parts.flex, chapa && { display: 'none' }]}>
         <KeyboardAvoidingView behavior="padding" style={parts.flex}>
           <View style={styles.pad}><Head title={TITLE[page]} onBack={page === 'week' ? undefined : () => { back.current(); }} side={page === 'week' ? 'This week' : undefined} /></View>
-          <ScrollView key={page} contentContainerStyle={[styles.pad, styles.body]} keyboardShouldPersistTaps="handled" refreshControl={page === 'week' ? <RefreshControl refreshing={false} onRefresh={refresh} tintColor={p.gold} /> : undefined}>
+          <ScrollView key={page} style={parts.flex} contentContainerStyle={[styles.pad, styles.body]} keyboardShouldPersistTaps="handled" refreshControl={page === 'week' ? <RefreshControl refreshing={false} onRefresh={refresh} tintColor={p.gold} /> : undefined}>
             {page === 'week' ? <Week debt={debt} week={week} options={options} ways={openWays(ways.data?.ways)} waysKnown={!!ways.data} onGo={go} onRetry={refresh} />
               : page === 'topup' ? <TopUp {...both} ways={ways} first={way} onChapa={(pay, after) => setChapa(pay && { pay, after })} />
               : page === 'cashout' ? <CashOut options={options} onBusy={setSending} />
