@@ -48,6 +48,7 @@ export const AM_APP: Record<string, string> = {
   'Next: golden light': 'ቀጣይ፦ ወርቃማ መብራት',
   'Open ETEL Driver': 'ETEL Driverን ይክፈቱ',
   'Do it later': 'በኋላ አደርገዋለሁ',
+  'alerts not ready': 'ማንቂያ ገና አልተዘጋጀም',
   'Some GPS points were not sent': 'አንዳንድ የGPS ነጥቦች አልተላኩም',
   'The internet is weak. The kilometres of this trip can be a little too low.': 'ኢንተርኔቱ ደካማ ነው። የዚህ ጉዞ ኪሎሜትር ትንሽ ሊያንስ ይችላል።',
 };

@@ -1,0 +1,26 @@
+/* ETEL Driver: small screen fixes (31 Dec 2026). Loads last. Needs js/driver-app-fit.js. ASCII only.
+   1 the driver's own vehicle on the map stands upright. The picture is a side view, so turning it with the street put it on its roof;
+     now it only faces left or right
+   2 header on a phone: "Go offline" is on Home and in the menu (the approved picture has no such button in the header), so the city has room
+   3 a trip: the status words are long and the city is not needed, so it makes room
+   4 inside the ETEL app (html.etel-in-app) the page already starts under the app's own bar and ends above the phone's buttons, so the room for the
+     phone's edges is not added a second time */
+html body .m3d-car .m3d-rot { transform: none !important; }
+html[data-daf-left="1"] body .m3d-car .car-img.daf-mirror { transform: scaleX(-1); }
+html body .drv-topbar .eta-chip svg { flex: none !important; }
+@media (max-width: 480px) {
+  html body .drv-topbar .drv-poweroff-btn { display: none !important; }
+}
+html[data-d1-trip="1"] body .drv-topbar .eta-chip { display: none !important; }
+html[data-d1-trip="1"] body .drv-topbar #etel-lang-btn { margin-left: auto !important; }
+
+html.etel-in-app body .drv-topbar { top: 8px !important; }
+html.etel-in-app[data-d1-trip="1"] body #sos-fab { top: 64px !important; }
+html.etel-in-app:has(.w0[data-kind="news"]) body #sos-fab, html.etel-in-app:has(.w0[data-kind="vehicle"]) body #sos-fab { top: 14px !important; }
+html.etel-in-app body #d1-offline { top: 60px; }
+html.etel-in-app body #eoa { padding-top: 10px; }
+html.etel-in-app[data-d4="pin"] body #d4-trip { padding-top: 64px; bottom: var(--df-tab, 64px); }
+html.etel-in-app body .w0[data-kind="news"] .w0-win, html.etel-in-app body .w0[data-kind="vehicle"] .w0-win { padding-top: 14px; padding-bottom: 24px; }
+html.etel-in-app body .epp .epp-top { top: 12px; }
+html.etel-in-app body .epp .epp-list { top: 68px; }
+html.etel-in-app body .driver-bottom-nav { height: var(--df-tab) !important; padding-bottom: 0 !important; }
