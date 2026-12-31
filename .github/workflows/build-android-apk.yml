@@ -7,6 +7,7 @@ name: Build Android APK (GitHub)
 # One-time setup: GitHub > Settings > Secrets and variables > Actions > New repository secret
 #   EXPO_TOKEN            an access token from expo.dev > Account settings > Access tokens
 #   GOOGLE_MAPS_API_KEY   (optional) the same Google Maps key the Expo build uses
+#   GOOGLE_SERVICES_JSON  (optional) the whole text of google-services.json from Firebase, for ride alerts
 # The finished APK is attached to a GitHub release named app-build-<run number>.
 on:
   workflow_dispatch:
@@ -44,6 +45,16 @@ jobs:
           java-version: 17
       - name: Install app dependencies
         run: npm ci
+      - name: Put the Firebase file outside the code (only when the secret is set)
+        env:
+          GOOGLE_SERVICES_TEXT: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_TEXT" ]; then
+            printf '%s' "$GOOGLE_SERVICES_TEXT" > "$RUNNER_TEMP/google-services.json"
+            echo "GOOGLE_SERVICES_JSON=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
+          else
+            echo "::warning::GOOGLE_SERVICES_JSON is not set: ride alerts will not work in this APK."
+          fi
       - name: Build the APK (preview profile, local build, existing signing key)
         run: npx --yes eas-cli@latest build --platform android --profile preview --local --non-interactive --output "$GITHUB_WORKSPACE/etel.apk"
       - name: Check the APK is installable on phones (signed, real APK, 64-bit, old Android)

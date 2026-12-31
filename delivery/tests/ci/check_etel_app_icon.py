@@ -14,7 +14,7 @@ need(ai.get('foregroundImage') and ai.get('backgroundImage') and ai.get('backgro
 n = [p for p in j['plugins'] if isinstance(p, list) and p[0] == 'expo-notifications']
 need(n and n[0][1].get('icon') == './assets/android-icon-monochrome.png', 'app.base.json: the notification icon must still be android-icon-monochrome.png')
 need(os.path.exists(os.path.join(root, 'Etel-Driver-App', 'assets', 'android-icon-monochrome.png')), 'assets/android-icon-monochrome.png must stay (the notification icon uses it)')
-need(j['version'] == '1.7.1' and j['runtimeVersion'] == '1', 'app.base.json: version 1.7.1 and runtimeVersion stays "1" (check_app_icons.py: a picture change must not cut installed apps off from updates)')
+need(j['version'] == '1.8.0' and j['runtimeVersion'] == '1', 'app.base.json: version 1.8.0 and runtimeVersion stays "1" (check_app_icons.py: a picture change must not cut installed apps off from updates)')
 if bad:
     print('check_etel_app_icon: FAILED'); [print('  - ' + b) for b in bad]; sys.exit(1)
 print('check_etel_app_icon: OK')

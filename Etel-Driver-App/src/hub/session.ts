@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { boot, setToken, clearToken } from '../api/client';
-import { stopDriverLocationTracking } from '../location/backgroundLocationTask';
+import { clearSavedPoints, stopDriverLocationTracking } from '../location/backgroundLocationTask';
 import { unregisterPushNotifications, registerForPushNotifications } from '../notifications/registerPush';
 import { setOnlineState } from '../online/onlineState';
 import { endEtelId } from './etelIdSignIn';
@@ -87,6 +87,7 @@ export async function hubSignIn(identifier: string, password: string, totp?: str
 
 export async function hubSignOut(): Promise<void> {
   await stopDriverLocationTracking().catch(() => {});
+  await clearSavedPoints();
   await unregisterPushNotifications().catch(() => {});
   void endEtelId(current?.ssoToken); // the Etel-ID page signs out too; in the background, so a slow network never holds the sign-out
   await clearToken().catch(() => {});

@@ -19,6 +19,6 @@ const R = load('src/api/ride.ts', { './client': { boot: async (a, b) => { sent.p
   await R.updateLocation(7.06, 38.47, 10, 9, undefined);
   t('an unknown flag is not sent', !('mocked' in sent[3].b));
   const task = fs.readFileSync(path.join(root, 'src/location/backgroundLocationTask.ts'), 'utf8');
-  t('the background task passes the phone\'s own mocked flag (true only when it is exactly true)', /currentRideId,\s*last\.mocked === true/.test(task));
+  t('the background task passes the phone\'s own mocked flag (true only when it is exactly true)', /mock:\s*l\.mocked === true/.test(task));
   console.log('PASSED: ' + pass + ' FAILED: ' + fails.length); fails.forEach((f) => console.log(' - ' + f)); process.exit(fails.length ? 1 : 0);
 })();

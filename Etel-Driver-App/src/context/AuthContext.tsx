@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { boot, getToken, onUnauthorized } from '../api/client';
 import { DriverUser, loginDriver, logoutDriver } from '../api/auth';
-import { stopDriverLocationTracking } from '../location/backgroundLocationTask';
+import { clearSavedPoints, stopDriverLocationTracking } from '../location/backgroundLocationTask';
 import { loadSession, needsDriverProfile } from '../hub/session';
 import { registerForPushNotifications, unregisterPushNotifications } from '../notifications/registerPush';
 
@@ -20,6 +20,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     await stopDriverLocationTracking().catch(() => {});
+    await clearSavedPoints();
     await unregisterPushNotifications().catch(() => {});
     await logoutDriver();
     setUser(null);

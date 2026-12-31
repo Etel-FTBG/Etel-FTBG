@@ -2,6 +2,7 @@ import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { savePushToken, removePushToken } from '../api/push';
+import { reportPushProblem } from './pushReport';
 
 // Expo Go dropped remote-push support in SDK 53 - merely IMPORTING
 // expo-notifications there throws a fatal "[runtime not ready]" error,
@@ -45,13 +46,17 @@ export async function registerForPushNotifications(): Promise<string | null> {
   }
 
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', {
-      name: 'Ride requests & updates',
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#D4AF37',
-      sound: 'default',
-    });
+    try {
+      await Notifications.setNotificationChannelAsync('default', {
+        name: 'Ride requests & updates',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#D4AF37',
+        sound: 'default',
+      });
+    } catch (e) {
+      reportPushProblem('channel', e);
+    }
   }
 
   const existing = await Notifications.getPermissionsAsync();
@@ -60,17 +65,26 @@ export async function registerForPushNotifications(): Promise<string | null> {
     const requested = await Notifications.requestPermissionsAsync();
     finalStatus = requested.status;
   }
-  if (finalStatus !== 'granted') return null;
+  if (finalStatus !== 'granted') {
+    reportPushProblem('permission');
+    return null;
+  }
 
   const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-  const tokenResponse = await Notifications.getExpoPushTokenAsync(
-    projectId ? { projectId } : undefined
-  );
-  cachedToken = tokenResponse.data;
+  try {
+    const tokenResponse = await Notifications.getExpoPushTokenAsync(
+      projectId ? { projectId } : undefined
+    );
+    cachedToken = tokenResponse.data;
+  } catch (e) {
+    reportPushProblem('token', e);
+    return null;
+  }
 
   try {
     await savePushToken(cachedToken);
-  } catch {
+  } catch (e) {
+    reportPushProblem('save', e);
     // Non-fatal — the app still works via polling; retried on next
     // registerForPushNotifications() call (e.g. next login).
   }
