@@ -42,29 +42,13 @@ etelai_mem_ensure_conversation_columns($pdo);
 $action = isset($_GET['action']) ? $_GET['action'] : 'overview';
 
 // ---- action=me: any signed-in member's OWN usage, not admin-only ----
-// Verifies a real member session (not the admin phone check) - deliberately
-// separate from etelai_verify_admin_token below, since every member should
+// Needs a signed-in member, not an admin - deliberately
+// separate from the admin check below, since every member should
 // be able to see their own numbers, not just the admin see everyone's.
 if ($action === 'me') {
-    $meToken = isset($_GET['token']) ? (string) $_GET['token'] : '';
-    if ($meToken === '') {
-        http_response_code(401);
-        echo json_encode(array('ok' => false, 'error' => 'Unauthorized - please sign in again'));
-        exit;
-    }
-    $stmt = $pdo->prepare(
-        'SELECT m.id FROM ' . DB_PREFIX . 'etelid_sessions s
-         JOIN ' . DB_PREFIX . 'etelid_members m ON m.id = s.member_id
-         WHERE s.token = ? AND s.expires_at > NOW() LIMIT 1'
-    );
-    $stmt->execute(array($meToken));
-    $meRow = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$meRow) {
-        http_response_code(401);
-        echo json_encode(array('ok' => false, 'error' => 'Unauthorized - please sign in again'));
-        exit;
-    }
-    $meId = (int) $meRow['id'];
+    $meRow = etelai_current_member();
+    if (!$meRow) etelai_fail('Unauthorized - please sign in again', 401);
+    $meId = (int) $meRow['member_id'];
 
     $s1 = $pdo->prepare("SELECT COUNT(*) FROM {$msgTbl} WHERE role='user' AND member_id = ?");
     $s1->execute(array($meId));
@@ -92,13 +76,7 @@ if ($action === 'me') {
     exit;
 }
 
-$token = isset($_GET['token']) ? (string) $_GET['token'] : '';
-$admin = etelai_verify_admin_token($pdo, $token);
-if (!$admin) {
-    http_response_code(401);
-    echo json_encode(array('ok' => false, 'error' => 'Unauthorized - please sign in again'));
-    exit;
-}
+etelai_require_admin();
 
 // ---- Totals ----
 $totalMessages = (int) $pdo->query("SELECT COUNT(*) FROM {$msgTbl} WHERE role = 'user'")->fetchColumn();

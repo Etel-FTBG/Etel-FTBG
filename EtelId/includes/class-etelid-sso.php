@@ -50,6 +50,17 @@ class EtelID_SSO {
                 'https://ethelmarket.com/EtelMadeya/admin/',
                 'https://ethelmarket.com/EtelMadeya/admin/index.php',
             ) ),
+            /* ETEL AI: only its sign-in page. The web server may drop ".html". */
+            'etel-ai' => array( 'name' => 'ETEL AI', 'returns' => array(
+                'https://ethelmarket.com/EtelAi/login.html',
+                'https://ethelmarket.com/EtelAi/login',
+                'https://www.ethelmarket.com/EtelAi/login.html',
+                'https://www.ethelmarket.com/EtelAi/login',
+                'https://etel.et/EtelAi/login.html',
+                'https://etel.et/EtelAi/login',
+                'https://www.etel.et/EtelAi/login.html',
+                'https://www.etel.et/EtelAi/login',
+            ) ),
             'etelpay' => array( 'name' => 'Etel Pay', 'returns' => array(
                 'https://ethelmarket.com/Etel.Pay/wallet/login.html',
                 'https://pay.etel.et/wallet/login.html',

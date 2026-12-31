@@ -1334,7 +1334,6 @@ const CFG = {
   serperKey: '',             // serper.dev key (optional — for Google results)
 
   // ── ADMIN CONFIG ──────────────────────────────────────────
-  adminPhone:  '+251924445206',               // Dagmawi Dikasso Aydiko
   adminEtelId: 'EG-2026-00001',
   adminEmail:  'dagmawidikasso16@gmail.com',  // ← owner email always gets admin
 };
@@ -4247,7 +4246,7 @@ if ('serviceWorker' in navigator) {
   }, 500);
 }
 </script>
-<script src="etelid-login.js" data-redirect="index.html"></script>
+<script src="etelid-login.js?v=2" data-redirect="index.html"></script>
 <script src="projects.js"></script>
 <script>
 // ── SIDEBAR COLLAPSE ──
@@ -4271,31 +4270,8 @@ function _etelaiNormalizePhone(p) {
   return String(p || '').replace(/[^0-9]/g, '').slice(-9);
 }
 function isAdminMember(member) {
-  if (!member) return false;
-  // Normalized (last-9-digit) comparison, not strict equality - phone
-  // numbers in the DB can be stored as '0924445206', '+251924445206',
-  // or with spaces/dashes, and a strict === here silently fails even
-  // for the real admin account (same known format inconsistency the
-  // server-side admin check already normalizes for).
-  if (CFG.adminPhone && _etelaiNormalizePhone(member.phone) === _etelaiNormalizePhone(CFG.adminPhone)) return true;
-  if (CFG.adminEtelId && member.etel_id === CFG.adminEtelId) return true;
-  if (CFG.adminEmail  && member.email   === CFG.adminEmail)  return true;
-  // Any role EtelGroup's central Employees panel has assigned at
-  // etel-ai grants access here (Manager, Dispatcher, Support, ... -
-  // not just admin/creator/owner) - this app has no finer-grained
-  // per-role permissions yet, so a role here means "staff access",
-  // same as how Delivery/EtelTaxi already treat any assigned role.
-  // Any REAL assigned role (Manager, Dispatcher, Support, admin, ...)
-  // grants staff access here - but 'Member' is the harmless default
-  // ensureEtelAiCompanyLink() auto-creates for every single login (not
-  // an assignment from the Employees panel), so it must NOT count, or
-  // every signed-in customer ends up with full admin nav.
-  if (member.companies && member.companies.some(c => {
-    const slug = (c.company_slug || '').toLowerCase();
-    const role = (c.role || '').toLowerCase();
-    return ['etel-ai', 'etelai', 'etel_ai'].includes(slug) && role && role !== 'member';
-  })) return true;
-  return false;
+  // Decided by the server from the role in EtelID. The server checks it again on every admin action.
+  return !!(member && member.is_admin);
 }
 
 function setupUserUI(member) {

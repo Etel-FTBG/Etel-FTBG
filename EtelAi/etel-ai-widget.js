@@ -6,23 +6,46 @@
 //           data-project="gebeya"></script>
 //
 // It renders a floating "Etel AI" bubble. Clicking it opens a chat
-// panel. If the visitor is already signed in with Etel-ID on this
-// site (etelid_auth in localStorage — shared across every
-// ethelmarket.com/* page since localStorage is per-origin, not
-// per-path), the widget picks up their session automatically and
-// the AI replies with awareness of which Etel companies they
-// belong to.
+// panel. If the visitor signed in on ETEL AI (Sign in with EtelID),
+// the assistant knows them. Otherwise it answers as to a visitor.
 // ============================================================
 
 (() => {
   const _script  = document.currentScript || document.querySelector('script[src*="etel-ai-widget"]');
   const _project = _script?.dataset?.project || document.title || 'unknown';
-  const _api     = _script?.dataset?.api || ((_script && _script.src ? new URL(_script.src).origin : '') + '/EtelAi/api/chat.php');
-  // Real cross-app SSO key - set by Delivery/Ride's Auth.save() after an
-  // EtelID login (Etelid_sessions table token, same mechanism the EtelID
-  // portal's own login uses). The old 'etelid_auth' key was never
-  // actually written by anything - dead on arrival.
-  const KEY      = 'etel_sso';
+  // Pages on an *.etel.et name talk to etel.et, where the ETEL AI sign-in cookie lives.
+  // ethelmarket.com is another site with its own sign-in.
+  const _home    = /\.etel\.et$/i.test(location.hostname) && !/^www\./i.test(location.hostname)
+    ? 'https://etel.et' : ((_script && _script.src) ? new URL(_script.src).origin : location.origin);
+  const _api     = _home + '/EtelAi/api/chat.php';
+  const _auth    = _home + '/EtelAi/api/auth.php';
+  const _openUrl = _home + '/EtelAi/login.html';
+  // The sign-in is a cookie that no page can read. Nothing is kept in web storage.
+  let _member = null;
+  let _csrf   = '';
+
+  const _whoAmI = async () => {
+    try {
+      const res = await fetch(_auth + '?action=me', { credentials: 'include' });
+      const d = await res.json();
+      if (!d.ok) return false;
+      _member = d.data.signed_in ? d.data.member : null;
+      _csrf   = d.data.signed_in ? d.data.csrf : '';
+      return true;
+    } catch { return false; }
+  };
+  const _headers = () => (_csrf ? { 'Content-Type': 'application/json', 'X-CSRF': _csrf } : { 'Content-Type': 'application/json' });
+  const _am = () => { try { return localStorage.getItem('etel_lang') === 'am'; } catch { return false; } };
+  const _openLink = () => {
+    const a = document.createElement('a');
+    a.href = _openUrl;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = _am() ? 'ETEL AI ክፈት' : 'Open ETEL AI';   // Amharic draft
+    a.style.cssText = 'display:flex;align-items:center;justify-content:center;min-height:44px;margin:6px 0;border-radius:10px;background:#F6C22B;color:#061230;font-weight:700;font-size:14px;text-decoration:none';
+    const box = document.getElementById('etelai-msgs');
+    if (box) box.appendChild(a);
+  };
 
   // ---- COMING SOON switch --------------------------------------------------
   // true  = every Etel page shows the ETEL AI bubble with a "Soon" tag; tapping it opens a
@@ -31,17 +54,6 @@
   //         ?etelai=live to the address.)
   const COMING_SOON = true;
   const _live = !COMING_SOON || /[?&]etelai=live\b/.test(location.search);
-
-  const _getMember = () => {
-    try {
-      const d = JSON.parse(localStorage.getItem(KEY) || 'null');
-      return d?.member || null;
-    } catch { return null; }
-  };
-  const _getToken = () => {
-    try { return JSON.parse(localStorage.getItem(KEY) || 'null')?.token || null; }
-    catch { return null; }
-  };
 
   let _lastKnownPosition = null; // best-effort, only if the person allows it
   let _micRecognition = null;
@@ -253,11 +265,11 @@
     try {
       const res = await fetch(_api, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: _headers(),
+        credentials: 'include',
         body: JSON.stringify({
           message: text,
           project: _project,
-          token: _getToken(),
           history: history.slice(-10), // used server-side only for signed-out visitors
           pickup_lat: _lastKnownPosition?.lat,
           pickup_lng: _lastKnownPosition?.lng,
@@ -284,13 +296,13 @@
   // assistant picks up where they left off - on any device, any Etel
   // page - instead of greeting them as a stranger every time.
   const restoreHistory = async () => {
-    const token = _getToken();
-    if (!token) return false;
+    if (!_member) return false;
     try {
       const res  = await fetch(_api + '?action=history', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, project: _project }),
+        headers: _headers(),
+        credentials: 'include',
+        body: JSON.stringify({ project: _project }),
       });
       const data = await res.json();
       if (data.ok && data.data.messages && data.data.messages.length) {
@@ -312,7 +324,6 @@
     if (!panel) {
       panel = document.createElement('div');
       panel.id = 'etelai-panel';
-      const member = _getMember();
       panel.innerHTML = `
         <button class="etelai-close" onclick="document.getElementById('etelai-panel').classList.remove('open')">✕</button>
         <button id="etelai-clear" title="Start a fresh chat">🗑️</button>
@@ -332,17 +343,25 @@
       });
       panel.classList.add('open');
 
+      if (!await _whoAmI()) {
+        // This browser or page cannot reach ETEL AI: no half-working chat.
+        document.getElementById('etelai-inputrow').style.display = 'none';
+        document.getElementById('etelai-clear').style.display = 'none';
+        addMsg('sys', _am() ? 'ETEL AI እዚህ ገጽ ውስጥ መክፈት አይችልም።' : 'ETEL AI cannot open inside this page.');   // Amharic draft
+        _openLink();
+        return;
+      }
       const restored = await restoreHistory();
       if (!restored) showFreshGreeting();
+      if (!_member) _openLink();
       return;
     }
     panel.classList.toggle('open');
   };
 
   function showFreshGreeting() {
-    const member = _getMember();
-    const greeting = member
-      ? `Welcome back, ${member.full_name?.split(' ')[0] || 'there'}! I'm ETEL AI — I remember our conversations, so just pick up where we left off. Tip: say "remember ..." and I'll keep it in mind for next time.`
+    const greeting = _member
+      ? `Welcome back, ${_member.first_name || 'there'}! I'm ETEL AI — I remember our conversations, so just pick up where we left off. Tip: say "remember ..." and I'll keep it in mind for next time.`
       : `Hi! I'm ETEL AI. Sign in with Etel-ID for personalized help that remembers you — or just ask me a question.`;
     addMsg('sys', greeting);
   }
@@ -353,13 +372,13 @@
   // always showing the old conversation with no way to clear it.
   async function clearChat() {
     if (!confirm('Start a fresh chat? This clears your saved conversation history (not things you asked ETEL AI to remember).')) return;
-    const token = _getToken();
-    if (token) {
+    if (_member) {
       try {
         await fetch(_api, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'clear_history', token, project: _project }),
+          headers: _headers(),
+          credentials: 'include',
+          body: JSON.stringify({ action: 'clear_history', project: _project }),
         });
       } catch { /* clear the visible chat regardless of network hiccups */ }
     }

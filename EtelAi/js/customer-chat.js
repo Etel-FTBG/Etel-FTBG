@@ -25,9 +25,9 @@ function addMsg(role, text) {
 }
 
 async function restoreHistory() {
-  const token = etelaiGetToken();
-  if (!token) return false;
-  const res = await etelaiApi('chat.php?action=history', { token, project: 'customer-page' });
+  await etelaiReady;
+  if (!etelaiGetMember()) return false;
+  const res = await etelaiApi('chat.php?action=history', { project: 'customer-page' });
   if (res.ok && res.data.messages?.length) {
     for (const m of res.data.messages) {
       addMsg(m.role === 'user' ? 'user' : 'ai', m.content);
@@ -53,7 +53,6 @@ async function send() {
   const res = await etelaiApi('chat.php', {
     message: text,
     project: 'customer-page',
-    token: etelaiGetToken(),
     history: history.slice(-10),
     pickup_lat: lastKnownPosition?.lat,
     pickup_lng: lastKnownPosition?.lng,
@@ -78,6 +77,7 @@ function initMemberChip() {
 }
 
 (async function init() {
+  await etelaiReady;
   initMemberChip();
   tryGetLocation();
   document.getElementById('send-btn').onclick = send;

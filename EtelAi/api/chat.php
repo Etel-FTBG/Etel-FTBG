@@ -17,6 +17,7 @@ unset($_SERVER['HTTP_X_ETEL_SERVICE_KEY']); // this address is never called by a
 try { $___s = __DIR__ . '/../../EtelGroup/php/coming_soon.php'; if (is_file($___s)) { require_once $___s; etel_soon_guard_json($action, array('ping', 'health')); } } catch (Exception $e) {} catch (Throwable $e) {}
 require_once __DIR__ . '/memory.php';
 require_once __DIR__ . '/lib/ai.php';
+require_once __DIR__ . '/lib/session.php';
 
 define('OLLAMA_URL', getenv('OLLAMA_URL') ?: 'http://127.0.0.1:11434');
 define('ETELAI_MAX_BODY', 250000);
@@ -37,16 +38,18 @@ function etelai_in($body, $key) {
     return is_string($v) ? $v : '';
 }
 $action = etelai_in($body, 'action') !== '' ? etelai_in($body, 'action') : 'chat';
-$token  = etelai_in($body, 'token');
-if ($token === '' && isset($_SERVER['HTTP_X_ETEL_TOKEN'])) $token = (string) $_SERVER['HTTP_X_ETEL_TOKEN'];
-
 // Only these page names are used; anything else counts as the ETEL AI page.
 $project = etelai_in($body, 'project');
 if (!in_array($project, array('etel-ai', 'etel-os', 'customer-page', 'delivery', 'ride', 'gebeya', 'pay', 'taxi', 'madeya', 'track', 'etel-group', 'etel-id'), true)) {
     $project = 'etel-ai';
 }
 
-$member   = etelai_member_from_token($token);
+// Reading is open to a GET. Everything that changes something must be a POST.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && !in_array($action, array('history', 'list_conversations', 'list_providers'), true)) {
+    err('Unknown request.', 405);
+}
+$member   = etelai_current_member();
+$token    = etelai_cookie_value(ETELAI_COOKIE); // hidden from the AI if it ever shows up in a text
 $memberId = $member ? (int) $member['member_id'] : 0;
 
 // ---- action=list_providers: safe fields only (no keys, no base URLs) so
@@ -240,9 +243,8 @@ $toolExtra = array();
 if ($member) {
     $toolsForThisCall = etelai_agent_tools();
     $toolExtra = array(
-        'etel_sso_token' => $token,
-        'pickup_lat'     => isset($body['pickup_lat']) ? floatval($body['pickup_lat']) : null,
-        'pickup_lng'     => isset($body['pickup_lng']) ? floatval($body['pickup_lng']) : null,
+        'pickup_lat' => isset($body['pickup_lat']) ? floatval($body['pickup_lat']) : null,
+        'pickup_lng' => isset($body['pickup_lng']) ? floatval($body['pickup_lng']) : null,
     );
 }
 

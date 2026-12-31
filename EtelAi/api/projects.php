@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 require_once __DIR__ . '/secrets.php';
 require_once __DIR__ . '/lib/core.php';
 etelai_catch_all();
-require_once __DIR__ . '/admin-check.php'; // reuses etelai_verify_admin_token's DB pattern, not its admin-only check
+require_once __DIR__ . '/lib/session.php';
 
 try {
     $pdo = new PDO(
@@ -55,18 +55,11 @@ function etelai_projects_ensure_table($pdo) {
     );
 }
 
-// Any real signed-in member (not admin-only) - verifies the session
-// token against Etelid_sessions the same way admin-check.php does,
-// just without the phone/role check afterward.
-function etelai_verify_member_token($pdo, $token) {
-    if ($token === '') return null;
-    $stmt = $pdo->prepare(
-        'SELECT m.id FROM ' . DB_PREFIX . 'etelid_sessions s
-         JOIN ' . DB_PREFIX . 'etelid_members m ON m.id = s.member_id
-         WHERE s.token = ? AND s.expires_at > NOW() LIMIT 1'
-    );
-    $stmt->execute(array($token));
-    return $stmt->fetch(PDO::FETCH_ASSOC);
+// Any signed-in member (not admin-only). Changes need the check value too.
+function etelai_project_member() {
+    $m = etelai_current_member();
+    if (!$m) etelai_fail('Unauthorized - please sign in again', 401);
+    return array('id' => (int) $m['member_id']);
 }
 
 etelai_projects_ensure_table($pdo);
@@ -74,13 +67,7 @@ $tbl = etelai_projects_tbl();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $action = isset($_GET['action']) ? $_GET['action'] : 'list';
-    $token  = isset($_GET['token']) ? (string) $_GET['token'] : '';
-    $member = etelai_verify_member_token($pdo, $token);
-    if (!$member) {
-        http_response_code(401);
-        echo json_encode(array('ok' => false, 'error' => 'Unauthorized - please sign in again'));
-        exit;
-    }
+    $member = etelai_project_member();
 
     if ($action === 'list') {
         $stmt = $pdo->prepare("SELECT id, name, instructions, created_at, updated_at FROM {$tbl} WHERE member_id = ? ORDER BY updated_at DESC");
@@ -98,13 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 $body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body)) $body = array();
 
-$token  = isset($body['token']) ? (string) $body['token'] : '';
-$member = etelai_verify_member_token($pdo, $token);
-if (!$member) {
-    http_response_code(401);
-    echo json_encode(array('ok' => false, 'error' => 'Unauthorized - please sign in again'));
-    exit;
-}
+$member = etelai_project_member();
 
 $action = isset($body['action']) ? $body['action'] : '';
 

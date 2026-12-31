@@ -1,71 +1,79 @@
-/* ============================================================
-   ETEL AI — login.html logic
-   Talks directly to api/etel-os.php's existing `login` action
-   (phone+password against Etelid_etelid_members, same DB the rest
-   of EtelAI already reads). On success it writes localStorage in
-   EXACTLY the shape core.js already expects ({token, member}) under
-   the same 'etel_sso' key Delivery/Ride's Auth.save() writes - so
-   every existing page (admin.html, the customer widget) picks it up
-   with zero changes on their end.
-   ============================================================ */
+/* ETEL AI - the sign-in page. Sign in happens in EtelID; this page only brings the answer
+   to our server. EtelID returns a one-time code in the #fragment, which is wiped at once. */
+(function () {
+  'use strict';
+  var got = null, csrf = '';
+  var h = location.hash || '';
+  if (h.indexOf('etelid_code=') > -1) {
+    var p = new URLSearchParams(h.slice(1));
+    got = { code: p.get('etelid_code') || '', state: p.get('etelid_state') || '' };
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* keep going */ }
+  }
+  function el(id) { return document.getElementById(id); }
+  function show(id, on) { el(id).hidden = !on; }
+  function problem(text) { el('problem').textContent = (lang() === 'am' && AM[text]) || text; show('problem', !!text); }
 
-function loginRedirectTarget() {
-  const params = new URLSearchParams(window.location.search);
-  const target = params.get('redirect');
-  // Only two known destinations - anything else falls back to the
-  // customer page rather than trusting an arbitrary redirect value.
-  return target === 'admin' ? 'admin.html' : 'index.html';
-}
-
-function showLoginError(msg) {
-  const el = document.getElementById('login-error');
-  el.textContent = msg;
-  el.style.display = 'block';
-}
-
-(function init() {
-  // Already signed in? Skip the form entirely.
-  if (etelaiGetToken()) {
-    window.location.href = loginRedirectTarget();
-    return;
+  // English or Amharic. The same choice as the other ETEL apps (key etel_lang).
+  var AM = {
+    'No signal. Please try again.': 'ኔትወርክ የለም። እባክዎ እንደገና ይሞክሩ።',
+    'Could not sign you in. Please try again.': 'ማስገባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።'
+  };
+  function lang() { try { return localStorage.getItem('etel_lang') === 'am' ? 'am' : 'en'; } catch (e) { return 'en'; } }
+  function words() {
+    var am = lang() === 'am';
+    document.documentElement.lang = am ? 'am' : 'en';
+    document.querySelectorAll('[data-am]').forEach(function (n) {
+      if (!n.dataset.en) n.dataset.en = n.textContent;
+      n.textContent = am ? n.dataset.am : n.dataset.en;
+    });
   }
 
-  const form   = document.getElementById('login-form');
-  const submit = document.getElementById('login-submit');
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    document.getElementById('login-error').style.display = 'none';
-
-    const phone    = document.getElementById('phone').value.trim();
-    const password = document.getElementById('password').value;
-    if (!phone || !password) return;
-
-    submit.disabled = true;
-    submit.textContent = 'Signing in...';
-
-    const res = await etelaiApi('etel-os.php?action=login', {
-      phone, password, project: 'etel-ai',
-    });
-
-    submit.disabled = false;
-    submit.textContent = 'Sign In';
-
-    if (!res.ok) {
-      showLoginError(res.error || 'Sign in failed. Check your phone number and password.');
-      return;
+  async function call(action, body) {
+    var opt = { credentials: 'same-origin' };
+    if (body) {
+      opt.method = 'POST';
+      opt.headers = { 'Content-Type': 'application/json' };
+      if (csrf) opt.headers['X-CSRF'] = csrf;
+      opt.body = JSON.stringify(body);
     }
+    var res = await fetch('api/auth.php?action=' + action, opt);
+    return res.json();
+  }
 
+  async function draw() {
     try {
-      localStorage.setItem('etel_sso', JSON.stringify({
-        token: res.data.token,
-        member: res.data.member,
-      }));
-    } catch (err) {
-      showLoginError('Signed in, but could not save your session locally. Check browser storage settings.');
-      return;
+      var d = await call('me');
+      var inside = !!(d.ok && d.data.signed_in);
+      csrf = inside ? d.data.csrf : '';
+      if (inside) el('who').textContent = d.data.member.full_name;
+      show('signed-in', inside);
+      show('signed-out', !inside);
+    } catch (e) {
+      show('signed-out', true);
+      problem('No signal. Please try again.');
     }
+    show('wait', false);
+  }
 
-    window.location.href = loginRedirectTarget();
-  });
+  async function leave(action) {
+    try { await call(action, {}); } catch (e) { problem('No signal. Please try again.'); return; }
+    try { localStorage.removeItem('etelai_member'); } catch (e) { /* nothing kept */ }
+    draw();
+  }
+
+  async function start() {
+    words();
+    el('go').onclick = function () { location.href = 'api/auth.php?action=start'; };
+    el('out').onclick = function () { leave('logout'); };
+    el('out-all').onclick = function () { leave('logout_all'); };
+    if (got) {
+      try {
+        var d = await call('redeem', got);
+        if (d.ok) { location.replace('index.html'); return; }
+        problem(d.error || 'Could not sign you in. Please try again.');
+      } catch (e) { problem('No signal. Please try again.'); }
+    }
+    draw();
+  }
+  start();
 })();

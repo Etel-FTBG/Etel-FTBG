@@ -250,7 +250,7 @@ function egToggleWishlist(id, btn) {
 <!-- Admin Health Monitor -- activates only when eg_admin_token present in localStorage -->
 <script src="<?= View::url('/health-monitor.js') ?>?v=1" defer></script>
 <!-- ETEL AI -- cross-company assistant widget -->
-<script src="/EtelAi/etel-ai-widget.js" data-project="gebeya"></script>
+<script src="/EtelAi/etel-ai-widget.js?v=2" data-project="gebeya"></script>
 <script src="/delivery/js/etel-apps.js?v=3" data-app="gebeya" defer></script>
 <script src="/delivery/js/etel-langs.js?v=16" data-lang-url="<?= View::url('/lang/') ?>" data-old=".eg-lang"></script>
 </body>
