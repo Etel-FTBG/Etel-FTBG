@@ -9,7 +9,7 @@ import { leftText, ringTurn } from './rideLogic';
 
 // The small parts of the native Driver: the ONE gold button, the quiet button, an amount of money, a blue link, the countdown ring.
 export type Icon = keyof typeof Ionicons.glyphMap;
-interface BtnProps { icon?: Icon; label: string; onPress: () => void; busy?: boolean; off?: boolean }
+interface BtnProps { icon?: Icon; label: string; onPress: () => void; busy?: boolean; off?: boolean; n?: number } // n = a number on it (new messages)
 
 export function Gold({ icon, label, onPress, busy, off }: BtnProps) {
   const { p } = useTheme();
@@ -29,11 +29,12 @@ export function Quiet({ icon, label, onPress, busy }: BtnProps) {
     </Pressable>
   );
 }
-export function Act({ icon, label, onPress, off }: BtnProps) {
+export function Act({ icon, label, onPress, off, n }: BtnProps) {
   const { p } = useTheme();
   return (
     <Pressable onPress={onPress} disabled={off} accessibilityRole="button" style={[styles.act, { borderColor: p.border }, off && styles.dim]}>
       <Ionicons name={icon as Icon} size={20} color={p.text} />
+      {n ? <Text style={[styles.actN, { backgroundColor: p.blue }]}>{n > 9 ? '9+' : String(n)}</Text> : null}
       <Text style={[styles.actT, { color: p.text }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
@@ -88,6 +89,7 @@ const styles = StyleSheet.create({
   off: { opacity: 0.55 },
   act: { flex: 1, minHeight: 56, borderWidth: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4 },
   actT: { fontSize: 13, lineHeight: 20, fontFamily: font.regular },
+  actN: { position: 'absolute', top: 4, left: '56%', minWidth: 20, borderRadius: 10, paddingHorizontal: 4, overflow: 'hidden', textAlign: 'center', color: '#FFFFFF', fontSize: 13, lineHeight: 20, fontFamily: font.bold },
   dim: { opacity: 0.45 },
   btnT: { fontSize: 16, lineHeight: 24, fontFamily: font.bold },
   big: { fontSize: 32, lineHeight: 44, fontFamily: font.bold, borderRadius: 10, paddingHorizontal: 10, overflow: 'hidden', alignSelf: 'flex-start', marginTop: 2 },

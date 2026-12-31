@@ -18,8 +18,8 @@ import { askPerm } from '../permissions/permissions';
 import { success } from '../utils/haptics';
 import { NearbyRideRequest } from '../types/ride';
 import { goOfflineOnce, goOnlineOnce } from '../driver/homeActions';
-import { birr, busyNames, moneyPage, MoneyPageKey, WebPage } from '../driver/homeLogic';
-import { askPrice, awayFrom, MapApp, mapUrl } from '../driver/rideLogic';
+import { birr, busyNames, MoneyPageKey, nativePage, NativePage, WebPage } from '../driver/homeLogic';
+import { askPrice, awayFrom, firstName, MapApp, mapUrl } from '../driver/rideLogic';
 import { nativeDriver } from '../driver/nativeDriver';
 import { placeName } from '../driver/tripLogic';
 import { useRideFlow } from '../driver/useRideFlow';
@@ -30,6 +30,16 @@ import HomeMap, { MapTarget, MapWay } from '../driver/HomeMap';
 import HomeSheet from '../driver/HomeSheet';
 import HomeTop from '../driver/HomeTop';
 import MoneyPage from '../driver/MoneyPage';
+import ChatsPage from '../driver/ChatsPage';
+import CodePage from '../driver/CodePage';
+import GroupPage from '../driver/GroupPage';
+import OffersPage from '../driver/OffersPage';
+import RideChat from '../driver/RideChat';
+import { hailOnce } from '../driver/offerActions';
+import { badge, offerCount, Pull } from '../driver/offersLogic';
+import { useLoad } from '../driver/useMoney';
+import { useEvery, useGroupTag, useUnread } from '../driver/useOffers';
+import { boot } from '../api/client';
 import PickupSheet from '../driver/PickupSheet';
 import RequestSheet from '../driver/RequestSheet';
 import RideTop from '../driver/RideTop';
@@ -69,18 +79,20 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
   const [target, setTarget] = useState<MapTarget | null>(null);
   const [sheetH, setSheetH] = useState(320);
 
-  // The Money tab lies over the map. n: "Pay now" opens it again on its page.
-  const [money, setMoney] = useState<{ page: MoneyPageKey; n: number } | null>(null);
-  const [paying, setPaying] = useState(false); // money is being sent, or a payment page is open
-  const moneyBack = useRef(() => false);
+  // Offers, Money, Chats and the driver code lie over the map. n: "Pay now" opens Money again on its page.
+  const [over, setOver] = useState<(NativePage & { n: number }) | null>(null);
+  const [paying, setPaying] = useState(false); // money is being sent, a payment page or a question is open
+  const [inside, setInside] = useState<'chat' | 'group' | null>(null); // in a trip: over the trip
+  const pageBack = useRef(() => false);
   const closeRide = useRef(() => {});
-  const openMoney = useCallback((page: MoneyPageKey) => setMoney((was) => ({ page, n: (was?.n || 0) + 1 })), []);
+  const openOver = useCallback((to: NativePage) => { pageBack.current = () => false; setOver((was) => ({ ...to, n: (was?.n || 0) + 1 })); }, []);
+  const openWeb = useCallback((page: WebPage) => navigation.navigate('WebApp', { appKey: 'driver', skipSetup: true, page }), [navigation]);
   const openPage = useCallback((page: WebPage) => {
-    const own = moneyPage(page);
-    if (!own) return navigation.navigate('WebApp', { appKey: 'driver', skipSetup: true, page });
+    const own = nativePage(page);
+    if (!own) return openWeb(page);
     closeRide.current(); // "Pay now" on a ride that needs a payment first
-    openMoney(own);
-  }, [navigation, openMoney]);
+    openOver(own);
+  }, [openWeb, openOver]);
 
   // The web Driver page must not run beside the native Driver.
   useEffect(() => {
@@ -101,9 +113,13 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
     flow.openFrom(open, want);
   }, [open, want, navigation]);
   const back = () => {
+    if (inside) {
+      if (!paying) setInside(null);
+      return true;
+    }
     if (own.back() || flow.back()) return true;
-    if (!money || flow.view !== 'home') return false;
-    if (!moneyBack.current()) setMoney(null);
+    if (!over || flow.view !== 'home') return false;
+    if (!paying || over.tab === 'money') { if (!pageBack.current()) setOver(null); }
     return true;
   };
   const backRef = useRef(back);
@@ -167,9 +183,10 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
   const driving = flow.view === 'trip';
   const goal = !trip ? null : driving ? spot(trip.dropoff_lat, trip.dropoff_lng) : flow.view === 'pay' ? null : spot(trip.pickup_lat, trip.pickup_lng);
   const goalName = driving ? placeName(trip?.dropoff_address) || (goal ? t('Drop-off') : t('Trip without a drop-off')) : trip?.pickup_address || t('Pickup');
-  const openMap = (app: MapApp) => {
-    if (goal) Linking.openURL(mapUrl(app, goal.lat, goal.lng, goalName)).catch(() => Alert.alert('Could not open the map app', 'Choose another map app.'));
+  const navigate = (app: MapApp, lat: number, lng: number, name: string) => {
+    Linking.openURL(mapUrl(app, lat, lng, name)).catch(() => Alert.alert('Could not open the map app', 'Choose another map app.'));
   };
+  const openMap = (app: MapApp) => { if (goal) navigate(app, goal.lat, goal.lng, goalName); };
   const [mapApp, setMapApp] = useState('');
   useEffect(() => { SecureStore.getItemAsync(MAP_APP_KEY).then((v) => setMapApp(v || '')).catch(() => {}); }, []);
   const pickMap = (app: MapApp, always: boolean) => {
@@ -214,7 +231,15 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
   const inTrip = flow.view !== 'home';
   const picking = flow.view === 'pickup' || flow.view === 'pin';
   const asked = !inTrip && (!!flow.req || !!flow.gone || !!own.done);
-  useEffect(() => { if (inTrip && !paying) setMoney(null); }, [inTrip, paying]);
+  useEffect(() => { if (inTrip && !paying) setOver(null); }, [inTrip, paying]);
+  useEffect(() => { if (!inTrip) setInside(null); }, [inTrip]);
+  const user = session?.id || 0;
+  const pull = useLoad<Pull>(user, 'offers', () => boot<Pull>('driver_get_pull_requests', {}));
+  useEvery(pull.reload, over?.tab === 'offers' ? 10000 : 30000, shown && !inTrip && (data.state === 'online' || over?.tab === 'offers'));
+  const tag = useGroupTag(Number(flow.req?.id || (picking && trip?.id) || 0));
+  const unread = useUnread(Number(trip?.id) || 0, shown && inTrip && inside !== 'chat');
+  const page = { top, hidden: asked || inTrip };
+  const group = { user, shown, onBusy: setPaying, onNavigate: (lat: number, lng: number, name: string) => navigate((mapApp || 'google') as MapApp, lat, lng, name), onPost: () => openWeb('group') };
   const away = goal ? awayFrom(data.place, goal.lat, goal.lng) : null;
   const noNet = driving && !net;
   let way: MapWay | null = null;
@@ -237,17 +262,22 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
         <View onLayout={(e) => setSheetH(Math.round(e.nativeEvent.layout.height))} style={[styles.sheet, { backgroundColor: p.surface, maxHeight: Math.round(inTrip ? height - top - (noNet ? 236 : 140) : height * (asked ? 0.84 : 0.68)) }]}>
           <View style={[styles.grab, { backgroundColor: p.border }]} />
           <ScrollView style={styles.scroll} contentContainerStyle={[styles.pad, (picking || asked) && { paddingBottom: Math.max(insets.bottom, 14) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            {picking && trip ? <PickupSheet flow={flow} ride={trip} away={away} onCall={call} onChat={() => openPage('ridechat')} />
-              : inTrip && trip ? <TripSheet trip={own} flow={flow} ride={trip} at={data.rideAt} onCall={call} onChat={() => openPage('ridechat')} onGroup={() => openPage('group')} />
+            {picking && trip ? <PickupSheet flow={flow} ride={trip} away={away} onCall={call} onChat={() => setInside('chat')} unread={unread} onGroup={tag ? () => setInside('group') : undefined} />
+              : inTrip && trip ? <TripSheet trip={own} flow={flow} ride={trip} at={data.rideAt} onCall={call} onChat={() => setInside('chat')} unread={unread} onGroup={() => setInside('group')} />
               : own.done ? <TripDone trip={own} />
-              : asked ? <RequestSheet flow={flow} at={data.ridesAt} vehicle={data.driver?.vehicle_type} onPage={openPage} />
+              : asked ? <RequestSheet flow={flow} at={data.ridesAt} vehicle={data.driver?.vehicle_type} group={tag} onPage={openPage} />
               : <HomeSheet data={{ ...data, rides: flow.rides }} busy={busy} onOnline={goOnline} onOffline={goOffline} onAreas={() => setAreas(true)} onAllow={allow} onRetry={refresh} onRide={flow.show} onPage={openPage} />}
           </ScrollView>
           {inTrip && !picking ? <View style={[styles.foot, { paddingBottom: Math.max(insets.bottom, 14) }]}><TripFoot trip={own} /></View> : null}
         </View>
-        {money ? <MoneyPage key={money.n} user={session?.id || 0} debt={data.debt} start={money.page} top={top} hidden={asked || inTrip} onBusy={setPaying} onChanged={refresh} back={moneyBack} /> : null}
+        {over?.tab === 'money' ? <MoneyPage key={over.n} user={user} debt={data.debt} start={over.page as MoneyPageKey} {...page} onBusy={setPaying} onChanged={refresh} back={pageBack} /> : null}
+        {over?.tab === 'offers' ? <OffersPage key={over.n} {...page} {...group} start={over.page as 'list' | 'group'} pull={pull} taking={flow.busy === 'accept'} onTake={flow.takeOffer} onPay={() => openPage('topup')} back={pageBack} /> : null}
+        {over?.tab === 'chats' ? <ChatsPage key={over.n} {...page} user={user} onSupport={() => navigation.navigate('Support')} back={pageBack} /> : null}
+        {over?.tab === 'home' ? <CodePage key={over.n} {...page} code={data.code} place={data.place} linking={flow.busy === 'accept'} onLink={(h, failed) => flow.own(() => hailOnce(h), failed)} onPay={() => openPage('topup')} onBack={() => setOver(null)} /> : null}
+        {inTrip && trip && inside === 'chat' ? <RideChat key={trip.id} ride={Number(trip.id)} name={firstName(trip.passenger_name, t('Rider'))} top={top} shown={shown} onBack={() => setInside(null)} onSos={askSos} /> : null}
+        {inTrip && inside === 'group' ? <GroupPage top={top} hidden={false} {...group} onBack={() => { if (!paying) setInside(null); }} onSos={askSos} /> : null}
       </View>
-      {inTrip || asked ? null : <DriverTabs now={money ? 'money' : 'home'} onTab={(tab) => { if (paying) return; if (tab === 'money') openMoney('week'); else setMoney(null); }} onPage={(page) => { if (!paying) openPage(page); }} />}
+      {inTrip || asked ? null : <DriverTabs now={over?.tab || 'home'} offers={badge(offerCount(pull.data))} onTab={(tab) => { if (paying || flow.busy) return; if (tab === 'home') setOver(null); else openOver({ tab, page: tab === 'money' ? 'week' : 'list' }); }} onPage={(page) => { if (!paying) openPage(page); }} />}
       {menu ? <DriverMenu items={items} onClose={() => setMenu(false)} /> : null}
       {maps ? <MapChoice now={mapApp} onPick={pickMap} onClose={() => setMaps(false)} /> : null}
       {areas ? <BusyAreas areas={data.areas} surge={data.surge} onClose={() => setAreas(false)} onShow={(a) => setTarget((was) => ({ at: { lat: a.lat, lng: a.lng }, n: (was?.n || 0) + 1 }))} /> : null}
