@@ -366,6 +366,20 @@ function etel_package_create($pdo, $user, $in) {
             $pdo->commit();
         } catch (Exception $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
 
+        // The courier's share, the same as for a shop order (delivery_order_core.php): the company keeps dfee_company_pct (Admin > Delivery fees, default 40),
+        // the courier gets the rest (60). Saved on the order now, so a later change of the settings never rewrites it. Follows the same switch as shop orders
+        // (dfee_enabled): with it off nothing is saved and the courier gets the full price, as before. The customer's tip is added on top later.
+        try {
+            require_once __DIR__ . '/delivery_fees.php';
+            $dg = etel_dfee_settings($pdo);
+            if (!empty($dg['enabled']) && $price > 0) {
+                $sp = etel_dfee_split($price, $dg['company_pct']);
+                etel_ensure_order_pay_columns($pdo);
+                $pdo->prepare('UPDATE orders SET courier_pay = ?, courier_pay_note = ? WHERE id = ?')->execute(array(
+                    $sp['courier'], 'Package fee ' . $sp['fee'] . ' ETB: courier ' . (100 - $dg['company_pct']) . '% = ' . $sp['courier'] . ', company ' . $dg['company_pct'] . '% = ' . $sp['company'], $order_id));
+            }
+        } catch (Exception $e) { error_log('[ETEL] package courier share for order ' . $order_id . ': ' . $e->getMessage()); }
+
         if ($method !== 'chapa') {   // Chapa packages wait for a verified payment, like shop orders (chapa_settle dispatches them)
             require_once __DIR__ . '/order_dispatch.php';
             etel_dispatch_order($pdo, $order_id);

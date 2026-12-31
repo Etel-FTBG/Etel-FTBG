@@ -2085,3 +2085,11 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Tests: `EtelId/tests/premium_a3_unit.php` (CI) and `EtelId/tests/ui_premium_a3.js` (by hand). The browser test fails on the old code (all ten dialogs show) and passes now.
 - Not tested: the live site, a real phone, a real WordPress render (the test builds the page from the stylesheets the head loads).
 - Also found: the live site answers 404 for three icon files (`etelid-apple-touch-icon.png`, `etelid-icon-192.png`, `etelid-icon-512.png`) that exist in the repo.
+
+## Courier pay for packages = the same 60% as food (31 Dec 2026)
+- Dagi chose "Same 60% for both". Before: a food order saved the courier's share (100 minus the company percent, live 60) when it was placed; a package saved none, and the courier got 100% of the package price (the courier-pay engine needs a shop pin, packages have none).
+- Now: `api/lib/package_orders.php` (`etel_package_create`) saves `orders.courier_pay` and a note for every new package, from the same percent (Admin > Delivery fees > company share) and the same switch (`dfee_enabled`) as food. Old package orders are not changed. The tip is still 100% the courier's.
+- Upload ONE server file: `api/lib/package_orders.php`. No app file changes.
+- Test first: `tests/package_courier_share_smoke.py` (10 checks, in `run_integration.sh`) and `tests/ci/check_package_courier_share.py`.
+- Open: Admin > Courier pay (`courier_pay_*`) does not drive new orders any more; remove it or make it the real price list (Dagi to decide). Package prices (customer side) are in Admin > Package rates and are not changed.
+
