@@ -40,15 +40,24 @@ class EtelID_Phone_Verify {
         return '' !== $v && 0 !== strpos( $v, '0000-00-00' );
     }
 
-    /** Ways a code can reach the phone number itself, as configured on this site: array of 'sms' / 'whatsapp'. */
+    /** A real key, not an empty one and not a placeholder copied from the setup notes (CHANGE_ME, your_at_api_key, xxx ...). */
+    public static function real_key( $v ) {
+        if ( ! is_string( $v ) ) return false;
+        $v = trim( $v );
+        if ( strlen( $v ) < 6 ) return false;
+        return ! preg_match( '/^(change[_ -]?me|your[_ -]|xxx|todo|placeholder|test$|sandbox$)/i', $v );
+    }
+
+    /** Ways a code can reach the phone number itself, as configured on this site: array of 'sms' / 'whatsapp'.
+     *  Only REAL keys count: a placeholder in wp-config.php used to switch phone verification on with no way to send a code, which locked members out. */
     public static function channels() {
         $out = array();
         $at = defined( 'ETELID_AT_API_KEY' ) ? ETELID_AT_API_KEY : getenv( 'ETELID_AT_API_KEY' );
         $sm = defined( 'ETELID_SMSET_API_KEY' ) ? ETELID_SMSET_API_KEY : getenv( 'ETELID_SMSET_API_KEY' );
-        if ( $at || ( $sm && 'CHANGE_ME' !== $sm ) ) $out[] = 'sms';
+        if ( self::real_key( $at ) || self::real_key( $sm ) ) $out[] = 'sms';
         $wt = defined( 'ETELID_WA_ACCESS_TOKEN' ) ? ETELID_WA_ACCESS_TOKEN : getenv( 'ETELID_WA_ACCESS_TOKEN' );
         $wp = defined( 'ETELID_WA_PHONE_ID' )     ? ETELID_WA_PHONE_ID     : getenv( 'ETELID_WA_PHONE_ID' );
-        if ( $wt && $wp ) $out[] = 'whatsapp';
+        if ( self::real_key( $wt ) && self::real_key( (string) $wp ) ) $out[] = 'whatsapp';
         return $out;
     }
 
