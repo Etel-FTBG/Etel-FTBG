@@ -32,7 +32,7 @@ export default function Page({ top, hidden, title, sub, onBack, onSos, onRefresh
         </View>
         {sub ? <Text style={[parts.sub, styles.pad, { color: p.textSecondary }]}>{sub}</Text> : null}
         {own ? children : (
-          <ScrollView key={name} contentContainerStyle={[styles.pad, styles.body]} keyboardShouldPersistTaps="handled" refreshControl={onRefresh ? <RefreshControl refreshing={false} onRefresh={onRefresh} tintColor={p.gold} /> : undefined}>{children}</ScrollView>
+          <ScrollView key={name} style={parts.flex} contentContainerStyle={[styles.pad, styles.body]} keyboardShouldPersistTaps="handled" refreshControl={onRefresh ? <RefreshControl refreshing={false} onRefresh={onRefresh} tintColor={p.gold} /> : undefined}>{children}</ScrollView>
         )}
       </KeyboardAvoidingView>
     </View>
