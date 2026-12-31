@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text, useLanguage } from '../i18n';
 import { font } from '../theme/fonts';
 import { useTheme } from '../theme/ThemeContext';
-import { birr, debtView, hoursText, ratingText, WebPage } from './homeLogic';
+import { birr, Debt, debtView, hoursText, ratingText, WebPage } from './homeLogic';
 import { Gold, Money, Quiet } from './Bits';
 import { askPrice } from './rideLogic';
 import type { HomeData } from './useDriverHome';
@@ -22,10 +22,11 @@ export interface HomeSheetProps {
   onPage: (page: WebPage) => void;
 }
 
-function DebtCard({ data, onPay }: { data: HomeData; onPay: () => void }) {
+// What the driver owes Etel. Without onPay (the Money tab over the limit) the words and the button stand above and below it.
+export function DebtCard({ debt, onPay }: { debt: Debt | null; onPay?: () => void }) {
   const { p } = useTheme();
   const { t, lang } = useLanguage();
-  const d = debtView(data.debt);
+  const d = debtView(debt);
   if (!d) return null;
   const colour = d.level === 'blocked' ? p.danger : d.level === 'warn' ? p.warnText : p.goldFill;
   const line = d.level === 'blocked' ? t('Cash trips are paused. Pay to take cash trips again. Wallet trips still come.')
@@ -42,14 +43,14 @@ function DebtCard({ data, onPay }: { data: HomeData; onPay: () => void }) {
       <View style={[styles.track, { backgroundColor: p.surfaceAlt }]}>
         <View style={[styles.fill, { width: `${Math.round(d.part * 100)}%`, backgroundColor: colour }]} />
       </View>
-      <View style={styles.between}>
+      {onPay ? <View style={styles.between}>
         <Text style={[styles.small, { color: p.textSecondary }]}>{line}</Text>
         {d.pay ? (
           <Pressable onPress={onPay} accessibilityRole="button" style={styles.link}>
             <Text style={[styles.linkT, { color: p.blueText }]}>Pay now</Text>
           </Pressable>
         ) : null}
-      </View>
+      </View> : <View style={styles.end} />}
     </View>
   );
 }
@@ -118,7 +119,7 @@ export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, on
           <Chip icon="flame-outline" label="Busy areas" onPress={onAreas} />
           <Chip icon="people-outline" label="Post a group trip" onPress={() => onPage('group')} />
         </View>
-        <DebtCard data={data} onPay={() => onPage('topup')} />
+        <DebtCard debt={data.debt} onPay={() => onPage('topup')} />
         <Quiet icon="close" label={busy ? 'Please wait' : 'Go offline'} onPress={onOffline} busy={busy} />
       </View>
     );
@@ -149,7 +150,7 @@ export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, on
           </View>
         ))}
       </View>
-      <DebtCard data={data} onPay={() => onPage('topup')} />
+      <DebtCard debt={data.debt} onPay={() => onPage('topup')} />
       <Gold icon="flash-outline" label={busy ? 'Going online' : 'Go online'} onPress={onOnline} busy={busy} />
     </View>
   );
@@ -186,6 +187,7 @@ const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   owed: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   track: { height: 6, borderRadius: 3, marginTop: 8, overflow: 'hidden' },
+  end: { height: 6 },
   fill: { height: 6, borderRadius: 3 },
   codeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   code: { fontSize: 20, lineHeight: 30, fontFamily: font.bold, letterSpacing: 2 },

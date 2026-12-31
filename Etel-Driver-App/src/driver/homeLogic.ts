@@ -91,10 +91,13 @@ export function hexLook(heat: unknown): { fill: string; line: string; width: num
 export const TABS: { key: string; label: string; icon: string; page: WebPage | null }[] = [
   { key: 'home', label: 'Home', icon: 'home-outline', page: null },
   { key: 'offers', label: 'Offers', icon: 'flash-outline', page: 'pull' },
-  { key: 'money', label: 'Money', icon: 'wallet-outline', page: 'money' },
+  { key: 'money', label: 'Money', icon: 'wallet-outline', page: null },
   { key: 'chats', label: 'Chats', icon: 'chatbox-outline', page: 'chats' },
   { key: 'profile', label: 'Profile', icon: 'person-outline', page: 'profile' },
 ];
+// Pages that are native now: the Money tab opens on this one. null = still a page of the web Driver.
+export type MoneyPageKey = 'week' | 'topup' | 'cashout' | 'statement' | 'tips' | 'fuel';
+export const moneyPage = (page: WebPage): MoneyPageKey | null => (page === 'money' ? 'week' : page === 'topup' ? 'topup' : null);
 
 // The script that opens a page inside the web Driver. The page's own code loads after the first paint, so it waits for it (at most 20 s).
 const PAGES: Record<WebPage, [string, string]> = {
