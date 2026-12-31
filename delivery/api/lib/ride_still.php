@@ -13,6 +13,7 @@ if (!function_exists('etel_ride_still_ensure')) {
 
 define('ETEL_RIDE_STILL_QUIET_MIN', 15);
 define('ETEL_RIDE_GAP_SECONDS', 60);
+define('ETEL_RIDE_HOLE_SECONDS', 15);   // three missed points: noted for the test week report
 
 function etel_ride_still_ensure($pdo) {
     static $done = false;
@@ -132,6 +133,10 @@ function etel_ride_gap_note($pdo, $rideId, $addKm, $sinceReport, $age = 0) {
         $since = $s->fetchColumn();
         if ($since === null || $since === false) $since = $sinceReport;
         $gap = ($addKm > 0 && $since !== null && intval($since) >= ETEL_RIDE_GAP_SECONDS) ? $addKm : 0;
+        if ($addKm > 0 && $since !== null && intval($since) >= ETEL_RIDE_HOLE_SECONDS) {
+            require_once __DIR__ . '/driver_test_week.php';
+            etel_week_hole($pdo, $rideId, $addKm);
+        }
         $pdo->prepare("UPDATE rides SET gap_km = gap_km + ?, last_fix_at = " . $at . " WHERE id = ?")->execute(array($gap, intval($rideId)));
     } catch (Exception $e) { error_log('[ETEL][still] gap: ' . $e->getMessage()); }
 }

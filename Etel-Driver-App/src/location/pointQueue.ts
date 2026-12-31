@@ -108,27 +108,30 @@ export function createPointQueue(kv: KV, opts: { max?: number; perChunk?: number
         if (still > 0) drop(changed, () => true, still);
         await save(changed);
       }),
-    // The oldest points of one trip, at most `limit`. Nothing is removed here.
+    // The oldest points of one trip, at most `limit`, by the time they were taken (the phone may hand over an older one later). Nothing is removed here.
     peek: (limit: number) =>
       locked(async () => {
         await load();
+        const byTime = (points: Point[]) => points.sort((a, b) => a.t - b.t);
         const out: Point[] = [];
         let ride: number | null = null;
         for (const piece of pieces!) {
           for (const p of piece.pts) {
             if (ride === null) ride = p.ride;
-            if (p.ride !== ride || out.length >= limit) return { ride: ride as number, points: out };
+            if (p.ride !== ride || out.length >= limit) return { ride: ride as number, points: byTime(out) };
             out.push(p);
           }
         }
-        return { ride: ride ?? 0, points: out };
+        return { ride: ride ?? 0, points: byTime(out) };
       }),
     // Called only after the server has said OK (or said it will never take them).
-    remove: (ride: number, upTo: number) =>
+    // Exactly these points: an older one may have been saved while they were on their way.
+    remove: (ride: number, sent: Point[]) =>
       locked(async () => {
         await load();
         const changed = new Set<number>();
-        drop(changed, (p) => p.ride === ride && p.t <= upTo);
+        const times = new Set(sent.map((p) => p.t));
+        drop(changed, (p) => p.ride === ride && times.has(p.t));
         await save(changed);
       }),
     size: () =>

@@ -1,11 +1,12 @@
 <?php
 /**
  * driver_location_batch: positions the phone saved and sends later, up to 200 in one call.
- *   { ride_id, sent_at (phone clock, ms), points: [ { id, ts (ms), lat, lng, accuracy, speed, mocked } ] }
- * -> { updated, meter (or null), received, used }
+ *   { ride_id, sent_at (phone clock, ms), points: [ { id, ts (ms), lat, lng, accuracy, speed, mocked } ],
+ *     phone: { got, kept, older } (optional: totals of this trip, only for the test week report) }
+ * -> { updated, meter (or null), received, used, put_back }
  *
- * Points are used in time order. Not used: one already counted, one older than the last used one, one from the future, from before
- * the trip start, or for a trip that is not in progress. The time BETWEEN points is the phone's, but every point is placed inside
+ * Points are used in time order. One older than the last used one only corrects a hole that was joined by a straight line
+ * (etel_meter_fill_late). Not used: one already counted, one from the future, from before the trip start, or for a trip that is not in progress. The time BETWEEN points is the phone's, but every point is placed inside
  * the server's own start..now window, and the trip can never exceed 120 km/h over that window. ASCII only.
  */
 require_once __DIR__ . '/ride_meter.php';
@@ -65,13 +66,18 @@ function etel_location_batch($pdo, $uid, $body) {
     $seen = $s->fetch(PDO::FETCH_ASSOC);
     $prev = ($seen && $seen['secs'] !== null) ? array('lat' => $seen['lat'], 'lng' => $seen['lng'], 't' => $now - intval($seen['secs'])) : null;
 
-    $used = 0; $late = 0; $newest = null; $lastT = null;
+    $used = 0; $late = 0; $putBack = 0; $newest = null; $lastT = null;
     $flags = array('low_accuracy' => false, 'wait_auto_stopped' => false, 'wait_cap_reached' => false);
     foreach ($points as $p) {
         $t = (int) floor($p['ts'] / 1000) + $offset;
         if ($t > $now + 2) continue;                       // from the future
         $p['t'] = $t = min($t, $now);
-        if ($ride && ($t < $started || ($ride['point_at'] !== null && $t <= intval($ride['point_at'])))) continue;
+        if ($ride && $t < $started) continue;
+        if ($ride && $ride['point_at'] !== null && $t <= intval($ride['point_at'])) {
+            try { if (etel_meter_fill_late($pdo, $ride, $p, 0.05 + ($now - $started) * (ETEL_METER_MAX_KMH / 3600.0))) $putBack++; }
+            catch (Exception $e) { error_log('[ETEL][meter] late point: ' . $e->getMessage()); }
+            continue;
+        }
 
         /* The same fake GPS checks as a single report. */
         try {
@@ -116,13 +122,14 @@ function etel_location_batch($pdo, $uid, $body) {
             ->execute(array($newest['lat'], $newest['lng'], $hexQ, $hexR, $uid));
     }
     etel_week_points($pdo, $uid, $used, $late);
+    if ($ride) etel_week_trip($pdo, $ride['id'], isset($body['phone']) ? $body['phone'] : null, $used, $putBack);
     $meter = null;
     if ($ride) {
         try { $meter = etel_meter_answer($pdo, $uid, $ride, $flags); }
         catch (Exception $e) { error_log('[ETEL][meter] answer: ' . $e->getMessage()); }
     }
     etel_meter_unlock($pdo, $uid);
-    return array('updated' => true, 'meter' => $meter, 'received' => count($raw), 'used' => $used);
+    return array('updated' => true, 'meter' => $meter, 'received' => count($raw), 'used' => $used, 'put_back' => $putBack);
 }
 
 }

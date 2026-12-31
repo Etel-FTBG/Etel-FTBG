@@ -12,6 +12,7 @@ if (!function_exists('etel_meter_apply')) {
 
 define('ETEL_METER_MAX_BATCH', 200);
 define('ETEL_METER_MAX_KMH', 120.0);
+define('ETEL_METER_LATE_HOLE', 8);   // seconds between two counted points before a late one may go between them (the phone sends every 5)
 
 function etel_meter_ensure($pdo) {
     static $done = false;
@@ -154,6 +155,44 @@ function etel_meter_apply($pdo, $uid, &$r, $p, $sinceReport, $maxTotalKm = null)
     $pdo->prepare("UPDATE rides SET point_at=? WHERE id=?")->execute(array($t, $r['id']));
     $r['point_at'] = $t;
     return array('low_accuracy' => $lowAccuracy && !$weakCreditable, 'wait_auto_stopped' => $waitAutoStopped, 'wait_cap_reached' => $waitCapReached);
+}
+
+/**
+ * A saved point that reached the server after a newer one was already counted. It changes the trip only where the meter joined a real hole
+ * by a straight line: the line A-B becomes A-point-B, so the trip gets only the extra metres of the real road. The same limits as
+ * etel_meter_apply() for a poor fix, a standing car and 120 km/h. Sent again, it finds its own row and does nothing. True = put in its place.
+ */
+function etel_meter_fill_late($pdo, &$r, $p, $maxTotalKm) {
+    if ($p['mocked'] || ($p['accuracy'] !== null && $p['accuracy'] > 75)) return false;
+    $at = "DATE_SUB(NOW(), INTERVAL " . max(0, time() - intval($p['t'])) . " SECOND)";
+    $side = function ($cmp, $dir) use ($pdo, $r, $at) {
+        $s = $pdo->prepare("SELECT lat, lng, ABS(TIMESTAMPDIFF(SECOND, recorded_at, " . $at . ")) AS secs FROM ride_path_points
+                            WHERE ride_id=? AND recorded_at " . $cmp . " " . $at . " ORDER BY recorded_at " . $dir . ", id " . $dir . " LIMIT 1");
+        $s->execute(array($r['id']));
+        return $s->fetch(PDO::FETCH_ASSOC);
+    };
+    $a = $side('<=', 'DESC');
+    $b = $a ? $side('>', 'ASC') : false;
+    if (!$a || !$b) return false;
+    $ta = intval($a['secs']); $tb = intval($b['secs']);
+    if ($ta + $tb < ETEL_METER_LATE_HOLE || $ta < 3 || $tb < 3) return false;
+    $da = rides_haversine_km(floatval($a['lat']), floatval($a['lng']), $p['lat'], $p['lng']);
+    $db = rides_haversine_km($p['lat'], $p['lng'], floatval($b['lat']), floatval($b['lng']));
+    $floor = max(0.02, 3.0 * ($p['accuracy'] !== null ? $p['accuracy'] : 0) / 1000.0);
+    if ($da <= $floor || $db <= $floor) return false;
+    if ($p['speed'] !== null && $p['speed'] < 0.8 && min($da, $db) < 0.05) return false;
+    $perSec = ETEL_METER_MAX_KMH / 3600.0;
+    if ($da >= 0.05 + $ta * $perSec || $db >= 0.05 + $tb * $perSec) return false;
+    $add = $da + $db - rides_haversine_km(floatval($a['lat']), floatval($a['lng']), floatval($b['lat']), floatval($b['lng']));
+    if ($add < 0.001) $add = 0;   // on the straight line already
+    if (floatval($r['traveled_km']) + $add > $maxTotalKm) return false;
+    $pdo->prepare("INSERT INTO ride_path_points (ride_id, lat, lng, recorded_at) VALUES (?, ?, ?, " . $at . ")")->execute(array($r['id'], $p['lat'], $p['lng']));
+    if ($add > 0) {
+        $pdo->prepare("UPDATE rides SET traveled_km = traveled_km + ? WHERE id=? AND status='in_progress'")->execute(array($add, $r['id']));
+        $r['traveled_km'] = floatval($r['traveled_km']) + $add;
+        $r['km_reread'] = true;
+    }
+    return true;
 }
 
 /* The running fare, as the driver and the rider see it now. $flags = the answer of etel_meter_apply(). */

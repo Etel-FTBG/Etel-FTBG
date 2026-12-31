@@ -3,9 +3,9 @@
 const { chromium } = require('playwright');
 const HOST = process.env.ETEL_HOST || 'http://127.0.0.1:8098'; const SHOTS = process.env.ETEL_SHOTS || '/tmp';
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
-const D = (o) => Object.assign({ user_id: 7, name: 'Sample <b>Driver</b>', test: true, trips: 6, km: 41.2, gap_km: 0.4, points: 2210, late_points: 96, alerts: 14, app_alerts: 14, opened: 9, no_answer: 2 }, o);
-const NONE = { gap_km: null, points: null, late_points: null, alerts: null, app_alerts: null, opened: null, no_answer: null };
-const WEEK = { counting_since: '2026-12-31', late_seconds: 60, weeks: [
+const D = (o) => Object.assign({ user_id: 7, name: 'Sample <b>Driver</b>', test: true, trips: 6, km: 41.2, gap_km: 0.4, points: 2210, late_points: 96, alerts: 14, app_alerts: 14, opened: 9, no_answer: 2, holes: 5, hole_km: 1, put_back: 11, phone_got: 2305, phone_kept: 2290, phone_older: 14, phone_used: 2221 }, o);
+const NONE = { gap_km: null, points: null, late_points: null, alerts: null, app_alerts: null, opened: null, no_answer: null, holes: null, hole_km: null, put_back: null, phone_got: null, phone_kept: null, phone_older: null, phone_used: null };
+const WEEK = { counting_since: '2026-12-31', late_seconds: 60, hole_seconds: 15, weeks: [
   { week: '2027-01-04', drivers: [D(), D({ user_id: 8, name: 'Other Driver', test: false, trips: 3, km: 0, gap_km: 0, points: 0 })] },
   { week: '2026-12-28', drivers: [D({ trips: 5, km: 32.6, gap_km: 2.1, points: 0, late_points: 0, app_alerts: 0, opened: 0 })] },
   { week: '2026-12-21', drivers: [D(Object.assign({ trips: 4, km: 24.1 }, NONE))] }, { week: '2026-12-14', drivers: [] },
@@ -65,8 +65,8 @@ const WEEK = { counting_since: '2026-12-31', late_seconds: 60, weeks: [
     let w = await p.innerText('.hd-card:has(.hw-week)');
     t(mode.n + ': the test week shows the chosen driver by week, newest first', /This week, 4 Jan to 10 Jan/i.test(w) && /Last week, 28 Dec to 3 Jan/i.test(w) && !/Other Driver/.test(w) && /Sample <b>Driver<\/b>/.test(w), w.slice(0, 400));
     const cells = await p.$$eval('.hw-week', els => els.map(e => [...e.querySelectorAll('dd')].map(d => d.textContent)));
-    t(mode.n + ': the numbers, with the share joined by a straight line', cells[0].join('|') === '6|41.2|0.4 (1.0%)|2210|96|14|14|9|2', cells[0].join('|'));
-    t(mode.n + ': a week that was not counted shows a dash, not 0', cells[2].join('|') === '4|24.1|-|-|-|-|-|-|-', cells[2].join('|'));
+    t(mode.n + ': the numbers, with the share joined by a straight line', cells[0].join('|') === '6|41.2|0.4 (1.0%)|2210|96|5|1.0|11|2305|2221|14|14|14|9|2', cells[0].join('|'));
+    t(mode.n + ': a week that was not counted shows a dash, not 0', cells[2].join('|') === '4|24.1|-|-|-|-|-|-|-|-|-|-', cells[2].join('|'));
     await p.setViewportSize({ width: mode.w, height: 2600 }); await p.mouse.move(1, 1); await p.waitForTimeout(1800);
     await p.locator('.hd-card:has(.hw-week)').screenshot({ path: SHOTS + '/n1d-admin-' + mode.n + '.png' });
     await p.setViewportSize({ width: mode.w, height: mode.h });
