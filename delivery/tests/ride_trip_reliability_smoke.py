@@ -212,6 +212,7 @@ try:
                 "driver_lat", "driver_lng", "pickup_address", "dropoff_address", "started_at", "position_age_seconds"}
     check("the shared link gives nothing else new (no phone, no price)", set(shared) == expected, sorted(set(shared) ^ expected))
     print("6. the final bill")
+    sql("UPDATE rides SET wait_seconds_total = 0 WHERE id = %d" % rid)    # section 4 switched waiting on and off: a second may have passed, that is not this check
     st, res = call("driver_arrived", {"ride_id": rid}, drv)
     final = float(one("SELECT fare_final FROM rides WHERE id = %d" % rid) or 0)
     print("     final=%s" % final)
