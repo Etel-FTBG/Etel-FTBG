@@ -15,7 +15,7 @@ function plain(s) { return String(s || '').replace(/^[^A-Za-zሀ-፿0-9]+/, '').
 function etb(n) { n = Number(n || 0); var whole = Math.abs(n - Math.round(n)) < 0.005; return 'ETB ' + n.toLocaleString('en-US', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }); }
 var LABEL = { cash: ['sg_m_cash', 'Cash'], telebirr: ['sg_m_telebirr', 'Telebirr'], abysinia: ['sg_m_abysinia', 'Abyssinia'], cbe: ['sg_m_cbe', 'CBE'], wallet: ['sg_m_wallet', 'Wallet'] };
 function label(m) { var l = LABEL[m]; return plain(l ? tr(l[0], l[1]) : String(m || 'Other').charAt(0).toUpperCase() + String(m || 'Other').slice(1)); }
-var T = { earn: 'Earnings', earnSub: 'Paid and confirmed', wait: 'Waiting for payment', waitSub: 'Orders not paid yet', how: 'How customers paid', cash: 'Paid in cash', app: 'Paid through ETEL',
+var T = { earn: 'Earnings', earnSub: 'Paid and confirmed', wait: 'Waiting for payment', waitSub: 'Counts as paid when ETEL receives the money after delivery', how: 'How customers paid', cash: 'Paid in cash', app: 'Paid through ETEL',
   paid: 'paid', waiting: 'waiting', none: 'No payments in this period yet.', noneSub: 'When customers pay, the money shows here.', fail: 'Could not load your money numbers.', off: 'You are offline. The numbers load when you are back online.', retry: 'Try again', load: 'Loading your numbers' };
 
 function state(kind, text, retry) {
