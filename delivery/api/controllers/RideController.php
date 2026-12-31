@@ -2114,263 +2114,38 @@ case 'driver_update_location': {
     $pdo->prepare("UPDATE ride_drivers SET lat=?, lng=?, last_seen=NOW(), hex_q=?, hex_r=? WHERE user_id=?")
         ->execute(array($lat, $lng, $hexQ, $hexR, $u['id']));
 
-    /* GPS meter: while a ride is in progress, accumulate traveled km.
-       Ignore micro-jitter (<5 m) and GPS glitches (>2 km between pings).
-       Also ignore any fix the device itself reports as low-accuracy
-       for METER purposes specifically - a single noisy fix can easily
-       exceed the 5 m jitter floor on its own (observed: up to ~150 m of
-       phantom "movement" accumulating over several pings while genuinely
-       stationary, e.g. indoors or under cover). A poor-accuracy fix here
-       does NOT update last_lat/last_lng either, so the next GOOD fix
-       still computes its delta from the last trustworthy reference point
-       instead of drifting from noise - same "catch up the whole gap in
-       one step" pattern already used for offline/backgrounded gaps, just
-       applied to accuracy instead of time.
-
-       Threshold was 30 m, confirmed live (driver screenshot + the
-       "Weak GPS signal" badge showing on-screen) to sit permanently
-       unmet on ordinary driving in Addis/Hawassa traffic - dense
-       building cover plus mid-range Android GPS chipsets routinely
-       report 30-60 m even with a real, moving fix, not just indoors or
-       stationary. That left the meter frozen at 0.00 km/base-fare-only
-       for an entire trip, every time, on exactly the phones most drivers
-       actually carry - not a rare edge case. Raised to 75 m: still well
-       short of the several-hundred-to-thousand-meter errors a WiFi/cell-
-       tower-only fix produces (which is the failure mode this guard
-       actually exists to catch), but wide enough that real driving with
-       a real GPS fix stops being silently discarded. */
+    /* GPS meter: while a ride is in progress, the trip collects its kilometres (lib/ride_meter.php, shared with driver_location_batch). */
     $meter = null;
     try {
-        rides_ensure_wait_columns($pdo);
-        $vtypeCol = rides_has_vehicle_type_column($pdo) ? ', vehicle_type' : '';
-        // Scoped to an explicit ride_id when the client sends one (every
-        // other ride action - toggle_wait, driver_arrived - already
-        // targets an explicit id; this endpoint was the one exception,
-        // silently picking "whichever in_progress ride comes back first"
-        // via LIMIT 1 with no ride_id at all. If a driver ever has more
-        // than one row stuck in in_progress (an abandoned test ride, a
-        // ride that failed to close out cleanly), this could pick the
-        // WRONG one - updating a stale ride's traveled_km while the
-        // driver's actual current-ride screen keeps showing 0.00 km,
-        // because the meter is silently accumulating onto a ride nobody
-        // is looking at. Falls back to the old implicit lookup only when
-        // an older cached client doesn't send ride_id yet.
-        if ($explicitRideId > 0) {
-            $s = $pdo->prepare("SELECT id, last_lat, last_lng, last_location_at, traveled_km, open_trip, wait_active, wait_started_at, wait_seconds_total" . $vtypeCol . "
-                                FROM rides WHERE id=? AND driver_id=? AND status='in_progress' LIMIT 1");
-            $s->execute(array($explicitRideId, $u['id']));
-        } else {
-            $s = $pdo->prepare("SELECT id, last_lat, last_lng, last_location_at, traveled_km, open_trip, wait_active, wait_started_at, wait_seconds_total" . $vtypeCol . "
-                                FROM rides WHERE driver_id=? AND status='in_progress' LIMIT 1");
-            $s->execute(array($u['id']));
-        }
-        $r = $s->fetch();
+        require_once __DIR__ . '/../lib/ride_meter.php';
+        etel_meter_lock($pdo, $u['id']);
+        // The explicit ride_id when the client sends one; older cached clients do not, then any trip in progress of this driver.
+        $r = etel_meter_ride($pdo, $u['id'], $explicitRideId);
         if ($r) {
-            $lowAccuracy = ($accuracy !== null && $accuracy > 75);
-
-            // Wait-clock auto-stop used to live ONLY inside the "good
-            // accuracy" branch below, sharing that branch's 75m gate -
-            // so a device stuck reporting network-only fixes (seen live:
-            // 2000m, meaning the OS handed the browser a WiFi/cell
-            // position with no real GPS chip fix at all, not just a
-            // noisy one) never ran the auto-stop check either, no matter
-            // how far the vehicle actually drove. Distance and "is the
-            // vehicle moving at all" are different questions with
-            // different error tolerances - crediting 2000m-accuracy
-            // fixes to the BILLED distance would be genuinely wrong (the
-            // fare needs real precision), but requiring the same
-            // precision just to notice the car left is not. This block
-            // now always runs when there's a prior point to compare
-            // against, before the meter-only branch below decides
-            // whether to bill that same raw distance.
-            $d = null; $isFirstPoint = ($r['last_lat'] === null || $r['last_lng'] === null);
-            // Plausible-distance ceiling = a 120 km/h drive over the time since
-            // the last accepted point, plus 50 m of slack. This used to be
-            // floored at a flat 2.0 km, which is ~1400 km/h for a normal 5 s
-            // ping - so a phone whose position wandered by up to 2 km (WiFi/
-            // cell fixes, or a stationary phone bouncing between two
-            // providers) had every wander billed as real driving. 2.0 km is
-            // kept only as the cap when there is no timestamp to judge by.
-            $maxPlausibleKm = 0.5;
-            if (!empty($r['last_location_at'])) {
-                $elapsedSeconds = max(1, time() - strtotime($r['last_location_at']));
-                $maxPlausibleKm = 0.05 + $elapsedSeconds * (120.0 / 3600.0);
-            }
-            // Smallest hop worth crediting: the larger of 20 m and 3x this
-            // fix's own reported error radius. Simulated: a parked phone's
-            // jitter at 1x the radius still billed ~14 km/hour of phantom
-            // driving; at 3x, with the reference point held fixed (see
-            // refMoves below), it bills ~0 while real driving is unaffected.
-            $creditFloorKm = max(0.02, 3.0 * ($accuracy !== null ? $accuracy : 0) / 1000.0);
-            if (!$isFirstPoint) {
-                $d = rides_haversine_km(floatval($r['last_lat']), floatval($r['last_lng']), $lat, $lng);
-            }
-            /* The GPS chip itself says the vehicle is standing still (under ~3 km/h) and the position moved less than
-               50 m: that is drift, not driving. Count it as no movement at all. The reference point stays where it is,
-               so a real crawl in traffic still adds up and is credited once it passes 50 m from that point. */
-            if ($d !== null && $gpsSpeed !== null && $gpsSpeed < 0.8 && $d < 0.05) $d = 0;
-            $justMoved = false;
-            if ($d !== null && $d < $maxPlausibleKm) {
-                // Good fix: the original tight 20m bar (a clear "actually
-                // moving" signal, comfortably above ordinary GPS jitter).
-                // Poor fix: raw GPS jitter isn't the noise floor to beat
-                // any more - a WiFi/cell-tower position can itself drift
-                // tens to low-hundreds of meters while the phone doesn't
-                // move at all, so the bar scales with how bad THIS fix's
-                // own reported accuracy is (half the accuracy radius,
-                // floored at 150m) - comfortably past that device's own
-                // noise band, while still far below what a genuine drive-
-                // off covers within a few 5s pings at any real speed.
-                /* A good fix used to count as "moving" after a flat 20 m, however large its own error radius was, so a
-                   parked phone drifting 20-40 m (accuracy 15-30 m is normal) stopped the waiting clock and billed
-                   phantom kilometres. The bar now also scales with the fix's own accuracy (twice its radius). */
-                $moveFloorKm = $lowAccuracy ? max(0.15, ($accuracy / 1000.0) * 0.5) : max(0.02, 2.0 * ($accuracy !== null ? $accuracy : 0) / 1000.0);
-                if ($d >= $moveFloorKm) $justMoved = true;
-            }
-            $waitAutoStopped = false;
-            if ($justMoved && intval($r['wait_active']) === 1) {
-                // Auto-stop a wait clock the driver forgot to stop, the
-                // instant real movement is detected - mirrors the existing
-                // auto-close-on-arrived safeguard in driver_arrived below,
-                // just triggered by driving off instead of tapping Arrived.
-                // Without this, a driver who simply pulls away without
-                // remembering to tap "Stop Waiting" keeps silently billing
-                // the passenger for waiting time for the rest of the trip -
-                // exactly the class of bug the fare breakdown feature exists
-                // to surface, not something that should still be possible.
-                $elapsed = $r['wait_started_at'] ? max(0, time() - strtotime($r['wait_started_at'])) : 0;
-                $r['wait_seconds_total'] = intval($r['wait_seconds_total']) + $elapsed;
-                $r['wait_active'] = 0;
-                $r['wait_started_at'] = null;
-                $pdo->prepare("UPDATE rides SET wait_active=0, wait_started_at=NULL, wait_seconds_total=? WHERE id=?")
-                    ->execute(array($r['wait_seconds_total'], $r['id']));
-                $waitAutoStopped = true;
-            }
-            // A wait clock that has already run past the billable cap earns
-            // nothing more, so stop it (the driver sees it stop) instead of
-            // leaving it ticking for hours.
-            $waitCapReached = false;
-            $capMin = rides_wait_cap_minutes($pdo);
-            if ($capMin > 0 && intval($r['wait_active']) === 1 && rides_current_wait_minutes($r) >= $capMin) {
-                $elapsedCap = $r['wait_started_at'] ? max(0, time() - strtotime($r['wait_started_at'])) : 0;
-                $r['wait_seconds_total'] = intval($r['wait_seconds_total']) + $elapsedCap;
-                $r['wait_active'] = 0;
-                $r['wait_started_at'] = null;
-                $pdo->prepare("UPDATE rides SET wait_active=0, wait_started_at=NULL, wait_seconds_total=? WHERE id=?")
-                    ->execute(array($r['wait_seconds_total'], $r['id']));
-                $waitCapReached = true;
-            }
-            $waitMinutes = rides_current_wait_minutes($r);
-            $rideVtype = !empty($r['vehicle_type']) ? $r['vehicle_type'] : rides_driver_own_vtype($pdo, $u['id']);
-
-            // Weak-but-real fix (75-150 m): used to be discarded outright, so a
-            // phone that never reports better than ~100 m (common in city
-            // traffic) froze the meter at 0.00 km for the whole trip. Now
-            // credited once the movement from the last trusted point clearly
-            // exceeds 3x the fix's own error radius, which a stationary
-            // phone's drift can't produce. Anything worse than 150 m is
-            // still never credited - see the shortfall floor in driver_arrived.
-            $weakCreditable = $lowAccuracy && $accuracy <= 150 && $d !== null
-                && $d < $maxPlausibleKm && $d > $creditFloorKm;
-            if ($lowAccuracy && !$weakCreditable) {
-                // Distance itself still is NOT credited from a fix this
-                // poor - see the restructuring note above for why that
-                // stays separate from the wait-auto-stop check just run.
-                // last_lat/last_lng also stay untouched, so the next GOOD
-                // fix still computes its delta from the last trustworthy
-                // reference point instead of drifting from noise - same
-                // "catch up the whole gap in one step" pattern already
-                // used for offline/backgrounded gaps, just applied to
-                // accuracy instead of time.
-                $liveFareCalc = rides_calc_fare($pdo, floatval($r['traveled_km']), $rideVtype, intval($r['open_trip']) === 1, $waitMinutes);
-                $meter = array_merge(array('ride_id' => intval($r['id']),
-                               'traveled_km' => round(floatval($r['traveled_km']), 2),
-                               'open_trip' => intval($r['open_trip']),
-                               'surge' => (bool) $liveFareCalc['surge'],
-                               'meter_fare' => $liveFareCalc['fare'],
-                               'wait_active' => (bool) $r['wait_active'],
-                               'wait_minutes' => round($waitMinutes, 2),
-                               'wait_etb' => $liveFareCalc['breakdown']['wait_etb'],
-                               'wait_rate_per_min' => floatval(rides_fare_rule($pdo, $rideVtype)['wait_rate_per_min']),
-                               'wait_cap_minutes' => rides_wait_cap_minutes($pdo),
-                               'wait_auto_stopped' => $waitAutoStopped,
-                               'wait_cap_reached' => $waitCapReached,
-                               'low_accuracy' => true), rides_fare_breakdown_for_ui($liveFareCalc));
-            } else {
-                $add = 0;
-                // Ceiling (see $maxPlausibleKm above) scales with the time
-                // since the last accepted point, so a long background gap
-                // still catches up while a 5 s ping can't claim kilometres.
-                if ($d !== null && $d > $creditFloorKm && $d < $maxPlausibleKm) $add = $d;
-                $newKm = floatval($r['traveled_km']) + $add;
-                // The reference point only advances on real movement (or the
-                // first point / a rejected glitch jump). Previously it
-                // advanced on every ping, so crawling in traffic at <5 m per
-                // 5 s ping never accumulated: each tiny hop was discarded AND
-                // forgotten. Now sub-floor hops pile up against the unchanged
-                // reference until they cross the credit floor.
-                // last_location_at is stamped with PHP's clock, not MySQL
-                // NOW(): it is read back with time()/strtotime() above, and
-                // the two zones differ on this host (same bug already fixed
-                // for wait_started_at), which inflated the plausible-distance
-                // ceiling to hundreds of km and disabled the glitch guard.
-                etel_ride_gap_note($pdo, $r['id'], $add, isset($prev['secs']) ? $prev['secs'] : null);
-                $refMoves = $isFirstPoint || $add > 0 || ($d !== null && $d >= $maxPlausibleKm);
-                if ($refMoves) {
-                    $pdo->prepare("UPDATE rides SET last_lat=?, last_lng=?, last_location_at=?, traveled_km=? WHERE id=?")
-                        ->execute(array($lat, $lng, date('Y-m-d H:i:s'), $newKm, $r['id']));
-                }
-
-                // Record this point in the trip's breadcrumb trail - either
-                // real movement was detected ($add>0, same jitter floor as
-                // the meter itself) or this is the very first ping of the
-                // trip (establishing where the path starts), so a parked
-                // driver doesn't spam the table with hundreds of near-
-                // identical points every 5s, but the path also doesn't skip
-                // its own starting point. This is what lets "View Route"
-                // show the actual path driven instead of a straight line
-                // from pickup to dropoff.
-                if ($add > 0 || $isFirstPoint) {
-                    try {
-                        $pdo->prepare("INSERT INTO ride_path_points (ride_id, lat, lng) VALUES (?, ?, ?)")
-                            ->execute(array($r['id'], $lat, $lng));
-                    } catch (Exception $e) { /* table may not exist yet on older installs - non-fatal */ }
-                }
-
-                // Live running fare for every in-progress ride, not just
-                // "open trip" ones - the final bill (driver_arrived, below)
-                // now always uses this same real GPS distance, so showing it
-                // live here means nothing surprises the driver or passenger
-                // at arrival. Also surfaces live surge status (whether the
-                // 1.3x peak-hour multiplier is currently active) so a
-                // higher-than-expected running fare doesn't look like a bug -
-                // see driver.js's meter box and ride.js's active-ride view.
-                // Full itemized breakdown (base/distance/wait/surge/total) is
-                // included the same way so a waiting-fee charge - or any
-                // other part of the fare - is visible live on both sides,
-                // broken down line by line, not just discovered as one
-                // opaque total at the final bill.
-                $liveFareCalc = rides_calc_fare($pdo, $newKm, $rideVtype, intval($r['open_trip']) === 1, $waitMinutes);
-                $meter = array_merge(array('ride_id' => intval($r['id']),
-                               'traveled_km' => round($newKm, 2),
-                               'open_trip' => intval($r['open_trip']),
-                               'surge' => (bool) $liveFareCalc['surge'],
-                               'meter_fare' => $liveFareCalc['fare'],
-                               'wait_active' => (bool) $r['wait_active'],
-                               'wait_minutes' => round($waitMinutes, 2),
-                               'wait_etb' => $liveFareCalc['breakdown']['wait_etb'],
-                               'wait_rate_per_min' => floatval(rides_fare_rule($pdo, $rideVtype)['wait_rate_per_min']),
-                               'wait_cap_minutes' => rides_wait_cap_minutes($pdo),
-                               'wait_auto_stopped' => $waitAutoStopped,
-                               'wait_cap_reached' => $waitCapReached), rides_fare_breakdown_for_ui($liveFareCalc));
-            }
+            $flags = etel_meter_apply($pdo, $u['id'], $r, array('lat' => $lat, 'lng' => $lng, 'accuracy' => $accuracy, 'speed' => $gpsSpeed, 't' => time()),
+                                      isset($prev['secs']) ? $prev['secs'] : null);
+            $meter = etel_meter_answer($pdo, $u['id'], $r, $flags);
         }
     } catch (Exception $e) { error_log('[ETEL][meter] ' . $e->getMessage()); }
+    if (function_exists('etel_meter_unlock')) etel_meter_unlock($pdo, $u['id']);
     if ($meter) {   // parked on a trip: ask once whether it is finished
         try { require_once __DIR__ . '/../push.php'; etel_ride_still_push($pdo, $meter['ride_id']); }
         catch (Exception $e) { error_log('[ETEL][still] ' . $e->getMessage()); }
     }
     ok(array('updated' => true, 'meter' => $meter));
+    break;
+}
+
+/* Positions the phone saved and sends together, each with its own time (lib/location_batch.php). Same meter, same fake GPS checks. */
+case 'driver_location_batch': {
+    rides_driver_profile($pdo, $u['id']);
+    require_once __DIR__ . '/../lib/location_batch.php';
+    $res = etel_location_batch($pdo, $u['id'], $body);
+    if ($res['meter']) {
+        try { require_once __DIR__ . '/../push.php'; etel_ride_still_push($pdo, $res['meter']['ride_id']); }
+        catch (Exception $e) { error_log('[ETEL][still] ' . $e->getMessage()); }
+    }
+    ok($res);
     break;
 }
 

@@ -1849,6 +1849,15 @@ Order, one draft PR each:
 
 Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps key for Android limited to that package, 1 or 2 test drivers.
 
+### N1a done (31 Dec 2026, draft PR, server only)
+- `driver_location_batch {ride_id, sent_at, points[]}` (`api/lib/location_batch.php`) and `driver_update_location` use one meter (`api/lib/ride_meter.php`,
+  `etel_meter_apply`, which takes the time of the point). Columns `rides.point_at`, `rides.point_offset` are added at first use.
+- The phone sends `sent_at` (its own clock, ms) with every batch, so a wrong phone clock does not matter. A batch without `ride_id` moves the marker only.
+- Answer: `{updated, meter, received, used}`. Error `fake_gps` (403) as before; 503 or 500 = keep the points and send again.
+- Switch: Admin > ETEL app > Native Driver (`admin_native_driver_get/save`, owner only, logged). `get_hub_apps` answers `native_driver: {on, min_version_code}`.
+  `min_version_code` 0 = not set = no phone opens it; the owner types the new APK's number after N1b.
+- Tests: `tests/driver_location_batch_smoke.py`, `tests/ui_admin_etel_driver.js`. Pictures `docs/phase2-mockups/driver-native-steps/`.
+
 ## Offers pop-up for rider and driver (25 Dec 2026)
 - Problem: price offers were not clear. The rider saw driver offers only in a list on the Searching screen, and only while that screen was open. The driver saw only a small "Rider's offer" tag on the request card.
 - Fix: a clear pop-up card at the top of the screen on both apps. It shows the price in big numbers, who and where, a countdown line, ONE gold "View" button and a quiet "Later". A short chime and a vibration help. Several offers wait in a queue ("+2 more"). The same offer is shown once.

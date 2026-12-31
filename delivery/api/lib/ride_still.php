@@ -122,16 +122,17 @@ function etel_ride_still_quiet($pdo, $rideId, $driverId) {
 }
 
 /* Called after a usable GPS report. $addKm = what the meter just added; $sinceReport = seconds since the phone's previous report (fallback
-   for a trip that has no last_fix_at yet). */
-function etel_ride_gap_note($pdo, $rideId, $addKm, $sinceReport) {
+   for a trip that has no last_fix_at yet). $age = how many seconds ago the point was taken (saved points sent late). */
+function etel_ride_gap_note($pdo, $rideId, $addKm, $sinceReport, $age = 0) {
     etel_ride_still_ensure($pdo);
     try {
-        $s = $pdo->prepare("SELECT TIMESTAMPDIFF(SECOND, last_fix_at, NOW()) FROM rides WHERE id = ?");
+        $at = "DATE_SUB(NOW(), INTERVAL " . max(0, intval($age)) . " SECOND)";   // when the point was taken, on the database clock
+        $s = $pdo->prepare("SELECT TIMESTAMPDIFF(SECOND, last_fix_at, " . $at . ") FROM rides WHERE id = ?");
         $s->execute(array(intval($rideId)));
         $since = $s->fetchColumn();
         if ($since === null || $since === false) $since = $sinceReport;
         $gap = ($addKm > 0 && $since !== null && intval($since) >= ETEL_RIDE_GAP_SECONDS) ? $addKm : 0;
-        $pdo->prepare("UPDATE rides SET gap_km = gap_km + ?, last_fix_at = NOW() WHERE id = ?")->execute(array($gap, intval($rideId)));
+        $pdo->prepare("UPDATE rides SET gap_km = gap_km + ?, last_fix_at = " . $at . " WHERE id = ?")->execute(array($gap, intval($rideId)));
     } catch (Exception $e) { error_log('[ETEL][still] gap: ' . $e->getMessage()); }
 }
 
