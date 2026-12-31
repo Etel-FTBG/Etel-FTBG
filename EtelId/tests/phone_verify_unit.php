@@ -47,14 +47,25 @@ check( 'a zero date is not verified', ! EtelID_Phone_Verify::is_verified( $m( ar
 putenv( 'ETELID_AT_API_KEY' ); putenv( 'ETELID_WA_ACCESS_TOKEN' ); putenv( 'ETELID_WA_PHONE_ID' );
 check( 'with nothing configured there is no way to send a code', EtelID_Phone_Verify::channels() === array() );
 check( 'auto mode is off until a way to send is configured', ! EtelID_Phone_Verify::enforced() && EtelID_Phone_Verify::trusted( $m() ) );
-putenv( 'ETELID_AT_API_KEY=abc' );
+/* a placeholder copied from the setup notes is NOT a key: it used to switch verification on with no way to send a code */
+foreach ( array( 'CHANGE_ME', 'your_at_api_key', 'your-key-here', 'xxxxxxxx', 'TODO', 'sandbox', 'abc', '   ', '' ) as $ph ) {
+    putenv( 'ETELID_AT_API_KEY=' . $ph ); putenv( 'ETELID_SMSET_API_KEY=' . $ph );
+    check( 'placeholder "' . trim( $ph ) . '" is not a key: no way to send, nobody is locked', EtelID_Phone_Verify::channels() === array() && ! EtelID_Phone_Verify::enforced() && EtelID_Phone_Verify::trusted( $m() ) );
+}
+putenv( 'ETELID_AT_API_KEY' ); putenv( 'ETELID_SMSET_API_KEY=smsKey-REAL-1234567890' );
+check( 'a real SMS Ethiopia key makes SMS available', EtelID_Phone_Verify::channels() === array( 'sms' ) );
+putenv( 'ETELID_SMSET_API_KEY' ); putenv( 'ETELID_WA_ACCESS_TOKEN=CHANGE_ME' ); putenv( 'ETELID_WA_PHONE_ID=123456789012345' );
+check( 'a WhatsApp placeholder token is not a key either', EtelID_Phone_Verify::channels() === array() );
+putenv( 'ETELID_WA_ACCESS_TOKEN' ); putenv( 'ETELID_WA_PHONE_ID' );
+check( 'mode "off" in the option never locks anybody, even when a real key exists', ( function () use ( $m ) { putenv( 'ETELID_AT_API_KEY=abcdef123456' ); $GLOBALS['opts']['etelid_phone_verify_mode'] = 'off'; $r = ! EtelID_Phone_Verify::enforced() && EtelID_Phone_Verify::trusted( $m() ); unset( $GLOBALS['opts']['etelid_phone_verify_mode'] ); putenv( 'ETELID_AT_API_KEY' ); return $r; } )() );
+putenv( 'ETELID_AT_API_KEY=abcdef123456' );
 check( 'an SMS key makes SMS available', EtelID_Phone_Verify::channels() === array( 'sms' ) );
 check( 'auto mode turns on once a way to send exists', EtelID_Phone_Verify::enforced() );
 check( '...an unverified member is then not trusted', ! EtelID_Phone_Verify::trusted( $m() ) );
 check( '...a verified member is', EtelID_Phone_Verify::trusted( $m( array( 'phone_verified_at' => '2026-01-01 10:00:00' ) ) ) );
-putenv( 'ETELID_WA_ACCESS_TOKEN=t' );
+putenv( 'ETELID_WA_ACCESS_TOKEN=token123456' );
 check( 'WhatsApp needs both a token and a phone id', EtelID_Phone_Verify::channels() === array( 'sms' ) );
-putenv( 'ETELID_WA_PHONE_ID=p' );
+putenv( 'ETELID_WA_PHONE_ID=123456789012345' );
 check( '...and is listed when it has both', EtelID_Phone_Verify::channels() === array( 'sms', 'whatsapp' ) );
 $GLOBALS['opts']['etelid_phone_verify_mode'] = 'off';
 check( 'mode off never requires it', ! EtelID_Phone_Verify::enforced() );
@@ -66,7 +77,7 @@ $GLOBALS['opts']['etelid_phone_verify_mode'] = 'auto';
 check( 'the number is masked (only the first 2 and last 2 digits show)', strpos( EtelID_Phone_Verify::mask( '+251911223344' ), '911223' ) === false && substr( EtelID_Phone_Verify::mask( '+251911223344' ), -2 ) === '44' );
 
 echo "Sending a code\n";
-putenv( 'ETELID_AT_API_KEY=abc' ); reset_state(); EtelID_Auth::$member = $m();
+putenv( 'ETELID_AT_API_KEY=abcdef123456' ); reset_state(); EtelID_Auth::$member = $m();
 $r = run( 'send', array( 'channel' => 'sms' ) );
 check( 'a code goes out by SMS', $r && $r->ok && count( $GLOBALS['sent'] ) === 1 && $GLOBALS['sent'][0][0] === 'sms' && $GLOBALS['sent'][0][1] === '123456' );
 check( '...the text says it is a phone verification code that lasts 10 minutes', $GLOBALS['sent'][0][2] === 'phone verification code' && $GLOBALS['sent'][0][3] === 10 );
@@ -102,7 +113,7 @@ $r = run( 'send', array( 'channel' => 'sms' ) );
 check( 'with no way to send configured the member is sent to support', $r && ! $r->ok && strpos( $r->payload['message'], 'support' ) !== false );
 
 echo "Checking the code\n";
-putenv( 'ETELID_AT_API_KEY=abc' ); reset_state(); EtelID_Auth::$member = $m();
+putenv( 'ETELID_AT_API_KEY=abcdef123456' ); reset_state(); EtelID_Auth::$member = $m();
 run( 'send', array( 'channel' => 'sms' ) );
 $r = run( 'check', array( 'code' => '000000' ) );
 check( 'a wrong code is refused and counted', $r && ! $r->ok && get_transient( 'etelid_pv_7' )['tries'] === 1 && EtelID_DB::$saved === array() );

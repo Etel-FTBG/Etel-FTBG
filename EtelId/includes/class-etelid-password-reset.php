@@ -378,7 +378,15 @@ class EtelID_Password_Reset {
      * Returns true only when the service accepted the message (HTTP 2xx and no error field). */
     public static function sms_provider_key() {
         $k = defined( 'ETELID_SMSET_API_KEY' ) ? ETELID_SMSET_API_KEY : getenv( 'ETELID_SMSET_API_KEY' );
-        return ( $k && 'CHANGE_ME' !== $k ) ? $k : '';
+        return self::real_key( $k ) ? $k : '';
+    }
+
+    /* A real key, not an empty one and not a placeholder from the setup notes (same rule as EtelID_Phone_Verify::real_key). */
+    public static function real_key( $v ) {
+        if ( ! is_string( $v ) ) return false;
+        $v = trim( $v );
+        if ( strlen( $v ) < 6 ) return false;
+        return ! preg_match( '/^(change[_ -]?me|your[_ -]|xxx|todo|placeholder|test$|sandbox$)/i', $v );
     }
 
     /* Why the last text could not be sent, in plain words (set by send_via_sms / send_via_smsethiopia). Never holds the key, the phone number or the text:
@@ -423,7 +431,7 @@ class EtelID_Password_Reset {
         /* 2. Africa's Talking (fallback) */
         $at_key  = defined('ETELID_AT_API_KEY') ? ETELID_AT_API_KEY : getenv('ETELID_AT_API_KEY');
         $at_user = defined('ETELID_AT_USERNAME') ? ETELID_AT_USERNAME : (getenv('ETELID_AT_USERNAME') ?: 'sandbox');
-        if ( ! $at_key ) { if ( '' === self::$last_sms_error ) self::$last_sms_error = 'No SMS service is set up.'; return false; }
+        if ( ! self::real_key( $at_key ) ) { if ( '' === self::$last_sms_error ) self::$last_sms_error = 'No SMS service is set up (the key is missing or still a placeholder).'; return false; }
         $resp = wp_remote_post( 'https://api.africastalking.com/version1/messaging', array(
             'timeout' => 10,
             'headers' => array( 'apiKey' => $at_key, 'Accept' => 'application/json' ),
