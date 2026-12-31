@@ -158,6 +158,15 @@ try:
     r = row(WEEK) or {}
     check("the same points sent again add nothing", (r.get("points"), r.get("late_points")) == (5, 3), r)
 
+    print("1b. the totals of the phone")
+    one_trip = "SELECT CONCAT_WS(',', IFNULL(phone_got,'-'), IFNULL(phone_kept,'-'), IFNULL(phone_older,'-'), used, put_back, holes) FROM ride_gps_trips WHERE ride_id=%d" % rid
+    check("an older app sends no totals: empty, not 0", one(one_trip).startswith("-,-,-,5,0,"), one(one_trip))
+    for got in (50, 60, 55, "x"):
+        call("driver_location_batch", {"ride_id": rid, "sent_at": now, "points": pts, "phone": {"got": got, "kept": 40, "older": 3}}, drv)
+    check("the totals only go up, also when they come again or are nonsense", one(one_trip).startswith("60,40,3,5,0,"), one(one_trip))
+    call("driver_location_batch", {"ride_id": rid, "sent_at": now, "points": pts, "phone": {"got": 9999}}, other)
+    check("another driver cannot change them", one(one_trip).startswith("60,40,3,5,0,"), one(one_trip))
+
     print("2. trips and kilometres by week")
     sql("UPDATE rides SET status='completed', completed_at='%s', traveled_km=10.5, gap_km=0.8 WHERE id=%d" % (addis(), rid))
     ride("completed", drv_id, completed=addis(), km=4.5)
@@ -165,9 +174,11 @@ try:
     ride("completed", other_id, completed=addis(), km=2, gap=0.1)
     r = row(WEEK) or {}
     check("this week: 2 trips, 15 km, 0.8 km by a straight line", (r.get("trips"), r.get("km"), r.get("gap_km")) == (2, 15, 0.8), r)
+    holes = [int(x) for x in one("SELECT holes FROM ride_gps_trips WHERE ride_id=%d" % rid).split()]
+    check("holes and the phone's totals are in the report", [r.get("holes")] == holes and holes[0] >= 3 and (r.get("phone_got"), r.get("phone_older"), r.get("phone_used"), r.get("put_back")) == (60, 3, 5, 0), (holes, r))
     r = row(OLD) or {}
     check("three weeks ago: 1 trip; numbers that were not counted then are empty, not 0",
-          (r.get("trips"), r.get("km")) == (1, 7) and all(k in r and r[k] is None for k in ("gap_km", "points", "late_points", "alerts", "opened", "no_answer")), r)
+          (r.get("trips"), r.get("km")) == (1, 7) and all(k in r and r[k] is None for k in ("gap_km", "points", "late_points", "alerts", "opened", "no_answer", "holes", "hole_km", "put_back", "phone_got")), r)
     r = row(WEEK, other_id) or {}
     check("another driver has an own row", (r.get("trips"), r.get("km"), r.get("points")) == (1, 2, 0), r)
 

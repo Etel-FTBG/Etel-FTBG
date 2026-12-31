@@ -1,6 +1,7 @@
 // Sends the saved points, oldest first, and removes them only after the server says OK. No React or phone modules here.
 // Server: delivery/api/lib/location_batch.php. Until that file is on the server, the newest point goes the old way (as before).
 import type { Point, PointQueue } from './pointQueue';
+import type { TripCounts } from './tripCounts';
 
 const BATCH = 200;
 const OLD_SERVER_RETRY_MS = 10 * 60000;
@@ -11,9 +12,10 @@ export interface SenderDeps {
   post: (action: string, body: Record<string, unknown>) => Promise<unknown>;
   now?: () => number;
   onAnswer?: (data: unknown) => void; // the server's answer to a position
+  counts?: (ride: number) => TripCounts | undefined; // what the phone gave in this trip
 }
 
-export function createSender({ queue, post, now = () => Date.now(), onAnswer = () => {} }: SenderDeps) {
+export function createSender({ queue, post, now = () => Date.now(), onAnswer = () => {}, counts = () => undefined }: SenderDeps) {
   let oldServerAt = 0;
   let running: Promise<void> | null = null;
 
@@ -31,9 +33,11 @@ export function createSender({ queue, post, now = () => Date.now(), onAnswer = (
   }
 
   async function sendBatch(ride: number, points: Point[]) {
+    const phone = counts(ride);
     const data = await post('driver_location_batch', {
       ride_id: ride,
       sent_at: now(),
+      ...(phone ? { phone } : {}),
       points: points.map((p) => ({
         id: p.t,
         ts: p.t,
@@ -69,7 +73,7 @@ export function createSender({ queue, post, now = () => Date.now(), onAnswer = (
         const never = e?.code === 'fake_gps' || e?.status === 400 || e?.status === 422;
         if (!never) return;
       }
-      await queue.remove(ride, last.t);
+      await queue.remove(ride, points);
     }
   }
 

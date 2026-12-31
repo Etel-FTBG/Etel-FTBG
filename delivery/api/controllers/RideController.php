@@ -1345,7 +1345,7 @@ case 'get_ride_path': {
     }
     $points = array();
     try {
-        $p = $pdo->prepare("SELECT lat, lng FROM ride_path_points WHERE ride_id=? ORDER BY id ASC");
+        $p = $pdo->prepare("SELECT lat, lng FROM ride_path_points WHERE ride_id=? ORDER BY recorded_at ASC, id ASC");
         $p->execute(array($rid));
         foreach ($p->fetchAll() as $row) {
             $points[] = array('lat' => floatval($row['lat']), 'lng' => floatval($row['lng']));

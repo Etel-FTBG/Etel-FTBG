@@ -1896,6 +1896,16 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Tests: `tests/driver_test_week_smoke.py`, `tests/ui_admin_etel_driver.js`, `Etel-Driver-App/tests/webDriverGps.test.js`.
 - **After the test week: STOP. Dagi decides about N2 to N5.**
 
+### GPS holes (31 Dec 2026, draft PR, app + server files), before N3a
+- Why: measure how complete the GPS points of a trip are with the screen off, and use every point the phone gives.
+- App: `src/location/tripCounts.ts` counts what the phone gave (`got`), what was saved to send (`kept`) and what came after a newer point (`older`). Totals go with each batch as
+  `phone`. The queue sends by time and removes exactly the points that were sent.
+- Server: `etel_meter_fill_late` (`lib/ride_meter.php`). A point older than the last counted one goes between its two neighbours in `ride_path_points` when they are 8 s or more
+  apart, and adds only the extra metres. Same limits for accuracy, standing and 120 km/h; once; only while the trip is in progress. `get_ride_path` reads by `recorded_at`.
+- `ride_gps_trips` (made at first use): the phone's totals, counted, put back, holes of 15 s or more (`ETEL_RIDE_HOLE_SECONDS`). `gap_km` (60 s) did not change.
+- Read it: `phone_got` far under (trip seconds / 5) = the phone makes the holes. `phone_got` high and used + put_back low = lost on the way.
+- Tests: `tests/pointQueue.test.js`, `driver_location_batch_smoke.py` part 8b, `driver_test_week_smoke.py` part 1b.
+
 #### N2 (31 Dec 2026, draft PR, app + server files): the native Home. Dagi said "Continue to N2" before the end of the test week
 - Who gets it: `nativeDriverOpens` in `src/hub/driverGate.ts`. The switch AND the owner's number AND at least APK 22 (`NATIVE_MAP_MIN_CODE`): APK 21 has no Google Maps
   key. App GPS keeps the owner's number (21), so the test week goes on. Role driver or courier. All others: the web Driver, no change.

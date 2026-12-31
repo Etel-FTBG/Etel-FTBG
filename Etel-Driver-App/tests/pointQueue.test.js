@@ -17,7 +17,7 @@ const many = (n, ride, from = 0) => Array.from({ length: n }, (_, i) => pt(from 
   q = Q.createPointQueue(kv);                                   // the app was killed and started again
   let head = await q.peek(200);
   t.ok('the points survive a restart, oldest first, with speed and time', head.points.length === 60 && head.ride === 7 && head.points[0].t === NOW && head.points[0].spd === 8, JSON.stringify(head.points[0]));
-  await q.remove(7, head.points[24].t);
+  await q.remove(7, head.points.slice(0, 25));
   t.ok('only the confirmed points are removed', (await q.size()) === 35 && (await q.peek(200)).points[0].t === NOW + 25 * 5000);
   await Promise.all([q.add([pt(70)], 7), q.add([pt(71)], 7), q.add([pt(72)], 7)]);
   t.ok('writes at the same time lose nothing', (await q.size()) === 38);
@@ -28,7 +28,7 @@ const many = (n, ride, from = 0) => Array.from({ length: n }, (_, i) => pt(from 
   const small = Q.createPointQueue(disk(), { max: 100, perChunk: 20 });
   await small.add(many(50, 5), 9);                              // an older trip
   await small.add(many(90, 9, 100), 9);                         // the running trip
-  const left = []; for (;;) { const h = await small.peek(200); if (!h.points.length) break; left.push(...h.points); await small.remove(h.ride, h.points[h.points.length - 1].t); }
+  const left = []; for (;;) { const h = await small.peek(200); if (!h.points.length) break; left.push(...h.points); await small.remove(h.ride, h.points); }
   t.ok('the size is limited and the running trip is kept', left.length === 100 && left.filter((p) => p.ride === 9).length === 90, left.length);
 
   // --- the sender
@@ -78,5 +78,32 @@ const many = (n, ride, from = 0) => Array.from({ length: n }, (_, i) => pt(from 
   t.ok('two flushes at once send once', log.length === 1);
   answer = async () => ({ updated: true }); x = await make(many(5, 7)); const w2 = await x.s.flushWithin(1000);
   t.ok('End trip says done when everything was sent', w2.done === true && w2.left === 0);
+
+  // --- the phone hands over an older point after a newer one (screen off)
+  let go; answer = () => new Promise((res) => { go = res; });
+  x = await make([pt(1), pt(3)]); const f = x.s.flush();
+  while (!go) await new Promise((r) => setTimeout(r, 1));
+  await x.queue.add([pt(2)], 7);                                // while the first two are on their way
+  const first = go; go = null; answer = async () => ({ updated: true }); first({ updated: true }); await f;
+  t.ok('an older point saved during a send is sent too, not thrown away', log.length === 2 && log[1].b.points.length === 1 && log[1].b.points[0].ts === pt(2).t, JSON.stringify(log.map((c) => c.b.points.map((p) => p.ts))));
+  x = await make([pt(3), pt(1), pt(2)]); await x.s.flush();
+  t.ok('a batch goes in the order of time, once', log.length === 1 && log[0].b.points.map((p) => p.ts).join() === [pt(1).t, pt(2).t, pt(3).t].join());
+
+  // --- how many points the phone gave
+  const C = load('src/location/tripCounts.ts', { './pointQueue': Q });
+  const ck = disk(); let c = C.createTripCounts(ck);
+  await c.add(7, [1000, 2000, 5000], true); await c.add(7, [3000], true); await c.add(7, [6000, 7000], false); await c.add(0, [8000], true);
+  t.ok('counts what the phone gave, what is sent from here, and what came late', JSON.stringify(c.of(7)) === JSON.stringify({ got: 6, kept: 4, older: 1 }), JSON.stringify(c.of(7)));
+  t.ok('nothing for another trip or no trip', c.of(8) === undefined && c.of(0) === undefined);
+  c = C.createTripCounts(ck); await c.add(7, [9000], true);
+  t.ok('goes on after a restart', c.of(7).got === 7);
+  await c.add(8, [9500], true);
+  t.ok('a new trip starts from 0', c.of(8).got === 1 && c.of(7) === undefined);
+  const broken = C.createTripCounts({ get: async () => { throw new Error('x'); }, set: async () => { throw new Error('x'); }, del: async () => {} });
+  await broken.add(7, [1, 2, 3, 4, 5, 6, 7], true);
+  t.ok('a broken store does not stop a point', broken.of(7).got === 7);
+  log.length = 0; const cq = Q.createPointQueue(disk()); await cq.add([pt(1)], 7);
+  await S.createSender({ queue: cq, now: () => NOW, counts: (r) => (r === 7 ? { got: 9, kept: 8, older: 1 } : undefined), post: async (a2, b2) => { log.push(b2); return { updated: true }; } }).flush();
+  t.ok('the totals go with the batch', JSON.stringify(log[0].phone) === JSON.stringify({ got: 9, kept: 8, older: 1 }));
   t.end();
 })();

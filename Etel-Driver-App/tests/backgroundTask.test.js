@@ -27,7 +27,7 @@ const T = load('src/location/backgroundLocationTask.ts', {
   '../online/onlineState': { setOnlineState: () => {} },
   '../online/liveCounts': { refreshCounts: async () => {} },
   '../data/lowData': { isLowData: () => low, loadLowData: async () => low },
-  './appGps': A, './pointQueue': Q, './pointSender': S, './trackingPlan': P,
+  './appGps': A, './pointQueue': Q, './pointSender': S, './trackingPlan': P, './tripCounts': load('src/location/tripCounts.ts'),
 });
 let clock = Date.now();
 const realNow = Date.now; Date.now = () => clock;

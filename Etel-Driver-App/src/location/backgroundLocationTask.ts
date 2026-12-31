@@ -12,6 +12,7 @@ import { createAppGps } from './appGps';
 import { createPointQueue } from './pointQueue';
 import { createSender } from './pointSender';
 import { trackingPlan, TrackingPlan } from './trackingPlan';
+import { createTripCounts } from './tripCounts';
 
 export const LOCATION_TASK_NAME = 'etel-driver-location-task';
 
@@ -26,14 +27,16 @@ export const LOCATION_TASK_NAME = 'etel-driver-location-task';
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 // Every point is saved on the phone first and sent from there (pointQueue.ts, pointSender.ts), so no internet and a killed app lose nothing.
-const queue = createPointQueue({
-  get: (k) => SecureStore.getItemAsync(k),
-  set: (k, v) => SecureStore.setItemAsync(k, v),
-  del: (k) => SecureStore.deleteItemAsync(k),
-});
+const store = {
+  get: (k: string) => SecureStore.getItemAsync(k),
+  set: (k: string, v: string) => SecureStore.setItemAsync(k, v),
+  del: (k: string) => SecureStore.deleteItemAsync(k),
+};
+const queue = createPointQueue(store);
+const tripCounts = createTripCounts(store);
 // Who sends while the web Driver is open: the app or the page (appGps.ts).
 export const appGps = createAppGps();
-const sender = createSender({ queue, post: (action, body) => boot(action, body), onAnswer: appGps.gotAnswer });
+const sender = createSender({ queue, post: (action, body) => boot(action, body), onAnswer: appGps.gotAnswer, counts: tripCounts.of });
 
 // Set from the old native ride screens. Without it, the running trip is asked from the server below.
 let currentRideId: number | undefined;
@@ -136,7 +139,9 @@ let lastSendAt = 0;
 async function takePoints(locations: Location.LocationObject[]) {
   appGps.gotPoint((await currentPlan()).takeEveryMs);
   // Never two sources for one trip: without the "App GPS" switch the web Driver reports the position itself while it is on screen.
-  if (appGps.appMaySend(webDriverForeground, AppState.currentState === 'active')) await saveAndSend(locations);
+  const mine = appGps.appMaySend(webDriverForeground, AppState.currentState === 'active');
+  await tripCounts.add(await knownRide(), locations.map((l) => Math.round(l.timestamp) || Date.now()), mine);
+  if (mine) await saveAndSend(locations);
   await askRunningRide();
   await applyInterval((await currentPlan()).takeEveryMs);
 }
@@ -197,6 +202,7 @@ export function flushSavedPoints(ms: number): Promise<{ done: boolean; left: num
 export async function clearSavedPoints(): Promise<void> {
   trip = null;
   await queue.clear().catch(() => {});
+  await tripCounts.clear();
   await SecureStore.deleteItemAsync(TRIP_KEY).catch(() => {});
 }
 

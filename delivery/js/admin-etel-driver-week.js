@@ -33,6 +33,8 @@ function driver(d) {
   return '<div class="hw-drv"><b>' + esc(d.name) + '</b>' + (d.test ? '<span class="hw-tag">test driver</span>' : '') + (d.points ? '<span class="hw-tag">App GPS used</span>' : '') +
     '<dl class="hw-nums">' + cell('Trips', num(d.trips)) + cell('Km counted', num(d.km, 1)) + cell('Km by straight line', num(d.gap_km, 1) + part) +
     cell('Points from the app', num(d.points)) + cell('Points sent late', num(d.late_points)) +
+    cell('Holes in the GPS', num(d.holes)) + cell('Km in these holes', num(d.hole_km, 1)) + cell('Late points put back', num(d.put_back)) +
+    (d.phone_got === null || d.phone_got === undefined ? '' : cell('Points the phone gave', num(d.phone_got)) + cell('Of these, counted', num(d.phone_used)) + cell('Given in the wrong order', num(d.phone_older))) +
     cell('Ride alerts sent', num(d.alerts)) + cell('Alerts to the ETEL app', num(d.app_alerts)) + cell('Alerts opened by a tap', num(d.opened)) +
     cell('Requests with no answer', num(d.no_answer)) + '</dl></div>';
 }
@@ -45,7 +47,8 @@ function view() {
   var hasTest = weeks.some(function (w) { return w.drivers.some(function (d) { return d.test; }); });
   var all = S.all === null ? !hasTest : S.all;
   h += '<p class="hd-note">Compare the weeks before and after App GPS. A dash means: not counted yet in that week. "Straight line" = no position for ' + S.data.late_seconds +
-    ' seconds or more, so the road between is not known. "No answer" = the request ended without a driver, and this driver did not accept, decline or offer a price.</p>' +
+    ' seconds or more, so the road between is not known. "Hole" = the car moved, but no position came for ' + (S.data.hole_seconds || 15) +
+    ' seconds or more. If the phone gave few points, the phone makes the holes. If the phone gave many and few are counted, they are lost on the way. "No answer" = the request ended without a driver, and this driver did not accept, decline or offer a price.</p>' +
     '<div class="ak-seg" role="radiogroup" aria-label="Which drivers">' + [['0', 'Chosen drivers'], ['1', 'All drivers']].map(function (m) {
       var on = (m[0] === '1') === all;
       return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-hw-all="' + m[0] + '">' + m[1] + '</button>';

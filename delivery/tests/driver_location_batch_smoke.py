@@ -5,6 +5,7 @@ driver_location_batch: many GPS points in one call, each with its own time, and 
   - the old action gives the numbers it gave before this change (EXPECT_KM / EXPECT_FARE)
   - a point is counted once; old, future, pre-trip and post-trip points are not used; made-up times cannot beat the server clock
   - a driver cannot add points to another driver's trip
+  - an older point that comes late goes into the hole it belongs to, once, and never beats the same limits
   - the waiting clock stops at the time of the point; gap_km only gets real holes
   - the switch: off by default, owner only, logged; get_hub_apps answers for the signed-in driver
 
@@ -243,6 +244,58 @@ try:
     batch(rid, [dict(a, ts=int(time.time() * 1000) - 60000, lat=BASE_LAT + 300 * M)])
     w = one("SELECT CONCAT(wait_active, ',', wait_seconds_total) FROM rides WHERE id=%d" % rid).split(",")
     check("the waiting clock stops at the time the car moved, not when the batch arrived", w[0] == "0" and 37 <= int(w[1]) <= 43, w)
+
+    print("8b. older points that arrive after a newer one (the screen was off)")
+    E = M / 0.99255   # one metre in degrees of longitude here
+
+    def road(step5):
+        """Every 5 s, 40 m: north for 6 steps, then east. step5 = which 5 s."""
+        n, e = (40 * step5, 0) if step5 <= 6 else (240, 40 * (step5 - 6))
+        return {"id": step5, "ts": now - 100000 + step5 * 5000, "lat": BASE_LAT + n * M, "lng": BASE_LNG + e * E, "accuracy": 6, "speed": 8.0}
+    rid = new_trip()
+    now = int(time.time() * 1000)
+    early, hole, after = [road(i) for i in range(1, 4)], [road(i) for i in range(4, 10)], [road(i) for i in range(10, 14)]
+    batch(rid, early + hole + after)
+    right = ride_km(rid)
+    rid = new_trip()
+    batch(rid, early + after)
+    short = ride_km(rid)
+    check("without them the hole is a straight line, shorter than the road", short < right - 0.05, (short, right))
+    holes = one("SELECT CONCAT(holes, ',', hole_km) FROM ride_gps_trips WHERE ride_id=%d" % rid)
+    check("the 35 second hole is noted, and gap_km (60 s) stays empty", holes.split(",")[0] == "2" and float(one("SELECT gap_km FROM rides WHERE id=%d" % rid)) < 0.05, holes)
+    st, res = batch(rid, list(reversed(hole)))
+    check("they go into the hole: the same kilometres as in the right order", abs(ride_km(rid) - right) < 0.01 and data(res).get("put_back") >= 5, (ride_km(rid), right, res))
+    check("the answer has the new kilometres", abs(float((data(res).get("meter") or {}).get("traveled_km") or 0) - right) < 0.011, res)
+    km = ride_km(rid)
+    st, res = batch(rid, early + hole + after)
+    check("all points sent again: nothing more", ride_km(rid) == km and data(res).get("put_back") == 0 and data(res).get("used") == 0, (km, ride_km(rid), res))
+    st, res = call("get_ride_path", {"ride_id": rid}, drv)
+    ns = [round((p["lat"] - BASE_LAT) / M + (p["lng"] - BASE_LNG) / E) for p in data(res).get("points") or []]
+    check("the drawn road is in the order of time", ns == sorted(ns) and len(ns) >= 12, ns)
+    bill(rid)
+    done = ride_km(rid)
+    batch(rid, [dict(hole[2], ts=hole[2]["ts"] + 1000, lat=BASE_LAT + 500 * M)])
+    check("nothing after the trip end", ride_km(rid) == done, (done, ride_km(rid)))
+    rid = new_trip()
+    batch(rid, early + after)
+    km = ride_km(rid)
+    batch(rid, [dict(hole[2], lat=BASE_LAT + 3000 * M)])
+    check("a late point that is too far for the time adds nothing", ride_km(rid) == km, (km, ride_km(rid)))
+    batch(rid, [dict(hole[2], lat=BASE_LAT + 400 * M, accuracy=90)])
+    check("a poor late point adds nothing", ride_km(rid) == km, (km, ride_km(rid)))
+    batch(rid, [dict(hole[2], lat=BASE_LAT + 165 * M, speed=0.0)])
+    check("drift of a standing car adds nothing", ride_km(rid) == km, (km, ride_km(rid)))
+    batch(rid, [dict(hole[2], lat=BASE_LAT + 400 * M, mocked=True)])
+    check("a mocked late point adds nothing", ride_km(rid) == km, (km, ride_km(rid)))
+    batch(rid, hole, tok=other)
+    check("another driver cannot fill it", ride_km(rid) == km, (km, ride_km(rid)))
+    rid = new_trip(age=60)
+    now = int(time.time() * 1000)
+    a = {"id": 1, "ts": now - 55000, "lat": BASE_LAT + 40 * M, "lng": BASE_LNG, "accuracy": 5, "speed": 30}
+    batch(rid, [a, dict(a, ts=now - 1000, lat=BASE_LAT + 80 * M)])
+    batch(rid, [dict(a, ts=now - 55000 + i * 3000, lat=BASE_LAT + (400 if i % 2 else 40) * M) for i in range(1, 17)])
+    batch(rid, [dict(a, ts=now - 55000 + i * 3000 + 1500, lat=BASE_LAT + (900 if i % 2 else 40) * M) for i in range(1, 17)])
+    check("made-up late points cannot beat 120 km/h of server time", ride_km(rid) <= 2.1, ride_km(rid))
 
     print("9. fake GPS")
     rid = new_trip()
