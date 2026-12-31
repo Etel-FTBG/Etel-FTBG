@@ -37,8 +37,9 @@ const TICKET = { order_code: 'ETD-F23A5E', recipient_name: 'Emu', recipient_phon
     t(n + ': the order is in the list with the items value (Br 500.00)', /ETD-F23A5E/.test(list) && /Br 500\.00/.test(list), list.slice(0, 300));
     t(n + ': the list shows no delivery fee', !/delivery fee|service fee/i.test(list) && !/605|105\.00/.test(list), list.slice(0, 300));
     t(n + ': the list shows no customer name or drop-off area (even if an older server still sent them)', !/Emu/.test(list) && !/University/.test(list), list.slice(0, 300));
-    t(n + ': every order has a Details button', (await p.locator('#orders-container .sg-od-btn').count()) === 1);
-    await p.locator('#orders-container .sg-od-btn').first().click(); await p.waitForTimeout(700);
+    const det0 = '#orders-container button[data-act="openSgOrder"]';
+    t(n + ': every order has a Details button', (await p.locator(det0).count()) === 1);
+    await p.locator(det0).first().click(); await p.waitForTimeout(700);
     const det = await p.evaluate(() => (document.getElementById('sg-od-overlay') || { innerText: '' }).innerText.replace(/\s+/g, ' '));
     t(n + ': the details window opens', det.length > 0, det);
     t(n + ': it lists the items with their counts and prices', /1 ×\s*Burger \+ Mayonis, Kachap/.test(det) && /2 ×\s*Soft Drink/.test(det) && /Br 600\.00/.test(det) && /Br 200\.00/.test(det), det);
@@ -51,21 +52,24 @@ const TICKET = { order_code: 'ETD-F23A5E', recipient_name: 'Emu', recipient_phon
     await p.screenshot({ path: (process.env.ETEL_SHOTS || '/tmp') + '/sg_order_details_' + n + '.png' });
     await p.locator('#sg-od-overlay .sg-od-back').click(); await p.waitForTimeout(300);
     t(n + ': Back closes it', (await p.locator('#sg-od-overlay').count()) === 0);
-    // Start preparing: the receipt page opens in its own window
-    const popupP = ctx.waitForEvent('page', { timeout: 8000 }).catch(() => null);
-    await p.locator('#orders-container button[data-act="sgUpdateStatus"]').first().click();
-    const pop = await popupP;
-    t(n + ': the receipt opens in its own window', !!pop);
-    if (pop) {
-      await pop.waitForLoadState('domcontentloaded'); await pop.waitForTimeout(500);
-      const txt = await pop.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-      t(n + ': the receipt shows the kitchen ticket and the receipt with the items total (Br 500.00)', /KITCHEN TICKET/.test(txt) && /DELIVERY RECEIPT/.test(txt) && /Br 500\.00/.test(txt), txt);
-      t(n + ': the receipt does NOT show the customer (name, phone, address, drop-off area)', !/Emu/.test(txt) && !/0936533606/.test(txt) && !/Cheffe/.test(txt) && !/University/.test(txt), txt);
-      t(n + ': it does NOT show a delivery fee, a service fee or the full total', !/delivery fee|service fee/i.test(txt) && !/605/.test(txt) && !/105\.00/.test(txt), txt);
-      t(n + ': it has a Back and a Print button', (await pop.locator('#bk').count()) === 1 && (await pop.locator('#pr').count()) === 1);
-      await pop.click('#bk').catch(() => {}); await p.waitForTimeout(700);
-      t(n + ': Back closes the receipt window', pop.isClosed());
-    }
+    // Start preparing: the ticket opens ON the shop page (inside the ETEL app a "new window" is the same window, which wiped the page)
+    const popups = []; ctx.on('page', x => popups.push(x));
+    await p.locator('#orders-container button[data-act="sgUpdateStatus"]').first().click(); await p.waitForTimeout(1500);
+    t(n + ': no new window is opened', popups.length === 0);
+    t(n + ': the ticket window shows on the page', (await p.locator('#sg-tk').count()) === 1);
+    const txt = (await p.locator('#sg-tk iframe').count()) ? await p.frameLocator('#sg-tk iframe').locator('body').innerText().then(x => x.replace(/\s+/g, ' ')) : '';
+    t(n + ': it shows the kitchen ticket and the receipt with the items total (Br 500.00)', /KITCHEN TICKET/.test(txt) && /DELIVERY RECEIPT/.test(txt) && /Br 500\.00/.test(txt), txt);
+    t(n + ': no customer name, phone, address or drop-off area', !/Emu|0936533606|Cheffe|University/.test(txt), txt);
+    t(n + ': no delivery fee, service fee or full total', !/delivery fee|service fee|605|105\.00/i.test(txt), txt);
+    const btn = await p.evaluate(() => ['.sg-tk-back', '.sg-tk-print'].map(s => { const e = document.querySelector('#sg-tk ' + s); if (!e) return 0; const r = e.getBoundingClientRect(); return r.height >= 44 && r.bottom <= innerHeight && r.top >= 0 ? 1 : 0; }));
+    t(n + ': Back and Print are on the screen, 44px or more', btn.join() === '1,1', btn.join());
+    await p.screenshot({ path: (process.env.ETEL_SHOTS || '/tmp') + '/sg_ticket_' + n + '.png' });
+    const closed = async () => (await p.locator('#sg-tk').count()) === 0 && (await p.locator('#orders-container .sgo-card').count()) === 1;
+    if (await p.locator('#sg-tk').count()) { await p.click('#sg-tk .sg-tk-back'); await p.waitForTimeout(400); t(n + ': Back returns to the orders', await closed());
+      await p.evaluate(tk => window.printKitchenTicket(tk), TICKET); await p.waitForTimeout(500); await p.goBack(); await p.waitForTimeout(500); t(n + ': the phone Back button closes it too', await closed()); }
+    // inside the ETEL app printing from the page does nothing: say so
+    await p.evaluate(tk => { window.ReactNativeWebView = { postMessage() {} }; return window.printKitchenTicket(tk); }, TICKET); await p.waitForTimeout(500);
+    t(n + ': in the ETEL app a short note says how to print', await p.evaluate(() => { const e = document.querySelector('#sg-tk .sg-tk-note'); return !!e && e.offsetHeight > 0; }));
     t(n + ': no page errors', errs.length === 0, errs.join('|'));
     await ctx.close();
   }

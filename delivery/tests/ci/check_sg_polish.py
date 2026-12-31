@@ -25,7 +25,7 @@ for f in ('tests/admin_rides_smoke.py', 'tests/admin_drivers_smoke.py'):
     s = rd(f)
     if 'tz_from_server' not in s or 'SET time_zone' not in s: bad.append(f + ': does not use the app time zone')
 if 'tz_from_server' not in rd('tests/etel_test_db.py'): bad.append('etel_test_db.py: tz_from_server missing')
-for a in ('js/servicegiver.js?v=5.4', 'js/servicegiver-screens.js?v=2', 'css/servicegiver-p2.css?v=4', 'css/servicegiver-home.css?v=2', 'js/servicegiver-money.js?v=2'):
+for a in ('js/servicegiver.js?v=5.4', 'js/servicegiver-screens.js?v=2', 'css/servicegiver-p2.css?v=4', 'css/servicegiver-home.css?v=2', 'js/servicegiver-money.js?v=3'):
     if a not in html: bad.append('servicegiver.html: missing ' + a)
 import re as _re
 _m = _re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
