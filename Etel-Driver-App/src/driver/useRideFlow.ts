@@ -5,11 +5,11 @@ import { getEtelShare } from '../api/ride';
 import { Alert } from '../i18n';
 import { ActiveRide, NearbyRideRequest } from '../types/ride';
 import { success, tap } from '../utils/haptics';
-import { WebPage } from './homeLogic';
 import { acceptOnce, cancelOnce, counterOnce, declineOnce, startOnce } from './rideActions';
 import {
   acceptProblem, cancelProblem, arrivedAt, arrivedText, counterProblem, counterStart, counterStep, needsPin, nextRide, offerNews, pickRide, pinKey, rideView, secondsNow, startProblem, timeLeft,
 } from './rideLogic';
+import { cancelText } from './tripLogic';
 import { HomeData, steady } from './useDriverHome';
 
 export interface News { text: string; bad?: boolean; pay?: boolean }
@@ -30,7 +30,7 @@ const ENDED = { title: 'This trip is not active any more', text: 'It was cancell
 type Gone = { title: string; text: string; stay?: boolean };
 
 // A new ride, the price offer, going to pickup and the PIN. quiet = a window or a question is open: a new ride does not open by itself then.
-export function useRideFlow(home: Home, shown: boolean, quiet: boolean, openPage: (page: WebPage) => void) {
+export function useRideFlow(home: Home, shown: boolean, quiet: boolean) {
   const { data, during, look, take, watch } = home;
   const [openId, setId] = useState(0);
   const now = useRef(0); // the same, at once: an alert and the list can open a ride in the same moment, and the alert wins
@@ -61,7 +61,7 @@ export function useRideFlow(home: Home, shown: boolean, quiet: boolean, openPage
 
   useEffect(() => { SecureStore.getItemAsync(ARRIVED_KEY).then(setSaved).catch(() => {}); }, []);
   useEffect(() => {
-    if (shown && share === null && data.state === 'online') getEtelShare().then(setShare).catch(() => {});
+    if (shown && share === null && data.state !== 'loading') getEtelShare().then(setShare).catch(() => {});
   }, [shown, share, data.state]);
 
   const show = useCallback((id: number) => {
@@ -136,7 +136,7 @@ export function useRideFlow(home: Home, shown: boolean, quiet: boolean, openPage
       const took = l && Number(l.req.id) === Number(ride.id) && Number(l.req.my_counter) > 0 && mine.current !== Number(ride.id);
       setSay(took ? { text: 'The rider took your price.' } : null);
       if (took) { Vibration.vibrate([0, 300, 150, 300]); success(); }
-    } else if (was?.status === 'accepted' && mine.current !== Number(was.id)) {
+    } else if ((was?.status === 'accepted' || was?.status === 'in_progress') && mine.current !== Number(was.id)) {
       Vibration.vibrate(500);
       lose(ENDED);
     }
@@ -202,13 +202,16 @@ export function useRideFlow(home: Home, shown: boolean, quiet: boolean, openPage
     (text ? SecureStore.setItemAsync(ARRIVED_KEY, text) : SecureStore.deleteItemAsync(ARRIVED_KEY)).catch(() => {}); // not saved: the page still works
   };
   const start = (withPin: boolean) => {
-    const id = Number(data.ride?.id);
-    if (!id || (withPin && digits.length < 4)) return;
+    const ride = data.ride;
+    const id = Number(ride?.id);
+    if (!ride || !id || (withPin && digits.length < 4)) return;
     return run('start', async () => {
-      await during(() => startOnce(id, withPin ? digits : undefined));
+      await during(async () => {
+        await startOnce(id, withPin ? digits : undefined);
+        take({ ...ride, status: 'in_progress', trip_s: 0 });
+      });
       success();
       setArrived(false);
-      openPage('requests'); // the trip itself is still the web Driver's page (step N3b)
     }, (e) => {
       const p = startProblem(e);
       if (view === 'pickup' && (e as { code?: string }).code === 'pin_required') setArrived(true);
@@ -221,7 +224,7 @@ export function useRideFlow(home: Home, shown: boolean, quiet: boolean, openPage
     const ride = data.ride;
     if (!ride || busy) return;
     const id = Number(ride.id);
-    Alert.alert('Cancel this ride?', needsPin(ride) ? 'Other drivers can take it. You will not see this ride again.' : 'The trip ends here.', [
+    Alert.alert('Cancel this ride?', cancelText(ride), [
       { text: 'Keep the ride', style: 'cancel' },
       { text: 'Cancel ride', style: 'destructive', onPress: () => {
         run('cancel', () => during(async () => {
@@ -236,7 +239,6 @@ export function useRideFlow(home: Home, shown: boolean, quiet: boolean, openPage
   const openFrom = async (what: 'trip' | 'ride', want: number) => {
     seeking.current = true;
     const { data: d, fresh } = await look().finally(() => { seeking.current = false; });
-    if (rideView(d.state, d.ride, 0) === 'web') { openPage('requests'); return; }
     if (what !== 'ride' || d.state !== 'online') return;
     const r = pickRide(d.rides.filter((x) => !hidden.includes(Number(x.id))), want);
     if (r) show(Number(r.id)); else if (want && fresh) lose(GONE);

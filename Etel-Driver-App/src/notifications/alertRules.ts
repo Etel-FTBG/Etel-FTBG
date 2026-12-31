@@ -32,6 +32,6 @@ export function alertRide(data: { ride_id?: unknown } | null | undefined): numbe
 }
 
 // What a tap opens. The account must be one that drives.
-export function tapOpensDriver(data: { type?: unknown } | null | undefined, role: string | undefined): boolean {
-  return data?.type === RIDE_TYPE && (role === 'driver' || role === 'courier' || role === 'admin');
+export function tapOpensDriver(data: { type?: unknown; action?: unknown } | null | undefined, role: string | undefined): boolean {
+  return (data?.type === RIDE_TYPE || data?.action === 'ride_still') && (role === 'driver' || role === 'courier' || role === 'admin');
 }

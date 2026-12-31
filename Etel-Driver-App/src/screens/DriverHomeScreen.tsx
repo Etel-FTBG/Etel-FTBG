@@ -21,7 +21,9 @@ import { goOfflineOnce, goOnlineOnce } from '../driver/homeActions';
 import { birr, busyNames, WebPage } from '../driver/homeLogic';
 import { askPrice, awayFrom, MapApp, mapUrl } from '../driver/rideLogic';
 import { nativeDriver } from '../driver/nativeDriver';
+import { placeName } from '../driver/tripLogic';
 import { useRideFlow } from '../driver/useRideFlow';
+import { useTripFlow } from '../driver/useTripFlow';
 import { Place, useDriverHome } from '../driver/useDriverHome';
 import DriverTabs from '../driver/DriverTabs';
 import HomeMap, { MapTarget, MapWay } from '../driver/HomeMap';
@@ -30,6 +32,7 @@ import HomeTop from '../driver/HomeTop';
 import PickupSheet from '../driver/PickupSheet';
 import RequestSheet from '../driver/RequestSheet';
 import RideTop from '../driver/RideTop';
+import TripSheet, { TripDone, TripFoot } from '../driver/TripSheet';
 import { BusyAreas, DriverMenu, MapChoice, MenuItem } from '../driver/HomeWindows';
 import { phoneSetupDue } from './PhoneReadyScreen';
 
@@ -45,7 +48,7 @@ function ring(r: NearbyRideRequest) {
 const MAP_APP_KEY = 'etel_nav_app';
 const spot = (lat: unknown, lng: unknown): Place | null => (Number(lat) && Number(lng) ? { lat: Number(lat), lng: Number(lng) } : null);
 
-// The native Driver Home (approved picture ND1), and on the same map the new ride, going to pickup and the PIN (ND2, ND3).
+// The native Driver Home (approved picture ND1), and on the same map the new ride, going to pickup, the PIN, the trip and the money (ND2 to ND5, ND9).
 // Everything that is not native yet opens its page in the web Driver, and "back" returns here.
 export default function DriverHomeScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
@@ -75,7 +78,8 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
   // Opened by an alert or after a restart in a trip: go on to the ride, this Home stays below it.
   const [maps, setMaps] = useState(false);
   const [asking, setAsking] = useState(false); // "Go offline?" is open: a new ride must not open under it
-  const flow = useRideFlow(home, shown, busy || menu || areas || asking, openPage);
+  const own = useTripFlow(home, shown, net);
+  const flow = useRideFlow(home, shown, busy || menu || areas || asking || !!own.done);
   const open = route.params?.open;
   const want = route.params?.ride || 0;
   useEffect(() => {
@@ -83,8 +87,9 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
     navigation.setParams({ open: undefined, ride: undefined });
     flow.openFrom(open, want);
   }, [open, want, navigation]);
-  const backRef = useRef(flow.back);
-  backRef.current = flow.back;
+  const back = () => own.back() || flow.back();
+  const backRef = useRef(back);
+  backRef.current = back;
   useEffect(() => {
     if (!shown) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => backRef.current());
@@ -139,11 +144,13 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
     else allow();
   };
 
-  // Going to pickup: call, message, the map app, SOS.
+  // Going to pickup and in the trip: call, message, the map app, SOS.
   const trip = data.ride;
-  const pickup = trip ? spot(trip.pickup_lat, trip.pickup_lng) : null;
+  const driving = flow.view === 'trip';
+  const goal = !trip ? null : driving ? spot(trip.dropoff_lat, trip.dropoff_lng) : flow.view === 'pay' ? null : spot(trip.pickup_lat, trip.pickup_lng);
+  const goalName = driving ? placeName(trip?.dropoff_address) || (goal ? t('Drop-off') : t('Trip without a drop-off')) : trip?.pickup_address || t('Pickup');
   const openMap = (app: MapApp) => {
-    if (pickup) Linking.openURL(mapUrl(app, pickup.lat, pickup.lng, translate('Pickup'))).catch(() => Alert.alert('Could not open the map app', 'Choose another map app.'));
+    if (goal) Linking.openURL(mapUrl(app, goal.lat, goal.lng, goalName)).catch(() => Alert.alert('Could not open the map app', 'Choose another map app.'));
   };
   const [mapApp, setMapApp] = useState('');
   useEffect(() => { SecureStore.getItemAsync(MAP_APP_KEY).then((v) => setMapApp(v || '')).catch(() => {}); }, []);
@@ -186,36 +193,41 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
   if (data.state === 'online') items.push({ icon: 'power', label: 'Go offline', onPress: goOffline });
 
   const top = Math.max(insets.top, 24) + (net ? 8 : 48); // below the "No connection" line
+  const inTrip = flow.view !== 'home';
   const picking = flow.view === 'pickup' || flow.view === 'pin';
-  const asked = !picking && (!!flow.req || !!flow.gone);
-  const away = pickup ? awayFrom(data.place, pickup.lat, pickup.lng) : null;
+  const asked = !inTrip && (!!flow.req || !!flow.gone || !!own.done);
+  const away = goal ? awayFrom(data.place, goal.lat, goal.lng) : null;
+  const noNet = driving && !net;
   let way: MapWay | null = null;
-  if (picking && trip && pickup) way = { key: 'p' + trip.id, from: pickup, to: null, me: true };
+  if (inTrip && trip && goal) way = { key: flow.view + trip.id + (driving && away ? ':' + Math.ceil(away.km) : ''), from: goal, to: null, me: true, end: driving }; // in the trip the map follows after each km
   else if (asked && flow.req) {
     const from = spot(flow.req.pickup_lat, flow.req.pickup_lng);
     if (from) way = { key: 'r' + flow.req.id, from, to: spot(flow.req.dropoff_lat, flow.req.dropoff_lng), me: false };
   }
-  // Going to pickup: the sheet never covers the place bar and SOS (140).
+  // In a trip the sheet never covers the place bar and SOS (140), nor the "No internet" note.
   if (!allowed) return <View style={[styles.root, { backgroundColor: p.bg }]} />;
   return (
     <View style={[styles.root, { backgroundColor: p.bg }]}>
       <View style={styles.root}>
-        <HomeMap place={data.place} mayRead={data.mayRead === true} hexes={data.hexes} size={data.hexSize} top={top + (picking ? 84 : asked ? 0 : 52)} bottom={sheetH - 20} target={target} way={way} />
-        {picking && trip ? (
-          <RideTop top={top} place={trip.pickup_address || t('Pickup')} away={away ? `${away.km.toFixed(1)} ${t('km')}` : ''} sending={sos} onSos={askSos} onChoose={() => setMaps(true)} onMaps={() => (mapApp ? openMap(mapApp as MapApp) : setMaps(true))} />
+        <HomeMap place={data.place} mayRead={data.mayRead === true} hexes={inTrip ? [] : data.hexes} size={data.hexSize} top={top + (inTrip ? 84 : asked ? 0 : 52)} bottom={sheetH - 20} target={target} way={way} />
+        {inTrip && trip ? (
+          <RideTop top={top} place={flow.view === 'pay' ? '' : goalName} go={!!goal} offline={noNet} away={away ? `${away.km.toFixed(1)} ${t(driving ? 'km left' : 'km')}` : ''} sending={sos} onSos={askSos} onChoose={() => setMaps(true)} onMaps={() => (mapApp ? openMap(mapApp as MapApp) : setMaps(true))} />
         ) : asked ? null : (
           <HomeTop top={top} state={data.state} city={lang === 'am' ? data.cityAm : data.city} busy={busyNames(data.areas)} onMenu={() => setMenu(true)} onBusy={() => setAreas(true)} />
         )}
-        <View onLayout={(e) => setSheetH(Math.round(e.nativeEvent.layout.height))} style={[styles.sheet, { backgroundColor: p.surface, maxHeight: Math.round(picking ? height - top - 140 : height * (asked ? 0.84 : 0.68)) }]}>
+        <View onLayout={(e) => setSheetH(Math.round(e.nativeEvent.layout.height))} style={[styles.sheet, { backgroundColor: p.surface, maxHeight: Math.round(inTrip ? height - top - (noNet ? 236 : 140) : height * (asked ? 0.84 : 0.68)) }]}>
           <View style={[styles.grab, { backgroundColor: p.border }]} />
-          <ScrollView contentContainerStyle={[styles.pad, (picking || asked) && { paddingBottom: Math.max(insets.bottom, 14) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <ScrollView style={styles.scroll} contentContainerStyle={[styles.pad, (picking || asked) && { paddingBottom: Math.max(insets.bottom, 14) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {picking && trip ? <PickupSheet flow={flow} ride={trip} away={away} onCall={call} onChat={() => openPage('ridechat')} />
+              : inTrip && trip ? <TripSheet trip={own} flow={flow} ride={trip} at={data.rideAt} onCall={call} onChat={() => openPage('ridechat')} onGroup={() => openPage('group')} />
+              : own.done ? <TripDone trip={own} />
               : asked ? <RequestSheet flow={flow} at={data.ridesAt} vehicle={data.driver?.vehicle_type} onPage={openPage} />
               : <HomeSheet data={{ ...data, rides: flow.rides }} busy={busy} onOnline={goOnline} onOffline={goOffline} onAreas={() => setAreas(true)} onAllow={allow} onRetry={refresh} onRide={flow.show} onPage={openPage} />}
           </ScrollView>
+          {inTrip && !picking ? <View style={[styles.foot, { paddingBottom: Math.max(insets.bottom, 14) }]}><TripFoot trip={own} /></View> : null}
         </View>
       </View>
-      {picking || asked ? null : <DriverTabs onPage={openPage} />}
+      {inTrip || asked ? null : <DriverTabs onPage={openPage} />}
       {menu ? <DriverMenu items={items} onClose={() => setMenu(false)} /> : null}
       {maps ? <MapChoice now={mapApp} onPick={pickMap} onClose={() => setMaps(false)} /> : null}
       {areas ? <BusyAreas areas={data.areas} surge={data.surge} onClose={() => setAreas(false)} onShow={(a) => setTarget((was) => ({ at: { lat: a.lat, lng: a.lng }, n: (was?.n || 0) + 1 }))} /> : null}
@@ -227,5 +239,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10, elevation: 12, shadowColor: '#061230', shadowOpacity: 0.12, shadowRadius: 24, shadowOffset: { width: 0, height: -6 } },
   grab: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 10 },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  foot: { paddingHorizontal: 18, paddingTop: 6 },
   pad: { paddingHorizontal: 18, paddingBottom: 14 },
 });

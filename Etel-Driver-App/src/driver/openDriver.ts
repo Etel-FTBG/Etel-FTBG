@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { getDriverProfile } from '../api/driver';
 import { loadHubConfigCache, refreshHubConfig } from '../hub/appConfig';
+import { runningTrip } from '../location/backgroundLocationTask';
 import { navRef } from '../navigation/navRef';
 import { homeState, resumeTo } from './homeLogic';
 import { nativeDriver } from './nativeDriver';
@@ -24,8 +25,9 @@ export function useDriverResume(ready: boolean): void {
     (async () => {
       if (!(await refreshHubConfig())) await loadHubConfigCache(); // the owner may have switched it off; without internet the last answer counts
       if (!live || opened || !nativeDriver.isOn()) return;
-      const r = await getDriverProfile();
-      const to = resumeTo(homeState(r.driver, r.active_ride as { status?: string } | null));
+      // No answer: the phone remembers a running trip, and its GPS must go on.
+      const r = await getDriverProfile().catch(() => null);
+      const to = r ? resumeTo(homeState(r.driver, r.active_ride as { status?: string } | null)) : (await runningTrip()) > 0 ? 'trip' : null;
       if (!live || opened || !to || navRef.getCurrentRoute()?.name !== 'Hub') return; // the person already went somewhere else
       opened = true;
       navRef.navigate('DriverHome', to === 'trip' ? { open: 'trip' } : undefined);

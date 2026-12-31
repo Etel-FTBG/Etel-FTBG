@@ -6,7 +6,7 @@ import { DriverProfile, getDriverProfile, getKpiSummary } from '../api/driver';
 import { asRide, getNearbyRequests } from '../api/ride';
 import { pollMs } from '../data/lowData';
 import { followCompany, getCompanyState } from '../hub/companies';
-import { appGps, ensureTracking, setTripFromPage } from '../location/backgroundLocationTask';
+import { appGps, ensureTracking, runningTrip, setTripFromPage } from '../location/backgroundLocationTask';
 import { ActiveRide, NearbyRideRequest } from '../types/ride';
 import { BusyArea, Debt, Hex, HomeState, homeState, newRides } from './homeLogic';
 
@@ -24,6 +24,8 @@ export interface HomeData {
   rides: NearbyRideRequest[];
   ridesAt: number; // when that list came (steady()), for the countdown
   ride: ActiveRide | null; // the driver's own trip
+  rideAt: number; // when the last answer about it came (steady())
+  away: boolean; // no answer yet, but the phone remembers a running trip
   code: string;
   city: string;
   cityAm: string;
@@ -32,12 +34,12 @@ export interface HomeData {
   problem: string; // the server's own words when it refuses (for example not registered yet)
 }
 
-const EMPTY: HomeData = { state: 'loading', driver: null, hours: null, debt: null, areas: [], hexes: [], hexSize: 700, surge: null, rides: [], ridesAt: 0, ride: null, code: '', city: '', cityAm: '', mayRead: null, place: null, problem: '' };
+const EMPTY: HomeData = { state: 'loading', driver: null, hours: null, debt: null, areas: [], hexes: [], hexSize: 700, surge: null, rides: [], ridesAt: 0, ride: null, rideAt: 0, away: false, code: '', city: '', cityAm: '', mayRead: null, place: null, problem: '' };
 // The last numbers stay while the app runs, so Home is not empty when it opens again.
 let kept: { user: number; data: HomeData } = { user: 0, data: EMPTY };
 
 const TICK_MS = 5000; // new rides while online; everything else is asked less often
-const EVERY = { profile: 15000, pickup: 5000, place: 10000, offline: 30000, slow: 60000, debt: 120000 };
+const EVERY = { profile: 15000, trip: 5000, place: 10000, offline: 30000, slow: 60000, debt: 120000 };
 
 // Seconds are counted with a clock that never jumps when the phone's time is changed.
 export const steady = (): number => globalThis.performance?.now?.() ?? Date.now();
@@ -87,7 +89,7 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
       if (w !== writes.current || !alive.current) return false;
       const ride = asRide(r.active_ride);
       const state = homeState(r.driver, ride);
-      put({ driver: r.driver, state, ride, problem: '', ...(state === 'online' ? {} : { rides: [] }) });
+      put({ driver: r.driver, state, ride, rideAt: steady(), away: false, problem: '', ...(state === 'online' ? {} : { rides: [] }) });
       if (state === 'trip') setTripFromPage(ride?.status === 'arrived' ? 0 : Number(ride?.id) || 0).catch(() => {});
       if (state === 'online' || state === 'trip') {
         // Online on the server (for example after a restart of the phone): the phone must send its position.
@@ -99,7 +101,12 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
       return true;
     } catch (e) {
       if (e instanceof ApiError && e.status >= 400 && e.status < 500) put({ problem: e.message });
-      else if (!now.current.driver) put({ problem: 'Could not load. Check your connection.' });
+      else if (!now.current.driver) {
+        // Started again without internet in the middle of a trip: the GPS must go on, and the page says so.
+        const away = (await runningTrip()) > 0;
+        put({ problem: 'Could not load. Check your connection.', away });
+        if (away && !appGps.hasPoint()) await ensureTracking(true);
+      }
       return false;
     }
   }, [put]);
@@ -149,9 +156,9 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
 
   const tick = useCallback(async (force: boolean) => {
     if (AppState.currentState !== 'active') return;
-    const pickup = now.current.ride?.status === 'accepted'; // the rider can cancel, and the way gets shorter
-    const place = force || (pickup && due('place', EVERY.place - 500, false)) ? readPlace() : null;
-    if (due('profile', pickup ? pollMs(EVERY.pickup) - 500 : now.current.state === 'offline' ? EVERY.offline : EVERY.profile, force)) await readProfile();
+    const trip = now.current.ride !== null; // the rider can cancel, the way gets shorter, the price of the server grows
+    const place = force || (trip && due('place', EVERY.place - 500, false)) ? readPlace() : null;
+    if (due('profile', trip ? pollMs(EVERY.trip) - 500 : now.current.state === 'offline' ? EVERY.offline : EVERY.profile, force)) await readProfile();
     const jobs: Promise<unknown>[] = [];
     if (now.current.state === 'online' && due('rides', pollMs(TICK_MS) - 500, force)) jobs.push(readRides());
     if (due('debt', EVERY.debt, force)) jobs.push(readDebt());
@@ -192,7 +199,9 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
     return { data: now.current, fresh: a && b };
   }, [readProfile, readRides]);
   // The server gave this driver the ride.
-  const take = useCallback((ride: ActiveRide) => put({ ride, state: 'trip', rides: [] }), [put]);
+  const take = useCallback((ride: ActiveRide) => put({ ride, rideAt: ride.trip_s !== undefined && ride.trip_s === now.current.ride?.trip_s ? now.current.rideAt : steady(), state: 'trip', rides: [] }), [put]);
+  // The trip is closed: the page goes on at once, also when the next answer takes long.
+  const leave = useCallback(() => put({ ride: null, state: homeState(now.current.driver, null) }), [put]);
 
-  return { data, refresh: () => tick(true), during, look, take, watch };
+  return { data, refresh: () => tick(true), during, look, take, leave, watch };
 }

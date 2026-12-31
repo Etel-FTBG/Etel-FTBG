@@ -63,24 +63,14 @@ export default function HomeSheet({ data, busy, onOnline, onOffline, onAreas, on
   if (data.problem && !driver) {
     return (
       <View style={styles.body}>
-        <Text style={[styles.h2, { color: p.text }]}>Your Driver page is not ready</Text>
-        <Text style={[styles.sub, { color: p.textSecondary }]}>{data.problem}</Text>
+        <Text style={[styles.h2, { color: p.text }]}>{data.away ? 'You are on a trip' : 'Your Driver page is not ready'}</Text>
+        <Text style={[styles.sub, { color: p.textSecondary }]}>{data.away ? 'No internet. Keep driving. Your way is saved on this phone. The trip shows here when the internet is back.' : data.problem}</Text>
         <Gold label="Try again" onPress={onRetry} />
         <Quiet label="Open the web Driver" onPress={() => onPage('requests')} />
       </View>
     );
   }
   if (!driver || state === 'loading') return <View style={styles.body}><ActivityIndicator color={p.gold} size="large" style={styles.load} /></View>;
-
-  if (state === 'trip') {
-    return (
-      <View style={styles.body}>
-        <Text style={[styles.h2, { color: p.text }]}>You are on a trip</Text>
-        <Text style={[styles.sub, { color: p.textSecondary }]}>Open the trip to see the rider, the way and the price.</Text>
-        <Gold icon="navigate-outline" label="Open trip" onPress={() => onPage('requests')} />
-      </View>
-    );
-  }
 
   const noGps = data.mayRead === false ? (
     <View style={[styles.note, { backgroundColor: p.warnBg }]}>

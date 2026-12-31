@@ -20,7 +20,7 @@ const DARK_MAP = [
 const LIGHT_MAP = [{ featureType: 'poi.business', elementType: 'all', stylers: [{ visibility: 'off' }] }];
 
 // A ride on the map: a blue ring at the pickup, a pin at the drop-off, and a dashed straight line (the app has no road way).
-export interface MapWay { key: string; from: Place; to: Place | null; me: boolean } // me = the line starts at the driver
+export interface MapWay { key: string; from: Place; to: Place | null; me: boolean; end?: boolean } // me = the line starts at the driver, end = `from` is the drop-off
 const point = (at: Place) => ({ latitude: at.lat, longitude: at.lng });
 
 export interface MapTarget { at: Place; n: number } // n changes for each tap, so the same place can be shown again
@@ -75,6 +75,7 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
       clearTimeout(move);
     };
   }, [ready, wayKey, bottom, p.mode]);
+  const pin = way?.end ? way.from : way?.to;
   const line = way ? [way.me ? place : way.from, way.me ? way.from : way.to].filter((x): x is Place => !!x) : [];
 
   return (
@@ -95,13 +96,13 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
           rotateEnabled={false}
           pitchEnabled={false}>
           {ready && way && line.length === 2 ? <Polyline coordinates={line.map(point)} strokeColor={p.blue} strokeWidth={4} lineDashPattern={[12, 8]} /> : null}
-          {ready && way ? (
+          {ready && way && !way.end ? (
             <Marker key={'from' + wayKey} coordinate={point(way.from)} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={!still}>
               <View style={[styles.ring, { borderColor: p.blue }]} />
             </Marker>
           ) : null}
-          {ready && way?.to ? (
-            <Marker key={'to' + wayKey} coordinate={point(way.to)} anchor={{ x: 0.5, y: 1 }} tracksViewChanges={!still}>
+          {ready && pin ? (
+            <Marker key={'to' + wayKey} coordinate={point(pin)} anchor={{ x: 0.5, y: 1 }} tracksViewChanges={!still}>
               <Ionicons name="location" size={36} color={p.mode === 'dark' ? p.goldFill : p.navy} />
             </Marker>
           ) : null}
