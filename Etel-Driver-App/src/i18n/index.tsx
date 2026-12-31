@@ -10,6 +10,10 @@ import {
 } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { translate as translateWith, Lang } from './translate';
+import { AM } from './am';
+import { AM_DRIVER } from './am_driver';
+
+Object.assign(AM, AM_DRIVER);
 
 export type { Lang };
 

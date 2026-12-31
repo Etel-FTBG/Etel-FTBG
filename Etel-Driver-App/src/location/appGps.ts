@@ -30,6 +30,8 @@ export function createAppGps(now: () => number = () => Date.now()) {
         listeners.delete(l);
       };
     },
+    // The phone gives points now (so the location service runs).
+    hasPoint: () => within(pointAt, staleAfter),
     // The phone gave a point. While waiting the points come slower than every 20 s with "Save mobile data".
     gotPoint(everyMs: number) {
       pointAt = now();

@@ -34,7 +34,7 @@ const box = (p, s) => p.evaluate(q => { const e = document.querySelector(q); if 
       window.google = { maps: { OverlayView: OV, LatLng: function (a, o) { this.lat = () => a; this.lng = () => o; }, event: { addListener() {}, trigger() {} } } };
       window.__pos = [7.0621, 38.4763]; DRV.driverProfile = Object.assign(DRV.driverProfile || {}, { vehicle_type: 'car' });
       DRV.selfMarker = { getPosition: () => ({ lat: () => __pos[0], lng: () => __pos[1] }), setMap() {}, setPosition() {}, setIcon() {} };
-      DRV.map = DRV.map || { panTo() {}, setCenter() {}, addListener() {}, setZoom() {}, getZoom: () => 15, setOptions() {} };
+      DRV.map = { panTo() {}, setCenter() {}, addListener() {}, setZoom() {}, getZoom: () => 15, setOptions(o) { window.__mapOpt = Object.assign(window.__mapOpt || {}, o); } };
       DRV.isOnline = true; DRV.activeRide = null; const pw = document.getElementById('poweroff-btn'); if (pw) pw.style.display = 'flex'; _updateTopbarStatus();
     }, lang === 'am');
     await p.waitForFunction(() => document.querySelector('.m3d-car .car-img'), null, { timeout: 8000 }).catch(() => {});
@@ -45,6 +45,9 @@ const box = (p, s) => p.evaluate(q => { const e = document.querySelector(q); if 
     const row = [n.status, n.city, n.lang, n.menu]; t(tag + 'header buttons inside the screen, no overlap', row.every((x, i) => x && x.l >= 0 && x.r <= W && x.h >= 43 && (!i || x.l >= row[i - 1].r)), JSON.stringify(row));
     const st = await p.evaluate(() => { const e = document.getElementById('status-text'); return [e.textContent, e.scrollWidth <= e.clientWidth + 1]; });
     t(tag + 'the status word is short and whole', (lang === 'am' ? /[\u1200-\u137f]/ : /^Online$/).test(st[0]) && st[1], JSON.stringify(st));
+    const bar = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.drv-topbar')); return c.backgroundColor + ' ' + c.backgroundImage; });
+    t(tag + 'no coloured band behind the header', bar === 'rgba(0, 0, 0, 0) none', bar);
+    t(tag + 'the map has no "Keyboard shortcuts" line', await p.evaluate(() => window.__mapOpt && window.__mapOpt.keyboardShortcuts === false));
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `fit-${W}-${theme}-${lang}.png`), clip: { x: 0, y: 0, width: W, height: 360 } });
     await p.click('#d1-menu-btn'); t(tag + 'the menu has "Go offline" while online', !!(await box(p, '#d1-offline-go'))); 
     await p.evaluate(() => { window.__off = 0; window.confirmGoOffline = () => window.__off++; const e = document.getElementById('d1-offline-go'); if (e) e.click(); DRV.isOnline = false; });

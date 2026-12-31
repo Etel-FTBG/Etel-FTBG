@@ -26,9 +26,11 @@ import StatementScreen from './src/screens/StatementScreen';
 import DevicesScreen from './src/screens/DevicesScreen';
 import HubScreen from './src/screens/HubScreen';
 import WebAppScreen from './src/screens/WebAppScreen';
+import DriverHomeScreen from './src/screens/DriverHomeScreen';
 import PhoneReadyScreen from './src/screens/PhoneReadyScreen';
 import { navRef } from './src/navigation/navRef';
 import { listenForAlertTaps } from './src/notifications/alertTap';
+import { openDriverRide, useDriverResume } from './src/driver/openDriver';
 import BackgroundBadge from './src/online/BackgroundBadge';
 import IntroSplash, { useSplashOn } from './src/components/IntroSplash';
 import WebHost from './src/components/WebHost';
@@ -64,8 +66,9 @@ function RootNavigator() {
   const signedIn = !!session;
   React.useEffect(() => {
     if (!navReady || !signedIn) return;
-    return listenForAlertTaps(() => navRef.navigate('WebApp', { appKey: 'driver', skipSetup: true }));
+    return listenForAlertTaps(openDriverRide);
   }, [navReady, signedIn]);
+  useDriverResume(navReady && signedIn);
 
   if (loading) {
     return (
@@ -87,6 +90,7 @@ function RootNavigator() {
         {/* For every signed-in account, right after the sign-in on the home screen. */}
         {session ? (
           <>
+            <Stack.Screen name="DriverHome" component={DriverHomeScreen} />
             <Stack.Screen name="PhoneReady" component={PhoneReadyScreen} />
             <Stack.Screen name="Devices" component={DevicesScreen} />
             <Stack.Screen name="Support" component={SupportScreen} />

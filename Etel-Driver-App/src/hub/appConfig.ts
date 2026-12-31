@@ -5,7 +5,11 @@ import { appGps } from '../location/backgroundLocationTask';
 import { installedVersionCode } from '../../modules/etel-installer';
 import { applyHubConfig, HubOverride } from './apps';
 import { DriverSwitch, switchAllows } from './driverGate';
+import { nativeDriver } from '../driver/nativeDriver';
+import { getSession } from './session';
 import { applyHubContent, AppContent, HubBannerData } from './hubContent';
+
+nativeDriver.setRole(() => getSession()?.role);
 
 // Which apps the owner shows or hides (Admin > ETEL app). The last answer is kept on the phone, so the hub looks the same offline;
 // when the check fails the old choice stays (an app is never hidden or shown just because the network failed).
@@ -17,12 +21,17 @@ interface Payload {
   texts?: Record<string, string>;
   banner?: HubBannerData | null;
   app_gps?: DriverSwitch;
+  native_driver?: DriverSwitch;
 }
 
+const readSwitch = (s: DriverSwitch | undefined): DriverSwitch | undefined => (s ? { on: s.on === true, min_version_code: Number(s.min_version_code) || 0 } : undefined);
+
 function applyAll(p: Payload) {
+  nativeDriver.setSwitch(p.native_driver);
   applyHubConfig(p.apps || {});
   applyHubContent(p.content, p.texts, p.banner);
-  appGps.setOn(switchAllows(installedVersionCode(), p.app_gps));
+  // With the native Driver the app is always the one that sends the position, also while a page of the web Driver is open on top of it.
+  appGps.setOn(switchAllows(installedVersionCode(), p.app_gps) || nativeDriver.isOn());
 }
 
 async function readCache(): Promise<Payload | null> {
@@ -38,9 +47,11 @@ async function readCache(): Promise<Payload | null> {
 }
 
 // Applies the last answer kept on the phone (no network). Used when the app starts in the background.
-export async function loadHubConfigCache(): Promise<void> {
+export async function loadHubConfigCache(): Promise<boolean> {
   const c = await readCache();
+  await nativeDriver.load();
   if (c) applyAll(c);
+  return !!c;
 }
 
 export async function refreshHubConfig(): Promise<boolean> {
@@ -51,8 +62,10 @@ export async function refreshHubConfig(): Promise<boolean> {
       content: r && typeof r.content === 'object' && r.content ? r.content : {},
       texts: r && typeof r.texts === 'object' && r.texts ? r.texts : {},
       banner: r && r.banner ? r.banner : null,
-      app_gps: r && r.app_gps ? { on: r.app_gps.on === true, min_version_code: Number(r.app_gps.min_version_code) || 0 } : undefined,
+      app_gps: readSwitch(r?.app_gps),
+      native_driver: readSwitch(r?.native_driver),
     };
+    await nativeDriver.load();
     applyAll(p);
     SecureStore.setItemAsync(KEY, JSON.stringify(p)).catch(() => {});
     return true;
@@ -66,7 +79,8 @@ export function useHubConfig(signedIn: boolean, refreshKey: number): number {
   const [v, setV] = useState(0);
   useEffect(() => {
     let live = true;
-    readCache().then((c) => {
+    readCache().then(async (c) => {
+      await nativeDriver.load();
       if (live && c) {
         applyAll(c);
         setV((n) => n + 1);

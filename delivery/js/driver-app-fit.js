@@ -1,7 +1,8 @@
 /* ETEL Driver: small screen fixes (31 Dec 2026). Additive; the frozen release bundle is not touched. ASCII only. See css/driver-app-fit.css.
    1 the status word is "Online" while waiting for rides, as in the approved picture (it was "Ready for rides", which left no room for the city)
    2 the driver's own vehicle on the map faces the side it drives to: the "_left" picture when it goes west. A car that stands still makes tiny
-     GPS steps, so it turns only after 12 metres to one side */
+     GPS steps, so it turns only after 12 metres to one side
+   3 Google's "Keyboard shortcuts" line was cut at the bottom of the map; a phone has no use for it */
 (function () {
   'use strict';
   if (window.__etelDriverFit) return;
@@ -34,8 +35,14 @@
       return left && u && !noLeft[u] ? leftOf(u) : u;
     };
   }
+  var quiet = null;
+  function noKeys() {
+    var m = window.DRV && DRV.map;
+    if (!m || m === quiet || !m.setOptions || innerWidth >= 900) return;
+    quiet = m; try { m.setOptions({ keyboardShortcuts: false }); } catch (e) {}
+  }
   function tick() {
-    wrap();
+    wrap(); noKeys();
     try {
       var p = window.DRV && DRV.selfMarker && DRV.selfMarker.getPosition && DRV.selfMarker.getPosition();
       if (p) side(p.lat(), p.lng());

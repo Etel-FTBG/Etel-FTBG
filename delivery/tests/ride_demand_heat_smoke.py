@@ -98,6 +98,7 @@ def main():
     c = cell(d, 0, 0)
     check("one hexagon (q 0, r 0) holds the 3 requests, 1 of them still searching, no free driver", c.get("requests") == 3 and c.get("waiting") == 1 and c.get("idle_drivers") == 0, d.get("hexes"))
     check("score (3 + 2x1) / 1 = 5, level high, heat 0.85 (a rider waits and no driver is free)", c.get("score") == 5.0 and c.get("level") == "high" and c.get("heat") == 0.85, c)
+    check("the cell has the name of the nearest zone", isinstance(c.get("area"), str) and len(c.get("area")) > 2, c)
     check("'areas' (the panel list) still has the cell, same heat", (d.get("areas") or [{}])[0].get("q") == 0 and (d.get("areas") or [{}])[0].get("heat") == 0.85, d.get("areas"))
     check("the distance is given when the driver sends a position", isinstance(c.get("distance_km"), (int, float)) and 0.5 < c["distance_km"] < 3, c)
     check("counts only: no rider id, phone or address in the reply", all(x not in raw for x in ("passenger", "phone", "address", "+251944")), raw[:200])
