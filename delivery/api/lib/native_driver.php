@@ -55,7 +55,9 @@ function etel_native_driver_view($pdo) {
         $q->execute($s['ids']);
         foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $drivers[] = array('user_id' => intval($r['id']), 'name' => (string) $r['name'], 'phone' => (string) $r['phone']);
     }
-    return array('mode' => $s['mode'], 'app_gps_mode' => $s['app_gps'], 'min_version_code' => $s['min_code'], 'drivers' => $drivers);
+    require_once __DIR__ . '/driver_app_state.php';
+    return array('mode' => $s['mode'], 'app_gps_mode' => $s['app_gps'], 'min_version_code' => $s['min_code'], 'drivers' => $drivers,
+                 'phones' => etel_app_state_list($pdo, $s['ids']));
 }
 
 function etel_native_driver_put($pdo, $adminId, $key, $value) {

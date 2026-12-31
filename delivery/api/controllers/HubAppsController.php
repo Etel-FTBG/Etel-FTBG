@@ -9,6 +9,7 @@
 //   app_status            { version }               public (no sign-in)  -> { maintenance: { on, text_en, text_am }, update: { required, min, text_en, text_am, url } }
 //   admin_native_driver_get {}                      owner admin         -> { mode, app_gps_mode, min_version_code, drivers } the switches for the native ETEL Driver and for App GPS
 //   admin_native_driver_save { mode?, app_gps_mode?, min_version_code?, add_phone?, remove_id? }   owner admin, logged
+//   driver_app_state { screen?, apk, code_date?, alerts?, waiting?, pos_age_s? }   signed-in driver -> { saved }  lib/driver_app_state.php
 //   admin_driver_week_report {}                     owner admin         -> { weeks: [ { week, drivers: [..] } ], counting_since } the test week report, no phone numbers
 //   admin_hub_settings_save { settings: { welcome_title_en, tagline_en, support_phone, banner_enabled, ... } }  owner admin
 // Owner-only ('owner.only', like the release channels): it decides what every user's phone shows.
@@ -29,6 +30,15 @@ case 'get_hub_apps': {
     $pub = hub_content_public($pdo, isset($ru['role']) ? $ru['role'] : '');
     ok(array_merge(array('apps' => hub_apps_public($pdo), 'content' => $pub['content'], 'texts' => $pub['texts'], 'banner' => $pub['banner'],
              'generated_at' => date('Y-m-d H:i:s')), etel_native_driver_answers($pdo, $ru)));
+    break;
+}
+case 'driver_app_state': {
+    $pdo = db(); $ru = require_auth($pdo);
+    require_once __DIR__ . '/../lib/driver_app_state.php';
+    $saved = false;
+    try { $saved = etel_app_state_save($pdo, $ru['id'], $body); }
+    catch (Exception $e) { error_log('[ETEL][app_state] ' . $e->getMessage()); }   // only a note for the office: never an error on the phone
+    ok(array('saved' => $saved));
     break;
 }
 case 'admin_native_driver_get': {

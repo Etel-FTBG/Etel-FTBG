@@ -32,6 +32,7 @@ import HomeTop from '../driver/HomeTop';
 import MoneyPage from '../driver/MoneyPage';
 import ChatsPage from '../driver/ChatsPage';
 import CodePage from '../driver/CodePage';
+import { phoneState } from '../driver/phoneState';
 import ProblemPage from '../driver/ProblemPage';
 import ProfilePage from '../driver/ProfilePage';
 import { readDocs, readFix } from '../driver/profileActions';
@@ -97,6 +98,10 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
     closeRide.current(); // "Pay now" on a ride that needs a payment first
     openOver(own);
   }, [openWeb, openOver]);
+
+  useEffect(() => {
+    if (shown) phoneState.tell('native').catch(() => {});
+  }, [shown]);
 
   // The web Driver page must not run beside the native Driver.
   useEffect(() => {
