@@ -1964,6 +1964,17 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Tests: `tests/nativeMoney.test.js`. Pictures `n4a-*.webp`. New words in `src/i18n/am_money.ts` (draft).
 - Phone test list: 1 the week and today against the web page, 2 Pay now fills in the amount, 3 the keyboard does not cover the field, 4 receipt photo, 5 one small Chapa payment and back, 6 press and hold a number, 7 cash-out request and Cancel request, 8 a new ride while you type, 9 internet off while you send, 10 Share statement, 11 fuel save and remove.
 
+#### N4b Offers, group trips, driver code, chats, news (app only, no zip)
+
+- Tabs Home, Offers, Money and Chats are native. Only Profile (N4c) is still the web page. `nativePage()` in `homeLogic.ts` says where each link opens. One page at a time lies over the map (`over` in `DriverHomeScreen`); a new ride opens above it and what was typed stays.
+- New files in `src/driver/`: `offersLogic.ts`, `chatLogic.ts`, `qr.ts` (rules, no React), `offerActions.ts` (every write, sent once), `useOffers.ts`, `Page.tsx`, `OffersPage.tsx`, `GroupPage.tsx`, `CodePage.tsx`, `ChatsPage.tsx`, `RideChat.tsx`; words in `src/i18n/am_offers.ts`.
+- Offers: `driver_get_pull_requests` every 10 s when open, 30 s for the number on the tab. "Take this trip" is the normal accept (`flow.takeOffer`).
+- Group trips: riders, shares, seats, message, remove and cancel are native. POSTING a new one opens the web form: the web sends the road km from Google (`route_km`); without it the server counts a straight line and the price would be lower. A native form needs the road km on the server first (owner decides).
+- Also opened from the way to the pickup and from the trip, with SOS. A new ride that is a group says so (`driver_group_tags`).
+- Driver code: the QR is drawn with Views (version 3, level M; no module). No "Copy code" (no clipboard module in the APK): the code can be selected, or Share link. Link a rider by phone, Etel Code or EtelID is there; the scan of the rider's card is only on the web (no camera scan module).
+- Chat of a trip: read every 3 s, one message on its way at a time, no answer = look first, then the driver may tap to send again. Rows of the web that are not here: "Warnings" (the web shows a fixed text, not a real check) and the four learning cards.
+- Test: `tests/nativeOffers.test.js`. Pictures: `driver-native-steps/n4b-*.webp`.
+
 ## Screen fixes after the first phone pictures (31 Dec 2026, draft PR)
 - `css/driver-app-fit.css` + `js/driver-app-fit.js` (load last): the driver's own vehicle on the map is never turned, it only faces left or right (12 m to one side); "Online" instead of "Ready for rides"; "Go offline" moved from the phone header to the menu (also still on Home); no city pill during a trip.
 - Inside the ETEL app (`html.etel-in-app`) the page does not add the phone's edge room (`env(safe-area-inset-*)`), because the app's bar already does. Only the Driver page; other web apps in the ETEL app may need the same.

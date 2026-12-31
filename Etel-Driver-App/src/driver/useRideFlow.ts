@@ -7,7 +7,7 @@ import { ActiveRide, NearbyRideRequest } from '../types/ride';
 import { success, tap } from '../utils/haptics';
 import { acceptOnce, cancelOnce, counterOnce, declineOnce, startOnce } from './rideActions';
 import {
-  acceptProblem, cancelProblem, arrivedAt, arrivedText, counterProblem, counterStart, counterStep, needsPin, nextRide, offerNews, pickRide, pinKey, rideView, secondsNow, startProblem, timeLeft,
+  AcceptProblem, acceptProblem, cancelProblem, arrivedAt, arrivedText, counterProblem, counterStart, counterStep, needsPin, nextRide, offerNews, pickRide, pinKey, rideView, secondsNow, startProblem, timeLeft,
 } from './rideLogic';
 import { cancelText } from './tripLogic';
 import { HomeData, steady } from './useDriverHome';
@@ -158,17 +158,19 @@ export function useRideFlow(home: Home, shown: boolean, quiet: boolean) {
   };
   const early = () => Date.now() - openedAt.current < GUARD_MS;
 
+  // A trip that becomes this driver's own: a new ride, an offer, or a rider linked by Street Hail.
+  const own = (get: () => Promise<ActiveRide>, failed: (e: unknown) => void) => run('accept', () => during(async () => {
+    const ride = await get();
+    mine.current = Number(ride.id);
+    take(ride);
+    setOpenId(0);
+    success();
+  }), failed);
   const accept = () => {
     const id = openId;
     if (!id || early()) return;
     tap();
-    return run('accept', () => during(async () => {
-      const ride = await acceptOnce(id);
-      mine.current = id;
-      take(ride);
-      setOpenId(0);
-      success();
-    }), (e) => {
+    return own(() => acceptOnce(id), (e) => {
       const p = acceptProblem(e);
       if (p.gone) { setHidden((h) => [...h, id]); lose(GONE); } else setSay({ text: p.text, bad: true, pay: p.pay });
     });
@@ -259,7 +261,7 @@ export function useRideFlow(home: Home, shown: boolean, quiet: boolean) {
     more: req ? rides.length - 1 : rides.length,
     show: () => { const r = rides[0]; if (r) show(Number(r.id)); },
     next: () => { const r = nextRide(rides, openId); if (r) { if (openId) closed.current.add(openId); show(Number(r.id)); } },
-    close, accept, decline, sendPrice, cancel, start, openFrom, back,
+    close, accept, own, takeOffer: (id: number, failed: (p: AcceptProblem) => void) => own(() => acceptOnce(id), (e) => failed(acceptProblem(e))), decline, sendPrice, cancel, start, openFrom, back,
     openPrice: () => { if (req) { setSay(null); setPrice(counterStart(req)); } },
     closePrice: () => setPrice(0),
     step: (way: 1 | -1) => { if (req) { tap(); setPrice((x) => counterStep(x, way, req)); } },

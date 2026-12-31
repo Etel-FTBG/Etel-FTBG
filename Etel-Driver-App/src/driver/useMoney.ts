@@ -5,12 +5,12 @@ import { success } from '../utils/haptics';
 
 // The last answers stay while the app runs (one list for each person), so a page is not empty when it opens again.
 const kept = new Map<string, unknown>();
-export interface Loaded<T> { data: T | null; fresh: boolean; fail: boolean; busy: boolean; reload: () => Promise<void> }
+export interface Loaded<T> { data: T | null; fresh: boolean; fail: boolean; busy: boolean; reload: () => Promise<void>; put: (data: T) => void }
 
 // One question to the server for a page: asked when the page opens and when the app comes back to the front. fresh = the last answer came.
 export function useLoad<T>(user: number, name: string, ask: () => Promise<T>): Loaded<T> {
   const key = user + ':' + name;
-  const [s, set] = useState<Omit<Loaded<T>, 'reload'>>({ data: (kept.get(key) as T) ?? null, fresh: false, fail: false, busy: true });
+  const [s, set] = useState<Omit<Loaded<T>, 'reload' | 'put'>>({ data: (kept.get(key) as T) ?? null, fresh: false, fail: false, busy: true });
   const alive = useRef(true);
   const turn = useRef(0);
   const run = useRef(ask);
@@ -32,7 +32,13 @@ export function useLoad<T>(user: number, name: string, ask: () => Promise<T>): L
       sub.remove();
     };
   }, [reload]);
-  return { ...s, reload };
+  // The answer of a write is newer than a question that is still on its way.
+  const put = useCallback((data: T) => {
+    turn.current++;
+    kept.set(key, data);
+    if (alive.current) set({ data, fresh: true, fail: false, busy: false });
+  }, [key]);
+  return { ...s, reload, put };
 }
 
 export interface Say { text: string; bad?: boolean }

@@ -143,11 +143,11 @@ t.ok('fuel', fuel({}) === '' && fuel({ km: '18240' }) === '' && fuel({ liters: '
   t.ok('fuel: no answer and still there', !!r.error);
 
   // 8. Money is native now, and the web Driver page does not open for it.
-  t.ok('the Money tab is native', H.TABS.find((x) => x.key === 'money').page === null && H.TABS.find((x) => x.key === 'home').page === null && H.TABS.find((x) => x.key === 'offers').page === 'pull');
+  t.ok('the Money tab is native', H.TABS.find((x) => x.key === 'money').page === null && H.TABS.find((x) => x.key === 'home').page === null);
   t.ok('"Details" and "Pay now" open the native pages', H.moneyPage('money') === 'week' && H.moneyPage('topup') === 'topup' && H.moneyPage('pull') === null);
   const home = read('src/screens/DriverHomeScreen.tsx');
   t.ok('a new ride waits only while money is being sent or a payment is open', /useRideFlow\(home, shown, [^)]*paying/.test(home));
-  t.ok('Money stays below a new ride, so what was typed is still there', /display: 'none'/.test(read('src/driver/MoneyPage.tsx') + home));
+  t.ok('Money stays below a new ride, so what was typed is still there', /display: 'none'/.test(read('src/driver/MoneyPage.tsx')));
 
   // 9. The rules of the project.
   const files = fs.readdirSync(path.join(root, 'src/driver')).filter((f) => /^(Money|CashOut|TopUp|Statement|Fuel|Tips|Chapa|useMoney|money)/.test(f));

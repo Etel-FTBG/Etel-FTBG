@@ -15,6 +15,8 @@ export interface PickupProps {
   away: { km: number; min: number } | null;
   onCall: () => void;
   onChat: () => void;
+  unread: number;
+  onGroup?: () => void; // only for a group trip
 }
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 
@@ -23,7 +25,7 @@ export default function PickupSheet(props: PickupProps) {
   return props.flow.view === 'pin' ? <Pin {...props} /> : <Pickup {...props} />;
 }
 
-function Pickup({ flow, ride, away, onCall, onChat }: PickupProps) {
+function Pickup({ flow, ride, away, onCall, onChat, unread, onGroup }: PickupProps) {
   const { p } = useTheme();
   const { t } = useLanguage();
   const name = firstName(ride.passenger_name, t('the rider'));
@@ -39,9 +41,10 @@ function Pickup({ flow, ride, away, onCall, onChat }: PickupProps) {
       {flow.say ? <Say text={flow.say.text} bad={flow.say.bad} /> : null}
       <View style={styles.acts}>
         <Act icon="call-outline" label="Call" onPress={onCall} off={!ride.passenger_phone || !!flow.busy} />
-        <Act icon="chatbox-outline" label="Message" onPress={onChat} off={!!flow.busy} />
+        <Act icon="chatbox-outline" label="Message" onPress={onChat} off={!!flow.busy} n={unread} />
         <Act icon="close" label="Cancel" onPress={flow.cancel} off={!!flow.busy} />
       </View>
+      {onGroup ? <Link label="Riders and what each one pays" onPress={onGroup} /> : null}
       {pin ? <Gold icon="checkmark" label="I have arrived" onPress={flow.arrive} busy={flow.busy === 'cancel'} />
         : <Gold icon="arrow-forward" label={flow.busy === 'start' ? 'Starting' : 'Start trip'} onPress={() => flow.start(false)} busy={!!flow.busy} />}
     </View>

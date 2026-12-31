@@ -20,6 +20,7 @@ interface TripProps {
   at: number; // when the last answer of the server came (steady())
   onCall: () => void;
   onChat: () => void;
+  unread: number;
   onGroup: () => void;
 }
 
@@ -95,7 +96,7 @@ function Row({ label, note, value }: { label: string; note?: string; value: stri
   );
 }
 
-function Running({ trip, flow, ride, at, onCall, onChat, onGroup }: TripProps) {
+function Running({ trip, flow, ride, at, onCall, onChat, unread, onGroup }: TripProps) {
   const { p } = useTheme();
   const { t } = useLanguage();
   const { line } = trip;
@@ -127,7 +128,7 @@ function Running({ trip, flow, ride, at, onCall, onChat, onGroup }: TripProps) {
       </View>
       <View style={styles.acts}>
         <Act icon="call-outline" label="Call" onPress={onCall} off={!ride.passenger_phone || !!trip.busy} />
-        <Act icon="chatbox-outline" label="Message" onPress={onChat} off={!!trip.busy} />
+        <Act icon="chatbox-outline" label="Message" onPress={onChat} off={!!trip.busy} n={unread} />
         <Act icon="close" label="Cancel" onPress={flow.cancel} off={!!trip.busy || !!flow.busy} />
       </View>
       <Details trip={trip} ride={ride} />
@@ -174,7 +175,7 @@ function Stars({ trip, name }: { trip: TripFlow; name: string }) {
   );
 }
 
-function Pay({ trip, flow, ride, at, onCall, onChat, onGroup }: TripProps) {
+function Pay({ trip, flow, ride, at, onCall, onChat, unread, onGroup }: TripProps) {
   const { p } = useTheme();
   const { t } = useLanguage();
   const name = firstName(ride.passenger_name, t('the rider'));
@@ -205,7 +206,7 @@ function Pay({ trip, flow, ride, at, onCall, onChat, onGroup }: TripProps) {
       <Stars trip={trip} name={name} />
       <View style={styles.acts}>
         <Act icon="call-outline" label="Call" onPress={onCall} off={!ride.passenger_phone || !!trip.busy} />
-        <Act icon="chatbox-outline" label="Message" onPress={onChat} off={!!trip.busy} />
+        <Act icon="chatbox-outline" label="Message" onPress={onChat} off={!!trip.busy} n={unread} />
       </View>
     </View>
   );

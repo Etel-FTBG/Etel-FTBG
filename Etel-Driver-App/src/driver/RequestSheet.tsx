@@ -7,12 +7,13 @@ import { useTheme } from '../theme/ThemeContext';
 import { NearbyRideRequest } from '../types/ride';
 import { Gold, Icon, Link, Money, Quiet, Ring, Say } from './Bits';
 import { birr, WebPage } from './homeLogic';
+import type { GroupTag } from './offersLogic';
 import { askPrice, canCounter, firstName, initials, keepOf, payWord, ringPart, secondsNow, shortName, tripMin, vehicleWord } from './rideLogic';
 import { steady } from './useDriverHome';
 import type { RideFlow } from './useRideFlow';
 
 // A new ride (approved picture ND2): the time left, the price, the way, the rider, Decline and Accept. Also the counter-offer and "gone".
-export default function RequestSheet({ flow, at, vehicle, onPage }: { flow: RideFlow; at: number; vehicle: unknown; onPage: (page: WebPage) => void }) {
+export default function RequestSheet({ flow, at, vehicle, group, onPage }: { flow: RideFlow; at: number; vehicle: unknown; group: GroupTag | null; onPage: (page: WebPage) => void }) {
   const { p } = useTheme();
   const { t } = useLanguage();
   const [now, setNow] = useState(steady());
@@ -63,6 +64,7 @@ export default function RequestSheet({ flow, at, vehicle, onPage }: { flow: Ride
         </View>
       </View>
       {flow.say ? <Note flow={flow} onPage={onPage} /> : null}
+      {group ? <Say text={[t('Group trip: {n} riders share this fare (ETB {x} each)').replace('{n}', String(group.riders)).replace('{x}', birr(group.share)), Number(group.drops) > 1 ? `${group.drops} ${t('drop-offs')}` : ''].filter(Boolean).join(' · ')} /> : null}
       <View style={[styles.kpis, { borderColor: p.border }]}>
         {tiles.map(([label, value], i) => (
           <View key={label} style={[styles.kpi, i > 0 && { borderLeftWidth: 1, borderLeftColor: p.border }]}>

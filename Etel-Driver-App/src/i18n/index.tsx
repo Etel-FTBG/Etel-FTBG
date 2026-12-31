@@ -13,8 +13,9 @@ import { translate as translateWith, Lang } from './translate';
 import { AM } from './am';
 import { AM_DRIVER } from './am_driver';
 import { AM_MONEY } from './am_money';
+import { AM_OFFERS } from './am_offers';
 
-Object.assign(AM, AM_DRIVER, AM_MONEY);
+Object.assign(AM, AM_DRIVER, AM_MONEY, AM_OFFERS);
 
 export type { Lang };
 
