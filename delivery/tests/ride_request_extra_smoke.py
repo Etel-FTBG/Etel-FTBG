@@ -51,10 +51,9 @@ if not ok:
     sys.exit(0)
 
 print("facts on a new request")
-etel_test_db.run_sql("DELETE FROM login_attempts WHERE identifier LIKE 'register:%'")   # earlier smokes in the same run use up the sign-up limit
 people = []
 for i, role in enumerate(("customer", "customer", "courier")):
-    st, res = call("register", {"name": "Extra Person %d" % i, "phone": "+25197%d%s" % (i, TAIL), "password": "test1234", "role": role})
+    st, res = call("register", {"name": "Extra Person %d" % i, "phone": "+25190%d%s" % (i + 1, TAIL), "password": "test1234", "role": role})
     people.append((data(res).get("token"), data(res).get("user_id")))
 (rider, rider_id), (rider2, rider2_id), (drv, drv_id) = people
 if not (rider and rider2 and drv):
@@ -117,6 +116,5 @@ call("driver_cancel_ride", {"ride_id": rid2}, drv)
 call("driver_go_offline", {}, drv)
 etel_test_db.run_sql("UPDATE rides SET status='cancelled' WHERE id IN (%d,%d)" % (rid, rid2))
 
-etel_test_db.run_sql("DELETE FROM login_attempts WHERE identifier LIKE 'register:%'")
 print("FAILED: %d" % len(fails) if fails else "all passed")
 sys.exit(1 if fails else 0)
