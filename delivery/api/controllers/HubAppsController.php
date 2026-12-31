@@ -7,8 +7,8 @@
 //   admin_hub_content_get {}                        owner admin         -> every app's names, descriptions, label, order, icon + the home texts and banner
 //   admin_hub_content_save { key, title_en?, title_am?, desc_en?, desc_am?, badge?, sort_order?, icon_url? }   owner admin
 //   app_status            { version }               public (no sign-in)  -> { maintenance: { on, text_en, text_am }, update: { required, min, text_en, text_am, url } }
-//   admin_native_driver_get {}                      owner admin         -> { mode, min_version_code, drivers } the native ETEL Driver switch
-//   admin_native_driver_save { mode?, min_version_code?, add_phone?, remove_id? }   owner admin, logged
+//   admin_native_driver_get {}                      owner admin         -> { mode, app_gps_mode, min_version_code, drivers } the switches for the native ETEL Driver and for App GPS
+//   admin_native_driver_save { mode?, app_gps_mode?, min_version_code?, add_phone?, remove_id? }   owner admin, logged
 //   admin_hub_settings_save { settings: { welcome_title_en, tagline_en, support_phone, banner_enabled, ... } }  owner admin
 // Owner-only ('owner.only', like the release channels): it decides what every user's phone shows.
 // ============================================================
@@ -26,8 +26,8 @@ case 'app_status': {
 case 'get_hub_apps': {
     $pdo = db(); $ru = require_auth($pdo);
     $pub = hub_content_public($pdo, isset($ru['role']) ? $ru['role'] : '');
-    ok(array('apps' => hub_apps_public($pdo), 'content' => $pub['content'], 'texts' => $pub['texts'], 'banner' => $pub['banner'],
-             'native_driver' => etel_native_driver_answer($pdo, $ru), 'generated_at' => date('Y-m-d H:i:s')));
+    ok(array_merge(array('apps' => hub_apps_public($pdo), 'content' => $pub['content'], 'texts' => $pub['texts'], 'banner' => $pub['banner'],
+             'generated_at' => date('Y-m-d H:i:s')), etel_native_driver_answers($pdo, $ru)));
     break;
 }
 case 'admin_native_driver_get': {

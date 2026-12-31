@@ -9,7 +9,12 @@ import { RootStackParamList } from '../navigation/types';
 import { HUB_APPS } from '../hub/apps';
 import { activateApp, deactivateApp, hostGoBack, hostReload, useWebHost } from '../hub/webHost';
 import { useTheme } from '../theme/ThemeContext';
-import { setWebDriverForeground } from '../location/backgroundLocationTask';
+import * as SecureStore from 'expo-secure-store';
+import { appGps, runningTrip, setWebDriverForeground } from '../location/backgroundLocationTask';
+import { setDriverPageOnScreen } from '../notifications/alertRules';
+import { refreshHubConfig } from '../hub/appConfig';
+import { READY_LATER_KEY, showReady } from '../permissions/phoneReady';
+import { missingOf, readyStates } from './PhoneReadyScreen';
 import { appTitle } from '../hub/hubContent';
 import { useSession } from '../hub/session';
 import { tap } from '../utils/haptics';
@@ -76,6 +81,34 @@ export default function WebAppScreen({ route, navigation }: Props) {
     return () => {
       sub.remove();
       setWebDriverForeground(false);
+    };
+  }, [app.key]);
+
+  // The page rings by itself while it is on screen, so a new-ride alert stays quiet then (notifications/alertRules.ts).
+  useEffect(() => {
+    if (app.key !== 'driver' || page.loading || page.failed) return;
+    setDriverPageOnScreen(AppState.currentState === 'active');
+    const sub = AppState.addEventListener('change', (st) => setDriverPageOnScreen(st === 'active'));
+    return () => {
+      sub.remove();
+      setDriverPageOnScreen(false);
+    };
+  }, [app.key, page.loading, page.failed]);
+
+  // Drivers with "App GPS" on see "Get this phone ready" first when something is missing.
+  useEffect(() => {
+    if (app.key !== 'driver') return;
+    let live = true;
+    (async () => {
+      await refreshHubConfig();
+      if (!appGps.isOn() || route.params.skipSetup) return;
+      const laterAt = Number(await SecureStore.getItemAsync(READY_LATER_KEY).catch(() => null)) || 0;
+      const missing = missingOf(await readyStates()).length;
+      const inTrip = (await runningTrip()) > 0;
+      if (live && showReady({ appGps: true, missing, laterAt, inTrip, fromAlert: false, now: Date.now() })) navigation.replace('PhoneReady');
+    })().catch(() => {});
+    return () => {
+      live = false;
     };
   }, [app.key]);
 

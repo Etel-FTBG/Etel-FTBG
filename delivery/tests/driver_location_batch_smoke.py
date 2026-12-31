@@ -257,12 +257,30 @@ try:
     finally:
         sql("DELETE FROM app_hub_settings WHERE setting_key='trust_block_fake_gps'")
 
-    print("10. the native Driver switch")
-    sql("DELETE FROM app_hub_settings WHERE setting_key LIKE 'native\\_driver\\_%'")
+    print("9b. the sender changes in the middle of a trip: app -> page -> app, no kilometre twice")
+    rid = new_trip(300)
 
-    def answer(tok):
+    def one_point(metres, ago):
+        return {"id": metres, "ts": int((time.time() - ago) * 1000), "lat": BASE_LAT + metres * M, "lng": BASE_LNG, "accuracy": 8, "speed": 8.0}
+    st, res = batch(rid, [one_point(40 * i, 200 - 5 * i) for i in range(1, 11)])      # the app: 40 to 400 m
+    check("the app counted 0.40 km", abs(ride_km(rid) - 0.4) < 0.015, ride_km(rid))
+    st, res = call("driver_update_location", {"lat": BASE_LAT + 1000 * M, "lng": BASE_LNG, "accuracy": 8, "speed": 8.0, "ride_id": rid}, drv)   # the page: at 1000 m
+    km = ride_km(rid)
+    check("the page goes on from there: 1.00 km", abs(km - 1.0) < 0.015, (km, res))
+    st, res = batch(rid, [one_point(40 * i, 200 - 5 * i) for i in range(1, 26)])      # late points of the same road, also the first ones again
+    check("the app's late points of the same road add nothing", st == 200 and data(res).get("used") == 0 and ride_km(rid) == km, (km, ride_km(rid), res))
+    time.sleep(3)
+    st, res = batch(rid, [one_point(1040, 0)])
+    check("the app goes on: 1.04 km", abs(ride_km(rid) - 1.04) < 0.015, ride_km(rid))
+
+    print("10. the switches: native Driver, and App GPS for the web Driver")
+    sql("DELETE FROM app_hub_settings WHERE setting_key LIKE 'native\\_driver\\_%' OR setting_key='app_gps_mode'")
+
+    def answer(tok, name="native_driver"):
         st, res = call("get_hub_apps", {}, tok)
-        return data(res).get("native_driver")
+        return data(res).get(name)
+
+    check("App GPS is off at the start", answer(drv, "app_gps") == {"on": False, "min_version_code": 0}, answer(drv, "app_gps"))
 
     check("off at the start", answer(drv) == {"on": False, "min_version_code": 0}, answer(drv))
     st, res = call("admin_native_driver_save", {"mode": "all"}, drv)
@@ -280,6 +298,17 @@ try:
     check("no for another driver", (answer(other) or {}).get("on") is False, answer(other))
     st, res = call("admin_native_driver_get", {}, admin)
     check("the owner sees the chosen drivers", [d.get("user_id") for d in data(res).get("drivers") or []] == [drv_id] and data(res).get("mode") == "chosen", res)
+    check("App GPS did not move with it", (answer(drv, "app_gps") or {}).get("on") is False, answer(drv, "app_gps"))
+    st, res = call("admin_native_driver_save", {"app_gps_mode": "all"}, drv)
+    check("a driver cannot switch App GPS", st in (401, 403), (st, res))
+    st, res = call("admin_native_driver_save", {"app_gps_mode": "x"}, admin)
+    check("an unknown App GPS choice is refused", st == 422, (st, res))
+    st, res = call("admin_native_driver_save", {"app_gps_mode": "chosen", "mode": "off"}, admin)
+    check("App GPS works alone, for the chosen driver only", answer(drv, "app_gps") == {"on": True, "min_version_code": 42} and (answer(other, "app_gps") or {}).get("on") is False
+          and (answer(drv) or {}).get("on") is False, (answer(drv, "app_gps"), answer(other, "app_gps"), answer(drv)))
+    call("admin_native_driver_save", {"app_gps_mode": "all"}, admin)
+    check("App GPS for all drivers, not for customers", (answer(other, "app_gps") or {}).get("on") is True and (answer(rider, "app_gps") or {}).get("on") is False)
+    call("admin_native_driver_save", {"app_gps_mode": "off"}, admin)
     call("admin_native_driver_save", {"mode": "all"}, admin)
     check("all drivers", (answer(other) or {}).get("on") is True, answer(other))
     check("but not a customer", (answer(rider) or {}).get("on") is False, answer(rider))
@@ -288,7 +317,7 @@ try:
     check("off again", (answer(drv) or {}).get("on") is False, answer(drv))
     check("changes are logged", int(one("SELECT COUNT(*) FROM staff_audit_log WHERE action='native_driver_switch'") or 0) >= 4)
 finally:
-    sql("DELETE FROM app_hub_settings WHERE setting_key LIKE 'native\\_driver\\_%'")
+    sql("DELETE FROM app_hub_settings WHERE setting_key LIKE 'native\\_driver\\_%' OR setting_key='app_gps_mode'")
     sql("DELETE FROM pricing_rules WHERE rule_key='ride_peak_windows'")
     sql("UPDATE rides SET status='completed' WHERE driver_id=%d AND status IN ('accepted','in_progress','arrived')" % drv_id)
     sql("DELETE FROM login_attempts WHERE identifier LIKE 'register:%' OR identifier LIKE 'upload:%'")

@@ -303,7 +303,7 @@ function etel_expo_messages($token, $payload) {
         'data'      => $data,
         'sound'     => 'default',
         'priority'  => 'high',
-        'channelId' => 'default',
+        'channelId' => $urgent ? 'ride_requests' : 'default',   // the phone app makes both channels (src/notifications/registerPush.ts)
     );
     if ($urgent) $visible['ttl'] = 60;
     $out = array($visible);

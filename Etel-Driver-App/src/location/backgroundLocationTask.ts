@@ -8,6 +8,7 @@ import { boot } from '../api/client';
 import { setOnlineState } from '../online/onlineState';
 import { refreshCounts } from '../online/liveCounts';
 import { isLowData, loadLowData } from '../data/lowData';
+import { createAppGps } from './appGps';
 import { createPointQueue } from './pointQueue';
 import { createSender } from './pointSender';
 import { trackingPlan, TrackingPlan } from './trackingPlan';
@@ -30,7 +31,9 @@ const queue = createPointQueue({
   set: (k, v) => SecureStore.setItemAsync(k, v),
   del: (k) => SecureStore.deleteItemAsync(k),
 });
-const sender = createSender({ queue, post: (action, body) => boot(action, body) });
+// Who sends while the web Driver is open: the app or the page (appGps.ts).
+export const appGps = createAppGps();
+const sender = createSender({ queue, post: (action, body) => boot(action, body), onAnswer: appGps.gotAnswer });
 
 // Set from the old native ride screens. Without it, the running trip is asked from the server below.
 let currentRideId: number | undefined;
@@ -131,8 +134,9 @@ async function currentPlan(): Promise<TrackingPlan> {
 
 let lastSendAt = 0;
 async function takePoints(locations: Location.LocationObject[]) {
-  // While the web Driver is on screen it reports the position itself: never two sources for one trip.
-  if (!webDriverForeground) await saveAndSend(locations);
+  appGps.gotPoint((await currentPlan()).takeEveryMs);
+  // Never two sources for one trip: without the "App GPS" switch the web Driver reports the position itself while it is on screen.
+  if (appGps.appMaySend(webDriverForeground, AppState.currentState === 'active')) await saveAndSend(locations);
   await askRunningRide();
   await applyInterval((await currentPlan()).takeEveryMs);
 }
@@ -154,6 +158,33 @@ async function saveAndSend(locations: Location.LocationObject[]) {
   if (Math.abs(Date.now() - lastSendAt) < (await currentPlan()).sendEveryMs) return;
   lastSendAt = Date.now();
   await sender.flush();
+}
+
+// The web Driver page saw the trip change in the server's own answer. 0 = no trip.
+export async function setTripFromPage(ride: number): Promise<void> {
+  const changed = (await knownRide()) !== ride;
+  trip = { ride, at: Date.now() };
+  if (!changed) return;
+  await SecureStore.setItemAsync(TRIP_KEY, String(ride)).catch(() => {});
+  await applyInterval((await currentPlan()).takeEveryMs);
+}
+
+export const runningTrip = knownRide;
+
+// The page is online but the phone gives no points (for example after a restart of the phone): start the location service again.
+// Never asks for a permission here.
+let ensuredAt = 0;
+export async function ensureTracking(): Promise<void> {
+  if (isExpoGo || AppState.currentState !== 'active' || Math.abs(Date.now() - ensuredAt) < 60000) return;
+  ensuredAt = Date.now();
+  try {
+    if (!(await Location.getBackgroundPermissionsAsync()).granted) return;
+    await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, trackingOptions(5000));
+    appliedEveryMs = 5000;
+    setOnlineState(true);
+  } catch (e) {
+    console.warn('[locationTask] could not start again', e);
+  }
 }
 
 // For "End trip": send what is saved first, but wait only a few seconds.

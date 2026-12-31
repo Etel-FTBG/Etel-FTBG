@@ -4,16 +4,19 @@
  *   native_driver_mode       off | chosen | all        (no row = off)
  *   native_driver_ids        user ids of the chosen drivers, with commas
  *   native_driver_min_code   the smallest APK number (Android versionCode) that may open it; 0 = not set, no phone opens it
+ *   app_gps_mode             off | chosen | all        "App GPS for the web Driver": the app sends the position while the web Driver is open in it.
+ *                            Same chosen drivers and same smallest APK number.
  * The phone app asks get_hub_apps and opens the native Driver only when "on" is true AND its APK is new enough. ASCII only.
  */
 if (!function_exists('etel_native_driver_settings')) {
 
 function etel_native_driver_settings($pdo) {
-    $out = array('mode' => 'off', 'ids' => array(), 'min_code' => 0);
+    $out = array('mode' => 'off', 'app_gps' => 'off', 'ids' => array(), 'min_code' => 0);
     try {
-        $q = $pdo->query("SELECT setting_key, setting_value FROM app_hub_settings WHERE setting_key IN ('native_driver_mode','native_driver_ids','native_driver_min_code')");
+        $q = $pdo->query("SELECT setting_key, setting_value FROM app_hub_settings WHERE setting_key IN ('native_driver_mode','app_gps_mode','native_driver_ids','native_driver_min_code')");
         foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
             if ($r['setting_key'] === 'native_driver_mode' && in_array($r['setting_value'], array('chosen', 'all'), true)) $out['mode'] = $r['setting_value'];
+            if ($r['setting_key'] === 'app_gps_mode' && in_array($r['setting_value'], array('chosen', 'all'), true)) $out['app_gps'] = $r['setting_value'];
             if ($r['setting_key'] === 'native_driver_ids') $out['ids'] = array_values(array_filter(array_map('intval', explode(',', $r['setting_value']))));
             if ($r['setting_key'] === 'native_driver_min_code') $out['min_code'] = max(0, intval($r['setting_value']));
         }
@@ -30,12 +33,17 @@ function etel_native_driver_is_driver($pdo, $uid) {
     } catch (Exception $e) { return false; }
 }
 
-/* For get_hub_apps: the answer for the signed-in account. */
-function etel_native_driver_answer($pdo, $user) {
+/* For get_hub_apps: the answers for the signed-in account, array('native_driver' => .., 'app_gps' => ..). */
+function etel_native_driver_answers($pdo, $user) {
     $s = etel_native_driver_settings($pdo);
     $uid = intval($user['id']);
-    $on = $s['mode'] !== 'off' && ($s['mode'] === 'all' || in_array($uid, $s['ids'], true)) && etel_native_driver_is_driver($pdo, $uid);
-    return array('on' => $on, 'min_version_code' => $s['min_code']);
+    $driver = ($s['mode'] !== 'off' || $s['app_gps'] !== 'off') && etel_native_driver_is_driver($pdo, $uid);
+    $out = array();
+    foreach (array('native_driver' => $s['mode'], 'app_gps' => $s['app_gps']) as $name => $mode) {
+        $on = $driver && ($mode === 'all' || ($mode === 'chosen' && in_array($uid, $s['ids'], true)));
+        $out[$name] = array('on' => $on, 'min_version_code' => $s['min_code']);
+    }
+    return $out;
 }
 
 /* What the owner sees. */
@@ -47,7 +55,7 @@ function etel_native_driver_view($pdo) {
         $q->execute($s['ids']);
         foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $drivers[] = array('user_id' => intval($r['id']), 'name' => (string) $r['name'], 'phone' => (string) $r['phone']);
     }
-    return array('mode' => $s['mode'], 'min_version_code' => $s['min_code'], 'drivers' => $drivers);
+    return array('mode' => $s['mode'], 'app_gps_mode' => $s['app_gps'], 'min_version_code' => $s['min_code'], 'drivers' => $drivers);
 }
 
 function etel_native_driver_put($pdo, $adminId, $key, $value) {
@@ -75,6 +83,11 @@ function etel_native_driver_save($pdo, $adm, $body) {
         if (!in_array($body['mode'], array('off', 'chosen', 'all'), true)) return 'Choose Off, Chosen drivers or All drivers.';
         $changes['native_driver_mode'] = $body['mode'];
         $log[] = 'mode ' . $s['mode'] . ' -> ' . $body['mode'];
+    }
+    if (isset($body['app_gps_mode'])) {
+        if (!in_array($body['app_gps_mode'], array('off', 'chosen', 'all'), true)) return 'Choose Off, Chosen drivers or All drivers.';
+        $changes['app_gps_mode'] = $body['app_gps_mode'];
+        $log[] = 'app GPS ' . $s['app_gps'] . ' -> ' . $body['app_gps_mode'];
     }
     if (isset($body['min_version_code'])) {
         $code = (string) $body['min_version_code'];

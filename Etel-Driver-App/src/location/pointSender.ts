@@ -10,15 +10,16 @@ export interface SenderDeps {
   queue: PointQueue;
   post: (action: string, body: Record<string, unknown>) => Promise<unknown>;
   now?: () => number;
+  onAnswer?: (data: unknown) => void; // the server's answer to a position
 }
 
-export function createSender({ queue, post, now = Date.now }: SenderDeps) {
+export function createSender({ queue, post, now = () => Date.now(), onAnswer = () => {} }: SenderDeps) {
   let oldServerAt = 0;
   let running: Promise<void> | null = null;
 
   async function sendNewest(ride: number, p: Point) {
     if (now() - p.t > FRESH_MS) return;
-    await post('driver_update_location', {
+    const data = await post('driver_update_location', {
       lat: p.lat,
       lng: p.lng,
       accuracy: p.acc,
@@ -26,10 +27,11 @@ export function createSender({ queue, post, now = Date.now }: SenderDeps) {
       ...(ride ? { ride_id: ride } : {}),
       ...(p.mock ? { mocked: true } : {}),
     });
+    onAnswer(data);
   }
 
   async function sendBatch(ride: number, points: Point[]) {
-    await post('driver_location_batch', {
+    const data = await post('driver_location_batch', {
       ride_id: ride,
       sent_at: now(),
       points: points.map((p) => ({
@@ -42,6 +44,7 @@ export function createSender({ queue, post, now = Date.now }: SenderDeps) {
         ...(p.mock ? { mocked: true } : {}),
       })),
     });
+    onAnswer(data);
   }
 
   async function sendAll() {

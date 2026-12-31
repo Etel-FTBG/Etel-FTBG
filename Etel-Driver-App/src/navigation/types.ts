@@ -1,6 +1,7 @@
 export type RootStackParamList = {
   Hub: undefined;
-  WebApp: { appKey: string; url?: string; title?: string }; // url + title: one ETEL page (Forgot password, Privacy ...) instead of the app's first page
+  WebApp: { appKey: string; url?: string; title?: string; skipSetup?: boolean }; // url + title: one ETEL page (Forgot password, Privacy ...) instead of the app's first page
+  PhoneReady: undefined;
   Login: undefined;
   MainTabs: undefined;
   ActiveRide: { rideId: number };

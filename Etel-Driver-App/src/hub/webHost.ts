@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { HUB_APPS } from './apps';
 import { EtelRole } from './session';
-import { isEtelFamilyUrl } from './webGuard';
+import { isEtelFamilyUrl, onlyOnEtel } from './webGuard';
 
 // The web apps live in one place (WebHost, mounted once above the navigator) instead of inside the screen, so an app that was
 // preloaded or opened before is still alive when you open it again, and opens at once.
@@ -23,7 +23,8 @@ const fresh = (): PageState => ({ loading: true, failed: false, canGoBack: false
 let host: Host = { opened: [], active: null, top: 0, pages: {}, urls: {} };
 const listeners = new Set<(h: Host) => void>();
 let used: string[] = []; // the apps in the order they were last shown, newest last
-const handles: Record<string, { goBack(): void; reload(): void } | null> = {};
+type Handle = { goBack(): void; reload(): void; injectJavaScript(js: string): void };
+const handles: Record<string, Handle | null> = {};
 
 function set(next: Host) {
   host = next;
@@ -44,11 +45,15 @@ export function useWebHost(): Host {
   return h;
 }
 
-export function registerHandle(key: string, h: { goBack(): void; reload(): void } | null) {
+export function registerHandle(key: string, h: Handle | null) {
   handles[key] = h;
 }
 export function hostGoBack(key: string) {
   handles[key]?.goBack();
+}
+// Runs a line of script in an open page, only when that page is on ETEL's own site.
+export function hostRun(key: string, js: string) {
+  handles[key]?.injectJavaScript(onlyOnEtel(js));
 }
 export function hostReload(key: string) {
   patchPage(key, { loading: true, failed: false });

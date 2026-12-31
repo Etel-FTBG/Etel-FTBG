@@ -1872,6 +1872,19 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Version name 1.8.0 for one new APK. After the update over the air old APKs also show 1.8.0; the version CODE is the number that counts.
 - Tests: `tests/pointQueue.test.js`, `backgroundTask.test.js`, `n1bSetup.test.js`.
 
+### N1c (31 Dec 2026, draft PR, app + server files)
+- Places where the web Driver page sends a position: `driver_update_location` (every 5 s, counts the km), `driver_beacon_ping` (screen off, marker only).
+  `driver_go_online`, `driver_arrived` and SOS also carry lat/lng but do not count km. All of the first two pass the bridge (`BRIDGE_JS`).
+- `src/location/appGps.ts` decides who sends. The page ASKS before every position (message `gps`): yes = the app sends and the page gets the server's
+  last answer `{updated, meter}`; no = the page sends as before and says so (`page-sent`), then the app is quiet for 12 s. No point for 20 s, switch off,
+  old APK, no permission or no service = no. Each server answer is given once (an old waiting time would turn the clock back), after that `meter: null`.
+- The page also tells the app the trip (`trip`, from the server's own answers), Start/Stop waiting (`wait`) and End trip (`flush`: saved points first, at most 5 s).
+- `app_gps_mode` in `app_hub_settings` (off / chosen / all, start off). Same chosen drivers and same smallest APK number as the native Driver.
+  `get_hub_apps` answers `app_gps: {on, min_version_code}`; `src/hub/driverGate.ts` decides on the phone.
+- New ride alerts: Android channel `ride_requests` (`webpush.php` and `registerPush.ts`). A tap opens the web Driver. Quiet while the page is on screen.
+- "Get this phone ready" (`PhoneReadyScreen.tsx`): only with App GPS on and something missing; "Do it later" = 3 days; never in a trip or after an alert.
+- Tests: `tests/webDriverGps.test.js`, `backgroundTask.test.js`, `driver_location_batch_smoke.py` part 9b and 10, `ui_admin_etel_driver.js`.
+
 ## Offers pop-up for rider and driver (25 Dec 2026)
 - Problem: price offers were not clear. The rider saw driver offers only in a list on the Searching screen, and only while that screen was open. The driver saw only a small "Rider's offer" tag on the request card.
 - Fix: a clear pop-up card at the top of the screen on both apps. It shows the price in big numbers, who and where, a countdown line, ONE gold "View" button and a quiet "Later". A short chime and a vibration help. Several offers wait in a queue ("+2 more"). The same offer is shown once.

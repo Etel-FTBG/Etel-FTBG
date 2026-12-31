@@ -1,0 +1,35 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { getSession } from '../hub/session';
+import { hostRun } from '../hub/webHost';
+import { tapOpensDriver } from './alertRules';
+
+type Response = import('expo-notifications').NotificationResponse;
+
+// A tap on a new-ride alert opens the web Driver and lets it ask for the requests at once. Also when the tap started the app.
+export function listenForAlertTaps(openDriver: () => void): () => void {
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return () => {};
+  let N: typeof import('expo-notifications');
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    N = require('expo-notifications');
+  } catch {
+    return () => {};
+  }
+  let done = '';
+  const handle = (r: Response | null) => {
+    if (!r || r.notification.request.identifier === done) return;
+    done = r.notification.request.identifier;
+    if (!tapOpensDriver(r.notification.request.content.data, getSession()?.role)) return;
+    openDriver();
+    // A page that was already open: ask for the requests now. A new page asks by itself when it loads.
+    setTimeout(() => hostRun('driver', 'if(window.pollNearby)window.pollNearby();'), 400);
+  };
+  try {
+    handle(N.getLastNotificationResponse());
+    N.clearLastNotificationResponse(); // the same tap must not open the Driver again at the next start
+  } catch {
+    // not in this build
+  }
+  const sub = N.addNotificationResponseReceivedListener(handle);
+  return () => sub.remove();
+}

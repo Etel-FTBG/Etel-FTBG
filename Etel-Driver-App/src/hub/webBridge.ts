@@ -14,21 +14,71 @@ export const BRIDGE_JS = `
   window.__etelHubBridge = true;
   function post(o) { try { window.ReactNativeWebView.postMessage(JSON.stringify(o)); } catch (e) {} }
   function sendToken() { try { var t = localStorage.getItem('etel_token'); if (t) post({ type: 'token', token: t }); } catch (e) {} }
+  // Questions to the app. No answer in time gives null.
+  var asks = {}, askNo = 0;
+  window.__etelApp = function (id, r) { var f = asks[id]; if (f) { delete asks[id]; f(r); } };
+  function ask(type, data, ms) {
+    return new Promise(function (done) {
+      var id = ++askNo, t = setTimeout(function () { if (asks[id]) { delete asks[id]; done(null); } }, ms);
+      asks[id] = function (r) { clearTimeout(t); done(r); };
+      data.type = type; data.id = id; post(data);
+    });
+  }
+  // One sender of the position (src/location/appGps.ts): with "App GPS" on, the page asks first and the app usually says "I send it".
+  var lastYes = 0, lastTripEvent = 0, driving = 0;   // driving = the trip in progress; a next ride accepted or cancelled meanwhile does not change it
+  function appSends() { return !!window.ETEL_APP_GPS && Date.now() - lastYes < 20000; }
+  function answer(data) { return new Response(JSON.stringify({ success: true, data: data }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+  function trip(id) { post({ type: 'trip', ride_id: Number(id) || 0 }); }
+  function readAnswer(action, body, started, j) {
+    if (!j || j.success === false) return;
+    var d = j.data || {};
+    if (action === 'driver_go_online') { sendToken(); post({ type: 'online' }); }
+    else if (action === 'driver_go_offline') post({ type: 'offline' });
+    else if (action === 'login') setTimeout(sendToken, 300);
+    else if (action === 'driver_toggle_wait') post({ type: 'wait' });
+    else if (action === 'driver_get_profile') {
+      if (started < lastTripEvent) return;   // asked before the trip changed
+      var a = d.active_ride;
+      driving = a && a.status === 'in_progress' ? Number(a.id) : 0;
+      trip(a && (driving || a.status === 'accepted') ? a.id : 0);
+    } else {
+      lastTripEvent = Date.now();
+      if (action === 'driver_accept_ride') { if (!driving) trip(body.request_id); }
+      else if (action === 'driver_start_ride') { driving = Number(body.ride_id) || 0; trip(driving); }
+      else if (driving && Number(body.ride_id) !== driving) return;
+      else { driving = 0; trip(0); if (action === 'driver_arrived') post({ type: 'ended' }); }
+    }
+  }
+  var READ = ['driver_go_online', 'driver_go_offline', 'login', 'driver_toggle_wait', 'driver_get_profile', 'driver_accept_ride', 'driver_start_ride', 'driver_arrived', 'driver_cancel_ride', 'driver_cash_received'];
   var origFetch = window.fetch;
   if (origFetch) {
     window.fetch = function (input, init) {
-      var action = '';
-      try { if (init && typeof init.body === 'string') action = (JSON.parse(init.body) || {}).action || ''; } catch (e) {}
-      var p = origFetch.apply(this, arguments);
-      if (action === 'driver_go_online' || action === 'driver_go_offline' || action === 'login') {
-        p.then(function (r) { return r.clone().json(); }).then(function (j) {
-          if (!j || j.success === false) return;
-          if (action === 'driver_go_online') { sendToken(); post({ type: 'online' }); }
-          else if (action === 'driver_go_offline') post({ type: 'offline' });
-          else setTimeout(sendToken, 300);
-        }).catch(function () {});
+      var self = this, args = arguments, body = {}, started = Date.now();
+      try { if (init && typeof init.body === 'string') body = JSON.parse(init.body) || {}; } catch (e) {}
+      var action = body.action || '';
+      function go() { return origFetch.apply(self, args); }
+      if (action === 'driver_update_location') {
+        var sendIt = function () { post({ type: 'page-sent' }); return go(); };
+        if (!window.ETEL_APP_GPS) return sendIt();
+        return ask('gps', { ride_id: Number(body.ride_id) || 0 }, 1500).then(function (r) {
+          if (r && r.on) { lastYes = Date.now(); return answer(r.data); }
+          if (!r && appSends()) return answer({ updated: true, meter: null });
+          lastYes = 0;
+          return sendIt();
+        });
       }
+      // End trip: the points saved on the phone go first, at most 5 seconds. The answer stays the server's own.
+      var p = action === 'driver_arrived' && window.ETEL_APP_GPS ? ask('flush', {}, 5000).then(go) : go();
+      if (READ.indexOf(action) >= 0) p.then(function (r) { return r.clone().json(); }).then(function (j) { readAnswer(action, body, started, j); }).catch(function () {});
       return p;
+    };
+  }
+  // The "still here" note when the screen goes off also writes the position: not needed while the app sends.
+  var origBeacon = navigator.sendBeacon;
+  if (origBeacon) {
+    navigator.sendBeacon = function (url) {
+      if (appSends() && String(url).indexOf('driver_beacon_ping') >= 0) return true;
+      return origBeacon.apply(navigator, arguments);
     };
   }
   window.addEventListener('load', sendToken);

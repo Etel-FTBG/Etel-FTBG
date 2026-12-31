@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { savePushToken, removePushToken } from '../api/push';
 import { reportPushProblem } from './pushReport';
+import { RIDE_CHANNEL, showAlert } from './alertRules';
 
 // Expo Go dropped remote-push support in SDK 53 - merely IMPORTING
 // expo-notifications there throws a fatal "[runtime not ready]" error,
@@ -25,13 +26,10 @@ if (!isExpoGo) {
   // app is open, since a driver needs to notice a new ride request
   // immediately regardless of whether they're looking at the screen.
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
+    handleNotification: async (n) => {
+      const show = showAlert(n.request.content.data);
+      return { shouldShowAlert: show, shouldPlaySound: show, shouldSetBadge: false, shouldShowBanner: show, shouldShowList: show };
+    },
   });
 }
 
@@ -53,6 +51,15 @@ export async function registerForPushNotifications(): Promise<string | null> {
         vibrationPattern: [0, 250, 250, 250],
         lightColor: '#D4AF37',
         sound: 'default',
+      });
+      // New rides have their own channel, so a driver can set its sound in the phone's settings without changing the other alerts.
+      await Notifications.setNotificationChannelAsync(RIDE_CHANNEL, {
+        name: 'New rides',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 500, 250, 500, 250, 500],
+        lightColor: '#D4AF37',
+        sound: 'default',
+        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
       });
     } catch (e) {
       reportPushProblem('channel', e);

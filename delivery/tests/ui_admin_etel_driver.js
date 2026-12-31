@@ -9,7 +9,7 @@ let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fai
     const ctx = await b.newContext({ viewport: { width: mode.w, height: mode.h }, serviceWorkers: 'block', deviceScaleFactor: 2 });
     await ctx.addInitScript(th => { window.ETEL_CAPS = ['*']; try { localStorage.setItem('etel_token', 't'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, name: 'Owner', role: 'admin', phone: '0900000000' })); localStorage.setItem('theme', th); } catch (e) {} }, mode.th);
     const p = await ctx.newPage(); const errs = []; const saves = [];
-    const st = { mode: 'off', min_version_code: 0, drivers: [] };
+    const st = { mode: 'off', app_gps_mode: 'off', min_version_code: 0, drivers: [] };
     p.on('pageerror', e => { if (!/admin-home\.js/.test(e.stack || '')) errs.push(e.message); });
     await p.route('**/api/boot.php**', r => {
       let d = {}; try { d = JSON.parse(r.request().postData() || '{}'); } catch (e) {} const a = d.action; let data = {}; let success = true; let message = '';
@@ -20,7 +20,7 @@ let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fai
         saves.push(d);
         if (d.add_phone === '0999999999') { success = false; message = 'No driver has this phone number.'; }
         else {
-          if (d.mode) st.mode = d.mode; if (d.min_version_code !== undefined) st.min_version_code = Number(d.min_version_code);
+          if (d.app_gps_mode) st.app_gps_mode = d.app_gps_mode; if (d.mode) st.mode = d.mode; if (d.min_version_code !== undefined) st.min_version_code = Number(d.min_version_code);
           if (d.add_phone) st.drivers = [{ user_id: 7, name: 'Sample <b>Driver</b>', phone: '0900000007' }];
           if (d.remove_id) st.drivers = [];
           data = st;
@@ -47,8 +47,12 @@ let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fai
     await p.getByRole('button', { name: 'Open for all' }).last().click(); await p.waitForTimeout(600);
     t(mode.n + ': then it is saved', saves.length === n + 1 && saves[n].mode === 'all');
     await p.click('[data-hd-mode=chosen]'); await p.waitForTimeout(500);
+    t(mode.n + ': App GPS is off at the start', (await p.getAttribute('[data-hd-gps=off]', 'aria-checked')) === 'true');
+    const g = saves.length; await p.click('[data-hd-gps=all]'); await p.waitForTimeout(400); t(mode.n + ': App GPS for all asks first', saves.length === g); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    await p.click('[data-hd-gps=chosen]'); await p.waitForTimeout(500);
+    t(mode.n + ': App GPS is saved alone, the native Driver switch does not move', saves.length === g + 1 && saves[g].app_gps_mode === 'chosen' && saves[g].mode === undefined && (await p.getAttribute('[data-hd-gps=chosen]', 'aria-checked')) === 'true' && (await p.getAttribute('[data-hd-mode=chosen]', 'aria-checked')) === 'true');
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); t(mode.n + ': no sideways page scroll', overflow <= 1, String(overflow));
-    await p.waitForTimeout(2500); await p.screenshot({ path: SHOTS + '/n1a-admin-' + mode.n + '.png' });
+    await p.waitForTimeout(2500); await p.screenshot({ path: SHOTS + '/n1c-admin-' + mode.n + '.png' });
     await p.click('[data-hd-remove="7"]'); await p.waitForTimeout(500);
     t(mode.n + ': the driver can be removed', /Chosen drivers \(0\)/i.test(await p.innerText('#panel-etelapp')));
     const bad = errs.filter(e => !/favicon|manifest|Failed to load resource|Google Maps/.test(e)); t(mode.n + ': no JS errors', bad.length === 0, bad.join(' | '));

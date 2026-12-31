@@ -7,6 +7,7 @@ let profile = { active_ride: null }; let offline = false; let onState; let stall
 const Q = load('src/location/pointQueue.ts');
 const S = load('src/location/pointSender.ts', { './pointQueue': Q });
 const P = load('src/location/trackingPlan.ts');
+const A = load('src/location/appGps.ts');
 const T = load('src/location/backgroundLocationTask.ts', {
   'expo-location': {
     Accuracy: { High: 4 },
@@ -26,7 +27,7 @@ const T = load('src/location/backgroundLocationTask.ts', {
   '../online/onlineState': { setOnlineState: () => {} },
   '../online/liveCounts': { refreshCounts: async () => {} },
   '../data/lowData': { isLowData: () => low, loadLowData: async () => low },
-  './pointQueue': Q, './pointSender': S, './trackingPlan': P,
+  './appGps': A, './pointQueue': Q, './pointSender': S, './trackingPlan': P,
 });
 let clock = Date.now();
 const realNow = Date.now; Date.now = () => clock;
@@ -85,7 +86,26 @@ const sent = () => calls.filter((c) => c.a !== 'driver_get_profile');
   t.ok('a service giver is never turned into a driver by asking for a trip', !calls.some((c) => c.a === 'driver_get_profile'));
   store.delete('etel_hub_session');
 
-  offline = true; clock += 5000; await run(loc(1)); await T.clearSavedPoints(); offline = false;
+  // --- App GPS for the web Driver
+  profile = { active_ride: { id: 45, status: 'in_progress' } }; clock += 31000; await run(loc(1));
+  T.setWebDriverForeground(true); T.appGps.setOn(true); clock += 5000; await run(loc(1));
+  t.ok('switch on: the app sends while the web Driver is on screen', sent().length === 1 && sent()[0].b.ride_id === 45, JSON.stringify(sent()));
+  t.ok('and says yes to the page', T.appGps.pageAsks(45).on === true);
+  T.appGps.pageSent(); clock += 5000; await run(loc(1));
+  t.ok('the page sent it itself: the app keeps quiet', sent().length === 0, JSON.stringify(sent()));
+  t.ok('GPS is back: the page is told to stop, then the app goes on', T.appGps.pageAsks(45).on === true); clock += 5000; await run(loc(1));
+  t.ok('... from its next point', sent().length === 1);
+  clock += 5000; T.appGps.pageSent(); appState = 'background'; await run(loc(1)); appState = 'active';
+  t.ok('screen off: the app takes over at once', sent().length === 1);
+  T.appGps.setOn(false); clock += 5000; T.setWebDriverForeground(true); await run(loc(1));
+  t.ok('switch off: as before, the page is the only sender', sent().length === 0 && T.appGps.pageAsks(45).on === false);
+  T.setWebDriverForeground(false);
+  await T.setTripFromPage(46); clock += 13000; await run(loc(1));
+  t.ok('the trip the page accepted is known at once', sent()[0].b.ride_id === 46 && store.get('etel_trip') === '46', JSON.stringify(sent()));
+  await T.setTripFromPage(0); clock += 5000; await run(loc(1));
+  t.ok('after the end no point goes to the old trip', !('ride_id' in sent()[0].b), JSON.stringify(sent()));
+
+  await T.setTripFromPage(47); offline = true; clock += 5000; await run(loc(1)); await T.clearSavedPoints(); offline = false;
   t.ok('sign-out removes the saved points and the trip', ![...store.keys()].some((k) => /etel_pq_c|etel_trip/.test(k)), JSON.stringify([...store.keys()]));
   Date.now = realNow;
   t.end();

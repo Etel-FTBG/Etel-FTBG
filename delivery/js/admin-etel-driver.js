@@ -1,4 +1,4 @@
-/* ETEL Admin - "ETEL app" > Native Driver. The owner chooses who may open the new native ETEL Driver inside the phone app: nobody (Off), the chosen
+/* ETEL Admin - "ETEL app" > Native Driver. Second switch: "App GPS for the web Driver". The owner chooses who may open the new native ETEL Driver inside the phone app: nobody (Off), the chosen
    drivers, or all drivers, and the smallest APK number that may open it. Everybody else keeps the web Driver.
    Data: admin_native_driver_get / admin_native_driver_save (api/controllers/HubAppsController.php, api/lib/native_driver.php). Owner admins only.
    Every change is written to the staff log. Needs js/admin-etel-app.js. */
@@ -9,6 +9,11 @@ if (!K || window.ETELHubDriver) return;
 var esc = K.esc;
 var S = { data: null, err: '' };
 var MODES = [['off', 'Off'], ['chosen', 'Chosen drivers'], ['all', 'All drivers']];
+/* One switch with three choices. attr: the button's data name; title: read aloud for the group. */
+function seg(attr, now, title) {
+  return '<div class="ak-seg" role="radiogroup" aria-label="' + title + '">' + MODES.map(function (m) {
+    return '<button type="button" role="radio" aria-checked="' + (now === m[0]) + '" class="' + (now === m[0] ? 'on' : '') + '" ' + attr + '="' + m[0] + '">' + esc(m[1]) + '</button>'; }).join('') + '</div>';
+}
 function run(a, b) { return K.api(a, b || {}); }
 function repaint() { if (window.ETELHubApps) window.ETELHubApps.repaint(); }
 function css() {
@@ -29,11 +34,13 @@ function view() {
   var d = S.data, code = d.min_version_code || 0;
   var h = '<div class="hd-card"><h3>Who may open the native Driver</h3>' +
     '<p class="hd-note">Everybody else keeps the web Driver, as today. It also needs the new APK: a phone with an older app keeps the web Driver.</p>' +
-    '<div class="ak-seg" role="radiogroup" aria-label="Who may open the native Driver">' + MODES.map(function (m) {
-      return '<button type="button" role="radio" aria-checked="' + (d.mode === m[0]) + '" class="' + (d.mode === m[0] ? 'on' : '') + '" data-hd-mode="' + m[0] + '">' + esc(m[1]) + '</button>'; }).join('') + '</div></div>';
-  h += '<div class="hd-card"><h3>Smallest APK number</h3><p class="hd-note">The Android build number of the new APK. ' + (code ? '' : '<b>Not set yet: no phone opens the native Driver.</b>') + '</p>' +
+    seg('data-hd-mode', d.mode, 'Who may open the native Driver') + '</div>';
+  h += '<div class="hd-card"><h3>App GPS for the web Driver</h3>' +
+    '<p class="hd-note">The ETEL app counts the kilometres while the web Driver is open in it, also with the screen off or no internet. Drivers who use Chrome see no change.</p>' +
+    seg('data-hd-gps', d.app_gps_mode || 'off', 'App GPS for the web Driver') + '</div>';
+  h += '<div class="hd-card"><h3>Smallest APK number</h3><p class="hd-note">The Android build number of the new APK. ' + (code ? '' : '<b>Not set yet: both switches above stay off on every phone.</b>') + '</p>' +
     '<div class="hd-row"><input class="ak-in" data-hd-code inputmode="numeric" maxlength="7" value="' + (code || '') + '" aria-label="Smallest APK number"><button type="button" class="ak-btn" data-hd-save-code>Save number</button></div></div>';
-  h += '<div class="hd-card"><h3>Chosen drivers (' + d.drivers.length + ')</h3><p class="hd-note">Used when "Chosen drivers" is selected.</p>' +
+  h += '<div class="hd-card"><h3>Chosen drivers (' + d.drivers.length + ')</h3><p class="hd-note">Used by both switches when "Chosen drivers" is selected.</p>' +
     '<div class="hd-row"><input class="ak-in" data-hd-phone inputmode="tel" maxlength="20" placeholder="Phone number of the driver" aria-label="Phone number of the driver"><button type="button" class="ak-btn gold" data-hd-add>Add driver</button></div>' +
     d.drivers.map(function (x) {
       return '<div class="hd-drv"><div><b>' + esc(x.name) + '</b><div class="hd-note">' + esc(x.phone) + '</div></div><button type="button" class="ak-btn" data-hd-remove="' + Number(x.user_id) + '">Remove</button></div>';
@@ -60,6 +67,14 @@ function onClick(e) {
     if (mode === S.data.mode) return;
     if (mode === 'all') K.confirm({ title: 'Open the native Driver for all drivers?', text: 'Every driver with the new APK gets the native Driver.', label: 'Open for all' }).then(function (ok) { if (ok) save({ mode: mode }, 'Saved'); });
     else save({ mode: mode }, 'Saved');
+    return;
+  }
+  var g = e.target.closest('[data-hd-gps]');
+  if (g) {
+    var gm = g.getAttribute('data-hd-gps');
+    if (gm === (S.data.app_gps_mode || 'off')) return;
+    if (gm === 'all') K.confirm({ title: 'Use App GPS for all drivers?', text: 'Every driver with the new APK counts kilometres with the app.', label: 'Use for all' }).then(function (ok) { if (ok) save({ app_gps_mode: gm }, 'Saved'); });
+    else save({ app_gps_mode: gm }, 'Saved');
     return;
   }
   var card = e.target.closest('.hd-card'); if (!card) return;
