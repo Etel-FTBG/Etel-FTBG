@@ -134,6 +134,7 @@ run python3 tests/ride_meter_smoke.py
 run python3 tests/ride_payments_smoke.py
 run python3 tests/ride_offer_price_smoke.py
 run python3 tests/ride_request_extra_smoke.py
+run python3 tests/ride_trip_extra_smoke.py
 run python3 tests/ride_debt_smoke.py
 run python3 tests/ride_pin_default_smoke.py
 run python3 tests/ride_sms_other_smoke.py

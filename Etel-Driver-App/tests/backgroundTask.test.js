@@ -2,7 +2,7 @@
 // what is kept, what is sent, one source at a time, and the check interval by state.
 const { load, checker } = require('./helpers/loadTs');
 const t = checker();
-const store = new Map(); const calls = []; const starts = []; let task; let started = false; let appState = 'active'; let low = false;
+const store = new Map(); const calls = []; const starts = []; let notice = ''; let task; let started = false; let appState = 'active'; let low = false;
 let profile = { active_ride: null }; let offline = false; let onState; let stall = null;
 const Q = load('src/location/pointQueue.ts');
 const S = load('src/location/pointSender.ts', { './pointQueue': Q });
@@ -15,7 +15,7 @@ const T = load('src/location/backgroundLocationTask.ts', {
     getBackgroundPermissionsAsync: async () => ({ granted: true }),
     requestBackgroundPermissionsAsync: async () => ({ status: 'granted' }),
     hasStartedLocationUpdatesAsync: async () => started,
-    startLocationUpdatesAsync: async (n, o) => { started = true; starts.push(o.timeInterval); },
+    startLocationUpdatesAsync: async (n, o) => { started = true; starts.push(o.timeInterval); notice = o.foregroundService.notificationTitle + ' | ' + o.foregroundService.notificationBody; },
     stopLocationUpdatesAsync: async () => { started = false; },
   },
   'expo-task-manager': { defineTask: (n, fn) => { task = fn; } },
@@ -23,6 +23,7 @@ const T = load('src/location/backgroundLocationTask.ts', {
   'expo-secure-store': { getItemAsync: async (k) => (store.has(k) ? store.get(k) : null), setItemAsync: async (k, v) => { store.set(k, v); }, deleteItemAsync: async (k) => { store.delete(k); } },
   'react-native': { AppState: { get currentState() { return appState; }, addEventListener: (n, f) => { onState = f; return { remove() {} }; } } },
   '../permissions/locationDisclosure': { showLocationDisclosure: async () => true },
+  '../i18n': { translate: (s) => s },
   '../api/client': { boot: async (a, b) => { if (offline) { const e = new Error('No connection'); e.status = 0; throw e; } calls.push({ a, b }); if (stall && a === 'driver_get_profile') await stall; return a === 'driver_get_profile' ? profile : { updated: true, meter: null }; } },
   '../online/onlineState': { setOnlineState: () => {} },
   '../online/liveCounts': { refreshCounts: async () => {} },
@@ -64,7 +65,9 @@ const sent = () => calls.filter((c) => c.a !== 'driver_get_profile');
   appState = 'active'; clock += 31000; await run(loc(2));
   t.ok('an accepted trip brings back 5 seconds when the app is in front', starts[starts.length - 1] === 5000, JSON.stringify(starts));
 
+  t.ok('the notice in a trip', notice === 'On a trip | GPS is working', notice);
   profile = { active_ride: null }; low = true; clock += 31000; await run(loc(1)); clock += 31000; await run(loc(2));
+  t.ok('after the trip: the old words again', /Online/.test(notice), notice);
   t.ok('Save mobile data: waiting is slower still', starts[starts.length - 1] === 25000, JSON.stringify(starts));
   profile = { active_ride: { id: 43, status: 'in_progress' } }; clock += 31000; await run(loc(3)); clock += 31000; await run(loc(4));
   clock += 5000; await run(loc(9));
@@ -82,6 +85,9 @@ const sent = () => calls.filter((c) => c.a !== 'driver_get_profile');
   const before = starts[starts.length - 1]; appState = 'active'; onState('active'); await new Promise((r) => setTimeout(r, 20));
   t.ok('opening the app again (to type the PIN) puts 5 seconds at once', before === 10000 && starts[starts.length - 1] === 5000, JSON.stringify(starts));
 
+  await T.stopDriverLocationTracking(); profile = { active_ride: null }; clock += 31000; await T.startDriverLocationTracking(); const k = starts.length; await T.setTripFromPage(46);
+  t.ok('the words change at once with the trip, also when the interval stays 5 seconds', starts.length === k + 1 && notice === 'On a trip | GPS is working', JSON.stringify([starts.slice(k), notice]));
+  await T.setTripFromPage(0);
   store.set('etel_hub_session', JSON.stringify({ role: 'service_giver' })); clock += 31000; await run(loc(1));
   t.ok('a service giver is never turned into a driver by asking for a trip', !calls.some((c) => c.a === 'driver_get_profile'));
   store.delete('etel_hub_session');

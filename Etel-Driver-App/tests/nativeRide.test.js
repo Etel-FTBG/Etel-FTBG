@@ -101,17 +101,17 @@ t.ok('other words of the server', R.acceptProblem(err(400, undefined, 'Finish yo
   // 8. Which screen.
   const V = (state, ride, at) => R.rideView(state, ride, at);
   t.ok('accepted: going to pickup, then the PIN', V('trip', { id: 9, status: 'accepted' }, 0) === 'pickup' && V('trip', { id: 9, status: 'accepted' }, 5) === 'pin');
-  t.ok('started or waiting for the money: the trip page (web until N3b)', V('trip', { id: 9, status: 'in_progress' }, 0) === 'web' && V('trip', { id: 9, status: 'arrived' }, 5) === 'web');
+  t.ok('started or waiting for the money: the trip page', V('trip', { id: 9, status: 'in_progress' }, 0) === 'trip' && V('trip', { id: 9, status: 'arrived' }, 5) === 'pay');
   t.ok('no trip: Home', V('online', null, 0) === 'home' && V('offline', null, 0) === 'home' && V('trip', null, 0) === 'home' && V('loading', null, 0) === 'home');
   const L = [{ id: 7 }, { id: '8' }];
   t.ok('an alert opens its ride', R.pickRide(L, 8).id === '8' && R.pickRide(L, 0).id === 7 && R.pickRide([], 0) === null);
   t.ok('the ride of the alert is gone: not another ride by surprise', R.pickRide(L, 5) === null);
   t.ok('the next ride of the list', R.nextRide(L, 7).id === '8' && R.nextRide(L, 8).id === 7 && R.nextRide([L[0]], 7) === null && R.nextRide(L, 99).id === 7);
   let nav = []; let on = true;
-  const O = load('src/driver/openDriver.ts', { react: { useEffect() {} }, '../api/driver': {}, '../hub/appConfig': { loadHubConfigCache: async () => true, refreshHubConfig: async () => true }, '../navigation/navRef': { navRef: { navigate: (...a) => nav.push(a) } }, './homeLogic': H, './nativeDriver': { nativeDriver: { load: async () => {}, isOn: () => on } } });
+  const O = load('src/driver/openDriver.ts', { react: { useEffect() {} }, '../api/driver': {}, '../hub/appConfig': { loadHubConfigCache: async () => true, refreshHubConfig: async () => true }, '../location/backgroundLocationTask': { runningTrip: async () => 0 }, '../navigation/navRef': { navRef: { navigate: (...a) => nav.push(a) } }, './homeLogic': H, './nativeDriver': { nativeDriver: { load: async () => {}, isOn: () => on } } });
   await O.openDriverRide(31); t.ok('a tap on an alert says which ride', nav[0][0] === 'DriverHome' && nav[0][1].open === 'ride' && nav[0][1].ride === 31, JSON.stringify(nav));
   on = false; nav = []; await O.openDriverRide(31); t.ok('not switched on: the web Driver as before', nav[0][0] === 'WebApp' && nav[0][1].appKey === 'driver');
-  t.ok('the alert gives its ride', /openDriver\(alertRide\(/.test(read('src/notifications/alertTap.ts')));
+  t.ok('the alert gives its ride', /RIDE_TYPE \? alertRide\(data\) : 0;[^]*openDriver\(ride\)/.test(read('src/notifications/alertTap.ts')));
 
   // 9. The same rules as the web Driver, and the rules of the project.
   const uni = (s) => s.replace(/\\u([0-9a-f]{4})/gi, (_, x) => String.fromCharCode(parseInt(x, 16)));

@@ -5,6 +5,7 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 import { boot } from '../api/client';
+import { translate } from '../i18n';
 import { setOnlineState } from '../online/onlineState';
 import { refreshCounts } from '../online/liveCounts';
 import { isLowData, loadLowData } from '../data/lowData';
@@ -96,27 +97,31 @@ async function askRunningRide(): Promise<void> {
 }
 
 // Android refuses to (re)start the location service from the background, so the interval changes only with the app in front.
+// The words of its notice as well: they are set at the start of a trip and stay, so they hold no numbers that would get old.
 let appliedEveryMs = 0;
+let appliedTrip = false;
 async function applyInterval(everyMs: number) {
-  if (isExpoGo || appliedEveryMs === everyMs || AppState.currentState !== 'active') return;
+  const inTrip = (await knownRide()) > 0;
+  if (isExpoGo || (appliedEveryMs === everyMs && appliedTrip === inTrip) || AppState.currentState !== 'active') return;
   try {
     if (!(await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME))) return;
-    await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, trackingOptions(everyMs));
+    await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, trackingOptions(everyMs, inTrip));
     appliedEveryMs = everyMs;
+    appliedTrip = inTrip;
   } catch (e) {
     console.warn('[locationTask] interval not changed', e);
   }
 }
 
-function trackingOptions(everyMs: number): Location.LocationTaskOptions {
+function trackingOptions(everyMs: number, inTrip = false): Location.LocationTaskOptions {
   return {
     accuracy: Location.Accuracy.High,
     timeInterval: everyMs,
     distanceInterval: 0,
     showsBackgroundLocationIndicator: true,
     foregroundService: {
-      notificationTitle: 'ETEL — Online',
-      notificationBody: 'Sharing your location so riders and dispatch can find you.',
+      notificationTitle: inTrip ? translate('On a trip') : 'ETEL — Online',
+      notificationBody: inTrip ? translate('GPS is working') : 'Sharing your location so riders and dispatch can find you.',
       notificationColor: '#D4AF37',
     },
     pausesUpdatesAutomatically: false,
@@ -185,8 +190,10 @@ export async function ensureTracking(whileOpenOk = false): Promise<void> {
   ensuredAt = Date.now();
   try {
     if (!(await Location.getBackgroundPermissionsAsync()).granted && !(whileOpenOk && (await Location.getForegroundPermissionsAsync()).granted)) return;
-    await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, trackingOptions(5000));
+    const inTrip = (await knownRide()) > 0;
+    await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, trackingOptions(5000, inTrip));
     appliedEveryMs = 5000;
+    appliedTrip = inTrip;
     setOnlineState(true);
   } catch (e) {
     console.warn('[locationTask] could not start again', e);
@@ -197,6 +204,9 @@ export async function ensureTracking(whileOpenOk = false): Promise<void> {
 export function flushSavedPoints(ms: number): Promise<{ done: boolean; left: number }> {
   return sender.flushWithin(ms);
 }
+
+// How many points wait on this phone (picture ND9).
+export const savedPoints = (): Promise<number> => queue.size().catch(() => 0);
 
 // For sign-out: the points and the trip belong to the account that leaves.
 export async function clearSavedPoints(): Promise<void> {
@@ -257,6 +267,7 @@ export async function startDriverLocationTracking(whileOpenOk = false) {
 
   await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, trackingOptions(5000)); // 5 s until the server says there is no trip
   appliedEveryMs = 5000;
+  appliedTrip = false;
   setOnlineState(true);
 }
 

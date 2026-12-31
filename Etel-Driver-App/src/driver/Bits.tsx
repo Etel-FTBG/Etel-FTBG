@@ -29,6 +29,15 @@ export function Quiet({ icon, label, onPress, busy }: BtnProps) {
     </Pressable>
   );
 }
+export function Act({ icon, label, onPress, off }: BtnProps) {
+  const { p } = useTheme();
+  return (
+    <Pressable onPress={onPress} disabled={off} accessibilityRole="button" style={[styles.act, { borderColor: p.border }, off && styles.dim]}>
+      <Ionicons name={icon as Icon} size={20} color={p.text} />
+      <Text style={[styles.actT, { color: p.text }]} numberOfLines={1}>{label}</Text>
+    </Pressable>
+  );
+}
 export function Money({ n, big }: { n: unknown; big?: boolean }) {
   const { p } = useTheme();
   return <Text style={[big ? styles.big : styles.amt, { color: p.moneyText, backgroundColor: p.moneyBg }]}>{'ETB ' + birr(n)}</Text>;
@@ -77,6 +86,9 @@ const styles = StyleSheet.create({
   line: { borderWidth: 1 },
   wait: { opacity: 0.7 },
   off: { opacity: 0.55 },
+  act: { flex: 1, minHeight: 56, borderWidth: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4 },
+  actT: { fontSize: 13, lineHeight: 20, fontFamily: font.regular },
+  dim: { opacity: 0.45 },
   btnT: { fontSize: 16, lineHeight: 24, fontFamily: font.bold },
   big: { fontSize: 32, lineHeight: 44, fontFamily: font.bold, borderRadius: 10, paddingHorizontal: 10, overflow: 'hidden', alignSelf: 'flex-start', marginTop: 2 },
   amt: { fontSize: 16, lineHeight: 26, fontFamily: font.bold, borderRadius: 8, paddingHorizontal: 8, overflow: 'hidden' },

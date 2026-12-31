@@ -148,10 +148,10 @@ export function acceptProblem(e: unknown): AcceptProblem {
 }
 
 // ---- which screen ----
-export type RideView = 'home' | 'pickup' | 'pin' | 'web';
+export type RideView = 'home' | 'pickup' | 'pin' | 'trip' | 'pay';
 export function rideView(state: HomeState, ride: Trip | null | undefined, arrived: number): RideView {
   if (state !== 'trip' || !ride) return 'home';
-  if (ride.status !== 'accepted') return 'web'; // the trip itself is native in step N3b
+  if (ride.status !== 'accepted') return ride.status === 'arrived' ? 'pay' : 'trip';
   return arrived > 0 ? 'pin' : 'pickup';
 }
 // want = the ride of an alert (0 = no special one). That ride is gone: null, never another ride by surprise.

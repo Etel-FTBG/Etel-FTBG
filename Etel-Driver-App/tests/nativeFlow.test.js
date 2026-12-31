@@ -55,7 +55,7 @@ const err = (status, m) => Object.assign(new Error(m || 'x'), { status });
 
   // 4. "Do it later": the location service runs with "only while using the app". The web Driver keeps its old way.
   let bg = false; const asked = []; const starts = [];
-  const bgTask = () => load('src/location/backgroundLocationTask.ts', {
+  const bgTask = () => load('src/location/backgroundLocationTask.ts', { '../i18n': { translate: (x) => x },
     'expo-location': { Accuracy: { High: 4 }, requestForegroundPermissionsAsync: async () => ({ status: 'granted' }), getForegroundPermissionsAsync: async () => ({ granted: true }), getBackgroundPermissionsAsync: async () => ({ granted: bg }),
       requestBackgroundPermissionsAsync: async () => { asked.push('bg'); return { status: bg ? 'granted' : 'denied' }; }, hasStartedLocationUpdatesAsync: async () => false, startLocationUpdatesAsync: async () => { starts.push(1); } },
     'expo-task-manager': { defineTask() {} }, 'expo-constants': { __esModule: true, default: { executionEnvironment: 'standalone' }, ExecutionEnvironment: { StoreClient: 'storeClient' } },

@@ -380,6 +380,7 @@ function rides_get_active_for_driver($pdo, $uid) {
     $r = $s->fetch();
     if (!$r) return null;
     if (!empty($r['for_name'])) { require_once __DIR__ . '/ride_for_other.php'; $r = rides_for_other_apply($r); }   // ride booked for someone else
+    if ($r['status'] !== 'accepted') { require_once __DIR__ . '/ride_trip_extra.php'; $r = array_merge($r, etel_trip_extra($pdo, $r['id'])); }
     if ($r['status'] === 'in_progress') { require_once __DIR__ . '/ride_still.php'; $r = array_merge($r, etel_ride_still_state($pdo, $r['id'])); }
 
     /* Live meter fare, computed off ACTUAL traveled_km (0 at trip start),

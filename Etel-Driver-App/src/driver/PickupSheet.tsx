@@ -5,7 +5,7 @@ import { Text, useLanguage } from '../i18n';
 import { font } from '../theme/fonts';
 import { useTheme } from '../theme/ThemeContext';
 import { ActiveRide } from '../types/ride';
-import { Gold, Icon, Link, Say } from './Bits';
+import { Act, Gold, Link, Say } from './Bits';
 import { firstName, needsPin, waitText } from './rideLogic';
 import type { RideFlow } from './useRideFlow';
 
@@ -28,12 +28,6 @@ function Pickup({ flow, ride, away, onCall, onChat }: PickupProps) {
   const { t } = useLanguage();
   const name = firstName(ride.passenger_name, t('the rider'));
   const booked = typeof ride.booked_by === 'string' && ride.booked_by ? `${t('Booked by')} ${ride.booked_by}` : '';
-  const act = (icon: Icon, label: string, onPress: () => void, off = false) => (
-    <Pressable onPress={onPress} disabled={off || !!flow.busy} accessibilityRole="button" style={[styles.act, { borderColor: p.border }, off && styles.off]}>
-      <Ionicons name={icon} size={20} color={p.text} />
-      <Text style={[styles.actT, { color: p.text }]} numberOfLines={1}>{label}</Text>
-    </Pressable>
-  );
   const pin = needsPin(ride);
   return (
     <View style={styles.body}>
@@ -44,9 +38,9 @@ function Pickup({ flow, ride, away, onCall, onChat }: PickupProps) {
       </View>
       {flow.say ? <Say text={flow.say.text} bad={flow.say.bad} /> : null}
       <View style={styles.acts}>
-        {act('call-outline', 'Call', onCall, !ride.passenger_phone)}
-        {act('chatbox-outline', 'Message', onChat)}
-        {act('close', 'Cancel', flow.cancel)}
+        <Act icon="call-outline" label="Call" onPress={onCall} off={!ride.passenger_phone || !!flow.busy} />
+        <Act icon="chatbox-outline" label="Message" onPress={onChat} off={!!flow.busy} />
+        <Act icon="close" label="Cancel" onPress={flow.cancel} off={!!flow.busy} />
       </View>
       {pin ? <Gold icon="checkmark" label="I have arrived" onPress={flow.arrive} busy={flow.busy === 'cancel'} />
         : <Gold icon="arrow-forward" label={flow.busy === 'start' ? 'Starting' : 'Start trip'} onPress={() => flow.start(false)} busy={!!flow.busy} />}
@@ -110,9 +104,6 @@ const styles = StyleSheet.create({
   h2: { fontSize: 24, lineHeight: 34, fontFamily: font.bold },
   sub: { fontSize: 14, lineHeight: 21, fontFamily: font.regular },
   acts: { flexDirection: 'row', gap: 8 },
-  act: { flex: 1, minHeight: 56, borderWidth: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4 },
-  actT: { fontSize: 13, lineHeight: 20, fontFamily: font.regular },
-  off: { opacity: 0.45 },
   head: { flexDirection: 'row', alignItems: 'flex-start' },
   backBtn: { width: 44, height: 44, marginLeft: -12, marginTop: -4, alignItems: 'center', justifyContent: 'center' },
   wait: { flexDirection: 'row', alignItems: 'center', gap: 4 },

@@ -1932,11 +1932,26 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Before "This ride is gone" the server is asked if the ride is this driver's own trip (a rider can take the counter-offer at that moment).
 - "You keep" = price less `driver_get_commission`; never a percent. Highest counter-offer = `offer_max` of the server.
 - "I have arrived" is only a page on this phone (as on the web), saved for one trip. The PIN is not saved. A street hail has "Start trip" at once; the server can still ask for a PIN.
-- After Start trip the web Driver page opens (trip = N3b). Message opens the web chat (`pageScript('ridechat')`; `RideChat` is a `const`, it is not on `window`).
+- After Start trip: the native trip page (N3b). Message opens the web chat (`pageScript('ridechat')`; `RideChat` is a `const`, it is not on `window`).
 - The way on the map is a dashed straight line: the app has no road way. "Free until 3:00" of the picture is not shown: the server does not give it.
 - Tests: `tests/nativeRide.test.js`, `delivery/tests/ride_request_extra_smoke.py`. Pictures `n3a-*.webp`. Amharic is a draft.
 - Phone test list: 1 new ride with the app open, 2 tap on an alert with the app closed, 3 two drivers take the same ride, 4 counter-offer taken and not taken, 5 Google Maps and Waze,
   6 wrong PIN, right PIN, 7 no internet while tapping Accept, 8 rider cancels before pickup, 9 close and open the app on the PIN page.
+
+#### N3b (31 Dec 2026, draft PR, app + 2 server files): the trip (ND4), waiting, no internet (ND9), notice (ND8), "Is the trip finished?", End trip, cash and stars (ND5). Dagi: "Start N3b"
+- Same map and screen. `src/driver/tripLogic.ts` (all rules, no React), `useTripFlow.ts` (state), `TripSheet.tsx` (pages, the gold button stays below the scroll), `rideActions.ts` (`endOnce`, `cashOnce`, `waitOnce`, `stillOnce`, `rateOnce`).
+- The phone counts no price. Km, price and details come from `driver_get_profile` every 5 s. New server fields (`api/lib/ride_trip_extra.php`, called in `rides_get_active_for_driver`): `trip_s`, `is_group`, `cash_due`.
+- The amount to collect is `cash_due` / `fare_final` (what "Cash received" settles), not `fare_total` (the meter). An agreed price shows as "Agreed price".
+- End trip: a question, then the saved points are sent (4.5 s). Points left = a second question (Wait / End now). Each write goes once; no answer = the state is asked. Waiting: the state is asked first, because the server only knows "switch".
+- "Cash received" asks once more with the amount. A trip paid in the app has no such button and closes by itself. Stars go to the server after the trip is closed. "Trip finished" leaves after 10 s.
+- GPS line: works / looking / stopped (about 50 s without a point) / location off / how many points are saved. No internet = yellow box, last numbers stay.
+- ND8: Android lets the app change the notice only while the app is open, so it says "On a trip. GPS is working" without a price. Also for the web Driver with App GPS.
+- "Is the trip finished?" = `still_ask` of the server, on the sheet (SOS stays free). Closed = quiet 5 min, "No, I am waiting" = 15 min. A tap on that alert opens the Driver.
+- App closed and no internet in a trip: opened again it says "You are on a trip", the GPS starts again; the numbers come with the internet.
+- Not built: the "route so far" picture of the web page. Group riders and the chat open the web page.
+- Tests: `tests/nativeTrip.test.js`, `delivery/tests/ride_trip_extra_smoke.py`. Pictures `n3b-*.webp`. Amharic is a draft.
+- Phone test list: 1 whole trip with the screen off, 2 internet off 5 minutes in the trip, 3 End trip with weak internet, 4 stand still 10 minutes, 5 Start and Stop waiting, 6 cash trip and stars,
+  7 wallet trip, 8 agreed price, 9 Google Maps on top with the golden light, 10 swipe the app away in the trip and open it, 11 SOS (tell the office first).
 
 ## Screen fixes after the first phone pictures (31 Dec 2026, draft PR)
 - `css/driver-app-fit.css` + `js/driver-app-fit.js` (load last): the driver's own vehicle on the map is never turned, it only faces left or right (12 m to one side); "Online" instead of "Ready for rides"; "Go offline" moved from the phone header to the menu (also still on Home); no city pill during a trip.
