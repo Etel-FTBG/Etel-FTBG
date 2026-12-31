@@ -125,9 +125,9 @@ t.ok('only the link of ETEL Ride goes into the QR', O.hailLink('3B45') === 'http
 
   // 8. The pages are native now.
   const page = (k) => JSON.stringify(H.nativePage(k));
-  t.ok('only Profile is still a page of the web Driver', H.TABS.filter((x) => x.page).map((x) => x.key).join() === 'profile');
+  t.ok('no tab is a page of the web Driver', !H.TABS.some((x) => x.page));
   t.ok('the links open the native pages', page('pull') === '{"tab":"offers","page":"list"}' && page('group') === '{"tab":"offers","page":"group"}' && page('chats') === '{"tab":"chats","page":"list"}' && page('hail') === '{"tab":"home","page":"code"}' && page('money') === '{"tab":"money","page":"week"}' && page('topup') === '{"tab":"money","page":"topup"}');
-  t.ok('Profile and "Open the web Driver" still open the web', page('profile') === 'null' && page('requests') === 'null');
+  t.ok('"Open the web Driver" opens the web', page('requests') === 'null');
   const home = read('src/screens/DriverHomeScreen.tsx');
   t.ok('Message opens the native chat', !/openPage\('ridechat'\)/.test(home) && /RideChat/.test(home));
   t.ok('SOS stays on the screen over the chat of a trip', (home.match(/onSos=\{askSos\}/g) || []).length >= 3);

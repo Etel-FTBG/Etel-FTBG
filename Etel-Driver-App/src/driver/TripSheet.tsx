@@ -22,6 +22,7 @@ interface TripProps {
   onChat: () => void;
   unread: number;
   onGroup: () => void;
+  onProblem: () => void;
 }
 
 // On a trip (approved picture ND4), "Is the trip finished?", and the money after End trip (ND5). The gold button is TripFoot: it never scrolls away.
@@ -96,7 +97,7 @@ function Row({ label, note, value }: { label: string; note?: string; value: stri
   );
 }
 
-function Running({ trip, flow, ride, at, onCall, onChat, unread, onGroup }: TripProps) {
+function Running({ trip, flow, ride, at, onCall, onChat, unread, onGroup, onProblem }: TripProps) {
   const { p } = useTheme();
   const { t } = useLanguage();
   const { line } = trip;
@@ -133,6 +134,7 @@ function Running({ trip, flow, ride, at, onCall, onChat, unread, onGroup }: Trip
       </View>
       <Details trip={trip} ride={ride} />
       {trip.way === 'group' ? <Link label="Riders and what each one pays" onPress={onGroup} /> : null}
+      <Link label="Report a problem" onPress={onProblem} />
     </View>
   );
 }

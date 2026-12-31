@@ -17,16 +17,19 @@ const READ_RETRIES = 2;
 // Only side-effect-free reads are retried after a network failure. Retrying a
 // write (accept/start/arrived/cashout...) could apply it twice.
 const RETRY_SAFE_ACTIONS = new Set([
+  'driver_courier_status',
   'driver_get_announcements',
   'driver_get_commission',
   'driver_get_compliance_status',
   'driver_get_debt',
   'driver_get_demand',
   'driver_get_earnings_for_date',
+  'driver_get_fix_request',
   'driver_get_fuel_summary',
   'driver_get_goal_tiers',
   'driver_get_kpi_summary',
   'driver_get_nearby_requests',
+  'driver_get_pending_vehicle_change',
   'driver_get_profile',
   'driver_get_pull_requests',
   'driver_get_ride_history',
@@ -40,6 +43,8 @@ const RETRY_SAFE_ACTIONS = new Set([
   'driver_payout_options',
   'driver_topup_ways',
   'get_ride_messages',
+  'ride_get_vehicle_types',
+  'vehicle_photos_get',
 ]);
 
 export class ApiError extends Error {

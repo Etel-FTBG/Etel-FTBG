@@ -1966,7 +1966,7 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 
 #### N4b Offers, group trips, driver code, chats, news (app only, no zip)
 
-- Tabs Home, Offers, Money and Chats are native. Only Profile (N4c) is still the web page. `nativePage()` in `homeLogic.ts` says where each link opens. One page at a time lies over the map (`over` in `DriverHomeScreen`); a new ride opens above it and what was typed stays.
+- Tabs Home, Offers, Money and Chats are native. Profile followed in N4c. `nativePage()` in `homeLogic.ts` says where each link opens. One page at a time lies over the map (`over` in `DriverHomeScreen`); a new ride opens above it and what was typed stays.
 - New files in `src/driver/`: `offersLogic.ts`, `chatLogic.ts`, `qr.ts` (rules, no React), `offerActions.ts` (every write, sent once), `useOffers.ts`, `Page.tsx`, `OffersPage.tsx`, `GroupPage.tsx`, `CodePage.tsx`, `ChatsPage.tsx`, `RideChat.tsx`; words in `src/i18n/am_offers.ts`.
 - Offers: `driver_get_pull_requests` every 10 s when open, 30 s for the number on the tab. "Take this trip" is the normal accept (`flow.takeOffer`).
 - Group trips: riders, shares, seats, message, remove and cancel are native. POSTING a new one opens the web form: the web sends the road km from Google (`route_km`); without it the server counts a straight line and the price would be lower. A native form needs the road km on the server first (owner decides).
@@ -1974,6 +1974,18 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Driver code: the QR is drawn with Views (version 3, level M; no module). No "Copy code" (no clipboard module in the APK): the code can be selected, or Share link. Link a rider by phone, Etel Code or EtelID is there; the scan of the rider's card is only on the web (no camera scan module).
 - Chat of a trip: read every 3 s, one message on its way at a time, no answer = look first, then the driver may tap to send again. Rows of the web that are not here: "Warnings" (the web shows a fixed text, not a real check) and the four learning cards.
 - Test: `tests/nativeOffers.test.js`. Pictures: `driver-native-steps/n4b-*.webp`.
+
+#### N4c Profile, vehicle, documents, invite, help, settings (app only, no zip)
+
+- All five tabs are native now. `NATIVE.profile` in `homeLogic.ts`; the web Driver opens only for a new group trip, for sign-up papers and for "More settings".
+- New files in `src/driver/`: `profileLogic.ts` (rules, no React), `profileActions.ts` (every write, sent once, then the server is asked when no answer came), `ProfilePage.tsx` (list, extra job, invite, how ETEL Money works, settings), `DocPage.tsx`, `VehiclePage.tsx`, `PhotosPage.tsx`, `ProblemPage.tsx`, `ProfileParts.tsx`; words in `src/i18n/am_profile.ts`; small vehicle pictures in `assets/vehicles/`.
+- Documents: Insurance, Technical inspection, Road fund, Driving licence. The driver types the end date as it stands on the paper, Gregorian or Ethiopian, and sees both. "Soon" = 30 days or less, as on the web. A document in review does not open: the server takes one at a time.
+- Home shows one line, "Fix my documents" or "The office asks you to fix something" (`driver_get_fix_request`). Vehicle photos are sent in the app; a selfie, licence or plate that the office asks for opens the web form.
+- Vehicle: a change of a registered driver waits for the office; the driver goes on with the vehicle of now.
+- Settings reuse `ProfileCard` (`plain` = without the name). Two-step sign-in, agreements and the receipt printer stay on the web. No "Copy" for the invite code (no clipboard module): press and hold, or Share.
+- "Report a problem" is a link during a trip (`submit_ride_issue`), with SOS on the same page.
+- `uploadImage(uri, type)`: photos now carry their kind, also the top-up receipt.
+- Test: `tests/nativeProfile.test.js`. Pictures: `driver-native-steps/n4c-*.webp`.
 
 ## Screen fixes after the first phone pictures (31 Dec 2026, draft PR)
 - `css/driver-app-fit.css` + `js/driver-app-fit.js` (load last): the driver's own vehicle on the map is never turned, it only faces left or right (12 m to one side); "Online" instead of "Ready for rides"; "Go offline" moved from the phone header to the menu (also still on Home); no city pill during a trip.

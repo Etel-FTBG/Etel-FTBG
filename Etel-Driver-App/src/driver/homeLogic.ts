@@ -87,25 +87,26 @@ export function hexLook(heat: unknown): { fill: string; line: string; width: num
   return { fill: heatGold(h, Math.round((0.12 + 0.5 * h) * 100) / 100), line: h >= 0.8 ? '#D9A514' : heatGold(h, 1), width: 1 + Math.round(2 * h) };
 }
 
-// The five tabs. A tab that is not native yet opens its page in the web Driver.
-export const TABS: { key: string; label: string; icon: string; page: WebPage | null }[] = [
-  { key: 'home', label: 'Home', icon: 'home-outline', page: null },
-  { key: 'offers', label: 'Offers', icon: 'flash-outline', page: null },
-  { key: 'money', label: 'Money', icon: 'wallet-outline', page: null },
-  { key: 'chats', label: 'Chats', icon: 'chatbox-outline', page: null },
-  { key: 'profile', label: 'Profile', icon: 'person-outline', page: 'profile' },
+// The five tabs, all native.
+export type NativeTab = 'home' | 'offers' | 'money' | 'chats' | 'profile';
+export const TABS: { key: NativeTab; label: string; icon: string }[] = [
+  { key: 'home', label: 'Home', icon: 'home-outline' },
+  { key: 'offers', label: 'Offers', icon: 'flash-outline' },
+  { key: 'money', label: 'Money', icon: 'wallet-outline' },
+  { key: 'chats', label: 'Chats', icon: 'chatbox-outline' },
+  { key: 'profile', label: 'Profile', icon: 'person-outline' },
 ];
 // Pages that are native now: the Money tab opens on this one. null = still a page of the web Driver.
 export type MoneyPageKey = 'week' | 'topup' | 'cashout' | 'statement' | 'tips' | 'fuel';
 export const moneyPage = (page: WebPage): MoneyPageKey | null => (page === 'money' ? 'week' : page === 'topup' ? 'topup' : null);
 
-export type NativeTab = 'home' | 'offers' | 'money' | 'chats';
 export interface NativePage { tab: NativeTab; page: string }
 const NATIVE: Partial<Record<WebPage, NativePage>> = {
   pull: { tab: 'offers', page: 'list' },
   group: { tab: 'offers', page: 'group' },
   chats: { tab: 'chats', page: 'list' },
   hail: { tab: 'home', page: 'code' },
+  profile: { tab: 'profile', page: 'list' },
 };
 // Where a page is in the native Driver. null = it opens in the web Driver.
 export function nativePage(page: WebPage): NativePage | null {

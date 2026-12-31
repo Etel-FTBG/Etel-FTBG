@@ -56,13 +56,13 @@ export function Line({ label, value, strong }: { label: string; value: string; s
     </View>
   );
 }
-export function Field({ label, ...rest }: { label: string } & TextInputProps) {
+export function Field({ label, style, ...rest }: { label: string } & TextInputProps) {
   const { p } = useTheme();
   const { t } = useLanguage();
   return (
     <View>
       <Text style={[styles.sub, { color: p.textSecondary }]}>{label}</Text>
-      <TextInput {...rest} accessibilityLabel={t(label)} placeholderTextColor={p.textMuted} style={[styles.input, { color: p.text, borderColor: p.border, backgroundColor: p.surface }]} />
+      <TextInput {...rest} accessibilityLabel={t(label)} placeholderTextColor={p.textMuted} style={[styles.input, { color: p.text, borderColor: p.border, backgroundColor: p.surface }, style]} />
     </View>
   );
 }
