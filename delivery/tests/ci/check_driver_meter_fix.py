@@ -54,7 +54,8 @@ task = open(app + '/location/backgroundLocationTask.ts', encoding='utf-8').read(
 # The web view itself lives in WebHost (kept alive across screens); WebAppScreen keeps the bar and the driver-foreground hook.
 screen = open(app + '/screens/WebAppScreen.tsx', encoding='utf-8').read() + open(app + '/components/WebHost.tsx', encoding='utf-8').read()
 bridge = open(app + '/hub/webBridge.ts', encoding='utf-8').read()
-if 'webDriverForeground' not in task or 'if (!webDriverForeground)' not in task or 'export function setWebDriverForeground' not in task:
+gps = open(app + '/location/appGps.ts', encoding='utf-8').read()
+if 'appGps.appMaySend(webDriverForeground' not in task or 'return on || !pageOnScreen;' not in gps or 'export function setWebDriverForeground' not in task:
     bad.append('the native location task must stay quiet while the web driver app is on screen')
 for must in ('setWebDriverForeground', 'useSafeAreaInsets', 'FIT_JS', 'pullToRefreshEnabled={false}', 'setBuiltInZoomControls={false}', 'onRenderProcessGone'):
     if must not in screen:

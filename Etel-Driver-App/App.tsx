@@ -26,6 +26,9 @@ import StatementScreen from './src/screens/StatementScreen';
 import DevicesScreen from './src/screens/DevicesScreen';
 import HubScreen from './src/screens/HubScreen';
 import WebAppScreen from './src/screens/WebAppScreen';
+import PhoneReadyScreen from './src/screens/PhoneReadyScreen';
+import { navRef } from './src/navigation/navRef';
+import { listenForAlertTaps } from './src/notifications/alertTap';
 import BackgroundBadge from './src/online/BackgroundBadge';
 import IntroSplash, { useSplashOn } from './src/components/IntroSplash';
 import WebHost from './src/components/WebHost';
@@ -57,6 +60,12 @@ function ThemedStatusBar() {
 function RootNavigator() {
   const { user, loading } = useAuth();
   const session = useSession();
+  const [navReady, setNavReady] = React.useState(false);
+  const signedIn = !!session;
+  React.useEffect(() => {
+    if (!navReady || !signedIn) return;
+    return listenForAlertTaps(() => navRef.navigate('WebApp', { appKey: 'driver', skipSetup: true }));
+  }, [navReady, signedIn]);
 
   if (loading) {
     return (
@@ -67,7 +76,9 @@ function RootNavigator() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      ref={navRef}
+      onReady={() => setNavReady(true)}>
       <Stack.Navigator initialRouteName="Hub" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Hub" component={HubScreen} />
         <Stack.Screen name="WebApp" component={WebAppScreen} options={{ animation: 'fade_from_bottom' }} />
@@ -76,6 +87,7 @@ function RootNavigator() {
         {/* For every signed-in account, right after the sign-in on the home screen. */}
         {session ? (
           <>
+            <Stack.Screen name="PhoneReady" component={PhoneReadyScreen} />
             <Stack.Screen name="Devices" component={DevicesScreen} />
             <Stack.Screen name="Support" component={SupportScreen} />
           </>

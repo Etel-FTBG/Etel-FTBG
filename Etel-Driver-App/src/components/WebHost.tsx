@@ -10,9 +10,9 @@ addEtelHost(hostOf(SITE_ORIGIN + '/'));
 import { BRIDGE_JS, FIT_JS, pageScaleJs, prefsJs } from '../hub/webBridge';
 import { PAGE_SCALE, usePageSize } from '../hub/pageSize';
 import { getSession, sessionJs, subscribeSession } from '../hub/session';
-import { patchPage, primaryAppFor, registerHandle, resetHost, hostReload, useWebHost, warmApp, knownApp } from '../hub/webHost';
+import { patchPage, primaryAppFor, registerHandle, resetHost, hostReload, hostRun, useWebHost, warmApp, knownApp } from '../hub/webHost';
 import BrandLoader from './BrandLoader';
-import { Text } from '../i18n';
+import { Alert, Text } from '../i18n';
 import { colors } from '../theme/colors';
 import { etelIdSource } from '../hub/etelIdSignIn';
 import { useTheme } from '../theme/ThemeContext';
@@ -20,25 +20,51 @@ import { useLanguage } from '../i18n';
 import { setToken } from '../api/client';
 import { setOnlineState } from '../online/onlineState';
 import { markCompanyOnline } from '../hub/companies';
-import { startDriverLocationTracking, stopDriverLocationTracking } from '../location/backgroundLocationTask';
+import { appGps, ensureTracking, flushSavedPoints, runningTrip, setTripFromPage, startDriverLocationTracking, stopDriverLocationTracking } from '../location/backgroundLocationTask';
 import { registerForPushNotifications } from '../notifications/registerPush';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const WebView = RNWebView as unknown as React.ComponentType<any>;
-type WebHandle = { goBack(): void; reload(): void };
+type WebHandle = { goBack(): void; reload(): void; injectJavaScript(js: string): void };
 // Text in a web page follows the phone's font-size setting, the same as the page does in Chrome and in the Courier/Driver TWA (it was pinned at 100%, so
 // on a phone set to a smaller font the app drew everything bigger than the TWA, and the Courier top bar no longer fitted). Kept between 85% and 130%.
 const TEXT_ZOOM = Math.max(85, Math.min(130, Math.round(PixelRatio.getFontScale() * 100)));
 
-async function onBridgeMessage(e: WebViewMessageEvent) {
+// The web Driver page and the app agree here on who sends the position (hub/webBridge.ts, location/appGps.ts). True = handled.
+let notSent = 0; // points still on the phone when End trip went to the server
+function onDriverMessage(msg: { type?: string; id?: number; ride_id?: number }): boolean {
+  const reply = (r: unknown) => hostRun('driver', `window.__etelApp&&window.__etelApp(${Number(msg.id) || 0},${JSON.stringify(r)});`);
+  if (msg.type === 'gps') {
+    const asked = Number(msg.ride_id) || 0;
+    // With two trips at once the page knows which one is on its screen.
+    runningTrip().then((r) => { if (r > 0 && asked > 0 && r !== asked) return setTripFromPage(asked); }).catch(() => {});
+    const r = appGps.pageAsks(asked);
+    reply(r);
+    if (!r.on && appGps.isOn()) ensureTracking();
+  } else if (msg.type === 'page-sent') appGps.pageSent();
+  else if (msg.type === 'wait') appGps.forgetAnswer();
+  else if (msg.type === 'trip') setTripFromPage(Number(msg.ride_id) || 0).catch(() => {});
+  else if (msg.type === 'flush') {
+    flushSavedPoints(4500)
+      .then((r) => { notSent = r.left; reply(r); })
+      .catch(() => reply(null));
+  } else if (msg.type === 'ended') {
+    if (notSent > 0) Alert.alert('Some GPS points were not sent', 'The internet is weak. The kilometres of this trip can be a little too low.');
+    notSent = 0;
+  } else return false;
+  return true;
+}
+
+async function onBridgeMessage(e: WebViewMessageEvent, appKey: string) {
   // Only ETEL's own pages may give the app a sign-in or switch background location on.
   if (!trustMessageFrom(e.nativeEvent.url)) return;
-  let msg: { type?: string; token?: string } = {};
+  let msg: { type?: string; token?: string; id?: number; ride_id?: number } = {};
   try {
     msg = JSON.parse(e.nativeEvent.data);
   } catch {
     return;
   }
+  if (appKey === 'driver' && onDriverMessage(msg)) return;
   try {
     if (msg.type === 'token' && msg.token) {
       // Same login as the web app: lets the background location and push notifications run for this user.
@@ -82,6 +108,8 @@ function Page({ appKey, url, active, top, bottom, loading, failed }: { appKey: s
     registerHandle(appKey, web.current);
     return () => registerHandle(appKey, null);
   }, [appKey, ready]);
+  // The owner's switch can change while the page is open.
+  useEffect(() => (appKey === 'driver' ? appGps.subscribe((on) => hostRun('driver', `window.ETEL_APP_GPS=${on};`)) : undefined), [appKey]);
   if (!app) return null;
   // Hidden pages keep their full size (so they lay out and load normally) but are invisible and ignore touches.
   return (
@@ -92,9 +120,9 @@ function Page({ appKey, url, active, top, bottom, loading, failed }: { appKey: s
         source={signIn && source ? source : { uri: url || app.url }}
         style={[styles.web, { backgroundColor: p.bg }]}
         // The sign-in, settings and the message bridge are added only on ETEL's own site (onlyOnEtel checks inside the page).
-        injectedJavaScriptBeforeContentLoaded={pageScaleJs(PAGE_SCALE[pageSize]) + onlyOnEtel((app.syncPrefs ? sessionJs(getSession()) + prefsJs(lang, p.mode) : '') + (isLowData() ? 'window.ETEL_LOW_DATA=true;' : '') + BRIDGE_JS)}
+        injectedJavaScriptBeforeContentLoaded={pageScaleJs(PAGE_SCALE[pageSize]) + onlyOnEtel((app.syncPrefs ? sessionJs(getSession()) + prefsJs(lang, p.mode) : '') + (isLowData() ? 'window.ETEL_LOW_DATA=true;' : '') + (appKey === 'driver' && appGps.isOn() ? 'window.ETEL_APP_GPS=true;' : '') + BRIDGE_JS)}
         injectedJavaScript={FIT_JS}
-        onMessage={onBridgeMessage}
+        onMessage={(e: WebViewMessageEvent) => onBridgeMessage(e, appKey)}
         onNavigationStateChange={(s: { canGoBack: boolean }) => patchPage(appKey, { canGoBack: s.canGoBack })}
         onLoadEnd={() => patchPage(appKey, { loading: false })}
         onError={() => patchPage(appKey, { failed: true, loading: false })}
