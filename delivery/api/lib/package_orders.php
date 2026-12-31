@@ -366,6 +366,21 @@ function etel_package_create($pdo, $user, $in) {
             $pdo->commit();
         } catch (Exception $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
 
+        // The courier's share, saved on the order now so a later change of the settings never rewrites it: the company keeps the package percent
+        // (Admin > Packages > company share, default 10), the courier gets the rest (90). Food orders have their own percent (delivery_order_core.php).
+        // The customer's tip is added on top later and is always 100% the courier's.
+        try {
+            require_once __DIR__ . '/delivery_fees.php';
+            $cpct = etel_package_setting($pdo, 'company_pct');
+            if ($cpct === null || $cpct < 0 || $cpct > 100) $cpct = 10;
+            if ($price > 0) {
+                $sp = etel_dfee_split($price, $cpct);
+                etel_ensure_order_pay_columns($pdo);
+                $pdo->prepare('UPDATE orders SET courier_pay = ?, courier_pay_note = ? WHERE id = ?')->execute(array(
+                    $sp['courier'], 'Package fee ' . $sp['fee'] . ' ETB: courier ' . round(100 - $cpct, 2) . '% = ' . $sp['courier'] . ', company ' . round($cpct, 2) . '% = ' . $sp['company'], $order_id));
+            }
+        } catch (Exception $e) { error_log('[ETEL] package courier share for order ' . $order_id . ': ' . $e->getMessage()); }
+
         if ($method !== 'chapa') {   // Chapa packages wait for a verified payment, like shop orders (chapa_settle dispatches them)
             require_once __DIR__ . '/order_dispatch.php';
             etel_dispatch_order($pdo, $order_id);
@@ -503,7 +518,8 @@ function etel_package_setting_defaults() {
         'w1_kg' => 5, 'w1_fee' => 0, 'w2_kg' => 10, 'w2_fee' => 50, 'w3_kg' => 20, 'w3_fee' => 100, 'w4_kg' => 50, 'w4_fee' => 200, 'w_beyond_per_kg' => 10,
         'mult_bike' => 1, 'mult_moto' => 1, 'mult_car' => 1.5, 'mult_van' => 2.5,
         'express_on' => 1, 'express_pct' => 30, 'express_min' => 20,   // Express delivery: extra % on the fee, at least this many ETB (package_speed.php)
-        'booking_on' => 1);   // 0 = customers cannot book a package for now   // vehicle size multipliers on the distance fee
+        'booking_on' => 1,   // 0 = customers cannot book a package for now   // vehicle size multipliers on the distance fee
+        'company_pct' => 10);   // the company keeps this percent of a package's delivery fee, the courier gets the rest (food has its own: dfee_company_pct)
 }
 
 function etel_package_setting($pdo, $key) {
@@ -538,6 +554,7 @@ function etel_package_save_settings($pdo, $values) {
     }
     foreach (array('express_on', 'booking_on') as $fk) { if ($cur[$fk] != 0 && $cur[$fk] != 1) return array('ok' => false, 'message' => 'On / off must be 0 or 1.'); }
     if ($cur['express_pct'] > 200) return array('ok' => false, 'message' => 'The Express extra cannot be more than 200 %.');
+    if ($cur['company_pct'] < 0 || $cur['company_pct'] > 100) return array('ok' => false, 'message' => 'The company share must be a percent from 0 to 100.');
     foreach (array('mult_bike', 'mult_moto', 'mult_car', 'mult_van') as $mk) { if ($cur[$mk] < 0.5 || $cur[$mk] > 10) return array('ok' => false, 'message' => 'A vehicle multiplier must be from 0.5 to 10.'); }
     if (!($cur['mult_bike'] <= $cur['mult_moto'] && $cur['mult_moto'] <= $cur['mult_car'] && $cur['mult_car'] <= $cur['mult_van'])) return array('ok' => false, 'message' => 'A bigger vehicle cannot have a lower multiplier than a smaller one.');
     if (!($cur['d1_km'] > 0 && $cur['d1_km'] < $cur['d2_km'] && $cur['d2_km'] < $cur['d3_km'])) return array('ok' => false, 'message' => 'The distance bands must grow: first less than second less than third.');
@@ -557,6 +574,7 @@ function etel_package_save_setting($pdo, $key, $value) {
     if (!isset($def[$key])) return array('ok' => false, 'message' => 'Unknown setting.');
     if (!is_numeric($value) || floatval($value) < 0 || floatval($value) > 5000) return array('ok' => false, 'message' => 'The fee must be a number from 0 to 5000 (0 = always free).');
     $v = round(floatval($value), 2);
+    if ($key === 'company_pct' && $v > 100) return array('ok' => false, 'message' => 'The company share must be a percent from 0 to 100.');
     try {
         etel_package_ensure_schema($pdo);
         $pdo->prepare('INSERT INTO package_settings (setting_key, setting_value, updated_at) VALUES (?,?,NOW()) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value), updated_at=NOW()')

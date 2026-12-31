@@ -12,7 +12,7 @@ var K = window.AdminKit;
 if (!K) return;
 var esc = K.esc;
 var RATES = [], CAT = null, TAB = 'overview';
-var SETTINGS = { express_on: 1, express_pct: 30, express_min: 20, booking_on: 1, late_cancel_fee: 30, tier_on: 1, d1_km: 5, d1_fee: 100, d2_km: 10, d2_fee: 200, d3_km: 25, d3_fee: 300, beyond_per_km: 15, w1_kg: 5, w1_fee: 0, w2_kg: 10, w2_fee: 50, w3_kg: 20, w3_fee: 100, w4_kg: 50, w4_fee: 200, w_beyond_per_kg: 10, mult_bike: 1, mult_moto: 1, mult_car: 1.5, mult_van: 2.5 };
+var SETTINGS = { express_on: 1, express_pct: 30, express_min: 20, booking_on: 1, late_cancel_fee: 30, company_pct: 10, tier_on: 1, d1_km: 5, d1_fee: 100, d2_km: 10, d2_fee: 200, d3_km: 25, d3_fee: 300, beyond_per_km: 15, w1_kg: 5, w1_fee: 0, w2_kg: 10, w2_fee: 50, w3_kg: 20, w3_fee: 100, w4_kg: 50, w4_fee: 200, w_beyond_per_kg: 10, mult_bike: 1, mult_moto: 1, mult_car: 1.5, mult_van: 2.5 };
 var RANK = { bike: 1, moto: 2, car: 3, van: 4 };
 var CALC = { km: 5, kg: 3 };
 var BUILTIN = { bike: 1, moto: 1, car: 1, van: 1 };
@@ -196,8 +196,18 @@ function speedCard() {
     '<label style="display:block;font-size:13px;margin-bottom:10px"><input type="checkbox" name="booking_on"' + (Number(t.booking_on) === 1 ? ' checked' : '') + '> Customers can book packages (untick to pause)</label>' +
     '<button type="submit" class="ak-btn gold">Save</button><div data-note role="status" style="font-size:12.5px;min-height:18px;margin-top:6px"></div></form>';
 }
+function shareCard() {
+  var c = Number(SETTINGS.company_pct); if (!isFinite(c)) c = 10;
+  return '<form data-setting="company_pct" class="ak-card" style="cursor:default;margin-bottom:14px">' +
+    '<div style="font-weight:800;margin-bottom:2px">\ud83d\udcb0 Company share and courier pay</div>' +
+    '<div class="pkp-note" style="margin-bottom:10px">The company keeps this percent of each package delivery fee. The courier gets the rest, and the customer\'s tip is always 100% the courier\'s. It is saved on each package when it is booked, so a change only affects new packages. Food delivery has its own percent in Delivery fees.</div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><label style="font-size:12px">Company keeps (%)<input name="value" type="number" inputmode="decimal" min="0" max="100" step="any" value="' + esc(c) + '" class="ak-in" style="width:150px"></label>' +
+    '<button type="submit" class="ak-btn gold">Save share</button></div>' +
+    '<div class="pkp-note" data-share-now style="margin-top:6px">Now: the courier gets ' + esc(Math.round((100 - c) * 100) / 100) + '% of the fee (ETB 100 fee: courier ' + esc(Math.round(100 - c)) + ', company ' + esc(Math.round(c)) + ').</div>' +
+    '<div data-note role="status" style="font-size:12.5px;min-height:18px;margin-top:6px"></div></form>';
+}
 function rules() {
-  return speedCard() + '<form data-setting="late_cancel_fee" class="ak-card" style="cursor:default;margin-bottom:14px">' +
+  return speedCard() + shareCard() + '<form data-setting="late_cancel_fee" class="ak-card" style="cursor:default;margin-bottom:14px">' +
     '<div style="font-weight:800;margin-bottom:2px">↩️ Cancelling after a courier accepted</div>' +
     '<div class="pkp-note" style="margin-bottom:10px">A sender can cancel for free until a courier accepts. After that, if they paid online, this fee is kept out of their refund to pay for the courier\'s trip. Cash packages are never charged. Put 0 to keep cancelling always free.</div>' +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><label style="font-size:12px">Cancel fee (ETB)<input name="value" type="number" inputmode="decimal" min="0" max="5000" step="any" value="' + esc(SETTINGS.late_cancel_fee) + '" class="ak-in" style="width:150px"></label>' +
@@ -269,7 +279,7 @@ function wireOnce(el) {
       btn.disabled = true; note(f, 'Saving…');
       K.api('admin_package_setting_save', { key: f.getAttribute('data-setting'), value: f.elements.value.value }).then(function (res) {
         btn.disabled = false;
-        if (K.okRes(res)) { var d = K.data(res); if (d.settings) SETTINGS = d.settings; note(f, d.message || 'Saved.', false); }
+        if (K.okRes(res)) { var d = K.data(res); if (d.settings) SETTINGS = d.settings; note(f, d.message || 'Saved.', false); if (f.getAttribute('data-setting') === 'company_pct') { var sn = f.querySelector('[data-share-now]'); if (sn) { var cc = Number(SETTINGS.company_pct); sn.textContent = 'Now: the courier gets ' + (Math.round((100 - cc) * 100) / 100) + '% of the fee (ETB 100 fee: courier ' + Math.round(100 - cc) + ', company ' + Math.round(cc) + ').'; } } }
         else note(f, K.failText(res, 'Could not save.'), true);
       });
     } else if (f.hasAttribute('data-class')) {
