@@ -1804,6 +1804,7 @@ total), and the day it opens.
 ## Native ETEL Driver (inside the ETEL app, Expo): APPROVED look, build plan (31 Dec 2026)
 
 Dagi approved on 31 Dec 2026: "Approve native Driver". Dagi's choices: driver app first, Android first, the PHP server stays, the web Driver app stays.
+Changed the same day, Dagi said yes: N1 also helps the web Driver inside the ETEL app, then a one-week test, and only then Dagi decides about N2 to N5.
 
 Pictures (names and prices are samples, the map is drawn):
 - `docs/phase2-mockups/driver-native-1.webp`: ND1-ND5 = the approved web Driver design as native screens; ND6-ND10 = new, only a real app can do them
@@ -1832,6 +1833,11 @@ Rules for building:
 Order, one draft PR each:
 - N1a Server: many GPS points in one call, with the time of each point, and the switch "native Driver" (off, chosen drivers, all) in Admin > ETEL app.
 - N1b App: points are saved on the phone and sent in order; Firebase and map key setup; version check. Then ONE new APK.
+- N1c The web Driver inside the ETEL app uses it: the app is the ONLY sender of positions, also while the page is on screen. The page's own position calls are
+  answered by the app with the last meter answer of the server, so its screens work without a change. End trip sends the saved points first. If the app may not read the
+  location in the background, the page sends its positions as before. Own switch in Admin: off, chosen drivers, all.
+- N1d Test: 1 or 2 drivers for a week. A small Admin report compares kilometres filled by a straight line, saved points, late alerts and missed requests, before
+  and after. **STOP here: Dagi decides if the native screens (N2 to N5) are built.**
 - N2 Home, go online, phone setup (ND1, ND6), ride alerts (ND7), golden light.
 - N3a Request, counter-offer, going to pickup, PIN (ND2, ND3).
 - N3b On the trip, waiting, SOS, no internet, screen off, "Is the trip finished?", End trip, Cash received, rating (ND4, ND5, ND8, ND9, ND10).
