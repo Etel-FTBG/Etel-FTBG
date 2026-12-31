@@ -1801,6 +1801,48 @@ Order, one draft PR each:
 Open decisions for Dagi: which paid AI service, the daily limits (the drawing shows 40 questions for a member, 5 without sign-in, ETB 300 a day in
 total), and the day it opens.
 
+## Native ETEL Driver (inside the ETEL app, Expo): APPROVED look, build plan (31 Dec 2026)
+
+Dagi approved on 31 Dec 2026: "Approve native Driver". Dagi's choices: driver app first, Android first, the PHP server stays, the web Driver app stays.
+
+Pictures (names and prices are samples, the map is drawn):
+- `docs/phase2-mockups/driver-native-1.webp`: ND1-ND5 = the approved web Driver design as native screens; ND6-ND10 = new, only a real app can do them
+  (phone setup, ride alert on a locked phone, trip with the screen off, no internet, golden light on the map app).
+- `docs/phase2-mockups/driver-native-before-after.webp`. Source `docs/phase2-mockups/driver-native/index.html`.
+- All other screens (offers, money, profile, documents, windows, dark, Amharic): the approved web pictures `driver-1.webp`, `driver-2.webp`,
+  `ride-windows-2.webp`. The web app as it is today wins over an older picture.
+
+Review (31 Dec 2026, real app code run in a browser with sample data):
+- The old native screens (`MainTabs`, `ActiveRide`, `Wallet` ...; no button opens them) call real server actions, but are from before the trip PIN,
+  "Cash received", counter-offer, tips, the debt limit, group trips, payouts and the safety check. About 45 actions of the web app are missing.
+- The app has no Firebase file, and no phone has registered for app alerts (0 rows of type `expo` in `push_subscriptions`).
+- Keep: sign-in, `boot()` client, background location task, golden light (`modules/etel-overlay`), support, statement, over-the-air updates.
+
+Rules for building:
+- Web code cannot be copied (HTML and CSS). Copy the look, the words, the order of the steps and the server actions.
+- Colours `src/theme/palette.ts` (add the driver blue `#1F7BFF` / `#1368E8` / `#E3EEFF`), fonts `src/theme/fonts.ts`, words `src/i18n/`. Nothing under 13, touch size
+  44, no emoji, light and dark, English and Amharic. Gold = the ONE main button, blue = chosen, red = SOS and errors.
+- The server decides everything: price, PIN, debt limit, who gets a ride, when a trip ends. The app never counts money or kilometres for the bill.
+- New screens go in `src/driver/`. The old driver screens stay until N5, then ask Dagi before deleting them.
+- **Old APKs get the same over-the-air code** (`runtimeVersion` stays "1"). So: no new native module without asking Dagi, and the native Driver opens only when
+  the installed APK is new enough (`installedVersionCode()`) AND the server says this driver is in the test group. Everybody else gets the web Driver.
+- Firebase file, Google keys and Expo secrets are never in git. They are Expo / GitHub secrets.
+- One position source at a time: the web Driver page and the native screens never report the same trip together.
+
+Order, one draft PR each:
+- N1a Server: many GPS points in one call, with the time of each point, and the switch "native Driver" (off, chosen drivers, all) in Admin > ETEL app.
+- N1b App: points are saved on the phone and sent in order; Firebase and map key setup; version check. Then ONE new APK.
+- N2 Home, go online, phone setup (ND1, ND6), ride alerts (ND7), golden light.
+- N3a Request, counter-offer, going to pickup, PIN (ND2, ND3).
+- N3b On the trip, waiting, SOS, no internet, screen off, "Is the trip finished?", End trip, Cash received, rating (ND4, ND5, ND8, ND9, ND10).
+- N4a Money: earnings, what you owe, top-up, cash out, tips, statement, fuel.
+- N4b Offers, group trips, Street Hail code, chats, news.
+- N4c Profile, vehicle, documents, invite, help, settings.
+- N5 Test with 1 or 2 drivers for a week, fix, then open for all. The switch stays, so going back to the web Driver is one tap.
+- Later, only after a go from Dagi: the rider app, then iPhone.
+
+Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps key for Android limited to that package, 1 or 2 test drivers.
+
 ## Offers pop-up for rider and driver (25 Dec 2026)
 - Problem: price offers were not clear. The rider saw driver offers only in a list on the Searching screen, and only while that screen was open. The driver saw only a small "Rider's offer" tag on the request card.
 - Fix: a clear pop-up card at the top of the screen on both apps. It shows the price in big numbers, who and where, a countdown line, ONE gold "View" button and a quiet "Later". A short chime and a vibration help. Several offers wait in a queue ("+2 more"). The same offer is shown once.
