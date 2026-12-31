@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import MapView, { Marker, Polygon, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import { useTheme } from '../theme/ThemeContext';
 import { Hex, hexCorners, hexLook } from './homeLogic';
 import { nativeDriver } from './nativeDriver';
+import { VEHICLE_PICS } from './ProfileParts';
+import { vehiclePic } from './profileLogic';
 import type { Place } from './useDriverHome';
 
 const HAWASSA: Place = { lat: 7.0621, lng: 38.4761 };
@@ -25,13 +28,28 @@ const point = (at: Place) => ({ latitude: at.lat, longitude: at.lng });
 
 export interface MapTarget { at: Place; n: number } // n changes for each tap, so the same place can be shown again
 
-// The phone map with the driver's own blue dot and the busy cells in gold. See the map guard in homeLogic.ts.
-export default function HomeMap({ place, mayRead, hexes, size, top, bottom, target, way }: { place: Place | null; mayRead: boolean; hexes: Hex[]; size: number; top: number; bottom: number; target: MapTarget | null; way: MapWay | null }) {
+// The phone map with the driver's own vehicle (a blue dot when there is no picture) and the busy cells in gold. See the map guard in homeLogic.ts.
+export default function HomeMap({ place, mayRead, hexes, size, top, bottom, target, way, vehicle }: { place: Place | null; mayRead: boolean; hexes: Hex[]; size: number; top: number; bottom: number; target: MapTarget | null; way: MapWay | null; vehicle: unknown }) {
   const { p } = useTheme();
   const map = useRef<MapView>(null);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const centred = useRef(false);
+  const pic = VEHICLE_PICS[vehiclePic(vehicle)];
+  const [live, setLive] = useState<Place | null>(null);
+  const [drawn, setDrawn] = useState(false); // the vehicle picture has loaded: the marker can stop redrawing
+
+  // Only to draw the vehicle where the phone is now. Nothing here is sent to the server.
+  useEffect(() => {
+    if (!mayRead || !pic) return;
+    let on = true;
+    let sub: Location.LocationSubscription | null = null;
+    Location.watchPositionAsync({ accuracy: Location.Accuracy.Balanced, distanceInterval: 8, timeInterval: 4000 }, (l) => { if (on) setLive({ lat: l.coords.latitude, lng: l.coords.longitude }); })
+      .then((s) => { if (on) sub = s; else s.remove(); }).catch(() => {});
+    return () => { on = false; sub?.remove(); };
+  }, [mayRead, !!pic]);
+  useEffect(() => setDrawn(false), [pic]);
+  const car = mayRead ? live || place : null;
 
   useEffect(() => {
     let live = true;
@@ -89,12 +107,17 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
           onMapReady={() => { nativeDriver.mapIsFine(); setReady(true); }}
           customMapStyle={p.mode === 'dark' ? DARK_MAP : LIGHT_MAP}
           mapPadding={{ top, bottom, left: 0, right: 0 }}
-          showsUserLocation={mayRead}
+          showsUserLocation={mayRead && !pic}
           showsMyLocationButton={false}
           showsCompass={false}
           toolbarEnabled={false}
           rotateEnabled={false}
           pitchEnabled={false}>
+          {ready && pic && car ? (
+            <Marker coordinate={point(car)} anchor={{ x: 0.5, y: 0.7 }} tracksViewChanges={!drawn} zIndex={5}>
+              <Image source={pic} style={styles.car} resizeMode="contain" onLoad={() => setTimeout(() => setDrawn(true), 500)} />
+            </Marker>
+          ) : null}
           {ready && way && line.length === 2 ? <Polyline coordinates={line.map(point)} strokeColor={p.blue} strokeWidth={4} lineDashPattern={[12, 8]} /> : null}
           {ready && way && !way.end ? (
             <Marker key={'from' + wayKey} coordinate={point(way.from)} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={!still}>
@@ -117,5 +140,6 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
 }
 
 const styles = StyleSheet.create({
+  car: { width: 64, height: 48 },
   ring: { width: 22, height: 22, borderRadius: 11, borderWidth: 5, backgroundColor: '#FFFFFF' },
 });
