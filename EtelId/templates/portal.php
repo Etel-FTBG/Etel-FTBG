@@ -275,7 +275,12 @@ if ( $etelid_pv && ! $etelid_pv['verified'] && ( $etelid_pv['channels'] || $etel
 </div>
 <?php endif; ?>
 
-<?php if ( $etelid_kyc_level < 2 && ! $etelid_must_change ): ?>
+<?php
+/* "Etel Pay is locked ... finish the second verification" is only a message. While the admin has Etel Pay marked "coming soon" (Admin tools > Apps coming soon)
+   there is nothing to unlock yet, so the message is hidden. Etel Pay itself stays locked until the second verification is done: nothing about access changed. */
+$etelid_pay_soon = in_array( 'pay', array_map( 'trim', explode( ',', (string) get_option( 'etelid_apps_soon', '' ) ) ), true );
+?>
+<?php if ( $etelid_kyc_level < 2 && ! $etelid_must_change && ! $etelid_pay_soon ): ?>
 <div id="etelid-pass2-banner" style="position:relative;z-index:40;max-width:1100px;margin:14px auto 0;padding:12px 18px;border-radius:12px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:'Outfit',sans-serif;">
   <div style="display:flex;align-items:center;gap:10px;color:#FFFEF8;font-size:13px;">
     <i class="ti ti-shield-exclamation" style="color:#D4AF37;font-size:18px;"></i>

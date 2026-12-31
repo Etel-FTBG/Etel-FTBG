@@ -222,6 +222,8 @@ jobs:
         run: php EtelId/tests/role_sync_service_unit.php
       - name: EtelId SMS failure reason unit test
         run: php EtelId/tests/sms_diag_unit.php
+      - name: EtelId Etel Pay locked message unit test
+        run: php EtelId/tests/pay_banner_unit.php
       - name: Delivery roles to Etel-ID test
         run: php delivery/tests/role_sync_test.php
 
