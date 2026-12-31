@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import MapView, { Polygon, PROVIDER_GOOGLE } from 'react-native-maps';
+import { Ionicons } from '@expo/vector-icons';
+import MapView, { Marker, Polygon, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import { useTheme } from '../theme/ThemeContext';
 import { Hex, hexCorners, hexLook } from './homeLogic';
 import { nativeDriver } from './nativeDriver';
@@ -18,10 +19,14 @@ const DARK_MAP = [
 ];
 const LIGHT_MAP = [{ featureType: 'poi.business', elementType: 'all', stylers: [{ visibility: 'off' }] }];
 
+// A ride on the map: a blue ring at the pickup, a pin at the drop-off, and a dashed straight line (the app has no road way).
+export interface MapWay { key: string; from: Place; to: Place | null; me: boolean } // me = the line starts at the driver
+const point = (at: Place) => ({ latitude: at.lat, longitude: at.lng });
+
 export interface MapTarget { at: Place; n: number } // n changes for each tap, so the same place can be shown again
 
 // The phone map with the driver's own blue dot and the busy cells in gold. See the map guard in homeLogic.ts.
-export default function HomeMap({ place, mayRead, hexes, size, top, bottom, target }: { place: Place | null; mayRead: boolean; hexes: Hex[]; size: number; top: number; bottom: number; target: MapTarget | null }) {
+export default function HomeMap({ place, mayRead, hexes, size, top, bottom, target, way }: { place: Place | null; mayRead: boolean; hexes: Hex[]; size: number; top: number; bottom: number; target: MapTarget | null; way: MapWay | null }) {
   const { p } = useTheme();
   const map = useRef<MapView>(null);
   const [open, setOpen] = useState(false);
@@ -46,6 +51,32 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
     if (ready && target) map.current?.animateToRegion(region(target.at, 0.02), 400);
   }, [ready, target]);
 
+  // Show the whole way; when the ride is gone go back to the driver. The sheet changes its height just after a ride opens, so wait a moment.
+  const wayKey = way ? way.key : '';
+  const had = useRef(false);
+  const [still, setStill] = useState(false); // the markers are drawn: a picture of them is enough now
+  useEffect(() => {
+    if (!ready) return;
+    setStill(false);
+    const settle = setTimeout(() => setStill(true), 1500);
+    const move = setTimeout(() => {
+      if (way) {
+        had.current = true;
+        const ends = [way.from, way.to, way.me ? place : null].filter((x): x is Place => !!x).map(point);
+        if (ends.length > 1) map.current?.fitToCoordinates(ends, { edgePadding: { top: 50, bottom: 50, left: 50, right: 50 }, animated: true });
+        else map.current?.animateToRegion(region(way.from, 0.02), 400);
+      } else if (had.current) {
+        had.current = false;
+        if (place) map.current?.animateToRegion(region(place, 0.03), 400);
+      }
+    }, 250);
+    return () => {
+      clearTimeout(settle);
+      clearTimeout(move);
+    };
+  }, [ready, wayKey, bottom, p.mode]);
+  const line = way ? [way.me ? place : way.from, way.me ? way.from : way.to].filter((x): x is Place => !!x) : [];
+
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: p.mode === 'dark' ? '#161B24' : '#EEF0EC' }]}>
       {open ? (
@@ -63,7 +94,18 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
           toolbarEnabled={false}
           rotateEnabled={false}
           pitchEnabled={false}>
-          {ready ? hexes.filter((h) => typeof h.q === 'number' && typeof h.r === 'number').map((h) => {
+          {ready && way && line.length === 2 ? <Polyline coordinates={line.map(point)} strokeColor={p.blue} strokeWidth={4} lineDashPattern={[12, 8]} /> : null}
+          {ready && way ? (
+            <Marker key={'from' + wayKey} coordinate={point(way.from)} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={!still}>
+              <View style={[styles.ring, { borderColor: p.blue }]} />
+            </Marker>
+          ) : null}
+          {ready && way?.to ? (
+            <Marker key={'to' + wayKey} coordinate={point(way.to)} anchor={{ x: 0.5, y: 1 }} tracksViewChanges={!still}>
+              <Ionicons name="location" size={36} color={p.mode === 'dark' ? p.goldFill : p.navy} />
+            </Marker>
+          ) : null}
+          {ready && !way ? hexes.filter((h) => typeof h.q === 'number' && typeof h.r === 'number').map((h) => {
             const look = hexLook(h.heat);
             return <Polygon key={h.q + ':' + h.r} coordinates={hexCorners(h.q, h.r, size)} fillColor={look.fill} strokeColor={look.line} strokeWidth={look.width} />;
           }) : null}
@@ -72,3 +114,7 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  ring: { width: 22, height: 22, borderRadius: 11, borderWidth: 5, backgroundColor: '#FFFFFF' },
+});

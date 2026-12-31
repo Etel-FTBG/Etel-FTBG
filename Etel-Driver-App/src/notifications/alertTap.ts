@@ -7,7 +7,7 @@ import { alertRide, tapOpensDriver } from './alertRules';
 type Response = import('expo-notifications').NotificationResponse;
 
 // A tap on a new-ride alert opens the web Driver and lets it ask for the requests at once. Also when the tap started the app.
-export function listenForAlertTaps(openDriver: () => void): () => void {
+export function listenForAlertTaps(openDriver: (ride: number) => void): () => void {
   if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return () => {};
   let N: typeof import('expo-notifications');
   try {
@@ -21,7 +21,7 @@ export function listenForAlertTaps(openDriver: () => void): () => void {
     if (!r || r.notification.request.identifier === done) return;
     done = r.notification.request.identifier;
     if (!tapOpensDriver(r.notification.request.content.data, getSession()?.role)) return;
-    openDriver();
+    openDriver(alertRide(r.notification.request.content.data));
     const ride = alertRide(r.notification.request.content.data);
     if (ride && !r.notification.request.content.data?.local) boot('driver_alert_opened', { ride_id: ride }).catch(() => {}); // only a count; an older server does not know it
     // A page that was already open: ask for the requests now. A new page asks by itself when it loads.

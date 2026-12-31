@@ -18,6 +18,14 @@ export interface NearbyRideRequest {
   created_at?: string;
   passenger_name?: string;
   distance_from_driver_km?: number;
+  left_s?: number | string; // seconds until the request ends, counted by the server (since N3a)
+  age_s?: number | string;
+  offer_max?: number | string; // the most a driver may ask (only when the rider offered a price)
+  my_counter?: number | string | null; // the price this driver asked and the rider has not answered
+  payment_method?: string;
+  booked_by?: string; // booked for someone else: who booked
+  rider_rating?: number | string; // of the rider, since N3a
+  rider_trips?: number | string;
 }
 
 export type RideStatus =

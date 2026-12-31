@@ -51,9 +51,16 @@ export async function getNearbyRequests(): Promise<{ requests: NearbyRideRequest
 // `active_ride` (RideController.php:2404 -> rides_get_active_for_driver), the
 // same one the web driver app uses.
 export async function getMyActiveRide(): Promise<ActiveRide | null> {
-  const res = await getDriverProfile();
-  const ride = res.active_ride as ActiveRide | null | undefined;
-  return ride ? normalizeCoords(ride) : null;
+  return asRide((await getDriverProfile()).active_ride);
+}
+export function asRide(row: unknown): ActiveRide | null {
+  return row && typeof row === 'object' && 'id' in row ? normalizeCoords(row as ActiveRide) : null;
+}
+
+// The part of a fare that Etel keeps (0 to 0.5), only to show "you keep ETB ...". null = not known.
+export async function getEtelShare(): Promise<number | null> {
+  const r = Number((await boot<{ rate?: unknown }>('driver_get_commission')).rate);
+  return r >= 0 && r <= 0.5 ? r : null;
 }
 
 export async function acceptRide(requestId: number) {

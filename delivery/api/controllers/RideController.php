@@ -2446,7 +2446,8 @@ case 'driver_get_nearby_requests': {
         if ($a['distance_from_driver_km'] == $b['distance_from_driver_km']) return intval($b['id']) - intval($a['id']);
         return ($a['distance_from_driver_km'] < $b['distance_from_driver_km']) ? -1 : 1;
     });
-    ok(array('requests' => $out));
+    require_once __DIR__ . '/../lib/ride_request_extra.php';   // time left, cash or wallet, the rider's stars and trips (native Driver)
+    ok(array('requests' => etel_request_extra($pdo, $out)));
     break;
 }
 

@@ -3,11 +3,11 @@ import { AppState } from 'react-native';
 import * as Location from 'expo-location';
 import { ApiError, boot } from '../api/client';
 import { DriverProfile, getDriverProfile, getKpiSummary } from '../api/driver';
-import { getNearbyRequests } from '../api/ride';
+import { asRide, getNearbyRequests } from '../api/ride';
 import { pollMs } from '../data/lowData';
 import { followCompany, getCompanyState } from '../hub/companies';
 import { appGps, ensureTracking, setTripFromPage } from '../location/backgroundLocationTask';
-import { NearbyRideRequest } from '../types/ride';
+import { ActiveRide, NearbyRideRequest } from '../types/ride';
 import { BusyArea, Debt, Hex, HomeState, homeState, newRides } from './homeLogic';
 
 export interface Place { lat: number; lng: number }
@@ -22,6 +22,8 @@ export interface HomeData {
   hexSize: number;
   surge: number | null;
   rides: NearbyRideRequest[];
+  ridesAt: number; // when that list came (steady()), for the countdown
+  ride: ActiveRide | null; // the driver's own trip
   code: string;
   city: string;
   cityAm: string;
@@ -30,12 +32,15 @@ export interface HomeData {
   problem: string; // the server's own words when it refuses (for example not registered yet)
 }
 
-const EMPTY: HomeData = { state: 'loading', driver: null, hours: null, debt: null, areas: [], hexes: [], hexSize: 700, surge: null, rides: [], code: '', city: '', cityAm: '', mayRead: null, place: null, problem: '' };
+const EMPTY: HomeData = { state: 'loading', driver: null, hours: null, debt: null, areas: [], hexes: [], hexSize: 700, surge: null, rides: [], ridesAt: 0, ride: null, code: '', city: '', cityAm: '', mayRead: null, place: null, problem: '' };
 // The last numbers stay while the app runs, so Home is not empty when it opens again.
 let kept: { user: number; data: HomeData } = { user: 0, data: EMPTY };
 
 const TICK_MS = 5000; // new rides while online; everything else is asked less often
-const EVERY = { profile: 15000, offline: 30000, slow: 60000, debt: 120000 };
+const EVERY = { profile: 15000, pickup: 5000, place: 10000, offline: 30000, slow: 60000, debt: 120000 };
+
+// Seconds are counted with a clock that never jumps when the phone's time is changed.
+export const steady = (): number => globalThis.performance?.now?.() ?? Date.now();
 
 export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: NearbyRideRequest) => void) {
   const [data, setData] = useState<HomeData>(kept.user === userId ? kept.data : EMPTY);
@@ -44,6 +49,7 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
   const seen = useRef(new Set<number>());
   const writes = useRef(0); // go online / offline: an answer that was on its way before it is out of date
   const alive = useRef(true);
+  const watch = useRef(0); // the new ride on the screen now
   const ring = useRef(onNewRide);
   ring.current = onNewRide;
 
@@ -62,6 +68,7 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
   };
 
   const readPlace = useCallback(async () => {
+    at.current.place = Date.now();
     try {
       const may = (await Location.getForegroundPermissionsAsync()).granted;
       put({ mayRead: may });
@@ -73,14 +80,14 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
     }
   }, [put]);
 
-  const readProfile = useCallback(async () => {
+  const readProfile = useCallback(async (): Promise<boolean> => {
     const w = writes.current;
     try {
       const r = await getDriverProfile();
-      if (w !== writes.current || !alive.current) return;
-      const ride = r.active_ride as { id?: number | string; status?: string } | null;
+      if (w !== writes.current || !alive.current) return false;
+      const ride = asRide(r.active_ride);
       const state = homeState(r.driver, ride);
-      put({ driver: r.driver, state, problem: '', ...(state === 'online' ? {} : { rides: [] }) });
+      put({ driver: r.driver, state, ride, problem: '', ...(state === 'online' ? {} : { rides: [] }) });
       if (state === 'trip') setTripFromPage(ride?.status === 'arrived' ? 0 : Number(ride?.id) || 0).catch(() => {});
       if (state === 'online' || state === 'trip') {
         // Online on the server (for example after a restart of the phone): the phone must send its position.
@@ -89,26 +96,32 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
       } else if (getCompanyState().online.ride) {
         await followCompany('ride', false); // the server took the driver offline
       }
+      return true;
     } catch (e) {
       if (e instanceof ApiError && e.status >= 400 && e.status < 500) put({ problem: e.message });
       else if (!now.current.driver) put({ problem: 'Could not load. Check your connection.' });
+      return false;
     }
   }, [put]);
 
-  const readRides = useCallback(async () => {
+  const readRides = useCallback(async (): Promise<boolean> => {
     const w = writes.current;
     try {
       const { requests } = await getNearbyRequests();
-      if (w !== writes.current || !alive.current || now.current.state !== 'online') return;
+      if (w !== writes.current || !alive.current || now.current.state !== 'online') return false;
+      // The ride on the screen, or one with this driver's price, left the list: it may be this driver's trip now. Ask before saying "gone".
+      const left = now.current.rides.some((o) => (Number(o.id) === watch.current || Number(o.my_counter) > 0) && !requests.some((n) => Number(n.id) === Number(o.id)));
+      if (left && (!(await readProfile()) || (now.current.state as HomeState) !== 'online')) return false;
       const fresh = newRides(requests, seen.current);
       fresh.forEach((id) => seen.current.add(id));
-      put({ rides: requests });
+      put({ rides: requests, ridesAt: steady() });
       const first = requests.find((r) => Number(r.id) === fresh[0]);
       if (first) ring.current(first);
+      return true;
     } catch {
-      // the next tick asks again
+      return false; // the next tick asks again
     }
-  }, [put]);
+  }, [put, readProfile]);
 
   const readSlow = useCallback(async () => {
     const me = now.current.place;
@@ -136,8 +149,9 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
 
   const tick = useCallback(async (force: boolean) => {
     if (AppState.currentState !== 'active') return;
-    const place = force ? readPlace() : null;
-    if (due('profile', now.current.state === 'offline' ? EVERY.offline : EVERY.profile, force)) await readProfile();
+    const pickup = now.current.ride?.status === 'accepted'; // the rider can cancel, and the way gets shorter
+    const place = force || (pickup && due('place', EVERY.place - 500, false)) ? readPlace() : null;
+    if (due('profile', pickup ? pollMs(EVERY.pickup) - 500 : now.current.state === 'offline' ? EVERY.offline : EVERY.profile, force)) await readProfile();
     const jobs: Promise<unknown>[] = [];
     if (now.current.state === 'online' && due('rides', pollMs(TICK_MS) - 500, force)) jobs.push(readRides());
     if (due('debt', EVERY.debt, force)) jobs.push(readDebt());
@@ -171,5 +185,14 @@ export function useDriverHome(userId: number, shown: boolean, onNewRide: (r: Nea
     }
   }, [tick, readProfile]);
 
-  return { data, refresh: () => tick(true), during };
+  // Ask the trip and the requests now. fresh = both answers came.
+  const look = useCallback(async (): Promise<{ data: HomeData; fresh: boolean }> => {
+    const a = await readProfile();
+    const b = now.current.state === 'online' ? await readRides() : true;
+    return { data: now.current, fresh: a && b };
+  }, [readProfile, readRides]);
+  // The server gave this driver the ride.
+  const take = useCallback((ride: ActiveRide) => put({ ride, state: 'trip', rides: [] }), [put]);
+
+  return { data, refresh: () => tick(true), during, look, take, watch };
 }

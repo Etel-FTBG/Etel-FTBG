@@ -18,6 +18,7 @@ const READ_RETRIES = 2;
 // write (accept/start/arrived/cashout...) could apply it twice.
 const RETRY_SAFE_ACTIONS = new Set([
   'driver_get_announcements',
+  'driver_get_commission',
   'driver_get_compliance_status',
   'driver_get_debt',
   'driver_get_demand',

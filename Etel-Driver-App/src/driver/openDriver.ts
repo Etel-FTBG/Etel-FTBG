@@ -7,12 +7,12 @@ import { nativeDriver } from './nativeDriver';
 
 let opened = false; // an alert or this start already opened the Driver
 
-// A tap on a new-ride alert. With the native Driver its Home stays below, so "back" from the ride goes there.
-export async function openDriverRide(): Promise<void> {
+// A tap on a new-ride alert. With the native Driver its Home stays below, so "back" from the ride goes there. ride = the ride of the alert.
+export async function openDriverRide(ride = 0): Promise<void> {
   opened = true;
   await nativeDriver.load();
   if (!(await loadHubConfigCache())) await refreshHubConfig(); // the tap can be the very first start of the app
-  if (nativeDriver.isOn()) navRef.navigate('DriverHome', { open: 'ride' }, { pop: true });
+  if (nativeDriver.isOn()) navRef.navigate('DriverHome', { open: 'ride', ride }, { pop: true });
   else navRef.navigate('WebApp', { appKey: 'driver', skipSetup: true });
 }
 

@@ -1912,6 +1912,22 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Tests: `tests/nativeHome.test.js`, `tests/nativeFlow.test.js`. Pictures `docs/phase2-mockups/driver-native-steps/n2-*.webp`. Amharic `src/i18n/am_driver.ts` is a draft.
 - Not native until N3: accept, PIN, trip. So with N2 alone a ride takes one step more than the web Driver.
 
+#### N3a (31 Dec 2026, draft PR, app + 2 server files): new ride (ND2), counter-offer, going to pickup, PIN (ND3). Dagi: "Continue to n3"
+- Same map and same screen as Home (`DriverHomeScreen.tsx`): the sheet changes. No second map, so the map guard stays as it is. No tab bar on these pages.
+- `src/driver/rideLogic.ts` (all rules, no React), `rideActions.ts` (accept, start, cancel, counter-offer: each sent ONCE; no answer = `driver_get_profile` or the list is asked),
+  `useRideFlow.ts` (what is open, news, gone), `RequestSheet`, `PickupSheet` (pickup and PIN), `RideTop` (place, map app, SOS), `Bits` (buttons, ring without svg).
+- A new ride opens by itself (not over a window or a question; a tap in the first 0.6 s does nothing). Back closes it, the card "1 new ride" stays on Home.
+- Time left: `left_s` from the server (`api/lib/ride_request_extra.php`, also `payment_method`, `rider_rating`, `rider_trips`). Old server: `expires_at - created_at - age_s`.
+  The phone only counts the seconds since the answer. A trip booked for someone else shows no stars and no trips.
+- Before "This ride is gone" the server is asked if the ride is this driver's own trip (a rider can take the counter-offer at that moment).
+- "You keep" = price less `driver_get_commission`; never a percent. Highest counter-offer = `offer_max` of the server.
+- "I have arrived" is only a page on this phone (as on the web), saved for one trip. The PIN is not saved. A street hail has "Start trip" at once; the server can still ask for a PIN.
+- After Start trip the web Driver page opens (trip = N3b). Message opens the web chat (`pageScript('ridechat')`; `RideChat` is a `const`, it is not on `window`).
+- The way on the map is a dashed straight line: the app has no road way. "Free until 3:00" of the picture is not shown: the server does not give it.
+- Tests: `tests/nativeRide.test.js`, `delivery/tests/ride_request_extra_smoke.py`. Pictures `n3a-*.webp`. Amharic is a draft.
+- Phone test list: 1 new ride with the app open, 2 tap on an alert with the app closed, 3 two drivers take the same ride, 4 counter-offer taken and not taken, 5 Google Maps and Waze,
+  6 wrong PIN, right PIN, 7 no internet while tapping Accept, 8 rider cancels before pickup, 9 close and open the app on the PIN page.
+
 ## Screen fixes after the first phone pictures (31 Dec 2026, draft PR)
 - `css/driver-app-fit.css` + `js/driver-app-fit.js` (load last): the driver's own vehicle on the map is never turned, it only faces left or right (12 m to one side); "Online" instead of "Ready for rides"; "Go offline" moved from the phone header to the menu (also still on Home); no city pill during a trip.
 - Inside the ETEL app (`html.etel-in-app`) the page does not add the phone's edge room (`env(safe-area-inset-*)`), because the app's bar already does. Only the Driver page; other web apps in the ETEL app may need the same.

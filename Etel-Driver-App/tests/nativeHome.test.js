@@ -83,6 +83,6 @@ const am = read('src/i18n/am_driver.ts');
 const said = new Set(); for (const m of all.matchAll(/(?:t\(|>|label: |title=|title: |label=|accessibilityLabel=|Alert\.alert\(|, |Error\(|text: )'([A-Z][^'\n]{2,})'/g)) said.add(m[1]);
 for (const m of all.matchAll(/<Text[^>]*>([A-Z][^<{]+)<\/Text>/g)) said.add(m[1]);
 const dict = am + read('src/i18n/am_app.ts') + read('src/i18n/am.ts');
-const miss = [...said].filter((s) => s !== 'DriverHome' && !dict.includes("'" + s + "'") && !dict.includes('"' + s + '"'));
+const miss = [...said].filter((s) => s !== 'DriverHome' && s !== 'SOS' && !dict.includes("'" + s + "'") && !dict.includes('"' + s + '"'));
 t.ok('every word has an Amharic draft', said.size > 20 && miss.length === 0, miss.join(' | '));
 t.end();

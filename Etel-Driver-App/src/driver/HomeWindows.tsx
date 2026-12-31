@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +6,7 @@ import { Text, useLanguage } from '../i18n';
 import { font } from '../theme/fonts';
 import { useTheme } from '../theme/ThemeContext';
 import { areaLevel, BusyArea } from './homeLogic';
+import { MAP_APPS, MapApp } from './rideLogic';
 
 // The two windows of the native Home that open from below: the menu and the list of busy areas.
 function Window({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
@@ -68,6 +69,27 @@ export function BusyAreas({ areas, surge, onShow, onClose }: { areas: BusyArea[]
           <Text style={[styles.show, { color: p.blueText }]}>Show on map</Text>
         </Pressable>
       ))}
+    </Window>
+  );
+}
+
+// "Navigate with": the map app of the driver (the web Driver asks the same).
+export function MapChoice({ now, onPick, onClose }: { now: string; onPick: (app: MapApp, always: boolean) => void; onClose: () => void }) {
+  const { p } = useTheme();
+  const [always, setAlways] = useState(true);
+  return (
+    <Window title="Navigate with" onClose={onClose}>
+      {MAP_APPS.map((a) => (
+        <Pressable key={a.id} onPress={() => { onClose(); onPick(a.id, always); }} accessibilityRole="button" accessibilityState={{ selected: a.id === now }} style={[styles.row, { borderTopColor: p.border }]}>
+          <Ionicons name="map-outline" size={22} color={a.id === now ? p.blueText : p.textSecondary} />
+          <Text style={[styles.label, { color: a.id === now ? p.blueText : p.text }]}>{a.name}</Text>
+          <Ionicons name={a.id === now ? 'checkmark' : 'chevron-forward'} size={18} color={a.id === now ? p.blueText : p.textMuted} />
+        </Pressable>
+      ))}
+      <Pressable onPress={() => setAlways(!always)} accessibilityRole="checkbox" accessibilityState={{ checked: always }} style={[styles.row, { borderTopColor: p.border }]}>
+        <Ionicons name={always ? 'checkbox' : 'square-outline'} size={24} color={always ? p.blueText : p.textMuted} />
+        <Text style={[styles.label, { color: p.text }]}>Always use this app</Text>
+      </Pressable>
     </Window>
   );
 }
