@@ -127,6 +127,7 @@ run python3 tests/driver_payout_req_smoke.py
 run python3 tests/gps_check_smoke.py
 run python3 tests/driver_location_batch_smoke.py
 run python3 tests/driver_test_week_smoke.py
+run python3 tests/driver_app_state_smoke.py
 run python3 tests/support_phone_smoke.py
 run python3 tests/ride_sse_once_smoke.py
 run python3 tests/ride_statement_smoke.py

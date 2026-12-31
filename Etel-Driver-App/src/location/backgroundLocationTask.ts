@@ -141,12 +141,21 @@ async function currentPlan(): Promise<TrackingPlan> {
 }
 
 let lastSendAt = 0;
+// For the office (driver/phoneState.ts listens): when the phone last gave a position.
+let lastPointAt = 0;
+let onPoints: () => void = () => {};
+export const lastPointTime = () => lastPointAt;
+export function setOnPoints(f: () => void) {
+  onPoints = f;
+}
 async function takePoints(locations: Location.LocationObject[]) {
   appGps.gotPoint((await currentPlan()).takeEveryMs);
+  lastPointAt = Math.round(locations[locations.length - 1].timestamp) || Date.now();
   // Never two sources for one trip: without the "App GPS" switch the web Driver reports the position itself while it is on screen.
   const mine = appGps.appMaySend(webDriverForeground, AppState.currentState === 'active');
   await tripCounts.add(await knownRide(), locations.map((l) => Math.round(l.timestamp) || Date.now()), mine);
   if (mine) await saveAndSend(locations);
+  onPoints();
   await askRunningRide();
   await applyInterval((await currentPlan()).takeEveryMs);
 }

@@ -1987,6 +1987,16 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - `uploadImage(uri, type)`: photos now carry their kind, also the top-up receipt.
 - Test: `tests/nativeProfile.test.js`. Pictures: `driver-native-steps/n4c-*.webp`.
 
+#### N5 Who has what on the phone, and the test list (app + server files)
+
+- Admin > ETEL app > Native Driver > "Drivers and their phones": native or web Driver, APK number, day of the app code, last position, alerts yes or no, GPS points waiting.
+  Listed: the chosen drivers, and every driver heard from in 14 days. No position, name or phone number is stored in the new table.
+- Server: `api/lib/driver_app_state.php` (table `driver_app_state`, made at first use), action `driver_app_state` in `HubAppsController.php`.
+- App: `src/driver/stateReport.ts` (rules) and `phoneState.ts`. Sent when a Driver is opened, and every 5 minutes while the GPS task runs. An old server: nothing happens.
+- Test list: `docs/driver-native-test.md` (English and Amharic draft). "Open for all" is the two switches, only after the owner's go.
+- The old native screens (`MainTabs`, `ActiveRide`, `Wallet` ...) are still in the app. Ask the owner before deleting them.
+- Tests: `tests/driver_app_state_smoke.py`, `tests/ui_admin_etel_driver.js`, `Etel-Driver-App/tests/appState.test.js`.
+
 ## Screen fixes after the first phone pictures (31 Dec 2026, draft PR)
 - `css/driver-app-fit.css` + `js/driver-app-fit.js` (load last): the driver's own vehicle on the map is never turned, it only faces left or right (12 m to one side); "Online" instead of "Ready for rides"; "Go offline" moved from the phone header to the menu (also still on Home); no city pill during a trip.
 - Inside the ETEL app (`html.etel-in-app`) the page does not add the phone's edge room (`env(safe-area-inset-*)`), because the app's bar already does. Only the Driver page; other web apps in the ETEL app may need the same.

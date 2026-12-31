@@ -15,6 +15,7 @@ import { refreshHubConfig } from '../hub/appConfig';
 import { phoneSetupDue } from './PhoneReadyScreen';
 import { nativeDriver } from '../driver/nativeDriver';
 import { pageScript } from '../driver/homeLogic';
+import { phoneState } from '../driver/phoneState';
 import { appTitle } from '../hub/hubContent';
 import { useSession } from '../hub/session';
 import { tap } from '../utils/haptics';
@@ -76,6 +77,7 @@ export default function WebAppScreen({ route, navigation }: Props) {
   // While the web Driver app is on screen it reports the position itself; the native location task stays quiet (see backgroundLocationTask.ts).
   useEffect(() => {
     if (app.key !== 'driver') return;
+    phoneState.tell('web').catch(() => {});
     setWebDriverForeground(AppState.currentState === 'active');
     const sub = AppState.addEventListener('change', (st) => setWebDriverForeground(st === 'active'));
     return () => {

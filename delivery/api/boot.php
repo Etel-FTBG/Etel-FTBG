@@ -2060,7 +2060,7 @@ switch ($action) {
     case 'admin_staff_overview': case 'admin_staff_demo_create': case 'admin_staff_demo_reset_password': case 'admin_staff_test_period_set': case 'admin_staff_demo_end': case 'admin_staff_lookup': case 'admin_staff_add': case 'admin_staff_set_role': case 'admin_staff_set_status': case 'admin_staff_remove':
         require __DIR__ . '/controllers/StaffController.php';
         break;
-    case 'get_hub_apps': case 'app_status': case 'admin_hub_apps_get': case 'admin_hub_apps_save': case 'admin_hub_content_get': case 'admin_hub_content_save': case 'admin_hub_settings_save': case 'admin_native_driver_get': case 'admin_driver_week_report': case 'admin_native_driver_save':
+    case 'get_hub_apps': case 'app_status': case 'admin_hub_apps_get': case 'admin_hub_apps_save': case 'admin_hub_content_get': case 'admin_hub_content_save': case 'admin_hub_settings_save': case 'admin_native_driver_get': case 'admin_driver_week_report': case 'admin_native_driver_save': case 'driver_app_state':
         require __DIR__ . '/controllers/HubAppsController.php';
         break;
     case 'admin_driver_ask_changes': case 'admin_driver_fix_status': case 'driver_get_fix_request': case 'driver_fix_close':

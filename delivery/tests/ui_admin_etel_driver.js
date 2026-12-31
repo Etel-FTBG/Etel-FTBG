@@ -16,7 +16,8 @@ const WEEK = { counting_since: '2026-12-31', late_seconds: 60, hole_seconds: 15,
     const ctx = await b.newContext({ viewport: { width: mode.w, height: mode.h }, serviceWorkers: 'block', deviceScaleFactor: 2 });
     await ctx.addInitScript(th => { window.ETEL_CAPS = ['*']; try { localStorage.setItem('etel_token', 't'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, name: 'Owner', role: 'admin', phone: '0900000000' })); localStorage.setItem('theme', th); } catch (e) {} }, mode.th);
     const p = await ctx.newPage(); const errs = []; const saves = []; let weekReads = 0;
-    const st = { mode: 'off', app_gps_mode: 'off', min_version_code: 0, drivers: [] };
+    const phone = (o) => Object.assign({ user_id: 7, name: 'Sample <b>Driver</b>', chosen: true, screen: 'native', screen_ago_s: 90, seen_ago_s: 40, seen_at: '2026-12-31 14:00:00', apk: 22, code_date: '2026-12-31', alerts: true, waiting: 0, pos_ago_s: 45 }, o);
+    const st = { mode: 'off', app_gps_mode: 'off', min_version_code: 0, drivers: [], phones: [phone(), phone({ user_id: 8, name: 'Second Driver', chosen: false, screen: 'web', apk: 21, alerts: false, waiting: 37, pos_ago_s: 7500, seen_ago_s: 7400 }), phone({ user_id: 9, name: 'Silent Driver', screen: null, screen_ago_s: null, seen_ago_s: null, seen_at: null, apk: null, code_date: null, alerts: null, waiting: null, pos_ago_s: null })] };
     p.on('pageerror', e => { if (!/admin-home\.js/.test(e.stack || '')) errs.push(e.message); });
     await p.route('**/api/boot.php**', r => {
       let d = {}; try { d = JSON.parse(r.request().postData() || '{}'); } catch (e) {} const a = d.action; let data = {}; let success = true; let message = '';
@@ -41,6 +42,12 @@ const WEEK = { counting_since: '2026-12-31', late_seconds: 60, hole_seconds: 15,
     await p.click('[data-ha-tab="driver"]'); await p.waitForTimeout(900);
     let txt = await p.innerText('#panel-etelapp');
     t(mode.n + ': off at the start, and it says no phone opens it yet', (await p.getAttribute('[data-hd-mode=off]', 'aria-checked')) === 'true' && /Not set yet/.test(txt));
+    const ph = await p.$$eval('.hp-drv', els => els.map(e => e.innerText.replace(/\s+/g, ' ')));
+    t(mode.n + ': each driver and the phone: which Driver, app, position, alerts, points waiting', ph.length === 3 && /Native Driver/.test(ph[0]) && /APK 22/.test(ph[0]) && /Alerts yes/i.test(ph[0]) && /0 points waiting/i.test(ph[0]) && /just now|1 min ago/.test(ph[0]) && /Web Driver/.test(ph[1]) && /APK 21/.test(ph[1]) && /Alerts no/i.test(ph[1]) && /37 points waiting/.test(ph[1]) && /2 h ago/.test(ph[1]), JSON.stringify(ph));
+    t(mode.n + ': a silent driver says so, no made up numbers', /No report yet/.test(ph[2] || '') && !/APK|NaN|null|undefined|Alerts/.test(ph[2] || ''), ph[2]);
+    await p.setViewportSize({ width: mode.w, height: 2200 }); await p.mouse.move(1, 1); await p.waitForTimeout(1500);
+    await p.locator('.hd-card:has(.hp-drv)').screenshot({ path: SHOTS + '/n5-admin-' + mode.n + '.png' });
+    await p.setViewportSize({ width: mode.w, height: mode.h });
     await p.click('[data-hd-mode=chosen]'); await p.waitForTimeout(500);
     t(mode.n + ': Chosen drivers is saved', saves.length === 1 && saves[0].mode === 'chosen' && (await p.getAttribute('[data-hd-mode=chosen]', 'aria-checked')) === 'true');
     await p.fill('[data-hd-code]', '42'); await p.click('[data-hd-save-code]'); await p.waitForTimeout(500);
