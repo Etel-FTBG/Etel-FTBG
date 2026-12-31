@@ -1953,6 +1953,17 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Phone test list: 1 whole trip with the screen off, 2 internet off 5 minutes in the trip, 3 End trip with weak internet, 4 stand still 10 minutes, 5 Start and Stop waiting, 6 cash trip and stars,
   7 wallet trip, 8 agreed price, 9 Google Maps on top with the golden light, 10 swipe the app away in the trip and open it, 11 SOS (tell the office first).
 
+#### N4a (31 Dec 2026, draft PR, app only): the Money tab (pictures 9 and 12 of driver-2.webp), top up, cash out, weekly statement, tips, fuel log. Dagi: "Yes"
+- `MoneyPage.tsx` lies over the map inside `DriverHomeScreen` (tab `money` in `TABS` has `page: null`). "Details" and "Pay now" open it (`moneyPage()` in `homeLogic.ts`). Pages: `CashOut`, `TopUp`, `ChapaPay`, `StatementPage`, `Tips`, `Fuel`; rules in `moneyLogic.ts` (no React), writes in `moneyActions.ts`, loading and "ask first, send once" in `useMoney.ts`.
+- All numbers come from the server. The share of Etel is an amount in birr; no percent on any page, also not in "Share statement" (the older `shareText()` prints one, do not use it here).
+- Each write goes once after a question. No answer = `driver_payout_options`, `driver_get_topup_history` or `driver_list_fuel_logs` is asked. An older request of the same amount never counts (only an id above the last one that was seen). `driver_cashout` keeps the money reserved when Etel Pay is not sure: the page says "on its way, do not send it again".
+- `driver_payout_options.ways` lists only what the office pays (telebirr, cbe, abyssinia); Etel Pay is added by the app (`payWays`).
+- Chapa opens in its own page without the sign-in; only payment hosts. The server's `chapa-return.php` asks Chapa, then the page would go to the web Driver: there the app closes it and asks the top-up history for the `tx_ref`.
+- A new ride opens over Money and what was typed stays. Only while money is being sent, a question or the Chapa page is open does it wait (it still rings).
+- Not built: "Your performance" of the web page. No clipboard module in the APK: numbers are copied by press and hold.
+- Tests: `tests/nativeMoney.test.js`. Pictures `n4a-*.webp`. New words in `src/i18n/am_money.ts` (draft).
+- Phone test list: 1 the week and today against the web page, 2 Pay now fills in the amount, 3 the keyboard does not cover the field, 4 receipt photo, 5 one small Chapa payment and back, 6 press and hold a number, 7 cash-out request and Cancel request, 8 a new ride while you type, 9 internet off while you send, 10 Share statement, 11 fuel save and remove.
+
 ## Screen fixes after the first phone pictures (31 Dec 2026, draft PR)
 - `css/driver-app-fit.css` + `js/driver-app-fit.js` (load last): the driver's own vehicle on the map is never turned, it only faces left or right (12 m to one side); "Online" instead of "Ready for rides"; "Go offline" moved from the phone header to the menu (also still on Home); no city pill during a trip.
 - Inside the ETEL app (`html.etel-in-app`) the page does not add the phone's edge room (`env(safe-area-inset-*)`), because the app's bar already does. Only the Driver page; other web apps in the ETEL app may need the same.

@@ -12,8 +12,9 @@ import * as SecureStore from 'expo-secure-store';
 import { translate as translateWith, Lang } from './translate';
 import { AM } from './am';
 import { AM_DRIVER } from './am_driver';
+import { AM_MONEY } from './am_money';
 
-Object.assign(AM, AM_DRIVER);
+Object.assign(AM, AM_DRIVER, AM_MONEY);
 
 export type { Lang };
 
