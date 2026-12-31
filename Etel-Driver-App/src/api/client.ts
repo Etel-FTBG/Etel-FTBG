@@ -126,7 +126,7 @@ export async function boot<T = any>(
   }
 
   if (!res.ok || json?.success === false) {
-    throw new ApiError(json?.message || `Request failed (${res.status})`, res.status);
+    throw new ApiError(json?.message || `Request failed (${res.status})`, res.status, json?.code);
   }
 
   return (json?.data ?? json) as T;

@@ -41,3 +41,7 @@ yarn-error.*
 /ios
 /android
 play-service-account.json
+
+# Firebase file and keys: secrets of Expo and GitHub only
+google-services.json
+*firebase-adminsdk*.json

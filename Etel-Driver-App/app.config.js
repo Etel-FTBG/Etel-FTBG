@@ -13,6 +13,8 @@ module.exports = {
     android: {
       ...base.android,
       blockedPermissions: blocked,
+      // Firebase file for ride alerts: only when the build gives its path (an Expo or GitHub secret). Never in git.
+      ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
       config: {
         googleMaps: {
           apiKey: process.env.GOOGLE_MAPS_API_KEY || '',

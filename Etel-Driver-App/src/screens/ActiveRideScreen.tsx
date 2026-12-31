@@ -15,7 +15,7 @@ import {
   startRide,
   toggleWait,
 } from '../api/ride';
-import { setActiveRideIdForLocationTask } from '../location/backgroundLocationTask';
+import { flushSavedPoints, setActiveRideIdForLocationTask } from '../location/backgroundLocationTask';
 import { ApiError } from '../api/client';
 import { rateRider } from '../api/extras';
 import SosButton from '../components/SosButton';
@@ -287,7 +287,11 @@ export default function ActiveRideScreen({ route, navigation }: Props) {
                 {ride.wait_active ? 'Stop Wait Timer' : 'Start Wait Timer'}
               </Text>
             </Pressable>
-            <Pressable style={styles.primaryButton} onPress={() => run(() => markArrived(ride.id))} disabled={busy}>
+            <Pressable style={styles.primaryButton} onPress={() => run(async () => { 
+              const { left } = await flushSavedPoints(5000);
+              if (left > 0) Alert.alert('Some GPS points were not sent', 'The internet is weak. The kilometres of this trip can be a little too low.');
+              return markArrived(ride.id);
+            })} disabled={busy}>
               <Text style={styles.primaryButtonText}>Arrived — Bill Customer</Text>
             </Pressable>
           </>

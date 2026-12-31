@@ -1858,6 +1858,20 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
   `min_version_code` 0 = not set = no phone opens it; the owner types the new APK's number after N1b.
 - Tests: `tests/driver_location_batch_smoke.py`, `tests/ui_admin_etel_driver.js`. Pictures `docs/phase2-mockups/driver-native-steps/`.
 
+### N1b (31 Dec 2026, draft PR, app only)
+- `src/location/pointQueue.ts`: every GPS point is saved first (secure store, small pieces, at most 2000; the running trip's points go last).
+  `pointSender.ts`: batches of 200, oldest first, removed only after OK. No `driver_location_batch` on the server yet (404) = the newest point goes the old way.
+- `backgroundLocationTask.ts` takes ALL points with time and `speed`. It learns the trip from `driver_get_profile` (`active_ride`), at most every 30 s.
+  Interval (`trackingPlan.ts`): trip 5 s, waiting 10 s; "Save mobile data": waiting 25 s, in a trip taken every 5 s and sent every 12.5 s.
+  Android does not let the interval change from the background, so it changes only with the app in front.
+- `flushSavedPoints(ms)` = send first, wait a short time, say what is left. N1c uses it for End trip in the web Driver.
+- While the web Driver page is on screen the native task still sends nothing (`setWebDriverForeground`). N1c changes that.
+- Alerts: when registration fails, a code goes to System health > App and browser errors: `push_register: no_firebase | fcm_key | network | not_allowed | channel | save | token_other`.
+  A missing FCM V1 key in Expo usually shows only when an alert is SENT, not here.
+- Secret `GOOGLE_SERVICES_JSON`: in Expo a FILE variable (environment preview), in GitHub the whole text of the file. `GOOGLE_MAPS_API_KEY`: both.
+- Version name 1.8.0 for one new APK. After the update over the air old APKs also show 1.8.0; the version CODE is the number that counts.
+- Tests: `tests/pointQueue.test.js`, `backgroundTask.test.js`, `n1bSetup.test.js`.
+
 ## Offers pop-up for rider and driver (25 Dec 2026)
 - Problem: price offers were not clear. The rider saw driver offers only in a list on the Searching screen, and only while that screen was open. The driver saw only a small "Rider's offer" tag on the request card.
 - Fix: a clear pop-up card at the top of the screen on both apps. It shows the price in big numbers, who and where, a countdown line, ONE gold "View" button and a quiet "Later". A short chime and a vibration help. Several offers wait in a queue ("+2 more"). The same offer is shown once.

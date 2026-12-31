@@ -29,4 +29,6 @@ export const AM_APP: Record<string, string> = {
   'Some phone permissions are off': 'አንዳንድ የስልክ ፈቃዶች አልተሰጡም',
   'Allow them so trips and alerts arrive on time. You can still use ETEL.': 'ጉዞዎች እና ማንቂያዎች በሰዓቱ እንዲደርሱ ይፍቀዱ። ETELን አሁንም መጠቀም ይችላሉ።',
   'Remind me later': 'በኋላ አስታውሰኝ',
+  'Some GPS points were not sent': 'አንዳንድ የGPS ነጥቦች አልተላኩም',
+  'The internet is weak. The kilometres of this trip can be a little too low.': 'ኢንተርኔቱ ደካማ ነው። የዚህ ጉዞ ኪሎሜትር ትንሽ ሊያንስ ይችላል።',
 };

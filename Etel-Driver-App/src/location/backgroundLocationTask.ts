@@ -2,10 +2,15 @@ import * as Location from 'expo-location';
 import { showLocationDisclosure } from '../permissions/locationDisclosure';
 import * as TaskManager from 'expo-task-manager';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import { updateLocation } from '../api/ride';
+import * as SecureStore from 'expo-secure-store';
+import { AppState } from 'react-native';
 import { boot } from '../api/client';
 import { setOnlineState } from '../online/onlineState';
 import { refreshCounts } from '../online/liveCounts';
+import { isLowData, loadLowData } from '../data/lowData';
+import { createPointQueue } from './pointQueue';
+import { createSender } from './pointSender';
+import { trackingPlan, TrackingPlan } from './trackingPlan';
 
 export const LOCATION_TASK_NAME = 'etel-driver-location-task';
 
@@ -19,11 +24,15 @@ export const LOCATION_TASK_NAME = 'etel-driver-location-task';
 // treatment as the push-notifications module gets.
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
-// Set from the app whenever a ride becomes active/inactive, so the background
-// task (which runs outside React state) knows whether to include ride_id.
-// RideController.php:1352 falls back to "WHERE driver_id=? AND status='in_progress'
-// LIMIT 1" when ride_id is omitted, which is fragile with a stale ride lying
-// around — always send it explicitly when we have one.
+// Every point is saved on the phone first and sent from there (pointQueue.ts, pointSender.ts), so no internet and a killed app lose nothing.
+const queue = createPointQueue({
+  get: (k) => SecureStore.getItemAsync(k),
+  set: (k, v) => SecureStore.setItemAsync(k, v),
+  del: (k) => SecureStore.deleteItemAsync(k),
+});
+const sender = createSender({ queue, post: (action, body) => boot(action, body) });
+
+// Set from the old native ride screens. Without it, the running trip is asked from the server below.
 let currentRideId: number | undefined;
 
 // Set by the hub's master online switch: also keep the delivery (courier) position fresh in the background.
@@ -37,9 +46,126 @@ export function setCourierLocationEnabled(on: boolean) {
 let webDriverForeground = false;
 export function setWebDriverForeground(on: boolean) {
   webDriverForeground = on;
+  if (on) sender.flush().catch(() => {}); // points saved earlier go before the page starts reporting
 }
 export function setActiveRideIdForLocationTask(rideId: number | undefined) {
   currentRideId = rideId;
+}
+
+// The running trip, as the server knows it: asked at most every 30 s, kept on the phone for a restart. 0 = none.
+const TRIP_KEY = 'etel_trip';
+const TRIP_EVERY_MS = 30000;
+let trip: { ride: number; at: number } | null = null;
+
+// What the phone knows now. No network, so a point is never held up.
+async function knownRide(): Promise<number> {
+  if (!trip) {
+    let ride = 0;
+    try {
+      ride = Number(await SecureStore.getItemAsync(TRIP_KEY)) || 0;
+    } catch {
+      // unreadable: the server is asked below
+    }
+    if (!trip) trip = { ride, at: 0 };
+  }
+  return currentRideId ?? trip.ride;
+}
+
+async function askRunningRide(): Promise<void> {
+  const mine = trip;
+  if (!mine || Math.abs(Date.now() - mine.at) < TRIP_EVERY_MS) return;
+  mine.at = Date.now();
+  try {
+    // Only an account that drives may ask: the server creates a driver row for whoever asks (service givers go online too).
+    const role = JSON.parse((await SecureStore.getItemAsync('etel_hub_session')) || 'null')?.role;
+    if (role && role !== 'driver' && role !== 'courier') return;
+    const r = await boot<{ active_ride?: { id: number | string; status: string } | null }>('driver_get_profile');
+    if (trip !== mine) return; // signed out or offline meanwhile
+    const a = r?.active_ride;
+    mine.ride = a && (a.status === 'accepted' || a.status === 'in_progress') ? Number(a.id) || 0 : 0;
+    await SecureStore.setItemAsync(TRIP_KEY, String(mine.ride));
+  } catch {
+    // no internet: keep what was known
+  }
+}
+
+// Android refuses to (re)start the location service from the background, so the interval changes only with the app in front.
+let appliedEveryMs = 0;
+async function applyInterval(everyMs: number) {
+  if (isExpoGo || appliedEveryMs === everyMs || AppState.currentState !== 'active') return;
+  try {
+    if (!(await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME))) return;
+    await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, trackingOptions(everyMs));
+    appliedEveryMs = everyMs;
+  } catch (e) {
+    console.warn('[locationTask] interval not changed', e);
+  }
+}
+
+function trackingOptions(everyMs: number): Location.LocationTaskOptions {
+  return {
+    accuracy: Location.Accuracy.High,
+    timeInterval: everyMs,
+    distanceInterval: 0,
+    showsBackgroundLocationIndicator: true,
+    foregroundService: {
+      notificationTitle: 'ETEL — Online',
+      notificationBody: 'Sharing your location so riders and dispatch can find you.',
+      notificationColor: '#D4AF37',
+    },
+    pausesUpdatesAutomatically: false,
+  };
+}
+
+// Back in front (for example to type the PIN): put the right interval at once, not at the next point.
+AppState.addEventListener('change', (state) => {
+  if (state === 'active' && appliedEveryMs) currentPlan().then((p) => applyInterval(p.takeEveryMs)).catch(() => {});
+});
+
+let lowDataLoaded: Promise<unknown> | null = null;
+async function currentPlan(): Promise<TrackingPlan> {
+  if (!lowDataLoaded) lowDataLoaded = loadLowData();
+  await lowDataLoaded;
+  return trackingPlan((await knownRide()) > 0, isLowData());
+}
+
+let lastSendAt = 0;
+async function takePoints(locations: Location.LocationObject[]) {
+  // While the web Driver is on screen it reports the position itself: never two sources for one trip.
+  if (!webDriverForeground) await saveAndSend(locations);
+  await askRunningRide();
+  await applyInterval((await currentPlan()).takeEveryMs);
+}
+
+async function saveAndSend(locations: Location.LocationObject[]) {
+  const ride = await knownRide();
+  await queue.add(
+    locations.map((l) => ({
+      t: Math.round(l.timestamp) || Date.now(),
+      lat: l.coords.latitude,
+      lng: l.coords.longitude,
+      acc: l.coords.accuracy ?? 999,
+      spd: typeof l.coords.speed === 'number' && l.coords.speed >= 0 ? l.coords.speed : null,
+      mock: l.mocked === true,
+      ride,
+    })),
+    ride
+  );
+  if (Math.abs(Date.now() - lastSendAt) < (await currentPlan()).sendEveryMs) return;
+  lastSendAt = Date.now();
+  await sender.flush();
+}
+
+// For "End trip": send what is saved first, but wait only a few seconds.
+export function flushSavedPoints(ms: number): Promise<{ done: boolean; left: number }> {
+  return sender.flushWithin(ms);
+}
+
+// For sign-out: the points and the trip belong to the account that leaves.
+export async function clearSavedPoints(): Promise<void> {
+  trip = null;
+  await queue.clear().catch(() => {});
+  await SecureStore.deleteItemAsync(TRIP_KEY).catch(() => {});
 }
 
 TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }) => {
@@ -52,19 +178,8 @@ TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }) => {
   if (!last) return;
 
   try {
-    if (!webDriverForeground) {
-      await updateLocation(
-        last.coords.latitude,
-        last.coords.longitude,
-        last.coords.accuracy ?? 999,
-        currentRideId,
-        last.mocked === true
-      );
-    }
+    await takePoints(locations);
   } catch (e) {
-    // Swallow — a single missed ping isn't fatal, the next ~5s tick will retry.
-    // (Matches the web app's tolerance for gaps: RideController.php caps
-    // implausible jumps by elapsed time instead of rejecting them outright.)
     console.warn('[locationTask] update failed', e);
   }
   if (courierLocation) {
@@ -92,24 +207,15 @@ export async function startDriverLocationTracking() {
   const { status: bgStatus } = await Location.requestBackgroundPermissionsAsync();
   if (bgStatus !== 'granted') throw new Error('Background location permission denied');
 
+  sender.flush().catch(() => {}); // anything left from before
   const already = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
   if (already) {
     setOnlineState(true);
     return;
   }
 
-  await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, {
-    accuracy: Location.Accuracy.High,
-    timeInterval: 5000, // matches driver.js's 5s broadcastLocation cadence
-    distanceInterval: 0,
-    showsBackgroundLocationIndicator: true,
-    foregroundService: {
-      notificationTitle: 'ETEL — Online',
-      notificationBody: 'Sharing your location so riders and dispatch can find you.',
-      notificationColor: '#D4AF37',
-    },
-    pausesUpdatesAutomatically: false,
-  });
+  await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, trackingOptions(5000)); // 5 s until the server says there is no trip
+  appliedEveryMs = 5000;
   setOnlineState(true);
 }
 
@@ -125,4 +231,6 @@ export async function stopDriverLocationTracking() {
     await Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME);
   }
   currentRideId = undefined;
+  appliedEveryMs = 0;
+  trip = null;
 }
