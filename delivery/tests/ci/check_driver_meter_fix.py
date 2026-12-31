@@ -35,13 +35,16 @@ else:
         bad.append('v26/driver-bundle.js must be v25 + js/driver-meter-fix.js exactly (rebuild with tools/build_driver_release.py)')
 
 php = read('api/controllers/RideController.php')
-blk = php[php.index("case 'driver_update_location'"):php.index("case 'driver_beacon_ping'")]
-for must in ("$gpsSpeed < 0.8 && $d < 0.05", "max(0.02, 2.0 * ($accuracy !== null ? $accuracy : 0) / 1000.0)", "'wait_etb' => $liveFareCalc['breakdown']['wait_etb']",
-             "'wait_rate_per_min' =>", "'wait_cap_minutes' => rides_wait_cap_minutes($pdo)"):
+# The meter lives in lib/ride_meter.php; both position actions use it.
+meter = read('api/lib/ride_meter.php')
+blk = php[php.index("case 'driver_update_location'"):php.index("case 'driver_location_batch'")]
+for must in ('etel_meter_ride(', 'etel_meter_apply(', 'etel_meter_answer('):
     if must not in blk:
         bad.append('driver_update_location lost: ' + must)
-if blk.count("'wait_etb' => $liveFareCalc['breakdown']['wait_etb']") != 2:
-    bad.append('both meter answers (good and weak fix) must carry wait_etb')
+for must in ("$gpsSpeed < 0.8 && $d < 0.05", "max(0.02, 2.0 * ($accuracy !== null ? $accuracy : 0) / 1000.0)", "'wait_etb' => $calc['breakdown']['wait_etb']",
+             "'wait_rate_per_min' =>", "'wait_cap_minutes' => rides_wait_cap_minutes($pdo)"):
+    if must not in meter:
+        bad.append('ride_meter.php lost: ' + must)
 tog = php[php.index("case 'driver_toggle_wait'"):php.index("case 'driver_arrived'")]
 if "'wait_rate_per_min'" not in tog or "'wait_cap_minutes'" not in tog:
     bad.append('driver_toggle_wait must send wait_rate_per_min and wait_cap_minutes')

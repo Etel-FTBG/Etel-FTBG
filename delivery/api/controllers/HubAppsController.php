@@ -7,11 +7,14 @@
 //   admin_hub_content_get {}                        owner admin         -> every app's names, descriptions, label, order, icon + the home texts and banner
 //   admin_hub_content_save { key, title_en?, title_am?, desc_en?, desc_am?, badge?, sort_order?, icon_url? }   owner admin
 //   app_status            { version }               public (no sign-in)  -> { maintenance: { on, text_en, text_am }, update: { required, min, text_en, text_am, url } }
+//   admin_native_driver_get {}                      owner admin         -> { mode, min_version_code, drivers } the native ETEL Driver switch
+//   admin_native_driver_save { mode?, min_version_code?, add_phone?, remove_id? }   owner admin, logged
 //   admin_hub_settings_save { settings: { welcome_title_en, tagline_en, support_phone, banner_enabled, ... } }  owner admin
 // Owner-only ('owner.only', like the release channels): it decides what every user's phone shows.
 // ============================================================
 require_once __DIR__ . '/../lib/hub_apps.php';
 require_once __DIR__ . '/../lib/hub_content.php';
+require_once __DIR__ . '/../lib/native_driver.php';
 
 switch ($action) {
 case 'app_status': {
@@ -23,7 +26,21 @@ case 'app_status': {
 case 'get_hub_apps': {
     $pdo = db(); $ru = require_auth($pdo);
     $pub = hub_content_public($pdo, isset($ru['role']) ? $ru['role'] : '');
-    ok(array('apps' => hub_apps_public($pdo), 'content' => $pub['content'], 'texts' => $pub['texts'], 'banner' => $pub['banner'], 'generated_at' => date('Y-m-d H:i:s')));
+    ok(array('apps' => hub_apps_public($pdo), 'content' => $pub['content'], 'texts' => $pub['texts'], 'banner' => $pub['banner'],
+             'native_driver' => etel_native_driver_answer($pdo, $ru), 'generated_at' => date('Y-m-d H:i:s')));
+    break;
+}
+case 'admin_native_driver_get': {
+    $pdo = db(); require_admin($pdo, 'owner.only');
+    ok(etel_native_driver_view($pdo));
+    break;
+}
+case 'admin_native_driver_save': {
+    $pdo = db(); $adm = require_admin($pdo, 'owner.only');
+    try { $err = etel_native_driver_save($pdo, $adm, $body); }
+    catch (Exception $e) { error_log('[ETEL][native_driver] ' . $e->getMessage()); fail('Could not save. If this keeps happening, run the database update (migration 112).', 500); }
+    if ($err !== '') fail($err, 422);
+    ok(etel_native_driver_view($pdo));
     break;
 }
 case 'admin_hub_apps_get': {
