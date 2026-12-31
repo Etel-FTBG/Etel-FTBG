@@ -11,7 +11,7 @@ import { styles as parts } from './MoneyParts';
 import { DOC_WORD, DocState, vehiclePic } from './profileLogic';
 
 // The parts that the Profile pages share: a document row, a fact, the vehicle picture, a photo to add.
-const PICS: Record<string, ImageSourcePropType> = {
+export const VEHICLE_PICS: Record<string, ImageSourcePropType> = {
   bajaj: require('../../assets/vehicles/bajaj.png'),
   qute: require('../../assets/vehicles/qute.png'),
   car: require('../../assets/vehicles/car.png'),
@@ -21,7 +21,7 @@ const PICS: Record<string, ImageSourcePropType> = {
 };
 export function VehiclePic({ type }: { type: unknown }) {
   const { p } = useTheme();
-  const pic = PICS[vehiclePic(type)];
+  const pic = VEHICLE_PICS[vehiclePic(type)];
   return pic ? <Image source={pic} style={styles.pic} resizeMode="contain" accessible={false} /> : <View style={[styles.pic, styles.mid]}><Ionicons name="car-outline" size={32} color={p.textSecondary} /></View>;
 }
 
