@@ -21,13 +21,14 @@ function set_transient( $k, $v, $t = 0 ) { $GLOBALS['tr'][ $k ] = $v; return tru
 function delete_transient( $k ) { unset( $GLOBALS['tr'][ $k ] ); return true; }
 function wp_rand( $a, $b ) { return 123456; }
 function current_time() { return '2026-10-21 12:00:00'; }
-class EtelID_Auth { static $member; static function get_current_member() { return self::$member; } }
+class EtelID_Auth { static $member; static $admin = false; static function get_current_member() { return self::$member; } static function is_site_admin( $m ) { return self::$admin; } }
 class EtelID_Security { static function rate_limit() { return $GLOBALS['limit_ok']; } static function get_ip() { return '1.2.3.4'; } }
 class EtelID_DB { static $saved = array(); static $log = array();
     static function update_member( $id, $d ) { self::$saved[] = array( $id, $d ); return 1; }
     static function log( $id, $etel, $type, $msg = '' ) { self::$log[] = $type; } }
 class EtelID_Password_Reset {
-    static $ok = true;
+    static $ok = true; static $why = 'SMS Ethiopia answered HTTP 401: Invalid API key';
+    static function last_sms_error() { return self::$why; }
     static function send_via_sms( $m, $code, $what = '', $min = 0 ) { $GLOBALS['sent'][] = array( 'sms', $code, $what, $min ); return self::$ok; }
     static function send_via_whatsapp( $m, $code ) { $GLOBALS['sent'][] = array( 'whatsapp', $code ); return self::$ok; }
 }
@@ -84,6 +85,12 @@ check( 'the hourly limit stops it', $r && ! $r->ok && $GLOBALS['sent'] === array
 reset_state(); EtelID_Password_Reset::$ok = false;
 $r = run( 'send', array( 'channel' => 'sms' ) );
 check( 'when the SMS provider fails the member is told, and no code is kept', $r && ! $r->ok && get_transient( 'etelid_pv_7' ) === false );
+check( 'an ordinary member is NOT shown the provider reason', $r && strpos( $r->payload['message'], 'Admin note' ) === false && strpos( $r->payload['message'], 'Invalid API key' ) === false );
+reset_state(); EtelID_Password_Reset::$ok = false; EtelID_Auth::$admin = true;
+$r = run( 'send', array( 'channel' => 'sms' ) );
+check( 'a site admin IS shown the reason (Admin note: SMS Ethiopia answered HTTP 401: Invalid API key)', $r && ! $r->ok && strpos( $r->payload['message'], 'Admin note: SMS Ethiopia answered HTTP 401: Invalid API key' ) !== false );
+check( 'the reason is in the audit log event, which is the failure event', in_array( 'phone_verify_send_failed', EtelID_DB::$log, true ) );
+EtelID_Auth::$admin = false;
 reset_state(); EtelID_Auth::$member = $m( array( 'phone_verified_at' => '2026-01-01 10:00:00' ) );
 $r = run( 'send', array( 'channel' => 'sms' ) );
 check( 'an already verified member is told so and nothing is sent', $r && $r->ok && ! empty( $r->payload['already'] ) && $GLOBALS['sent'] === array() );
