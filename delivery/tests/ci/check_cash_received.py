@@ -22,7 +22,7 @@ for k in ("'Cash received'", 'driver_cash_received', 'data-a="cashin"', 'id="d5-
 need('%' not in js, 'driver-ontrip.js: no percent character')
 need('.d5-msg' in css, 'driver-ontrip.css: the message line')
 idx = rd('driver/index.html')
-need('driver-ontrip.css?v=5' in idx and 'driver-ontrip.js?v=3' in idx, 'driver/index.html: driver-ontrip.css?v=5 and driver-ontrip.js?v=3')
+need('driver-ontrip.css?v=5' in idx and 'driver-ontrip.js?v=4' in idx, 'driver/index.html: driver-ontrip.css?v=5 and driver-ontrip.js?v=4')
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", rd('sw.js')); need(m and int(m.group(1)) >= 463, 'sw.js CACHE_NAME must be etel-v463 or higher')
 for k in ('Cash received', 'Trip finished'):
     need(k in rd('i18n/om.js'), 'i18n/om.js lacks "%s" (run tools/i18n/build_langs.py)' % k)

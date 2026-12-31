@@ -129,7 +129,7 @@
       (rideNow() ? '<button type="button" class="w1-btn" data-a="chat">' + ic('message') + esc(tx('dmsg')) + '</button>' : ''), function (e) {
       var b = e.target.closest('button'); if (!b) return; var a = b.getAttribute('data-a');
       if (a === 'plate') copy(plate, function () { b.textContent = tx('cpd'); });
-      else if (a === 'chat') { var id = rideNow(); W().close(); if (window.RideChat) RideChat.open(id, 'passenger'); }
+      else if (a === 'chat') { var id = rideNow(); W().close(); if (typeof RideChat === 'object') RideChat.open(id, 'passenger'); }
     });
   }
 

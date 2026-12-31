@@ -2019,6 +2019,13 @@ Needed from Dagi: a Firebase project for `com.etelgroup.driver`, a Google Maps k
 - Not done on purpose: the admin "Register a driver" wizard does not ask for the licence end date yet; staff can add it afterwards.
 - Tested with a real server and database here (smoke, 24 checks). Not tested: the admin screens in a browser, a real phone, the live database.
 
+## Web Driver: the money page and the Message buttons (31 Dec 2026, draft PR). Dagi: "Yes"
+- The money page (`driver-ontrip.js`) shows what the server settles: `cash_due` (new in the answer of `driver_arrived`), then `fare_final`; never `fare_total`, which is the price of the meter.
+  Group trip: "Collect" = the cash part, "Trip" = the whole price. "You keep" is hidden for a group trip and a promo trip, as in the native Driver. The page starts at the amount, also when the trip page was scrolled.
+- Message (`driver-trip.js`, `driver-ontrip.js`, rider: `ride-w2-more.js`): RideChat is a `const` of the page, so it is not on `window`: use `typeof RideChat`.
+- `css/ride-chat-look.css` (driver and rider): light window in the light theme, small text 13px, the time beside the words. The bundles are not changed.
+- Tests: `tests/ui_driver_amount_chat.js`, `ui_ride_w2.js`, `ride_trip_extra_smoke.py`, `ci/check_driver_amount_chat.py`. Pictures `web-driver-amount-chat*.webp`.
+
 ## Driver "Cash received" (28 Dec 2026)
 - Before: after the driver pressed End trip on a CASH trip, only the rider confirming in the app (or the server closing the trip 30 minutes later, or staff) finished it. A rider with no data or no app left the driver waiting.
 - Now the billed screen of a cash trip has ONE gold button, "Cash received". The driver taps it after taking the money and the trip is finished at once, with the same money rules as the rider's confirm (cash total, commission, trip count). The rider can still confirm in the app; whichever comes first wins and nothing is paid twice.
