@@ -88,7 +88,7 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
           initialRegion={region(place || HAWASSA, place ? 0.03 : 0.06)}
           onMapReady={() => { nativeDriver.mapIsFine(); setReady(true); }}
           customMapStyle={p.mode === 'dark' ? DARK_MAP : LIGHT_MAP}
-          mapPadding={{ top, bottom, left: 0, right: 0 }}
+          mapPadding={ready ? { top, bottom, left: 0, right: 0 } : undefined} // before the map is ready this stops the app
           showsUserLocation={mayRead}
           showsMyLocationButton={false}
           showsCompass={false}
