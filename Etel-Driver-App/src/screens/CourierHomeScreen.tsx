@@ -170,10 +170,19 @@ export default function CourierHomeScreen({ navigation }: Props) {
       setAccepting(null);
     }
   };
-  const recenter = () => {
-    const at = point && Date.now() - point.at < 5 * 60 * 1000 ? { lat: point.lat, lng: point.lng } : HAWASSA;
-    setTarget((was) => ({ at, n: (was?.n || 0) + 1 }));
+  const recenter = async () => {
     tap();
+    let at = point && Date.now() - point.at < 5 * 60 * 1000 ? { lat: point.lat, lng: point.lng } : null;
+    if (!at && data.mayReadLocation) {
+      // Offline no position is tracked: ask the phone for the last one it knows.
+      const last = await Location.getLastKnownPositionAsync().catch(() => null);
+      if (last) {
+        at = { lat: last.coords.latitude, lng: last.coords.longitude };
+        setPoint({ ...at, heading: last.coords.heading, at: Math.round(last.timestamp) });
+      }
+    }
+    const to = at || HAWASSA;
+    setTarget((was) => ({ at: to, n: (was?.n || 0) + 1 }));
   };
 
   if (!session || !nativeCourier.isOn()) return <View style={[styles.root, { backgroundColor: p.bg }]} />;
