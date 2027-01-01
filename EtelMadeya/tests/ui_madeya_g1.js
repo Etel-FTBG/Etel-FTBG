@@ -61,14 +61,14 @@ const base = () => new Promise((ok, no) => { php.stdout.once('data', d => ok(Str
     await pg.click('#accountPage [data-go="about"]'); await check('about', true);
     await tab('home'); await pg.click('#mainContent .m-btn.gold'); await pg.waitForSelector('#checkPlate');
     await check('check', false);
-    await pg.fill('#checkPlate', '10002'); await pg.press('#checkPlate', 'Enter'); await pg.waitForSelector('#activeQueueSection table');
+    await pg.fill('#checkPlate', '10002'); await pg.press('#checkPlate', 'Enter'); await pg.waitForSelector('#positionResult .plate');
     await check('turn', false);
     const plate = await pg.evaluate(() => { const p = document.querySelector('#positionResult .plate'); if (!p) return null; const i = p.querySelector('i'), s = getComputedStyle(i); return { cat: i.textContent, rest: p.querySelector('span').textContent, bg: s.backgroundColor, w: p.scrollWidth - p.clientWidth }; });
     t(N + ': one plate drawing: color block, region and number', plate && plate.cat === '2' && plate.rest === 'SD 10002' && plate.bg === 'rgb(30, 79, 168)' && plate.w <= 1, JSON.stringify(plate));
     await tab('stations'); await pg.waitForSelector('.stn-card, #stnGrid *'); await check('stations', false);
     await pg.goto(B + '/test_as.php?driver_member[name]=Test+Driver&driver_member[phone]=09330000' + (10 + n)); await pg.goto(B + '/index.php');
     await tab('mine'); await pg.waitForSelector('#mineCats'); await check('mine', false);
-    t(N + ': signed in: the first page offers My cars', await (async () => { await tab('home'); return (await pg.locator('#mainContent .m-btn.navy[data-go="mine"]').count()) === 1; })());
+    t(N + ': signed in: Home offers to add a car', await (async () => { await tab('home'); await pg.waitForSelector('#homeCar [data-go="mine"]'); return true; })());
     t(N + ': no script errors', errs.length === 0, errs.join(' | ')); n++;
     await ctx.close();
   }

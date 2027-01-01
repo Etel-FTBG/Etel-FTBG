@@ -1,6 +1,8 @@
 <?php
 /* Etel Madeya - what a driver may see: Check Position and the list of a station. No names or phone numbers. Plain ASCII. */
 
+require_once __DIR__ . '/turn_info.php';
+
 function madeyaDriverGate() {
     if (!madeyaDriverAuthorized()) jsonResponse(['success' => false, 'code' => 'LOGIN_REQUIRED', 'message' => 'Please sign in with your EtelID to use this feature.'], 401);
 }
@@ -27,10 +29,8 @@ function madeyaCheckPosition($typed) {
         jsonResponse(['success' => false, 'code' => 'WHICH_CAR', 'choices' => $choices, 'message' => 'More than one car has this number. Choose your plate.']);
     }
     $v = $rows[0];
-    $place = madeyaQueuePlace($v);   // null for a VIP or waiting car
-    $v['position'] = $place;
-    $v['ahead'] = $place === null ? null : $place - 1;
-    $v['alert'] = $place !== null && $v['ahead'] <= ALERT_THRESHOLD;
+    $v = array_merge($v, madeyaTurnInfo($v));   // place, cars ahead, time (only with data), progress, fuel words
+    $v['alert'] = $v['position'] !== null && $v['ahead'] <= ALERT_THRESHOLD;
     jsonResponse(['success' => true, 'vehicle' => $v]);
 }
 

@@ -54,5 +54,6 @@ function madeyaDriverQueueNow($plate) {
     $q = db()->fetchOne("SELECT q.id, q.controller_id, q.queue_type, q.batch_id, c.station_name FROM queue q JOIN controllers c ON c.id = q.controller_id
                          WHERE q.plate_number IN ($ph) AND q.status = 'queued' ORDER BY q.id DESC LIMIT 1", $forms);
     if (!$q) return null;
-    return ['station' => $q['station_name'], 'queue_type' => $q['queue_type'], 'position' => madeyaQueuePlace($q)];
+    require_once __DIR__ . '/turn_info.php';
+    return ['station' => $q['station_name'], 'queue_type' => $q['queue_type']] + madeyaTurnInfo($q);
 }

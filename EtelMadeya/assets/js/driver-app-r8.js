@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ─── NAVIGATION ─────────────────────────────────────────────────────
 function navigate(page) {
+    if (window.madTurnStop) madTurnStop();
+    if (window.madHomeStop) madHomeStop();
     // Account is part of the page (the server writes it); the others are drawn here. Check and About keep their tab.
     const account = document.getElementById('accountPage');
     if (account) account.hidden = page !== 'account';
@@ -60,14 +62,14 @@ function navigate(page) {
             content.innerHTML = getHomePage();
     }
     applyLang();
+    if (page === 'home' && window.madHomeLoad) madHomeLoad();
 }
 
 // ─── PAGE TEMPLATES ─────────────────────────────────────────────────
 function getHomePage() {
-    // The first visit: look without an account; EtelID is one tap away. (Signed in: My cars.)
-    const second = window.MAD && MAD.member !== null
-        ? `<button type="button" class="m-btn navy" data-go="mine" onclick="navigate('mine')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> <span data-t="My cars|መኪኖቼ">My cars</span></button>`
-        : `<button type="button" class="m-btn navy" onclick="madLogin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/></svg> <span data-t="Sign in with EtelID|በኢትልአይዲ ይግቡ">Sign in with EtelID</span></button>`;
+    // A signed-in driver gets their car and the stations (driver-home-r1.js).
+    if (window.MAD && MAD.member !== null && window.madHomePage) return madHomePage();
+    // The first visit: look without an account; EtelID is one tap away.
     return `
         <div class="m-hero mad-hero">
             <img class="mad-hero-img" src="assets/img/etel-madeya-badge.webp" width="640" height="640" alt="Etel-Madeya logo" decoding="async">
@@ -76,7 +78,7 @@ function getHomePage() {
         </div>
         <div class="m-page">
             <button type="button" class="m-btn gold" onclick="navigate('check')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> <span data-t="Check my place|ወረፋዬን አሳይ">Check my place</span></button>
-            ${second}
+            <button type="button" class="m-btn navy" onclick="madLogin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/></svg> <span data-t="Sign in with EtelID|በኢትልአይዲ ይግቡ">Sign in with EtelID</span></button>
             <div class="m-card">
                 <ol class="m-steps">
                     <li><b>1</b><span data-t="The station adds your car|ጣቢያው መኪናዎን ይመዘግባል">The station adds your car</span></li>
@@ -90,32 +92,7 @@ function getHomePage() {
 }
 
 function getCheckPage() {
-    return `
-        <div class="container">
-            <h1 class="page-title" data-t="Check Your Position|ቦታዎን ያረጋግጡ">Check Your Position</h1>
-            <p class="page-subtitle" data-t="Enter your plate number to see your queue position|የታርጋ ቁጥርዎን ያስገቡ">Enter your plate number to see your queue position</p>
-            
-            <div style="max-width: 600px; margin: 0 auto;">
-                <div class="card">
-                    <form onsubmit="checkPosition(event)">
-                        <div class="form-group">
-                            <label for="checkPlate" data-t="Plate Number|የታርጋ ቁጥር">Plate Number</label>
-                            <input type="text" id="checkPlate" class="form-control" placeholder="06369" inputmode="numeric" pattern="[0-9]*" maxlength="10" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-block">
-                            ${ICONS.search} <span data-t="Check Position|ቦታ ፈልግ">Check Position</span>
-                        </button>
-                    </form>
-                </div>
-                
-                <div id="positionResult"></div>
-                <div class="card" style="text-align:center">
-                    <p style="margin-bottom:10px" data-t="Find an open station near you|ከእርስዎ አቅራቢያ የተከፈተ ማደያ ያግኙ">Find an open station near you</p>
-                    <button type="button" class="btn btn-primary btn-block" onclick="navigate('stations')"><span data-t="Live map: open stations and cars waiting|ቀጥታ ካርታ">Live map: open stations and cars waiting</span></button>
-                </div>
-            </div>
-        </div>
-    `;
+    return window.madCheckPage();   // search, then My turn (driver-turn-r1.js)
 }
 
 function getStationsPage() {
