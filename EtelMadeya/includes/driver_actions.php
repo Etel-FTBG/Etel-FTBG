@@ -48,23 +48,10 @@ function madeyaDriverAction($action) {
         case 'driver_fuel_history':
             $key = madeyaMemberKey();
             if ($key === '') jsonResponse(['success' => false, 'code' => 'NOT_SIGNED_IN', 'message' => 'Sign in with your EtelID first.'], 401);
-            ensureDriverSavedCars(); ensureTankColumn();
+            ensureDriverSavedCars();
             $one = (int)($_GET['id'] ?? 0);
-            $mine = db()->fetchAll("SELECT id, plate_number FROM driver_saved_cars WHERE member_key = ?" . ($one ? " AND id = ?" : ""), $one ? [$key, $one] : [$key]);
-            $vars = [];
-            foreach ($mine as $m) foreach (madeyaPlateVariants($m['plate_number']) as $x) $vars[] = $x;
-            $rows = []; $tot = ['fills' => 0, 'liters' => 0.0, 'month_liters' => 0.0];
-            if ($vars) {
-                $ph = implode(',', array_fill(0, count($vars), '?'));
-                $rows = db()->fetchAll("SELECT r.report_date, r.served_at, UPPER(r.plate_number) AS plate_number, c.station_name, vt.name AS type_name,
-                                               COALESCE(NULLIF(r.fuel_amount_liters,0), vt.tank_liters) AS liters
-                                        FROM report r JOIN controllers c ON c.id = r.controller_id JOIN vehicle_types vt ON vt.id = r.vehicle_type_id
-                                        WHERE UPPER(r.plate_number) IN ($ph) ORDER BY r.report_date DESC, r.id DESC LIMIT 100", $vars);
-                $month = date('Y-m');
-                foreach ($rows as $r) { $tot['fills']++; $tot['liters'] += (float)$r['liters']; if (substr($r['report_date'], 0, 7) === $month) $tot['month_liters'] += (float)$r['liters']; }
-            }
-            $tot['liters'] = round($tot['liters'], 1); $tot['month_liters'] = round($tot['month_liters'], 1);
-            jsonResponse(['success' => true, 'history' => $rows, 'totals' => $tot]);
+            $mine = db()->fetchAll("SELECT plate_number FROM driver_saved_cars WHERE member_key = ?" . ($one ? " AND id = ?" : ""), $one ? [$key, $one] : [$key]);
+            jsonResponse(['success' => true] + madeyaDriverHistory(array_column($mine, 'plate_number')));
             break;
     }
 }

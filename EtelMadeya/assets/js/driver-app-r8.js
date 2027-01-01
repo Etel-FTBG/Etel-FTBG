@@ -19,6 +19,7 @@ function navigate(page) {
     if (window.madHomeStop) madHomeStop();
     if (window.madStationsStop) madStationsStop();
     document.body.classList.toggle('m-stn', page === 'stations');
+    document.body.classList.remove('m-mine');
     // Account is part of the page (the server writes it); the others are drawn here. Check and About keep their tab.
     const account = document.getElementById('accountPage');
     if (account) account.hidden = page !== 'account';
@@ -52,7 +53,7 @@ function navigate(page) {
             if (window.initStationsPage) initStationsPage();
             break;
         case 'mine':
-            content.innerHTML = '<div class="container"><div id="mineRoot" class="mine-wrap"><p class="mine-empty">Loading...</p></div></div>';
+            content.innerHTML = '<div class="m-page mine-page"><div id="mineRoot"></div></div>';
             if (window.initMinePage) initMinePage();
             break;
         case 'about':

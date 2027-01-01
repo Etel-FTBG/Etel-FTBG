@@ -110,6 +110,9 @@ jobs:
       - name: Etel Madeya public station list (G3, real database)
         env: { MADEYA_TEST_DB_PORT: '3306', MADEYA_TEST_DB_PASS: root_pw }
         run: php EtelMadeya/tests/madeya_g3_unit.php
+      - name: Etel Madeya My cars and fuel history (G4, real database)
+        env: { MADEYA_TEST_DB_PORT: '3306', MADEYA_TEST_DB_PASS: root_pw }
+        run: php EtelMadeya/tests/madeya_g4_unit.php
       - name: Etel-ID language switcher files are up to date
         run: python3 tools/i18n/build_etelid_langs.py --check
       - name: Etel-ID page words are in the Amharic dictionary

@@ -74,7 +74,7 @@ t('My Cars: VIP car has no number', ($v['now']['queue_type'] ?? '') === 'vip' &&
 $r = $save($me, '5-SD-10005', 3); t('the other plate can be saved', !empty($r['success']), $me->raw); $r = $me->get('/api/index.php?action=driver_my_vehicles');
 t('another plate with the same number is not shown as queued', isset($r['vehicles'][2]) && $r['vehicles'][2]['now'] === null, $me->raw);
 $save($me, '1-SD-70002'); $save($me, '1-SD-70003'); $r = $save($me, '1-SD-70004'); t('at most 5 cars', $me->code === 400, $me->raw);
-$r = $me->get('/api/index.php?action=driver_fuel_history'); t('fuel history opens', !empty($r['success']) && isset($r['totals']), $me->raw);
+$r = $me->get('/api/index.php?action=driver_fuel_history'); t('fuel history opens', !empty($r['success']) && isset($r['month']), $me->raw);
 $r = $guest->get('/api/index.php?action=driver_my_vehicles'); t('My Cars needs an EtelID sign-in', $guest->code === 401);
 $r = $adm->get('/admin/api.php?action=get_plate_registry&q=1000'); $cl = array_column($r['rows'] ?? array(), 'claimed', 'plate_number');
 t('admin plate list marks saved plates', ($cl['1-SD-10004'] ?? null) === true && ($cl['1-SD-10001'] ?? null) === false, $adm->raw);
