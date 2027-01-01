@@ -185,6 +185,7 @@ run php tests/customer_suspend_test.php
 run php tests/cron_lock_test.php
 run php tests/backup_offsite_test.php
 run php tests/integrations_test.php
+run php tests/driver_route_test.php
 run php tests/health_backup_test.php
 run php tests/image_orient_test.php
 run php tests/expo_push_messages_test.php
