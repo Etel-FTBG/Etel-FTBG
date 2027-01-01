@@ -72,12 +72,16 @@ if ($action === 'history') {
     if (!$member) ok(array('messages' => array(), 'signed_in' => false));
     $pdoH = etelai_db();
     $convId = isset($_GET['conversation_id']) ? (int) $_GET['conversation_id'] : (isset($body['conversation_id']) ? (int) $body['conversation_id'] : 0);
+    $limit = etelai_in($body, 'full') !== '' ? 200 : 14;   // the app opens a whole chat, the small helper its end
+    if ($convId === -1) {
+        ok(array('messages' => etelai_mem_old($pdoH, $memberId, $limit), 'signed_in' => true, 'member_name' => $member['full_name'], 'conversation_id' => -1));
+    }
     if (!$convId) {
         $convId = etelai_conv_most_recent($pdoH, $memberId);
     } elseif (!etelai_conv_owned($pdoH, $convId, $memberId)) {
         ok(array('messages' => array(), 'signed_in' => true, 'member_name' => $member['full_name'], 'conversation_id' => null));
     }
-    $msgs = etelai_mem_recent($pdoH, $memberId, 14, $convId ?: null);
+    $msgs = etelai_mem_recent($pdoH, $memberId, $limit, $convId ?: null);
     ok(array(
         'messages'        => $msgs,
         'signed_in'       => true,
@@ -93,7 +97,11 @@ if ($action === 'list_conversations') {
     etelai_conv_ensure_table($pdoL);
     $stmt = $pdoL->prepare('SELECT id, title, pinned, starred, created_at, updated_at FROM ' . etelai_conv_tbl() . ' WHERE member_id = ? ORDER BY pinned DESC, updated_at DESC LIMIT 100');
     $stmt->execute(array(intval($member['member_id'])));
-    ok(array('conversations' => $stmt->fetchAll(PDO::FETCH_ASSOC)));
+    $list = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    if (etelai_mem_has_old($pdoL, $memberId)) {
+        $list[] = array('id' => -1, 'title' => '', 'pinned' => 0, 'starred' => 0, 'created_at' => null, 'updated_at' => null);
+    }
+    ok(array('conversations' => $list));
 }
 
 // ---- action=toggle_pin / action=toggle_star ----
@@ -129,6 +137,7 @@ if ($action === 'delete_conversation') {
     $convId = isset($body['conversation_id']) ? (int) $body['conversation_id'] : 0;
     if (!$convId) err('conversation_id is required.');
     $pdoD = etelai_db();
+    if ($convId === -1) { etelai_mem_delete_old($pdoD, $memberId); ok(array('deleted' => true)); }
     etelai_conv_ensure_table($pdoD);
     etelai_mem_ensure_conversation_columns($pdoD);
     $check = $pdoD->prepare('SELECT id FROM ' . etelai_conv_tbl() . ' WHERE id = ? AND member_id = ?');
@@ -161,7 +170,7 @@ $amharic = (bool) preg_match('/\p{Ethiopic}/u', $message);
 
 // The daily limit, before any work is done.
 $stop = etelai_quota_take($pdo, $member);
-if ($stop !== '') err(etelai_limit_text($stop, $amharic), 429);
+if ($stop !== '') err(etelai_limit_text($stop, $amharic || etelai_in($body, 'lang') === 'am'), 429);
 
 $facts = $member ? etelai_mem_get_facts($pdo, $memberId) : array();
 
@@ -173,7 +182,7 @@ $convId = null;
 if ($member) {
     if (array_key_exists('conversation_id', $body)) {
         $convId = (int) $body['conversation_id'];
-        if ($convId && !etelai_conv_owned($pdo, $convId, $memberId)) $convId = 0;
+        if ($convId && ($convId < 0 || !etelai_conv_owned($pdo, $convId, $memberId))) $convId = 0;
     } else {
         $convId = (int) etelai_conv_most_recent($pdo, $memberId);
     }

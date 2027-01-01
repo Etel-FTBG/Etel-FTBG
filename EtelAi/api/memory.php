@@ -61,6 +61,8 @@ if (!defined('ETELAI_MEMORY_LIB')) {
         try {
             $s = $pdo->prepare('DELETE FROM ' . etelai_mem_tbl($pdo, 'messages') . ' WHERE member_id=?');
             $s->execute(array($member_id));
+            etelai_conv_ensure_table($pdo);
+            $pdo->prepare('DELETE FROM ' . etelai_conv_tbl() . ' WHERE member_id = ?')->execute(array($member_id));
             return true;
         } catch (Exception $e) {
             return false;
@@ -233,6 +235,29 @@ if (!defined('ETELAI_MEMORY_LIB')) {
             $rows = $s->fetchAll();
             return array_reverse($rows); // oldest first for the model
         } catch (Exception $e) { return array(); }
+    }
+
+    // ---- Messages from before chats had numbers ------------------
+    // The chat list shows them as one old chat with the number -1.
+    function etelai_mem_has_old($pdo, $member_id) {
+        etelai_mem_ensure_tables($pdo);
+        etelai_mem_ensure_conversation_columns($pdo);
+        $s = $pdo->prepare('SELECT 1 FROM ' . etelai_mem_tbl($pdo, 'messages') . ' WHERE member_id = ? AND conversation_id IS NULL LIMIT 1');
+        $s->execute(array($member_id));
+        return (bool) $s->fetchColumn();
+    }
+    function etelai_mem_old($pdo, $member_id, $limit) {
+        etelai_mem_ensure_tables($pdo);
+        etelai_mem_ensure_conversation_columns($pdo);
+        $s = $pdo->prepare('SELECT role, content FROM ' . etelai_mem_tbl($pdo, 'messages') .
+            ' WHERE member_id = ? AND conversation_id IS NULL ORDER BY id DESC LIMIT ' . intval($limit));
+        $s->execute(array($member_id));
+        return array_reverse($s->fetchAll());
+    }
+    function etelai_mem_delete_old($pdo, $member_id) {
+        etelai_mem_ensure_conversation_columns($pdo);
+        $pdo->prepare('DELETE FROM ' . etelai_mem_tbl($pdo, 'messages') . ' WHERE member_id = ? AND conversation_id IS NULL')
+            ->execute(array($member_id));
     }
 
     // ---- Lightweight fact extraction --------------------------

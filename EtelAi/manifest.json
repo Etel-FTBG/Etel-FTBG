@@ -1,15 +1,18 @@
 {
-  "name": "ETEL Agent OS",
+  "name": "ETEL AI",
   "short_name": "ETEL AI",
-  "description": "AI Skill Engine — Intelligence, Memory, Agency. Free Forever.",
+  "description": "The ETEL Group helper. English and Amharic.",
   "start_url": "/EtelAi/",
   "display": "standalone",
-  "background_color": "#0d0820",
-  "theme_color": "#FFD700",
+  "background_color": "#F5F7FB",
+  "theme_color": "#061230",
   "orientation": "any",
   "scope": "/EtelAi/",
   "lang": "en",
-  "categories": ["productivity", "utilities"],
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -34,22 +37,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Skill Store",
-      "short_name": "Skills",
-      "description": "Browse and install AI skills",
-      "url": "/EtelAi/?view=skills",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "My Agent",
-      "short_name": "Agent",
-      "description": "Talk to your ETEL agent",
-      "url": "/EtelAi/?view=agent",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

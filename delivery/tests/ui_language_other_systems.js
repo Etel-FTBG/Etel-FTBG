@@ -2,7 +2,7 @@
 // Needs php -S 127.0.0.1:8770 -t <repo root>.   node delivery/tests/ui_language_other_systems.js
 const { chromium } = require('playwright');
 let pass = 0; const fails = []; const t = (n, c, x) => { if (c) pass++; else fails.push(n + (x ? ' -> ' + x : '')); };
-const PAGES = ['/Etel.Pay/wallet/login.html', '/Etel.Pay/wallet/wallet.html', '/Etel.Pay/wallet/send.html', '/EtelAi/login.html', '/EtelAi/customer.html', '/EtelERP/index.html', '/EtelTaxi/index.html',
+const PAGES = ['/Etel.Pay/wallet/login.html', '/Etel.Pay/wallet/wallet.html', '/Etel.Pay/wallet/send.html', '/EtelAi/login.html', '/EtelAi/index.html', '/EtelAi/admin.html', '/EtelERP/index.html', '/EtelTaxi/index.html',
   '/EtelTaxi/driver.html', '/EtelGroup/index.html', '/EtelGroup/admin.html', '/EtelGroup/investors/portal.html', '/EtelGebeya/admin.html'];
 (async () => {
   const b = await chromium.launch();
