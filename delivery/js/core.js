@@ -224,6 +224,8 @@ const Auth = {
   logout() {
     ['etel_token','etel_user','etel_courier','etel_service_giver','etel_sso'].forEach(k => localStorage.removeItem(k));
     const base = ETEL.api.replace('api/boot.php','');
+    // An Admin page (also inside the ETEL app) goes back to Staff sign-in, never to the page with the Customer / Courier tabs.
+    if (/^(admin|staff)\.etel\.et$/.test(location.hostname) || /\/admin([-.][^\/]*)?$/.test(location.pathname)) { window.location.href = base + 'admin-login.html'; return; }
     // Send people back to the sign-in page of the app they were in (Ride / Driver / Courier / Service),
     // not the generic page with all the tabs.
     var p = location.pathname, q = '';
@@ -254,6 +256,7 @@ function _requireRoleRedirect(allowedRoles) {
   };
   var key = (allowedRoles || []).find(function (r) { return map[r]; });
   var base = ETEL.api.replace('api/boot.php', '');
+  if (key === 'admin') { window.location.href = base + 'admin-login.html'; return; }
   if (key) {
     var target = map[key];
     var qs = 'role=' + target.role + (target.redirect ? '&redirect=' + encodeURIComponent(target.redirect) : '');
