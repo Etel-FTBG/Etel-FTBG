@@ -7,6 +7,9 @@ import { Text, useLanguage } from '../i18n';
 import { font } from '../theme/fonts';
 import { RootStackParamList } from '../navigation/types';
 import { HUB_APPS } from '../hub/apps';
+import { prepareAdmin, setAdminSeed } from '../hub/adminOpen';
+import { authenticate, isLockSupported } from '../security/appLock';
+import { boot } from '../api/client';
 import { activateApp, deactivateApp, hostGoBack, hostReload, hostRun, useWebHost } from '../hub/webHost';
 import { useTheme } from '../theme/ThemeContext';
 import { appGps, setWebDriverForeground } from '../location/backgroundLocationTask';
@@ -56,11 +59,31 @@ export default function WebAppScreen({ route, navigation }: Props) {
     setTimeout(() => setReloading(false), 8000);
   };
 
+  // ETEL Admin: a fingerprint instead of a password (hub/adminOpen.ts). The page is shown after the answer.
+  const unlockFirst = app.key === 'admin' && !route.params.url && session?.role === 'admin';
+  const [adminStart, setAdminStart] = useState<{ url?: string } | null>(null);
+  useEffect(() => {
+    if (!unlockFirst) return;
+    let live = true;
+    const site = app.url.replace(/\/admin\.html.*$/, '');
+    prepareAdmin({ canLock: isLockSupported, unlock: authenticate, session: () => boot('admin_app_session', {}), site, now: Date.now }).then((r) => {
+      setAdminSeed(r.seed);
+      if (live) setAdminStart({ url: r.url });
+    });
+    return () => {
+      live = false;
+      setAdminStart(null);
+    };
+  }, [app.key, unlockFirst]);
+  const waiting = unlockFirst && !adminStart;
+  const startUrl = unlockFirst ? adminStart?.url : route.params.url;
+
   // The page itself lives in WebHost; this screen shows it below the bar and hands it back when you leave.
   useEffect(() => {
-    activateApp(app.key, barBottom, route.params.url);
+    if (waiting) return;
+    activateApp(app.key, barBottom, startUrl);
     return () => deactivateApp(app.key);
-  }, [app.key, barBottom, route.params.url]);
+  }, [app.key, barBottom, startUrl, waiting]);
 
   // Android back button: go back inside the web app first, then leave to the hub.
   useEffect(() => {

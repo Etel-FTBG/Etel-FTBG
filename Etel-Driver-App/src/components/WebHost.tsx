@@ -1,4 +1,5 @@
 import { isLowData } from '../data/lowData';
+import { adminSeed, seedJs } from '../hub/adminOpen';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, PixelRatio, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -121,7 +122,7 @@ function Page({ appKey, url, active, top, bottom, loading, failed }: { appKey: s
         source={signIn && source ? source : { uri: url || app.url }}
         style={[styles.web, { backgroundColor: p.bg }]}
         // The sign-in, settings and the message bridge are added only on ETEL's own site (onlyOnEtel checks inside the page).
-        injectedJavaScriptBeforeContentLoaded={pageScaleJs(PAGE_SCALE[pageSize]) + onlyOnEtel((app.syncPrefs ? sessionJs(getSession()) + prefsJs(lang, p.mode) : '') + (isLowData() ? 'window.ETEL_LOW_DATA=true;' : '') + (appKey === 'driver' && appGps.isOn() ? 'window.ETEL_APP_GPS=true;' : '') + BRIDGE_JS)}
+        injectedJavaScriptBeforeContentLoaded={pageScaleJs(PAGE_SCALE[pageSize]) + onlyOnEtel((app.syncPrefs ? sessionJs(getSession()) + (appKey === 'admin' ? seedJs(adminSeed()) : '') + prefsJs(lang, p.mode) : '') + (isLowData() ? 'window.ETEL_LOW_DATA=true;' : '') + (appKey === 'driver' && appGps.isOn() ? 'window.ETEL_APP_GPS=true;' : '') + BRIDGE_JS)}
         injectedJavaScript={FIT_JS}
         onMessage={(e: WebViewMessageEvent) => onBridgeMessage(e, appKey)}
         onNavigationStateChange={(s: { canGoBack: boolean }) => patchPage(appKey, { canGoBack: s.canGoBack })}

@@ -464,6 +464,7 @@ jobs:
           php delivery/tests/desk_etelid_unit.php
           php delivery/tests/work_apply_unit.php
           node delivery/tests/admin_signout_unit.js
+          php delivery/tests/app_admin_session_unit.php
           python3 delivery/tests/ci/check_sso_key_not_to_browsers.py
           python3 delivery/tests/ci/check_migrations.py
           python3 delivery/tests/ci/check_xss_sinks.py
