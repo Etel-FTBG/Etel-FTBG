@@ -20,6 +20,27 @@ case 'session_ping': {
     break;
 }
 
+case 'admin_app_session': {
+    /* The ETEL app asks, after a fingerprint, for its Admin page's own sign-in (lib/app_admin_session.php). */
+    $pdo = db();
+    $u = require_auth($pdo);
+    require_once __DIR__ . '/../lib/app_admin_session.php';
+    require_once __DIR__ . '/../lib/auth_sessions.php';
+    $uid = intval($u['id']);
+    $ver = 0;
+    try { $q = $pdo->prepare('SELECT token_version FROM users WHERE id = ?'); $q->execute(array($uid)); $ver = intval($q->fetchColumn()); } catch (Exception $e) { $ver = 0; }
+    $r = etel_app_admin_session($u, get_bearer(), array(
+        'used' => function ($t) use ($pdo) { try { $row = etel_idle_row($pdo, $t); return $row && !empty($row['last_active']); } catch (Exception $e) { return false; } },
+        'mfa'  => function ($t) use ($pdo, $uid) { return etel_sess_mfa_ok($pdo, $uid, $t); },
+        'mark' => function ($t) use ($pdo, $uid) { etel_sess_mark_mfa($pdo, $uid, $t); },
+        'make' => function () use ($uid, $ver) { return gen_token($uid, $ver); },
+    ));
+    if (!$r['ok']) fail($r['message'], 403);
+    error_log('[ETEL][admin] app admin sign-in for ' . $uid);
+    ok(array('token' => $r['token'], 'user' => $r['user']));
+    break;
+}
+
 case 'stream_ticket': {
     /* A 2-minute sealed ticket for one live stream, so the login token is not put in the web address (see lib/stream_ticket.php). */
     $pdo = db();

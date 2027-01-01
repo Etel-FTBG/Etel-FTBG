@@ -1628,6 +1628,10 @@ Order, one draft PR each:
 - Some phones can not allow one at all (e.g. "Appear on top" turned off by the maker).
 - Unchanged: going online still needs location "all the time".
 
+### ETEL app: Admin opens with a fingerprint (1 Jan 2027, draft PR)
+- Owner's choice: tap ETEL Admin, give the fingerprint / phone PIN, it opens at Admin or "Which admin?". No screen lock, cancel or offline: the page asks for the password.
+- `admin_app_session` (server) makes the Admin page its own sign-in; only an app sign-in (never reported use) may ask. The 15-minute rule still ends the page's sign-in.
+
 ## Customer app Phase 2 (delivery/customer.html): C0 to C12 DONE (20 to 24 Dec 2026)
 
 All steps of the customer redesign are merged. Plain summary for the next chat. Each step was one DRAFT PR that Dagi
