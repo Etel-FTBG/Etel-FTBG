@@ -100,6 +100,14 @@ test('static Courier screen labels have Amharic draft text', () => {
   assert.deepEqual([...new Set(keys)].filter((key) => !amCourier[key]), []);
 });
 
+test('Courier vehicle marker keeps tracking until its image is drawn', () => {
+  const map = fs.readFileSync(require.resolve('../src/courier/CourierHomeMap.tsx'), 'utf8');
+  const marker = map.match(/<Marker coordinate=\{point\(current\)\}[\s\S]*?<\/Marker>/)?.[0];
+  assert.ok(marker, 'vehicle marker should be present');
+  assert.match(marker, /tracksViewChanges=\{!vehicleDrawn\}/);
+  assert.match(marker, /onLoad=\{\(\) => setTimeout\(\(\) => setVehicleDrawn\(true\), 500\)\}/);
+});
+
 test('native Courier polls register package support on both order reads', async () => {
   apiCalls.length = 0;
   await courierApi.getCourierJobs();

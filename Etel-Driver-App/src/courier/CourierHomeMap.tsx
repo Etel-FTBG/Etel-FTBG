@@ -54,6 +54,7 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(true);
+  const [vehicleDrawn, setVehicleDrawn] = useState(false);
   const centered = useRef(false);
   const vehicle = vehicleImage(vehicleType);
 
@@ -71,6 +72,8 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
       subscription.remove();
     };
   }, []);
+
+  useEffect(() => setVehicleDrawn(false), [vehicle]);
 
   useEffect(() => {
     let live = true;
@@ -128,13 +131,14 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
             return <Polygon key={h.q + ':' + h.r} coordinates={hexCorners(h.q, h.r, hexSize)} fillColor={look.fill} strokeColor={look.line} strokeWidth={look.width} />;
           }) : null}
           {ready && current && vehicle ? (
-            <Marker coordinate={point(current)} anchor={{ x: 0.5, y: 0.5 }} flat tracksViewChanges={false}>
+            <Marker coordinate={point(current)} anchor={{ x: 0.5, y: 0.5 }} flat tracksViewChanges={!vehicleDrawn}>
               <View style={styles.vehicle}>
                 <Image
                   source={vehicle}
                   resizeMode="contain"
                   style={{ width: 42, height: 42, transform: [{ rotate: `${current.heading ?? 0}deg` }] }}
                   accessibilityLabel={t('Your vehicle')}
+                  onLoad={() => setTimeout(() => setVehicleDrawn(true), 500)}
                 />
               </View>
             </Marker>
