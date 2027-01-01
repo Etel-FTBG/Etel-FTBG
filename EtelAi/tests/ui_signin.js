@@ -9,27 +9,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 let fails = 0;
 const check = (name, ok, detail) => { if (!ok) { fails++; console.log('  FAIL  ' + name + (detail ? '  -> ' + detail : '')); } };
 
-// Every visible text and control: size, contrast, width.
-const measure = () => {
-  const out = { wide: document.documentElement.scrollWidth - innerWidth, small: [], low: [], touch: [], emoji: [] };
-  const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
-  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-  const bg = n => { for (; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length && c[3] !== 0) return c; } return [255, 255, 255]; };
-  const scope = document.querySelector('#etelai-panel') || document.body;
-  for (const n of scope.querySelectorAll('*')) {
-    const own = [...n.childNodes].filter(c => c.nodeType === 3).map(c => c.textContent).join('').trim();
-    const r = n.getBoundingClientRect();
-    if (!r.width || !r.height || getComputedStyle(n).visibility === 'hidden') continue;
-    if (n.matches('button, a') && (r.height < 44 || r.width < 44)) out.touch.push(n.id || n.textContent.trim());
-    if (!own) continue;
-    if (/\p{Extended_Pictographic}/u.test(own)) out.emoji.push(own);
-    const s = getComputedStyle(n);
-    if (parseFloat(s.fontSize) < 13) out.small.push(own);
-    const a = lum(rgb(s.color)), b = lum(bg(n)), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    if (ratio < 4.5) out.low.push(own + ' ' + ratio.toFixed(2));
-  }
-  return out;
-};
+const measure = require('./ui_measure.js');
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -45,7 +25,7 @@ const measure = () => {
   for (const width of [360, 390, 1440]) for (const scheme of ['light', 'dark']) for (const lang of ['en', 'am']) for (const state of ['out', 'in']) {
     const where = `${width} ${scheme} ${lang} signed ${state}`;
     const page = await browser.newPage({ viewport: { width, height: 760 }, colorScheme: scheme, serviceWorkers: 'block' });
-    await page.addInitScript(l => localStorage.setItem('etel_lang', l), lang);
+    await page.addInitScript(([l, c]) => { localStorage.setItem('etel_lang', l); localStorage.setItem('etelai_theme', c); }, [lang, scheme]);
     await page.route('**/EtelGroup/js/**', r => r.abort());
     await page.route('**/api/auth.php**', r => r.fulfill({ json: { ok: true, data: state === 'in'
       ? { signed_in: true, csrf: 'x', member: { full_name: 'Sample Person', first_name: 'Sample' } } : { signed_in: false } } }));

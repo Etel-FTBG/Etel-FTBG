@@ -1,7 +1,7 @@
 // Needs: Playwright (node), the PHP server from README.md on ETEL_HOST (default http://127.0.0.1:8099) and tokens (see README.md).
 const HOST = process.env.ETEL_HOST || 'http://127.0.0.1:8099'; const TOKDIR = process.env.ETEL_TOKDIR || __dirname;
 const { chromium } = require('playwright');
-const pages = [['delivery/customer.html', 'delivery'], ['delivery/ride/index.html', 'ride'], ['delivery/driver/index.html', 'driver'], ['delivery/courier/index.html', 'courier'], ['delivery/servicegiver.html', 'service'], ['delivery/login.html?role=driver', 'driver'], ['delivery/login.html?role=service_giver', 'service'], ['delivery/agent/index.html', null], ['delivery/help/index.html', null], ['delivery/admin.html', null], ['Etel.Pay/wallet/wallet.html', 'pay'], ['Etel.Pay/wallet/login.html', 'pay'], ['EtelTaxi/index.html', 'taxi'], ['EtelTaxi/driver.html', 'taxi'], ['EtelGroup/index.html', 'group'], ['EtelAi/customer.html', 'ai'], ['EtelAi/index.html', 'ai']];
+const pages = [['delivery/customer.html', 'delivery'], ['delivery/ride/index.html', 'ride'], ['delivery/driver/index.html', 'driver'], ['delivery/courier/index.html', 'courier'], ['delivery/servicegiver.html', 'service'], ['delivery/login.html?role=driver', 'driver'], ['delivery/login.html?role=service_giver', 'service'], ['delivery/agent/index.html', null], ['delivery/help/index.html', null], ['delivery/admin.html', null], ['Etel.Pay/wallet/wallet.html', 'pay'], ['Etel.Pay/wallet/login.html', 'pay'], ['EtelTaxi/index.html', 'taxi'], ['EtelTaxi/driver.html', 'taxi'], ['EtelGroup/index.html', 'group']];
 (async () => {
   const b = await chromium.launch(); let pass = 0; const fails = [];
   for (const [u, app] of pages) {

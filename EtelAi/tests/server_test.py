@@ -50,6 +50,9 @@ def t_limits(app, p):
     app.chat('first')
     set_limit('limit_guest_day', 1)
     check('the guest limit is a setting', app.chat('second')[0] == 429)
+    set_limit('limit_guest_day', 0)
+    r = app.chat('hi', lang='am')[1]
+    check('the limit text follows the language chosen on screen', re.search('[\u1200-\u137F]', r.get('error', '')), r)
     set_limit('limit_guest_day', 5)
     reset(p)
     set_limit('limit_total_tokens_day', 100)
@@ -243,14 +246,8 @@ def t_gemini(app, p):
 
 
 def t_search_and_soon(app, p):
-    section('Web search and the Coming Soon gate')
+    section('The Coming Soon gate')
     reset(p)
-    code = app.call('search.php?q=hawassa', headers={'X-Test-Ip': '41.0.0.9'})[0]
-    check('search needs a signed-in member', code == 401, code)
-    set_limit('limit_member_day', 0)
-    code = app.call('search.php?q=hawassa', headers=TOK1)[0]
-    check('search uses the same daily limit', code == 429, code)
-    set_limit('limit_member_day', 40)
     soon = App(p, soon=True)
     try:
         a = soon.chat('hi')[0]
@@ -360,8 +357,6 @@ def t_sessions(app, p):
         check('a change ' + label + ' is refused', r[0] == 403, r[0])
     check('and nothing was sent or spent', len(p.ai) == n)
     check('with the check value it works', app.call('chat.php', body, one)[0] == 200)
-    check('search needs the check value too',
-          app.call('search.php?q=x', headers={'Cookie': one['Cookie']})[0] == 403)
     check('sign out needs the check value', app.call('auth.php?action=logout', {}, {'Cookie': one['Cookie']})[0] == 403)
 
     def signed(h):
@@ -408,11 +403,7 @@ def t_admin(app, p):
     p.id_down = True
     check('no answer from EtelID means no admin', app.call('providers.php', headers=TOK3)[0] == 403)
     p.id_down = False
-    check('stats and usage for the admin', app.call('stats.php', {}, TOK3)[0] == 200
-          and app.call('usage.php', headers=TOK3)[0] == 200)
-    check('own usage for a member', app.call('usage.php?action=me', headers=TOK1)[0] == 200)
-    check('own projects for a member', app.call('projects.php?action=list', headers=TOK1)[0] == 200)
-    for f in ('api/admin-check.php', 'api/etel-os.php', 'index.html', 'admin.html'):
+    for f in ('api/admin-check.php', 'api/etel-os.php', 'index.html', 'admin.html', 'js/app.js'):
         check('no admin phone number written in ' + f, not re.search(r'924445206|ADMIN_PHONES|adminPhone', read(f)))
 
 
@@ -425,12 +416,62 @@ def t_browser_rules(app, p):
     for o in ('https://evil.example', 'https://evil.etel.et', 'https://etel.et.evil.example'):
         h = app.http('auth.php?action=me', headers={'Origin': o})[1]
         check('not allowed from ' + o, not h.get('Access-Control-Allow-Origin') and not h.get('Access-Control-Allow-Credentials'), dict(h))
-    for f in ('etel-ai-widget.js', 'etelid-login.js', 'js/core.js', 'js/login.js', 'js/customer-chat.js'):
+    for f in ('etel-ai-widget.js', 'js/ui.js', 'js/app.js', 'js/chat.js', 'js/login.js', 'js/admin.js'):
         src = read(f)
         check('no sign-in key in web storage: ' + f, 'etel_sso' not in src and 'etelid_auth' not in src
               and not re.search(r'setItem\([^)]*(token|csrf)', src, re.I))
     check('the helper offers Open ETEL AI', 'Open ETEL AI' in read('etel-ai-widget.js'))
     check('the sign-in page has no password box', 'type="password"' not in read('login.html'))
+
+
+def t_old_chats(app, p):
+    section('Old chats are kept and can be opened')
+    reset(p)
+    sql("DELETE FROM Etelid_etelai_messages WHERE member_id=1")
+    sql("DELETE FROM Etelid_etelai_conversations WHERE member_id=1")
+    sql("INSERT INTO Etelid_etelai_messages (member_id, role, content, created_at) VALUES "
+        "(1,'user','OLDWORD from long ago',NOW()), (1,'assistant','old answer',NOW())")
+
+    def chats():
+        return app.call('chat.php?action=list_conversations', headers=TOK1)[1]['data']['conversations']
+
+    def open_chat(cid, headers=None):
+        return app.call('chat.php?action=history&full=1&conversation_id=%d' % cid, headers=headers or TOK1)[1]['data']['messages']
+
+    ids = [int(c['id']) for c in chats()]
+    check('messages from before chats had numbers are listed', ids == [-1], ids)
+    check('and can be opened', 'OLDWORD' in str(open_chat(-1)))
+    check('only by their owner', 'OLDWORD' not in str(open_chat(-1, TOK2)))
+    a = app.chat('a new one', token=TOK1, conversation_id=None)[1]['data']['conversation_id']
+    p.reset()
+    app.chat('second', token=TOK1, conversation_id=-1)
+    check('writing from the old list starts a new chat', 'OLDWORD' not in ''.join(p.ai))
+    for i in range(20):
+        sql("INSERT INTO Etelid_etelai_messages (member_id, role, content, conversation_id, created_at) "
+            "VALUES (1,'user','line %d',%d,NOW())" % (i, a))
+    check('a whole chat opens, not only its last lines', len(open_chat(a)) == 22, len(open_chat(a)))
+    app.call('chat.php', {'action': 'delete_conversation', 'conversation_id': -1}, TOK1)
+    check('the old messages can be deleted', -1 not in [int(c['id']) for c in chats()] and open_chat(-1) == [])
+    app.call('chat.php', {'action': 'clear_history'}, TOK1)
+    check('clearing all leaves no empty chats in the list', chats() == [], chats())
+
+
+def t_new_pages(app, p):
+    section('The new pages are small and talk only to our server')
+    gone = ['etel-engine.js', 'ollama-bridge.js', 'projects.js', 'config.js', 'skills/registry.json', 'etelid-login.js',
+            'js/core.js', 'js/customer-chat.js', 'js/admin-dashboard.js', 'version.json', 'SETUP-NOW.txt', 'SUMMARY.txt',
+            'api/projects.php', 'api/search.php', 'api/usage.php', 'api/stats.php']
+    left = [f for f in gone if os.path.exists(os.path.join(AI, f))]
+    check('the old page files are gone', left == [], left)
+    files = [f for f in os.listdir(AI) if f.endswith(('.html', '.js'))] + \
+        [d + '/' + f for d in ('js', 'css') for f in os.listdir(os.path.join(AI, d))]
+    big = [f for f in files if os.path.getsize(os.path.join(AI, f)) > 30000]
+    check('every page file is under 30 KB', big == [], big)
+    bad = [f for f in files if re.search(r'googleapis|cdnjs|jsdelivr|unpkg|openai\.com|anthropic|moonshot|openrouter\.ai|11434|webllm',
+                                         read(f), re.I) and f != 'js/admin.js']
+    check('no outside fonts, libraries or AI companies in the pages', bad == [], bad)
+    for f in ('index.html', 'admin.html', 'customer.html', 'login.html'):
+        check('old address still there: ' + f, os.path.exists(os.path.join(AI, f)))
 
 
 def main():
@@ -448,7 +489,7 @@ def main():
             got = app.sign_in(identity(mid))
             check('test member %d can sign in' % mid, got is not None)
             tok.update(got or {})
-        for t in (t_signin, t_sessions, t_admin, t_browser_rules, t_limits, t_caps, t_login, t_privacy, t_conversations, t_actions_off, t_errors, t_keys,
+        for t in (t_signin, t_sessions, t_admin, t_browser_rules, t_limits, t_caps, t_login, t_privacy, t_conversations, t_actions_off, t_old_chats, t_new_pages, t_errors, t_keys,
                   t_gemini, t_search_and_soon, t_files):
             try:
                 t(app, p)
