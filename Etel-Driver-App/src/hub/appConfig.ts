@@ -31,7 +31,8 @@ const readSwitch = (s: DriverSwitch | undefined): DriverSwitch | undefined => (s
 
 function applyAll(p: Payload, courierSwitchFresh = false) {
   nativeDriver.setSwitch(p.native_driver);
-  nativeCourier.setSwitch(courierSwitchFresh ? p.native_courier : undefined);
+  // The native Courier opens only on an answer from the server. A saved copy or a failed check changes nothing: an open screen stays.
+  if (courierSwitchFresh) nativeCourier.setSwitch(p.native_courier);
   applyHubConfig(p.apps || {});
   applyHubContent(p.content, p.texts, p.banner);
   // With the native Driver the app is always the one that sends the position, also while a page of the web Driver is open on top of it.
@@ -76,7 +77,6 @@ export async function refreshHubConfig(): Promise<boolean> {
     SecureStore.setItemAsync(KEY, JSON.stringify(p)).catch(() => {});
     return true;
   } catch {
-    nativeCourier.setSwitch(undefined);
     return false;
   }
 }
