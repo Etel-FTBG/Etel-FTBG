@@ -88,6 +88,11 @@ function agr_keys_for_user($pdo, $u) {
     $map = array('customer' => array('rider', 'customer'), 'driver' => array('driver'), 'courier' => array('courier'), 'service_giver' => array('service_giver'));
     $role = isset($u['role']) ? (string) $u['role'] : '';
     $keys = isset($map[$role]) ? $map[$role] : array();
+    /* A shop, driver or courier profile counts too: the account's main role can be another one (an admin who owns a shop). */
+    foreach (array('service_giver' => 'service_givers', 'driver' => 'ride_drivers', 'courier' => 'couriers') as $k => $table) {
+        if (in_array($k, $keys, true)) continue;
+        try { $s = $pdo->prepare("SELECT 1 FROM $table WHERE user_id = ? LIMIT 1"); $s->execute(array(intval($u['id']))); if ($s->fetchColumn()) $keys[] = $k; } catch (Exception $e) {}
+    }
     try { $s = $pdo->prepare('SELECT 1 FROM fa_agents WHERE user_id = ? LIMIT 1'); $s->execute(array(intval($u['id']))); if ($s->fetchColumn()) $keys[] = 'agent'; } catch (Exception $e) {}
     return $keys;
 }
