@@ -2149,6 +2149,14 @@ case 'driver_location_batch': {
     break;
 }
 
+/* The road to the pickup or the drop-off, to draw in the native Driver (lib/driver_route.php). */
+case 'driver_get_route': {
+    require_once __DIR__ . '/../lib/driver_route.php';
+    require_once __DIR__ . '/../lib/integrations.php';
+    ok(etel_driver_route($pdo, $u['id'], $body, etel_integration_get('google_routes', 'api_key')));
+    break;
+}
+
 /* The driver tapped a "new ride" alert in the ETEL app (only counted, see lib/driver_test_week.php). */
 case 'driver_alert_opened': {
     require_once __DIR__ . '/../lib/driver_test_week.php';

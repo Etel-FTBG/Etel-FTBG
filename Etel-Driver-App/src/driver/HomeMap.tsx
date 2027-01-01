@@ -22,14 +22,14 @@ const DARK_MAP = [
 ];
 const LIGHT_MAP = [{ featureType: 'poi.business', elementType: 'all', stylers: [{ visibility: 'off' }] }];
 
-// A ride on the map: a blue ring at the pickup, a pin at the drop-off, and a dashed straight line (the app has no road way).
+// A ride on the map: a blue ring at the pickup, a pin at the drop-off, and the road from the server (without it a dashed straight line).
 export interface MapWay { key: string; from: Place; to: Place | null; me: boolean; end?: boolean } // me = the line starts at the driver, end = `from` is the drop-off
 const point = (at: Place) => ({ latitude: at.lat, longitude: at.lng });
 
 export interface MapTarget { at: Place; n: number } // n changes for each tap, so the same place can be shown again
 
 // The phone map with the driver's own vehicle (a blue dot when there is no picture) and the busy cells in gold. See the map guard in homeLogic.ts.
-export default function HomeMap({ place, mayRead, hexes, size, top, bottom, target, way, vehicle }: { place: Place | null; mayRead: boolean; hexes: Hex[]; size: number; top: number; bottom: number; target: MapTarget | null; way: MapWay | null; vehicle: unknown }) {
+export default function HomeMap({ place, mayRead, hexes, size, top, bottom, target, way, vehicle, road, at, bearing, follow, onDrag }: { place: Place | null; mayRead: boolean; hexes: Hex[]; size: number; top: number; bottom: number; target: MapTarget | null; way: MapWay | null; vehicle: unknown; road: Place[] | null; at: Place | null; bearing: number; follow: boolean; onDrag: () => void }) {
   const { p } = useTheme();
   const map = useRef<MapView>(null);
   const [open, setOpen] = useState(false);
@@ -49,7 +49,7 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
     return () => { on = false; sub?.remove(); };
   }, [mayRead, !!pic]);
   useEffect(() => setDrawn(false), [pic]);
-  const car = mayRead ? live || place : null;
+  const car = mayRead ? at || live || place : null; // in a trip `at` is the quicker position of the navigation
 
   useEffect(() => {
     let live = true;
@@ -72,12 +72,15 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
   // Show the whole way; when the ride is gone go back to the driver. The sheet changes its height just after a ride opens, so wait a moment.
   const wayKey = way ? way.key : '';
   const had = useRef(false);
+  const following = useRef(follow);
+  following.current = follow;
   const [still, setStill] = useState(false); // the markers are drawn: a picture of them is enough now
   useEffect(() => {
     if (!ready) return;
     setStill(false);
     const settle = setTimeout(() => setStill(true), 1500);
     const move = setTimeout(() => {
+      if (following.current) return; // the camera follows the driver
       if (way) {
         had.current = true;
         const ends = [way.from, way.to, way.me ? place : null].filter((x): x is Place => !!x).map(point);
@@ -93,6 +96,18 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
       clearTimeout(move);
     };
   }, [ready, wayKey, bottom, p.mode]);
+  // Navigation: the driver in the middle, the road ahead upwards.
+  const turned = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    if (follow && car) {
+      turned.current = true;
+      map.current?.animateCamera({ center: point(car), heading: bearing, zoom: 17 }, { duration: 800 });
+    } else if (!follow && turned.current) {
+      turned.current = false;
+      map.current?.animateCamera({ heading: 0 }, { duration: 300 });
+    }
+  }, [ready, follow, car?.lat, car?.lng, bearing, top, bottom]);
   const pin = way?.end ? way.from : way?.to;
   const line = way ? [way.me ? place : way.from, way.me ? way.from : way.to].filter((x): x is Place => !!x) : [];
 
@@ -112,13 +127,15 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
           showsCompass={false}
           toolbarEnabled={false}
           rotateEnabled={false}
-          pitchEnabled={false}>
+          pitchEnabled={false}
+          onPanDrag={onDrag}>
           {ready && pic && car ? (
             <Marker coordinate={point(car)} anchor={{ x: 0.5, y: 0.7 }} tracksViewChanges={!drawn} zIndex={5}>
               <Image source={pic} style={styles.car} resizeMode="contain" onLoad={() => setTimeout(() => setDrawn(true), 500)} />
             </Marker>
           ) : null}
-          {ready && way && line.length === 2 ? <Polyline coordinates={line.map(point)} strokeColor={p.blue} strokeWidth={4} lineDashPattern={[12, 8]} /> : null}
+          {ready && road ? <Polyline key="road" coordinates={road.map(point)} strokeColor={p.blue} strokeWidth={7} /> : null}
+          {ready && !road && way && line.length === 2 ? <Polyline key="straight" coordinates={line.map(point)} strokeColor={p.blue} strokeWidth={4} lineDashPattern={[12, 8]} /> : null}
           {ready && way && !way.end ? (
             <Marker key={'from' + wayKey} coordinate={point(way.from)} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={!still}>
               <View style={[styles.ring, { borderColor: p.blue }]} />

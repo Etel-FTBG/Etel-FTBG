@@ -45,6 +45,9 @@ function etel_integration_providers($reset = false) {
                 array('key' => 'merchant_id', 'label' => 'Merchant ID', 'secret' => false, 'env' => 'TELEBIRR_MERCHANT_ID'),
                 array('key' => 'api_key', 'label' => 'API key', 'secret' => true, 'env' => 'TELEBIRR_API_KEY'),
                 array('key' => 'secret_key', 'label' => 'Secret key', 'secret' => true, 'env' => 'TELEBIRR_SECRET_KEY'))),
+        'google_routes' => array('name' => 'Google road directions', 'icon' => "\xF0\x9F\x97\xBA", 'wired' => true, 'testable' => false,
+            'help' => 'Draws the road to the rider and the drop-off in the ETEL Driver app. Paste a Google key that is limited to the Routes API. Google charges after a free number each month.',
+            'fields' => array(array('key' => 'api_key', 'label' => 'Routes API key', 'secret' => true, 'env' => 'GOOGLE_ROUTES_API_KEY'))),
         'santimpay' => array('name' => 'SantimPay', 'icon' => '🏦', 'wired' => false, 'testable' => false, 'help' => 'Keys are saved safely now. Checkout for this company is connected when you sign the deal.', 'fields' => $std),
         'arifpay' => array('name' => 'ArifPay', 'icon' => '🏦', 'wired' => false, 'testable' => false, 'help' => 'Keys are saved safely now. Checkout for this company is connected when you sign the deal.', 'fields' => $std),
         'yaya' => array('name' => 'YaYa Wallet', 'icon' => '👛', 'wired' => false, 'testable' => false, 'help' => 'Keys are saved safely now. Checkout for this company is connected when you sign the deal.', 'fields' => $std),
@@ -235,7 +238,7 @@ function etel_integration_save($pdo, $provider, $values, $admin_id) {
         $changed++;
     }
     etel_integration_saved($pdo, true);
-    return $changed ? array('ok' => true, 'message' => 'Saved. New payments use it straight away.') : array('ok' => false, 'message' => 'Nothing to save: type a value first.');
+    return $changed ? array('ok' => true, 'message' => ($provider === 'google_routes' ? 'Saved. The Driver app uses it straight away.' : 'Saved. New payments use it straight away.')) : array('ok' => false, 'message' => 'Nothing to save: type a value first.');
 }
 
 // Asks the company whether the saved key works. Only Chapa has a safe read-only call; the rest say so.

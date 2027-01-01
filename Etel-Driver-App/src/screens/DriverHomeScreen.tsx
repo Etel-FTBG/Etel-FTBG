@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Linking, ScrollView, StyleSheet, useWindowDimensions, Vibration, View } from 'react-native';
+import { BackHandler, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, Vibration, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import * as Location from 'expo-location';
 import { useIsFocused } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Alert, translate, useLanguage } from '../i18n';
+import { Alert, Text, translate, useLanguage } from '../i18n';
+import { font } from '../theme/fonts';
 import { useTheme } from '../theme/ThemeContext';
 import { RootStackParamList } from '../navigation/types';
 import { useSession } from '../hub/session';
@@ -24,6 +26,7 @@ import { nativeDriver } from '../driver/nativeDriver';
 import { placeName } from '../driver/tripLogic';
 import { useRideFlow } from '../driver/useRideFlow';
 import { useTripFlow } from '../driver/useTripFlow';
+import { useRoute } from '../driver/useRoute';
 import { Place, useDriverHome } from '../driver/useDriverHome';
 import DriverTabs from '../driver/DriverTabs';
 import HomeMap, { MapTarget, MapWay } from '../driver/HomeMap';
@@ -121,7 +124,14 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
     navigation.setParams({ open: undefined, ride: undefined });
     flow.openFrom(open, want);
   }, [open, want, navigation]);
+  // Navigation on our own map: it starts by itself with an accepted ride and goes on to the drop-off after the PIN.
+  const [full, setFull] = useState(false);
+  const [follow, setFollow] = useState(true);
   const back = () => {
+    if (full) {
+      setFull(false);
+      return true;
+    }
     if (inside) {
       if (!paying) setInside(null);
       return true;
@@ -195,6 +205,11 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
   const navigate = (app: MapApp, lat: number, lng: number, name: string) => {
     Linking.openURL(mapUrl(app, lat, lng, name)).catch(() => Alert.alert('Could not open the map app', 'Choose another map app.'));
   };
+  const legKey = trip && goal && flow.view !== 'home' ? `${trip.id}:${driving ? 'dropoff' : 'pickup'}:${goal.lat},${goal.lng}` : '';
+  const nav = useRoute(legKey, driving ? 'dropoff' : 'pickup', data.mayRead === true);
+  const guided = !!nav.guide;
+  // A new leg or the end: the camera follows again, and full screen closes (the next road is not there yet).
+  useEffect(() => { setFollow(true); setFull(false); }, [legKey]);
   const openMap = (app: MapApp) => { if (goal) navigate(app, goal.lat, goal.lng, goalName); };
   const [mapApp, setMapApp] = useState('');
   useEffect(() => { SecureStore.getItemAsync(MAP_APP_KEY).then((v) => setMapApp(v || '')).catch(() => {}); }, []);
@@ -271,13 +286,14 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
   return (
     <View style={[styles.root, { backgroundColor: p.bg }]}>
       <View style={styles.root}>
-        <HomeMap place={data.place} mayRead={data.mayRead === true} hexes={inTrip ? [] : data.hexes} size={data.hexSize} top={top + (inTrip ? 84 : asked ? 0 : 52)} bottom={sheetH - 20} target={target} way={way} vehicle={data.driver?.vehicle_type} />
+        <HomeMap place={data.place} mayRead={data.mayRead === true} hexes={inTrip ? [] : data.hexes} size={data.hexSize} top={top + (inTrip ? 84 : asked ? 0 : 52)} bottom={full ? 90 : sheetH - 20} target={target} way={way} vehicle={data.driver?.vehicle_type}
+          road={nav.way?.line || null} at={nav.pos} bearing={nav.guide?.bearing || 0} follow={guided && follow && !inside} onDrag={() => setFollow(false)} />
         {inTrip && trip ? (
-          <RideTop top={top} place={flow.view === 'pay' ? '' : goalName} go={!!goal} offline={noNet} away={away ? `${away.km.toFixed(1)} ${t(driving ? 'km left' : 'km')}` : ''} sending={sos} onSos={askSos} onChoose={() => setMaps(true)} onMaps={() => (mapApp ? openMap(mapApp as MapApp) : setMaps(true))} />
+          <RideTop top={top} place={flow.view === 'pay' ? '' : goalName} go={!!goal} offline={noNet} away={away ? `${away.km.toFixed(1)} ${t(driving ? 'km left' : 'km')}` : ''} guide={nav.guide} full={full} onFull={() => { if (full) setFull(false); else { setFull(true); setFollow(true); } }} sending={sos} onSos={askSos} onChoose={() => setMaps(true)} onMaps={() => (mapApp ? openMap(mapApp as MapApp) : setMaps(true))} />
         ) : asked || covered ? null : (
           <HomeTop top={top} state={data.state} city={lang === 'am' ? data.cityAm : data.city} busy={busyNames(data.areas)} onMenu={() => setMenu(true)} onBusy={() => setAreas(true)} />
         )}
-        <View onLayout={(e) => { const h = Math.round(e.nativeEvent.layout.height); if (h > 0) setSheetH(h); }} style={[styles.sheet, covered && styles.gone, { backgroundColor: p.surface, maxHeight: Math.round(inTrip ? height - top - (noNet ? 236 : 140) : height * (asked ? 0.84 : 0.68)) }]}>
+        <View onLayout={(e) => { const h = Math.round(e.nativeEvent.layout.height); if (h > 0) setSheetH(h); }} style={[styles.sheet, covered && styles.gone, full && styles.gone, { backgroundColor: p.surface, maxHeight: Math.round(inTrip ? height - top - (noNet ? 236 : 140) : height * (asked ? 0.84 : 0.68)) }]}>
           <View style={[styles.grab, { backgroundColor: p.border }]} />
           <ScrollView style={styles.scroll} contentContainerStyle={[styles.pad, (picking || asked) && { paddingBottom: Math.max(insets.bottom, 14) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {picking && trip ? <PickupSheet flow={flow} ride={trip} away={away} onCall={call} onChat={() => setInside('chat')} unread={unread} onGroup={tag ? () => setInside('group') : undefined} />
@@ -288,6 +304,12 @@ export default function DriverHomeScreen({ navigation, route }: Props) {
           </ScrollView>
           {inTrip && !picking ? <View style={[styles.foot, { paddingBottom: Math.max(insets.bottom, 14) }]}><TripFoot trip={own} /></View> : null}
         </View>
+        {guided && !inside ? (
+          <View style={[styles.nav, { bottom: full ? Math.max(insets.bottom, 14) : sheetH + 10 }]} pointerEvents="box-none">
+            {follow ? null : <Pressable onPress={() => setFollow(true)} accessibilityRole="button" style={[styles.navBtn, { backgroundColor: p.surface }]}><Ionicons name="locate" size={20} color={p.blue} /><Text style={[styles.navT, { color: p.text }]}>Follow me</Text></Pressable>}
+            {full ? <Pressable onPress={() => setFull(false)} accessibilityRole="button" style={[styles.navBtn, { backgroundColor: p.navy }]}><Ionicons name="contract" size={20} color="#FFFFFF" /><Text style={[styles.navT, { color: '#FFFFFF' }]}>Close full screen</Text></Pressable> : null}
+          </View>
+        ) : null}
         {over?.tab === 'money' ? <MoneyPage key={over.n} user={user} debt={data.debt} start={over.page as MoneyPageKey} {...page} onBusy={setPaying} onChanged={refresh} back={pageBack} /> : null}
         {over?.tab === 'offers' ? <OffersPage key={over.n} {...page} {...group} start={over.page as 'list' | 'group'} pull={pull} taking={flow.busy === 'accept'} onTake={flow.takeOffer} onPay={() => openPage('topup')} back={pageBack} /> : null}
         {over?.tab === 'chats' ? <ChatsPage key={over.n} {...page} user={user} onSupport={() => navigation.navigate('Support')} back={pageBack} /> : null}
@@ -314,4 +336,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0, flexShrink: 1 },
   foot: { paddingHorizontal: 18, paddingTop: 6 },
   pad: { paddingHorizontal: 18, paddingBottom: 14 },
+  nav: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
+  navBtn: { minHeight: 48, borderRadius: 24, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 8, elevation: 13, marginRight: 'auto' },
+  navT: { fontSize: 15, lineHeight: 22, fontFamily: font.bold },
 });
