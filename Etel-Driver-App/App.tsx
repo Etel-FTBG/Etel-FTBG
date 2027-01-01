@@ -9,6 +9,8 @@ import { JetBrainsMono_700Bold, JetBrainsMono_500Medium } from '@expo-google-fon
 import { CormorantGaramond_600SemiBold } from '@expo-google-fonts/cormorant-garamond';
 import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular';
 import { Outfit_700Bold } from '@expo-google-fonts/outfit/700Bold';
+import { NotoSansEthiopic_400Regular } from '@expo-google-fonts/noto-sans-ethiopic/400Regular';
+import { NotoSansEthiopic_700Bold } from '@expo-google-fonts/noto-sans-ethiopic/700Bold';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { NightModeProvider } from './src/context/NightModeContext';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
@@ -27,6 +29,7 @@ import DevicesScreen from './src/screens/DevicesScreen';
 import HubScreen from './src/screens/HubScreen';
 import WebAppScreen from './src/screens/WebAppScreen';
 import DriverHomeScreen from './src/screens/DriverHomeScreen';
+import CourierHomeScreen from './src/screens/CourierHomeScreen';
 import PhoneReadyScreen from './src/screens/PhoneReadyScreen';
 import { navRef } from './src/navigation/navRef';
 import { listenForAlertTaps } from './src/notifications/alertTap';
@@ -91,6 +94,7 @@ function RootNavigator() {
         {session ? (
           <>
             <Stack.Screen name="DriverHome" component={DriverHomeScreen} />
+            <Stack.Screen name="CourierHome" component={CourierHomeScreen} />
             <Stack.Screen name="PhoneReady" component={PhoneReadyScreen} />
             <Stack.Screen name="Devices" component={DevicesScreen} />
             <Stack.Screen name="Support" component={SupportScreen} />
@@ -126,6 +130,8 @@ export default function App() {
     CormorantGaramond_600SemiBold,
     Outfit_400Regular,
     Outfit_700Bold,
+    NotoSansEthiopic_400Regular,
+    NotoSansEthiopic_700Bold,
   });
   React.useEffect(() => {
     loadLowData();   // the "Save mobile data" switch

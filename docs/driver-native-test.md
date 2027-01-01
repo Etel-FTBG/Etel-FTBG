@@ -60,3 +60,21 @@ Stop the car before you touch the phone. For each line write OK, or what happene
 Send Claude a picture of Admin > ETEL app > Native Driver ("Drivers and their phones" and "Test week") and the drivers' notes.
 Open for all only when: no wrong price or kilometres, alerts "yes" on every test phone, and "0 points waiting" at the end of each day.
 To open for all: set both switches to "All drivers". To go back: set them to Off.
+
+## Native ETEL Courier Home and Jobs (first Courier step)
+
+Only Home and available jobs are native. Active deliveries, package PIN/proof steps, cash received, earnings, statements, chat, reports, profile and every other Courier action stay on the web Courier page. Admin can switch this screen Off, on for chosen couriers, or on for all couriers. APK 22 or newer is required for its map.
+
+Before a test, set Admin > ETEL app > Native Courier to Off. Then add one test courier, set the APK number, and choose Chosen couriers. Do not use live customer names or phone numbers in screenshots.
+
+| # | What to do | What should happen |
+|---|---|---|
+| 1 | Open Courier as an unchosen courier, a non-courier, and on an APK below the minimum. | Each opens the existing web Courier. |
+| 2 | Open as the chosen courier on a supported APK. | Native Home and Jobs opens; the map, job list and web Courier link are visible. |
+| 3 | Check a shop order and a package against the web page. Compare Courier pay, filters and pickup/drop-off. | Pay matches the server's Courier amount, never the food order total. No PIN or recipient details are exposed. |
+| 4 | Deny location, then allow it. Switch online and offline. | Permission guidance is clear; online status matches the server. |
+| 5 | Accept one job. | The app opens web Courier for the active delivery and its remaining steps. |
+| 6 | Turn data off just after Accept or Go online. Restore it without pressing the action again. | The app checks server state; it never sends that write again by itself. Check Active in web Courier before any manual retry. |
+| 7 | Try no jobs, no internet, a failed map, light/dark mode and Amharic. | Empty, offline and map fallback states are clear. Amharic is marked DRAFT for native-speaker review. |
+
+Keep Native Courier Off if a job, amount or state does not match the web page.

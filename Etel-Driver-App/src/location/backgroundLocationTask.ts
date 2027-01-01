@@ -145,12 +145,34 @@ let lastSendAt = 0;
 let lastPointAt = 0;
 let onPoints: () => void = () => {};
 export const lastPointTime = () => lastPointAt;
+export interface DeviceLocationPoint {
+  lat: number;
+  lng: number;
+  heading: number | null;
+  at: number;
+}
+let latestDevicePoint: DeviceLocationPoint | null = null;
+const pointListeners = new Set<(point: DeviceLocationPoint) => void>();
+export const lastDevicePoint = () => latestDevicePoint;
+export function subscribeDevicePoint(listener: (point: DeviceLocationPoint) => void): () => void {
+  pointListeners.add(listener);
+  if (latestDevicePoint) listener(latestDevicePoint);
+  return () => pointListeners.delete(listener);
+}
 export function setOnPoints(f: () => void) {
   onPoints = f;
 }
 async function takePoints(locations: Location.LocationObject[]) {
   appGps.gotPoint((await currentPlan()).takeEveryMs);
   lastPointAt = Math.round(locations[locations.length - 1].timestamp) || Date.now();
+  const last = locations[locations.length - 1];
+  latestDevicePoint = {
+    lat: last.coords.latitude,
+    lng: last.coords.longitude,
+    heading: last.coords.heading,
+    at: lastPointAt,
+  };
+  pointListeners.forEach((listener) => listener(latestDevicePoint!));
   // Never two sources for one trip: without the "App GPS" switch the web Driver reports the position itself while it is on screen.
   const mine = appGps.appMaySend(webDriverForeground, AppState.currentState === 'active');
   await tripCounts.add(await knownRide(), locations.map((l) => Math.round(l.timestamp) || Date.now()), mine);

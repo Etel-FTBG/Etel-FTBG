@@ -15,8 +15,9 @@ import { AM_DRIVER } from './am_driver';
 import { AM_MONEY } from './am_money';
 import { AM_OFFERS } from './am_offers';
 import { AM_PROFILE } from './am_profile';
+import { AM_COURIER } from './am_courier';
 
-Object.assign(AM, AM_DRIVER, AM_MONEY, AM_OFFERS, AM_PROFILE);
+Object.assign(AM, AM_DRIVER, AM_MONEY, AM_OFFERS, AM_PROFILE, AM_COURIER);
 
 export type { Lang };
 

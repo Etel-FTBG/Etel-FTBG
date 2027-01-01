@@ -53,7 +53,7 @@ function card(a) {
 function view() {
   if (D.err) return '<div class="ak">' + K.empty('⚠️', D.err, '') + '</div>';
   if (!D.apps) return '<div class="ak">' + K.skeleton(4) + '</div>';
-  var tabBar = '<div class="ak-seg" role="tablist" style="margin:0 0 14px">' + [['apps', 'Switches'], ['look', 'Names, icons and texts'], ['legal', 'Privacy and accounts'], ['status', 'Maintenance and updates'], ['send', 'Send a message'], ['driver', 'Native Driver']].map(function (t) {
+  var tabBar = '<div class="ak-seg" role="tablist" style="margin:0 0 14px">' + [['apps', 'Switches'], ['look', 'Names, icons and texts'], ['legal', 'Privacy and accounts'], ['status', 'Maintenance and updates'], ['send', 'Send a message'], ['driver', 'Native Driver'], ['courier', 'Native Courier']].map(function (t) {
     return '<button type="button" role="tab" aria-selected="' + (D.tab === t[0]) + '" class="' + (D.tab === t[0] ? 'on' : '') + '" data-ha-tab="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>';
   if (D.tab === 'look') {
     return '<div class="ak"><div class="ha-hero"><div><h2>ETEL app</h2><p>Change the names, short descriptions, icons and home texts the phones show. Phones get the change when the app opens or is pulled down to refresh.</p></div></div>' + tabBar +
@@ -70,6 +70,10 @@ function view() {
   if (D.tab === 'driver') {
     return '<div class="ak"><div class="ha-hero"><div><h2>ETEL app</h2><p>The new native ETEL Driver: switch it on for test drivers first.</p></div></div>' + tabBar +
       (window.ETELHubDriver ? window.ETELHubDriver.view() : K.skeleton(3)) + '</div>';
+  }
+  if (D.tab === 'courier') {
+    return '<div class="ak"><div class="ha-hero"><div><h2>ETEL app</h2><p>The native ETEL Courier Home and Jobs screen. Other Courier tools remain on the web.</p></div></div>' + tabBar +
+      (window.ETELHubCourier ? window.ETELHubCourier.view() : K.skeleton(3)) + '</div>';
   }
   if (D.tab === 'legal') {
     return '<div class="ak"><div class="ha-hero"><div><h2>ETEL app</h2><p>Write the Privacy policy and Terms, and answer people who ask to delete their account. Both are needed to publish on Google Play.</p></div></div>' + tabBar +
@@ -107,7 +111,7 @@ function save(a, btn) {
 }
 function onClick(e) {
   var tb = e.target.closest('[data-ha-tab]');
-  if (tb) { D.tab = tb.getAttribute('data-ha-tab'); if (D.tab === 'look' && window.ETELHubLook) window.ETELHubLook.open(); if (D.tab === 'legal' && window.ETELHubLegal) window.ETELHubLegal.open(); if (D.tab === 'status' && window.ETELHubStatus) window.ETELHubStatus.open(); if (D.tab === 'send' && window.ETELHubSend) window.ETELHubSend.open(); if (D.tab === 'driver' && window.ETELHubDriver) window.ETELHubDriver.open(); paint(); return; }
+  if (tb) { D.tab = tb.getAttribute('data-ha-tab'); if (D.tab === 'look' && window.ETELHubLook) window.ETELHubLook.open(); if (D.tab === 'legal' && window.ETELHubLegal) window.ETELHubLegal.open(); if (D.tab === 'status' && window.ETELHubStatus) window.ETELHubStatus.open(); if (D.tab === 'send' && window.ETELHubSend) window.ETELHubSend.open(); if (D.tab === 'driver' && window.ETELHubDriver) window.ETELHubDriver.open(); if (D.tab === 'courier' && window.ETELHubCourier) window.ETELHubCourier.open(); paint(); return; }
   var cardEl = e.target.closest('.ha-card'); if (!cardEl) return;
   var a = byKey(cardEl.getAttribute('data-key')); if (!a) return;
   var m = e.target.closest('[data-mode]');

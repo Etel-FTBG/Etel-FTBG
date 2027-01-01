@@ -14,6 +14,7 @@ import { setDriverPageOnScreen } from '../notifications/alertRules';
 import { refreshHubConfig } from '../hub/appConfig';
 import { phoneSetupDue } from './PhoneReadyScreen';
 import { nativeDriver } from '../driver/nativeDriver';
+import { nativeCourier } from '../courier/nativeCourier';
 import { pageScript } from '../driver/homeLogic';
 import { phoneState } from '../driver/phoneState';
 import { appTitle } from '../hub/hubContent';
@@ -148,6 +149,7 @@ export default function WebAppScreen({ route, navigation }: Props) {
             setSwitching(false);
             // The screen stays: the page left behind stays alive in WebHost and opens again without a reload.
             if (a.key === 'driver' && nativeDriver.isOn()) navigation.navigate('DriverHome', undefined, { pop: true });
+            else if (a.key === 'courier' && nativeCourier.isOn()) navigation.navigate('CourierHome', undefined, { pop: true });
             else if (a.key !== app.key) navigation.setParams({ appKey: a.key, url: undefined, title: undefined, page: undefined });
           }}
         />
