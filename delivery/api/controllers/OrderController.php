@@ -312,7 +312,7 @@ case 'courier_get_available_orders': {
     etel_package_ensure_schema($pdo);
     $vc = $pdo->prepare('SELECT vehicle_type FROM couriers WHERE id = ?'); $vc->execute(array($courier['id']));
     $my_class = etel_vehicle_class_of($vc->fetchColumn(), $pdo);
-    if (!empty($_GET['pkg'])) etel_package_mark_capable($pdo, $courier['id']);   // this app can run package jobs
+    if (!empty($_GET['pkg']) || !empty($body['pkg'])) etel_package_mark_capable($pdo, $courier['id']);   // this app can run package jobs
     // An app that cannot run packages (no pickup address, no PIN step) is never shown one: it would accept it and be stuck.
     $pkg_filter = etel_package_courier_capable($pdo, $courier['id']) ? " AND (o.vehicle_class IS NULL OR o.vehicle_class = '' OR o.vehicle_class = ?)" : " AND (o.vehicle_class IS NULL OR o.vehicle_class = '' OR (o.order_kind <> 'package' AND o.vehicle_class = ?))";
     $pkg_filter .= ' AND o.customer_id <> ' . intval($courier_user['id']);   // a courier never sees an order they placed themselves
@@ -893,7 +893,7 @@ case 'courier_get_my_orders': {
     // Package columns for the courier (never the PINs): the app shows the pickup address, the sender and what is being sent.
     require_once __DIR__ . '/../lib/package_orders.php';
     etel_package_ensure_schema($pdo);
-    if (!empty($_GET['pkg'])) etel_package_mark_capable($pdo, $courier['id']);
+    if (!empty($_GET['pkg']) || !empty($body['pkg'])) etel_package_mark_capable($pdo, $courier['id']);
     $pkg_my_cols = ', o.order_kind, o.vehicle_class, o.pickup_address, o.pickup_lat, o.pickup_lng, o.pkg_size, o.pkg_weight_kg, o.pkg_desc, o.distance_km, o.sender_name, o.sender_phone';
     // Full query with service-giver GPS join
     try {

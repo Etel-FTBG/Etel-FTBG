@@ -9,6 +9,8 @@
 //   app_status            { version }               public (no sign-in)  -> { maintenance: { on, text_en, text_am }, update: { required, min, text_en, text_am, url } }
 //   admin_native_driver_get {}                      owner admin         -> { mode, app_gps_mode, min_version_code, drivers } the switches for the native ETEL Driver and for App GPS
 //   admin_native_driver_save { mode?, app_gps_mode?, min_version_code?, add_phone?, remove_id? }   owner admin, logged
+//   admin_native_courier_get {}                     owner admin         -> { mode, min_version_code, couriers } the native Courier switch
+//   admin_native_courier_save { mode?, min_version_code?, add_phone?, remove_id? }   owner admin, logged
 //   driver_app_state { screen?, apk, code_date?, alerts?, waiting?, pos_age_s? }   signed-in driver -> { saved }  lib/driver_app_state.php
 //   admin_driver_week_report {}                     owner admin         -> { weeks: [ { week, drivers: [..] } ], counting_since } the test week report, no phone numbers
 //   admin_hub_settings_save { settings: { welcome_title_en, tagline_en, support_phone, banner_enabled, ... } }  owner admin
@@ -17,6 +19,7 @@
 require_once __DIR__ . '/../lib/hub_apps.php';
 require_once __DIR__ . '/../lib/hub_content.php';
 require_once __DIR__ . '/../lib/native_driver.php';
+require_once __DIR__ . '/../lib/native_courier.php';
 
 switch ($action) {
 case 'app_status': {
@@ -29,7 +32,7 @@ case 'get_hub_apps': {
     $pdo = db(); $ru = require_auth($pdo);
     $pub = hub_content_public($pdo, isset($ru['role']) ? $ru['role'] : '');
     ok(array_merge(array('apps' => hub_apps_public($pdo), 'content' => $pub['content'], 'texts' => $pub['texts'], 'banner' => $pub['banner'],
-             'generated_at' => date('Y-m-d H:i:s')), etel_native_driver_answers($pdo, $ru)));
+             'generated_at' => date('Y-m-d H:i:s')), etel_native_driver_answers($pdo, $ru), etel_native_courier_answers($pdo, $ru)));
     break;
 }
 case 'driver_app_state': {
@@ -52,6 +55,19 @@ case 'admin_native_driver_save': {
     catch (Exception $e) { error_log('[ETEL][native_driver] ' . $e->getMessage()); fail('Could not save. If this keeps happening, run the database update (migration 112).', 500); }
     if ($err !== '') fail($err, 422);
     ok(etel_native_driver_view($pdo));
+    break;
+}
+case 'admin_native_courier_get': {
+    $pdo = db(); require_admin($pdo, 'owner.only');
+    ok(etel_native_courier_view($pdo));
+    break;
+}
+case 'admin_native_courier_save': {
+    $pdo = db(); $adm = require_admin($pdo, 'owner.only');
+    try { $err = etel_native_courier_save($pdo, $adm, $body); }
+    catch (Exception $e) { error_log('[ETEL][native_courier] ' . $e->getMessage()); fail('Could not save. If this keeps happening, run the database update (migration 112).', 500); }
+    if ($err !== '') fail($err, 422);
+    ok(etel_native_courier_view($pdo));
     break;
 }
 case 'admin_driver_week_report': {

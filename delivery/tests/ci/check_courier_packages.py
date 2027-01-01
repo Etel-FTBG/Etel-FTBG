@@ -1,10 +1,11 @@
 """Guards the courier side of packages: the v6 release exists and carries the add-on, the server gates packages on the app's pkg=1 signal,
 PINs are checked server side, a plain status change cannot skip them, and the PINs never reach the courier."""
+import os
 import re
 import sys
 
-root = __file__.rsplit('/tests/', 1)[0]
-read = lambda p: open(root + '/' + p, encoding='utf-8').read()
+root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+read = lambda p: open(os.path.join(root, *p.split('/')), encoding='utf-8').read()
 bad = []
 addon = read('js/courier-packages.js')
 v7 = read('js/releases/courier/v7/courier-bundle.js')
@@ -46,6 +47,16 @@ if 'pickup_pin' in my or 'delivery_pin' in my:
 avail = orders.split("case 'courier_get_available_orders'", 1)[1].split("case 'courier_accept_order'", 1)[0]
 if 'pickup_pin' in avail or 'delivery_pin' in avail:
     bad.append('the available jobs list must never carry the PINs')
+repo = os.path.dirname(root)
+native_api = open(os.path.join(repo, 'Etel-Driver-App', 'src', 'api', 'courier.ts'), encoding='utf-8').read()
+if not re.search(r"boot<CourierJobsResponse>\('courier_get_available_orders',\s*\{\s*pkg:\s*1\s*\}\)", native_api):
+    bad.append('the native available-jobs request must register package support')
+if not re.search(r"boot<CourierJobsResponse>\('courier_get_my_orders',\s*\{\s*pkg:\s*1\s*\}\)", native_api):
+    bad.append('the native active-orders request must register package support')
+if "if (!empty($_GET['pkg']) || !empty($body['pkg'])) etel_package_mark_capable" not in avail:
+    bad.append('the available-jobs API must accept the native POST package-capability flag')
+if "if (!empty($_GET['pkg']) || !empty($body['pkg'])) etel_package_mark_capable" not in my:
+    bad.append('the active-orders API must accept the native POST package-capability flag')
 if 'hash_equals' not in lib or 'package_pin_tries' not in lib:
     bad.append('PINs must be compared in constant time with a wrong-try lock')
 ctl = read('api/controllers/PackageController.php')

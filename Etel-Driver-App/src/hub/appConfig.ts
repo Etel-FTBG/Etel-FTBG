@@ -6,10 +6,12 @@ import { installedVersionCode } from '../../modules/etel-installer';
 import { applyHubConfig, HubOverride } from './apps';
 import { DriverSwitch, switchAllows } from './driverGate';
 import { nativeDriver } from '../driver/nativeDriver';
+import { nativeCourier } from '../courier/nativeCourier';
 import { getSession } from './session';
 import { applyHubContent, AppContent, HubBannerData } from './hubContent';
 
 nativeDriver.setRole(() => getSession()?.role);
+nativeCourier.setRole(() => getSession()?.role);
 
 // Which apps the owner shows or hides (Admin > ETEL app). The last answer is kept on the phone, so the hub looks the same offline;
 // when the check fails the old choice stays (an app is never hidden or shown just because the network failed).
@@ -22,12 +24,14 @@ interface Payload {
   banner?: HubBannerData | null;
   app_gps?: DriverSwitch;
   native_driver?: DriverSwitch;
+  native_courier?: DriverSwitch;
 }
 
 const readSwitch = (s: DriverSwitch | undefined): DriverSwitch | undefined => (s ? { on: s.on === true, min_version_code: Number(s.min_version_code) || 0 } : undefined);
 
-function applyAll(p: Payload) {
+function applyAll(p: Payload, courierSwitchFresh = false) {
   nativeDriver.setSwitch(p.native_driver);
+  nativeCourier.setSwitch(courierSwitchFresh ? p.native_courier : undefined);
   applyHubConfig(p.apps || {});
   applyHubContent(p.content, p.texts, p.banner);
   // With the native Driver the app is always the one that sends the position, also while a page of the web Driver is open on top of it.
@@ -49,7 +53,7 @@ async function readCache(): Promise<Payload | null> {
 // Applies the last answer kept on the phone (no network). Used when the app starts in the background.
 export async function loadHubConfigCache(): Promise<boolean> {
   const c = await readCache();
-  await nativeDriver.load();
+  await Promise.all([nativeDriver.load(), nativeCourier.load()]);
   if (c) applyAll(c);
   return !!c;
 }
@@ -64,12 +68,15 @@ export async function refreshHubConfig(): Promise<boolean> {
       banner: r && r.banner ? r.banner : null,
       app_gps: readSwitch(r?.app_gps),
       native_driver: readSwitch(r?.native_driver),
+      native_courier: readSwitch(r?.native_courier),
     };
     await nativeDriver.load();
-    applyAll(p);
+    await nativeCourier.load();
+    applyAll(p, true);
     SecureStore.setItemAsync(KEY, JSON.stringify(p)).catch(() => {});
     return true;
   } catch {
+    nativeCourier.setSwitch(undefined);
     return false;
   }
 }
