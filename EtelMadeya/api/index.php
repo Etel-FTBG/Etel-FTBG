@@ -104,53 +104,8 @@ try {
             if (!madeyaDriverAuthorized()) {
                 jsonResponse(['success' => false, 'code' => 'LOGIN_REQUIRED', 'message' => 'Please sign in with your EtelID to use this feature.'], 401);
             }
-            // Live board for drivers: every active station, whether it is open today, and how many vehicles are queued.
-            ensureStationColumns();
-            $stations = db()->fetchAll(
-                "SELECT id, station_name, station_address, latitude, longitude, is_open, open_hours, region
-                 FROM controllers WHERE is_active = 1 ORDER BY is_open DESC, station_name ASC"
-            );
-            $counts = db()->fetchAll(
-                "SELECT controller_id, vehicle_type_id, COUNT(*) AS n FROM queue WHERE status = 'queued' GROUP BY controller_id, vehicle_type_id"
-            );
-            $served = db()->fetchAll(
-                "SELECT controller_id, COUNT(*) AS n FROM report WHERE report_date = ? GROUP BY controller_id",
-                [date('Y-m-d')]
-            );
-            $vtypes = [];
-            foreach (db()->fetchAll("SELECT id, name, name_am, icon FROM vehicle_types") as $vt) $vtypes[(int)$vt['id']] = $vt;
-            $servedBy = [];
-            foreach ($served as $r) $servedBy[(int)$r['controller_id']] = (int)$r['n'];
-            $byStation = [];
-            foreach ($counts as $r) $byStation[(int)$r['controller_id']][] = ['vehicle_type_id' => (int)$r['vehicle_type_id'], 'count' => (int)$r['n']];
-            $out = [];
-            foreach ($stations as $st) {
-                $sid = (int)$st['id'];
-                $types = [];
-                $total = 0;
-                foreach (($byStation[$sid] ?? []) as $t) {
-                    $total += $t['count'];
-                    $vt = $vtypes[$t['vehicle_type_id']] ?? ['name' => '', 'name_am' => '', 'icon' => ''];
-                    $types[] = ['name' => $vt['name'], 'name_am' => $vt['name_am'], 'icon' => $vt['icon'], 'count' => $t['count']];
-                }
-                $out[] = [
-                    'id' => $sid,
-                    'name' => $st['station_name'],
-                    'address' => $st['station_address'],
-                    'lat' => $st['latitude'] !== null ? (float)$st['latitude'] : null,
-                    'lng' => $st['longitude'] !== null ? (float)$st['longitude'] : null,
-                    'is_open' => (int)$st['is_open'] === 1 && !madeyaDayClosed((int)$st['id']),
-                    'open_hours' => $st['open_hours'],
-                    'region' => $st['region'] ?: '',
-                    'fuel_status' => ($fs = madeyaFuelStatus($sid)) && $fs['set'] ? $fs['status'] : '',
-                    'day_closed' => (bool)madeyaDayClosed($sid),
-                    'wait' => madeyaWaitEstimate($sid, $total),
-                    'queued' => $total,
-                    'served_today' => $servedBy[$sid] ?? 0,
-                    'types' => $types,
-                ];
-            }
-            jsonResponse(['success' => true, 'stations' => $out, 'updated_at' => date('c')]);
+            require_once __DIR__ . '/../includes/stations_view.php';
+            jsonResponse(['success' => true, 'stations' => madeyaPublicStations(), 'updated_at' => date('c')]);
             break;
 
         case 'driver_active_queue':

@@ -76,7 +76,7 @@
     if (!list.length) { box.innerHTML = '<div class="m-card"><p>' + tr('nost') + '</p></div>'; return; }
     box.innerHTML = list.slice(0, 3).map(function (s) {
       var w = s.wait || {}, f = s.fuel_status;
-      return '<button type="button" class="m-card h-stn" onclick="navigate(\'stations\')"><span class="t-row"><span class="m-grow"><b>' + escHtml(s.name) + '</b>' + (s.km != null ? '<small>' + s.km.toFixed(1) + ' km</small>' : '') + '</span><span class="chip ok">' + tr('open') + '</span></span>' +
+      return '<button type="button" class="m-card h-stn" onclick="madStationOpen(' + (+s.id) + ')"><span class="t-row"><span class="m-grow"><b>' + escHtml(s.name) + '</b>' + (s.km != null ? '<small>' + s.km.toFixed(1) + ' km</small>' : '') + '</span><span class="chip ok">' + tr('open') + '</span></span>' +
         '<span class="h-chips"><span class="chip">' + tr('cars', s.queued) + '</span>' +
         (f === 'out' ? '' : w.minutes === 0 ? '<span class="chip">' + tr('nowait') + '</span>' : w.minutes ? '<span class="chip">' + madDuration(w.minutes) + '</span>' : '') +
         (f === 'ok' || f === 'low' ? '<span class="chip ok">' + tr('enough') + '</span>' : f === 'short' ? '<span class="chip bad">' + tr('may') + '</span>' : f === 'out' ? '<span class="chip bad">' + tr('none') + '</span>' : '') + '</span></button>';

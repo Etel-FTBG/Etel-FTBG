@@ -1,10 +1,9 @@
-// Driver "Live Stations": the same Google Map the Delivery & Ride apps use (key comes from /delivery/api/boot.php),
-// with a Leaflet fallback. Tap a station card (or its marker) -> the map flies there and draws the route from you.
+// Etel-Madeya Stations: the map (Google Maps like the Delivery & Ride apps, Leaflet when there is no key), the route to a station
+// and the in-app turn-by-turn navigation. The list and station pages are in driver-stations-r9.js.
 (function () {
     var engine = '';                       // 'google' | 'leaflet' | ''
     var map = null, markers = {}, meMarker = null, me = null, timer = null, watchId = null, fitted = false, lastData = [];
-    var allData = [], region = (function () { try { return localStorage.getItem('mad_stn_region') || ''; } catch (e) { return ''; } })();
-    var selected = 0, dirSvc = null, dirRen = null, routeLine = null, infoWin = null, tryingGoogle = null, routeRes = null, routeSt = null;
+        var onShow = null, selected = 0, dirSvc = null, dirRen = null, routeLine = null, infoWin = null, tryingGoogle = null, routeRes = null, routeSt = null;
     var nav = { on: false, st: null, steps: [], idx: 0, spoken: {}, off: 0, lastReroute: 0, muted: false, wake: null, poly: null, heading: null, first: true, lastPos: null };
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -20,9 +19,13 @@
     var HAWASSA = { lat: 7.0621, lng: 38.4763 };
     function navUrl(s) { return 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng + '&travelmode=driving'; }
     function byId(id) { for (var i = 0; i < lastData.length; i++) if (lastData[i].id == id) return lastData[i]; return null; }
-    function pinSvg(open, sel) {
-        var c = open ? '#d4af37' : '#8a8a8a', s = sel ? 1.25 : 1, w = Math.round(40 * s), h = Math.round(50 * s);
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 40 50"><path d="M20 49C20 49 3 31 3 19a17 17 0 0 1 34 0c0 12-17 30-17 30z" fill="' + c + '" stroke="#fff" stroke-width="3"/><text x="20" y="25" font-size="16" text-anchor="middle">⛽</text></svg>';
+    /* The pin: cars waiting. Green = fuel enough, gold = may run out, red = no fuel, navy = no reading, grey = closed. */
+    var PIN = { ok: '#0F7552', short: '#8A6100', out: '#B3261E', none: '#0B1B45', closed: '#6B7591' };
+    function pinKind(s) { return !s.is_open ? 'closed' : (s.fuel_status === 'ok' || s.fuel_status === 'low') ? 'ok' : s.fuel_status === 'short' ? 'short' : s.fuel_status === 'out' ? 'out' : 'none'; }
+    function pinText(s) { return s.is_open ? String(Math.max(0, +s.queued || 0)) : ''; }
+    function pinSvg(s, sel) {
+        var w = sel ? 66 : 56, h = sel ? 46 : 40;
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 56 40"><rect x="2" y="2" width="52" height="30" rx="15" fill="' + PIN[pinKind(s)] + '" stroke="#fff" stroke-width="3"/><path d="M22 32l6 7 6-7z" fill="#fff"/><text x="28" y="23" font-family="sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">' + (pinText(s) || '&#8212;') + '</text></svg>';
         return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
@@ -51,7 +54,7 @@
     }
     function initGoogle(el) {
         engine = 'google';
-        map = new google.maps.Map(el, { center: HAWASSA, zoom: 13, mapTypeControl: false, streetViewControl: false, fullscreenControl: true, clickableIcons: false, gestureHandling: 'greedy',
+        map = new google.maps.Map(el, { center: HAWASSA, zoom: 13, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, clickableIcons: false, gestureHandling: 'greedy',
             styles: [{ featureType: 'poi', stylers: [{ visibility: 'off' }] }, { featureType: 'transit', stylers: [{ visibility: 'off' }] }] });
         infoWin = new google.maps.InfoWindow();
         dirSvc = new google.maps.DirectionsService();
@@ -59,7 +62,8 @@
     }
     function initLeaflet(el) {
         engine = 'leaflet';
-        map = L.map(el, { zoomControl: true }).setView([HAWASSA.lat, HAWASSA.lng], 13);
+        map = L.map(el, { zoomControl: false }).setView([HAWASSA.lat, HAWASSA.lng], 13);
+        L.control.zoom({ position: 'bottomright' }).addTo(map);   // the search box is at the top
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
     }
     function fallbackToLeaflet() {
@@ -74,13 +78,13 @@
         if (s.lat == null || s.lng == null || !map) return;
         var sel = selected == s.id;
         if (engine === 'google') {
-            var icon = { url: pinSvg(s.is_open, sel), scaledSize: new google.maps.Size(sel ? 50 : 40, sel ? 62 : 50), anchor: new google.maps.Point(sel ? 25 : 20, sel ? 62 : 50) };
+            var icon = { url: pinSvg(s, sel), scaledSize: new google.maps.Size(sel ? 66 : 56, sel ? 46 : 40), anchor: new google.maps.Point(sel ? 33 : 28, sel ? 46 : 40) };
             if (markers[s.id]) { markers[s.id].setIcon(icon); markers[s.id].setPosition({ lat: s.lat, lng: s.lng }); }
-            else { var m = new google.maps.Marker({ map: map, position: { lat: s.lat, lng: s.lng }, icon: icon, title: s.name }); m.addListener('click', function () { window.stnSelect(s.id); }); markers[s.id] = m; }
+            else { var m = new google.maps.Marker({ map: map, position: { lat: s.lat, lng: s.lng }, icon: icon, title: s.name }); m.addListener('click', function () { if (window.madStationOpen) madStationOpen(s.id); }); markers[s.id] = m; }
         } else if (engine === 'leaflet') {
-            var li = L.divIcon({ className: '', iconSize: [34, 42], iconAnchor: [17, 40], html: '<div style="width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:' + (s.is_open ? '#d4af37' : '#8a8a8a') + ';border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);font-size:16px">⛽</span></div>' });
+            var li = L.divIcon({ className: '', iconSize: [56, 36], iconAnchor: [28, 36], html: '<div class="mad-pin ' + pinKind(s) + (sel ? ' sel' : '') + '" title="' + esc(s.name) + '">' + (pinText(s) || '&#8212;') + '</div>' });
             if (markers[s.id]) { markers[s.id].setIcon(li).setLatLng([s.lat, s.lng]); }
-            else { markers[s.id] = L.marker([s.lat, s.lng], { icon: li }).addTo(map).on('click', function () { window.stnSelect(s.id); }); }
+            else { markers[s.id] = L.marker([s.lat, s.lng], { icon: li }).addTo(map).on('click', function () { if (window.madStationOpen) madStationOpen(s.id); }); }
         }
     }
     function setMe() {
@@ -102,7 +106,7 @@
     }
     function showRouteInfo(s, text) {
         var el = document.getElementById('stnRoute'); if (!el) return;
-        el.innerHTML = '<div class="stn-route-in"><div><b>' + esc(s.name) + '</b><span>' + text + '</span></div><div class="stn-route-btns"><button type="button" class="stn-btn" onclick="stnNavStart()">▶ Start navigation</button><button type="button" class="stn-btn ghost" onclick="stnClear()">Close</button></div></div>';
+        el.innerHTML = '<div class="stn-route-in"><div><b>' + esc(s.name) + '</b><span>' + text + '</span></div><div class="stn-route-btns"><button type="button" class="stn-btn" onclick="stnNavStart()">Start navigation</button><button type="button" class="stn-btn ghost" onclick="stnClear()">Close</button></div></div>';
         el.style.display = 'block';
     }
     window.stnClear = function () {
@@ -125,7 +129,7 @@
                         routeRes = res; routeSt = s;
                         dirRen.setDirections(res);
                         var l = res.routes[0].legs[0];
-                        showRouteInfo(s, '🚗 ' + esc(l.distance.text) + ' · ' + esc(l.duration.text) + ' &middot; ' + s.queued + ' cars waiting');
+                        showRouteInfo(s, esc(l.distance.text) + ' · ' + esc(l.duration.text) + ' &middot; ' + s.queued + ' cars waiting');
                     } else {
                         map.panTo({ lat: s.lat, lng: s.lng }); map.setZoom(16);
                         showRouteInfo(s, (straight != null ? '~' + straight.toFixed(1) + ' km away &middot; ' : '') + s.queued + ' cars waiting');
@@ -203,12 +207,12 @@
         try { if (nav.wake) nav.wake.release(); } catch (e) {} nav.wake = null;
         try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
         if (engine === 'google') { if (map) { google.maps.event.trigger(map, 'resize'); } setMe(); }
-        if (arrived && s) { var el = document.getElementById('stnRoute'); if (el) { el.innerHTML = '<div class="stn-route-in"><div><b>🏁 You have arrived</b><span>' + esc(s.name) + ' &middot; ' + s.queued + ' cars waiting</span></div><div class="stn-route-btns"><button type="button" class="stn-btn ghost" onclick="stnClear()">Close</button></div></div>'; el.style.display = 'block'; } }
+        if (arrived && s) { var el = document.getElementById('stnRoute'); if (el) { el.innerHTML = '<div class="stn-route-in"><div><b>You have arrived</b><span>' + esc(s.name) + ' &middot; ' + s.queued + ' cars waiting</span></div><div class="stn-route-btns"><button type="button" class="stn-btn ghost" onclick="stnClear()">Close</button></div></div>'; el.style.display = 'block'; } }
     }
     window.stnNavEnd = function () { endNav(false); };
     window.stnNavMute = function () {
         nav.muted = !nav.muted; if (nav.muted) { try { speechSynthesis.cancel(); } catch (e) {} }
-        var b = document.getElementById('stnMuteBtn'); if (b) b.textContent = nav.muted ? '🔇 Voice off' : '🔊 Voice on';
+        var b = document.getElementById('stnMuteBtn'); if (b) b.textContent = nav.muted ? 'Voice off' : 'Voice on';
     };
     window.stnNavRecenter = function () { nav.first = true; navTick(); };
     function reroute() {
@@ -232,7 +236,7 @@
             for (var i = nav.idx + 1; i < nav.steps.length; i++) { remM += nav.steps[i].m; remSec += nav.steps[i].sec; }
             var nxt = nav.steps[nav.idx];
             arrow = arrowFor(nxt.man); text = nxt.text || 'Continue';
-            if (nav.idx === nav.steps.length - 1) { text = 'Arrive at ' + nav.st.name; arrow = '🏁'; }
+            if (nav.idx === nav.steps.length - 1) { text = 'Arrive at ' + nav.st.name; arrow = '&#9679;'; }
             if (nextM <= 300 && !nav.spoken[nav.idx + 'a']) { nav.spoken[nav.idx + 'a'] = 1; say('In ' + fmtDist(nextM) + ', ' + text); }
             if (nextM <= 45 && !nav.spoken[nav.idx + 'b']) { nav.spoken[nav.idx + 'b'] = 1; say(text); }
             // off-route detection
@@ -248,129 +252,64 @@
         var eta = new Date(Date.now() + remSec * 1000);
         top.innerHTML = '<div class="stn-nav-arrow">' + arrow + '</div><div class="stn-nav-txt"><b>' + fmtDist(nextM) + '</b><span>' + esc(text) + '</span></div>';
         bot.innerHTML = '<div class="stn-nav-stat"><b>' + Math.max(1, Math.round(remSec / 60)) + ' min</b><span>' + fmtDist(remM) + ' &middot; ' + eta.getHours() + ':' + ('0' + eta.getMinutes()).slice(-2) + '</span></div>' +
-            '<div class="stn-nav-btns"><button type="button" class="stn-btn ghost" id="stnMuteBtn" onclick="stnNavMute()">' + (nav.muted ? '🔇 Voice off' : '🔊 Voice on') + '</button><button type="button" class="stn-btn ghost" onclick="stnNavRecenter()">◎</button><button type="button" class="stn-btn stn-end" onclick="stnNavEnd()">✕ End</button></div>';
+            '<div class="stn-nav-btns"><button type="button" class="stn-btn ghost" id="stnMuteBtn" onclick="stnNavMute()">' + (nav.muted ? 'Voice off' : 'Voice on') + '</button><button type="button" class="stn-btn ghost" onclick="stnNavRecenter()"aria-label="Center on me">&#9678;</button><button type="button" class="stn-btn stn-end" onclick="stnNavEnd()">End</button></div>';
         // follow the driver
         if (engine === 'google') { map.panTo(me); if (nav.first) { map.setZoom(17); nav.first = false; } }
         else if (engine === 'leaflet') { map.setView([me.lat, me.lng], nav.first ? 17 : map.getZoom()); nav.first = false; }
     }
 
 
-    // ── list ────────────────────────────────────────────────────────
-    function waitNum(s) {
-        if (!s.is_open) return '';
-        var w = s.wait || {}, txt, cls = '';
-        if (s.fuel_status === 'out') { txt = 'No fuel'; cls = ' bad'; }
-        else if (w.minutes === 0) txt = 'No wait';
-        else if (w.minutes == null) txt = '-';
-        else if (w.minutes >= 90) { var h = Math.floor(w.minutes / 60), m = w.minutes % 60; txt = '~' + h + 'h' + (m ? ' ' + m + 'm' : ''); }
-        else txt = '~' + w.minutes + ' min';
-        var tip = w.basis === 'recent' ? 'Based on how fast this station served the last 90 minutes' : (w.basis === 'today' ? 'Based on how fast this station served today' : 'Not enough serving data yet');
-        return '<div class="stn-num stn-w' + cls + '" title="' + tip + '"><b>' + txt + '</b><span>Est. wait</span></div>';
-    }
-    function regionOf(s) { return s.region || '__other'; }
-    function fillRegions() {
-        var sel = document.getElementById('stnRegion'); if (!sel) return;
-        var counts = {}, order = [];
-        allData.forEach(function (s) { var r = regionOf(s); if (!counts[r]) { counts[r] = 0; order.push(r); } counts[r]++; });
-        order.sort(function (a, b) { if (a === '__other') return 1; if (b === '__other') return -1; return a.localeCompare(b); });
-        if (region && !counts[region]) region = '';
-        var html = '<option value="">All regions (' + allData.length + ')</option>' + order.map(function (r) {
-            return '<option value="' + esc(r) + '"' + (r === region ? ' selected' : '') + '>' + (r === '__other' ? 'Other' : esc(r)) + ' (' + counts[r] + ')</option>';
-        }).join('');
-        if (sel.getAttribute('data-sig') !== html) { sel.innerHTML = html; sel.setAttribute('data-sig', html); }
-        sel.value = region;
-    }
-    window.stnRegionPick = function (v) {
-        region = v || ''; try { localStorage.setItem('mad_stn_region', region); } catch (e) {}
-        if (nav.on) endNav(false);
-        selected = 0; routeRes = null; clearRoute(); var rt = document.getElementById('stnRoute'); if (rt) rt.style.display = 'none';
-        fitted = false; render(allData, false);
-    };
+    // ── markers ─────────────────────────────────────────────────────
     function render(list, noFit) {
-        if (list !== lastData) allData = list;
-        fillRegions();
-        list = region ? allData.filter(function (s) { return regionOf(s) === region; }) : allData.slice();
         Object.keys(markers).forEach(function (id) {
             if (list.some(function (s) { return String(s.id) === id; })) return;
             try { if (engine === 'google') markers[id].setMap(null); else if (engine === 'leaflet') map.removeLayer(markers[id]); } catch (e) {}
             delete markers[id];
         });
         lastData = list;
-        var grid = document.getElementById('stnGrid'); if (!grid) return;
-        var rows = list.slice();
-        rows.forEach(function (s) { s._d = (me && s.lat != null) ? km(me.lat, me.lng, s.lat, s.lng) : null; });
-        rows.sort(function (a, b) {
-            if (a.is_open !== b.is_open) return b.is_open - a.is_open;
-            if (a._d != null && b._d != null) return a._d - b._d;
-            return a.queued - b.queued;
-        });
-        var openN = rows.filter(function (s) { return s.is_open; }).length;
-        var sum = document.getElementById('stnSummary');
-        if (sum) sum.innerHTML = '<span class="live-dot"></span> LIVE · <b>' + openN + '</b> open of ' + rows.length + ' stations' + (region ? ' in ' + (region === '__other' ? 'Other' : esc(region)) : '') + ' · tap a station to see the route · updated ' + new Date().toLocaleTimeString();
-        grid.innerHTML = rows.length ? rows.map(function (s) {
-            var chips = (s.types || []).map(function (t) {
-                return '<span class="stn-chip">' + (window.vehPic ? vehPic(t.icon, t.name, 22) : '') + esc(t.name) + ' <b>' + t.count + '</b></span>';
-            }).join('');
-            var can = s.lat != null && s.lng != null;
-            return '<div class="stn-card ' + (s.is_open ? '' : 'closed') + (can ? ' tap' : '') + (selected == s.id ? ' sel' : '') + '"' + (can ? ' onclick="stnSelect(' + s.id + ')"' : '') + '>' +
-                '<div class="stn-top"><div><div class="stn-name">' + esc(s.name) + '</div><div class="stn-addr">' + esc(s.address || '') + (s.open_hours ? ' · ' + esc(s.open_hours) : '') + '</div></div>' +
-                '<span class="stn-pill ' + (s.is_open ? 'open' : 'closed') + '">' + (s.is_open ? 'OPEN TODAY' : (s.day_closed ? 'CLOSED FOR TODAY' : 'CLOSED')) + '</span></div>' +
-                '<div class="stn-nums"><div class="stn-num"><b>' + s.queued + '</b><span>Cars waiting</span></div><div class="stn-num"><b>' + s.served_today + '</b><span>Served today</span></div>' +
-                waitNum(s) +
-                (s._d != null ? '<div class="stn-num"><b>' + s._d.toFixed(1) + '</b><span>km away</span></div>' : '') + '</div>' +
-                (chips ? '<div class="stn-chips">' + chips + '</div>' : '') +
-                (s.fuel_status === 'short' || s.fuel_status === 'out' ? '<div class="stn-fuel bad">⛽ ' + (s.fuel_status === 'out' ? 'Fuel finished' : 'Fuel may run out before the queue is served') + '</div>' : (s.fuel_status === 'low' ? '<div class="stn-fuel low">⛽ Fuel is running low</div>' : '')) +
-                '<div class="stn-actions">' + (can ? '<button type="button" class="stn-btn" onclick="event.stopPropagation();stnSelect(' + s.id + ')">🧭 Navigate on map</button>' : '<span class="stn-dist">Location not set yet</span>') + '</div></div>';
-        }).join('') : '<div class="card">No stations yet.</div>';
-
-        if (map) {
-            var pts = [];
-            list.forEach(function (s) { if (s.lat != null && s.lng != null) { pts.push([s.lat, s.lng]); setMarker(s); } });
-            if (me) pts.push([me.lat, me.lng]);
-            if (!fitted && !noFit && pts.length) {
-                fitted = true;
-                if (engine === 'google') { var b = new google.maps.LatLngBounds(); pts.forEach(function (p) { b.extend({ lat: p[0], lng: p[1] }); }); map.fitBounds(b, 50); google.maps.event.addListenerOnce(map, 'idle', function () { if (map.getZoom() > 16) map.setZoom(16); }); }
-                else map.fitBounds(pts, { padding: [40, 40], maxZoom: 15 });
-            }
+        if (!map) return;
+        var pts = [];
+        list.forEach(function (s) { if (s.lat != null && s.lng != null) { pts.push([s.lat, s.lng]); setMarker(s); } });
+        if (me) pts.push([me.lat, me.lng]);
+        if (!fitted && !noFit && pts.length) {
+            fitted = true;
+            if (engine === 'google') { var b = new google.maps.LatLngBounds(); pts.forEach(function (p) { b.extend({ lat: p[0], lng: p[1] }); }); map.fitBounds(b, { top: 160, left: 50, right: 60, bottom: 40 }); google.maps.event.addListenerOnce(map, 'idle', function () { if (map.getZoom() > 16) map.setZoom(16); }); }
+            else map.fitBounds(pts, { paddingTopLeft: [50, 160], paddingBottomRight: [60, 50], maxZoom: 15 });   // the search box covers the top
         }
     }
-
-    function poll() {
-        if (!document.getElementById('stnGrid')) { stop(); return; }
-        fetch(API + '&action=public_stations', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-            if (window.madHandleAuth && madHandleAuth(d)) { stop(); var mc = document.getElementById('mainContent'); if (mc && window.madLockCard) mc.innerHTML = madLockCard(); return; }
-            if (d && d.success) render(d.stations || [], true);
-        }).catch(function () {});
+    function resize() {   // the map was hidden: measure it again and show all pins
+        if (!map) return;
+        try { if (engine === 'google') google.maps.event.trigger(map, 'resize'); else map.invalidateSize(); } catch (e) {}
+        fitted = false; render(lastData);
     }
+
     function stop() {
-        if (timer) clearInterval(timer); timer = null;
         if (watchId != null && navigator.geolocation) navigator.geolocation.clearWatch(watchId); watchId = null;
         if (nav.on) { try { endNav(false); } catch (e) {} }
         map = null; markers = {}; meMarker = null; fitted = false; selected = 0; engine = ''; dirSvc = dirRen = infoWin = routeLine = null; routeRes = routeSt = null;
     }
-
-    window.initStationsPage = function () {
-        stop();
+    /* Draws the map into #stnMap and follows the phone. changed() is called when the phone's place changes. */
+    function start(changed) {
+        stop(); onShow = changed;
         var el = document.getElementById('stnMap'); if (!el) return;
-        el.innerHTML = '<div style="padding:30px;text-align:center;opacity:.7">Loading map…</div>';
+        el.innerHTML = '<div style="padding:30px;text-align:center">...</div>';
         loadGoogle(function (ok) {
             el = document.getElementById('stnMap'); if (!el) return;
-            if (ok && !window.__madMapsFailed) { el.innerHTML = ''; initGoogle(el); setMe(); render(lastData); poll(); }
+            if (ok && !window.__madMapsFailed) { el.innerHTML = ''; initGoogle(el); setMe(); render(lastData); }
             else loadLeaflet(function (ok2) {
                 el = document.getElementById('stnMap'); if (!el) return;
-                if (ok2) { el.innerHTML = ''; initLeaflet(el); setMe(); render(lastData); poll(); }
-                else { el.innerHTML = '<div style="padding:30px;text-align:center">Map could not load. The list below is still live.</div>'; poll(); }
+                if (ok2) { el.innerHTML = ''; initLeaflet(el); setMe(); render(lastData); }
+                else el.innerHTML = '<div style="padding:30px;text-align:center">Map could not load. The list below is still live.</div>';
             });
         });
-        poll();
-        timer = setInterval(poll, 10000);
         if (navigator.geolocation) {
             watchId = navigator.geolocation.watchPosition(function (p) {
                 var first = !me, prev = me; me = { lat: p.coords.latitude, lng: p.coords.longitude };
                 if (p.coords.heading != null && !isNaN(p.coords.heading) && (p.coords.speed || 0) > 1) nav.heading = p.coords.heading;
                 else if (prev && dm(prev, me) > 8) nav.heading = bearing(prev, me);
-                setMe(); if (nav.on) navTick(); else { if (first) { fitted = false; } render(lastData, !first); }
+                setMe(); if (nav.on) navTick(); else if (first) { fitted = false; render(lastData); } if (onShow && !nav.on) onShow();
             }, function () {}, { enableHighAccuracy: true, maximumAge: 10000 });
         }
-    };
+    }
+    window.MadMap = { start: start, stop: stop, show: render, resize: resize, me: function () { return me; }, km: km, navUrl: navUrl, refit: function () { fitted = false; } };
 })();
