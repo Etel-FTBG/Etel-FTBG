@@ -20,7 +20,7 @@ const base = () => new Promise((ok, no) => { php.stdout.once('data', d => ok(Str
     const ctx = await b.newContext({ viewport: { width: x.w, height: x.w < 500 ? 800 : 900 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
     await ctx.addInitScript(([th, l]) => { localStorage.setItem('theme', th); localStorage.setItem('etel_lang', l); }, [x.theme, x.lang]);
     await ctx.route('**/*', r => r.request().url().indexOf(B) === 0 ? r.continue() : r.abort());
-    const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    const pg = await ctx.newPage(); pg.setDefaultTimeout(7000); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto(B + '/index.php', { waitUntil: 'load' }); await pg.waitForSelector('.mad-hero');
     const words = await pg.textContent('body');
     t(N + ': no promise of alerts on Home', !/Get notified|ማሳወቂያ ይደርስዎታል/.test(words));
@@ -41,9 +41,10 @@ const base = () => new Promise((ok, no) => { php.stdout.once('data', d => ok(Str
       if (shots) { await pg.locator('.which-car').scrollIntoViewIfNeeded(); await pg.screenshot({ path: path.join(shots, 'which-' + file + '.png') }); }
       await pg.locator('.which-btn').nth(1).click(); await pg.waitForSelector('.position-number');
       t(N + ': the chosen car is shown', (await pg.textContent('.vehicle-info')).includes('AA'));
-      await pg.click('#checkRefresh'); await pg.waitForSelector('#activeQueueSection tr.me');
+      await pg.evaluate(() => window.madTurnRefresh()); await pg.click('#queueToggle'); await pg.waitForSelector('#activeQueueSection tr.me');
       t(N + ': refresh keeps the chosen car', (await pg.textContent('.vehicle-info')).includes('AA') && (await pg.locator('.which-btn').count()) === 0);
-      t(N + ': list shows the real place', (await pg.textContent('#activeQueueSection tr.me td')) === (await pg.textContent('.position-number')));
+      t(N + ': list shows the real place', (await pg.textContent('#activeQueueSection tr.me td')).trim() === '#' + parseInt(await pg.textContent('.position-number'), 10));
+      await pg.click('#turnBack'); await pg.waitForSelector('#checkPlate', { state: 'visible' });
     }
     await pg.fill('#checkPlate', '20001'); await pg.press('#checkPlate', 'Enter');
     await pg.waitForSelector('#activeQueueSection table', { timeout: 4000 }).catch(() => {});
