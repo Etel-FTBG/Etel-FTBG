@@ -17,6 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
 function navigate(page) {
     if (window.madTurnStop) madTurnStop();
     if (window.madHomeStop) madHomeStop();
+    if (window.madStationsStop) madStationsStop();
+    document.body.classList.toggle('m-stn', page === 'stations');
     // Account is part of the page (the server writes it); the others are drawn here. Check and About keep their tab.
     const account = document.getElementById('accountPage');
     if (account) account.hidden = page !== 'account';
@@ -96,21 +98,7 @@ function getCheckPage() {
 }
 
 function getStationsPage() {
-    return `
-        <div class="container stn-wrap">
-            <h1 class="page-title" data-t="Live Stations|ቀጥታ ማደያዎች">Live Stations</h1>
-            <p class="page-subtitle" data-t="See which stations are open today, how many cars are waiting, and navigate to them|ዛሬ የተከፈቱ ማደያዎችን እና ወረፋ ይመልከቱ">See which stations are open today, how many cars are waiting, and navigate to them</p>
-            <div class="stn-region"><label for="stnRegion" data-t="Region|ክልል / ከተማ">Region</label><select id="stnRegion" onchange="stnRegionPick(this.value)"><option value="">All regions</option></select></div>
-            <div id="stnSummary" class="stn-bar">Loading...</div>
-            <div id="stnMapWrap" class="stn-mapwrap">
-                <div id="stnMap" class="stn-map"></div>
-                <div id="stnNavTop" class="stn-navtop" style="display:none"></div>
-                <div id="stnNavBot" class="stn-navbot" style="display:none"></div>
-            </div>
-            <div id="stnRoute" class="stn-route" style="display:none"></div>
-            <div id="stnGrid" class="stn-grid"></div>
-        </div>
-    `;
+    return window.madStationsPage();   // map, list and one station (driver-stations-r9.js)
 }
 
 function getAboutPage() {

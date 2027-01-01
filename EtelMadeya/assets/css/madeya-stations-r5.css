@@ -1,0 +1,48 @@
+/* Etel-Madeya Stations (pictures M3, M4): map on top, list under it, one station */
+.m-app.m-stn .m-top{display:none}
+.m-app .s-mapbox{position:relative}
+.m-app .s-mapbox .stn-mapwrap{margin:0;z-index:1;isolation:isolate}
+.m-app .s-mapbox .stn-mapwrap:not(.on) .stn-map{height:min(56vh,480px)!important;border:0;border-radius:0;box-shadow:none;margin:0}
+.s-over{position:absolute;left:0;right:0;top:0;z-index:2;max-width:608px;margin:0 auto;padding:10px 12px;pointer-events:none}
+.s-over>*{pointer-events:auto}
+.s-search{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 6px 0 14px;border-radius:16px;background:var(--m-s);box-shadow:0 4px 14px rgba(6,18,48,.18)}
+.m-app .s-search input{flex:1;min-width:0;height:44px;border:0!important;background:none!important;color:var(--m-t)!important;font-size:16px!important;box-shadow:none!important;outline:0}
+.m-app .s-search select{flex:none;max-width:45%;height:44px;border:0;border-radius:10px;background:var(--m-s2);color:var(--m-t);font-size:14px;font-weight:700;padding:0 6px}
+.s-search:focus-within{outline:3px solid var(--m-gold)}
+.s-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.m-app .s-chips button{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--m-s);color:var(--m-t);font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(6,18,48,.18);cursor:pointer}
+.m-app .s-chips button[aria-pressed=true]{background:#0B1B45;color:#fff;box-shadow:0 0 0 2px var(--m-gold)}
+.s-page .h-head small{font-size:13px;color:var(--m-t2);text-align:right}
+.s-page .h-head{margin:14px 4px 10px}
+.h-stn.shut{opacity:.75}
+.mad-pin{display:flex;align-items:center;justify-content:center;width:52px;height:30px;border:3px solid #fff;border-radius:18px;color:#fff;font:700 15px/1 var(--m-font);box-shadow:0 4px 10px rgba(6,18,48,.35)}
+.mad-pin.ok{background:#0F7552}.mad-pin.short{background:#8A6100}.mad-pin.out{background:#B3261E}.mad-pin.none{background:#0B1B45}.mad-pin.closed{background:#6B7591}
+.mad-pin.sel{outline:3px solid #F6C22B}
+.m-app .leaflet-control-attribution{font-size:13px}
+.m-app .stn-route{margin:12px 0 0}
+.m-app .stn-route-in{background:var(--m-s);border:1px solid var(--m-b);color:var(--m-t)}
+.m-app .stn-route .stn-btn{min-height:44px;border:0;border-radius:14px;background:#0B1B45;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.m-app .stn-route .stn-btn.ghost{background:var(--m-s2);color:var(--m-t)}
+.m-app .stn-navbot .stn-btn{min-height:44px;border-radius:14px;font-size:15px;font-weight:700;border:1.5px solid #c9c3a8;background:#fff;color:#061230}
+.m-app .stn-navbot .stn-end{background:#B3261E;border-color:#B3261E;color:#fff}
+
+/* one station */
+.o-top{padding:10px 16px 34px;color:#fff;border-radius:0 0 28px 28px;background:radial-gradient(420px 260px at 85% 10%,#1D4596 0,transparent 70%),linear-gradient(160deg,#0B1B45,#061230)}
+.o-top>*{max-width:608px;margin-left:auto;margin-right:auto}
+.m-app .o-top h1{margin-top:10px;margin-bottom:2px;font-size:26px;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+.o-top p{margin-top:0;margin-bottom:0;font-size:14px;color:#C6D0E6}
+.o-state{display:inline-flex;align-items:center;min-height:28px;padding:2px 11px;border-radius:14px;background:#17322B;color:#4CC796;font-size:13px;font-weight:700;text-align:right}
+.o-state.o-closed{background:#3A1D1F;color:#FF9A92}
+#stnOne .m-page{position:relative;margin-top:-22px}
+.o-kpis{display:flex;gap:10px}
+.o-kpis div{flex:1;min-width:0;background:var(--m-s2);border-radius:14px;padding:11px 12px}
+.o-kpis b{display:block;font-size:24px;line-height:1.2}
+.o-kpis span{display:block;font-size:13px;color:var(--m-t2)}
+.o-fuel.ok svg{color:var(--m-ok)}.o-fuel.bad svg,.o-fuel.bad b{color:var(--m-bad)}
+.o-fuel small{font-size:13px;color:var(--m-t2)}
+.m-app .o-fuel p{margin-top:8px;font-size:14px;color:var(--m-t2)}
+.o-type{margin-top:12px}
+.o-type .veh-pic{width:50px}
+.o-tn{width:88px;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.o-bar{flex:1;height:10px;border-radius:5px;background:var(--m-s2);overflow:hidden}
+.o-bar i{display:block;height:100%;border-radius:5px;background:#3E74D8}
