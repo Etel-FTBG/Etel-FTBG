@@ -161,16 +161,14 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
           {ready && road && road.length > 1 ? <Polyline key="road" coordinates={road.map(point)} strokeColor={p.blue} strokeWidth={7} /> : null}
           {ready ? pins?.map((pin) => <Marker key={pin.key} coordinate={point(pin.at)} title={pin.title} pinColor={pin.color} />) : null}
           {ready && current && vehicle ? (
-            <Marker coordinate={point(current)} anchor={{ x: 0.5, y: 0.5 }} flat tracksViewChanges={!vehicleDrawn}>
-              <View style={styles.vehicle}>
-                <Image
-                  source={vehicle}
-                  resizeMode="contain"
-                  style={{ width: 42, height: 42, transform: [{ rotate: `${current.heading ?? 0}deg` }] }}
-                  accessibilityLabel={t('Your vehicle')}
-                  onLoad={() => setTimeout(() => setVehicleDrawn(true), 500)}
-                />
-              </View>
+            <Marker coordinate={point(current)} anchor={{ x: 0.5, y: 0.7 }} tracksViewChanges={!vehicleDrawn} zIndex={5}>
+              <Image
+                source={vehicle}
+                style={styles.car}
+                resizeMode="contain"
+                accessibilityLabel={t('Your vehicle')}
+                onLoad={() => setTimeout(() => setVehicleDrawn(true), 500)}
+              />
             </Marker>
           ) : null}
         </MapView>
@@ -185,17 +183,7 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
 }
 
 const styles = StyleSheet.create({
-  vehicle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 4,
-  },
+  car: { width: 64, height: 48 },
   mapNote: {
     position: 'absolute',
     top: 120,
