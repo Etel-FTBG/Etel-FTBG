@@ -1,0 +1,34 @@
+/* "Sell on ETEL" (sell.html, sell.etel.et): navy base, gold = main button, blue = steps, green = checks. No gradient, no glow. */
+*{box-sizing:border-box}
+body{margin:0;background:#0b1330;color:#f2f4fa;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Ethiopic",sans-serif}
+a{color:#8db4ff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 18px}
+.brand{display:flex;align-items:center;gap:10px;color:#f2f4fa;text-decoration:none;font-weight:800}
+.brand b{color:#f4c430}
+.brand img{border-radius:50%}
+.top nav{display:flex;align-items:center;gap:14px}
+#lang{background:none;border:1px solid #2b376b;border-radius:10px;color:#f2f4fa;font:inherit;padding:6px 12px;cursor:pointer}
+main{max-width:960px;margin:0 auto;padding:0 18px 48px}
+.hero{padding:36px 0 20px;text-align:center}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.2;margin:0 0 12px}
+h2{font-size:22px;margin:36px 0 14px}
+.hero p{color:#b9c2da;font-size:18px;margin:0 auto 22px;max-width:520px}
+.btn{display:block;max-width:360px;margin:0 auto 12px;padding:15px 20px;border-radius:14px;background:#f4c430;color:#161000;font-weight:800;text-align:center;text-decoration:none}
+.btn.ghost{background:none;border:1px solid #2b376b;color:#f2f4fa;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.chips li{background:#17214a;border:1px solid #2b376b;border-radius:999px;padding:7px 14px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:n;display:grid;gap:10px}
+.steps li{counter-increment:n;position:relative;background:#17214a;border:1px solid #2b376b;border-radius:16px;padding:14px 14px 14px 62px}
+.steps li::before{content:counter(n);position:absolute;left:14px;top:16px;width:34px;height:34px;border-radius:50%;background:#1f5fd0;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps b,.grid b{display:block}
+.steps span,.grid span{color:#b9c2da;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.grid div{background:#17214a;border:1px solid #2b376b;border-radius:16px;padding:14px}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:9px 0 9px 30px;position:relative;border-bottom:1px solid #1e2a58}
+.list li::before{content:"\2713";position:absolute;left:4px;color:#3ad08a;font-weight:800}
+details{background:#17214a;border:1px solid #2b376b;border-radius:14px;padding:12px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+details p{color:#b9c2da;margin:10px 0 0}
+.end{padding-top:28px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
