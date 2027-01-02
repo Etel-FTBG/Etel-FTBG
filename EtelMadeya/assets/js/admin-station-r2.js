@@ -40,6 +40,7 @@
       var cards = document.querySelectorAll('#stationPicker .station-card'); for (var i = 0; i < cards.length; i++) cards[i].classList.remove('on');
     });
   }
+  window.madOpenStation = openStation;
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.station-card[data-open]'); if (c) { openStation(c.getAttribute('data-open')); return; }
     if (e.target.id === 'stationClose') closeStation();

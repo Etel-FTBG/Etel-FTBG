@@ -106,74 +106,8 @@ try {
         
         case 'get_dashboard_stats':
             requireAdminAuth();
-            
-            $stats = [
-                'controllers' => db()->count('controllers', 'is_active = 1'),
-                'total_queued' => db()->count('queue', 'status = ?', ['queued']),
-                'served_today' => db()->count('report', 'report_date = ?', [date('Y-m-d')]),
-                'vehicle_types' => db()->count('vehicle_types', 'is_active = 1')
-            ];
-            
-            // Recent activity
-            $activity = db()->fetchAll(
-                "SELECT al.*, au.username, au.full_name 
-                 FROM activity_log al
-                 JOIN admin_users au ON al.admin_id = au.id
-                 ORDER BY al.created_at DESC LIMIT 10"
-            );
-            
-            // Controller status
-            $controllers = db()->fetchAll(
-                "SELECT c.*, 
-                        (SELECT COUNT(*) FROM queue WHERE controller_id = c.id AND status = 'queued') as queued_count
-                 FROM controllers c
-                 WHERE c.is_active = 1
-                 ORDER BY c.station_name"
-            );
-            
-            $stationLit = madeyaStationLiters(date('Y-m-d'));
-            foreach ($controllers as &$cRow) {
-                $sl = $stationLit[(int)$cRow['id']] ?? ['served' => 0, 'liters' => 0, 'avg' => 0, 'queue_liters' => 0];
-                $cRow['fuel'] = madeyaFuelStatus((int)$cRow['id']);
-                $cRow['served_today'] = $sl['served']; $cRow['est_liters'] = $sl['liters']; $cRow['avg_liters'] = $sl['avg']; $cRow['queue_liters'] = $sl['queue_liters'];
-            }
-            unset($cRow);
-            $stats['liters'] = madeyaLiterStats(null, date('Y-m-d'));
-            jsonResponse([
-                'success' => true,
-                'stats' => $stats,
-                'activity' => $activity,
-                'controllers' => $controllers
-            ]);
-            break;
-
-        case 'get_served_trend':
-            requireAdminAuth();
-
-            $days = db()->fetchAll(
-                "SELECT report_date, COUNT(*) served
-                 FROM report
-                 WHERE report_date >= DATE_SUB(CURDATE(), INTERVAL 13 DAY)
-                 GROUP BY report_date
-                 ORDER BY report_date ASC"
-            );
-
-            jsonResponse(['success' => true, 'trend' => $days]);
-            break;
-
-        case 'get_fuel_snapshot':
-            requireAdminAuth();
-
-            $rows = db()->fetchAll(
-                "SELECT fuel_type,
-                        SUM(current_stock_liters) stock_liters,
-                        SUM(allocated_quota_liters) quota_liters,
-                        SUM(used_today_liters) used_today_liters
-                 FROM fuel_stock
-                 GROUP BY fuel_type"
-            );
-
-            jsonResponse(['success' => true, 'fuel' => $rows]);
+            require_once __DIR__ . '/../includes/admin_overview.php';
+            jsonResponse(madeyaAdminOverview());
             break;
 
         // ─── CONTROLLERS ────────────────────────────────────────────
@@ -196,6 +130,7 @@ try {
             }
             foreach ($controllers as &$c) {
                 $c['vehicle_type_ids'] = $byController[(int)$c['id']] ?? [];
+                unset($c['password']);
             }
             unset($c);
 
