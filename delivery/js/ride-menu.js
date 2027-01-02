@@ -49,6 +49,7 @@ function iconFor(r) {
   var oc = String(r.getAttribute('onclick') || ''), id = r.id || '';
   if (/switchRideTab\('history'\)/.test(oc)) return 'history'; if (/openRideFavorites/.test(oc)) return 'star'; if (/openRideMessages/.test(oc)) return 'message';
   if (r.hasAttribute('data-etel-2fa-open')) return 'shield'; if (r.hasAttribute('data-etel-paysec-open')) return 'lock'; if (r.hasAttribute('data-etel-printer-open')) return 'receipt';
+  if (r.hasAttribute('data-etelai-open')) return 'message';
   if (r.hasAttribute('data-etel-display-open')) return 'eye'; if (/etelBecomeDriver/.test(oc)) return 'car'; if (id === 'r0-apps') return 'grid'; if (id === 'r0-refresh') return 'refresh';
   if (id === 'r0-theme') return 'moon'; if (/etelForceClear/.test(oc)) return 'refresh'; if (r.hasAttribute('data-etel-apk')) return 'download';
   return 'more';

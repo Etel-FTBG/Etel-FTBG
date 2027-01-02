@@ -65,6 +65,7 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
 <script>window.ETEL_NO_HELP_FAB = true; window.ETEL_NO_APPS = true;   /* both are rows in Account, nothing floats over the page */</script>
 <script src="/delivery/js/etel-help-fab.js" data-app="madeya" defer></script>
 <script src="/delivery/js/etel-apps.js?v=3" data-app="madeya" defer></script>
+<script src="/EtelAi/etel-ai-widget.js?v=3" data-project="madeya" data-fab="off" defer></script>
 <script src="/delivery/js/etel-langs.js?v=13" data-old="#langBtn"></script><script>document.addEventListener("DOMContentLoaded",function(){try{if(localStorage.getItem("etel_lang")==="am"&&typeof currentLang!=="undefined"&&currentLang==="en"&&document.getElementById("langBtn"))toggleLang();}catch(e){}});</script>
 </body>
 </html>

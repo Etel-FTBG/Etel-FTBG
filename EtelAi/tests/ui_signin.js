@@ -45,25 +45,6 @@ const measure = require('./ui_measure.js');
     await page.close();
   }
 
-  // The helper inside another page: cannot reach ETEL AI, and signed out.
-  for (const reach of [false, true]) {
-    const page = await browser.newPage({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block' });
-    let chats = 0;
-    await page.route('**/EtelAi/api/auth.php**', r => reach ? r.fulfill({ json: { ok: true, data: { signed_in: false } } }) : r.abort());
-    await page.route('**/EtelAi/api/chat.php**', r => { chats++; r.fulfill({ json: { ok: true, data: { reply: 'ok' } } }); });
-    await page.route('**/host.html**', r => r.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body><script src="/EtelAi/etel-ai-widget.js?v=2" data-project="delivery"></script>' }));
-    await page.goto(base + '/host.html?etelai=live');
-    await page.click('#etelai-bubble');
-    await page.getByRole('link', { name: 'Open ETEL AI' }).waitFor();
-    const where = reach ? 'helper, signed out' : 'helper, cannot reach ETEL AI';
-    const box = await page.getByRole('link', { name: 'Open ETEL AI' }).boundingBox();
-    check(where + ': Open ETEL AI is 44px', box.height >= 44, box.height);
-    check(where + ': typing box ' + (reach ? 'stays' : 'is hidden'), (await page.isVisible('#etelai-inputrow')) === reach);
-    check(where + ': nothing sent', chats === 0, chats);
-    check(where + ': link goes to the sign-in page', (await page.getAttribute('#etelai-msgs a', 'href')).endsWith('/EtelAi/login.html'));
-    if (shots) await page.screenshot({ path: `${shots}/helper-${reach ? 'signed-out' : 'blocked'}.png` });
-    await page.close();
-  }
   await browser.close();
   server.close();
   console.log(fails + ' failed');

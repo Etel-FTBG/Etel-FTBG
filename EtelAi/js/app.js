@@ -4,6 +4,18 @@
   var el = UI.el, icon = UI.icon;
   var main, statusText, sideList, rightNow;
 
+  /* Opened by the small helper inside another app: ?embed=1&from=gebeya. */
+  var PLACES = { delivery: 'ETEL Delivery', ride: 'ETEL Ride', gebeya: 'EtelGebeya', madeya: 'Etel-Madeya', 'etel-group': 'Etel Group', 'etel-id': 'EtelID' };
+  var params = new URLSearchParams(location.search);
+  var from = PLACES[params.get('from')] ? params.get('from') : '';
+  var embed = params.get('embed') === '1' && window.parent !== window;
+  if (from) window.ETEL_FROM = from;
+  if (embed) {
+    document.documentElement.classList.add('embed');
+    document.head.appendChild(el('base', { target: '_top' }));   // a link on a card leaves the sheet
+  }
+  function tell(what) { if (embed) window.parent.postMessage({ etelai: what }, '*'); }
+
   var APPS = [
     ['ride', 'car', 'ETEL Ride', '/delivery/ride/'], ['delivery', 'package', 'ETEL Delivery', '/delivery/customer.html'],
     ['gebeya', 'store', 'EtelGebeya', '/EtelGebeya/'], ['madeya', 'flame', 'Etel-Madeya', '/Etel-Madeya/'],
@@ -137,7 +149,7 @@
 
   function status() {
     var on = navigator.onLine !== false;
-    statusText.textContent = on ? t('Ready to help') : t('No signal');
+    statusText.textContent = !on ? t('No signal') : (from ? t('Helping you in') + ' ' + PLACES[from] : t('Ready to help'));
     statusText.parentNode.classList.toggle('off', !on);
   }
 
@@ -159,7 +171,8 @@
       el('div', { class: 'title' }, el('b', null, 'ETEL AI'), el('small', null, el('i', { class: 'live' }), statusText)),
       el('span', { class: 'del-lang-switch', hidden: true }),
       el('button', { type: 'button', id: 'history', class: 'round', 'aria-label': t('History'), onclick: historySheet }, icon('history')),
-      el('button', { type: 'button', id: 'menu', class: 'round', 'aria-label': t('Menu'), onclick: menuSheet }, icon('menu')));
+      el('button', { type: 'button', id: 'menu', class: 'round', 'aria-label': t('Menu'), onclick: menuSheet }, icon('menu')),
+      embed ? el('button', { type: 'button', id: 'embed-close', class: 'round', 'aria-label': t('Close'), onclick: function () { tell('close'); } }, icon('x')) : null);
     main = el('main', null, Chat.thread());
     app.appendChild(side);
     app.appendChild(el('div', { class: 'middle' }, bar, main, Chat.composer()));
@@ -179,6 +192,7 @@
 
   UI.whoAmI().then(function (r) {
     draw();
+    tell('ready');
     if (r.offline) Chat.problem(r.error, [[t('Try again'), function () { location.reload(); }]]);
   });
 })();

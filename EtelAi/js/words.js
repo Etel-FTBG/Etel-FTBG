@@ -63,6 +63,7 @@
     'Messages you sent to Etel Help stay with the Help team.': 'ወደ Etel Help የላኩት መልእክት ከእርዳታ ቡድኑ ጋር ይቀራል።',
     'Delete all chats and memory? This cannot be undone.': 'ሁሉንም ውይይት እና ትውስታ ይሰርዙ? መመለስ አይቻልም።',
     'Delete all chats and memory': 'ሁሉንም ውይይት እና ትውስታ ሰርዝ',
+    'Helping you in': 'አሁን የሚረዳዎት በ',
     'Looking for a driver': 'ሹፌር እየፈለግን ነው',
     'Your driver is coming': 'ሹፌርዎ እየመጣ ነው',
     'You are on the trip': 'በጉዞ ላይ ነዎት',
