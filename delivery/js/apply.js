@@ -12,7 +12,7 @@ var AM = { 'Work with ETEL': 'ከETEL ጋር ይስሩ', 'Choose the work. An ET
   'Add anything still missing in the Courier app.': 'የጎደለውን በCourier መተግበሪያ ያስገቡ።', 'You are a driver': 'እርስዎ ሹፌር ነዎት', 'For deliveries, ask inside the Driver app.': 'ለማድረስ ስራ በDriver መተግበሪያ ውስጥ ይጠይቁ።',
   'This account can not apply. Ask the ETEL office.': 'በዚህ መለያ ማመልከት አይቻልም። የETEL ቢሮን ይጠይቁ።', 'Could not reach the server. Try again.': 'ሰርቨሩን ማግኘት አልተቻለም። እንደገና ይሞክሩ።', 'Choose how you travel.': 'በምን እንደሚጓዙ ይምረጡ።', 'Enter your plate number.': 'የታርጋ ቁጥርዎን ያስገቡ።' };
 AM['Sign in first'] = 'መጀመሪያ ይግቡ';
-AM['To apply as a courier or driver, sign in with your Etel-ID. We bring you back here.'] = 'ተላላኪ ወይም ሹፌር ለመሆን ለማመልከት በEtel-IDዎ ይግቡ። ወደዚህ ገጽ እንመልስዎታለን።';
+AM['To apply, sign in with your Etel-ID. We bring you back here.'] = 'ለማመልከት በEtel-IDዎ ይግቡ። ወደዚህ ገጽ እንመልስዎታለን።';
 AM['Sign in with Etel-ID'] = 'በEtel-ID ይግቡ';
 AM['I do not have an Etel-ID yet'] = 'Etel-ID ገና የለኝም';
 AM['Business'] = 'ንግድ';
@@ -120,12 +120,18 @@ function choose() {
 function signIn() {
   var go = el('a', { 'class': 'gold', href: 'login.html', id: 'wa-signin', text: T('Sign in with Etel-ID') });
   go.addEventListener('click', function () { try { sessionStorage.setItem('etel_want_apply', '1'); } catch (e) { } });
-  show(head('Sign in first', 'To apply as a courier or driver, sign in with your Etel-ID. We bring you back here.')
+  show(head('Sign in first', 'To apply, sign in with your Etel-ID. We bring you back here.')
     .concat([go, el('p', {}, []), el('a', { 'class': 'back', href: 'login.html?mode=register', text: T('I do not have an Etel-ID yet') })]));
 }
+/* sell.etel.et sends apply.html?job=business. It is kept for this tab, so it survives the trip through the sign-in page. */
+function wantsShop() {
+  var asked = /[?&]job=business(&|$)/.test(location.search);
+  try { if (asked) sessionStorage.setItem('etel_want_shop', '1'); return asked || sessionStorage.getItem('etel_want_shop') === '1'; } catch (e) { return asked; }
+}
 function start() {
-    if (!Auth.isLoggedIn()) { signIn(); return; }
-  try { sessionStorage.removeItem('etel_want_apply'); } catch (e) { }
+    if (!Auth.isLoggedIn()) { wantsShop(); signIn(); return; }
+  var shop = wantsShop();
+  try { sessionStorage.removeItem('etel_want_apply'); sessionStorage.removeItem('etel_want_shop'); } catch (e) { }
   api('work_apply_status', {}).then(function (r) {
     if (!r || !r.success) { show(head('Work with ETEL', (r && r.message) || 'Could not reach the server. Try again.')); return; }
     var s = r.data;
@@ -133,6 +139,7 @@ function start() {
     else if (s.role === 'driver') done('You are a driver', 'For deliveries, ask inside the Driver app.', 'driver/', 'Open ETEL Driver');
     else if (s.role === 'service_giver') done(s.state === 'approved' ? 'You have a business' : 'Waiting for approval', s.state === 'approved' ? '' : 'Meanwhile add your papers, menu and hours in the business app.', 'servicegiver.html', 'Open ETEL Business');
     else if (s.role !== 'customer') show(head('Work with ETEL', 'This account can not apply. Ask the ETEL office.'));
+    else if (shop) businessForm();
     else choose();
   }, function () { show(head('Work with ETEL', 'Could not reach the server. Try again.')); });
 }

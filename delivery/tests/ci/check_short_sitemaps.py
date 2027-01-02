@@ -14,6 +14,7 @@ FILES = {
     'delivery.etel.et': {'/customer': 'delivery/customer.html', '/index': 'delivery/index.html', '/install': 'delivery/install.html', '/terms': 'delivery/terms.html', '/privacy': 'delivery/privacy.html'},
     'pay.etel.et': {'/': 'Etel.Pay/wallet/login.html'},
     'gas.etel.et': {'/': 'EtelMadeya/index.php'},
+    'sell.etel.et': {'/': 'delivery/sell.html'},
 }
 for host, pages in FILES.items():
     sm = php('sitemap.php', host); rb = php('robots.php', host)

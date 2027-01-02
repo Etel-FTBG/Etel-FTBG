@@ -19,6 +19,11 @@ return array(
         'pages'    => array( '/' ),
         'disallow' => array( '/api/', '/Etel-Madeya/api/', '/admin', '/controller.php' ),
     ),
+    /* sell.etel.et: "Sell on ETEL", the public page for restaurants and shops (delivery/sell.html). docs/ETET_SELL.md. */
+    'sell.etel.et' => array(
+        'pages'    => array( '/' ),
+        'disallow' => array( '/api/', '/delivery/api/', '/admin', '/driver/', '/courier/', '/agent/', '/uploads/', '/login', '/apply', '/servicegiver' ),
+    ),
     /* 20 Dec 2026: sign-in names for staff and apps. Nobody should find them in a search: robots.txt says Disallow: / and there is no sitemap.
      * docs/ETET_NAMES5.md. */
     'driver.etel.et' => array( 'private' => true, 'pages' => array(), 'disallow' => array( '/' ) ),
