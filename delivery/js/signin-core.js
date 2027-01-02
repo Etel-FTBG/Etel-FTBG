@@ -335,6 +335,11 @@ async function doEtelIdLogin() {
       res = await api(action, eidBody);
     }
     if (btn) { btn.disabled = false; btn.textContent = siBtnLabel('signin_btn', 'Sign in'); }
+    /* A shop that registered itself (sell.etel.et) has no Etel-ID: its phone and password are tried next. Only a business account is accepted here. */
+    if (!res.success && /^\+?[0-9]{9,13}$/.test(eidBody.identifier)) {
+      var shop = await api('sg_login', { phone: eidBody.identifier, password: pw });
+      if (shop && shop.success && shop.data.user && shop.data.user.role === 'service_giver') { Auth.save(shop.data); location.href = 'servicegiver.html'; return; }
+    }
     if (!res.success) { siShowProblem(res); return; }
     Auth.save(res.data);
     var u  = Auth.getUser();

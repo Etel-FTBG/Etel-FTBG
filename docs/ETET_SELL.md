@@ -2,7 +2,9 @@
 
 Goal (Dagi): like other delivery companies, a separate address where a business joins. `https://sell.etel.et/` shows the page and the address stays `sell.etel.et`.
 
-The page (`delivery/sell.html`) is new. The rest already existed: "Register your business" opens `apply.html?job=business` (sign in with Etel-ID, business name, kind, area). The business is "pending" and hidden from customers until an admin presses Verify in Admin > Service givers. The owner adds papers, menu and hours in the business app (`servicegiver.html`).
+"Register your business" opens `apply.html?job=business`. A new shop registers itself there (name, phone, password, business name, kind, area): no Etel-ID needed. It is "pending" and hidden from customers until an admin presses Verify in Admin > Service givers. The owner can add papers, menu and hours meanwhile, and signs in later with phone and password. A signed-in customer still applies with their Etel-ID. A phone number that already has an account is refused.
+
+The phone number is not checked by SMS: look at it before you press Verify.
 
 ## Files
 - `delivery/sell.html`, `delivery/css/sell.css`, `delivery/js/sell.js` (new)
@@ -42,7 +44,8 @@ RewriteRule ^(.+/)$ /delivery/$1 [L]
 ## Test
 - `https://sell.etel.et/` shows "Sell your food and goods on ETEL" and the address stays.
 - The button top right changes English and Amharic.
-- "Register your business" > sign in with a customer Etel-ID > the business form opens.
+- "Register your business" > fill the form with a NEW phone number > "Waiting for approval". Admin > Service givers shows it as "Waiting verification".
+- Sign out, then sign in with that phone and password: the business app opens.
 - "I already have a shop: sign in" opens sign in; a shop owner reaches the business app.
 - `https://sell.etel.et/robots.txt` ends with `Sitemap: https://sell.etel.et/sitemap.xml`.
 - `https://delivery.etel.et/` and `https://etel.et/` are unchanged.

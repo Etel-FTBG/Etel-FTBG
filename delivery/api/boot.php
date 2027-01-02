@@ -192,7 +192,7 @@ define('ETEL_WRITE_ACTIONS', array(
     'admin_notifications_mark',
     'admin_staff_demo_create','admin_staff_demo_reset_password','admin_staff_test_period_set','admin_staff_demo_end','admin_staff_add','admin_staff_set_role','admin_staff_set_status','admin_staff_remove',
     'admin_create_user','admin_register_person','admin_register_driver','admin_register_courier','admin_add_item','admin_update_item','admin_delete_item',
-    'admin_toggle_item','admin_create_service_giver','admin_sg_update_owner','admin_sg_claim_invite','admin_sg_set_hours','admin_sg_doc_review','sg_doc_submit','sg_claim_complete','admin_verify_service_giver',
+    'admin_toggle_item','admin_create_service_giver','admin_sg_update_owner','admin_sg_claim_invite','admin_sg_set_hours','admin_sg_doc_review','sg_doc_submit','sg_claim_complete','sg_self_register','admin_verify_service_giver',
     'admin_suspend_service_giver','admin_sg_set_business_tools','sg_pos_sync','sg_update_order_status','sg_complete_order',
     'sg_add_item','sg_update_item','sg_delete_item','sg_catalog_add','sg_catalog_import','admin_catalog_copy','admin_catalog_import','admin_items_import','admin_item_extras_save','courier_accept_offer','courier_decline_offer','admin_save_courier_offers','admin_catalog_save','admin_catalog_delete','admin_purge_cache',
     'admin_update_courier',
@@ -1955,6 +1955,9 @@ switch ($action) {
         break;
     case 'sg_golive': case 'sg_docs_list': case 'sg_doc_submit': case 'admin_sg_doc_review':
         require __DIR__ . '/controllers/SgDocsController.php';
+        break;
+    case 'sg_self_register':
+        require __DIR__ . '/controllers/SgSelfRegisterController.php';
         break;
     case 'work_apply_status': case 'work_apply_courier': case 'work_apply_business':
         require __DIR__ . '/controllers/WorkApplyController.php';

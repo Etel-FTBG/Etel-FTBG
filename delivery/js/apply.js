@@ -42,6 +42,21 @@ AM['Other'] = 'ሌላ';
 AM['You have a business'] = 'የንግድ መለያ አለዎት';
 AM['Meanwhile add your papers, menu and hours in the business app.'] = 'እስከዚያ ሰነዶችዎን፣ ሜኑዎን እና ሰዓትዎን በንግድ መተግበሪያው ያስገቡ።';
 AM['Open ETEL Business'] = 'ETEL Business ክፈት';
+AM['Register your business'] = 'ንግድዎን ይመዝግቡ';
+AM['You are signed in with another account. This makes a new account for the shop owner, with a new phone number.'] = 'በሌላ መለያ ገብተዋል። ይህ ለሱቁ ባለቤት በአዲስ ስልክ ቁጥር አዲስ መለያ ይፈጥራል።';
+AM['No account needed. Customers see your shop only after ETEL approves it.'] = 'መለያ አያስፈልግም። ደንበኞች ሱቅዎን የሚያዩት ETEL ከፈቀደ በኋላ ነው።';
+AM['Your name'] = 'ስምዎ';
+AM['Phone number'] = 'ስልክ ቁጥር';
+AM['Password'] = 'የይለፍ ቃል';
+AM['Password again'] = 'የይለፍ ቃል በድጋሚ';
+AM['Enter your name.'] = 'ስምዎን ያስገቡ።';
+AM['Enter your phone number.'] = 'ስልክ ቁጥርዎን ያስገቡ።';
+AM['Password: 8 characters or more.'] = 'የይለፍ ቃል፦ 8 ፊደል ወይም ከዚያ በላይ።';
+AM['The two passwords are not the same.'] = 'ሁለቱ የይለፍ ቃሎች አይመሳሰሉም።';
+AM['I have an Etel-ID: sign in'] = 'Etel-ID አለኝ፦ ግባ';
+AM['Already registered? Sign in'] = 'ተመዝግበዋል? ይግቡ';
+AM['We got your registration. ETEL will check it. Meanwhile add your papers, menu and hours.'] = 'ምዝገባዎ ደርሶናል። ETEL ይመረምረዋል። እስከዚያ ሰነዶችዎን፣ ሜኑዎን እና ሰዓትዎን ያስገቡ።';
+AM['Registered. The owner signs in with this phone number and password.'] = 'ተመዝግቧል። ባለቤቱ በዚህ ስልክ ቁጥር እና የይለፍ ቃል ይገባል።';
 var VEH = [['motorcycle', 'Motorcycle'], ['bicycle', 'Bicycle'], ['bajaj', 'Bajaj'], ['car', 'Car'], ['qute', 'Qute'], ['minibus', 'Minibus'], ['ev_car', 'EV Bajaj']];
 var box = document.getElementById('wa');
 function T(s) { var am = false; try { am = localStorage.getItem('etel_lang') === 'am'; } catch (e) { } return am && AM[s] ? AM[s] : s; }
@@ -76,7 +91,13 @@ function courierForm() {
 }
 var TYPES = [['restaurant', 'Restaurant'], ['cafe', 'Cafe'], ['fastfood', 'Fast food'], ['grocery', 'Grocery'], ['pharmacy', 'Pharmacy'], ['laundry', 'Laundry'], ['electronics', 'Electronics'], ['retail', 'Shop'], ['delivery', 'Delivery company'], ['custom', 'Other']];
 function options(list) { return [el('option', { value: '', text: T('Choose') })].concat(list.map(function (v) { return el('option', { value: v[0], text: T(v[1]) }); })); }
-function businessForm() {
+/* owner: a shop that registers itself (no account yet, or signed in with an account that can not apply). */
+function businessForm(owner) {
+  var signedIn = Auth.isLoggedIn();
+  var me = el('input', { id: 'wa-name', maxlength: '120', autocomplete: 'name' });
+  var phone = el('input', { id: 'wa-phone', type: 'tel', maxlength: '16', autocomplete: 'tel' });
+  var pw = el('input', { id: 'wa-pw', type: 'password', maxlength: '100', autocomplete: 'new-password' });
+  var pw2 = el('input', { id: 'wa-pw2', type: 'password', maxlength: '100', autocomplete: 'new-password' });
   var name = el('input', { id: 'wa-biz', maxlength: '120', autocomplete: 'organization' });
   var type = el('select', { id: 'wa-type' }, options(TYPES));
   var zones = (window.ETEL || (typeof ETEL !== 'undefined' ? ETEL : {})).zones || [];
@@ -90,14 +111,41 @@ function businessForm() {
   var err = el('p', { 'class': 'err', role: 'status' });
   var send = el('button', { type: 'button', 'class': 'gold', id: 'wa-send', text: T('Send application') });
   var back = el('button', { type: 'button', 'class': 'back', text: T('Back') });
-  back.addEventListener('click', choose);
+  back.addEventListener('click', function () { if (owner) location.href = 'sell'; else choose(); });
   send.addEventListener('click', function () {
+    if (owner) {
+      var miss = me.value.trim().length < 2 ? 'Enter your name.' : phone.value.replace(/\D/g, '').length < 9 ? 'Enter your phone number.' : pw.value.length < 8 ? 'Password: 8 characters or more.' : pw.value !== pw2.value ? 'The two passwords are not the same.' : '';
+      if (miss) { err.textContent = T(miss); return; }
+    }
     var need = name.value.trim().length < 2 ? 'Enter the business name.' : !type.value ? 'Choose the kind of business.' : !zone.value ? 'Choose your area.' : '';
     if (need) { err.textContent = T(need); return; }
-    apply('work_apply_business', { business_name: name.value.trim(), service_type: type.value, zone: zone.value, address: addr.value.trim(), lat: at ? at.latitude : '', lng: at ? at.longitude : '' }, 'service_giver', 'servicegiver.html', send, err);
+    var shop = { business_name: name.value.trim(), service_type: type.value, zone: zone.value, address: addr.value.trim(), lat: at ? at.latitude : '', lng: at ? at.longitude : '' };
+    if (!owner) { apply('work_apply_business', shop, 'service_giver', 'servicegiver.html', send, err); return; }
+    shop.name = me.value.trim(); shop.phone = phone.value.trim(); shop.password = pw.value;
+    send.disabled = true; err.textContent = '';
+    api('sg_self_register', shop).then(function (r) {
+      send.disabled = false;
+      if (!r || !r.success) { err.textContent = (r && r.message) || T('Could not reach the server. Try again.'); return; }
+      registered(r.data, signedIn);
+    }, function () { send.disabled = false; err.textContent = T('Could not reach the server. Try again.'); });
   });
-  show([back].concat(head('Business', 'Your name and phone come from your Etel-ID. Customers see your shop only after ETEL verifies it.'),
-    [el('label', { text: T('Business name') }, [name]), el('label', { text: T('Kind of business') }, [type]), el('label', { text: T('Area') }, [zone]), el('label', { text: T('Where is it? (optional)') }, [addr]), pin, send, err]));
+  var top = owner ? head('Register your business', signedIn ? 'You are signed in with another account. This makes a new account for the shop owner, with a new phone number.' : 'No account needed. Customers see your shop only after ETEL approves it.')
+    : head('Business', 'Your name and phone come from your Etel-ID. Customers see your shop only after ETEL verifies it.');
+  var who = owner ? [el('label', { text: T('Your name') }, [me]), el('label', { text: T('Phone number') }, [phone]), el('label', { text: T('Password') }, [pw]), el('label', { text: T('Password again') }, [pw2])] : [];
+  var more = owner && !signedIn ? [el('p', {}, []), etelIdLink(), el('p', {}, []), el('a', { 'class': 'back', href: 'login.html?role=service_giver', text: T('Already registered? Sign in') })] : [];
+  show([back].concat(top, who,
+    [el('label', { text: T('Business name') }, [name]), el('label', { text: T('Kind of business') }, [type]), el('label', { text: T('Area') }, [zone]), el('label', { text: T('Where is it? (optional)') }, [addr]), pin, send, err], more));
+}
+function etelIdLink() {
+  var a = el('a', { 'class': 'back', href: 'login.html', id: 'wa-etelid', text: T('I have an Etel-ID: sign in') });
+  a.addEventListener('click', function () { try { sessionStorage.setItem('etel_want_apply', '1'); } catch (e) { } });
+  return a;
+}
+/* The new owner is signed in, unless someone else (an admin, a driver) was already signed in on this device. */
+function registered(data, signedIn) {
+  try { sessionStorage.removeItem('etel_want_shop'); } catch (e) { }
+  if (!signedIn) { Auth.save(data); done('Waiting for approval', 'We got your registration. ETEL will check it. Meanwhile add your papers, menu and hours.', 'servicegiver.html', 'Open ETEL Business'); return; }
+  show(head('Waiting for approval', 'Registered. The owner signs in with this phone number and password.').concat([el('p', { text: data.user.phone })]));
 }
 function apply(action, body, role, next, send, err) {
   send.disabled = true; err.textContent = '';
@@ -112,7 +160,7 @@ function choose() {
   var c = el('button', { type: 'button', 'class': 'card', id: 'wa-courier' }, [el('b', { text: T('Courier') }), el('span', { text: T('Carry food, shop orders and parcels.') })]);
   c.addEventListener('click', courierForm);
   var b = el('button', { type: 'button', 'class': 'card', id: 'wa-business' }, [el('b', { text: T('Business') }), el('span', { text: T('Sell food or goods from your shop.') })]);
-  b.addEventListener('click', businessForm);
+  b.addEventListener('click', function () { businessForm(false); });
   var d = el('a', { 'class': 'card', href: 'driver/' }, [el('b', { text: T('Driver') }), el('span', { text: T('Carry riders in your vehicle.') })]);
   show(head('Work with ETEL', 'Choose the work. An ETEL admin checks every application.').concat([c, d, b]));
 }
@@ -129,17 +177,18 @@ function wantsShop() {
   try { if (asked) sessionStorage.setItem('etel_want_shop', '1'); return asked || sessionStorage.getItem('etel_want_shop') === '1'; } catch (e) { return asked; }
 }
 function start() {
-    if (!Auth.isLoggedIn()) { wantsShop(); signIn(); return; }
+    if (!Auth.isLoggedIn()) { if (wantsShop()) businessForm(true); else signIn(); return; }
   var shop = wantsShop();
   try { sessionStorage.removeItem('etel_want_apply'); sessionStorage.removeItem('etel_want_shop'); } catch (e) { }
   api('work_apply_status', {}).then(function (r) {
     if (!r || !r.success) { show(head('Work with ETEL', (r && r.message) || 'Could not reach the server. Try again.')); return; }
     var s = r.data;
-    if (s.role === 'courier') done(s.state === 'pending' ? 'Waiting for approval' : 'You are a courier', s.state === 'pending' ? 'Add anything still missing in the Courier app.' : '', 'courier/', 'Open ETEL Courier');
+    if (shop && s.role !== 'customer' && s.role !== 'service_giver') businessForm(true);
+    else if (s.role === 'courier') done(s.state === 'pending' ? 'Waiting for approval' : 'You are a courier', s.state === 'pending' ? 'Add anything still missing in the Courier app.' : '', 'courier/', 'Open ETEL Courier');
     else if (s.role === 'driver') done('You are a driver', 'For deliveries, ask inside the Driver app.', 'driver/', 'Open ETEL Driver');
     else if (s.role === 'service_giver') done(s.state === 'approved' ? 'You have a business' : 'Waiting for approval', s.state === 'approved' ? '' : 'Meanwhile add your papers, menu and hours in the business app.', 'servicegiver.html', 'Open ETEL Business');
     else if (s.role !== 'customer') show(head('Work with ETEL', 'This account can not apply. Ask the ETEL office.'));
-    else if (shop) businessForm();
+    else if (shop) businessForm(false);
     else choose();
   }, function () { show(head('Work with ETEL', 'Could not reach the server. Try again.')); });
 }
