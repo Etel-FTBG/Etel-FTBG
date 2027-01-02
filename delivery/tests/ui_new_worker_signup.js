@@ -30,8 +30,8 @@ const NEW = { id: 7, role: 'customer', name: 'Selam' }; const token = p => p.eva
   r = await open(b, 'servicegiver.html', NEW);
   t('new person opens Service Giver: the business form', r.at() === 'apply.html?job=business' && /business name/i.test(await r.p.innerText('#wa')), r.at()); t('...and stays signed in', await token(r.p) === 'tk'); await r.ctx.close();
   r = await open(b, 'apply.html?job=driver', NEW);
-  t('Driver registration opens the Driver app form', r.at() === 'driver/', r.at()); await r.ctx.close();
-  for (const [job, want] of [['driver', 'driver/'], ['courier', 'apply.html?job=courier'], ['service_giver', 'apply.html?job=business']]) {
+  t('Driver registration opens the short driver form', r.at() === 'apply.html?job=driver' , r.at()); await r.ctx.close();
+  for (const [job, want] of [['driver', 'apply.html?job=driver'], ['courier', 'apply.html?job=courier'], ['service_giver', 'apply.html?job=business']]) {
     r = await open(b, 'login.html?role=' + job, null);
     const link = await r.p.getAttribute('#si-job', 'href').catch(() => null);
     t(job + ': the sign-in page has a register button', link === 'apply.html?job=' + (job === 'service_giver' ? 'business' : job), link);
@@ -40,7 +40,7 @@ const NEW = { id: 7, role: 'customer', name: 'Selam' }; const token = p => p.eva
   }
   for (const job of ['driver', 'courier']) {
     r = await open(b, 'login.html?role=' + job, NEW, { wait: 2600 });
-    t(job + ': already signed in and new: the sign-in page passes them to registration', r.at() === (job === 'driver' ? 'driver/' : 'apply.html?job=courier'), r.at()); await r.ctx.close();
+    t(job + ': already signed in and new: the sign-in page passes them to registration', r.at() === 'apply.html?job=' + job, r.at()); await r.ctx.close();
   }
   r = await open(b, 'courier/', { id: 7, role: 'courier', name: 'C' }); t('a courier still opens Courier', /^courier\//.test(r.at()), r.at()); await r.ctx.close();
   r = await open(b, 'courier/', null); t('signed out still goes to sign-in', /^login\.html\?role=courier/.test(r.at()), r.at()); await r.ctx.close();

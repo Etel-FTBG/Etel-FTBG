@@ -41,7 +41,7 @@ t('a working driver is not signed in to a second Driver page this way', run('dri
 t('signed out adds nothing', !session.idViewSessionJs || session.idViewSessionJs(null) === '');
 t('the Etel-ID view uses it, inside the ETEL-site guard', /onlyOnEtel\([^\n]*appKey === 'id' \? idViewSessionJs\(getSession\(\)\)/.test(rd('src/components/WebHost.tsx')));
 const hub = rd('src/screens/HubScreen.tsx');
-t('the home screen shows the cards and opens them', /joinCards\(session\.role, mem\)/.test(hub) && /navigate\('WebApp', \{ appKey: 'customer', url: a\.url, title: a\.title \}\)/.test(hub));
+t('the home screen shows the cards and opens them', /joinCards\(session\.role, mem\)/.test(hub) && /navigate\('WebApp', \{ appKey: 'customer', url: a\.url, title: 'Work with ETEL' \}\)/.test(hub));
 t('the app switcher can leave a form for the app it sits in', /a\.key !== app\.key \|\| route\.params\.url/.test(rd('src/screens/WebAppScreen.tsx')));
 const am = rd('src/i18n/am.ts');
 for (const w of ['Work with ETEL', 'Become a Driver', 'Become a Courier', 'Become a Service giver', 'Become an Agent']) t('Amharic for ' + w, am.includes("'" + w + "':"));
