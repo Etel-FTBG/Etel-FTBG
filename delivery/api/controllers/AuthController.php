@@ -286,7 +286,9 @@ case 'login': {
         }
     }
     $assignedRoles = array('courier', 'driver', 'service_giver', 'admin');
-    if ($u['role'] !== 'admin' && $requestedRole !== '' && $requestedRole !== 'customer' && in_array($u['role'], $assignedRoles, true) && $u['role'] !== $requestedRole) {
+    require_once __DIR__ . '/../lib/shop_owner.php';
+    $ownShopTab = $requestedRole === 'service_giver' && etel_shop_has_job($u['role']) && etel_shop_status($pdo, $u['id']) !== '';
+    if (!$ownShopTab && $u['role'] !== 'admin' && $requestedRole !== '' && $requestedRole !== 'customer' && in_array($u['role'], $assignedRoles, true) && $u['role'] !== $requestedRole) {
         $labels = array('customer' => 'Customer', 'courier' => 'Courier', 'driver' => 'Driver', 'service_giver' => 'Service Giver', 'admin' => 'Admin');
         $actual = isset($labels[$u['role']]) ? $labels[$u['role']] : $u['role'];
         fail("This account is registered as $actual. Select the \"$actual\" tab instead.", 403);
@@ -498,7 +500,9 @@ case 'etelid_login': {
         }
     }
     $assignedRoles = array('courier', 'driver', 'service_giver', 'admin');
-    if ($u['role'] !== 'admin' && $requestedRole !== '' && $requestedRole !== 'customer' && in_array($u['role'], $assignedRoles, true) && $u['role'] !== $requestedRole) {
+    require_once __DIR__ . '/../lib/shop_owner.php';
+    $ownShopTab = $requestedRole === 'service_giver' && etel_shop_has_job($u['role']) && etel_shop_status($pdo, $u['id']) !== '';
+    if (!$ownShopTab && $u['role'] !== 'admin' && $requestedRole !== '' && $requestedRole !== 'customer' && in_array($u['role'], $assignedRoles, true) && $u['role'] !== $requestedRole) {
         $labels = array('customer' => 'Customer', 'courier' => 'Courier', 'driver' => 'Driver', 'service_giver' => 'Service Giver', 'admin' => 'Admin');
         $actual = isset($labels[$u['role']]) ? $labels[$u['role']] : $u['role'];
         fail("This EtelID is registered as $actual. Select the \"$actual\" tab instead.", 403);

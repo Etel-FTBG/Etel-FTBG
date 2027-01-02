@@ -213,6 +213,7 @@ $body   = $raw ? @json_decode($raw, true) : array();
 if (!$body || !is_array($body)) $body = array();
 $action = isset($body['action'])   ? trim($body['action'])
         : (isset($_GET['action'])  ? trim($_GET['action'])  : '');
+$GLOBALS['ETEL_SHOP_CONTEXT'] = (strpos($action, 'sg_') === 0 || $action === 'nfc_confirm_pickup' || $action === 'nfc_confirm_delivery');
 
 /* Etel Shield (lib/shield.php): blocked connections, hacking tools, floods and attack patterns are stopped here, before any real work.
    Costs one tiny file write per request, no database. Never allowed to break a request. */
@@ -436,6 +437,8 @@ function get_auth_user($pdo) {
         require_once __DIR__ . '/etelid_bridge.php';
         if (etelid_bridge_still_limited($pdo, $u)) etel_limited_refuse();
     }
+    /* A courier or driver who owns a shop is its owner inside shop actions only (lib/shop_owner.php). */
+    if (!empty($GLOBALS['ETEL_SHOP_CONTEXT'])) { require_once __DIR__ . '/lib/shop_owner.php'; $u = etel_shop_view($pdo, $u); }
     return $u;
 }
 /* Sign-in must refuse a disabled account (users.active = 0). Unset/NULL counts as enabled, so older rows are unaffected.

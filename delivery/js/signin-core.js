@@ -359,7 +359,13 @@ async function doEtelIdLogin() {
     var target = (_role === 'customer') ? 'customer.html' : ((ur === 'admin' && map[_role]) ? map[_role] : (map[ur] || 'customer.html'));
     // Ride-only accounts (audit test users) on the Driver tab go to the Driver app if they are drivers, else the Ride app - never the Delivery customer page.
     if (u && u.ride_scoped && _role === 'driver') target = (ur === 'driver') ? 'driver/' : 'ride/';
-    if (_autoRole) target = autoTarget(u); target = (window.etelRideHome ? etelRideHome(target) : target);
+    if (_autoRole) target = autoTarget(u);
+    /* the shop tab, by a courier or driver who owns a shop (the server let them in) */
+    if (_role === 'service_giver' && (ur === 'courier' || ur === 'driver')) target = 'servicegiver.html';
+    target = (window.etelRideHome ? etelRideHome(target) : target);
+    /* came from apply.html to sign in: go back there, whatever the account's job is */
+    var wantApply = false; try { wantApply = !!sessionStorage.getItem('etel_want_apply'); } catch (e) { }
+    if (wantApply && ur !== 'admin') { location.href = 'apply.html'; return; }
     // Staff signing in via admin_etelid_login carry a staff_role from
     // EtelGroup's Employees panel (Dispatcher, Finance, Traffic Officer,
     // Manager, etc.) - land them on the admin page most relevant to that

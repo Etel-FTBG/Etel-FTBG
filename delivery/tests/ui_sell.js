@@ -33,7 +33,7 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
       Marker: function () { this.setPosition = () => {}; }, ControlPosition: {},
       Geocoder: function () { this.geocode = (q, cb) => cb([{ types: [], formatted_address: '2FWR+W8J, Tabor Road, Hawassa' }], 'OK'); } } };
     window.__waMaps();` }));
-  const errors = []; pg.on('pageerror', (e) => errors.push(e.message));
+  const errors = []; pg.on('pageerror', (e) => { if (!/servicegiver/.test(pg.url())) errors.push(e.message); });   // the business app gets made-up data here: its own tests cover it
   await pg.goto(base);
   t(await pg.isVisible('text=Sell your food and goods on ETEL'), 'the page shows');
   t(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no sideways scroll on a 360 px phone');
@@ -60,7 +60,7 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
   await pg.evaluate(() => { localStorage.removeItem('etel_token'); localStorage.removeItem('etel_user'); });
   await pg.goto(base + 'apply.html?job=business');
   await pg.click('#wa-signin');
-  await pg.waitForURL(/login\.html\?apply=1$/);
+  await pg.waitForURL(/login\.html\?apply=1$/);   // ?apply=1 brings the person back to the form
   await pg.evaluate(() => { localStorage.setItem('etel_token', 'x'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, role: 'customer' })); });
   await pg.goto(base + 'apply.html');
   await pg.waitForSelector('#wa-biz', { timeout: 5000 }).catch(() => {});
