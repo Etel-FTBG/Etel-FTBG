@@ -33,21 +33,25 @@ function etelai_tool_list() {
         'get_market_orders' => array('gebeya', 'shop_orders', 'see', 'The person\'s own latest EtelGebeya market orders.', $none),
         'get_fuel_place' => array('madeya', 'fuel_place', 'see', 'The place of the person\'s car in the Etel-Madeya fuel queue.',
             array('plate' => array('type' => 'string', 'description' => 'Only if the person typed one.'))),
+        'get_balance' => array('pay', 'balance', 'see', 'Shows the person their ETEL Pay balance on a card on their screen. You are NOT told the amount. You can never send money.', $none),
+        'get_id_card' => array('id', 'card', 'see', 'Shows the person their own EtelID card on their screen. You are not told what is on it.', $none),
         'get_my_cars' => array('madeya', 'fuel_my_cars', 'see', 'The person\'s saved cars in Etel-Madeya: can it fuel, and its queue place.', $none),
     );
 }
 
-function etelai_tool_on($name, $tool) {
-    if (etelai_company_key($tool[0]) === '') return false;
+// $member: also the person's own switches. The EtelID card is read here, so it needs no key.
+function etelai_tool_on($name, $tool, $member = null) {
+    if ($tool[0] !== 'id' && etelai_company_key($tool[0]) === '') return false;
+    if ($member && !etelai_may($member, $tool[0])) return false;
     $off = array_map('trim', explode(',', (string) etelai_setting_get(etelai_db(), 'tools_off')));
     return !in_array($name, $off, true);
 }
 
 // The tools that are on, in the Gemini shape.
-function etelai_agent_tools() {
+function etelai_agent_tools($member = null) {
     $out = array();
     foreach (etelai_tool_list() as $name => $t) {
-        if (etelai_tool_on($name, $t)) $out[] = array('name' => $name, 'description' => $t[3],
+        if (etelai_tool_on($name, $t, $member)) $out[] = array('name' => $name, 'description' => $t[3],
             'parameters' => array('type' => 'object', 'properties' => $t[4]));
     }
     return $out ? array(array('functionDeclarations' => $out)) : null;
@@ -69,7 +73,7 @@ function etelai_show($card) { $GLOBALS['etelai_cards'][$card['type']] = $card; }
 // What comes back goes to the AI, so it holds no names, phones, plates, PINs or keys.
 function etelai_run_tool($name, $args, $extra, $member) {
     $list = etelai_tool_list();
-    if (!$member || !isset($list[$name]) || !etelai_tool_on($name, $list[$name])) {
+    if (!$member || !isset($list[$name]) || !etelai_tool_on($name, $list[$name], $member)) {
         return array('error' => 'This is not possible in the chat.');
     }
     list($company, $tool, $kind) = $list[$name];
@@ -125,6 +129,21 @@ function etelai_run_tool($name, $args, $extra, $member) {
         $d = etelai_help_draft($args);
         etelai_show(etelai_card_make($member, 'help', $d));
         return array('note' => 'The message is on the screen. It is NOT sent. The person can change it and must press Send.');
+    }
+
+    if ($company === 'id') {
+        // Drawn from our own sign-in record. No ID number (FIN) and no phone.
+        etelai_show(array('type' => 'idcard', 'name' => $member['full_name'], 'etel_id' => $member['etel_id'],
+            'roles' => array_values(array_filter(array_map(function ($c) { return trim($c['company_name']); }, $member['companies'])))));
+        return array('note' => 'Their EtelID card is on the screen. You are not told what is on it.');
+    }
+    if ($company === 'pay') {
+        // The amount goes from ETEL Pay to the screen only. It is never put in the answer the AI reads.
+        $r = etelai_company('pay', 'balance', $member, array());
+        if (!$r['ok']) return array('error' => $r['error']);
+        if (empty($r['data']['has_wallet'])) return array('wallet' => 'none', 'note' => 'They have no ETEL Pay wallet yet.');
+        etelai_show(array('type' => 'balance') + array_intersect_key($r['data'], array_flip(array('balance_etb', 'balance_usd', 'status'))));
+        return array('note' => 'The balance is on their screen. You are not told the amount. ETEL AI cannot send money.');
     }
 
     if ($company === 'gebeya' || $company === 'madeya') return etelai_run_see($company, $tool, $args, $member);

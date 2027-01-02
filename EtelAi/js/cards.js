@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var el = UI.el, icon = UI.icon;
-  var CO = { ride: ['car', 'ETEL Ride'], delivery: ['package', 'ETEL Delivery'], help: ['help', 'Etel Help'], gebeya: ['store', 'EtelGebeya'], madeya: ['flame', 'Etel-Madeya'] };
+  var CO = { ride: ['car', 'ETEL Ride'], delivery: ['package', 'ETEL Delivery'], help: ['help', 'Etel Help'], gebeya: ['store', 'EtelGebeya'], madeya: ['flame', 'Etel-Madeya'], pay: ['wallet', 'ETEL Pay'], id: ['idcard', 'EtelID'] };
   var ABOUT = { ride: 'ETEL Ride', delivery: 'ETEL Delivery', gebeya: 'EtelGebeya', madeya: 'Etel-Madeya', pay: 'ETEL Pay', id: 'EtelID', other: 'Other' };
   var MARKET_STATE = { new: 'Sent to the shop', confirmed: 'Being prepared', processing: 'Being prepared', packed: 'Packed', shipped: 'On the way', out_for_delivery: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled', returned: 'Returned', disputed: 'Problem reported' };
   var CATS = { payment: 'Payment', account: 'My account', trip: 'A trip', order: 'An order', safety: 'Safety', app: 'The app', other: 'Other' };
@@ -310,7 +310,32 @@
     return n;
   }
 
+  /* Money and the EtelID card go from our server to this screen only; the AI is not told them. */
+  function balance(c) {
+    var n = card();
+    n.appendChild(head('pay', t('Only you see this')));
+    n.appendChild(el('p', { class: 'big money' }, 'ETB ' + Number(c.balance_etb).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })));
+    n.appendChild(el('p', { class: 't2' }, t('Your balance')));
+    if (Number(c.balance_usd)) n.appendChild(kv('USD', Number(c.balance_usd).toLocaleString('en-US', { minimumFractionDigits: 2 })));
+    if (c.status && c.status !== 'active') n.appendChild(el('p', { class: 'warn-text' }, t('Your wallet is not active. Open ETEL Pay.')));
+    n.appendChild(el('p', { class: 'note-box' }, icon('lock'), el('span', null, t('For your safety, ETEL AI cannot send money. Do it yourself in ETEL Pay.'))));
+    n.appendChild(link(t('Open ETEL Pay'), '/Etel.Pay/wallet/', 'gold'));
+    return n;
+  }
+  function idcard(c) {
+    var n = card();
+    n.appendChild(head('id', t('Only you see this')));
+    n.appendChild(el('p', { class: 'big', dir: 'auto' }, c.name));
+    n.appendChild(kv(t('EtelID number'), c.etel_id));
+    n.appendChild(kv(t('Status'), t('Active')));
+    if (c.roles && c.roles.length) n.appendChild(kv(t('Member of'), c.roles.join(', '), 'wrap'));
+    n.appendChild(link(t('Open EtelID'), '/EtelId/'));
+    return n;
+  }
+
   function draw(c) {
+    if (c.type === 'balance') return balance(c);
+    if (c.type === 'idcard') return idcard(c);
     if (c.type === 'help') return help(c);
     if (c.type === 'products') return products(c);
     if (c.type === 'market_orders') return marketOrders(c);

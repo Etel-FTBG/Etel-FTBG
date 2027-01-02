@@ -7,6 +7,7 @@ from harness import REPO, DB_USER, DB_PASS, DB_HOST, KEYS, FAILS, check, sql, fr
 
 GDB = 'etelai_gebeya_%d' % os.getpid()
 MDB = 'etelai_madeya_%d' % os.getpid()
+PDB = 'etelai_pay_%d' % os.getpid()
 ME, OTHER = 'EG-2026-00001', 'EG-2026-00002'
 PEOPLE = {ME: {'etel_id': ME, 'status': 'active', 'phone': '+251911000111'},
           OTHER: {'etel_id': OTHER, 'status': 'active', 'phone': '+251911000222'},
@@ -160,16 +161,59 @@ def madeya(tmp):
         s.proc.terminate()
 
 
+def pay(tmp):
+    root = os.path.join(tmp, 'p')
+    app = os.path.join(root, 'Etel.Pay', 'wallet', 'api')
+    os.makedirs(app)
+    for f in ('ai.php', 'ai_pass.php', 'config.php'):
+        shutil.copy(os.path.join(REPO, 'Etel.Pay', 'wallet', 'api', f), app)
+    idport = free_port()
+    stub = os.path.join(tmp, 'etelid')
+    os.makedirs(os.path.join(stub, 'service'))
+    with open(os.path.join(stub, 'service', 'resolve'), 'w') as f:
+        f.write('x')
+    with open(os.path.join(stub, 'router.php'), 'w') as f:
+        f.write('<?php $id = json_decode(file_get_contents("php://input"), true)["identifier"]; function r($id) { %s } echo json_encode(r($id) ?: array());' % php_people())
+    idp = subprocess.Popen(['php', '-S', '127.0.0.1:%d' % idport, os.path.join(stub, 'router.php')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    c = open(os.path.join(app, 'config.php'), encoding='utf-8').read()
+    for k, v in (('EP_DB_HOST', DB_HOST), ('EP_DB_NAME', PDB), ('EP_DB_USER', DB_USER), ('EP_DB_PASS', DB_PASS),
+                 ('ETELID_SERVICE_KEY', 'test'), ('ETELID_SERVICE_URL', 'http://127.0.0.1:%d' % idport)):
+        c = re.sub(r"(?m)^define\('%s',\s*'[^']*'\)" % k, lambda m: "define('%s', '%s')" % (k, v), c)
+    c += "\ndefine('ETELAI_PASS_KEY_PAY', '%s');\n" % KEYS['pay']
+    open(os.path.join(app, 'config.php'), 'w', encoding='utf-8').write(c)
+    sql('DROP DATABASE IF EXISTS `%s`; CREATE DATABASE `%s` CHARACTER SET utf8mb4' % (PDB, PDB), db=None)
+    sql("""CREATE TABLE Etelpay_ep_users (id INT AUTO_INCREMENT PRIMARY KEY, phone VARCHAR(20), full_name VARCHAR(90), balance_etb DECIMAL(14,2),
+        balance_usd DECIMAL(14,2), status VARCHAR(20));
+      INSERT INTO Etelpay_ep_users (phone,full_name,balance_etb,balance_usd,status) VALUES ('+251911000111','Sample One',1250,0,'active'),
+        ('+251911000222','Sample Two',999999,0,'active')""", db=PDB)
+    s = Server(root)
+    p = 'Etel.Pay/wallet/api/ai.php'
+    try:
+        time.sleep(0.3)
+        doors(s, p, 'pay', 'balance')
+        print('== pay: what it says')
+        code, r, text = s.call(p, 'pay', 'balance')
+        check('my own balance only', code == 200 and r['data'] == {'has_wallet': True, 'balance_etb': 1250, 'balance_usd': 0, 'status': 'active'}, text)
+        for tool in ('send', 'transfer', 'topup', 'history'):
+            check('there is no tool "%s"' % tool, s.call(p, 'pay', tool, {'amount': 5})[0] == 404)
+        check('no money moved', sql('SELECT SUM(balance_etb) FROM Etelpay_ep_users', db=PDB)[0][0] == '1001249.00')
+        sql("INSERT INTO Etelpay_ep_users (phone,balance_etb,balance_usd,status) VALUES ('0911000111',5,0,'active')", db=PDB)
+        check('two wallets for one phone: do not guess', s.call(p, 'pay', 'balance')[0] == 409)
+    finally:
+        s.proc.terminate()
+        idp.terminate()
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix='etelai_co_')
     try:
-        for part in (gebeya, madeya):
+        for part in (gebeya, madeya, pay):
             try:
                 part(tmp)
             except Exception as e:  # a broken answer is a failure, keep going
                 check('%s ran without a crash' % part.__name__, False, repr(e))
     finally:
-        sql('DROP DATABASE IF EXISTS `%s`; DROP DATABASE IF EXISTS `%s`' % (GDB, MDB), db=None)
+        sql('DROP DATABASE IF EXISTS `%s`; DROP DATABASE IF EXISTS `%s`; DROP DATABASE IF EXISTS `%s`' % (GDB, MDB, PDB), db=None)
         shutil.rmtree(tmp, ignore_errors=True)
     print('\n%d failed' % len(FAILS))
     return 1 if FAILS else 0

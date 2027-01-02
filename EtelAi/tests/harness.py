@@ -11,6 +11,7 @@ DB = 'etelai_test_%d' % os.getpid()
 KEYS = {'ride': 'test_ride_pass_key_0123456789abcdefgh', 'delivery': 'test_delivery_pass_key_0123456789ab',
         'gebeya': 'test_gebeya_pass_key_0123456789abcd', 'madeya': 'test_madeya_pass_key_0123456789abcd'}
 KEYS['help'] = KEYS['delivery']
+KEYS['pay'] = 'test_pay_pass_key_0123456789abcdefg'
 DB_USER = os.environ.get('ETELAI_TEST_DB_USER', 'etel')
 DB_PASS = os.environ.get('ETELAI_TEST_DB_PASS', 'etel_test_pw')
 DB_HOST = os.environ.get('ETELAI_TEST_DB_HOST', '127.0.0.1')
@@ -180,6 +181,8 @@ class Pretend:
             return {'order': {'code': 'ETD-TEST01', 'status': 'pending', 'total': 295, 'live': True}}
         if tool == 'help_send':
             return {'ref': 'ET-000007'}
+        if tool == 'balance':
+            return {'has_wallet': True, 'balance_etb': 48731.55, 'balance_usd': 0, 'status': 'active'}
         if tool == 'shop_search':
             return {'products': [{'name': 'Black shoe', 'name_am': '', 'slug': 'black-shoe', 'price': 1850, 'stock': 3, 'shop': 'Sample Shop', 'city': 'Hawassa'}]}
         if tool == 'shop_orders':
@@ -219,7 +222,7 @@ class App:
         env = dict(os.environ, ETELAI_DB_HOST=DB_HOST, ETELAI_DB_NAME=DB, ETELAI_DB_USER=DB_USER,
                    ETELAI_DB_PASS='wrong' if bad_db else DB_PASS, ETELAI_DB_PREFIX='Etelid_',
                    ETELAI_DELIVERY_API_BASE=pretend.url + '/delivery', ETELAI_PASS_KEY_RIDE=KEYS['ride'], ETELAI_PASS_KEY_DELIVERY=KEYS['delivery'],
-                   ETELAI_PASS_KEY_GEBEYA=KEYS['gebeya'], ETELAI_PASS_KEY_MADEYA=KEYS['madeya'],
+                   ETELAI_PASS_KEY_GEBEYA=KEYS['gebeya'], ETELAI_PASS_KEY_MADEYA=KEYS['madeya'], ETELAI_PASS_KEY_PAY=KEYS['pay'], ETELAI_PAY_URL=pretend.url + '/delivery?action=pay',
                    ETELAI_GEBEYA_URL=pretend.url + '/delivery?action=gebeya', ETELAI_MADEYA_URL=pretend.url + '/delivery?action=madeya',
                    ETELAI_ETELID_KEY='test-etelid-key', ETELAI_ETELID_API=pretend.url + '/etelid',
                    ETELAI_ETELID_SSO='https://id.example.test/sso/start')

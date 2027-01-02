@@ -3,14 +3,17 @@
 // Every call carries a short pass signed with that company's own key: member (Etel-ID), company, tool,
 // random number, time and a fingerprint of the details. No key in secrets.php = that company is off.
 require_once __DIR__ . '/core.php';
+require_once __DIR__ . '/prefs.php';
 
 // Not secrets: secrets.php may override them.
 if (!defined('GEBEYA_AI_URL')) define('GEBEYA_AI_URL', getenv('ETELAI_GEBEYA_URL') ?: 'https://ethelmarket.com/EtelGebeya/api/ai.php');
 if (!defined('MADEYA_AI_URL')) define('MADEYA_AI_URL', getenv('ETELAI_MADEYA_URL') ?: 'https://ethelmarket.com/Etel-Madeya/api/ai.php');
+if (!defined('PAY_AI_URL')) define('PAY_AI_URL', getenv('ETELAI_PAY_URL') ?: 'https://ethelmarket.com/Etel.Pay/wallet/api/ai.php');
 
 function etelai_company_key($company) {
     $names = array('ride' => 'ETELAI_PASS_KEY_RIDE', 'delivery' => 'ETELAI_PASS_KEY_DELIVERY',
-        'help' => 'ETELAI_PASS_KEY_DELIVERY', 'gebeya' => 'ETELAI_PASS_KEY_GEBEYA', 'madeya' => 'ETELAI_PASS_KEY_MADEYA');
+        'help' => 'ETELAI_PASS_KEY_DELIVERY', 'gebeya' => 'ETELAI_PASS_KEY_GEBEYA', 'madeya' => 'ETELAI_PASS_KEY_MADEYA',
+        'pay' => 'ETELAI_PASS_KEY_PAY');
     if (!isset($names[$company])) return '';
     $k = defined($names[$company]) ? (string) constant($names[$company]) : (string) getenv($names[$company]);
     return (strlen($k) >= 32 && stripos($k, 'CHANGE') === false) ? $k : '';
@@ -27,10 +30,11 @@ function etelai_pass($company, $tool, $etelId, $args) {
 function etelai_company_url($company) {
     if ($company === 'gebeya') return GEBEYA_AI_URL;
     if ($company === 'madeya') return MADEYA_AI_URL;
+    if ($company === 'pay') return PAY_AI_URL;
     return DELIVERY_API_BASE . '?action=agent_call';
 }
 function etelai_company_name($company) {
-    $n = array('ride' => 'ETEL Ride', 'delivery' => 'ETEL Delivery', 'help' => 'Etel Help', 'gebeya' => 'EtelGebeya', 'madeya' => 'Etel-Madeya');
+    $n = array('ride' => 'ETEL Ride', 'delivery' => 'ETEL Delivery', 'help' => 'Etel Help', 'gebeya' => 'EtelGebeya', 'madeya' => 'Etel-Madeya', 'pay' => 'ETEL Pay');
     return isset($n[$company]) ? $n[$company] : 'the app';
 }
 
@@ -38,6 +42,10 @@ function etelai_company_name($company) {
 function etelai_company($company, $tool, $member, $args) {
     if (etelai_company_key($company) === '' || !$member) {
         return array('ok' => false, 'error' => 'This service is not switched on yet.', 'unknown' => false);
+    }
+    // The member's own switch, checked for every call: the chat, the cards and the home screen.
+    if (!etelai_may($member, $company)) {
+        return array('ok' => false, 'error' => 'You turned ' . etelai_company_name($company) . ' off in Privacy and memory.', 'unknown' => false);
     }
     $raw = json_encode((object) $args);
     $ch = curl_init(etelai_company_url($company));

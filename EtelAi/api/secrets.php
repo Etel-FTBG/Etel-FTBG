@@ -47,8 +47,10 @@ if (!defined('DELIVERY_SERVICE_KEY'))  define('DELIVERY_SERVICE_KEY',  getenv('E
 
 // ETEL AI -> Ride and Delivery. One long random key for each (32 letters or more), the SAME value as
 // ETELAI_PASS_KEY_RIDE / ETELAI_PASS_KEY_DELIVERY in Delivery's api/.env,
-// ETELAI_PASS_KEY_GEBEYA in EtelGebeya/.env, ETELAI_PASS_KEY_MADEYA in EtelMadeya/includes/config.php. Empty = off.
+// ETELAI_PASS_KEY_GEBEYA in EtelGebeya/.env, ETELAI_PASS_KEY_MADEYA in Etel-Madeya/includes/config.php,
+// ETELAI_PASS_KEY_PAY in Etel.Pay/wallet/api/config.php (leave both empty until ETEL Pay opens). Empty = off.
 if (!defined('ETELAI_PASS_KEY_RIDE'))     define('ETELAI_PASS_KEY_RIDE',     getenv('ETELAI_PASS_KEY_RIDE')     ?: '');
 if (!defined('ETELAI_PASS_KEY_DELIVERY')) define('ETELAI_PASS_KEY_DELIVERY', getenv('ETELAI_PASS_KEY_DELIVERY') ?: '');
 if (!defined('ETELAI_PASS_KEY_GEBEYA'))   define('ETELAI_PASS_KEY_GEBEYA',   getenv('ETELAI_PASS_KEY_GEBEYA')   ?: '');
 if (!defined('ETELAI_PASS_KEY_MADEYA'))   define('ETELAI_PASS_KEY_MADEYA',   getenv('ETELAI_PASS_KEY_MADEYA')   ?: '');
+if (!defined('ETELAI_PASS_KEY_PAY'))      define('ETELAI_PASS_KEY_PAY',      getenv('ETELAI_PASS_KEY_PAY')      ?: '');
