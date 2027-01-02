@@ -15,6 +15,8 @@
   if (/^id\./i.test(h) && /\.etel\.et$/i.test(h)) return;
   if (/^\/EtelId(\/|$)/i.test(p)) return;
   if (/(^|\/)(privacy|terms|cookie-policy|delete-account)(\.html)?\/?$/i.test(p)) return;
+  /* New drivers, couriers and shops register while the gate is ON: the sign-in page stays usable for them (apply.html never loads this file). */
+  if (/\/login(\.html)?$/i.test(p) && /[?&](apply=1|role=(driver|courier|service_giver))(&|$)/.test(location.search)) return;
   var KEY = 'etel_soon_v1', TTL = 60000;
 
   function lang() { try { return localStorage.getItem('etel_lang') || 'en'; } catch (e) { return 'en'; } }
@@ -37,8 +39,9 @@
     var img = document.createElement('img'); img.src = '/EtelGroup/icons/tab-icon-96.png'; img.alt = 'Etel Group';
     var t = document.createElement('h1'); t.textContent = 'ETEL';
     var m = document.createElement('p'); m.textContent = msg;
+    var r = document.createElement('a'); r.href = '/delivery/apply.html'; r.textContent = 'Register: driver, courier or shop';
     var a = document.createElement('a'); a.href = '/EtelId/login/'; a.textContent = 'Member sign in';
-    box.appendChild(img); box.appendChild(t); box.appendChild(m); box.appendChild(a);
+    box.appendChild(img); box.appendChild(t); box.appendChild(m); box.appendChild(r); box.appendChild(a);
     document.documentElement.classList.add('etel-soon-on');
     (document.body || document.documentElement).appendChild(box);
   }
@@ -48,7 +51,7 @@
     d.lang = lang();
     if (window.EtelSoonUI) { window.EtelSoonUI.show(d); return; }
     var u = document.createElement('script');
-    u.src = '/EtelGroup/js/etel-soon-ui.js?v=2'; u.async = true;
+    u.src = '/EtelGroup/js/etel-soon-ui.js?v=3'; u.async = true;
     u.onload = function () { if (window.EtelSoonUI) window.EtelSoonUI.show(d); else simple(d); };
     u.onerror = function () { simple(d); };
     (document.head || document.documentElement).appendChild(u);
