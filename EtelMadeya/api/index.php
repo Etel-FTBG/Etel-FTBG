@@ -61,6 +61,14 @@ try {
             jsonResponse($result, $httpCode);
             break;
             
+        case 'check_car':   // "can this car fuel today?" before saving; 'register' checks everything again
+            requireControllerAuth();
+            $result = madeyaRegisterVehicle((int)$_SESSION['controller_id'], (int)($_POST['vehicle_type_id'] ?? 0), $_POST['plate_number'] ?? '', '', '', '', null, true);
+            $httpCode = ($result['code'] ?? '') === 'NEEDS_CONFIRM' || !empty($result['success']) ? 200 : ($result['http_code'] ?? 200);
+            unset($result['http_code']);
+            jsonResponse($result, $httpCode);
+            break;
+            
         case 'get_vehicle_types':
             ensureExtraVehicleTypes();
             ensureCooldownColumn();

@@ -1,4 +1,4 @@
-// Etel Madeya staff page: add one car, and the warnings for a plate that cannot be added. Loaded after controller-app-r15.js.
+// Etel Madeya staff page: add a VIP car, and the warnings for a plate that cannot be added. Loaded after controller-app-r15.js.
 
 async function handleVipRegister() {
     const plateInput = document.getElementById('vipPlate');
@@ -66,55 +66,6 @@ function showVipFb(msg, type) {
     fbMsg.textContent = msg;
 }
 
-// ─── REGISTER VEHICLE (Register tab) ────────────────────────────────
-async function handleRegisterVehicle() {
-    const plateInput = document.getElementById('regPlate');
-    const digits = plateDigits(plateInput.value);
-    const cat = plateCatSelected('regCats');
-    const btn = document.getElementById('mcRegBtn');
-
-    if (!cat) { showMcFb('Select the plate category (1-5)', 'err'); return; }
-    const reg = plateRegSelected('regRegs');
-    if (!reg) { showMcFb('Select the region (ET, AA, OR ...)', 'err'); return; }
-    if (!digits) { showMcFb('Enter the plate number', 'err'); return; }
-    const plate = plateBuild(cat, reg, digits);
-    if (!selectedVehicleTypeId) { showMcFb('Select a vehicle type', 'err'); return; }
-
-    btn.disabled = true;
-    const originalLabel = btn.textContent;
-    btn.textContent = 'Registering…';
-
-    try {
-        const fd = new FormData();
-        fd.append('action', 'register');
-        fd.append('plate_number', plate);
-        fd.append('vehicle_type_id', selectedVehicleTypeId);
-        fd.append('driver_name', document.getElementById('regDriverName').value.trim());
-        fd.append('driver_phone', document.getElementById('regDriverPhone').value.trim());
-
-        const data = await madeyaSendCar(fd, plate);
-        if (data.cancelled) { showMcFb('Not added', 'err'); return; }
-
-        if (data.success) {
-            showMcFb('Registered successfully', 'ok', data.data ? data.data.token : '');
-            plateInput.value = '';
-            document.getElementById('regDriverName').value = '';
-            document.getElementById('regDriverPhone').value = '';
-            updateRegParityHint();
-            updateRegSummary();
-            refreshActiveTabData();
-        } else {
-            if (showBlockedPlate(data)) showMcFb('Plate not accepted - see the warning', 'err');
-            else showMcFb(data.message || 'Failed to register vehicle', 'err');
-        }
-    } catch (error) {
-        showMcFb('Connection error while registering vehicle', 'err');
-    } finally {
-        btn.disabled = false;
-        btn.textContent = originalLabel;
-    }
-}
-
 // Red full-screen warning used for blocked plates: {main, plate, rows:[[label, html]], hint}
 function showPlateAlert(o) {
     const old = document.getElementById('wrongTypeAlert'); if (old) old.remove();
@@ -156,13 +107,4 @@ function showBlockedPlate(d) {
         return true;
     }
     return false;
-}
-
-function showMcFb(msg, type, token) {
-    const fb = document.getElementById('mcFb');
-    const msgEl = document.getElementById('mcFbMsg');
-    const tkEl = document.getElementById('mcFbTk');
-    fb.className = 'mc-fb show ' + type;
-    msgEl.textContent = msg;
-    tkEl.textContent = token ? ('Token: ' + token) : '';
 }

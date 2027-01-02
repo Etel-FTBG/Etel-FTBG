@@ -26,6 +26,7 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
     <link rel="stylesheet" href="assets/css/madeya-alerts-r5.css">
     <link rel="stylesheet" href="assets/css/madeya-confirm-r1.css?v=2">
     <link rel="stylesheet" href="assets/css/madeya-staff-r1.css?v=1">
+    <link rel="stylesheet" href="assets/css/madeya-add-r1.css?v=1">
     <link rel="stylesheet" href="assets/css/madeya-base-r1.css?v=1">
     <script src="assets/js/madeya-pro-r2.js?v=3"></script>
     <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
@@ -110,54 +111,33 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
 
             <!-- Tab: Register Vehicle + Active Queue -->
             <div id="tab-register" class="mc-tab-panel">
-                <div class="st-back"><button type="button" class="st-round" onclick="mcSwitchTab('now')" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><b>Add a car</b></div>
-                <div class="mc-body">
-                    <!-- Register panel -->
-                    <div class="pnl">
-                        <div class="pnl-h"><h3>Register Vehicle</h3><span class="rg-rule" id="regRule"></span></div>
-                        <div class="pnl-b rg-form">
-                            <div class="rg-step"><span class="rg-n">1</span> Plate category</div>
-                            <div class="pcats" id="regCats"></div>
-
-                            <div class="rg-step"><span class="rg-n">2</span> Region</div>
-                            <div class="pregs" id="regRegs"></div>
-
-                            <div class="rg-step"><span class="rg-n">3</span> Plate number <small>(numbers only)</small></div>
-                            <div class="plate-wrap">
-                                <input type="text" id="regPlate" class="mc-plate-inp" placeholder="06369" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-                                <div class="pc tl"></div><div class="pc tr"></div><div class="pc bl"></div><div class="pc br"></div>
-                            </div>
-                            <div class="parity-hint" id="regParHint">&nbsp;</div>
-
-                            <div class="rg-step"><span class="rg-n">4</span> Vehicle type</div>
-                            <div id="vtypeGrid" class="vtypes"><!-- filled by JS --></div>
-
-                            <div class="rg-step"><span class="rg-n">5</span> Driver details <small>(optional)</small></div>
-                            <div class="rg-two">
-                                <div class="mc-field">
-                                    <label for="regDriverName">Driver name</label>
-                                    <input type="text" id="regDriverName" placeholder="Full name" autocomplete="off">
-                                </div>
-                                <div class="mc-field">
-                                    <label for="regDriverPhone">Driver phone</label>
-                                    <input type="tel" id="regDriverPhone" placeholder="09XXXXXXXX" inputmode="tel" autocomplete="off">
-                                </div>
-                            </div>
-
-                            <div class="rg-sum" id="regSummary"><span class="rg-sum-empty">Enter a plate and choose a vehicle type</span></div>
-                            <div class="rg-actions">
-                                <button type="button" class="rg-clear" onclick="clearRegForm()">Clear</button>
-                                <button type="button" id="mcRegBtn" class="mc-reg-btn" onclick="handleRegisterVehicle()">Register &amp; Assign Token</button>
-                            </div>
-                            <div id="mcFb" class="mc-fb"><span></span><div><span id="mcFbMsg"></span><span class="fb-tk" id="mcFbTk"></span></div></div>
-
-                        </div>
+                <div class="st-back"><button type="button" class="st-round" onclick="mcSwitchTab('now')" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><b data-aw="title">Add a car</b></div>
+                <div class="ad-body">
+                    <div class="ad-plate" id="adPlate"><i id="adCat">?</i><b id="adReg">--</b>
+                        <input type="text" id="regPlate" maxlength="10" inputmode="none" autocomplete="off" aria-label="Plate number" placeholder="00000"></div>
+                    <p class="ad-rule" id="regRule"></p>
+                    <div class="ad-card">
+                        <span class="ad-lbl" data-aw="colour">Plate color and region</span>
+                        <div class="ad-cats" id="regCats"></div>
+                        <div class="ad-regs" id="regRegs"></div>
                     </div>
+                    <div class="ad-keys" id="adKeys"></div>
+                    <div class="ad-card"><span class="ad-lbl" data-aw="vtype">Vehicle type</span><div class="ad-types" id="vtypeGrid"></div></div>
+                    <details class="ad-card ad-driver">
+                        <summary data-aw="driver">Driver details (optional)</summary>
+                        <label for="regDriverName" data-aw="dname">Driver name</label><input type="text" id="regDriverName" autocomplete="off">
+                        <label for="regDriverPhone" data-aw="dphone">Driver phone</label><input type="tel" id="regDriverPhone" placeholder="09XXXXXXXX" inputmode="tel" autocomplete="off">
+                    </details>
                     <div class="st-more">
                         <button type="button" class="st-btn soft" onclick="mcSwitchTab('vip')">Add a VIP car</button>
                         <button type="button" class="st-btn soft" data-tab="duplicates" onclick="mcSwitchTab('duplicates')">Check and import files</button>
                         <button type="button" class="st-btn soft" onclick="showBulkImport()">Import a list</button>
                     </div>
+                </div>
+                <div class="ad-bar">
+                    <div class="ad-answer" id="adAnswer" role="status" aria-live="polite"></div>
+                    <div id="mcFb" class="mc-fb"><span></span><div><span id="mcFbMsg"></span><span class="fb-tk" id="mcFbTk"></span></div></div>
+                    <button type="button" id="mcRegBtn" class="st-btn gold big" data-aw="add">Add to the queue</button>
                 </div>
             </div><!-- end tab-register -->
 
@@ -352,10 +332,11 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
     <script src="assets/js/madeya-vehicles-r4.js"></script>
     <script src="assets/js/madeya-plates-r2.js?v=3"></script>
     <script src="assets/js/icons.js"></script>
-    <script src="assets/js/controller-app-r15.js?v=3"></script>
+    <script src="assets/js/controller-app-r15.js?v=4"></script>
     <script src="assets/js/controller-now-r1.js?v=1"></script>
     <script src="assets/js/madeya-confirm-r1.js?v=1"></script>
-    <script src="assets/js/controller-register-r1.js?v=3"></script>
+    <script src="assets/js/controller-register-r1.js?v=4"></script>
+    <script src="assets/js/controller-add-r1.js?v=1"></script>
     <script src="assets/js/controller-import-r1.js?v=1"></script>
 </body>
 </html>
