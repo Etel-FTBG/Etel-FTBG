@@ -6,7 +6,7 @@
 
   var APPS = [
     ['ride', 'car', 'ETEL Ride', '/delivery/ride/'], ['delivery', 'package', 'ETEL Delivery', '/delivery/customer.html'],
-    ['gebeya', 'store', 'EtelGebeya', '/EtelGebeya/'], ['madeya', 'flame', 'Etel-Madeya', '/EtelMadeya/'],
+    ['gebeya', 'store', 'EtelGebeya', '/EtelGebeya/'], ['madeya', 'flame', 'Etel-Madeya', '/Etel-Madeya/'],
     ['pay', 'wallet', 'ETEL Pay', '/Etel.Pay/wallet/'], ['help', 'help', 'Etel Help', '/delivery/help/?app=ai']
   ];
   function badge(kind, name) { return el('span', { class: 'co co-' + kind }, icon(name)); }
@@ -29,7 +29,7 @@
       el('div', { class: 'tiles' },
         tile('ride', 'car', 'Book a ride', 'See the price first', function () { Chat.askPlace(); Chat.prefill(t('How much is a ride to ')); }, '/delivery/img/vehicles/bajaj.png'),
         tile('delivery', 'package', 'Order food', 'Shops near you', function () { Chat.prefill(t('Find food near me: ')); }),
-        tile('madeya', 'flame', 'Fuel queue', 'Open Etel-Madeya', '/EtelMadeya/'),
+        tile('madeya', 'flame', 'Fuel queue', 'Open Etel-Madeya', '/Etel-Madeya/'),
         tile('gebeya', 'store', 'Shop', 'Open EtelGebeya', '/EtelGebeya/'),
         tile('pay', 'wallet', 'My wallet', 'Open ETEL Pay', '/Etel.Pay/wallet/'),
         tile('help', 'help', 'Get help', 'Talk to a person', '/delivery/help/?app=ai')),
@@ -95,6 +95,8 @@
     History_.fill(box, openChat, deleted);
   }
 
+  function privacySheet() { sheet(t('Privacy and memory'), Privacy.body(function () { Chat.clear(); newChat(); })); }
+
   function theme() {
     var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
@@ -119,6 +121,7 @@
       item('plus', t('New chat'), newChat),
       item(dark ? 'sun' : 'moon', dark ? t('Light') : t('Dark'), theme),
       item('help', t('Get help'), '/delivery/help/?app=ai'),
+      m ? item('shield', t('Privacy and memory'), privacySheet) : null,
       m && m.is_admin ? item('sliders', t('Admin'), 'admin.html') : null,
       m ? item('logout', t('Sign out'), function () { signOut(false); }) : item('user', t('Sign in'), 'login.html'),
       m ? item('lock', t('Sign out everywhere'), function () { signOut(true); }) : null,
@@ -149,6 +152,7 @@
       el('div', { class: 'brand' }, logo(), el('b', null, 'ETEL AI')),
       el('button', { type: 'button', class: 'btn gold', onclick: newChat }, icon('plus'), t('New chat')),
       sideList,
+      m ? item('shield', t('Privacy and memory'), privacySheet) : null,
       item('help', t('Get help'), '/delivery/help/?app=ai'),
       item('user', m ? m.full_name : t('Sign in'), m ? menuSheet : 'login.html'));
     var bar = el('header', { class: 'bar' }, logo(),

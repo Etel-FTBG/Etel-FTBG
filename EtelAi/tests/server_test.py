@@ -461,6 +461,8 @@ def cards():
         exec(compile(f.read(), 'cards_tests.py', 'exec'), globals())
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'help_tests.py'), encoding='utf-8') as f:
         exec(compile(f.read(), 'help_tests.py', 'exec'), globals())
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'memory_tests.py'), encoding='utf-8') as f:
+        exec(compile(f.read(), 'memory_tests.py', 'exec'), globals())
 
 
 cards()
@@ -481,7 +483,7 @@ def main():
             got = app.sign_in(identity(mid))
             check('test member %d can sign in' % mid, got is not None)
             tok.update(got or {})
-        for t in (t_signin, t_sessions, t_admin, t_browser_rules, t_limits, t_caps, t_login, t_privacy, t_conversations, t_words_never_act, t_confirm, t_other_cards, t_helper, t_switches, t_help, t_see, t_old_chats, t_new_pages, t_errors, t_keys,
+        for t in (t_signin, t_sessions, t_admin, t_browser_rules, t_limits, t_caps, t_login, t_privacy, t_conversations, t_words_never_act, t_confirm, t_other_cards, t_helper, t_switches, t_help, t_see, t_pay, t_uses, t_idcard, t_memory, t_old, t_old_chats, t_new_pages, t_errors, t_keys,
                   t_gemini, t_search_and_soon, t_files):
             try:
                 t(app, p)

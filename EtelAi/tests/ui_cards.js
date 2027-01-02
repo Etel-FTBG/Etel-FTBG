@@ -35,6 +35,8 @@ const cards = {
   products: { type: 'products', products: [{ name: 'Black leather shoe with a very long name that wraps', name_am: '', slug: 'x', price: 1850, stock: 3, shop: 'Sample Shop', city: 'Hawassa' }] },
   market_orders: { type: 'market_orders', orders: [{ code: 'EG-SAMPLE', status: 'out_for_delivery', total: 900, date: '2027-01-01', items: [{ name: 'School bag', quantity: 1 }] }, { code: 'EG-SAMPLE2', status: 'delivered', total: 250, date: '2026-12-20', items: [{ name: 'Lamp', quantity: 2 }] }] },
   fuel_place: { type: 'fuel_place', choices: [], places: [{ plate: '3-B-45218', station: 'Sample Station', queue_type: 'normal', position: 14, ahead: 13, wait_minutes: 40, fuel: 'may_run_out', station_open: true }] },
+  balance: { type: 'balance', balance_etb: 1250, balance_usd: 12.5, status: 'active' },
+  idcard: { type: 'idcard', name: 'Sample Person With A Long Name', etel_id: 'EG-2026-00001', roles: ['Sample Company One', 'Sample Company Two'] },
   fuel_cars: { type: 'fuel_cars', cars: [{ plate: '3-B-45218', nickname: 'My bajaj', can_fuel_now: false, next_date: '2027-01-05', queue: null }, { plate: '2-A-11111', nickname: '', can_fuel_now: true, queue: { position: null, queue_type: 'vip', station: 'Sample Station', station_open: false, fuel: 'none' } }] }
 };
 
@@ -52,7 +54,7 @@ const cards = {
   for (const width of [360, 390, 1440]) for (const theme of ['light', 'dark']) for (const lang of ['en', 'am']) {
     const tag = `${width} ${theme} ${lang}`, key = `${width}-${theme}-${lang}`;
     const page = await browser.newPage({ viewport: { width, height: width > 1000 ? 900 : 780 }, serviceWorkers: 'block', geolocation: { latitude: 7.06, longitude: 38.47 }, permissions: ['geolocation'] });
-    const errors = [], pressed = [];
+    const errors = [], pressed = [], mine = [], uses = { ride: true, delivery: true, gebeya: true, madeya: true, id: true, pay: false };
     let next = 'ride_options', confirmAnswer = null;
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(([l, c]) => { localStorage.setItem('etel_lang', l); localStorage.setItem('etelai_theme', c); }, [lang, theme]);
@@ -62,6 +64,12 @@ const cards = {
       const url = r.request().url(), body = r.request().postData() ? JSON.parse(r.request().postData()) : null;
       const ok = data => r.fulfill({ json: { ok: true, data } });
       if (url.includes('auth.php')) return ok({ signed_in: true, csrf: 'CHECK', member });
+      if (url.includes('me.php')) {
+        mine.push(body);
+        if (body.action === 'get') return ok({ uses: { ...uses }, keep_days: 90, facts: [{ key: 'k1', text: 'Home is near a very long place name in Tabor, Hawassa, behind the big school', day: '2026-12-12' }, { key: 'k2', text: 'No meat on Wednesday', day: '2026-12-16' }] });
+        if (body.action === 'use') { uses[body.name] = body.on; return ok({ uses: { ...uses } }); }
+        return ok({ deleted: true });
+      }
       if (url.includes('card.php')) {
         pressed.push(body);
         if (body.action === 'now') return ok({ trip: cards.trip.trip, order: cards.order_status.order });
@@ -143,7 +151,27 @@ const cards = {
     await page.locator('.card.trip .two .btn:not(.danger)').last().click();
     await page.waitForSelector('.card.must');
     check(tag + ': "Cancel ride" only asks', pressed.filter(b => b.action === 'cancel').length === 1);
-    for (const name of ['products', 'market_orders', 'fuel_place', 'fuel_cars']) { await fresh(); await show(name); }
+    for (const name of ['products', 'market_orders', 'fuel_place', 'fuel_cars', 'balance', 'idcard']) { await fresh(); await show(name); }
+
+    await fresh();
+    if (width < 1000) { await page.click('#menu'); await page.click('.sheet .item:has(use[href$="#i-shield"])'); }
+    else await page.click('.side .item:has(use[href$="#i-shield"])');
+    await page.waitForSelector('.privacy .switch');
+    await screen(page, tag + ' privacy');
+    if (shots) await page.screenshot({ path: `${shots}/${key}-privacy.png` });
+    check(tag + ': ETEL Pay starts off', await page.getAttribute('[data-use=pay]', 'aria-checked') === 'false' && await page.getAttribute('[data-use=ride]', 'aria-checked') === 'true');
+    await page.click('[data-use=pay]');
+    await page.waitForSelector('[data-use=pay][aria-checked=true]');
+    check(tag + ': the switch is saved', mine.some(b => b.action === 'use' && b.name === 'pay' && b.on === true));
+    await page.locator('.forget').first().click();
+    await page.waitForFunction(() => document.querySelectorAll('.forget').length === 1);
+    check(tag + ': one fact deleted', mine.some(b => b.action === 'forget' && b.key === 'k1'));
+    await page.click('.del-all');
+    await screen(page, tag + ' delete question');
+    check(tag + ': delete all asks first', !mine.some(b => b.action === 'delete_all'));
+    await page.click('.ask .btn.danger');
+    await page.waitForSelector('.privacy', { state: 'detached' });
+    check(tag + ': then deletes', mine.some(b => b.action === 'delete_all'));
     await fresh();
     await show('help');
     check(tag + ': the help text is there to read and change', await page.inputValue('.help-text') === cards.help.body);

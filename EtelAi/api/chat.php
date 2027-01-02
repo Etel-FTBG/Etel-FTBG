@@ -18,6 +18,7 @@ try { $___s = __DIR__ . '/../../EtelGroup/php/coming_soon.php'; if (is_file($___
 require_once __DIR__ . '/memory.php';
 require_once __DIR__ . '/lib/ai.php';
 require_once __DIR__ . '/lib/session.php';
+require_once __DIR__ . '/lib/keep.php';
 
 define('OLLAMA_URL', getenv('OLLAMA_URL') ?: 'http://127.0.0.1:11434');
 define('ETELAI_MAX_BODY', 250000);
@@ -51,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' && !in_array($action, array('history',
 $member   = etelai_current_member();
 $token    = etelai_cookie_value(ETELAI_COOKIE); // hidden from the AI if it ever shows up in a text
 $memberId = $member ? (int) $member['member_id'] : 0;
+if ($member) etelai_keep_cleanup(etelai_db());
 
 // ---- action=list_providers: safe fields only (no keys, no base URLs) so
 // the chat UI can offer a model picker without ever seeing a secret ----
@@ -197,6 +199,9 @@ if ($member) {
 if ($member) {
     $cmd = etelai_mem_extract_command($message);
     if ($cmd) {
+        // The ID number (FIN) is never kept or shown back.
+        if (!empty($member['fin'])) $cmd['text'] = str_ireplace($member['fin'], '[hidden]', $cmd['text']);
+        $cmd['text'] = (string) preg_replace('/(?<!\d)(?:\d[ \-]?){11,15}\d(?!\d)/', '[hidden]', $cmd['text']);
         $keyName = etelai_mem_note_key($cmd['text']);
         if ($cmd['op'] === 'remember') {
             $done  = etelai_mem_set_fact($pdo, $memberId, $keyName, $cmd['text']);
@@ -251,7 +256,7 @@ $toolsForThisCall = null;
 $toolExtra = array();
 // Only the app can show cards. The small helper inside other pages gets no company tools yet.
 if ($member && !empty($body['cards'])) {
-    $toolsForThisCall = etelai_agent_tools();
+    $toolsForThisCall = etelai_agent_tools($member);
     $toolExtra = array(
         'pickup_lat' => isset($body['pickup_lat']) ? floatval($body['pickup_lat']) : null,
         'pickup_lng' => isset($body['pickup_lng']) ? floatval($body['pickup_lng']) : null,

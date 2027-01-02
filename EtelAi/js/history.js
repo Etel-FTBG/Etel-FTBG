@@ -52,5 +52,5 @@
     no.focus();
   }
 
-  window.History_ = { fill: fill };
+  window.History_ = { fill: fill, confirm: confirmBox };
 })();
