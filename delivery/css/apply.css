@@ -1,16 +1,43 @@
-/* "Work with ETEL" (apply.html): navy base, one gold button. */
-body{margin:0;background:#0b1330;color:#f2f4fa;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wa{max-width:420px;margin:0 auto;padding:24px 18px 40px}
-.wa h1{font-size:24px;margin:0 0 6px}
-.wa p{color:#b9c2da;margin:0 0 16px}
-.wa .card{display:block;width:100%;box-sizing:border-box;text-align:left;background:#17214a;border:1px solid #2b376b;border-radius:16px;padding:16px;margin:0 0 12px;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+/* "Work with ETEL" / "Register your business" (apply.html). Light by default; body.dark-theme is the moon button (js/core.js).
+   Flat: gold = the one main button and the step numbers, blue = links and the map, green = done. */
+body{--bg:#f4f6fb;--card:#fff;--ink:#0b1330;--mute:#5a6580;--line:#dfe4ef;--soft:#f8f9fd;--gold:#f4c430;--goldink:#161000;--blue:#1f5fd0;--green:#157a4c;--red:#a3121f;
+  margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Ethiopic",sans-serif}
+body.dark-theme{--bg:#0b1330;--card:#141e45;--ink:#f2f4fa;--mute:#b9c2da;--line:#2b376b;--soft:#101a3d;--blue:#8db4ff;--green:#3ad08a;--red:#ffb4b4}
+.wa{max-width:520px;margin:0 auto;padding:20px 16px 96px}
+.wa h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+.wa p{color:var(--mute);margin:0 0 16px}
+.wa .brand{display:flex;align-items:center;gap:10px;font-weight:800;margin:0 0 16px}
+.wa .brand img{border-radius:50%}
+.wa .brand b{color:#9a7400}
+body.dark-theme .wa .brand b{color:var(--gold)}
+.wa .prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin:0 0 14px}
+.wa .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.wa .bar i{display:block;height:100%;width:0;background:#1fa463;transition:width .25s}
+.wa .sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 4px;margin:0 0 14px;box-shadow:0 1px 3px rgba(11,19,48,.08)}
+.wa .sec h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 14px}
+.wa .sec .n{width:28px;height:28px;flex:none;border-radius:50%;background:var(--gold);color:var(--goldink);font-style:normal;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.wa .sec.done .n{background:#157a4c;color:#fff}
+.wa .card{display:block;width:100%;box-sizing:border-box;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
 .wa .card b{display:block;font-size:17px;margin-bottom:2px}
-.wa .card span{color:#b9c2da;font-size:13px}
-.wa label{display:block;margin:0 0 14px;font-weight:600}
+.wa .card span{color:var(--mute);font-size:13px}
+.wa label,.wa .lab{display:block;margin:0 0 14px;font-weight:600;font-size:14px;color:var(--ink)}
+.wa .lab{margin-bottom:8px}
 .wa [hidden]{display:none}
-.wa select,.wa input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border-radius:12px;border:1px solid #2b376b;background:#101a3d;color:#f2f4fa;font:inherit}
-.wa .gold{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:#f4c430;color:#161000;font:800 16px system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+.wa select,.wa input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:16px;font-weight:400}
+.wa .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 14px}
+.wa .types button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:76px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;line-height:1.25;cursor:pointer}
+.wa .types u{text-decoration:none;font-size:24px;line-height:1}
+.wa .types button[aria-pressed=true]{border-color:#c99a00;background:rgba(244,196,48,.18);box-shadow:0 0 0 3px rgba(244,196,48,.28)}
+.wa .pick,.wa .plain{display:block;width:100%;min-height:50px;border-radius:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;margin:0 0 10px}
+.wa .pick{border:0;background:#1f5fd0;color:#fff}
+.wa .plain{border:1.5px solid var(--line);background:none;color:var(--blue)}
+.wa .mini{height:170px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:0 0 10px}
+.wa .where{font-size:14px;margin:0 0 10px}
+.wa .where.ok{color:var(--green);font-weight:600}
+.wa .where.bad{color:var(--red)}
+.wa .gold{display:block;width:100%;min-height:54px;padding:15px;border:0;border-radius:14px;background:var(--gold);color:var(--goldink);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
 .wa .gold:disabled{opacity:.6}
-.wa .back{display:inline-block;background:none;border:0;color:#b9c2da;font:inherit;padding:0;margin:0 0 14px;cursor:pointer;text-decoration:underline}
-.wa .err{color:#ffb4b4;min-height:22px;margin:10px 0 0}
-.wa button:focus-visible,.wa a:focus-visible,.wa select:focus-visible,.wa input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wa .back{display:inline-block;background:none;border:0;color:var(--blue);font:inherit;padding:6px 0;margin:0 0 10px;cursor:pointer;text-decoration:underline}
+.wa .links{display:flex;flex-direction:column;align-items:center;margin-top:8px}
+.wa .err{color:var(--red);min-height:22px;margin:10px 0 0;font-weight:600}
+.wa button:focus-visible,.wa a:focus-visible,.wa select:focus-visible,.wa input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}

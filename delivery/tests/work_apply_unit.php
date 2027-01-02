@@ -46,7 +46,7 @@ $biz = array('business_name' => 'Abel Kitchen', 'service_type' => 'restaurant', 
 check('a courier account can not also be a business', !etel_apply_business($pdo, $u(5), $biz)['ok']);
 check('a business name is needed', !etel_apply_business($pdo, $u(8), array('business_name' => ' ') + $biz)['ok']);
 check('a type must be chosen', !etel_apply_business($pdo, $u(8), array('service_type' => 'casino') + $biz)['ok']);
-check('a zone is needed', !etel_apply_business($pdo, $u(8), array('zone' => '') + $biz)['ok']);
+check('a pin on the map is needed', !etel_apply_business($pdo, $u(8), array('lat' => '', 'lng' => '') + $biz)['ok']);
 $r = etel_apply_business($pdo, $u(8), $biz);
 $g = $pdo->query('SELECT * FROM service_givers WHERE user_id=8')->fetch(PDO::FETCH_ASSOC);
 check('it waits for Verify: pending, closed, hidden from customers', $r['ok'] && $g['status'] === 'pending' && intval($g['is_online']) === 0 && $g['business_name'] === 'Abel Kitchen' && $g['service_giver_code'] === 'SG-00008' && $u(8)['role'] === 'service_giver');

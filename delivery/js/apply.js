@@ -57,6 +57,19 @@ AM['I have an Etel-ID: sign in'] = 'Etel-ID አለኝ፦ ግባ';
 AM['Already registered? Sign in'] = 'ተመዝግበዋል? ይግቡ';
 AM['We got your registration. ETEL will check it. Meanwhile add your papers, menu and hours.'] = 'ምዝገባዎ ደርሶናል። ETEL ይመረምረዋል። እስከዚያ ሰነዶችዎን፣ ሜኑዎን እና ሰዓትዎን ያስገቡ።';
 AM['Registered. The owner signs in with this phone number and password.'] = 'ተመዝግቧል። ባለቤቱ በዚህ ስልክ ቁጥር እና የይለፍ ቃል ይገባል።';
+AM['No pin yet.'] = 'ገና ምልክት አልተደረገም።';
+AM['Search or drop a pin on the map'] = 'በካርታው ላይ ይፈልጉ ወይም ምልክት ያድርጉ';
+AM['Change the pin'] = 'ምልክቱን ይቀይሩ';
+AM['The map did not open. Use your location instead.'] = 'ካርታው አልተከፈተም። በምትኩ ያሉበትን ቦታ ይጠቀሙ።';
+AM['Where is your shop?'] = 'ሱቅዎ የት ነው?';
+AM['Confirm shop location'] = 'የሱቁን ቦታ አረጋግጥ';
+AM['My current location'] = 'አሁን ያለሁበት ቦታ';
+AM['Owner and sign-in'] = 'ባለቤት እና መግቢያ';
+AM['The business'] = 'ንግዱ';
+AM['Location'] = 'ቦታ';
+AM['Landmark (optional)'] = 'መለያ ምልክት (አማራጭ)';
+AM['Drop a pin on the map.'] = 'በካርታው ላይ ምልክት ያድርጉ።';
+AM['for Business'] = 'ለንግድ';
 var VEH = [['motorcycle', 'Motorcycle'], ['bicycle', 'Bicycle'], ['bajaj', 'Bajaj'], ['car', 'Car'], ['qute', 'Qute'], ['minibus', 'Minibus'], ['ev_car', 'EV Bajaj']];
 var box = document.getElementById('wa');
 function T(s) { var am = false; try { am = localStorage.getItem('etel_lang') === 'am'; } catch (e) { } return am && AM[s] ? AM[s] : s; }
@@ -91,35 +104,113 @@ function courierForm() {
 }
 var TYPES = [['restaurant', 'Restaurant'], ['cafe', 'Cafe'], ['fastfood', 'Fast food'], ['grocery', 'Grocery'], ['pharmacy', 'Pharmacy'], ['laundry', 'Laundry'], ['electronics', 'Electronics'], ['retail', 'Shop'], ['delivery', 'Delivery company'], ['custom', 'Other']];
 function options(list) { return [el('option', { value: '', text: T('Choose') })].concat(list.map(function (v) { return el('option', { value: v[0], text: T(v[1]) }); })); }
+var ICONS = { restaurant: '🍽️', cafe: '☕', fastfood: '🍔', grocery: '🛒', pharmacy: '💊', laundry: '🧺', electronics: '🔌', retail: '🛍️', delivery: '🚚', custom: '✨' };
+/* The Google map (place search + drop a pin, js/etel-pin-pick.js). The key is public and restricted to ETEL's addresses. */
+var mapsWait = null;
+function loadMaps() {
+  if (window.google && google.maps && google.maps.Map) return Promise.resolve(true);
+  if (mapsWait) return mapsWait;
+  mapsWait = new Promise(function (done) {
+    api('get_config', {}).then(function (r) {
+      var key = r && r.success && r.data && r.data.google_maps_api_key;
+      if (!key) return done(false);
+      window.__waMaps = function () { done(true); };
+      var sc = document.createElement('script'); sc.async = true; sc.onerror = function () { done(false); };
+      sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&libraries=places&loading=async&callback=__waMaps';
+      document.head.appendChild(sc);
+    }, function () { done(false); });
+  });
+  return mapsWait;
+}
+/* The shop's place: { lat, lng, address } from the map or the phone, plus a small still map that shows the pin. */
+function placeBox(onChange) {
+  var at = null, mini = null, mark = null;
+  var text = el('p', { 'class': 'where', id: 'wa-where', role: 'status', text: T('No pin yet.') });
+  var view = el('div', { 'class': 'mini', id: 'wa-mini' }); view.hidden = true;
+  var pick = el('button', { type: 'button', 'class': 'pick', id: 'wa-map', text: '📍 ' + T('Search or drop a pin on the map') });
+  var gps = el('button', { type: 'button', 'class': 'plain', id: 'wa-pin', text: '📡 ' + T('Use my location') });
+  function set(p) {
+    at = p; text.textContent = p.address; text.className = 'where ok'; pick.textContent = '📍 ' + T('Change the pin');
+    loadMaps().then(function (ok) {
+      if (!ok) return;
+      view.hidden = false;
+      var pos = { lat: p.lat, lng: p.lng };
+      if (!mini) { mini = new google.maps.Map(view, { center: pos, zoom: 16, disableDefaultUI: true, gestureHandling: 'none', clickableIcons: false, keyboardShortcuts: false }); mark = new google.maps.Marker({ map: mini, position: pos }); }
+      else { mini.setCenter(pos); mark.setPosition(pos); }
+    });
+    onChange();
+  }
+  pick.addEventListener('click', function () {
+    loadMaps().then(function (ok) {
+      if (!ok || !window.EtelPinPick) { text.textContent = T('The map did not open. Use your location instead.'); text.className = 'where bad'; return; }
+      document.documentElement.setAttribute('data-etel-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+      window.EtelPinPickIcons = 'img/';
+      EtelPinPick.open({ title: T('Where is your shop?'), confirm: T('Confirm shop location'), lat: at && at.lat, lng: at && at.lng, onPick: function (p) { set({ lat: p.lat, lng: p.lng, address: p.address }); } });
+    });
+  });
+  gps.addEventListener('click', function () {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function (g) {
+      var lat = g.coords.latitude, lng = g.coords.longitude;
+      set({ lat: lat, lng: lng, address: T('My current location') + ' (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')' });
+    }, function () { text.textContent = T('Could not get the location.'); text.className = 'where bad'; });
+  });
+  loadMaps();
+  return { nodes: [pick, view, text, gps], get: function () { return at; } };
+}
+function field(label, input) { return el('label', { text: T(label) }, [input]); }
+function section(n, title, kids) {
+  var num = el('i', { 'class': 'n', text: String(n) });
+  return { num: num, node: el('section', { 'class': 'sec' }, [el('h2', {}, [num, el('span', { text: T(title) })])].concat(kids)) };
+}
 /* owner: a shop that registers itself (no account yet, or signed in with an account that can not apply). */
 function businessForm(owner) {
   var signedIn = Auth.isLoggedIn();
   var me = el('input', { id: 'wa-name', maxlength: '120', autocomplete: 'name' });
-  var phone = el('input', { id: 'wa-phone', type: 'tel', maxlength: '16', autocomplete: 'tel' });
+  var phone = el('input', { id: 'wa-phone', type: 'tel', inputmode: 'tel', maxlength: '16', autocomplete: 'tel', placeholder: '09XXXXXXXX' });
   var pw = el('input', { id: 'wa-pw', type: 'password', maxlength: '100', autocomplete: 'new-password' });
   var pw2 = el('input', { id: 'wa-pw2', type: 'password', maxlength: '100', autocomplete: 'new-password' });
   var name = el('input', { id: 'wa-biz', maxlength: '120', autocomplete: 'organization' });
-  var type = el('select', { id: 'wa-type' }, options(TYPES));
-  var zones = (window.ETEL || (typeof ETEL !== 'undefined' ? ETEL : {})).zones || [];
-  var zone = el('select', { id: 'wa-area' }, options(zones.map(function (z) { var n = typeof z === 'string' ? z : (z.name || z.en || ''); return [n, n]; })));
-  var addr = el('input', { id: 'wa-addr', maxlength: '200', autocomplete: 'off' });
-  var at = null, pin = el('button', { type: 'button', 'class': 'card', id: 'wa-pin' }, [el('b', { text: T('Use my location') }), el('span', { text: T('Press this while you are at the shop. (optional)') })]);
-  pin.addEventListener('click', function () {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(function (p) { at = p.coords; pin.querySelector('span').textContent = T('Location saved.'); }, function () { pin.querySelector('span').textContent = T('Could not get the location.'); });
-  });
+  var type = '';
+  var tiles = el('div', { 'class': 'types', role: 'group', 'aria-label': T('Kind of business') }, TYPES.map(function (t) {
+    var tile = el('button', { type: 'button', 'data-type': t[0], 'aria-pressed': 'false' }, [el('u', { text: ICONS[t[0]] }), el('span', { text: T(t[1]) })]);
+    tile.addEventListener('click', function () {
+      type = t[0];
+      Array.prototype.forEach.call(tiles.children, function (x) { x.setAttribute('aria-pressed', String(x === tile)); });
+      progress();
+    });
+    return tile;
+  }));
+  var place = placeBox(function () { progress(); });
+  var land = el('input', { id: 'wa-addr', maxlength: '80', autocomplete: 'off' });
   var err = el('p', { 'class': 'err', role: 'status' });
   var send = el('button', { type: 'button', 'class': 'gold', id: 'wa-send', text: T('Send application') });
   var back = el('button', { type: 'button', 'class': 'back', text: T('Back') });
   back.addEventListener('click', function () { if (owner) location.href = 'sell'; else choose(); });
+
+  function ownerMissing() {
+    return !owner ? '' : me.value.trim().length < 2 ? 'Enter your name.' : phone.value.replace(/\D/g, '').length < 9 ? 'Enter your phone number.' : pw.value.length < 8 ? 'Password: 8 characters or more.' : pw.value !== pw2.value ? 'The two passwords are not the same.' : '';
+  }
+  function shopMissing() { return name.value.trim().length < 2 ? 'Enter the business name.' : !type ? 'Choose the kind of business.' : ''; }
+  var secs = [], n = 0, parts = [];
+  if (owner) { secs.push(section(++n, 'Owner and sign-in', [field('Your name', me), field('Phone number', phone), field('Password', pw), field('Password again', pw2)])); parts.push(function () { return !ownerMissing(); }); }
+  secs.push(section(++n, 'The business', [field('Business name', name), el('p', { 'class': 'lab', text: T('Kind of business') }), tiles])); parts.push(function () { return !shopMissing(); });
+  secs.push(section(++n, 'Location', place.nodes.concat([field('Landmark (optional)', land)]))); parts.push(function () { return !!place.get(); });
+  var bar = el('i'), count = el('b', { id: 'wa-count' });
+  function progress() {
+    var ready = 0;
+    parts.forEach(function (ok, i) { var y = ok(); if (y) ready++; secs[i].node.classList.toggle('done', y); secs[i].num.textContent = y ? '✓' : String(i + 1); });
+    bar.style.width = Math.round(ready * 100 / parts.length) + '%';
+    count.textContent = ready + ' / ' + parts.length;
+    err.textContent = '';
+  }
+  [me, phone, pw, pw2, name].forEach(function (i) { i.addEventListener('input', progress); });
+
   send.addEventListener('click', function () {
-    if (owner) {
-      var miss = me.value.trim().length < 2 ? 'Enter your name.' : phone.value.replace(/\D/g, '').length < 9 ? 'Enter your phone number.' : pw.value.length < 8 ? 'Password: 8 characters or more.' : pw.value !== pw2.value ? 'The two passwords are not the same.' : '';
-      if (miss) { err.textContent = T(miss); return; }
-    }
-    var need = name.value.trim().length < 2 ? 'Enter the business name.' : !type.value ? 'Choose the kind of business.' : !zone.value ? 'Choose your area.' : '';
+    var need = ownerMissing() || shopMissing() || (!place.get() ? 'Drop a pin on the map.' : '');
     if (need) { err.textContent = T(need); return; }
-    var shop = { business_name: name.value.trim(), service_type: type.value, zone: zone.value, address: addr.value.trim(), lat: at ? at.latitude : '', lng: at ? at.longitude : '' };
+    var at = place.get(), mark = land.value.trim();
+    var shop = { business_name: name.value.trim(), service_type: type, address: (mark ? mark + ', ' : '') + at.address, lat: at.lat, lng: at.lng };
     if (!owner) { apply('work_apply_business', shop, 'service_giver', 'servicegiver.html', send, err); return; }
     shop.name = me.value.trim(); shop.phone = phone.value.trim(); shop.password = pw.value;
     send.disabled = true; err.textContent = '';
@@ -131,10 +222,11 @@ function businessForm(owner) {
   });
   var top = owner ? head('Register your business', signedIn ? 'You are signed in with another account. This makes a new account for the shop owner, with a new phone number.' : 'No account needed. Customers see your shop only after ETEL approves it.')
     : head('Business', 'Your name and phone come from your Etel-ID. Customers see your shop only after ETEL verifies it.');
-  var who = owner ? [el('label', { text: T('Your name') }, [me]), el('label', { text: T('Phone number') }, [phone]), el('label', { text: T('Password') }, [pw]), el('label', { text: T('Password again') }, [pw2])] : [];
-  var more = owner && !signedIn ? [el('p', {}, []), etelIdLink(), el('p', {}, []), el('a', { 'class': 'back', href: 'login.html?role=service_giver', text: T('Already registered? Sign in') })] : [];
-  show([back].concat(top, who,
-    [el('label', { text: T('Business name') }, [name]), el('label', { text: T('Kind of business') }, [type]), el('label', { text: T('Area') }, [zone]), el('label', { text: T('Where is it? (optional)') }, [addr]), pin, send, err], more));
+  var brand = el('div', { 'class': 'brand' }, [el('img', { src: 'assets/images/logo-service.webp', alt: '', width: '44', height: '44' }), el('span', { text: 'ETEL ' }, [el('b', { text: T('for Business') })])]);
+  var prog = el('div', { 'class': 'prog' }, [el('div', { 'class': 'bar' }, [bar]), count]);
+  var more = owner && !signedIn ? [el('p', { 'class': 'links' }, [etelIdLink(), el('a', { 'class': 'back', href: 'login.html?role=service_giver', text: T('Already registered? Sign in') })])] : [];
+  show([back, brand].concat(top, [prog], secs.map(function (x) { return x.node; }), [send, err], more));
+  progress();
 }
 function etelIdLink() {
   var a = el('a', { 'class': 'back', href: 'login.html', id: 'wa-etelid', text: T('I have an Etel-ID: sign in') });

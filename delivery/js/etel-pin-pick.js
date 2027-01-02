@@ -20,7 +20,7 @@
   function tx(k) { var l = T[lang()] || T.en; return l[k] == null ? T.en[k] : l[k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function $(i) { return document.getElementById(i); }
-  function ic(n) { return '<svg class="epp-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="../img/etel-icons.svg#i-' + n + '"/></svg>'; }
+  function ic(n) { return '<svg class="epp-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="' + (window.EtelPinPickIcons || '../img/') + 'etel-icons.svg#i-' + n + '"/></svg>'; }
   function gm() { return window.google && google.maps && google.maps.Map ? google.maps : null; }
   function km(a, b, c, d) {
     var r = 6371, dl = (c - a) * Math.PI / 180, dg = (d - b) * Math.PI / 180;
