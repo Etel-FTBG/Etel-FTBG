@@ -185,6 +185,22 @@ EtelID_Security::$limited = true;
 check( 'Etel Pay: a limited (Ride-only) account cannot hand off to Pay', code_of( EtelID_SSO::start_target( EtelID_DB::get_member( $dagi ), array( 'app' => 'etelpay', 'return' => $PAY, 'state' => $state ) ) ) === 'profile_incomplete' );
 EtelID_Security::$limited = false;
 
+/* ---- registration: a new Etel-ID goes back, signed in, to the Delivery "Work with ETEL" page ---- */
+reset_limits();
+$JOIN = 'https://delivery.etel.et/delivery/apply';
+$uj = EtelID_SSO::start_target( $m, array( 'app' => 'delivery-join', 'return' => $JOIN, 'state' => $state ) );
+check( 'join: the apply page (no ".html") gets a code', is_string( $uj ) && strpos( $uj, $JOIN . '#etelid_code=' ) === 0, is_string( $uj ) ? $uj : code_of( $uj ) );
+check( 'join: sell.etel.et/apply is registered too', in_array( 'https://sell.etel.et/apply', EtelID_SSO::apps()['delivery-join']['returns'], true ) );
+$r = redeem( code_from( $uj ), 'delivery-join', $state );
+check( 'join: the code gives back the member once', ! is_wp_error( $r ) && code_of( redeem( code_from( $uj ), 'delivery-join', $state ) ) === 'bad_code' );
+$uj2 = EtelID_SSO::start_target( $m, array( 'app' => 'delivery-join', 'return' => $JOIN, 'state' => $state ) );
+check( 'join: its code is no good for the admin page', code_of( redeem( code_from( $uj2 ), 'delivery-admin', $state ) ) === 'bad_code' );
+EtelID_Security::$limited = true;
+$bad = EtelID_SSO::start_target( EtelID_DB::get_member( $dagi ), array( 'app' => 'delivery-join', 'return' => $JOIN, 'state' => $state ) );
+check( 'join: a refusal goes back to the form with its reason and no code', $bad === $JOIN . '#etelid_error=profile_incomplete&etelid_state=' . $state, is_string( $bad ) ? $bad : code_of( $bad ) );
+check( 'join: a refusal never goes to an unregistered address', code_of( EtelID_SSO::start_target( EtelID_DB::get_member( $dagi ), array( 'app' => 'delivery-join', 'return' => 'https://evil.example/apply', 'state' => $state ) ) ) === 'bad_return' );
+EtelID_Security::$limited = false;
+
 /* ---- wiring ---- */
 /* Etel Madeya admin: its own app name, only the admin pages */
 $MAD = 'https://ethelmarket.com/EtelMadeya/admin/index.php';

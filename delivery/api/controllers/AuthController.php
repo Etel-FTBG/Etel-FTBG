@@ -414,35 +414,46 @@ case 'sg_login': {
    phone) + the member's EtelID password. Verifies against the
    EtelID system server-to-server, then finds-or-creates the local
    delivery account and issues a normal session token. */
+case 'work_apply_sso':   // back from a new Etel-ID (apply.html): a one-time code instead of the password, then the same checks
 case 'etelid_login': {
     $pdo = db();
     require_once __DIR__ . '/../etelid_bridge.php';
 
-    $ident = isset($body['identifier']) ? trim($body['identifier'])
-           : (isset($body['phone']) ? trim($body['phone']) : '');
-    $pw    = isset($body['password']) ? $body['password'] : '';
-    if (!$ident) fail('Enter your EtelID, FIN, card number, or phone');
-    if (!$pw)    fail('Password is required');
+    if ($action === 'work_apply_sso') {
+        $code  = isset($body['code'])  ? trim((string) $body['code'])  : '';
+        $state = isset($body['state']) ? trim((string) $body['state']) : '';
+        if (!preg_match('/^[a-f0-9]{64}$/', $code) || !preg_match('/^[A-Za-z0-9_-]{16,64}$/', $state)) fail('Invalid or expired sign-in. Please sign in.', 400);
+        rate_limit_check($pdo, 'login_ip', 100, 600, 600);
+        $auth = etelid_bridge_sso_redeem($code, $state, 'delivery-join');
+        if (isset($auth['error'])) { rate_limit_fail($pdo, 'login_ip'); fail($auth['error'], isset($auth['code']) ? $auth['code'] : 401); }
+        $member = $auth['member'];
+    } else {
+        $ident = isset($body['identifier']) ? trim($body['identifier'])
+               : (isset($body['phone']) ? trim($body['phone']) : '');
+        $pw    = isset($body['password']) ? $body['password'] : '';
+        if (!$ident) fail('Enter your EtelID, FIN, card number, or phone');
+        if (!$pw)    fail('Password is required');
 
-    rate_limit_check($pdo, 'etelid:' . substr($ident, 0, 60));
-    rate_limit_check($pdo, 'login_ip', 100, 600, 600);
+        rate_limit_check($pdo, 'etelid:' . substr($ident, 0, 60));
+        rate_limit_check($pdo, 'login_ip', 100, 600, 600);
 
-    $totp = isset($body['totp_code']) ? trim((string) $body['totp_code']) : '';
-    $auth = etelid_bridge_authenticate($ident, $pw, $totp);
-    if (isset($auth['requires_2fa'])) {
-        // password was right; EtelID wants the authenticator code (not a failed password)
-        etel_2fa_respond(array('success' => false, 'requires_2fa' => true, 'message' => $auth['error'], 'v' => APP_VER), 401);
+        $totp = isset($body['totp_code']) ? trim((string) $body['totp_code']) : '';
+        $auth = etelid_bridge_authenticate($ident, $pw, $totp);
+        if (isset($auth['requires_2fa'])) {
+            // password was right; EtelID wants the authenticator code (not a failed password)
+            etel_2fa_respond(array('success' => false, 'requires_2fa' => true, 'message' => $auth['error'], 'v' => APP_VER), 401);
+        }
+        if (isset($auth['error'])) {
+            rate_limit_fail($pdo, 'etelid:' . substr($ident, 0, 60));
+            rate_limit_fail($pdo, 'login_ip');
+            // G2: a wrong password also says how many tries are left (extra numbers only; the limits are unchanged)
+            require_once __DIR__ . '/../lib/login_tries.php';
+            $failCode = isset($auth['code']) ? intval($auth['code']) : 401;
+            fail($auth['error'], $failCode, $failCode === 401 ? etel_login_tries_info($pdo, 'etelid:' . substr($ident, 0, 60)) : array());
+        }
+        $member = $auth['member'];
+        rate_limit_clear($pdo, 'etelid:' . substr($ident, 0, 60));
     }
-    if (isset($auth['error'])) {
-        rate_limit_fail($pdo, 'etelid:' . substr($ident, 0, 60));
-        rate_limit_fail($pdo, 'login_ip');
-        // G2: a wrong password also says how many tries are left (extra numbers only; the limits are unchanged)
-        require_once __DIR__ . '/../lib/login_tries.php';
-        $failCode = isset($auth['code']) ? intval($auth['code']) : 401;
-        fail($auth['error'], $failCode, $failCode === 401 ? etel_login_tries_info($pdo, 'etelid:' . substr($ident, 0, 60)) : array());
-    }
-    $member = $auth['member'];
-    rate_limit_clear($pdo, 'etelid:' . substr($ident, 0, 60));
 
     $u = etelid_bridge_local_user($pdo, $member);
     if (!$u && !empty($GLOBALS['etelid_link_error'])) fail($GLOBALS['etelid_link_error'], 403);

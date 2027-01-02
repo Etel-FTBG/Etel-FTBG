@@ -27,7 +27,7 @@ function call($port, $action) {
 $fail = 0;
 function check($n, $c) { global $fail; echo ($c ? '  PASS  ' : '  FAIL  ') . $n . "\n"; if (!$c) $fail++; }
 $closed = function ($a) use ($port) { return strpos(call($port, $a), '"code":"coming_soon"') !== false; };
-foreach (array('etelid_login', 'work_apply_status', 'work_apply_courier', 'work_apply_business', 'work_apply_driver_info', 'work_apply_driver', 'get_config', 'app_status', 'ping') as $a) {
+foreach (array('etelid_login', 'work_apply_sso', 'work_apply_status', 'work_apply_courier', 'work_apply_business', 'work_apply_driver_info', 'work_apply_driver', 'get_config', 'app_status', 'ping') as $a) {
     check('open for registration: ' . $a, !$closed($a));
 }
 foreach (array('register', 'login', 'sg_login', 'admin_etelid_login', 'customer_get_orders', 'courier_go_online', 'courier_get_profile', 'driver_go_online', 'driver_get_profile', 'ride_request', 'sg_update_profile', 'sg_doc_submit', 'driver_courier_apply', 'admin_register_driver', 'place_order', '') as $a) {

@@ -59,4 +59,17 @@ $small = 0; if (preg_match_all('/font-size:\s*(\d+(?:\.\d+)?)px/', $css, $fm)) f
 t($small === 0, 'no font-size under 13px');
 foreach (array('templates/apply-form.php', 'public/css/etelid-apply.css', 'public/js/apply-core.js', 'public/js/apply-photos.js', 'public/js/apply-flow.js') as $f) t(filesize("$root/$f") < 30000, "$f under 30KB (" . filesize("$root/$f") . ')');
 foreach (array('class-etelid-auth-ajax.php', 'class-etelid-ajax.php', 'class-etelid-auth.php', 'class-etelid-2fa.php', 'class-etelid-webauthn.php', 'class-etelid-security.php', 'class-etelid-service-api.php') as $f) t(strpos(rd("$root/includes/$f"), 'apply-core') === false && strpos(rd("$root/includes/$f"), 'etelid-apply') === false, "$f untouched");
+
+/* ---- came from the ETEL "Work with ETEL" page (?next=delivery): Etel-ID first, then straight back ---- */
+function rest_url($p = '') { return 'https://x/wp-json/' . $p; } function wp_unslash($x) { return $x; } function add_action() {} function add_filter() {}
+require $root . '/includes/class-etelid-sso.php';
+$_GET = array('next' => 'delivery', 'state' => str_repeat('s', 32), 'return' => 'https://delivery.etel.et/delivery/apply');
+$j = page();
+t(strpos($j, 'data-join="1"') !== false && strpos($j, 'Step 1: your Etel-ID') !== false, 'join: the page says it is step 1');
+t(strpos($j, 'id="eid-join-next" href="https://x/wp-json/etelid/v1/sso/start?app=delivery-join&amp;state=' . str_repeat('s', 32) . '&amp;return=https%3A%2F%2Fdelivery.etel.et%2Fdelivery%2Fapply"') !== false, 'join: after the Etel-ID, one button goes back signed in');
+EtelID_Auth::$in = true; t(page() === 'REDIRECT' && strpos($GLOBALS['__redir'], 'https://x/wp-json/etelid/v1/sso/start?app=delivery-join&') === 0, 'join: already signed in, goes straight on');
+EtelID_Auth::$in = false;
+$_GET['return'] = 'https://evil.example/apply'; t(strpos(page(), 'data-join') === false, 'join: an unregistered return address is ignored');
+$_GET = array();
+if (getenv('OUT')) { $_GET = array('next' => 'delivery', 'state' => str_repeat('s', 32), 'return' => 'https://delivery.etel.et/delivery/apply'); file_put_contents(getenv('OUT'), page()); $_GET = array(); }
 exit($bad ? 1 : 0);

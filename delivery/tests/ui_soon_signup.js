@@ -24,7 +24,7 @@ async function start(b, { user, on = true } = {}) {
     let data = {}; if (a === 'work_apply_status') data = { role: (user && user.role) || 'customer', state: 'none' };
     if (a === 'work_apply_driver_info') data = { name: 'Abel', has_dob: true, has_photo: true, types: ['bajaj', 'moto'] };
     if (a === 'work_apply_driver') sent = body;
-    if (a === 'etelid_login') data = { token: 'tk', user: { id: 7, role: 'customer', name: 'Selam' } };
+    if (a === 'etelid_login' || a === 'work_apply_sso') data = { token: 'tk', user: { id: 7, role: 'customer', name: 'Selam' } };
     if (/^work_apply_(courier|business)$/.test(a)) sent = body;
     r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data }) }); });
   const covered = () => p.evaluate(() => !!document.getElementById('etel-soon'));
@@ -44,7 +44,9 @@ async function start(b, { user, on = true } = {}) {
     t('Register opens the form page, not covered', s.at() === '/delivery/apply.html' && !(await s.covered()), s.at());
     const link = await s.p.getAttribute('#wa-signin', 'href').catch(() => null);
     t('signed out: sign in for registration', link === 'login.html?apply=1', link);
-    t('"no Etel-ID" goes to Etel-ID (never closed), not the closed local sign-up', await s.p.getAttribute('#wa-create', 'href').catch(() => null) === '/EtelId/apply/');
+    const make = await s.p.getAttribute('#wa-create', 'href').catch(() => '') || '';
+    t('Etel-ID first: "Create my Etel-ID" goes to Etel-ID (never closed) and knows where to come back', /^\/EtelId\/apply\/\?next=delivery&state=[A-Za-z0-9_-]{32}&return=/.test(make) && decodeURIComponent(make.split('&return=')[1]) === HOST + '/delivery/apply.html', make);
+    t('the first screen says Etel-ID comes first, before any Driver/Courier/Business choice', /First: your Etel-ID/.test(await s.p.innerText('#wa')) && !(await s.p.$('#wa-courier, #wa-driver, #wa-business')));
     await s.p.click('#wa-signin'); await s.p.waitForTimeout(1500);
     t('that sign-in page is not covered', s.at() === '/delivery/login.html?apply=1' && !(await s.covered()), s.at());
     await s.p.fill('#inp-phone', '0911000000'); await s.p.fill('#inp-pw', 'password1'); await s.p.click('#del-etelid-btn'); await s.p.waitForTimeout(2500);
@@ -57,6 +59,20 @@ async function start(b, { user, on = true } = {}) {
     }
   }
   t('no page errors', s.errs.length === 0, s.errs); await s.ctx.close();
+
+  /* back from a brand new Etel-ID: signed in by the one-time code, straight to the choice */
+  const back = async (frag, want) => {
+    const s = await start(b); if (want) await s.ctx.addInitScript(w => { if (!sessionStorage.getItem('put')) { sessionStorage.setItem('put', '1'); sessionStorage.setItem('etel_join_state', w); } }, want);
+    await s.go('/delivery/apply.html' + frag); return s;
+  };
+  const code = 'a'.repeat(64), state = 'S'.repeat(32);
+  s = await back('#etelid_code=' + code + '&etelid_state=' + state, state);
+  t('new Etel-ID: lands signed in on Driver / Courier / Business', !!(await s.p.$('#wa-courier')) && !!(await s.p.$('#wa-driver')) && !!(await s.p.$('#wa-business')) && s.at() === '/delivery/apply.html', await s.p.innerText('#wa'));
+  t('...nothing refused while Coming Soon is on', !s.refused.includes('work_apply_sso'), s.refused); await s.ctx.close();
+  s = await back('#etelid_code=' + code + '&etelid_state=' + 'X'.repeat(32), state);
+  t('a code with someone else\'s state is not used', !(await s.p.$('#wa-courier')) && !!(await s.p.$('#wa-signin')) && await s.p.evaluate(() => !localStorage.getItem('etel_token'))); await s.ctx.close();
+  s = await back('#etelid_error=phone_unverified&etelid_state=' + state, state);
+  t('phone not verified: said in plain words, with a way to Etel-ID', /Verify your phone number/.test(await s.p.innerText('#wa')) && !!(await s.p.$('a[href="/EtelId/portal/"]'))); await s.ctx.close();
 
   for (const role of ['driver', 'courier', 'service_giver']) {
     s = await start(b); await s.go('/delivery/login.html?role=' + role);
