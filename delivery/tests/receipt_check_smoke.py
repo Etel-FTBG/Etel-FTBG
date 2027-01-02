@@ -183,6 +183,36 @@ try:
     check("Telebirr: the same number on a second order is flagged", d.get("problems") == ["ref_used"], d)
     st, r = call("admin_confirm_telebirr_payment", {"payment_id": u, "decision": "confirm"}, admin)
     check("Telebirr: the server refuses to confirm it", st == 409, (st, r))
+    # ---------- at checkout: the customer's app asks right after sending the receipt ----------
+    banks({CBE + "checkout00001": cbe(referenceNo="FT26AAAA0009"), CBE + "checkout00002": cbe(referenceNo="FT26AAAA0010", receiverAccount="1****9999")})
+    me = one("SELECT id FROM users WHERE phone = '+251911000001' LIMIT 1") or uid
+
+    def mine(n, ref):
+        pid = pay(n, "cbe", 615, 615, ref)
+        sql("UPDATE bank_payments SET user_id=" + me + " WHERE id=" + str(pid))
+        return pid
+
+    def ask(pid, token=cust):
+        st, r = call("customer_receipt_check", {"payment_id": pid}, token)
+        return st, r.get("data") or {}
+
+    g = mine(6, L + "checkout00001")
+    h = mine(7, L + "checkout00002")
+    check("checkout: nobody signed in is refused", ask(g, None)[0] == 401)
+    st, d = ask(g)
+    check("checkout: a good receipt is told to the customer", st == 200 and d == {"result": "confirmed"}, (st, d))
+    check("checkout: it does not mark the order paid", one("SELECT payment_status FROM orders WHERE order_code='RCPT-6'") == "unpaid" and one("SELECT status FROM bank_payments WHERE id=" + str(g)) == "pending")
+    st, d = ask(h)
+    check("checkout: a wrong account tells the customer nothing about why", st == 200 and d == {"result": "team_will_check"}, (st, d))
+    check("checkout: staff see the reason", one("SELECT verdict FROM receipt_checks WHERE pay_type='bank' AND pay_id=" + str(h)) == "problem")
+    other = pay(8, "cbe", 615, 615, L + "checkout00001")
+    sql("UPDATE bank_payments SET user_id=999999 WHERE id=" + str(other))
+    check("checkout: somebody else's payment is 404", ask(other)[0] == 404)
+    oid = one("SELECT order_id FROM bank_payments WHERE id=" + str(h))
+    sql("DELETE FROM bank_payments WHERE id=" + str(h))
+    sql("UPDATE orders SET customer_id=" + me + ", payment_method='cbe' WHERE id=" + oid)
+    st, r = call("confirm_bank_payment", {"order_id": int(oid), "bank": "cbe", "amount": 615, "reference_no": "Dear customer your receipt " + L + "checkout00009. Thank you for banking with us, this is a long message"}, cust)
+    check("checkout: a pasted SMS keeps only the link", st == 200 and one("SELECT reference_no FROM bank_payments WHERE order_id=" + oid) == L + "checkout00009", (st, r))
 finally:
     for k, v in old_accounts.items():
         sql("UPDATE bank_accounts SET account_number='" + v.replace("'", "") + "' WHERE bank_key='" + k + "'")
