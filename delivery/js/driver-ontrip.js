@@ -127,6 +127,14 @@
     if (/review limit|office/i.test(m)) return tx('creview');
     return tx('cfail');
   }
+  /* the server has finished the trip: take the old card and the "Awaiting payment" bar down too. Nothing else does it once DRV.activeRide is empty. */
+  function endTripOnScreen(id) {
+    if (!window.DRV || (DRV.activeRide && DRV.activeRide.id !== id)) return;
+    if (DRV.arrivedPoll) { clearInterval(DRV.arrivedPoll); DRV.arrivedPoll = null; }
+    DRV.activeRide = null;
+    if (typeof window.renderActiveRide === 'function') window.renderActiveRide(null);
+    if (typeof window.checkActiveRide === 'function') window.checkActiveRide();   /* today's money */
+  }
   function cashIn(b, r) {
     if (!r || b.disabled) return;
     b.disabled = true; setMsg(tx('csend'), false);
@@ -136,8 +144,7 @@
         if (j && j.success) {
           setMsg(tx('cdone'), false);
           try { if (typeof window.showDriverToast === 'function') window.showDriverToast(tx('cdone'), 'ok'); } catch (er) { /* the screen shows it */ }
-          try { if (window.DRV && DRV.activeRide && DRV.activeRide.id === r.id) DRV.activeRide = null; } catch (er) { /* the next update clears it */ }
-          try { if (typeof window.checkActiveRide === 'function') window.checkActiveRide(); } catch (er) { /* the next update clears it */ }
+          try { endTripOnScreen(r.id); } catch (er) { /* a refresh clears it */ }
           try { if (window.EtelPullRefresh) window.EtelPullRefresh(); } catch (er) { /* optional */ }
           paint();
         } else { b.disabled = false; setMsg(cashErr(j && j.message), true); }

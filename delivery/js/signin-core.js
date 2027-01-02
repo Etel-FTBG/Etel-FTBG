@@ -309,6 +309,10 @@ function togglePw()  { var i = document.getElementById('inp-pw');  if(i) i.type 
 function togglePw2() { var i = document.getElementById('reg-pw');  if(i) i.type = i.type==='password'?'text':'password'; }
 
 /* ── EtelID SSO login ── */
+/* A new person (still a customer) who came for a job goes to its registration form, not the customer app. */
+function siJob(role) { return ({ driver: 'driver', courier: 'courier', service_giver: 'business' })[role] || ''; }
+function siJobPage(u, role) { var job = siJob(role); return (job && u && u.role === 'customer' && !u.ride_scoped) ? 'apply.html?job=' + job : ''; }
+
 async function doEtelIdLogin() {
   var ident = (document.getElementById('inp-phone').value||'').trim();
   var pw    = (document.getElementById('inp-pw').value||'');
@@ -379,6 +383,8 @@ async function doEtelIdLogin() {
     // G4: an account with more than one app is asked once which to open (js/signin-apps.js). One app = no question.
     if (_autoRole && !safeRedirectTarget() && window.siAskApp && siAskApp(res.data, u)) return;
     showAlert('Welcome! Signing in via EtelID...', 'ok');
+    var jobPage = siJobPage(u, _role);
+    if (jobPage) { setTimeout(function() { location.href = jobPage; }, 600); return; }
     setTimeout(function() { location.href = ((ur === 'admin' && _role === 'customer') ? 'admin.html' : (safeRedirectTarget() || target)); }, 600);
   } catch(err) {
     if (btn) { btn.disabled = false; btn.textContent = siBtnLabel('signin_btn', 'Sign in'); }

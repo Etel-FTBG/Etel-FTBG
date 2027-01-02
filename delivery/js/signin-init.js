@@ -4,7 +4,8 @@ document.addEventListener('DOMContentLoaded', function() {
   if (typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
     var u = Auth.getUser();
     var map={admin:'admin.html',service_giver:'servicegiver.html',courier:'courier/',driver:'driver/'};
-    location.href = (function(t){return window.etelRideHome?etelRideHome(t):t;})(safeRedirectTarget() || map[u&&u.role] || 'customer.html');
+    var jobPage = siJobPage(u, new URLSearchParams(location.search).get('role'));
+    location.href = (function(t){return window.etelRideHome?etelRideHome(t):t;})(jobPage || safeRedirectTarget() || map[u&&u.role] || 'customer.html');
     return;
   }
   var params = new URLSearchParams(location.search);
@@ -78,7 +79,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
   updateCardHeader();
   updateLangSwitchUI();
+  siJobLink(siJob(params.get('role')));
 });
+
+/* Opened for a job: a clear way to its registration form for someone who is new. Amharic is a draft. */
+function siJobLink(job) {
+  var a = document.querySelector('a.si-link[href="apply.html"]');
+  if (!job || !a) return;
+  var text = { driver: ['New driver? Register here', 'አዲስ ሹፌር? እዚህ ይመዝገቡ'], courier: ['New courier? Register here', 'አዲስ ተላላኪ? እዚህ ይመዝገቡ'], business: ['New shop? Register here', 'አዲስ ሱቅ? እዚህ ይመዝገቡ'] }[job];
+  a.id = 'si-job'; a.href = 'apply.html?job=' + job; a.textContent = text[ETEL_I18N.current() === 'am' ? 1 : 0];
+  a.style.cssText = 'display:block;text-align:center;padding:13px;border:2px solid #D4AF37;border-radius:12px;font-weight:700';
+}
 
 /* Language switcher - uses the shared ETEL_I18N engine (js/core.js).
    ETEL_I18N.apply(lang) both persists to localStorage and re-renders every

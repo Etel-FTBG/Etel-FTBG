@@ -2742,12 +2742,13 @@ switch ($action) {
                    follow the same rule rather than hardcoding one. */
                 $ar = $pdo->prepare("SELECT r.id, r.status, r.pickup_address, r.dropoff_address,
                     r.pickup_lat, r.pickup_lng, r.dropoff_lat, r.dropoff_lng, r.open_trip,
-                    r.distance_km, r.fare_final, u.name AS passenger_name, u.phone AS passenger_phone
+                    r.distance_km, r.fare_final, r.payment_method, u.name AS passenger_name, u.phone AS passenger_phone
                     FROM rides r JOIN users u ON u.id=r.passenger_id
                     WHERE r.driver_id=? AND r.status IN ('accepted','in_progress','arrived') LIMIT 1");
                 $ar->execute(array($u['id']));
                 $active = $ar->fetch();
                 if ($active && $active['status'] === 'in_progress') { require_once __DIR__ . '/lib/ride_still.php'; $active = array_merge($active, etel_ride_still_state($pdo, $active['id'])); }
+                if ($active && $active['status'] === 'arrived') { require_once __DIR__ . '/lib/ride_trip_extra.php'; $active = array_merge($active, etel_trip_extra($pdo, $active['id'])); }   // cash_due: what "Cash received" settles
                 $dp = $pdo->prepare('SELECT lat, lng, vehicle_type FROM ride_drivers WHERE user_id=?');
                 $dp->execute(array($u['id']));
                 $driver = $dp->fetch();

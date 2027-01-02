@@ -106,6 +106,8 @@ const RIDE = { id: 88, status: 'in_progress', passenger_name: 'Selam Bekele', pa
       p.__cash = { mode: 'ok', calls: [] }; await p.click('#d5-cashin'); await p.waitForTimeout(1500);
       const dn = await p.evaluate(() => { const e = document.getElementById('d5-trip'); return { hidden: !e || e.hidden || !document.documentElement.hasAttribute('data-d5'), active: window.DRV && DRV.activeRide ? DRV.activeRide.id : null }; });
       t(tag + 'a good tap sends driver_cash_received for this trip once, and the pay sheet goes away', p.__cash.calls.length === 1 && p.__cash.calls[0].ride_id === 88 && dn.hidden && dn.active === null, JSON.stringify([p.__cash.calls, dn]));
+      const old = await p.evaluate(() => { const c = document.getElementById('active-ride-container'); return { card: !!c && /Selam/.test(c.textContent), bar: /Awaiting payment/i.test(document.body.innerText) }; });
+      t(tag + 'after Cash received the old trip card and "Awaiting payment" are gone too', !old.card && !old.bar, JSON.stringify(old));
       // bring the trip back for the checks below
       await p.evaluate(() => { DRV.activeRide = Object.assign({}, window.__rideBack || {}, { id: 88, status: 'arrived', fare_total: 325, fare_final: 325, payment_method: 'cash', passenger_name: 'Selam Bekele', dropoff_address: 'Haile Resort, Hawassa' }); try { renderActiveRide(DRV.activeRide); } catch (e) {} window.scrollTo(0, 0); var dm = document.getElementById('drv-main'); if (dm) dm.scrollTop = 0; }); await p.waitForTimeout(1300); }
     t(tag + 'billed: Call and Message only, no Cancel', s && s.trio === 2, JSON.stringify(s && s.trio));
