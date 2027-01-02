@@ -38,5 +38,5 @@ export function filterCourierJobs<T extends CourierJob>(jobs: T[], filter: Couri
 }
 
 export function hasActiveCourierOrder(orders: { status?: string }[]): boolean {
-  return orders.some((order) => !['delivered', 'cancelled'].includes(String(order.status || '').toLowerCase()));
+  return orders.some((order) => !['delivered', 'cancelled', 'refunded'].includes(String(order.status || '').toLowerCase()));
 }
