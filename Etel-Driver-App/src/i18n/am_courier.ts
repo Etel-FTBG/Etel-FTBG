@@ -79,7 +79,7 @@ export const AM_COURIER: Record<string, string> = {
   'Wrong address': 'የተሳሳተ አድራሻ',
   'Accident or vehicle broke down': 'አደጋ ወይም የተሽከርካሪ ብልሽት',
   'Report sent. Keep the order until the team answers.': 'ሪፖርቱ ተልኳል። ቡድኑ እስኪመልስ ትዕዛዙን ይያዙ።',
-  'Directions, chat and photo proof': 'አቅጣጫ፣ ውይይት እና የፎቶ ማስረጃ',
+  'Chat and photo proof': 'ውይይት እና የፎቶ ማስረጃ',
   'Delivered': 'ደርሷል',
   'This order was cancelled.': 'ይህ ትዕዛዝ ተሰርዟል።',
   'Back to jobs': 'ወደ ሥራዎች ተመለስ',

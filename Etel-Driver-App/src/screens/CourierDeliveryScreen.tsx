@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Location from 'expo-location';
 import { Text as TranslatedText, TextInput, useLanguage } from '../i18n';
 import { font } from '../theme/fonts';
 import { useTheme } from '../theme/ThemeContext';
@@ -13,7 +14,9 @@ import { refreshHubConfig } from '../hub/appConfig';
 import { lastDevicePoint, subscribeDevicePoint } from '../location/backgroundLocationTask';
 import { success, tap } from '../utils/haptics';
 import { qrRows } from '../driver/qr';
-import { getCourierOrders } from '../api/courier';
+import { getCourierOrders, getCourierProfile } from '../api/courier';
+import { useRoute } from '../driver/useRoute';
+import CourierTurnBar from '../courier/CourierTurnBar';
 import { nativeCourier } from '../courier/nativeCourier';
 import CourierHomeMap from '../courier/CourierHomeMap';
 import { courierPay, CourierJob, formatCourierPay } from '../courier/courierLogic';
@@ -53,6 +56,17 @@ export default function CourierDeliveryScreen({ navigation }: Props) {
   });
   const [target, setTarget] = useState<{ at: { lat: number; lng: number }; n: number } | null>(null);
   const before = useRef<CourierJob[]>([]);
+  const [mayRead, setMayRead] = useState(false);
+  const [full, setFull] = useState(false);
+  const [follow, setFollow] = useState(false);
+  const [vehicle, setVehicle] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    Location.getForegroundPermissionsAsync().then((r) => { if (live) setMayRead(r.granted); }).catch(() => {});
+    getCourierProfile().then((r) => { if (live) setVehicle(r.vehicle_type || null); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -103,6 +117,16 @@ export default function CourierDeliveryScreen({ navigation }: Props) {
     return list;
   }, [two]);
 
+  // The road on our own map: to the shop or sender, then to the customer. It only guides; without it the pins stay.
+  const leg = order && stageOf(order) === 'deliver' ? 'dropoff' : 'pickup';
+  const nav = useRoute(order && !done && shown ? `${order.id}:${leg}` : '', leg, mayRead, Number(order?.id) || 0);
+  const onRoad = !!(nav.way && nav.guide);
+  useEffect(() => {
+    if (!onRoad) { setFull(false); setFollow(false); }
+  }, [onRoad]);
+  const here = nav.pos ? { lat: nav.pos.lat, lng: nav.pos.lng, heading: nav.guide ? nav.guide.bearing : null, at: Date.now() } : point;
+  const toggleFull = () => { tap(); setFull(!full); setFollow(!full); };
+
   if (!session || !nativeCourier.isOn()) return <View style={[styles.root, { backgroundColor: p.bg }]} />;
 
   // The sheet covers the lower part of the map: centre a little south of the place, so that the pin is seen above the sheet.
@@ -112,12 +136,28 @@ export default function CourierDeliveryScreen({ navigation }: Props) {
 
   return (
     <View style={[styles.root, { backgroundColor: p.bg }]}>
-      {shown ? <CourierHomeMap place={point} vehicleType={null} hexes={NO_HEXES} hexSize={700} target={target} pins={pins} /> : null}
+      {shown ? (
+        <CourierHomeMap place={here} vehicleType={vehicle} hexes={NO_HEXES} hexSize={700} target={target} pins={pins}
+          road={nav.way?.line || null} follow={follow} bearing={nav.guide?.bearing || 0} onDrag={() => setFollow(false)} cover={full ? 0 : height * 0.5} />
+      ) : null}
+      {nav.guide && two ? (
+        <CourierTurnBar top={Math.max(insets.top, 16) + 4} place={(leg === 'pickup' ? two.from : two.to).name} guide={nav.guide} full={full} onFull={toggleFull} />
+      ) : null}
+      {full && !follow ? (
+        <View style={[styles.full, { bottom: Math.max(insets.bottom, 12) + 70 }]}>
+          <Button label={t('Follow me')} onPress={() => { tap(); setFollow(true); }} main />
+        </View>
+      ) : null}
+      {full ? (
+        <View style={[styles.full, { bottom: Math.max(insets.bottom, 12) }]}>
+          <Button label={t('Close full screen')} onPress={toggleFull} />
+        </View>
+      ) : null}
       <Pressable onPress={() => { tap(); navigation.goBack(); }} accessibilityRole="button" accessibilityLabel={t('Back')}
         style={[styles.back, { top: Math.max(insets.top, 16) + 4, backgroundColor: p.surface }]}>
         <Ionicons name="arrow-back" size={21} color={p.text} />
       </Pressable>
-      <View style={[styles.sheet, { backgroundColor: p.surface, borderColor: p.border, maxHeight: height * 0.64, paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={[styles.sheet, { backgroundColor: p.surface, borderColor: p.border, maxHeight: height * 0.64, paddingBottom: Math.max(insets.bottom, 12) }, full && styles.gone]}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={[styles.title, { color: p.text }]}>{t('Your delivery')}</Text>
           {loadError ? <Note text={t(loadError)} /> : null}
@@ -145,7 +185,7 @@ export default function CourierDeliveryScreen({ navigation }: Props) {
           {!done && order && two ? <Delivery key={String(order.id)} order={order} from={two.from} to={two.to} show={show} reload={load} /> : null}
           <Pressable onPress={web} accessibilityRole="button" style={styles.link}>
             <Text style={[styles.linkText, { color: p.blueText }]}>{t('Open web Courier')}</Text>
-            <Text style={[styles.small, { color: p.textSecondary }]}>{t('Directions, chat and photo proof')}</Text>
+            <Text style={[styles.small, { color: p.textSecondary }]}>{t('Chat and photo proof')}</Text>
           </Pressable>
         </ScrollView>
       </View>
@@ -318,6 +358,8 @@ function Note({ text }: { text: string }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  full: { position: 'absolute', left: 16, right: 16 },
+  gone: { display: 'none' },
   back: { position: 'absolute', left: 12, width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', elevation: 3 },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, paddingTop: 12, paddingHorizontal: 16, elevation: 8 },
   content: { gap: 8, paddingBottom: 8 },

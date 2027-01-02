@@ -573,6 +573,17 @@ case 'courier_update_order_status': {
     }
     break;
 }
+case 'courier_get_route': {
+    // The road to the shop, sender or customer of the courier's own order (lib/courier_route.php).
+    $pdo = db();
+    $courier_user = require_courier($pdo);
+    $courier = get_or_create_courier_profile($pdo, $courier_user['id']);
+    if (!$courier) fail('Courier profile could not be created. Contact admin.', 500);
+    require_once __DIR__ . '/../lib/courier_route.php';
+    require_once __DIR__ . '/../lib/integrations.php';
+    ok(etel_courier_route($pdo, $courier['id'], $body, etel_integration_get('google_routes', 'api_key')));
+    break;
+}
 case 'courier_get_demand': {
     /* "Hot areas" for couriers (28 Nov 2026): where delivery jobs nobody has taken yet are piling up, compared with how many couriers are online there.
        Counts per hexagon cell (about 700 m, the same grid as the driver map) and the cell's own (q, r) - never an order, customer, address or phone.
