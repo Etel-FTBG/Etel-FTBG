@@ -84,13 +84,17 @@ function fetchAll() {
     if (!K.okRes(r)) return false;
     N.d = K.data(r); bellBadge(N.d.counts);
     if (currentIsPage()) paint();
+    if (window.ETELAlerts) window.ETELAlerts.take(N.d.items);
     return true;
   });
 }
 function currentIsPage() { var p = root(); return !!p && p.style.display !== 'none' && p.offsetParent !== null; }
+/* Every 15 s, also while the tab is in the background, so a new request can ring. A worker keeps time because browsers slow page timers in hidden tabs. */
 function startPoll() {
   if (N.timer) return;
-  N.timer = setInterval(function () { if (!document.hidden) fetchAll(); }, 60000);
+  var ms = window.ETEL_ALERT_POLL_MS || 15000;
+  var tick = function () { fetchAll(); };
+  try { var w = new Worker('js/admin-alerts-tick.js?ms=' + ms); w.onmessage = tick; N.timer = w; } catch (e) { N.timer = setInterval(tick, ms); }
 }
 
 /* ---------- page ---------- */
@@ -194,7 +198,7 @@ function hook() {
 function install() {
   K.ensurePanel('notifications', 'notifications', '🔔', 'Notifications', 'dashboard');
   hook(); addBell(); startPoll(); fetchAll();
-  window.ETELNotif = { refresh: fetchAll, repaint: paint, state: N };
+  window.ETELNotif = { refresh: fetchAll, repaint: paint, state: N, mark: markKeys };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
 })();
