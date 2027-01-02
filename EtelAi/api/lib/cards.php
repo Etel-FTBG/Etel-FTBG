@@ -27,15 +27,18 @@ function etelai_cards_ensure($pdo) {
 
 // Card types with a Confirm button => array(company, tool that does it).
 function etelai_card_actions() {
-    return array('ride' => array('ride', 'ride_book'), 'cancel' => array('ride', 'ride_cancel'), 'order' => array('delivery', 'order_place'));
+    return array('ride' => array('ride', 'ride_book'), 'cancel' => array('ride', 'ride_cancel'), 'order' => array('delivery', 'order_place'),
+        'help' => array('help', 'help_send'));
 }
 
 function etelai_card_make($member, $type, $details) {
     $pdo = etelai_db();
     etelai_cards_ensure($pdo);
     $id = bin2hex(random_bytes(16));
+    // A help message takes time to read and change, and costs nothing: it waits longer.
+    $minutes = $type === 'help' ? 30 : ETELAI_CARD_MINUTES;
     $pdo->prepare('INSERT INTO `' . etelai_cards_tbl() . '` (id, member_id, type, details, created_at, expires_at)
-        VALUES (?, ?, ?, ?, NOW(), DATE_ADD(NOW(), INTERVAL ' . (int) ETELAI_CARD_MINUTES . ' MINUTE))')
+        VALUES (?, ?, ?, ?, NOW(), DATE_ADD(NOW(), INTERVAL ' . (int) $minutes . ' MINUTE))')
         ->execute(array($id, $member['member_id'], $type, json_encode($details)));
     return etelai_card_view($id, $type, $details);
 }
@@ -69,7 +72,7 @@ function etelai_card_state($id, $state, $result = null) {
 function etelai_card_view($id, $type, $d) {
     $v = array('id' => $id, 'type' => $type, 'can_confirm' => isset(etelai_card_actions()[$type]));
     foreach (array('destination', 'distance_km', 'vehicle_type', 'fare', 'surge', 'payment_method', 'hold_seconds', 'shop', 'items',
-        'subtotal', 'delivery_fee', 'service_charge', 'total', 'options', 'status') as $k) {
+        'subtotal', 'delivery_fee', 'service_charge', 'total', 'options', 'status', 'about', 'category', 'subject', 'body') as $k) {
         if (isset($d[$k])) $v[$k] = $d[$k];
     }
     return $v;

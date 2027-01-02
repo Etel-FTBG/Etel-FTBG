@@ -42,3 +42,12 @@
 .now .tag.ok{background:#1D4A3F;color:#8BE3BF}
 .right .nows{margin:0 0 18px}
 .right .now{flex-wrap:wrap}
+.field-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:var(--t2)}
+.field{width:100%;min-height:48px;font:inherit;font-size:16px;font-weight:400;color:var(--t);background:var(--s2);border:1.5px solid var(--b);border-radius:14px;padding:10px 12px}
+textarea.field{resize:vertical;line-height:1.5}
+.sos-note{display:flex;gap:10px;font-size:14px;color:var(--t2)}
+.sos-note .ic{flex:none;width:22px;height:22px;color:var(--bad)}
+.sos-note a{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:44px;color:var(--bad);font-weight:700}
+a.opt{text-decoration:none;color:var(--t)}
+.sep{border-top:1px solid var(--b);padding-top:10px}
+.co-help,.co-gebeya,.co-madeya{background:var(--s2);color:var(--t)}

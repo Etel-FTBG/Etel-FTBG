@@ -5,7 +5,8 @@
 // Keys in api/.env: ETELAI_PASS_KEY_RIDE and ETELAI_PASS_KEY_DELIVERY (32 letters or more). ASCII only.
 
 function etel_ai_pass_key($company) {
-    $names = array('ride' => 'ETELAI_PASS_KEY_RIDE', 'delivery' => 'ETELAI_PASS_KEY_DELIVERY');
+    $names = array('ride' => 'ETELAI_PASS_KEY_RIDE', 'delivery' => 'ETELAI_PASS_KEY_DELIVERY',
+        'help' => 'ETELAI_PASS_KEY_DELIVERY');   // the Help desk is part of this server
     if (!isset($names[$company])) return '';
     $k = (string) etel_env($names[$company], 'CFG_' . $names[$company], '');
     return (strlen($k) >= 32 && stripos($k, 'CHANGE') === false) ? $k : '';

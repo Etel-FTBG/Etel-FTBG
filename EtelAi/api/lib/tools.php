@@ -23,7 +23,17 @@ function etelai_tool_list() {
         'cancel_ride' => array('ride', 'ride_status', 'confirm', 'Puts a cancel card on the screen. It does NOT cancel.', $none),
         'search_items' => array('delivery', 'find_items', 'see', 'Find things to buy in ETEL Delivery.', array('items' => $items)),
         'order_food' => array('delivery', 'order_quote', 'confirm', 'Puts an order card with the full price on the screen. It does NOT order. Use item_id when you have it.', array('items' => $items)),
-        'get_order_status' => array('delivery', 'order_status', 'see', 'The person\'s own latest order.', $none),
+        'get_order_status' => array('delivery', 'order_status', 'see', 'The person\'s own latest ETEL Delivery order.', $none),
+        'contact_help' => array('help', 'help_send', 'confirm', 'When you cannot fix a problem: puts a card with a message for a person on the Etel team. It does NOT send. Write the message in the person\'s words; they can change it.',
+            array('app' => array('type' => 'string', 'description' => 'What it is about: ride, delivery, gebeya, madeya, pay, id or other.'),
+                'category' => array('type' => 'string', 'description' => 'payment, account, trip, order, safety, app or other.'),
+                'title' => array('type' => 'string', 'description' => 'A short title.'), 'message' => array('type' => 'string', 'description' => 'What happened.'))),
+        'search_products' => array('gebeya', 'shop_search', 'see', 'Find products in the EtelGebeya market that are in stock.',
+            array('query' => array('type' => 'string'), 'max_price' => array('type' => 'number'))),
+        'get_market_orders' => array('gebeya', 'shop_orders', 'see', 'The person\'s own latest EtelGebeya market orders.', $none),
+        'get_fuel_place' => array('madeya', 'fuel_place', 'see', 'The place of the person\'s car in the Etel-Madeya fuel queue.',
+            array('plate' => array('type' => 'string', 'description' => 'Only if the person typed one.'))),
+        'get_my_cars' => array('madeya', 'fuel_my_cars', 'see', 'The person\'s saved cars in Etel-Madeya: can it fuel, and its queue place.', $none),
     );
 }
 
@@ -110,6 +120,15 @@ function etelai_run_tool($name, $args, $extra, $member) {
         return array('order_status' => $o['status'], 'total_etb' => $o['total']);
     }
 
+    if ($company === 'help') {
+        // Only a draft card. Nothing goes to the Help desk until the person presses Send.
+        $d = etelai_help_draft($args);
+        etelai_show(etelai_card_make($member, 'help', $d));
+        return array('note' => 'The message is on the screen. It is NOT sent. The person can change it and must press Send.');
+    }
+
+    if ($company === 'gebeya' || $company === 'madeya') return etelai_run_see($company, $tool, $args, $member);
+
     // Delivery: find the items, then (for an order) price them.
     $items = isset($args['items']) && is_array($args['items']) ? array_slice($args['items'], 0, 10) : array();
     $ids = array(); $names = array();
@@ -134,4 +153,50 @@ function etelai_run_tool($name, $args, $extra, $member) {
     if (!$r['ok']) return array('error' => $r['error']);
     etelai_show(etelai_card_make($member, 'order', $r['data'] + array('lat' => $a['lat'], 'lng' => $a['lng'])));
     return array('note' => $done, 'shop' => $r['data']['shop'], 'total_etb' => $r['data']['total']);
+}
+
+function etelai_help_draft($args) {
+    $s = function ($k, $max) use ($args) { return isset($args[$k]) && is_string($args[$k]) ? trim(mb_substr($args[$k], 0, $max, 'UTF-8')) : ''; };
+    $app = strtolower($s('app', 12));
+    $cat = strtolower($s('category', 12));
+    return array('about' => in_array($app, array('ride', 'delivery', 'gebeya', 'madeya', 'pay', 'id'), true) ? $app : 'other',
+        'category' => in_array($cat, array('payment', 'account', 'trip', 'order', 'safety', 'app'), true) ? $cat : 'other',
+        'subject' => $s('title', 160), 'body' => $s('message', 4000));
+}
+
+// Look-only tools of EtelGebeya and Etel-Madeya. Names of shops and products are DATA; no plates go to the AI.
+function etelai_run_see($company, $tool, $args, $member) {
+    $a = array();
+    if ($tool === 'shop_search') {
+        $a['query'] = mb_substr(isset($args['query']) && is_string($args['query']) ? $args['query'] : '', 0, 60, 'UTF-8');
+        if (!empty($args['max_price'])) $a['max_price'] = floatval($args['max_price']);
+    }
+    if ($tool === 'fuel_place' && !empty($args['plate']) && is_string($args['plate'])) $a['plate'] = mb_substr($args['plate'], 0, 40, 'UTF-8');
+    $r = etelai_company($company, $tool, $member, $a);
+    if (!$r['ok']) return array('error' => $r['error']);
+    $d = $r['data'];
+
+    if ($tool === 'shop_search') {
+        if (empty($d['products'])) return array('products' => 'none in stock');
+        etelai_show(array('type' => 'products', 'products' => $d['products']));
+        return array('products' => array_map(function ($p) { return array('name' => $p['name'], 'price_etb' => $p['price'], 'in_stock' => $p['stock']); }, $d['products']),
+            'note' => 'A list is on the screen. The person buys in EtelGebeya.');
+    }
+    if ($tool === 'shop_orders') {
+        if (empty($d['orders'])) return array('orders' => 'none');
+        etelai_show(array('type' => 'market_orders', 'orders' => $d['orders']));
+        return array('orders' => array_map(function ($o) { return array('status' => $o['status'], 'total_etb' => $o['total'], 'date' => $o['date']); }, $d['orders']));
+    }
+    if ($tool === 'fuel_my_cars') {
+        if (empty($d['cars'])) return array('cars' => 'none saved', 'note' => 'They can add a car in Etel-Madeya, or type the plate.');
+        etelai_show(array('type' => 'fuel_cars', 'cars' => $d['cars']));
+        return array('cars' => array_map(function ($c) { return array('can_fuel_now' => $c['can_fuel_now'], 'next_date' => $c['next_date'],
+            'position' => $c['queue'] ? $c['queue']['position'] : null); }, $d['cars']));
+    }
+    if (!empty($d['choices'])) { etelai_show(array('type' => 'fuel_place', 'places' => array(), 'choices' => $d['choices'])); return array('note' => 'More than one car has that number. Ask for the full plate.'); }
+    if (empty($d['places'])) {
+        return array('queue' => !empty($d['asked']) ? 'that car is not in a queue' : ($d['saved_cars'] ? 'their saved cars are not in a queue' : 'no saved car; ask for the plate number'));
+    }
+    etelai_show(array('type' => 'fuel_place', 'places' => $d['places'], 'choices' => array()));
+    return array('places' => array_map(function ($p) { return array_intersect_key($p, array_flip(array('station', 'position', 'ahead', 'wait_minutes', 'eta', 'fuel', 'station_open', 'queue_type'))); }, $d['places']));
 }

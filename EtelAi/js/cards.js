@@ -3,7 +3,10 @@
 (function () {
   'use strict';
   var el = UI.el, icon = UI.icon;
-  var CO = { ride: ['car', 'ETEL Ride'], delivery: ['package', 'ETEL Delivery'] };
+  var CO = { ride: ['car', 'ETEL Ride'], delivery: ['package', 'ETEL Delivery'], help: ['help', 'Etel Help'], gebeya: ['store', 'EtelGebeya'], madeya: ['flame', 'Etel-Madeya'] };
+  var ABOUT = { ride: 'ETEL Ride', delivery: 'ETEL Delivery', gebeya: 'EtelGebeya', madeya: 'Etel-Madeya', pay: 'ETEL Pay', id: 'EtelID', other: 'Other' };
+  var MARKET_STATE = { new: 'Sent to the shop', confirmed: 'Being prepared', processing: 'Being prepared', packed: 'Packed', shipped: 'On the way', out_for_delivery: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled', returned: 'Returned', disputed: 'Problem reported' };
+  var CATS = { payment: 'Payment', account: 'My account', trip: 'A trip', order: 'An order', safety: 'Safety', app: 'The app', other: 'Other' };
   var NAMES = { bajaj: 'Bajaj', moto: 'Motorbike', car: 'Car', minibus: 'Minibus', qute: 'Qute', ev_car: 'Electric car' };
   var RIDE_STATE = { searching: 'Looking for a driver', accepted: 'Your driver is coming', in_progress: 'You are on the trip', arrived: 'Trip finished. Confirm the payment in ETEL Ride.' };
   var ORDER_STATE = { pending: 'Sent to the shop', accepted: 'Being prepared', preparing: 'Being prepared', ready: 'Ready for pickup', assigned: 'A courier is coming', picked_up: 'On the way', in_transit: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled' };
@@ -213,7 +216,106 @@
     return n;
   }
 
+  /* A message for a person. The person reads it, changes it if they like, and presses Send. */
+  function help(c) {
+    var n = card('must');
+    n.appendChild(head('help', t('Not sent yet'), 'warn'));
+    n.appendChild(kv(t('About'), t(ABOUT[c.about] || 'Other') + ', ' + t(CATS[c.category] || 'Other')));
+    var title = el('input', { type: 'text', class: 'field help-title', maxlength: 160 });
+    var text = el('textarea', { class: 'field help-text', rows: 5, maxlength: 4000 });
+    title.value = c.subject || '';
+    text.value = c.body || '';
+    n.appendChild(el('label', { class: 'field-label' }, t('Title'), title));
+    n.appendChild(el('label', { class: 'field-label' }, t('What happened'), text));
+    var send = btn(t('Send to a person'), function () {
+      press(n, { action: 'confirm', id: c.id, subject: title.value, body: text.value, lang: window.isAm ? 'am' : 'en' }, function (d) { sent(n, c, d); });
+    }, 'gold confirm');
+    var no = btn(t('Not now'), function () {
+      press(n, { action: 'dismiss', id: c.id }, function () {
+        n.classList.add('closed');
+        n.querySelectorAll('button, input, textarea').forEach(function (b) { b.disabled = true; });
+      });
+    });
+    n.appendChild(send);
+    n.appendChild(no);
+    n.appendChild(el('p', { class: 'sos-note' }, icon('shield'), el('span', null, el('b', null, t('In danger or hurt?')), ' ', t('Do not wait for the chat. Use SOS.'),
+      ' ', el('a', { href: '/delivery/ride/?sos=1' }, 'SOS'))));
+    return n;
+  }
+  function sent(node, c, d) {
+    if (d.state === 'running') { press(node, { action: 'confirm', id: c.id }, function (x) { sent(node, c, x); }); return; }
+    var out = card();
+    var ok = d.state === 'done';
+    out.appendChild(head('help', ok ? t('Sent') : t('Not sure'), ok ? 'ok' : 'warn'));
+    if (ok) {
+      out.appendChild(el('p', { class: 'big' }, d.ref));
+      out.appendChild(el('p', null, t('A person on the Etel team will answer.')));
+    } else out.appendChild(el('p', null, t('I could not confirm it. Please check in the app before you try again.')));
+    out.appendChild(link(t('See my requests'), '/delivery/help/', 'gold'));
+    node.replaceWith(out);
+  }
+
+  /* Look only: market products and orders, the fuel queue. */
+  function products(c) {
+    var n = card();
+    n.appendChild(head('gebeya', t('In stock'), 'ok'));
+    c.products.forEach(function (p) {
+      n.appendChild(el('a', { class: 'opt', href: '/EtelGebeya/product/' + encodeURIComponent(p.slug) },
+        el('span', { class: 'm' }, el('b', { dir: 'auto' }, (window.isAm && p.name_am) ? p.name_am : p.name),
+          el('small', { dir: 'auto' }, [p.shop, p.city, p.stock + ' ' + t('left')].filter(Boolean).join(', '))), el('b', null, money(p.price))));
+    });
+    return n;
+  }
+  function marketOrders(c) {
+    var n = card();
+    n.appendChild(head('gebeya'));
+    c.orders.forEach(function (o, i) {
+      n.appendChild(el('p', { class: i ? 'shop sep' : 'shop' }, t(MARKET_STATE[o.status] || o.status)));
+      n.appendChild(el('p', { class: 't2', dir: 'auto' }, o.items.map(function (x) { return x.quantity + ' x ' + x.name; }).join(', ')));
+      n.appendChild(kv(o.code + ', ' + o.date, money(o.total)));
+    });
+    n.appendChild(link(t('Open my orders'), '/EtelGebeya/account/orders'));
+    return n;
+  }
+  function place(q) {
+    var box = el('div', { class: 'queue' });
+    if (q.position) {
+      box.appendChild(el('p', { class: 'big' }, t('Number') + ' ' + q.position + ' ' + t('in the queue')));
+      box.appendChild(el('p', { class: 't2' }, q.ahead + ' ' + t('cars ahead') + (q.wait_minutes ? ', ' + t('about') + ' ' + q.wait_minutes + ' ' + t('min') : '')));
+    } else box.appendChild(el('p', { class: 'big' }, t(q.queue_type === 'vip' ? 'On the VIP list' : 'On the waiting list')));
+    box.appendChild(el('p', { class: 't2', dir: 'auto' }, [q.plate, q.station || q.station_name].filter(Boolean).join(', ')));
+    if (q.station_open === false) box.appendChild(el('p', { class: 'warn-text' }, t('The station is closed now.')));
+    if (q.fuel === 'none') box.appendChild(el('p', { class: 'warn-text' }, t('The station has no fuel now.')));
+    if (q.fuel === 'may_run_out') box.appendChild(el('p', { class: 'warn-text' }, t('The fuel may run out.')));
+    return box;
+  }
+  function fuelPlace(c) {
+    var n = card();
+    n.appendChild(head('madeya'));
+    c.places.forEach(function (q) { n.appendChild(place(q)); });
+    (c.choices || []).forEach(function (x) { n.appendChild(kv(x.plate, x.station)); });
+    if (c.choices && c.choices.length) n.appendChild(el('p', null, t('Write your full plate number.')));
+    n.appendChild(link(t('Open Etel-Madeya'), '/Etel-Madeya/'));
+    return n;
+  }
+  function fuelCars(c) {
+    var n = card();
+    n.appendChild(head('madeya'));
+    c.cars.forEach(function (car, i) {
+      n.appendChild(el('p', { class: i ? 'shop sep' : 'shop', dir: 'auto' }, car.nickname ? car.nickname + ', ' + car.plate : car.plate));
+      if (car.queue) n.appendChild(place(Object.assign({}, car.queue, { plate: '' })));
+      else n.appendChild(el('p', { class: 't2' }, car.can_fuel_now ? t('Can fuel today') : t('Can fuel again on') + ' ' + car.next_date));
+    });
+    n.appendChild(link(t('Open Etel-Madeya'), '/Etel-Madeya/'));
+    return n;
+  }
+
   function draw(c) {
+    if (c.type === 'help') return help(c);
+    if (c.type === 'products') return products(c);
+    if (c.type === 'market_orders') return marketOrders(c);
+    if (c.type === 'fuel_place') return fuelPlace(c);
+    if (c.type === 'fuel_cars') return fuelCars(c);
     if (c.type === 'ride_options') return options(c);
     if (c.type === 'ride') return rideConfirm(c);
     if (c.type === 'order') return orderConfirm(c);
