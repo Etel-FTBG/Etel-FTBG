@@ -145,6 +145,7 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
             setReady(true);
             setFailed(false);
           }}
+          userInterfaceStyle="light" // the base map never follows the phone: our own switch picks the colours
           customMapStyle={mode === 'dark' ? DARK_MAP : LIGHT_MAP}
           showsUserLocation={false}
           showsMyLocationButton={false}
