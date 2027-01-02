@@ -68,7 +68,7 @@ $ride = $src('api/controllers/RideController.php');
 check('the driver form never switches a driver on by itself', strpos($ride, "\$sets[] = 'onboarded=1'") === false);
 check('the actions are routed', strpos($src('api/boot.php'), "case 'work_apply_courier'") !== false);
 $js = $src('js/apply.js');
-check('signed out, the page says to sign in instead of jumping to the sign-in page by itself', strpos($js, 'location.replace') === false && strpos($js, "'Sign in first'") !== false);
+check('signed out, the page says to sign in instead of jumping to the sign-in page by itself', strpos($js, "location.replace('login") === false && strpos($js, "'Sign in first'") !== false);
 check('a hidden field on the apply page stays hidden', strpos($src('css/apply.css'), '.wa [hidden]{display:none}') !== false);
 echo $fails ? "$fails FAILED\n" : "ALL PASS\n";
 exit($fails ? 1 : 0);

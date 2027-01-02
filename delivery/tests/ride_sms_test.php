@@ -72,7 +72,7 @@ t('driver accepts + rider accepts a price offer both send the accepted text', su
 t('starting the trip sends the started text', strpos($rc, "etel_ride_sms_event(\$pdo, \$rid, 'started')") !== false);
 t('a driver cancelling a trip in progress sends the cancelled text; a re-dispatched ride does not', strpos($rc, "etel_ride_sms_event(\$pdo, \$rid, 'cancelled')") !== false && substr_count($rc, "etel_ride_sms_event(\$pdo, \$rid, 'cancelled')") === 1);
 t('completion sends the finished text from the one payment function, after the money is settled', preg_match("/rides_incentives_after_complete.*?etel_ride_sms_event\(\\\$pdo, \\\$rideId, 'finished'\).*?return true;/s", $rf) === 1);
-t('every hook is wrapped so it can never break a ride', preg_match_all("/try \{ require_once [^;]*ride_sms\.php'; etel_ride_sms_event\([^;]*; \} catch \(Exception \\\$e\)/", $rc . $rf) === 5);
+t('every hook is wrapped so it can never break a ride', preg_match_all("/try \{ require_once [^;]*ride_sms\.php'; etel_ride_sms_event\([^;]*; \} catch \(Throwable \\\$e\)/", $rc . $rf) === 5);
 $ctl = file_get_contents($base . 'controllers/OrderSmsController.php'); $boot = file_get_contents($base . 'boot.php');
 t('both ride admin actions need settings.manage and are routed', substr_count($ctl, "require_admin(\$pdo, 'settings.manage')") === 4 && strpos($boot, "case 'admin_get_ride_sms': case 'admin_save_ride_sms':") !== false);
 t('the rider can switch it off (allowed + default on) and the Ride app shows the switch', strpos(file_get_contents($base . 'controllers/OrderController.php'), "'notif_ride_sms'") !== false && strpos(file_get_contents(__DIR__ . '/../js/ride-w2.js'), 'notif_ride_sms') !== false);

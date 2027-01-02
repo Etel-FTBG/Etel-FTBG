@@ -266,23 +266,32 @@ function wantsShop() {
   var asked = /[?&]job=business(&|$)/.test(location.search);
   try { if (asked) sessionStorage.setItem('etel_want_shop', '1'); return asked || sessionStorage.getItem('etel_want_shop') === '1'; } catch (e) { return asked; }
 }
+/* Courier and Service Giver send a new person here with ?job= (js/core.js), and so does the sign-in page. Kept for this tab too. */
+function wantsJob() {
+  var m = /[?&]job=(courier|driver)(&|$)/.exec(location.search);
+  try { if (m) sessionStorage.setItem('etel_want_job', m[1]); return m ? m[1] : sessionStorage.getItem('etel_want_job') || ''; } catch (e) { return m ? m[1] : ''; }
+}
 function start() {
     if (!Auth.isLoggedIn()) { if (wantsShop()) needEtelId(); else signIn(); return; }
-  var shop = wantsShop();
-  try { sessionStorage.removeItem('etel_want_apply'); sessionStorage.removeItem('etel_want_shop'); } catch (e) { }
+  var shop = wantsShop(), job = wantsJob();
+  try { sessionStorage.removeItem('etel_want_apply'); sessionStorage.removeItem('etel_want_shop'); sessionStorage.removeItem('etel_want_job'); } catch (e) { }
   api('work_apply_status', {}).then(function (r) {
     if (!r || !r.success) { show(head('Work with ETEL', (r && r.message) || 'Could not reach the server. Try again.')); return; }
     var s = r.data;
-    var job = s.role === 'courier' || s.role === 'driver';
+    /* approved since the last sign-in: keep the saved role right, or the Courier page would send the person back here */
+    try { var u = JSON.parse(localStorage.getItem('etel_user') || 'null'); if (u && s.role && u.role !== s.role) { u.role = s.role; localStorage.setItem('etel_user', JSON.stringify(u)); } } catch (e) { }
+    var hasJob = s.role === 'courier' || s.role === 'driver';
     /* a courier or driver can own a shop too */
-    if (shop && job && s.shop === 'none') businessForm();
-    else if (shop && job) done(s.shop === 'approved' ? 'You have a business' : 'Waiting for approval', s.shop === 'approved' ? '' : 'Meanwhile add your papers, menu and hours in the business app.', 'servicegiver.html', 'Open ETEL Business');
+    if (shop && hasJob && s.shop === 'none') businessForm();
+    else if (shop && hasJob) done(s.shop === 'approved' ? 'You have a business' : 'Waiting for approval', s.shop === 'approved' ? '' : 'Meanwhile add your papers, menu and hours in the business app.', 'servicegiver.html', 'Open ETEL Business');
     else if (shop && s.role !== 'customer' && s.role !== 'service_giver') otherAccount();
     else if (s.role === 'courier') done(s.state === 'pending' ? 'Waiting for approval' : 'You are a courier', s.state === 'pending' ? 'Add anything still missing in the Courier app.' : '', 'courier/', 'Open ETEL Courier');
     else if (s.role === 'driver') done('You are a driver', 'For deliveries, ask inside the Driver app.', 'driver/', 'Open ETEL Driver');
     else if (s.role === 'service_giver') done(s.state === 'approved' ? 'You have a business' : 'Waiting for approval', s.state === 'approved' ? '' : 'Meanwhile add your papers, menu and hours in the business app.', 'servicegiver.html', 'Open ETEL Business');
     else if (s.role !== 'customer') show(head('Work with ETEL', 'This account can not apply. Ask the ETEL office.'));
     else if (shop) businessForm();
+    else if (job === 'courier') courierForm();
+    else if (job === 'driver') location.replace('driver/');   /* the Driver app opens its own sign-up form */
     else choose();
   }, function () { show(head('Work with ETEL', 'Could not reach the server. Try again.')); });
 }
