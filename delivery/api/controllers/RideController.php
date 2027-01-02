@@ -655,7 +655,7 @@ case 'ride_counter_accept': {
             array('action' => 'ride_accepted', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/driver/'));
     } catch (Exception $e) { /* push is best effort */ }
     try { require_once __DIR__ . '/../lib/ride_sms_other.php'; etel_ride_other_sms_later($pdo, $rid); } catch (Exception $e) { /* the text is best effort */ }
-    try { require_once __DIR__ . '/../lib/ride_sms.php'; etel_ride_sms_event($pdo, $rid, 'accepted'); } catch (Exception $e) { /* the text is best effort */ }
+    try { require_once __DIR__ . '/../lib/ride_sms.php'; etel_ride_sms_event($pdo, $rid, 'accepted'); } catch (Throwable $e) { error_log('[ETEL] ride sms hook failed (non-fatal): ' . $e->getMessage()); }
     ok(array('ride_id' => $rid, 'driver_id' => intval($c['driver_id']), 'agreed_fare' => floatval($c['price'])));
     break;
 }
@@ -2779,7 +2779,7 @@ case 'driver_accept_ride': {
             array('action' => 'ride_accepted', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/'));
     }
     try { require_once __DIR__ . '/../lib/ride_sms_other.php'; etel_ride_other_sms_later($pdo, $rid); } catch (Exception $e) { /* the text is best effort */ }
-    try { require_once __DIR__ . '/../lib/ride_sms.php'; etel_ride_sms_event($pdo, $rid, 'accepted'); } catch (Exception $e) { /* the text is best effort */ }
+    try { require_once __DIR__ . '/../lib/ride_sms.php'; etel_ride_sms_event($pdo, $rid, 'accepted'); } catch (Throwable $e) { error_log('[ETEL] ride sms hook failed (non-fatal): ' . $e->getMessage()); }
     ok($acceptedRide);
     break;
 }
@@ -2943,7 +2943,7 @@ case 'driver_start_ride': {
          WHERE id=? AND driver_id=? AND status='accepted'");
     $n->execute(array($pos ? $pos['lat'] : null, $pos ? $pos['lng'] : null, $pos ? date('Y-m-d H:i:s') : null, $rid, $u['id']));
     if (!$n->rowCount()) fail('Ride not in accepted state');
-    try { require_once __DIR__ . '/../lib/ride_sms.php'; etel_ride_sms_event($pdo, $rid, 'started'); } catch (Exception $e) { /* the text is best effort */ }
+    try { require_once __DIR__ . '/../lib/ride_sms.php'; etel_ride_sms_event($pdo, $rid, 'started'); } catch (Throwable $e) { error_log('[ETEL] ride sms hook failed (non-fatal): ' . $e->getMessage()); }
     ok(array('started' => true));
     break;
 }
@@ -3288,7 +3288,7 @@ case 'driver_cancel_ride': {
                 'Your driver cancelled this ride.',
                 array('action' => 'ride_cancelled', 'ride_id' => $rid, 'url' => 'https://ride.etel.et/'));
         } catch (Exception $e) { /* push is best-effort */ }
-        try { require_once __DIR__ . '/../lib/ride_sms.php'; etel_ride_sms_event($pdo, $rid, 'cancelled'); } catch (Exception $e) { /* the text is best effort */ }
+        try { require_once __DIR__ . '/../lib/ride_sms.php'; etel_ride_sms_event($pdo, $rid, 'cancelled'); } catch (Throwable $e) { error_log('[ETEL] ride sms hook failed (non-fatal): ' . $e->getMessage()); }
         ok(array('cancelled' => true, 'redispatched' => false));
         break;
     }
