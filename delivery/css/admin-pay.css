@@ -17,7 +17,7 @@ html body:not(#af) .payp .ordp-t th, html body:not(#af) .payp .ordp-t td { paddi
 html body:not(#af) .payp-bad { color: var(--bad) !important; -webkit-text-fill-color: currentColor !important; font-weight: 600; }
 html body:not(#af) .payp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html body:not(#af) .payp-box { width: min(560px, 100%); }
-html body:not(#af) .payp-sum { margin: 0 0 16px; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+html body:not(#af) .payp-sum { flex: none; margin: 0 0 16px; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
 html body:not(#af) .payp-sum > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: var(--fs-16); }
 html body:not(#af) .payp-sum > div:last-child { border-bottom: 0; }
 html body:not(#af) .payp-sum > div.strong { background: var(--sunken); font-weight: 600; }

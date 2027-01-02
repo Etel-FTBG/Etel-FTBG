@@ -4,6 +4,7 @@
 //   admin_payments_page {} -> the queue of Telebirr and bank payments waiting on a person, with a check on each, and the tab numbers (read only)
 //   admin_payment_reject { type: telebirr|bank, id, reason } -> turn a payment down and keep the reason in the history
 //   admin_payment_part_paid { type, id, reason } -> count a payment below what is due as money received (orders.paid_amount); the order stays unpaid
+//   admin_receipt_check { type, id, input } -> ask the bank about the receipt link or number (lib/receipt_check.php); it only advises, nothing is confirmed
 // Looking needs finance.view; rejecting and part paid need finance.manage (the same as the old confirm and reject).
 // Confirming keeps its old actions (admin_confirm_telebirr_payment, admin_confirm_bank_payment): they hold the money rules.
 // ============================================================
@@ -15,6 +16,30 @@ case 'admin_payments_page': {
     require_admin($pdo, 'finance.view');
     try { ok(etel_pp_page($pdo)); }
     catch (Exception $e) { fail_ex($e, 'Could not load the payments', 500); }
+    break;
+}
+case 'admin_receipt_check': {
+    $pdo = db();
+    $u = require_admin($pdo, 'finance.manage');
+    $type = isset($body['type']) ? (string) $body['type'] : '';
+    $id = isset($body['id']) ? intval($body['id']) : 0;
+    $input = isset($body['input']) && is_string($body['input']) ? trim($body['input']) : '';
+    if ($id <= 0 || !in_array($type, array('telebirr', 'bank'), true)) fail('type and id required', 400);
+    if ($input === '' || strlen($input) > 300) fail('Paste the receipt link or number first.', 400);
+    try {
+        etel_rc_table($pdo);
+        if ($type === 'bank') $s = $pdo->prepare('SELECT id, order_id, bank, amount, status, created_at FROM bank_payments WHERE id = ?');
+        else $s = $pdo->prepare("SELECT id, order_id, 'telebirr' AS bank, amount, status, created_at FROM telebirr_payments WHERE id = ?");
+        $s->execute(array($id));
+        $pay = $s->fetch(PDO::FETCH_ASSOC);
+        if (!$pay || $pay['status'] !== 'pending') fail('This payment was already decided, or was not found.', 409);
+        $order = etel_mp_order($pdo, $pay['order_id']);
+        $pay['due'] = $order ? etel_mp_due($order) : floatval($pay['amount']);
+        $out = etel_rc_run($pdo, $type, $pay, $input, $u['id']);
+    } catch (Exception $e) { fail_ex($e, 'Could not check the receipt', 500); }
+    require_once __DIR__ . '/../lib/staff_demo.php';
+    etel_staff_log($pdo, $u, 'receipt_check', $id, $type . ': ' . $out['verdict']);
+    ok($out);
     break;
 }
 case 'admin_payment_reject': {

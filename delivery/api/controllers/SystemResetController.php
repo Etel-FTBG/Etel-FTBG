@@ -80,7 +80,7 @@ function equity_reset_table_plan() {
         'equb_contributions', 'equb_payouts', 'equb_members', 'equb_participants',
         // Financial records
         'etelpay_user_overrides', 'wallet_transactions', 'user_wallets',
-        'payment_retries', 'payment_claims', 'telebirr_payments', 'bank_payments', 'chapa_payments',
+        'payment_retries', 'payment_claims', 'receipt_checks', 'telebirr_payments', 'bank_payments', 'chapa_payments',
         // Push/session/security noise
         'push_subscriptions', 'push_tokens', 'login_attempts', 'upload_attempts', 'password_resets', 'tg_chat_ids',
         'notifications', 'client_errors', 'admin_notif_reads', 'admin_push_sent', 'admin_notif_cache', 'csp_reports', 'shield_events', 'shield_bans', 'user_display_prefs',
