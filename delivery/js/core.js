@@ -246,6 +246,10 @@ const Auth = {
 // hits the FIRST branch, not the "wrong role" one. An earlier fix only
 // patched the third branch and missed this - the bug this now fixes.
 function _requireRoleRedirect(allowedRoles) {
+  // A signed-in person without the job yet goes to its registration form and stays signed in (apply.html).
+  var jobs = { driver: 'driver', courier: 'courier', service_giver: 'business' };
+  var me = Auth.getUser(), job = (allowedRoles || []).map(function (r) { return jobs[r]; }).filter(Boolean)[0];
+  if (me && me.role === 'customer' && Auth.getToken() && job) { window.location.href = ETEL.api.replace('api/boot.php', '') + 'apply.html?job=' + job; return; }
   ['etel_token','etel_user','etel_courier','etel_service_giver','etel_sso'].forEach(k => localStorage.removeItem(k));
   var map = {
     customer:      { role: 'customer',      redirect: 'customer.html' },
