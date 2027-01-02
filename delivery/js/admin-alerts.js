@@ -125,7 +125,8 @@ function panel() {
     '<label><input type="checkbox" id="al-repeat"> Keep ringing until I answer</label>' +
     '<label>Volume <input type="range" id="al-vol" min="10" max="100" step="10"></label>' +
     '<button type="button" id="al-test">Test sound</button><button type="button" id="al-desk"></button>' +
-    '<p>Alerts work while this Admin page is open, also in another tab.</p>';
+    '<button type="button" id="al-phone" disabled>Phone alerts...</button>' +
+    '<p id="al-note">Phone alerts reach this device even when Admin is closed.</p>';
   document.body.appendChild(d);
   d.querySelector('#al-sound').checked = p.sound; d.querySelector('#al-repeat').checked = p.repeat; d.querySelector('#al-vol').value = p.volume;
   var desk = d.querySelector('#al-desk'), state = window.Notification ? window.Notification.permission : 'no';
@@ -138,7 +139,30 @@ function panel() {
     mark(); schedule();
   });
   d.querySelector('#al-test').addEventListener('click', function () { var c = ctx(); if (c && c.state === 'suspended') c.resume().then(function () { play('ring'); }); else play('ring'); });
+  phoneButton(d.querySelector('#al-phone'), d.querySelector('#al-note'));
   desk.addEventListener('click', function () { window.Notification.requestPermission().then(function () { d.remove(); panel(); }); });
+}
+/* Phone alerts: the server pushes each new request to this admin's devices. The choice is kept on the server. */
+function phoneButton(b, note) {
+  var on = 0;
+  function show(x) { on = x.on ? 1 : 0; b.disabled = false; b.textContent = on ? 'Turn off phone alerts' : 'Turn on phone alerts'; }
+  function call(body) {
+    return window.AdminKit.api('admin_push_alerts', body).then(function (r) { if (!window.AdminKit.okRes(r)) throw new Error(); return window.AdminKit.data(r); });
+  }
+  call({}).then(show, function () { b.textContent = 'Phone alerts: upload is not complete'; });
+  b.addEventListener('click', function () {
+    var want = on ? 0 : 1; b.disabled = true;
+    var ask = want && window.Notification && window.Notification.permission === 'default' ? window.Notification.requestPermission() : Promise.resolve();
+    ask.then(function () {
+      /* register this browser; inside the ETEL app the app has already registered the phone */
+      if (!want || typeof window.ensureAdminPushSubscribed !== 'function') return null;
+      return Promise.race([window.ensureAdminPushSubscribed(), new Promise(function (r) { setTimeout(r, 6000); })]).catch(function () {});
+    }).then(function () { return call({ on: want }); }).then(function (x) {
+      show(x);
+      if (x.on && !x.devices) note.textContent = 'No device is registered yet. Allow notifications in this browser, then turn it on again.';
+      else note.textContent = x.on ? 'On. A test notification was sent.' : 'Off.';
+    }, function () { b.disabled = false; note.textContent = 'Could not change it. Check the connection.'; });
+  });
 }
 function mark() { var b = document.getElementById('al-btn'); if (b) b.textContent = prefs().sound ? '\uD83D\uDD0A' : '\uD83D\uDD07'; }
 function place() {

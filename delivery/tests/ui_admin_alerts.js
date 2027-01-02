@@ -18,12 +18,13 @@ const it = (key, title, detail, page, sev) => ({ key, tab: 'rides', severity: se
       Object.defineProperty(document, 'hidden', { get: () => window.__hidden });
     }, mode.th);
     const p = await ctx.newPage(); p.setDefaultTimeout(2500); p.setDefaultNavigationTimeout(30000);
-    const items = [it('courier:5', 'Courier waiting for approval', 'Abel', 'couriers')]; const marks = []; const errs = [];
+    const items = [it('courier:5', 'Courier waiting for approval', 'Abel', 'couriers')]; const marks = []; const errs = []; const phone = []; let phoneOn = 0;
     p.on('pageerror', e => { if (/admin-alerts|admin-notifications/.test(e.stack || '')) errs.push(e.message); });
     await p.route('**/api/boot.php**', r => {
       let d = {}; try { d = JSON.parse(r.request().postData() || '{}'); } catch (e) {} let data = {};
       if (d.action === 'admin_get_my_capabilities') data = { capabilities: ['*'], role: 'admin' };
       else if (d.action === 'admin_notifications') data = { items: items.map(i => Object.assign({ read: marks.includes(i.key) ? 1 : 0 }, i)), counts: { total: items.length, unread: items.length, unread_critical: 0, tabs: {} } };
+      else if (d.action === 'admin_push_alerts') { if ('on' in d) { phone.push(d.on); phoneOn = d.on; } data = { on: phoneOn, devices: 1 }; }
       else if (d.action === 'admin_notifications_mark') { marks.push(...(d.keys || [])); data = {}; }
       r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
     });
@@ -49,6 +50,15 @@ const it = (key, title, detail, page, sev) => ({ key, tab: 'rides', severity: se
       t(mode.n + ': with sound off the card shows and nothing rings', (await cards()) === 1 && (await beeps()) === b3);
       await p.click('#al-btn'); await p.screenshot({ path: SHOTS + '/alerts_settings_' + mode.n + '.png' }); await p.click('#al-sound'); await p.click('#al-btn');
       await p.click('.al-pop [data-al=dismiss]');
+    });
+    await step('phone alerts', async () => {
+      await p.click('#al-btn'); await wait(300);
+      await p.click('#al-phone'); await wait(600);
+      t(mode.n + ': phone alerts can be turned on', phone.join() === '1' && /off/i.test(await p.innerText('#al-phone')), phone.join() + ' ' + await p.innerText('#al-phone'));
+      await p.screenshot({ path: SHOTS + '/alerts_phone_' + mode.n + '.png' });
+      await p.click('#al-phone'); await wait(600);
+      t(mode.n + ': and off again', phone.join() === '1,0');
+      await p.click('#al-btn');
     });
     await step('hidden', async () => {
       await p.evaluate(() => { window.__hidden = true; }); items.unshift(it('agentapp:3', 'New agent application', 'Beti', 'agents')); await wait(1200);
