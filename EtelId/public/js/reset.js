@@ -47,8 +47,21 @@
       $('rp-step2-sub').textContent = (res.data && res.data.message) || 'Enter the code we sent you, and choose a new password';
       $('rp-step-1').hidden = true; $('rp-step-2').hidden = false;
       $('rp-dot-1').className = 'eid-reg-dot done'; $('rp-dot-2').className = 'eid-reg-dot active';
-      $('rp-code').focus(); startCooldown();
+      $('rp-code').focus(); $('rp-resend-btn').hidden = channel() === 'office'; startCooldown();
     }).catch(function () { btn.disabled = false; $('rp-send-txt').textContent = 'Send reset code'; showErr('No connection. Please try again.'); });
+  }
+
+  /* A code that came later (the office calls back): open step 2 without asking for a new one. */
+  function haveCode() {
+    clearErr();
+    var id = $('rp-identifier').value.trim();
+    if (!id) { showErr('Enter your phone number or Etel-ID.'); return; }
+    identifier = id;
+    $('rp-step2-sub').textContent = 'Enter your code, and choose a new password';
+    $('rp-step-1').hidden = true; $('rp-step-2').hidden = false;
+    $('rp-dot-1').className = 'eid-reg-dot done'; $('rp-dot-2').className = 'eid-reg-dot active';
+    $('rp-resend-btn').hidden = true;
+    $('rp-code').focus();
   }
 
   function resend() {
@@ -93,6 +106,7 @@
   });
   $('rp-send-btn').addEventListener('click', sendCode);
   $('rp-resend-btn').addEventListener('click', resend);
+  $('rp-have-btn').addEventListener('click', haveCode);
   $('rp-reset-btn').addEventListener('click', setPassword);
   $('rp-new-password').addEventListener('input', strength);
   $('rp-identifier').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendCode(); });

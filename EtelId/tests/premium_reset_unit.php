@@ -28,8 +28,8 @@ t(preg_match('/<script(?![^>]*\bsrc=)[^>]*>/', $o) === 0, 'no inline script: the
 t(strpos($o, 'public/js/reset.js') !== false && strpos($o, 'data-nonce="NONCE_etelid_public"') !== false && strpos($o, 'data-ajax="https://x/wp-admin/admin-ajax.php"') !== false && strpos($o, 'data-login="https://x/login/"') !== false, 'script gets the ajax url, the public nonce and the login url as data attributes');
 t(strpos($o, '<?php etelid_langs_script(); ?>') === false && strpos($o, '<!--langs-->') !== false && strpos(rd("$root/templates/reset-password.php"), '<?php etelid_langs_script(); ?>') !== false, 'the language picker is still loaded (same line as before)');
 foreach (array('rp-identifier', 'rp-code', 'rp-new-password', 'rp-confirm-password', 'rp-send-btn', 'rp-reset-btn', 'rp-resend-btn') as $id) t(strpos($o, 'id="' . $id . '"') !== false, "id $id is unchanged");
-t(preg_match_all('/name="rp-channel"/', $o) === 5, 'the same 5 ways to get the code (any, email, telegram, whatsapp, sms)');
-foreach (array('auto', 'email', 'telegram', 'whatsapp', 'sms') as $c) t(strpos($o, 'value="' . $c . '"') !== false, "channel $c is there");
+t(preg_match_all('/name="rp-channel"/', $o) === 6, '6 ways to get the code (any, email, telegram, whatsapp, sms, office)');
+foreach (array('auto', 'email', 'telegram', 'whatsapp', 'sms', 'office') as $c) t(strpos($o, 'value="' . $c . '"') !== false, "channel $c is there");
 t(preg_match('/value="whatsapp"[^>]*disabled/', $o) === 1, 'whatsapp stays disabled (not available yet)');
 t(preg_match('/value="sms"[^>]*>/', $o, $m1) && strpos($m1[0], 'disabled') === false, 'sms is enabled when the phone service offers it');
 t(preg_match('/value="sms"[^>]*>/', $o_nosms, $m2) && strpos($m2[0], 'disabled') !== false, 'sms is disabled when the phone service does not offer it');

@@ -267,7 +267,42 @@ function picker(mode) {
   }, 300); });
 }
 VIEWS.print = function () { picker('print'); };
-VIEWS.password = function () { picker('password'); };
+VIEWS.password = function () {
+  picker('password');
+  VIEW.insertAdjacentHTML('afterbegin', '<div class="ec-card"><h2>📞 Waiting for a code from the office</h2><div class="desc">Call the number shown here, check it is the person, then read them the code. Never give a code to another number.</div><div id="rq-code"></div><div id="rq-list"><div class="ec-loading">Loading…</div></div></div>');
+  loadRequests();
+};
+function resetCount(n) {
+  var a = document.querySelector('#ec-nav a[data-view="password"]'); if (!a) return;
+  var b = a.querySelector('.ec-count'); if (!b) { b = document.createElement('b'); b.className = 'ec-count'; a.appendChild(b); }
+  b.textContent = n ? ' (' + n + ')' : '';
+}
+function loadRequests() {
+  api('etelid_panel_reset_requests').then(function (r) {
+    var box = $('rq-list');
+    if (!r.success) { if (box) box.innerHTML = '<div class="ec-empty">' + esc(err(r)) + '</div>'; return; }
+    var rows = r.data.requests || []; resetCount(rows.length);
+    if (!box) return;
+    box.innerHTML = rows.length ? '<div class="ec-tablewrap"><table class="ec-table"><thead><tr><th>Member</th><th>Phone</th><th>Asked</th><th></th></tr></thead><tbody>' + rows.map(function (q) {
+      return '<tr><td class="ec-name"><b>' + esc(q.name) + '</b><small>' + esc(q.etel_id) + '</small></td><td><a href="tel:' + esc(q.phone) + '">' + esc(q.phone) + '</a></td><td>' + esc(q.time) + '</td><td><button class="btn btn-primary btn-sm" data-rqcode="' + q.id + '">Make code</button> <button class="btn btn-outline btn-sm" data-rqno="' + q.id + '">Close</button></td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="ec-empty">Nobody is waiting.</div>';
+  });
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-rqcode],[data-rqno]'); if (!t) return;
+  if (t.hasAttribute('data-rqno')) {
+    if (confirm('Close this request without a code?')) api('etelid_panel_reset_dismiss', { id: t.getAttribute('data-rqno') }).then(function (r) { if (!r.success) toast(err(r), true); loadRequests(); });
+    return;
+  }
+  t.disabled = true;
+  api('etelid_panel_reset_code', { id: t.getAttribute('data-rqcode') }).then(function (r) {
+    if (!r.success) { t.disabled = false; toast(err(r), true); loadRequests(); return; }
+    var d = r.data, text = 'Your Etel-ID password reset code is ' + d.code + ' (valid ' + d.minutes + ' minutes)';
+    $('rq-code').innerHTML = '<div class="ec-empty"><div>Call <a href="tel:' + esc(d.phone) + '"><b>' + esc(d.phone) + '</b></a> (' + esc(d.name) + ') and read this code:</div><h2>' + esc(d.code) + '</h2><div>Valid ' + esc(d.minutes) + ' minutes. Shown only once.</div><a class="btn btn-outline btn-sm" href="sms:' + esc(d.phone) + '?body=' + encodeURIComponent(text) + '">Send by SMS from this phone</a></div>';
+    loadRequests();
+  });
+});
+if (C.super || (C.caps || []).indexOf('password.reset') >= 0) loadRequests();
 
 /* ---------- biometric ---------- */
 VIEWS.biometric = function () {

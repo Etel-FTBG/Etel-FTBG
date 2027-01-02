@@ -1,0 +1,97 @@
+<?php
+/**
+ * Etel-ID - password reset through the ETEL office (while SMS is not ready, and for anyone who can not get a code).
+ *
+ * The member picks "ETEL office" on the reset page. That only writes a request. An admin with the "password.reset" right sees it in the
+ * console, presses "Make code", calls the phone number ON FILE and reads the 6-digit code. The member types it on the same reset page,
+ * which is the normal step 2 (EtelID_Password_Reset::reset_password). Every step is written to the audit log; the code itself never is.
+ * Accounts of the site admin and of staff are refused: their passwords are not reset this way.
+ *
+ * No new table: rows in the password-reset table. channel "office_req" = waiting (its empty code_hash can never match), "office" = code.
+ * PHP 5.6+ compatible. ASCII only.
+ */
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+class EtelID_Reset_Office {
+
+    const CODE_MINUTES = 30;
+
+    public static function init() {
+        foreach ( array( 'etelid_panel_reset_requests' => 'requests', 'etelid_panel_reset_code' => 'make_code', 'etelid_panel_reset_dismiss' => 'dismiss' ) as $action => $method ) {
+            add_action( 'wp_ajax_' . $action, array( __CLASS__, $method ) );
+            add_action( 'wp_ajax_nopriv_' . $action, array( __CLASS__, $method ) ); /* Etel-ID staff are not WordPress users; guard() is the gate */
+        }
+    }
+
+    /* The one answer of the public reset page, whether or not the account exists. */
+    public static function message() {
+        return 'If that account exists, your request was sent to the ETEL office. We will call the phone number on your account and give you a code.';
+    }
+
+    /* Called by the reset page. One waiting request per member; it stays one day. */
+    public static function request( $member ) {
+        global $wpdb;
+        $t = EtelID_DB::t_password_resets();
+        $waiting = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE member_id = %d AND channel = 'office_req' AND used = 0 AND expires_at > NOW() LIMIT 1", $member->id ) );
+        if ( $waiting ) return;
+        $wpdb->query( $wpdb->prepare( "INSERT INTO $t (member_id, code_hash, channel, expires_at, used, created_at) VALUES (%d, '', 'office_req', NOW() + INTERVAL 1 DAY, 0, NOW())", $member->id ) );
+        EtelID_DB::log( $member->id, $member->etel_id, 'reset_requested', 'Asked the ETEL office for a password reset code' );
+    }
+
+    private static function guard() {
+        if ( ! check_ajax_referer( 'etelid_auth', 'nonce', false ) ) wp_send_json_error( array( 'message' => 'Your session has expired. Please refresh the page and try again.' ) );
+        $admin  = EtelID_Auth::get_current_member();
+        $action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+        if ( ! $admin || ! EtelID_Staff::can( $admin, $action ) ) wp_send_json_error( array( 'message' => 'Not authorized.' ) );
+        return $admin;
+    }
+
+    /* The waiting request behind an id, with its member; ends the call when it is gone. */
+    private static function waiting_one() {
+        global $wpdb;
+        $id  = absint( isset( $_POST['id'] ) ? $_POST['id'] : 0 );
+        $row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM " . EtelID_DB::t_password_resets() . " WHERE id = %d AND channel = 'office_req' AND used = 0 AND expires_at > NOW()", $id ) );
+        $member = $row ? EtelID_DB::get_member( $row->member_id ) : null;
+        if ( ! $member ) wp_send_json_error( array( 'message' => 'This request is no longer waiting. Refresh the list.' ) );
+        return array( $row, $member );
+    }
+
+    public static function requests() {
+        self::guard();
+        global $wpdb;
+        $rows = $wpdb->get_results( "SELECT * FROM " . EtelID_DB::t_password_resets() . " WHERE channel = 'office_req' AND used = 0 AND expires_at > NOW() ORDER BY id ASC LIMIT 200" );
+        $out = array();
+        foreach ( $rows as $row ) {
+            $m = EtelID_DB::get_member( $row->member_id );
+            if ( $m ) $out[] = array( 'id' => (int) $row->id, 'etel_id' => $m->etel_id, 'name' => $m->full_name, 'phone' => $m->phone, 'time' => $row->created_at );
+        }
+        wp_send_json_success( array( 'requests' => $out ) );
+    }
+
+    public static function make_code() {
+        $admin = self::guard();
+        list( $row, $member ) = self::waiting_one();
+        if ( EtelID_Auth::is_site_admin( $member ) || EtelID_Staff::staff_row( $member->id ) ) {
+            wp_send_json_error( array( 'message' => 'This is an admin or staff account. Its password is not reset with an office code.' ) );
+        }
+        global $wpdb;
+        $t    = EtelID_DB::t_password_resets();
+        $code = str_pad( (string) random_int( 0, 999999 ), 6, '0', STR_PAD_LEFT );
+        /* two admins pressing at once: only the one who closes the request makes a code */
+        if ( ! $wpdb->query( $wpdb->prepare( "UPDATE $t SET used = 1 WHERE id = %d AND used = 0", $row->id ) ) ) wp_send_json_error( array( 'message' => 'Someone else just answered this request.' ) );
+        $wpdb->query( $wpdb->prepare( "INSERT INTO $t (member_id, code_hash, channel, expires_at, used, created_at) VALUES (%d, %s, 'office', NOW() + INTERVAL %d MINUTE, 0, NOW())",
+            $member->id, password_hash( $code, PASSWORD_DEFAULT ), self::CODE_MINUTES ) );
+        EtelID_DB::log( $member->id, $member->etel_id, 'reset_admin_issued', 'Office reset code made by ' . $admin->full_name . ' (admin #' . $admin->id . ')' );
+        wp_send_json_success( array( 'code' => $code, 'name' => $member->full_name, 'phone' => $member->phone, 'minutes' => self::CODE_MINUTES ) );
+    }
+
+    public static function dismiss() {
+        $admin = self::guard();
+        list( $row, $member ) = self::waiting_one();
+        global $wpdb;
+        $wpdb->update( EtelID_DB::t_password_resets(), array( 'used' => 1 ), array( 'id' => $row->id ) );
+        EtelID_DB::log( $member->id, $member->etel_id, 'updated', 'Office reset request closed without a code by ' . $admin->full_name );
+        wp_send_json_success( array( 'message' => 'Request closed.' ) );
+    }
+}
+EtelID_Reset_Office::init();

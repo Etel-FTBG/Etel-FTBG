@@ -76,12 +76,14 @@ class EtelID_Password_Reset {
          * message as always - same anti-enumeration posture as every
          * other branch in this method. */
         $channel_choice = isset( $_POST['channel'] ) ? sanitize_text_field( wp_unslash( $_POST['channel'] ) ) : 'auto';
-        if ( ! in_array( $channel_choice, array( 'auto', 'email', 'telegram', 'whatsapp', 'sms' ), true ) ) {
+        if ( ! in_array( $channel_choice, array( 'auto', 'email', 'telegram', 'whatsapp', 'sms', 'office' ), true ) ) {
             $channel_choice = 'auto';
         }
         $generic_ok = array(
             'message' => 'If that account exists, a reset code has been sent to the email on file.',
         );
+        /* "ETEL office": one answer for everybody, so it says nothing about whether the account exists. */
+        if ( 'office' === $channel_choice ) $generic_ok = array( 'message' => EtelID_Reset_Office::message() );
         if ( ! $identifier ) wp_send_json_success( $generic_ok );
 
         /* Tight per-(IP + identifier) cap - this is the one that
@@ -99,6 +101,11 @@ class EtelID_Password_Reset {
         $member = EtelID_DB::get_by_etel_id( $identifier );
         if ( ! $member ) $member = EtelID_DB::find_by_phone( $identifier );
         if ( ! $member ) wp_send_json_success( $generic_ok ); // don't reveal non-existence
+
+        if ( 'office' === $channel_choice ) { /* nothing is sent: no cost, so no schedule */
+            EtelID_Reset_Office::request( $member );
+            wp_send_json_success( $generic_ok );
+        }
 
         /* ESCALATING PER-ACCOUNT SCHEDULE - replaces the old flat "5 per
          * hour" limiter with a graduated one: 3 tries immediately, then

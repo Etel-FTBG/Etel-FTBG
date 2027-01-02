@@ -61,9 +61,11 @@ $rp_sms_on = class_exists( 'EtelID_Phone_Verify' ) && in_array( 'sms', EtelID_Ph
         <label class="eid-rp-ch"><input type="radio" name="rp-channel" value="telegram"><?php echo EtelID_UI::icon( 'message' ); ?><span>Telegram</span></label>
         <label class="eid-rp-ch off"><input type="radio" name="rp-channel" value="whatsapp" disabled><?php echo EtelID_UI::icon( 'phone' ); ?><span>WhatsApp</span><em>Coming soon</em></label>
         <label class="eid-rp-ch wide<?php echo $rp_sms_on ? '' : ' off'; ?>"><input type="radio" name="rp-channel" value="sms"<?php echo $rp_sms_on ? '' : ' disabled'; ?>><?php echo EtelID_UI::icon( 'phone' ); ?><span>SMS to my phone</span><?php echo $rp_sms_on ? '' : '<em>Coming soon</em>'; ?></label>
+        <label class="eid-rp-ch wide"><input type="radio" name="rp-channel" value="office"><?php echo EtelID_UI::icon( 'phone' ); ?><span>ETEL office calls me with the code</span></label>
         <p class="eid-af-help">"Any available" tries email first, then Telegram, then SMS to your phone. Pick one if you prefer it.</p>
       </fieldset>
       <button type="button" class="eid-auth-submit" id="rp-send-btn"><?php echo EtelID_UI::icon( 'right' ); ?><span id="rp-send-txt">Send reset code</span></button>
+      <p class="eid-auth-switch"><button type="button" class="eid-rp-resend" id="rp-have-btn">I already have a code</button></p>
       <p class="eid-auth-switch eid-rp-back"><a href="<?php echo esc_url( $login ); ?>">Back to sign in</a></p>
     </section>
 
