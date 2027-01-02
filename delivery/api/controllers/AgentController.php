@@ -16,6 +16,7 @@ $tools = array(
         'ride_status' => 'etel_ai_ride_status', 'ride_share' => 'etel_ai_ride_share', 'ride_cancel' => 'etel_ai_ride_cancel'),
     'delivery' => array('find_items' => 'etel_ai_find_items', 'order_quote' => 'etel_ai_order_quote',
         'order_place' => 'etel_ai_order_place', 'order_status' => 'etel_ai_order_status'),
+    'help' => array('help_send' => 'etel_ai_help_send'),
 );
 
 $pdo = db();
@@ -24,6 +25,6 @@ if (!isset($tools[$company][$tool])) fail('Unknown tool.', 404);
 $u = etel_ai_member($pdo, (string) $claims['m'], $company);
 $a = json_decode($args, true);
 if (!is_array($a)) $a = array();
-require_once __DIR__ . ($company === 'ride' ? '/../lib/ai_ride.php' : '/../lib/ai_delivery.php');
+require_once __DIR__ . '/../lib/ai_' . $company . '.php';   // ride, delivery or help: checked above
 $fn = $tools[$company][$tool];
 ok($fn($pdo, $u, $a));

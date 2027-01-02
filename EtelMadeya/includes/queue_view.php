@@ -7,21 +7,25 @@ function madeyaDriverGate() {
     if (!madeyaDriverAuthorized()) jsonResponse(['success' => false, 'code' => 'LOGIN_REQUIRED', 'message' => 'Please sign in with your EtelID to use this feature.'], 401);
 }
 
-/** A full plate, or only the digits. Two or more cars with those digits: the driver is asked which one. */
-function madeyaCheckPosition($typed) {
-    $typed = trim((string)$typed);
-    if ($typed === '') jsonResponse(['success' => false, 'message' => 'Plate number required'], 400);
+/** The queued car(s) for what a person typed: a full plate, or only the digits. One lookup for Check Position and ETEL AI. */
+function madeyaFindQueued($typed) {
     $sql = "SELECT q.id, q.controller_id, q.vehicle_type_id, q.plate_number, q.plate_parity, q.token, q.queue_type, q.status, q.batch_id, q.registered_at,
                    vt.name AS vehicle_type_name, vt.name_am AS vehicle_type_name_am, vt.icon, c.station_name, c.station_name AS station_name_am
             FROM queue q JOIN vehicle_types vt ON q.vehicle_type_id = vt.id JOIN controllers c ON q.controller_id = c.id
             WHERE q.status = 'queued' AND ";
     if (ctype_digit($typed)) {
         // Plates are saved as "<category>-<region>-<digits>"; drivers type only the digits.
-        $rows = db()->fetchAll($sql . "(q.plate_number = ? OR q.plate_number LIKE ?) ORDER BY q.registered_at ASC, q.id ASC LIMIT 20", [$typed, '%-' . $typed]);
-    } else {
-        $forms = madeyaPlateForms($typed);
-        $rows = $forms ? db()->fetchAll($sql . "q.plate_number IN (" . implode(',', array_fill(0, count($forms), '?')) . ") ORDER BY q.id DESC LIMIT 1", $forms) : [];
+        return db()->fetchAll($sql . "(q.plate_number = ? OR q.plate_number LIKE ?) ORDER BY q.registered_at ASC, q.id ASC LIMIT 20", [$typed, '%-' . $typed]);
     }
+    $forms = madeyaPlateForms($typed);
+    return $forms ? db()->fetchAll($sql . "q.plate_number IN (" . implode(',', array_fill(0, count($forms), '?')) . ") ORDER BY q.id DESC LIMIT 1", $forms) : [];
+}
+
+/** A full plate, or only the digits. Two or more cars with those digits: the driver is asked which one. */
+function madeyaCheckPosition($typed) {
+    $typed = trim((string)$typed);
+    if ($typed === '') jsonResponse(['success' => false, 'message' => 'Plate number required'], 400);
+    $rows = madeyaFindQueued($typed);
     if (!$rows) jsonResponse(['success' => false, 'message' => 'Vehicle not found in queue']);
     if (count($rows) > 1) {
         $choices = [];

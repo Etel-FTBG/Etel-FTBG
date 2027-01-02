@@ -25,6 +25,7 @@ import etel_test_db  # noqa: E402
 
 API_URL = os.environ.get("ETEL_API_URL", "http://127.0.0.1:8765/api/boot.php")
 KEYS = {"ride": "ci_ride_pass_key_not_real_0123456789abcdef", "delivery": "ci_delivery_pass_key_not_real_012345678"}
+KEYS["help"] = KEYS["delivery"]   # the Help desk is part of Delivery
 SUFFIX = str(int(time.time()))
 TAIL = str((int(SUFFIX) + 310000) % 900000 + 100000)
 ETEL_ID = "EG-2026-" + TAIL
@@ -272,6 +273,18 @@ def main():
     st, r = agent("ride", "ride_status")
     check("but can still use Ride", st == 200, (st, r))
     sql("DELETE FROM ride_scoped_accounts WHERE user_id=%d" % uid)
+    # A3: "send this to a person" - the Help desk's own rules
+    ticket = {"about": "delivery", "category": "order", "subject": "Wrong food came", "body": "I ordered shiro. I got something else.", "lang": "en"}
+    st, r = agent("help", "help_send", ticket)
+    ref = data(r).get("ref", "")
+    check("a Help request is made, marked as from ETEL AI", ref.startswith("ET-") and rows(
+        "SELECT user_id, app, category, status FROM sup_tickets WHERE ref='%s'" % ref)[0] == [str(uid), "ai", "order", "open"], r)
+    check("with the words the member sent", rows("SELECT m.body FROM sup_messages m JOIN sup_tickets t ON t.id=m.ticket_id WHERE t.ref='%s'" % ref)[0]
+          == ["I ordered shiro. I got something else."], ref)
+    st, r = agent("help", "help_send", dict(ticket, body="x"))
+    check("too little text is refused in plain words", st == 400 and "5 letters" in r.get("message", ""), r)
+    st, r = agent("help", "help_send", ticket, key="k" * 40)
+    check("another key cannot send one", st == 401, (st, r))
     clear_limits()
     try:
         os.unlink(MEMBERS)

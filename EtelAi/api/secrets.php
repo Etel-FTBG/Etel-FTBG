@@ -46,6 +46,9 @@ if (!defined('DELIVERY_API_BASE'))     define('DELIVERY_API_BASE',     getenv('E
 if (!defined('DELIVERY_SERVICE_KEY'))  define('DELIVERY_SERVICE_KEY',  getenv('ETELAI_DELIVERY_SERVICE_KEY') ?: 'CHANGE_ME');
 
 // ETEL AI -> Ride and Delivery. One long random key for each (32 letters or more), the SAME value as
-// ETELAI_PASS_KEY_RIDE / ETELAI_PASS_KEY_DELIVERY in Delivery's api/.env. Empty = that company is off.
+// ETELAI_PASS_KEY_RIDE / ETELAI_PASS_KEY_DELIVERY in Delivery's api/.env,
+// ETELAI_PASS_KEY_GEBEYA in EtelGebeya/.env, ETELAI_PASS_KEY_MADEYA in EtelMadeya/includes/config.php. Empty = off.
 if (!defined('ETELAI_PASS_KEY_RIDE'))     define('ETELAI_PASS_KEY_RIDE',     getenv('ETELAI_PASS_KEY_RIDE')     ?: '');
 if (!defined('ETELAI_PASS_KEY_DELIVERY')) define('ETELAI_PASS_KEY_DELIVERY', getenv('ETELAI_PASS_KEY_DELIVERY') ?: '');
+if (!defined('ETELAI_PASS_KEY_GEBEYA'))   define('ETELAI_PASS_KEY_GEBEYA',   getenv('ETELAI_PASS_KEY_GEBEYA')   ?: '');
+if (!defined('ETELAI_PASS_KEY_MADEYA'))   define('ETELAI_PASS_KEY_MADEYA',   getenv('ETELAI_PASS_KEY_MADEYA')   ?: '');

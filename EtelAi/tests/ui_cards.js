@@ -30,7 +30,12 @@ const cards = {
   order: { id: 'c', type: 'order', can_confirm: true, shop: 'Sample Kitchen', items: [{ item_id: 1, name: 'Shiro with a long name that wraps onto another line', quantity: 2, total: 240 }], delivery_fee: 45, service_charge: 10, total: 295, payment_method: 'cash' },
   cancel: { id: 'd', type: 'cancel', can_confirm: true, destination: dest, status: 'in_progress', fare: 85 },
   trip: { type: 'trip', trip: { id: 41, status: 'accepted', destination: dest, vehicle_type: 'bajaj', fare: 85, pin: '4821', driver: { name: 'Sample Driver', phone: '+251900000000', rating: 4.8, plate: '3-B 45218', color: 'Blue', make: '' } } },
-  order_status: { type: 'order_status', order: { code: 'ETD-SAMPLE', status: 'pending', total: 295, live: true } }
+  order_status: { type: 'order_status', order: { code: 'ETD-SAMPLE', status: 'pending', total: 295, live: true } },
+  help: { id: 'h', type: 'help', can_confirm: true, about: 'delivery', category: 'order', subject: 'Wrong food came', body: 'I ordered 2 shiro and a coffee. I got something else, and the courier had already left when I opened it.' },
+  products: { type: 'products', products: [{ name: 'Black leather shoe with a very long name that wraps', name_am: '', slug: 'x', price: 1850, stock: 3, shop: 'Sample Shop', city: 'Hawassa' }] },
+  market_orders: { type: 'market_orders', orders: [{ code: 'EG-SAMPLE', status: 'out_for_delivery', total: 900, date: '2027-01-01', items: [{ name: 'School bag', quantity: 1 }] }, { code: 'EG-SAMPLE2', status: 'delivered', total: 250, date: '2026-12-20', items: [{ name: 'Lamp', quantity: 2 }] }] },
+  fuel_place: { type: 'fuel_place', choices: [], places: [{ plate: '3-B-45218', station: 'Sample Station', queue_type: 'normal', position: 14, ahead: 13, wait_minutes: 40, fuel: 'may_run_out', station_open: true }] },
+  fuel_cars: { type: 'fuel_cars', cars: [{ plate: '3-B-45218', nickname: 'My bajaj', can_fuel_now: false, next_date: '2027-01-05', queue: null }, { plate: '2-A-11111', nickname: '', can_fuel_now: true, queue: { position: null, queue_type: 'vip', station: 'Sample Station', station_open: false, fuel: 'none' } }] }
 };
 
 (async () => {
@@ -138,6 +143,18 @@ const cards = {
     await page.locator('.card.trip .two .btn:not(.danger)').last().click();
     await page.waitForSelector('.card.must');
     check(tag + ': "Cancel ride" only asks', pressed.filter(b => b.action === 'cancel').length === 1);
+    for (const name of ['products', 'market_orders', 'fuel_place', 'fuel_cars']) { await fresh(); await show(name); }
+    await fresh();
+    await show('help');
+    check(tag + ': the help text is there to read and change', await page.inputValue('.help-text') === cards.help.body);
+    await page.fill('.help-text', 'My own words.');
+    check(tag + ': changing the text sends nothing', !pressed.some(b => b.action === 'confirm' && b.id === 'h'));
+    confirmAnswer = { state: 'done', ref: 'ET-000007' };
+    await page.locator('.card.must .confirm').dblclick();
+    await page.waitForFunction(() => document.getElementById('thread').textContent.includes('ET-000007'));
+    const sent = pressed.filter(b => b.action === 'confirm' && b.id === 'h');
+    check(tag + ': one send, with the changed words', sent.length === 1 && sent[0].body === 'My own words.' && sent[0].subject === 'Wrong food came', sent);
+    await screen(page, tag + ' help sent');
     check(tag + ': no script errors', !errors.length, errors);
     await page.close();
   }

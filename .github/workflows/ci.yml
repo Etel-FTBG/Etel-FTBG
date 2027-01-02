@@ -29,7 +29,9 @@ jobs:
         run: find EtelAi -name '*.php' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
       - name: Server tests (temporary database, pretend AI and company servers)
         env: { MYSQL_PWD: root_pw, MYSQL_ADMIN_ARGS: '-h127.0.0.1 -uroot', ETELAI_TEST_DB_USER: root, ETELAI_TEST_DB_PASS: root_pw }
-        run: python3 EtelAi/tests/server_test.py
+        run: |
+          python3 EtelAi/tests/server_test.py
+          python3 EtelAi/tests/company_tests.py
 
   eteltrack:
     runs-on: ubuntu-latest

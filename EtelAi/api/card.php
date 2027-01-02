@@ -15,7 +15,7 @@ try { $___s = __DIR__ . '/../../EtelGroup/php/coming_soon.php'; if (is_file($___
 require_once __DIR__ . '/lib/tools.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') etelai_fail('Unknown request.', 405);
-$body = json_decode((string) file_get_contents('php://input', false, null, 0, 4000), true);
+$body = json_decode((string) file_get_contents('php://input', false, null, 0, 40000), true);
 if (!is_array($body)) $body = array();
 $action = isset($body['action']) && is_string($body['action']) ? $body['action'] : '';
 $member = etelai_current_member(true);
@@ -70,6 +70,14 @@ if ($action === 'dismiss') {
 if ($action !== 'confirm') etelai_fail('Unknown request.', 400);
 $acts = etelai_card_actions();
 if (!isset($acts[$card['type']])) etelai_fail('There is nothing to confirm on this card.', 409);
+// A help message: the text the person sees (and may have changed) is what is sent. Check it before the card is used up.
+if ($card['type'] === 'help') {
+    foreach (array('subject' => 160, 'body' => 4000) as $k => $max) {
+        if (isset($body[$k]) && is_string($body[$k])) $d[$k] = trim(mb_substr($body[$k], 0, $max, 'UTF-8'));
+    }
+    if (mb_strlen($d['subject'], 'UTF-8') < 3) etelai_fail('Please write a short title (at least 3 letters).', 400);
+    if (mb_strlen($d['body'], 'UTF-8') < 5) etelai_fail('Please tell us what happened (at least 5 letters).', 400);
+}
 if (!etelai_card_claim($member, $card['id'])) {
     $card = etelai_card_get($member, $card['id']);
     if ($card['state'] === 'done') ok(array('state' => 'done') + (array) json_decode((string) $card['result'], true));
@@ -85,6 +93,9 @@ if ($card['type'] === 'ride') {
     if ($d['dropoff_lat']) $a['destination_name'] = $d['destination'];
 } elseif ($card['type'] === 'cancel') {
     $a = array('ride_id' => $d['ride_id'], 'status' => $d['status']);
+} elseif ($card['type'] === 'help') {
+    $a = array_intersect_key($d, array_flip(array('about', 'category', 'subject', 'body')));
+    $a['lang'] = (isset($body['lang']) && $body['lang'] === 'en') ? 'en' : 'am';
 } else {
     $a = array('items' => array_map(function ($i) { return array('item_id' => $i['item_id'], 'quantity' => $i['quantity']); }, $d['items']),
         'lat' => $d['lat'], 'lng' => $d['lng'], 'total' => $d['total']);
@@ -92,8 +103,8 @@ if ($card['type'] === 'ride') {
 
 $r = etelai_company($company, $tool, $member, $a);
 if (!$r['ok']) {
-    // A clear "no" closes the card. No clear answer: never try again by itself.
-    etelai_card_state($card['id'], $r['unknown'] ? 'unknown' : 'gone');
+    // A clear "no" closes the card (a help message stays, so the words are not lost). No clear answer: never try again by itself.
+    etelai_card_state($card['id'], $r['unknown'] ? 'unknown' : ($card['type'] === 'help' ? 'open' : 'gone'));
     if ($r['unknown']) ok(array('state' => 'unknown', 'message' => $r['error']));
     etelai_fail($r['error'], 409);
 }
@@ -107,7 +118,9 @@ if (!empty($x['price_changed']) || !empty($x['changed'])) {
     ok(array('changed' => true, 'card' => etelai_card_make($member, $card['type'], $new)));
 }
 
-if ($card['type'] === 'order') {
+if ($card['type'] === 'help') {
+    $result = array('ref' => $x['ref']);
+} elseif ($card['type'] === 'order') {
     $result = array('order' => array('code' => $x['order_code'], 'total' => $x['total'], 'status' => 'pending'));
 } elseif ($card['type'] === 'cancel') {
     $result = array('cancelled' => true, 'message' => isset($x['message']) ? $x['message'] : '');
