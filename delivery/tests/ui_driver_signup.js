@@ -12,7 +12,7 @@ let HOST = '';
 async function open(b, url, o) {
   o = o || {}; const ctx = await b.newContext({ viewport: { width: o.w || 390, height: 800 }, serviceWorkers: 'block' });
   await ctx.addInitScript(([lg, th]) => { localStorage.setItem('etel_lang', lg); localStorage.setItem('etel_theme', th); localStorage.setItem('etel_token', 'tk'); if (!localStorage.getItem('etel_user')) localStorage.setItem('etel_user', JSON.stringify({ id: 5, role: 'customer', name: 'Abel' })); }, [o.lang || 'en', o.theme || 'light']);
-  const p = await ctx.newPage(), calls = [], errs = []; p.on('pageerror', e => errs.push(e.message));
+  const p = await ctx.newPage(), calls = [], errs = []; p.setDefaultTimeout(2500); p.setDefaultNavigationTimeout(30000); p.on('pageerror', e => errs.push(e.message));
   await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => /maps\.googleapis\.com\/maps\/api\/js/.test(r.request().url()) ? r.fulfill({ contentType: 'application/javascript', body: maps }) : r.abort());
   const json = (r, data) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
   await p.route('**/api/upload.php', r => { const type = /name="type"\r\n\r\n([a-z_]+)/.exec(r.request().postData() || ''); calls.push({ action: 'upload', type: type && type[1] }); json(r, { url: '/uploads/' + (type && type[1]) + '.png' }); });
@@ -43,6 +43,36 @@ const file = { name: 'a.png', mimeType: 'image/png', buffer: PNG };
     t('then it says to wait for approval', /Waiting for approval/.test(await text(r)));
   }
   t('no page errors (form)', !r.errs.length, r.errs.join('|')); await r.ctx.close();
+  // colour and make are tapped, not typed; every photo can come from the camera or from the phone's files
+  r = await open(b, 'apply.html?job=driver', { info: { has_photo: false } });
+  if (await r.p.$('#wa-plate')) {
+    t('no typing box for colour or make at first', !(await r.p.isVisible('#wa-color')) && !(await r.p.isVisible('#wa-make')));
+    t('colour is a row of choices', (await r.p.$$('[data-color]')).length >= 8);
+    const makes = () => r.p.$$eval('[data-make]', n => n.map(x => x.getAttribute('data-make')));
+    await r.p.click('[data-type="car"]'); t('car makes', (await makes()).includes('Toyota') && (await makes()).includes('other'), (await makes()).join());
+    await r.p.click('[data-make="Toyota"]').catch(() => {});
+    await r.p.click('[data-type="bajaj"]'); t('bajaj makes, and the car make is dropped', (await makes()).includes('TVS') && !(await makes()).includes('Toyota') && !(await r.p.$('[data-make][aria-pressed="true"]')), (await makes()).join());
+    await r.p.click('[data-make="TVS"]').catch(() => {}); await r.p.click('[data-color="Blue"]').catch(() => {});
+    for (const id of ['wa-lic-photo', 'wa-selfie']) {
+      t(id + ': a camera button and a file button', !!(await r.p.$('#' + id + '[capture]')) && !!(await r.p.$('#' + id + '-file:not([capture])')));
+    }
+    await r.p.fill('#wa-plate', '00048'); await r.p.fill('#wa-lic', 'L-1');
+    await r.p.setInputFiles('#wa-lic-photo-file', file).catch(() => {}); await r.p.setInputFiles('#wa-selfie-file', file).catch(() => {});
+    t('photos from files count', /2 \/ 2/.test(await text(r)));
+    await r.p.click('#wa-send'); await r.p.waitForTimeout(900);
+    let sent = r.calls.find(c => c.action === 'work_apply_driver') || {};
+    t('the tapped colour and make are sent', sent.vehicle_color === 'Blue' && sent.vehicle_make === 'TVS', JSON.stringify(sent));
+  }
+  await r.ctx.close();
+  r = await open(b, 'apply.html?job=driver');
+  if (await r.p.$('[data-color="other"]')) {
+    await r.p.click('[data-type="car"]'); await r.p.click('[data-color="other"]'); await r.p.click('[data-make="other"]');
+    await r.p.fill('#wa-color', 'Brown'); await r.p.fill('#wa-make', 'Peugeot'); await r.p.fill('#wa-plate', '1'); await r.p.fill('#wa-lic', '2');
+    await r.p.setInputFiles('#wa-lic-photo', file); await r.p.click('#wa-send'); await r.p.waitForTimeout(900);
+    const sent = r.calls.find(c => c.action === 'work_apply_driver') || {};
+    t('Other lets them type it', sent.vehicle_color === 'Brown' && sent.vehicle_make === 'Peugeot', JSON.stringify(sent));
+  } else t('Other lets them type it', false);
+  await r.ctx.close();
   r = await open(b, 'apply.html?job=driver', { info: { has_dob: false, has_photo: false } });
   t('when Etel-ID has no date of birth or photo, they are asked', !!(await r.p.$('#wa-dob')) && !!(await r.p.$('#wa-selfie'))); await r.ctx.close();
   r = await open(b, 'apply.html', {}); await r.p.click('#wa-driver').catch(() => {}); await r.p.waitForTimeout(700);
@@ -58,6 +88,7 @@ const file = { name: 'a.png', mimeType: 'image/png', buffer: PNG };
     await r.p.evaluate(th => document.body.classList.toggle('dark-theme', th === 'dark'), theme);
     t(w + ' ' + theme + ' ' + lang + ': no sideways scroll', await r.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (lang === 'am') t('Amharic words', /ከEtel-IDዎ/.test(await text(r)) && /የታርጋ ቁጥር/.test(await text(r)));
+    await r.p.click('[data-type="car"]').catch(() => {}); await r.p.click('[data-color="Blue"]').catch(() => {}); await r.p.click('[data-make="Toyota"]').catch(() => {});
     if (SHOTS) await r.p.screenshot({ path: SHOTS + '/driver_' + w + '_' + theme + '_' + lang + '.png', fullPage: true });
     await r.ctx.close();
   }
