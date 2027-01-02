@@ -10,6 +10,7 @@ import { font } from '../theme/fonts';
 import { RootStackParamList } from '../navigation/types';
 import { textFor } from '../hub/hubContent';
 import { tap } from '../utils/haptics';
+import JoinCard from './JoinCard';
 import SignInCard from './SignInCard';
 import AppUpdateCard from './AppUpdateCard';
 import UpdateStatus from './UpdateStatus';
@@ -37,6 +38,7 @@ export default function SignedOutHome({ refreshing, onRefresh }: { refreshing: b
         </View>
 
         <View style={styles.pad}>
+          <JoinCard />
           <SignInCard />
           <AppUpdateCard />
           <View style={styles.trust}>

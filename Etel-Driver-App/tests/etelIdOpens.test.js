@@ -15,7 +15,7 @@ A.applyHubConfig({ id: { mode: 'on' } });
 t('still the portal after the owner settings are applied', id.url === 'https://ethelmarket.com/EtelId/portal/', id.url);
 const rewrite = rd('../EtelId/includes/class-etelid-rewrite.php');
 t('the site has that page, and sends a signed-out person to sign-in', /\^portal\/\?\$/.test(rewrite) && /case 'portal':[\s\S]{0,200}home_url\( '\/login\/' \)/.test(rewrite));
-t('"Create an Etel-ID" on the sign-in page still opens the registration page', /const JOIN_URL = 'https:\/\/ethelmarket\.com\/EtelId\/';/.test(rd('src/components/SignInCard.tsx')));
+t('"Create an Etel-ID" on the first screen still opens the registration page', /const JOIN_URL = 'https:\/\/ethelmarket\.com\/EtelId\/';/.test(rd('src/components/JoinCard.tsx')));
 t('the sign-in of the app is still not given to the Etel-ID site', id.syncPrefs === false);
 
 if (fails.length) { console.log(fails.length + ' FAILED (' + pass + ' passed):\n- ' + fails.join('\n- ')); process.exit(1); }

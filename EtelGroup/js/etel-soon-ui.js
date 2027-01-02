@@ -13,6 +13,8 @@
     subAm: '\u1309\u12DE \u12A5\u1293 \u12F4\u120A\u1268\u122A',                    /* ride and delivery */
     joinAm: '\u123E\u134C\u122E\u127D\u1363 \u1270\u120B\u120B\u12AA\u12CE\u127D\u1293 \u1231\u1246\u127D\u1363 \u12A0\u1201\u1291\u1291 \u12ED\u1218\u12DD\u1308\u1261', /* drivers, couriers and shops, register now */
     regAm: '\u12A5\u12DA\u1205 \u12ED\u1218\u12DD\u1308\u1261',                          /* register here */
+    giftAm: '\u1275\u120D\u120D\u1245 \u1290\u1308\u122E\u127D\u1363 \u1235\u1326\u1273\u12CE\u127D \u12A5\u1293 \u1325\u1245\u121B\u1325\u1245\u121E\u127D \u12A5\u12E8\u1218\u1321 \u1290\u12CD', /* bigger things, gifts and benefits are coming */
+    idAm: 'Etel-ID \u12EB\u12CD\u1321',                                      /* get your Etel-ID */
     signAm: '\u12E8\u12A0\u1263\u120B\u1275 \u1218\u130D\u1262\u12EB'                    /* member sign in */
   };
   var PHONES = [['0961 159 999', 'tel:+251961159999'], ['0989 184 444', 'tel:+251989184444']];
@@ -59,6 +61,7 @@
     '#etel-soon a{text-decoration:none;-webkit-tap-highlight-color:transparent}',
     '#etel-soon a.es-reg{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;padding:0 34px;border-radius:999px;background:var(--gold);color:#061230;-webkit-text-fill-color:#061230;font-weight:700;font-size:19px;transition:background-color .18s ease-out}',
     '#etel-soon a.es-reg:hover{background:#ffd75e}',
+    '#etel-soon a.es-work{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:10px;padding:0 22px;border-radius:999px;border:1px solid rgba(246,194,43,.75);color:#ffe08a;-webkit-text-fill-color:#ffe08a;font-weight:700;font-size:16px}',
     '#etel-soon a.es-call{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;border:1px solid rgba(246,194,43,.75);color:#ffe08a;-webkit-text-fill-color:#ffe08a;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background-color .18s ease-out}',
     '#etel-soon a.es-call svg{width:19px;height:19px;flex:none}',
     '#etel-soon a.es-call:hover{background:rgba(246,194,43,.14)}',
@@ -112,8 +115,9 @@
     var lake = el('div', 'es-lake'), path = el('div', 'es-path');
     [[150, .62], [112, .55], [164, .47], [88, .38], [124, .28]].forEach(function (w, i) { var r = el('i'); r.style.width = 'calc(var(--sun)*' + (w[0] / 150) + ')'; r.style.opacity = w[1]; r.style.animationDelay = (-i * 1.3) + 's'; path.appendChild(r); });
     lake.appendChild(path);
-    var join = el('p', 'es-join'), ja = el('span', '', T.joinAm); ja.lang = 'am'; join.appendChild(ja); join.appendChild(el('span', 'e', 'Drivers, couriers and shops, register now.')); lake.appendChild(join);
-    var reg = el('a', 'es-reg', T.regAm + '  \u00B7  Register'); reg.href = '/delivery/apply.html'; lake.appendChild(reg);
+    var join = el('p', 'es-join'), ja = el('span', '', T.giftAm); ja.lang = 'am'; join.appendChild(ja); join.appendChild(el('span', 'e', 'Bigger things, gifts and benefits are coming. Register now.')); lake.appendChild(join);
+    var reg = el('a', 'es-reg es-id', T.idAm + '  \u00B7  Get my Etel-ID'); reg.href = '/EtelId/apply/'; lake.appendChild(reg);
+    var work = el('a', 'es-work', 'Driver, courier or shop: register'); work.href = '/delivery/apply.html'; lake.appendChild(work);
     var calls = el('div', 'es-calls');
     PHONES.forEach(function (p) {
       var a = el('a', 'es-call'); a.href = p[1]; a.setAttribute('aria-label', 'Call ' + p[0]);
