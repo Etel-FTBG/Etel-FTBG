@@ -165,6 +165,14 @@ export function sessionJs(s: HubSession | null): string {
   );
 }
 
+// The Etel-ID tile keeps the app's sign-in off the Etel-ID site. A customer who taps Driver or Courier there lands on a delivery
+// page, and that page needs the sign-in to show the registration form instead of a login page. Customers only: a working driver
+// must not get a second Driver page this way.
+export function idViewSessionJs(s: HubSession | null): string {
+  if (!s || s.role !== 'customer') return '';
+  return `if(/^\\/delivery\\//.test(location.pathname)||/^(delivery|driver|ride|agent)\\.etel\\.et$/.test(location.hostname)){${sessionJs(s)}}`;
+}
+
 export function useSession(): HubSession | null {
   const [s, setS] = useState<HubSession | null>(current);
   useEffect(() => {

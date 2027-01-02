@@ -173,7 +173,7 @@ export default function WebAppScreen({ route, navigation }: Props) {
             // The screen stays: the page left behind stays alive in WebHost and opens again without a reload.
             if (a.key === 'driver' && nativeDriver.isOn()) navigation.navigate('DriverHome', undefined, { pop: true });
             else if (a.key === 'courier' && nativeCourier.isOn()) navigation.navigate('CourierHome', undefined, { pop: true });
-            else if (a.key !== app.key) navigation.setParams({ appKey: a.key, url: undefined, title: undefined, page: undefined });
+            else if (a.key !== app.key || route.params.url) navigation.setParams({ appKey: a.key, url: undefined, title: undefined, page: undefined });
           }}
         />
       ) : null}
