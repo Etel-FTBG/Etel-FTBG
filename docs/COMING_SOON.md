@@ -64,3 +64,6 @@ limited to Ride). The success screen has "Continue: choose your work", which goe
 (`EtelID_SSO`, app `delivery-join`) back to the apply page; `work_apply_sso` swaps the one-time code for a Delivery
 sign-in (same checks as `etelid_login`). The action is in `lib/soon_signup.php`, so it works while Coming Soon is on.
 If Etel-ID requires a verified phone and SMS does not work, the page says so: verify it by hand in the console (Members).
+
+The Coming Soon screen also asks everyone to get an Etel-ID ("Bigger things, gifts and benefits are coming"). The ETEL app shows
+the same above its sign-in card (`Etel-Driver-App/src/components/JoinCard.tsx`).

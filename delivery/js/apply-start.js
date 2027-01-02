@@ -3,6 +3,7 @@
 (function () {
 'use strict';
 var AM = {
+  'Bigger things, gifts and benefits are coming.': 'ትልልቅ ነገሮች፣ ስጦታዎች እና ጥቅማጥቅሞች እየመጡ ነው።',
   'Join ETEL': 'ኢትኤልን ይቀላቀሉ', 'Drivers, couriers and shops in Hawassa': 'በሀዋሳ ያሉ ሾፌሮች፣ ተላላኪዎች እና ሱቆች',
   'First: your Etel-ID': 'በመጀመሪያ፦ የእርስዎ Etel-ID', 'Everyone who works with ETEL needs an Etel-ID. Create it once, and we take you straight on to choose your work.': 'ከETEL ጋር የሚሰራ ሁሉ Etel-ID ያስፈልገዋል። አንድ ጊዜ ይፍጠሩ፤ ከዚያ ስራዎን ወደሚመርጡበት በቀጥታ እንወስድዎታለን።',
   'Create your Etel-ID': 'Etel-ID ይፍጠሩ', 'About 4 minutes, with your photo and Fayda ID.': '4 ደቂቃ ያህል፤ በፎቶዎ እና በፋይዳ መታወቂያዎ።',
@@ -40,7 +41,7 @@ window.ETELApplyStart = function (h) {
   signIn.addEventListener('click', function () { try { sessionStorage.setItem('etel_want_apply', '1'); } catch (e) { } });
   var nodes = [
     el('header', { 'class': 'hero' }, [el('img', { src: '/EtelGroup/icons/brand/etel-group-master.webp', alt: 'ETEL Group', width: '104', height: '104' }),
-      el('h1', { text: T('Join ETEL') }), el('p', { text: T('Drivers, couriers and shops in Hawassa') })]),
+      el('h1', { text: T('Join ETEL') }), el('p', { text: T('Drivers, couriers and shops in Hawassa') }), el('p', { 'class': 'gift', text: T('Bigger things, gifts and benefits are coming.') })]),
     el('div', { 'class': 'roles' }, [role('logo-driver', 'Driver'), role('logo-courier', 'Courier'), role('logo-service', 'Business')])
   ];
   if (h.problem) nodes.push(el('div', { 'class': 'note', role: 'alert' }, [el('p', { text: T(ERR[h.problem] || 'Sign in to continue.') }),

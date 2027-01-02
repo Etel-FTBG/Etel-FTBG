@@ -118,6 +118,7 @@ $css = function ( $f ) { return esc_url( ETELID_URL . 'public/css/' . $f . '.css
         <span class="eid-ap-done-ic"><?php echo EtelID_UI::icon( 'check' ); ?></span>
         <b>Your Etel-ID Has Been Issued!</b>
         <span>Save your temporary password below - you'll need it to sign in and set a real one.</span>
+        <span class="eid-ap-gift"><strong>Keep your Etel-ID.</strong> Bigger things, gifts and benefits are coming.</span>
       </div>
       <div class="af-id-card"><span class="af-id-lbl">Etel-ID</span><span class="af-id-val" id="qr-res-etel-id">-</span></div>
       <div class="af-id-card"><span class="af-id-lbl">Temporary Password</span>
@@ -237,6 +238,7 @@ $css = function ( $f ) { return esc_url( ETELID_URL . 'public/css/' . $f . '.css
           <span class="eid-ap-done-ic"><?php echo EtelID_UI::icon( 'check' ); ?></span>
           <b>Your Etel-ID Has Been Issued!</b>
           <span>Save your temporary password below - you'll need it to sign in and set a real one.</span>
+        <span class="eid-ap-gift"><strong>Keep your Etel-ID.</strong> Bigger things, gifts and benefits are coming.</span>
         </div>
         <div class="af-id-card"><span class="af-id-lbl">Etel-ID</span><span class="af-id-val" id="res-etel-id">-</span></div>
         <div class="af-id-card"><span class="af-id-lbl">FIN Number</span><span class="af-id-val" id="res-fin">-</span></div>
