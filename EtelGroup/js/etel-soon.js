@@ -48,7 +48,7 @@
     d.lang = lang();
     if (window.EtelSoonUI) { window.EtelSoonUI.show(d); return; }
     var u = document.createElement('script');
-    u.src = '/EtelGroup/js/etel-soon-ui.js?v=1'; u.async = true;
+    u.src = '/EtelGroup/js/etel-soon-ui.js?v=2'; u.async = true;
     u.onload = function () { if (window.EtelSoonUI) window.EtelSoonUI.show(d); else simple(d); };
     u.onerror = function () { simple(d); };
     (document.head || document.documentElement).appendChild(u);

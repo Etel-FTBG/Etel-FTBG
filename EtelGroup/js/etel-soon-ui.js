@@ -1,136 +1,82 @@
-/* ETEL - the cinematic Coming Soon screen (gold and blue, animated). Loaded by etel-soon.js only when the public must see it.
- * window.EtelSoonUI.show({ message_en, message_am, lang }) builds one full-screen layer: letterbox curtain, aurora light, rotating golden rays,
- * a gold dust canvas, the emblem with turning rings, a metallic title that shines, the message and a "Member sign in" button.
- * Respects "reduce motion" (static, no canvas). No images except the Etel emblem. No external fonts (works under every page's CSP). */
+/* ETEL - the Coming Soon screen: sunrise over Lake Hawassa (same look as the launch poster and video). Loaded by etel-soon.js only when the public must see it.
+ * window.EtelSoonUI.show({ message_en, message_am, lang }) builds one full-screen layer: night sky, the sun rising behind Tabor hill, light on the lake,
+ * the emblem, the title in Amharic and English, the message from Settings, call buttons for drivers and couriers, and "Member sign in".
+ * All drawn with CSS and one small SVG: no video to download. Respects "reduce motion" (the finished picture, still).
+ * Fonts come from /delivery/fonts (same site); if they cannot load, the phone's own fonts are used. ASCII only (Amharic as \u escapes). */
 (function () {
   'use strict';
   if (window.EtelSoonUI) return;
 
-  var AM = {
-    group: '\u12A2\u1275\u12A4\u120D \u1261\u12F5\u1295',          /* Etel Group (Amharic) */
-    soon: '\u1260\u1245\u122D\u1265 \u1240\u1295',                  /* coming soon (Amharic) */
-    sign: '\u12ED\u130D\u1261'                                      /* sign in (Amharic) */
+  var T = {
+    soon: '\u1260\u1245\u122D\u1265 \u1240\u1295',                        /* coming soon */
+    city: '\u1260\u1200\u12CB\u1233',                            /* in Hawassa */
+    subAm: '\u1309\u12DE \u12A5\u1293 \u12F4\u120A\u1268\u122A',                    /* ride and delivery */
+    joinAm: '\u123E\u134C\u122E\u127D \u12A5\u1293 \u1270\u120B\u120B\u12AA\u12CE\u127D\u1363 \u1240\u12F5\u1218\u12CD \u12ED\u1218\u12DD\u1308\u1261', /* drivers and couriers, register first */
+    signAm: '\u12E8\u12A0\u1263\u120B\u1275 \u1218\u130D\u1262\u12EB'                    /* member sign in */
   };
-  var COMPANIES = ['Delivery', 'Ride', 'Pay', 'Taxi', 'Gebeya', 'Madeya'];
+  var PHONES = [['0961 159 999', 'tel:+251961159999'], ['0989 184 444', 'tel:+251989184444']];
+
+  var F = '/delivery/fonts/';
+  function face(name, w, file) { return '@font-face{font-family:"' + name + '";font-weight:' + w + ';font-display:swap;src:url(' + F + file + ') format("woff2")}'; }
 
   var CSS = [
-    '#etel-soon{--g1:#fff1bf;--g2:#e6c26a;--g3:#c9a24a;--g4:#8a6a1f;--b1:#030814;--b2:#0a1a3d;--b3:#1b4aa8;--b4:#4d86ff;--mx:0;--my:0;',
-    'position:fixed;inset:0;z-index:2147483647;overflow:hidden;color:#f6ebcb;background:radial-gradient(120% 90% at 50% 20%,#0d2250 0%,#06122b 45%,#02050f 100%);',
-    "font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Ethiopic','Nyala',sans-serif;-webkit-font-smoothing:antialiased;display:block}",
-    '#etel-soon *{box-sizing:border-box}',
+    face('EsOutfit', 400, 'outfit-400.woff2'), face('EsOutfit', 700, 'outfit-700.woff2'),
+    face('EsEthiopic', 400, 'noto-sans-ethiopic-400.woff2'), face('EsEthiopic', 700, 'noto-sans-ethiopic-700.woff2'),
     'html.etel-soon-on,html.etel-soon-on body{overflow:hidden!important}',
-    '#etel-soon .es-l{position:absolute;inset:0;pointer-events:none}',
-    /* aurora */
-    '#etel-soon .es-aur{filter:blur(70px);opacity:.9;transform:translate3d(calc(var(--mx)*-18px),calc(var(--my)*-12px),0)}',
-    '#etel-soon .es-aur i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:es-drift 22s ease-in-out infinite alternate}',
-    '#etel-soon .es-aur i:nth-child(1){width:58vmax;height:58vmax;left:-14vmax;top:-18vmax;background:radial-gradient(circle,rgba(61,123,255,.55),transparent 68%)}',
-    '#etel-soon .es-aur i:nth-child(2){width:50vmax;height:50vmax;right:-16vmax;top:6vmax;background:radial-gradient(circle,rgba(230,194,106,.42),transparent 66%);animation-duration:28s;animation-delay:-8s}',
-    '#etel-soon .es-aur i:nth-child(3){width:46vmax;height:46vmax;left:18vmax;bottom:-26vmax;background:radial-gradient(circle,rgba(27,74,168,.7),transparent 70%);animation-duration:25s;animation-delay:-14s}',
-    '@keyframes es-drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(5vmax,3vmax,0) scale(1.12)}100%{transform:translate3d(-4vmax,5vmax,0) scale(.96)}}',
-    /* rays */
-    '#etel-soon .es-rays{display:flex;align-items:center;justify-content:center;opacity:.55;-webkit-mask-image:radial-gradient(circle at 50% 46%,#000 0,transparent 62%);mask-image:radial-gradient(circle at 50% 46%,#000 0,transparent 62%)}',
-    '#etel-soon .es-rays i{width:170vmax;height:170vmax;flex:none;background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.0) 0 7deg,rgba(255,226,140,.20) 8.5deg,rgba(255,226,140,0) 10deg);animation:es-spin 90s linear infinite}',
-    '@keyframes es-spin{to{transform:rotate(360deg)}}',
-    /* gold floor grid */
-    '#etel-soon .es-floor{top:55%;perspective:520px;overflow:hidden;opacity:.55;-webkit-mask-image:linear-gradient(#0000,#000 40%,#000);mask-image:linear-gradient(#0000,#000 40%,#000)}',
-    '#etel-soon .es-floor i{position:absolute;left:-50%;right:-50%;top:0;height:200%;transform:rotateX(68deg);transform-origin:50% 0;',
-    'background-image:linear-gradient(rgba(230,194,106,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(230,194,106,.35) 1px,transparent 1px);background-size:64px 64px;animation:es-floor 6s linear infinite}',
-    '@keyframes es-floor{to{background-position:0 64px,0 0}}',
-    '#etel-soon canvas.es-fx{width:100%;height:100%}',
-    '#etel-soon .es-vig{background:radial-gradient(ellipse at center,transparent 38%,rgba(1,3,10,.82) 100%)}',
-    "#etel-soon .es-grain{opacity:.07;mix-blend-mode:overlay;background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\");animation:es-grain 1.2s steps(6) infinite}",
-    '@keyframes es-grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(3%,3%)}}',
-    /* stage */
-    '#etel-soon .es-stage{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(28px,6vh,72px) 20px;gap:clamp(10px,1.8vh,22px)}',
-    '#etel-soon .es-emb{position:relative;width:clamp(150px,24vmin,300px);aspect-ratio:1;transform:translate3d(calc(var(--mx)*10px),calc(var(--my)*8px),0);animation:es-in 1.6s .5s cubic-bezier(.2,.8,.2,1) both,es-float 7s 2.2s ease-in-out infinite}',
-    '#etel-soon .es-emb:before{content:"";position:absolute;inset:-34%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.55),rgba(61,123,255,.25) 45%,transparent 70%);filter:blur(16px);animation:es-pulse 4.5s ease-in-out infinite}',
-    '#etel-soon .es-emb img{position:absolute;inset:7%;width:86%;height:86%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(230,194,106,.85),0 0 40px rgba(230,194,106,.45),0 18px 60px rgba(0,0,0,.6)}',
-    '#etel-soon .es-ring{position:absolute;inset:0;animation:es-spin 38s linear infinite}',
-    '#etel-soon .es-ring.r2{inset:-9%;animation-duration:64s;animation-direction:reverse;opacity:.85}',
-    '#etel-soon .es-ring svg{width:100%;height:100%;display:block;overflow:visible}',
-    '#etel-soon .es-bead{position:absolute;left:50%;top:-1.5%;width:7%;height:7%;margin-left:-3.5%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#e6c26a 55%,#8a6a1f);box-shadow:0 0 16px 4px rgba(255,214,120,.75)}',
-    '#etel-soon .es-eye{font-size:clamp(11px,1.5vmin,17px);letter-spacing:.46em;text-transform:uppercase;color:var(--g2);opacity:0;animation:es-up 1.2s 1.1s ease both;margin-top:clamp(6px,1.6vh,18px)}',
-    '#etel-soon .es-eye b{font-weight:600;color:#cfe0ff}',
-    '#etel-soon h1.es-t{margin:0;font-weight:700;line-height:1.02;font-family:"Cormorant Garamond","Playfair Display",Didot,"Bodoni 72",Georgia,"Times New Roman",serif;font-size:clamp(40px,9.4vmin,150px);letter-spacing:.14em;padding-left:.14em;text-transform:uppercase;',
-    'background:linear-gradient(100deg,#8a6a1f 0%,#e6c26a 18%,#fff6cf 32%,#e6c26a 46%,#b58a2d 62%,#fff1bf 78%,#c9a24a 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;',
-    'filter:drop-shadow(0 6px 26px rgba(230,194,106,.35));animation:es-track 2.2s 1.2s cubic-bezier(.2,.8,.2,1) both,es-shine 6s 3.4s ease-in-out infinite}',
-    '@keyframes es-track{0%{opacity:0;letter-spacing:.7em;filter:blur(14px) drop-shadow(0 0 0 transparent)}100%{opacity:1;letter-spacing:.14em;filter:blur(0) drop-shadow(0 6px 26px rgba(230,194,106,.35))}}',
-    '@keyframes es-shine{0%,18%{background-position:100% 0}60%,100%{background-position:0 0}}',
-    '#etel-soon .es-am{margin:0;font-size:clamp(18px,3.2vmin,40px);letter-spacing:.12em;color:#cfe0ff;opacity:0;animation:es-up 1.2s 1.9s ease both}',
-    '#etel-soon .es-div{display:flex;align-items:center;gap:14px;width:min(420px,70vw);opacity:0;animation:es-up 1.2s 2.1s ease both}',
-    '#etel-soon .es-div i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--g3),transparent)}',
-    '#etel-soon .es-div s{width:9px;height:9px;transform:rotate(45deg);background:var(--g2);box-shadow:0 0 14px 3px rgba(230,194,106,.7)}',
-    '#etel-soon .es-msg{margin:0;max-width:34em;font-size:clamp(15px,2.2vmin,26px);line-height:1.6;color:#efe3c0;opacity:0;animation:es-up 1.2s 2.3s ease both;text-shadow:0 2px 18px rgba(0,0,0,.6)}',
-    '#etel-soon .es-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px 0 0;padding:0;list-style:none;opacity:0;animation:es-up 1.2s 2.6s ease both}',
-    '#etel-soon .es-chips li{padding:7px 16px;border-radius:999px;font-size:clamp(11px,1.5vmin,16px);letter-spacing:.14em;text-transform:uppercase;color:#e9d9a3;border:1px solid rgba(230,194,106,.38);background:linear-gradient(180deg,rgba(27,74,168,.35),rgba(6,18,43,.55));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,241,191,.18)}',
-    '#etel-soon a.es-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;margin-top:clamp(6px,1.6vh,20px);padding:15px 38px;border-radius:999px;text-decoration:none;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(12px,1.7vmin,18px);color:#241705;',
-    'background:linear-gradient(180deg,#fff1bf,#e6c26a 45%,#b58a2d);box-shadow:0 0 0 1px rgba(255,241,191,.6) inset,0 10px 34px rgba(230,194,106,.38),0 0 60px rgba(61,123,255,.25);opacity:0;animation:es-up 1.2s 2.9s ease both;transition:transform .25s ease,box-shadow .25s ease}',
-    '#etel-soon a.es-btn:hover,#etel-soon a.es-btn:focus-visible{transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 1px #fff1bf inset,0 14px 44px rgba(230,194,106,.55),0 0 80px rgba(61,123,255,.4);outline:none}',
-    '#etel-soon a.es-btn:after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:es-sweep 4.5s 4s ease-in-out infinite}',
-    '@keyframes es-sweep{0%,60%{left:-70%}100%{left:130%}}',
-    '#etel-soon .es-foot{position:absolute;z-index:3;left:0;right:0;bottom:clamp(34px,7vh,70px);text-align:center;font-size:clamp(10px,1.3vmin,14px);letter-spacing:.3em;text-transform:uppercase;color:rgba(230,194,106,.6);opacity:0;animation:es-up 1.2s 3.2s ease both}',
-    '@keyframes es-up{0%{opacity:0;transform:translate3d(0,22px,0)}100%{opacity:1;transform:none}}',
-    '@keyframes es-in{0%{opacity:0;transform:scale(.7) translate3d(0,24px,0);filter:blur(10px)}100%{opacity:1;transform:none;filter:none}}',
-    '@keyframes es-float{0%,100%{translate:0 0}50%{translate:0 -10px}}',
-    '@keyframes es-pulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}',
-    /* letterbox curtain */
-    '#etel-soon .es-bar{position:absolute;left:0;right:0;z-index:5;background:#000;height:50.5%;pointer-events:none;animation:es-bar 2s .15s cubic-bezier(.77,0,.18,1) forwards}',
-    '#etel-soon .es-bar.t{top:0;border-bottom:1px solid rgba(230,194,106,.55)}',
-    '#etel-soon .es-bar.b{bottom:0;border-top:1px solid rgba(230,194,106,.55)}',
-    '@keyframes es-bar{to{height:clamp(26px,6vh,68px)}}',
-    '@media (max-width:560px){#etel-soon .es-eye{letter-spacing:.3em}#etel-soon .es-chips li{padding:6px 12px}#etel-soon h1.es-t{letter-spacing:.08em}}',
-    '@media (prefers-reduced-motion:reduce){#etel-soon *,#etel-soon *:before,#etel-soon *:after{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}',
-    '#etel-soon .es-bar{height:clamp(26px,6vh,68px)!important}#etel-soon .es-floor,#etel-soon canvas.es-fx{display:none}#etel-soon h1.es-t{background-position:30% 0}}'
+    '#etel-soon{--gold:#f6c22b;--sun:clamp(140px,29vmin,310px);position:fixed;inset:0;z-index:2147483647;overflow-x:hidden;overflow-y:auto;background:#040b1f;color:#fff;text-align:center;outline:none;',
+    'font-family:EsOutfit,EsEthiopic,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Ethiopic",Nyala,sans-serif;font-weight:400;letter-spacing:0;line-height:1.35;-webkit-font-smoothing:antialiased;display:block}',
+    '#etel-soon *{box-sizing:border-box}',
+    '#etel-soon .es-page{min-height:100%;display:flex;flex-direction:column}',
+    /* sky */
+    '#etel-soon .es-sky{position:relative;flex:1 0 auto;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(20px,4.5vh,56px) 20px calc(var(--sun)*.66 + 14px);background:linear-gradient(#050e27 0%,#0a1d4d 56%,#1b3f86 100%)}',
+    '#etel-soon .es-stars{position:absolute;inset:0 0 45% 0;opacity:.75;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#c9d8ff 0 .8px,transparent 1.4px),radial-gradient(circle,#ffe08a 0 1px,transparent 1.6px);background-size:190px 170px,130px 150px,310px 260px;background-position:20px 30px,90px 80px,160px 40px;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);animation:es-dawn 7s ease-out both}',
+    '@keyframes es-dawn{from{opacity:1}}',
+    '#etel-soon .es-glow{position:absolute;left:50%;bottom:0;width:calc(var(--sun)*4.4);height:calc(var(--sun)*4.4);margin-left:calc(var(--sun)*-2.2);margin-bottom:calc(var(--sun)*-2);border-radius:50%;background:radial-gradient(circle,rgba(246,194,43,.5) 0,rgba(217,154,6,.17) 42%,transparent 69%);animation:es-glow 7s ease-out both}',
+    '@keyframes es-glow{from{opacity:.15;transform:scale(.7)}}',
+    '#etel-soon .es-sun{position:absolute;left:50%;bottom:calc(var(--sun)*-.34);width:var(--sun);height:var(--sun);margin-left:calc(var(--sun)*-.5);border-radius:50%;background:linear-gradient(#ffe08a,#f6c22b 52%,#d99a06);box-shadow:0 0 60px rgba(246,194,43,.35);animation:es-rise 7s .2s cubic-bezier(.16,.7,.25,1) both}',
+    '@keyframes es-rise{from{transform:translateY(70%)}}',
+    '#etel-soon .es-hill{position:absolute;left:0;bottom:0;width:100%;height:clamp(64px,12vh,130px);display:block}',
+    /* words */
+    '#etel-soon .es-in{position:relative;z-index:2;width:100%;max-width:880px;animation:es-up 1s both}',
+    '#etel-soon .es-emb{display:block;width:clamp(92px,15.4vmin,160px);height:auto;aspect-ratio:1;margin:0 auto clamp(10px,2vh,22px);border:0;border-radius:0;box-shadow:none;background:none}',
+    '#etel-soon h1{margin:0;padding:0;color:#fff;background:none;font-family:inherit;font-weight:700;letter-spacing:0;text-transform:none;text-shadow:none}',
+    '#etel-soon h1 span{display:block}',
+    '#etel-soon .es-am{font-size:clamp(31px,min(8.8vw,7.4vh),72px);line-height:1.2}',
+    '#etel-soon .es-en{font-size:clamp(25px,min(7vw,5.8vh),58px);line-height:1.12;letter-spacing:-.015em;margin-top:clamp(6px,1.2vh,14px)}',
+    '#etel-soon h1 b{color:var(--gold);font-weight:700}',
+    '#etel-soon .es-sub{margin:clamp(8px,1.5vh,16px) 0 0;padding:0;color:#e1e8fb;font-size:clamp(16px,2.3vmin,23px);line-height:1.4}',
+    '#etel-soon .es-msg{margin:clamp(4px,.8vh,10px) auto 0;padding:0;max-width:34em;color:#c9d3ec;font-size:clamp(15px,2vmin,20px);line-height:1.5}',
+    /* lake */
+    '#etel-soon .es-lake{position:relative;flex:0 0 auto;min-height:32vh;display:flex;flex-direction:column;align-items:center;padding:clamp(66px,8.5vh,86px) 20px calc(clamp(16px,3vh,30px) + env(safe-area-inset-bottom,0px));background:linear-gradient(#0d2355,#071634 36%,#040b1f);border-top:2px solid rgba(246,194,43,.55)}',
+    '#etel-soon .es-path{position:absolute;left:0;right:0;top:9px;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}',
+    '#etel-soon .es-path i{display:block;height:3px;border-radius:2px;background:var(--gold);animation:es-wave 4.6s ease-in-out infinite alternate}',
+    '@keyframes es-wave{from{transform:scaleX(.82) translateX(-5px)}to{transform:scaleX(1.1) translateX(6px)}}',
+    '#etel-soon .es-join{position:relative;margin:0;padding:0;color:#fff;font-weight:700;font-size:clamp(17px,2.5vmin,24px);line-height:1.35}',
+    '#etel-soon .es-join span{display:block}',
+    '#etel-soon .es-join .e{color:#c9d3ec;font-weight:400;font-size:.88em}',
+    '#etel-soon .es-calls{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin:14px 0 0}',
+    '#etel-soon a{text-decoration:none;-webkit-tap-highlight-color:transparent}',
+    '#etel-soon a.es-call{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;background:var(--gold);color:#061230;-webkit-text-fill-color:#061230;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background-color .18s ease-out}',
+    '#etel-soon a.es-call svg{width:19px;height:19px;flex:none}',
+    '#etel-soon a.es-call:hover{background:#ffd75e}',
+    '#etel-soon a.es-sign{position:relative;display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 14px;color:#dfe7fb;-webkit-text-fill-color:#dfe7fb;font-size:16px;text-decoration:underline;text-decoration-color:rgba(246,194,43,.7);text-underline-offset:5px}',
+    '#etel-soon a:focus-visible{outline:3px solid #fff;outline-offset:3px}',
+    '@keyframes es-up{from{opacity:0;transform:translateY(16px)}}',
+    /* a phone held sideways, or a very low window */
+    '@media (max-height:520px){#etel-soon{--sun:120px}#etel-soon .es-emb{width:64px;margin-bottom:6px}#etel-soon .es-lake{min-height:0;padding-top:62px}}',
+    '@media (max-width:420px){#etel-soon a.es-call{padding:0 13px;font-size:16px;gap:7px}#etel-soon .es-calls{gap:10px 8px}#etel-soon .es-lake{padding-left:12px;padding-right:12px}}',
+    '@media (prefers-reduced-motion:reduce){#etel-soon *{animation:none!important;transition:none!important}}'
   ].join('\n');
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-
-  function ringSvg(ticks, r, w) {
-    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
-    s.setAttribute('viewBox', '0 0 200 200'); s.setAttribute('aria-hidden', 'true');
-    var d = document.createElementNS(NS, 'defs'), g = document.createElementNS(NS, 'linearGradient');
-    g.setAttribute('id', 'esg' + ticks); g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '1');
-    [['0', '#fff1bf'], ['.5', '#c9a24a'], ['1', '#8a6a1f']].forEach(function (p) { var st = document.createElementNS(NS, 'stop'); st.setAttribute('offset', p[0]); st.setAttribute('stop-color', p[1]); g.appendChild(st); });
-    d.appendChild(g); s.appendChild(d);
-    var c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', 100); c.setAttribute('cy', 100); c.setAttribute('r', r); c.setAttribute('fill', 'none'); c.setAttribute('stroke', 'url(#esg' + ticks + ')'); c.setAttribute('stroke-width', w); s.appendChild(c);
-    for (var i = 0; i < ticks; i++) {
-      var a = (i / ticks) * Math.PI * 2, long = i % 6 === 0, r1 = r + 3, r2 = r + (long ? 9 : 5);
-      var l = document.createElementNS(NS, 'line');
-      l.setAttribute('x1', 100 + Math.cos(a) * r1); l.setAttribute('y1', 100 + Math.sin(a) * r1); l.setAttribute('x2', 100 + Math.cos(a) * r2); l.setAttribute('y2', 100 + Math.sin(a) * r2);
-      l.setAttribute('stroke', long ? '#fff1bf' : '#c9a24a'); l.setAttribute('stroke-width', long ? 1.4 : .8); l.setAttribute('opacity', long ? .95 : .6); s.appendChild(l);
-    }
-    return s;
+  function svg(box, d, attrs) {
+    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'), k;
+    s.setAttribute('viewBox', box); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+    p.setAttribute('d', d); for (k in attrs) p.setAttribute(k, attrs[k]);
+    s.appendChild(p); return s;
   }
-
-  function dust(cv, root) {
-    var ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0, P = [], raf = 0, alive = true;
-    function size() { W = root.clientWidth; H = root.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    function make(init) {
-      var big = Math.random() < .12;
-      return { x: Math.random() * W, y: init ? Math.random() * H : H + 20, r: big ? 1.6 + Math.random() * 2.2 : .5 + Math.random() * 1.2, v: .15 + Math.random() * .5, d: (Math.random() - .5) * .25, t: Math.random() * 6.28, s: .6 + Math.random() * 1.4, blue: Math.random() < .28 };
-    }
-    size();
-    var n = Math.round(Math.min(110, Math.max(36, (W * H) / 18000)));
-    for (var i = 0; i < n; i++) P.push(make(true));
-    function frame() {
-      if (!alive) return;
-      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
-      for (var i = 0; i < P.length; i++) {
-        var p = P[i]; p.y -= p.v; p.x += p.d + Math.sin(p.t) * .12; p.t += .02 * p.s;
-        if (p.y < -20) P[i] = make(false);
-        var a = .35 + .65 * Math.abs(Math.sin(p.t * 1.3)), rr = p.r * 5;
-        var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr);
-        g.addColorStop(0, (p.blue ? 'rgba(160,200,255,' : 'rgba(255,230,150,') + (a * .9) + ')'); g.addColorStop(1, 'rgba(255,220,120,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 6.2832); ctx.fill();
-      }
-      raf = requestAnimationFrame(frame);
-    }
-    window.addEventListener('resize', size);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); } else { raf = requestAnimationFrame(frame); } });
-    raf = requestAnimationFrame(frame);
-    return function stop() { alive = false; cancelAnimationFrame(raf); };
-  }
+  /* gold word + white word */
+  function line(cls, lang, gold, rest) { var s = el('span', cls); s.lang = lang; s.appendChild(el('b', '', gold)); s.appendChild(document.createTextNode(' ' + rest)); return s; }
 
   function show(d) {
     d = d || {};
@@ -139,47 +85,52 @@
     var msg = (am && d.message_am) ? d.message_am : (d.message_en || 'Etel Group is getting ready.');
     var css = el('style'); css.id = 'etel-soon-css'; css.textContent = CSS; (document.head || document.documentElement).appendChild(css);
 
-    var root = el('div'); root.id = 'etel-soon'; root.setAttribute('role', 'alertdialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Etel Group - coming soon'); root.setAttribute('data-no-i18n', '1');
-    var aur = el('div', 'es-l es-aur'); aur.appendChild(el('i')); aur.appendChild(el('i')); aur.appendChild(el('i'));
-    var rays = el('div', 'es-l es-rays'); rays.appendChild(el('i'));
-    var floor = el('div', 'es-l es-floor'); floor.appendChild(el('i'));
-    var cv = el('canvas', 'es-l es-fx'); cv.setAttribute('aria-hidden', 'true');
-    root.appendChild(aur); root.appendChild(rays); root.appendChild(floor); root.appendChild(cv);
-    root.appendChild(el('div', 'es-l es-vig')); root.appendChild(el('div', 'es-l es-grain'));
+    var root = el('div'); root.id = 'etel-soon'; root.tabIndex = -1;
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'etel-soon-t'); root.setAttribute('data-no-i18n', '1');
+    var page = el('div', 'es-page');
 
-    var st = el('main', 'es-stage');
-    var emb = el('div', 'es-emb');
-    var r1 = el('div', 'es-ring'); r1.appendChild(ringSvg(72, 92, 1.6)); r1.appendChild(el('span', 'es-bead'));
-    var r2 = el('div', 'es-ring r2'); r2.appendChild(ringSvg(48, 94, .8)); var b2 = el('span', 'es-bead'); b2.style.top = 'auto'; b2.style.bottom = '-1.5%'; b2.style.width = b2.style.height = '5%'; r2.appendChild(b2);
-    var img = el('img'); img.alt = 'Etel Group'; img.decoding = 'async'; img.src = '/EtelGroup/icons/icon-512.png';
-    emb.appendChild(r2); emb.appendChild(img); emb.appendChild(r1);
-    st.appendChild(emb);
-    var eye = el('div', 'es-eye'); eye.appendChild(document.createTextNode('Etel Group \u00B7 ')); eye.appendChild(el('b', '', AM.group)); st.appendChild(eye);
-    st.appendChild(el('h1', 'es-t', 'Coming Soon'));
-    st.appendChild(el('p', 'es-am', AM.soon));
-    var dv = el('div', 'es-div'); dv.appendChild(el('i')); dv.appendChild(el('s')); dv.appendChild(el('i')); st.appendChild(dv);
-    st.appendChild(el('p', 'es-msg', msg));
-    var ul = el('ul', 'es-chips'); COMPANIES.forEach(function (c) { ul.appendChild(el('li', '', c)); }); st.appendChild(ul);
-    var a = el('a', 'es-btn', am ? AM.sign : 'Member sign in'); a.href = '/EtelId/login/'; st.appendChild(a);
-    root.appendChild(st);
-    root.appendChild(el('div', 'es-foot', 'Hawassa \u00B7 Ethiopia'));
-    root.appendChild(el('div', 'es-bar t')); root.appendChild(el('div', 'es-bar b'));
+    var sky = el('div', 'es-sky');
+    sky.appendChild(el('div', 'es-stars')); sky.appendChild(el('div', 'es-glow')); sky.appendChild(el('div', 'es-sun'));
+    var hill = svg('0 0 1080 140', 'M0 140V114L130 96L292 116L540 126L734 78L853 12L913 0L983 42L1080 82V140Z', { fill: '#071634' });
+    hill.setAttribute('class', 'es-hill'); hill.setAttribute('preserveAspectRatio', 'none'); sky.appendChild(hill);
 
+    var box = el('div', 'es-in');
+    var img = el('img', 'es-emb'); img.alt = 'ETEL Group'; img.width = 168; img.height = 168; img.decoding = 'async';
+    img.onerror = function () { img.onerror = null; img.src = '/EtelGroup/icons/icon-512.png'; };
+    img.src = '/EtelGroup/icons/brand/etel-group-master.webp';
+    box.appendChild(img);
+    var h = el('h1'); h.id = 'etel-soon-t';
+    h.appendChild(line('es-am', 'am', T.soon, T.city)); h.appendChild(line('es-en', 'en', 'Coming soon', 'to Hawassa'));
+    box.appendChild(h);
+    box.appendChild(el('p', 'es-sub', T.subAm + '  \u00B7  Ride and delivery'));
+    box.appendChild(el('p', 'es-msg', msg));
+    sky.appendChild(box);
+
+    var lake = el('div', 'es-lake'), path = el('div', 'es-path');
+    [[150, .62], [112, .55], [164, .47], [88, .38], [124, .28]].forEach(function (w, i) { var r = el('i'); r.style.width = 'calc(var(--sun)*' + (w[0] / 150) + ')'; r.style.opacity = w[1]; r.style.animationDelay = (-i * 1.3) + 's'; path.appendChild(r); });
+    lake.appendChild(path);
+    var join = el('p', 'es-join'), ja = el('span', '', T.joinAm); ja.lang = 'am'; join.appendChild(ja); join.appendChild(el('span', 'e', 'Drivers and couriers, join first. Call us.')); lake.appendChild(join);
+    var calls = el('div', 'es-calls');
+    PHONES.forEach(function (p) {
+      var a = el('a', 'es-call'); a.href = p[1]; a.setAttribute('aria-label', 'Call ' + p[0]);
+      a.appendChild(svg('0 0 24 24', 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z', { fill: 'currentColor' }));
+      a.appendChild(document.createTextNode(p[0])); calls.appendChild(a);
+    });
+    lake.appendChild(calls);
+    var sign = el('a', 'es-sign', am ? T.signAm : 'Member sign in'); sign.href = '/EtelId/login/'; lake.appendChild(sign);
+
+    page.appendChild(sky); page.appendChild(lake); root.appendChild(page);
     document.documentElement.classList.add('etel-soon-on');
     (document.body || document.documentElement).appendChild(root);
 
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) {
-      dust(cv, root);
-      var tick = 0;
-      root.addEventListener('pointermove', function (e) {
-        if (tick) return; tick = requestAnimationFrame(function () {
-          tick = 0; root.style.setProperty('--mx', ((e.clientX / root.clientWidth) * 2 - 1).toFixed(3)); root.style.setProperty('--my', ((e.clientY / root.clientHeight) * 2 - 1).toFixed(3));
-        });
-      });
-    }
-    root.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); a.focus(); } });
-    setTimeout(function () { try { a.focus({ preventScroll: true }); } catch (x) { /* none */ } }, 3200);
+    /* Tab stays inside the screen: the page under it is covered */
+    root.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var l = root.querySelectorAll('a'), first = l[0], last = l[l.length - 1], now = document.activeElement;
+      if (e.shiftKey && (now === first || now === root)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && now === last) { e.preventDefault(); first.focus(); }
+    });
+    try { root.focus({ preventScroll: true }); } catch (x) { /* none */ }
   }
 
   window.EtelSoonUI = { show: show };
