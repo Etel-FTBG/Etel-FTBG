@@ -23,7 +23,7 @@ export default function JoinCard() {
       <Pressable style={[styles.btn, { backgroundColor: p.goldFill }]} accessibilityRole="button" onPress={() => open(JOIN_URL, 'Create an Etel-ID')}>
         <Text style={[styles.btnText, { color: p.onGold }]}>Create an Etel-ID</Text>
       </Pressable>
-      <Pressable style={[styles.btn, styles.line, { borderColor: p.goldFill }]} accessibilityRole="button" onPress={() => open(SITE_ORIGIN + '/delivery/apply.html?source=app', 'Work with ETEL')}>
+      <Pressable style={[styles.btn, styles.line, { borderColor: p.goldFill }]} accessibilityRole="button" onPress={() => open(SITE_ORIGIN + '/apply.html?source=app', 'Work with ETEL')}>
         <Text style={styles.lineText}>Driver, Courier or Business: register</Text>
       </Pressable>
     </View>
