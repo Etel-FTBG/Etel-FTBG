@@ -19,6 +19,7 @@ export const AM: Record<string, string> = {
   'Allow the last one': 'የመጨረሻውን ፍቀድ',
   'One account for every ETEL app': 'ለሁሉም የኢትኤል አፕሊኬሽኖች አንድ አካውንት',
   'Register now: get your Etel-ID': 'አሁኑኑ ይመዝገቡ፦ Etel-ID ያውጡ', 'Bigger things, gifts and benefits are coming.': 'ትልልቅ ነገሮች፣ ስጦታዎች እና ጥቅማጥቅሞች እየመጡ ነው።', 'Driver, Courier or Business: register': 'ሹፌር፣ ተላላኪ ወይም ንግድ፦ ይመዝገቡ',
+  'Member sign in': 'የአባላት መግቢያ',
   'Sign in with Etel-ID': 'በኢትኤል መታወቂያ ይግቡ',
   'Phone, Etel Code, Etel-ID, FIN or card number': 'ስልክ፣ ኢትኤል ኮድ፣ የኢትኤል መታወቂያ፣ FIN ወይም የካርድ ቁጥር',
   'Create an Etel-ID': 'የኢትኤል መታወቂያ ይፍጠሩ',
