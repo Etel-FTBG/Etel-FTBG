@@ -25,8 +25,9 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
     <link rel="stylesheet" href="assets/css/madeya-liters.css">
     <link rel="stylesheet" href="assets/css/madeya-alerts-r5.css">
     <link rel="stylesheet" href="assets/css/madeya-confirm-r1.css?v=2">
-    <link rel="stylesheet" href="assets/css/madeya-staff-r1.css?v=1">
+    <link rel="stylesheet" href="assets/css/madeya-staff-r1.css?v=2">
     <link rel="stylesheet" href="assets/css/madeya-add-r1.css?v=1">
+    <link rel="stylesheet" href="assets/css/madeya-fuel-r1.css?v=1">
     <link rel="stylesheet" href="assets/css/madeya-base-r1.css?v=1">
     <script src="assets/js/madeya-pro-r2.js?v=3"></script>
     <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
@@ -104,9 +105,15 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
 
             <!-- Fuel and end of day -->
             <div id="tab-fuel" class="mc-tab-panel">
-                <div class="lit-strip" id="litStrip" style="display:none"></div>
-                <div class="fuel-card2" id="fuelCard" style="display:none"></div>
-                <div class="fuel-card2 day-card" id="dayCard" style="display:none"></div>
+                <div class="fu-head"><b data-fw="title">Fuel</b><span class="st-chip" id="fuDate"></span></div>
+                <div class="st-card" id="fuelCard"></div>
+                <div class="st-pair fu-pair">
+                    <button type="button" class="st-btn gold" id="fuDel" data-fw="delivery">New delivery</button>
+                    <button type="button" class="st-btn navy" id="fuRead" data-fw="reading">Tank reading</button>
+                </div>
+                <h2 class="fu-h" data-fw="deliveries">Deliveries</h2>
+                <div class="st-card fu-list" id="fcList"></div>
+                <div class="st-card" id="dayCard"></div>
             </div>
 
             <!-- Tab: Register Vehicle + Active Queue -->
@@ -168,32 +175,14 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
 
             <!-- Tab: Report (served vehicles) -->
             <div id="tab-report" class="mc-tab-panel">
-                <div class="pnl" style="margin:16px 20px;">
-                    <div class="rpt-toolbar">
-                        <div class="rpt-field">
-                            <label for="reportDate">Report Date</label>
-                            <input type="date" id="reportDate" onchange="loadReport()">
-                        </div>
-                        <div class="rpt-field grow">
-                            <label for="reportSearch">Search Plate</label>
-                            <input type="text" id="reportSearch" placeholder="Search plate number..." oninput="filterReport()">
-                        </div>
-                        <button type="button" class="clr-btn" onclick="clearReportSearch()">Clear</button>
-                        <span class="rpt-count" id="reportCount"></span>
-                    </div>
-                    <div id="reportLiters" class="lit-report" style="display:none"></div>
-                    <div id="reportMatchAlert" class="rpt-match-alert" style="display:none">
-                        <span id="reportMatchText"></span>
-                    </div>
-                    <div class="mc-tbl-wrap" style="max-height:calc(100vh - 340px); margin-top:14px;">
-                        <table class="qtbl">
-                            <thead><tr><th>#</th><th>Plate Number</th><th>Vehicle Type</th><th>Parity</th><th>Token</th><th>Served At</th></tr></thead>
-                            <tbody id="reportTableBody">
-                                <tr><td colspan="6" class="eq"><p>Select a date to load report</p></td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <div class="fu-head"><b data-fw="reports">Reports</b><input type="date" id="reportDate" aria-label="Report date"></div>
+                <div class="st-card st-kpis" id="reportLiters"></div>
+                <div id="reportByType"></div>
+                <div class="st-find"><input type="search" id="reportSearch" autocomplete="off"></div>
+                <p class="rp-match" id="reportMatchAlert" role="status" hidden></p>
+                <div class="st-card fu-list" id="reportTableBody"></div>
+                <div id="reportMore"></div>
+                <a class="st-btn soft rp-print" id="reportPrint" href="station-summary.php" target="_blank" rel="noopener" data-fw="print">Print the day summary</a>
             </div><!-- end tab-report -->
 
             <!-- Tab: Duplicates (Import & Check) -->
@@ -332,8 +321,9 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
     <script src="assets/js/madeya-vehicles-r4.js"></script>
     <script src="assets/js/madeya-plates-r2.js?v=3"></script>
     <script src="assets/js/icons.js"></script>
-    <script src="assets/js/controller-app-r15.js?v=4"></script>
-    <script src="assets/js/controller-now-r1.js?v=1"></script>
+    <script src="assets/js/controller-app-r15.js?v=5"></script>
+    <script src="assets/js/controller-now-r1.js?v=2"></script>
+    <script src="assets/js/controller-fuel-r1.js?v=1"></script>
     <script src="assets/js/madeya-confirm-r1.js?v=1"></script>
     <script src="assets/js/controller-register-r1.js?v=4"></script>
     <script src="assets/js/controller-add-r1.js?v=1"></script>

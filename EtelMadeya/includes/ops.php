@@ -62,15 +62,28 @@ function madeyaSettingSet($key, $value) {
 }
 
 // ─── Fuel deliveries ────────────────────────────────────────────────────────
+/** One change at a time for a station: a second phone waits here until the first one is saved. */
+function madeyaStationLocked($controllerId, $work) {
+    db()->beginTransaction();
+    try {
+        db()->fetchOne("SELECT id FROM controllers WHERE id = ? FOR UPDATE", [(int)$controllerId]);
+        $out = $work();
+        db()->commit();
+        return $out;
+    } catch (Exception $e) { db()->rollback(); throw $e; }
+}
+
 /** A delivery arrived: tank = what is left now + the delivered liters. Returns the new fuel status. */
 function madeyaAddFuelDelivery($controllerId, $liters, $supplier, $note, $enteredBy) {
-    ensureOpsTables(); ensureStationColumns();
-    $f = madeyaFuelStatus($controllerId);
-    $after = round(($f['set'] ? (float)$f['remaining'] : 0.0) + (float)$liters, 1);
-    db()->query("INSERT INTO fuel_deliveries (controller_id, kind, liters, supplier, note, tank_after, entered_by, created_at) VALUES (?,?,?,?,?,?,?,?)",
-        [(int)$controllerId, 'delivery', round((float)$liters, 1), $supplier !== '' ? $supplier : null, $note !== '' ? $note : null, $after, $enteredBy, date('Y-m-d H:i:s')]);
-    db()->query("UPDATE controllers SET fuel_available_liters = ?, fuel_updated_at = ? WHERE id = ?", [$after, date('Y-m-d H:i:s'), (int)$controllerId]);
-    return madeyaFuelStatus($controllerId);
+    ensureOpsTables(); ensureStationColumns(); ensureTankColumn();   // before the transaction: creating a column would end it
+    return madeyaStationLocked($controllerId, function () use ($controllerId, $liters, $supplier, $note, $enteredBy) {
+        $f = madeyaFuelStatus($controllerId);
+        $after = round(($f['set'] ? (float)$f['remaining'] : 0.0) + (float)$liters, 1);
+        db()->query("INSERT INTO fuel_deliveries (controller_id, kind, liters, supplier, note, tank_after, entered_by, created_at) VALUES (?,?,?,?,?,?,?,?)",
+            [(int)$controllerId, 'delivery', round((float)$liters, 1), $supplier !== '' ? $supplier : null, $note !== '' ? $note : null, $after, $enteredBy, date('Y-m-d H:i:s')]);
+        db()->query("UPDATE controllers SET fuel_available_liters = ?, fuel_updated_at = ? WHERE id = ?", [$after, date('Y-m-d H:i:s'), (int)$controllerId]);
+        return madeyaFuelStatus($controllerId);
+    });
 }
 /** The controller measured the tank: overwrite what the system thinks is left (logged as a "reading"). */
 function madeyaSetFuelReading($controllerId, $liters, $enteredBy) {
@@ -146,7 +159,10 @@ function madeyaDayClosedResult($c) {
     return ['success' => false, 'code' => 'DAY_CLOSED', 'http_code' => 403, 'message' => 'The day is closed at this station (' . date('H:i', strtotime($c['closed_at'])) . '). Ask an admin to reopen it.'];
 }
 function madeyaCloseDay($controllerId, $closedBy, $note) {
-    ensureOpsTables();
+    ensureOpsTables(); ensureStationColumns(); ensureTankColumn();
+    return madeyaStationLocked($controllerId, function () use ($controllerId, $closedBy, $note) { return madeyaCloseDayNow($controllerId, $closedBy, $note); });
+}
+function madeyaCloseDayNow($controllerId, $closedBy, $note) {
     $date = date('Y-m-d');
     if (madeyaDayClosed($controllerId, $date)) return ['success' => false, 'message' => 'The day is already closed'];
     $L = madeyaLiterStats((int)$controllerId, $date);

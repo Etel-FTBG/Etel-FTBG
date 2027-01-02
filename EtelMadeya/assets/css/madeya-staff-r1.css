@@ -89,6 +89,6 @@ body.mc-app #mainPanel :not(svg):not(svg *),body.mc-app .st-tabs *,body.mc-app .
 .st-more{display:flex;flex-direction:column;gap:8px;max-width:640px;margin:0 auto;padding:12px}
 #tab-fuel{max-width:680px;margin:0 auto}
 #tab-vip .vip-grid{display:block}
-.mc-app .notification{left:12px;right:12px;top:10px;max-width:460px;margin:0 auto}
+.mc-app .notification{left:12px;right:12px;top:10px;bottom:auto;max-width:460px;margin:0 auto;pointer-events:none}   /* a message must never take a tap */
 .mc-app.mc-embed #mainPanel .mc-hdr{display:none!important}
 .mc-app.mc-embed .st-back{padding-top:10px}

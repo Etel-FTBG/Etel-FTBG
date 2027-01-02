@@ -1,0 +1,32 @@
+/* Etel-Madeya staff page: Fuel, end of day and Reports (picture M8). */
+#tab-fuel,#tab-report{max-width:640px;margin:0 auto;padding:0 12px;box-sizing:border-box}
+.fu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.mc-app #mainPanel .fu-head>b{font-size:20px}
+.mc-app #mainPanel .fu-head input{min-height:44px;box-sizing:border-box;padding:0 10px;border:1px solid var(--m-b)!important;border-radius:12px!important;background:var(--m-s)!important;color:var(--m-t)!important;font-size:16px!important}
+.fu-tank{display:flex;align-items:center;gap:20px}
+.fu-glass{position:relative;flex:none;width:104px;height:150px;overflow:hidden;border:4px solid var(--m-b);border-radius:18px}
+.fu-glass i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#FFD65A,#E0A412)}
+.fu-glass.bad i{background:linear-gradient(180deg,#E0776F,#B3261E)}
+.fu-glass b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--m-t);text-shadow:0 0 6px var(--m-s),0 0 6px var(--m-s)}
+.fu-tank>div:last-child{min-width:0}
+.fu-tank span{display:block;font-size:14px;color:var(--m-t2)}
+.fu-tank strong{display:block;font-size:32px;line-height:1.25}
+.fu-tank .st-chip{display:inline-flex;margin-top:10px;white-space:normal;padding:4px 12px}
+.fu-tank .st-chip.ok{color:var(--m-ok)}.fu-tank .st-chip.warn{background:var(--m-tint);color:var(--m-gt)}.fu-tank .st-chip.bad{color:var(--m-bad)}
+.fu-pair{margin:0 0 14px}
+.mc-app #mainPanel .fu-h{margin:0 4px 8px;font-size:18px;color:var(--m-t)}
+.fu-list{padding:2px 16px}
+.fu-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--m-b)}
+.fu-row:first-child{border-top:0}
+.fu-row small{display:block;margin-top:3px;font-size:13px;color:var(--m-t2)}
+.fu-row .veh-pic{flex:none;max-width:46px}
+.fu-plus{color:var(--m-ok);white-space:nowrap}
+#dayCard p{margin:4px 0 12px}
+.mc-app #mainPanel .fu-link{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+.fu-title{display:block;font-size:19px;margin-bottom:6px}
+.st-sheet form{max-height:92vh;overflow:auto}
+.st-sheet input#fcSup{height:52px;font-size:18px;font-weight:400}
+.rp-match{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--m-tint);color:var(--m-gt);font-weight:700;font-size:15px}
+.mc-app .rp-print{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;margin:0 0 12px;border-radius:16px;background:var(--m-s2);color:var(--m-t);font-weight:700;text-decoration:none}
+#tab-report .st-find input{width:100%}
+#reportMore{margin-bottom:10px}
