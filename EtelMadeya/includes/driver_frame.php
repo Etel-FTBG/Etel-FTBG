@@ -26,6 +26,8 @@ function madeyaAccountPage($SC, $MEM, $IS_ADMIN, $E, $T) { ?>
     <h2><span data-t="Settings|&#x121B;&#x1235;&#x1270;&#x12AB;&#x12A8;&#x12EB;">Settings</span></h2>
     <div class="m-card m-rows">
         <div class="m-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="m-grow"><span data-t="Language|&#x124B;&#x1295;&#x124B;">Language</span></span><span class="m-lang"><button type="button" onclick="toggleLang()" class="lang-btn" id="langBtn">&#x12A0;&#x121B;</button></span></div>
+        <button type="button" class="m-row" id="accInstall" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span class="m-grow"><span data-t="Install the app|&#x1218;&#x1270;&#x130D;&#x1260;&#x122A;&#x12EB;&#x12CD;&#x1295; &#x12ED;&#x132B;&#x1291;">Install the app</span></span></button>
+        <p class="m-row" id="accInstallIos" hidden><span class="m-grow"><span data-t="On iPhone: tap Share, then Add to Home Screen.|&#x1260;&#x12A0;&#x12ED;&#x134E;&#x1295;&#x1361; Share &#x12ED;&#x1295;&#x12A9;&#x1363; &#x12A8;&#x12DA;&#x12EB; Add to Home Screen&#x1362;">On iPhone: tap Share, then Add to Home Screen.</span></span></p>
         <button type="button" class="m-row mp-theme" data-keep id="accTheme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span class="m-grow"><span data-t="Dark mode|&#x1328;&#x1208;&#x121B; &#x1308;&#x133D;&#x1273;">Dark mode</span></span><span class="m-switch" aria-hidden="true"><i></i></span></button>
     </div>
     <div class="m-card m-rows">

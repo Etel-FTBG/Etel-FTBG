@@ -25,10 +25,12 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
     <link rel="stylesheet" href="assets/css/madeya-base-r1.css?v=1">
     <link rel="stylesheet" href="assets/css/madeya-frame-r1.css?v=2">
     <link rel="stylesheet" href="assets/css/madeya-turn-r1.css?v=1">
+    <link rel="stylesheet" href="assets/css/madeya-alert-r1.css?v=1">
     <link rel="stylesheet" href="assets/css/madeya-stations-r5.css?v=1">
     <script src="assets/js/madeya-pro-r2.js?v=3"></script>
     <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
     <link rel="apple-touch-icon" href="assets/images/madeya-apple-touch-icon.png?v=2">
+    <link rel="manifest" href="app.webmanifest">
 </head>
 <body class="m-app">
     <div id="app">
@@ -56,7 +58,8 @@ $T = function ($pair) use ($E) { return '<span' . ($pair['am'] !== '' ? ' data-t
     <script src="assets/js/driver-stations-r9.js?v=1"></script>
     <script src="assets/js/driver-mine-r2.js?v=1"></script>
     <script>window.MADEYA_SITE=<?= json_encode(array('phone' => (string)$SC['phone'], 'email' => (string)$SC['email'], 'address' => (string)$SC['address']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-    <script src="assets/js/driver-turn-r1.js?v=1"></script>
+    <script src="assets/js/driver-turn-r1.js?v=2"></script>
+    <script src="assets/js/driver-alert-r1.js?v=1"></script>
     <script src="assets/js/driver-home-r1.js?v=2"></script>
     <script src="assets/js/driver-app-r8.js?v=8"></script>
 <script>window.ETEL_NO_HELP_FAB = true; window.ETEL_NO_APPS = true;   /* both are rows in Account, nothing floats over the page */</script>

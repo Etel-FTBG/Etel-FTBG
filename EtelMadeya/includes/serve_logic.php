@@ -31,5 +31,7 @@ function madeyaServeVehicle($controllerId, $queueId, $gallons, $liters) {
         return $bad('Failed to serve vehicle. Please try again.', 500);
     }
     madeyaFuelAlertCheck($controllerId);
+    require_once __DIR__ . '/queue_alerts.php';
+    madeyaQueueAlertLater($controllerId);   // "3 cars are left"
     return ['success' => true, 'message' => 'Vehicle served successfully', 'plate' => $v['plate_number'], 'http_code' => 200];
 }

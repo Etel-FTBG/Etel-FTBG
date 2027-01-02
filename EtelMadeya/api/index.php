@@ -155,6 +155,13 @@ try {
             madeyaDriverAction($action);
             break;
 
+        case 'alert_status':
+        case 'alert_subscribe':
+        case 'alert_stop':
+            require_once __DIR__ . '/../includes/queue_alerts.php';
+            madeyaAlertAction($action);
+            break;
+
         case 'driver_logout':
             unset($_SESSION['driver_member']);
             jsonResponse(['success' => true]);
@@ -321,6 +328,8 @@ try {
             }
             $who = $_SESSION['controller_name'] ?? 'controller';
             db()->update('queue', ['status' => 'cancelled', 'notes' => 'Removed by ' . $who . ' on ' . date('Y-m-d H:i')], 'id = ?', [$queueId]);
+            require_once __DIR__ . '/../includes/queue_alerts.php';
+            madeyaQueueAlertLater((int)$_SESSION['controller_id']);
             jsonResponse(['success' => true, 'message' => 'Plate removed from the queue']);
             break;
 
@@ -338,6 +347,8 @@ try {
             // other station's queue by guessing a queue_id).
             db()->update('queue', ['queue_type' => 'vip'], 'id = ? AND controller_id = ?', [$queueId, $_SESSION['controller_id']]);
 
+            require_once __DIR__ . '/../includes/queue_alerts.php';
+            madeyaQueueAlertLater((int)$_SESSION['controller_id']);
             jsonResponse(['success' => true, 'message' => 'Moved to VIP queue']);
             break;
 
@@ -352,6 +363,8 @@ try {
 
             db()->update('queue', ['queue_type' => 'waiting'], 'id = ? AND controller_id = ?', [$queueId, $_SESSION['controller_id']]);
 
+            require_once __DIR__ . '/../includes/queue_alerts.php';
+            madeyaQueueAlertLater((int)$_SESSION['controller_id']);
             jsonResponse(['success' => true, 'message' => 'Moved to waiting queue']);
             break;
             

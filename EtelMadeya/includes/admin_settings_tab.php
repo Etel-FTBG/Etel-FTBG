@@ -85,6 +85,17 @@
                             <div class="pr-act"><button type="button" class="am-btn ghost" onclick="findTelegramChats()">Find chats</button><button type="button" class="am-btn" onclick="saveFuelAlert()">Save</button><button type="button" class="am-btn ghost" onclick="testFuelAlert()">Send test message</button></div>
                         </div>
                         <div class="settings-card">
+                            <h3>SMS when 3 cars are left</h3>
+                            <p class="am-note">Phone alerts are free and always on. An SMS costs money: it is sent only to a signed-in driver's own EtelID phone, and only when this is on. Use your SMSEthiopia key.</p>
+                            <label class="am-check-label"><input type="checkbox" id="alSmsOn"> Send SMS alerts</label>
+                            <div class="am-field"><label for="alKey">SMS key <span id="alKeyState"></span></label><input type="password" id="alKey" autocomplete="new-password" placeholder="Leave empty to keep the saved key"></div>
+                            <div class="am-field"><label for="alLimit">Most SMS in one day</label><input type="number" id="alLimit" min="0" max="5000"></div>
+                            <p class="am-note" id="alUsed"></p>
+                            <div class="pr-act"><button type="button" class="am-btn" id="alSave">Save</button></div>
+                            <div class="am-field"><label for="alPhone">Test: send one SMS to</label><input type="tel" id="alPhone" placeholder="09XXXXXXXX"></div>
+                            <div class="pr-act"><button type="button" class="am-btn ghost" id="alTest">Send test SMS</button></div>
+                        </div>
+                        <div class="settings-card">
                             <h3>Queue Settings</h3>
                             <form id="queueSettingsForm" onsubmit="saveSettings(event, 'queue')">
                                 <div class="am-field">

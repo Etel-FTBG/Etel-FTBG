@@ -715,6 +715,14 @@ try {
 
         // ─── SETTINGS ───────────────────────────────────────────────
         
+        case 'get_alert_config':
+        case 'save_alert_config':
+        case 'test_alert_sms':
+            requireAdminAuth();
+            require_once __DIR__ . '/../includes/admin_alerts.php';
+            madeyaAdminAlertAction($action);
+            break;
+
         case 'get_settings':
             requireAdminAuth();
             
