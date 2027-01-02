@@ -57,6 +57,23 @@ export const BRIDGE_JS = `
       try { if (init && typeof init.body === 'string') body = JSON.parse(init.body) || {}; } catch (e) {}
       var action = body.action || '';
       function go() { return origFetch.apply(self, args); }
+      // The web Courier asks with ?action=... : the app is told when the courier is online, so the position goes on with the screen off.
+      var courier = /[?&]action=(courier_(?:go_online|go_offline|get_profile))(?:&|$)/.exec(String(input));
+      if (courier) {
+        var q = go();
+        q.then(function (r) { return r.clone().json(); }).then(function (j) {
+          if (!j || j.success !== true) return;
+          var on = courier[1] === 'courier_go_online';
+          if (courier[1] === 'courier_get_profile') {
+            var st = j.data && j.data.status;
+            if (!st) return;
+            on = st === 'online' || st === 'busy';
+          }
+          if (on) sendToken();
+          post({ type: 'courier', on: on });
+        }).catch(function () {});
+        return q;
+      }
       if (action === 'driver_update_location') {
         var sendIt = function () { post({ type: 'page-sent' }); return go(); };
         if (!window.ETEL_APP_GPS) return sendIt();
