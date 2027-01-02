@@ -204,6 +204,8 @@ jobs:
         run: php EtelId/tests/premium_pass2_unit.php
       - name: EtelId Premium Reset password page unit test
         run: php EtelId/tests/premium_reset_unit.php
+      - name: EtelId password reset through the ETEL office
+        run: php EtelId/tests/reset_office_unit.php
       - name: EtelId Premium application form unit test
         run: php EtelId/tests/premium_apply_unit.php
       - name: EtelId Premium Edit profile page unit test

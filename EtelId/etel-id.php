@@ -119,6 +119,7 @@ $includes = array(
     'includes/class-etelid-shortcodes.php',
     'includes/class-etelid-ajax.php',
     'includes/class-etelid-password-reset.php',   /* self-service Forgot Password (email + Telegram) */
+    'includes/class-etelid-reset-office.php',   /* password reset through the ETEL office: an admin reads the code out */
     'includes/class-etelid-phone-verify.php',     /* prove a new member owns their phone number (code by SMS / WhatsApp) */
     'includes/class-etelid-rewrite.php',
     'includes/class-etelid-official.php',         /* id.etel.et as the official address (switch in Settings, OFF by default) */
