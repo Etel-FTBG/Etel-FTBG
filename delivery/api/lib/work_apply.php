@@ -86,8 +86,33 @@ function etel_apply_business($pdo, $u, $in) {
     $q->execute(array($uid));
     $etelId = (string) $q->fetchColumn();
     if ($etelId === '') return $no('Sign out, then sign in with your Etel-ID and try again.');
+    $f = etel_apply_business_fields($in);
+    if (!$f['ok']) return $f;
+    $found = etel_desk_find($etelId);
+    if (!$found['ok']) return $no($found['message']);
+    etel_desk_ensure($pdo);
+    etel_apply_business_schema($pdo);
+    try {
+        $pdo->beginTransaction();
+        $up = $pdo->prepare("UPDATE users SET role = 'service_giver' WHERE id = ? AND role = 'customer'");
+        $up->execute(array($uid));
+        if (!$up->rowCount()) throw new Exception('role changed meanwhile');
+        etel_apply_business_insert($pdo, $uid, $f);
+        etel_desk_mark($pdo, $uid, $etelId);
+        $pdo->commit();
+    } catch (Exception $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('[ETEL] business apply ' . $uid . ': ' . $e->getMessage());
+        return $no('Could not send your application. Try again.');
+    }
+    return array('ok' => true, 'message' => 'Sent. An ETEL admin will check your business.');
+}
+
+// The business part of both ways in (signed-in apply and self-registration): checked and cleaned.
+function etel_apply_business_fields($in) {
+    $no = function ($msg) { return array('ok' => false, 'message' => $msg); };
     $t = function ($k, $max) use ($in) {
-        $v = trim(preg_replace('/\s+/u', ' ', isset($in[$k]) ? (string) $in[$k] : ''));
+        $v = trim(preg_replace('/\s+/u', ' ', isset($in[$k]) && is_string($in[$k]) ? $in[$k] : ''));
         return function_exists('mb_substr') ? mb_substr($v, 0, $max, 'UTF-8') : substr($v, 0, $max);
     };
     $name = $t('business_name', 120);
@@ -99,25 +124,17 @@ function etel_apply_business($pdo, $u, $in) {
     $lat = isset($in['lat']) && is_numeric($in['lat']) ? floatval($in['lat']) : null;
     $lng = isset($in['lng']) && is_numeric($in['lng']) ? floatval($in['lng']) : null;
     if ($lat === null || $lng === null || abs($lat) > 90 || abs($lng) > 180) { $lat = null; $lng = null; }
-    $found = etel_desk_find($etelId);
-    if (!$found['ok']) return $no($found['message']);
-    etel_desk_ensure($pdo);
+    return array('ok' => true, 'business_name' => $name, 'service_type' => $type, 'zone' => $zone, 'address' => $t('address', 200), 'lat' => $lat, 'lng' => $lng);
+}
+
+// Call before a transaction: adding a column ends one.
+function etel_apply_business_schema($pdo) {
     try { $pdo->query('SELECT lat, lng FROM service_givers WHERE 1=0'); }
     catch (Exception $e) { $pdo->exec('ALTER TABLE service_givers ADD COLUMN lat DECIMAL(10,7) NULL, ADD COLUMN lng DECIMAL(10,7) NULL'); }
-    try {
-        $pdo->beginTransaction();
-        $up = $pdo->prepare("UPDATE users SET role = 'service_giver' WHERE id = ? AND role = 'customer'");
-        $up->execute(array($uid));
-        if (!$up->rowCount()) throw new Exception('role changed meanwhile');
-        $pdo->prepare("INSERT INTO service_givers (user_id,service_giver_code,business_name,service_type,vehicle_type,zone,address,identification_number,status,is_online,average_rating,total_deliveries,completed_deliveries,failed_deliveries,total_earnings,rating_count,created_at) VALUES (?,?,?,?,'on_foot',?,?,'','pending',0,0,0,0,0,0,0,?)")
-            ->execute(array($uid, 'SG-' . str_pad($uid, 5, '0', STR_PAD_LEFT), $name, $type, $zone, $t('address', 200), date('Y-m-d H:i:s')));
-        if ($lat !== null) $pdo->prepare('UPDATE service_givers SET lat = ?, lng = ? WHERE user_id = ?')->execute(array($lat, $lng, $uid));
-        etel_desk_mark($pdo, $uid, $etelId);
-        $pdo->commit();
-    } catch (Exception $e) {
-        if ($pdo->inTransaction()) $pdo->rollBack();
-        error_log('[ETEL] business apply ' . $uid . ': ' . $e->getMessage());
-        return $no('Could not send your application. Try again.');
-    }
-    return array('ok' => true, 'message' => 'Sent. An ETEL admin will check your business.');
+}
+
+function etel_apply_business_insert($pdo, $uid, $f) {
+    $pdo->prepare("INSERT INTO service_givers (user_id,service_giver_code,business_name,service_type,vehicle_type,zone,address,identification_number,status,is_online,average_rating,total_deliveries,completed_deliveries,failed_deliveries,total_earnings,rating_count,created_at) VALUES (?,?,?,?,'on_foot',?,?,'','pending',0,0,0,0,0,0,0,?)")
+        ->execute(array($uid, 'SG-' . str_pad($uid, 5, '0', STR_PAD_LEFT), $f['business_name'], $f['service_type'], $f['zone'], $f['address'], date('Y-m-d H:i:s')));
+    if ($f['lat'] !== null) $pdo->prepare('UPDATE service_givers SET lat = ?, lng = ? WHERE user_id = ?')->execute(array($f['lat'], $f['lng'], $uid));
 }

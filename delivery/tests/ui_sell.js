@@ -3,12 +3,21 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml' };
-let fail = 0;
+let fail = 0, role = 'customer';
 const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) fail++; };
 (async () => {
   const srv = http.createServer((q, s) => {
     const url = q.url.split('?')[0];
-    if (url.indexOf('boot.php') >= 0) { s.setHeader('content-type', 'application/json'); return s.end(JSON.stringify({ success: true, data: { role: 'customer', state: 'none' } })); }
+    if (url.indexOf('boot.php') >= 0) {
+      let got = ''; q.on('data', (d) => { got += d; });
+      return q.on('end', () => {
+        s.setHeader('content-type', 'application/json');
+        const reg = (got + q.url).indexOf('sg_self_register') >= 0;
+        if ((got + q.url).indexOf('etelid_login') >= 0) { s.statusCode = 401; return s.end(JSON.stringify({ success: false, message: 'Incorrect EtelID or password' })); }
+        if ((got + q.url).indexOf('sg_login') >= 0) return s.end(JSON.stringify({ success: true, data: { token: 'shop-token', user: { id: 9, phone: '+251911000111', role: 'service_giver' } } }));
+        s.end(JSON.stringify({ success: true, data: reg ? { token: 'new-token', user: { id: 9, phone: '+251911000111', role: 'service_giver' } } : { role: role, state: 'none' } }));
+      });
+    }
     let f = path.join(ROOT, url === '/' ? 'sell.html' : url);
     if (!fs.existsSync(f) && fs.existsSync(f + '.html')) f += '.html';
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.statusCode = 404; return s.end('no'); }
@@ -27,9 +36,28 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
   await pg.click('#lang');
   t((await pg.textContent('h1')) === 'Sell your food and goods on ETEL', 'English again');
   await pg.click('.hero >> text=Register your business');
-  await pg.waitForSelector('#wa-signin');
-  t(true, 'signed out: asks to sign in');
+  await pg.waitForSelector('#wa-pw2');
+  t(await pg.isVisible('#wa-name') && await pg.isVisible('#wa-biz'), 'signed out: the self-register form opens');
+  await pg.click('#wa-send');
+  t((await pg.textContent('.err')) === 'Enter your name.', 'an empty form says what is missing');
+  await pg.fill('#wa-name', 'Abebe'); await pg.fill('#wa-phone', '0911000111'); await pg.fill('#wa-pw', 'longpassword'); await pg.fill('#wa-pw2', 'longpassword');
+  await pg.fill('#wa-biz', 'Abebe Cafe'); await pg.selectOption('#wa-type', 'cafe'); await pg.selectOption('#wa-area', { index: 1 });
+  await pg.click('#wa-send');
+  await pg.waitForSelector('text=Waiting for approval');
+  t(await pg.evaluate(() => localStorage.getItem('etel_token') === 'new-token'), 'registered: signed in and waiting for approval');
+  /* an admin who is signed in can register a shop and stays signed in as admin */
+  await pg.evaluate(() => { localStorage.setItem('etel_token', 'admin-token'); localStorage.setItem('etel_user', JSON.stringify({ id: 2, role: 'admin' })); });
+  role = 'admin';
+  await pg.goto(base + 'apply.html?job=business');
+  await pg.waitForSelector('#wa-pw2');
+  t(true, 'signed in as admin: the self-register form, not "can not apply"');
+  role = 'customer';
   /* after the sign-in the customer page returns to apply.html WITHOUT ?job=business */
+  /* a person with an Etel-ID: the form offers the sign-in, and brings them back to the shop form */
+  await pg.evaluate(() => { localStorage.removeItem('etel_token'); localStorage.removeItem('etel_user'); });
+  await pg.goto(base + 'apply.html?job=business');
+  await pg.click('#wa-etelid');
+  await pg.waitForURL('**/login.html');
   await pg.evaluate(() => { localStorage.setItem('etel_token', 'x'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, role: 'customer' })); });
   await pg.goto(base + 'apply.html');
   await pg.waitForSelector('#wa-biz', { timeout: 5000 }).catch(() => {});
@@ -37,6 +65,14 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
   await pg.goto(base + 'apply.html');
   await pg.waitForSelector('#wa-courier');
   t(!(await pg.isVisible('#wa-biz')), 'a later plain visit shows the choice again');
+  /* the sign-in page: Etel-ID says no, the shop's phone and password are tried next */
+  await pg.evaluate(() => localStorage.clear());
+  await pg.goto(base + 'login.html?role=service_giver');
+  await pg.fill('#inp-phone', '0911000111'); await pg.fill('#inp-pw', 'longpassword');
+  await pg.click('#del-etelid-btn');
+  await pg.waitForURL('**/servicegiver.html', { timeout: 8000 }).catch(() => {});
+  t(/servicegiver/.test(pg.url()) || await pg.evaluate(() => localStorage.getItem('etel_token') === 'shop-token'), 'a self-registered shop signs in on the sign-in page');
+  /* keep this test last: the business app may move the page on */
   t(errors.length === 0, 'no page errors ' + errors.join(' | '));
   await b.close(); srv.close();
   process.exit(fail ? 1 : 0);
