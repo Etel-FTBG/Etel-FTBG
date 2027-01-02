@@ -82,6 +82,7 @@ $asset = function ( $rel ) { return esc_url( ETELID_URL . $rel . '?v=' . (int) @
       <a data-view="checkin" data-cap="checkin.view"><i>📋</i>Check-in log</a>
       <a data-view="audit" data-cap="audit.view"><i>🧾</i>Audit log</a>
       <a data-view="password" data-cap="password.reset"><i>🔐</i>Password reset</a>
+      <a data-view="signin" data-cap="owner.only"><i>⏱</i>Sign-in &amp; reset</a>
       <div class="ec-nav-h">System</div>
       <a data-view="staff" data-cap="owner.only"><i>&#128101;</i>Staff &amp; demo team</a>
       <a data-view="settings" data-cap="owner.only"><i>⚙️</i>Settings</a>

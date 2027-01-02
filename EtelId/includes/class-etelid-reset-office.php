@@ -18,7 +18,8 @@ class EtelID_Reset_Office {
 
     public static function init() {
         foreach ( array( 'etelid_panel_reset_requests' => 'requests', 'etelid_panel_reset_code' => 'make_code', 'etelid_panel_reset_dismiss' => 'dismiss',
-                'etelid_panel_reset_ways' => 'ways', 'etelid_panel_reset_ways_save' => 'ways_save' ) as $action => $method ) {
+                'etelid_panel_reset_ways' => 'ways', 'etelid_panel_reset_ways_save' => 'ways_save',
+                'etelid_panel_session_get' => 'session_get', 'etelid_panel_session_save' => 'session_save' ) as $action => $method ) {
             add_action( 'wp_ajax_' . $action, array( __CLASS__, $method ) );
             add_action( 'wp_ajax_nopriv_' . $action, array( __CLASS__, $method ) ); /* Etel-ID staff are not WordPress users; guard() is the gate */
         }
@@ -53,6 +54,21 @@ class EtelID_Reset_Office {
         update_option( 'etelid_reset_ways_off', $off );
         EtelID_DB::log( $admin->id, $admin->etel_id, 'updated', 'Password reset ways switched off: ' . ( $off ? implode( ', ', $off ) : 'none' ) );
         wp_send_json_success( array( 'message' => 'Saved.' ) );
+    }
+
+    /* Sign-in time (site admin only, like the switches above: these actions are not in the staff map). */
+    public static function session_get() {
+        self::guard();
+        wp_send_json_success( array( 'days' => (int) round( EtelID_Auth::session_seconds() / 86400 ) ) );
+    }
+
+    public static function session_save() {
+        $admin = self::guard();
+        $days = isset( $_POST['days'] ) ? trim( (string) wp_unslash( $_POST['days'] ) ) : '';
+        if ( ! ctype_digit( $days ) || (int) $days < 1 || (int) $days > 90 ) wp_send_json_error( array( 'message' => 'Type a number of days from 1 to 90.' ) );
+        update_option( 'etelid_session_days', (int) $days );
+        EtelID_DB::log( $admin->id, $admin->etel_id, 'updated', 'Sign-in time set to ' . (int) $days . ' days' );
+        wp_send_json_success( array( 'message' => 'Saved. It counts from the next sign-in.' ) );
     }
 
     /* The one answer of the public reset page, whether or not the account exists. */

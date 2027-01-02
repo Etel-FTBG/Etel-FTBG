@@ -242,6 +242,12 @@ class EtelID_Auth {
     }
 
     /* --- Session management ------------------------------- */
+    /* How long a sign-in lasts: the owner's setting in days (console > Sign-in & reset), 30 when not set, always 1 to 90. */
+    public static function session_seconds() {
+        $days = function_exists( 'get_option' ) ? (int) get_option( 'etelid_session_days', 0 ) : 0;
+        return $days >= 1 && $days <= 90 ? $days * 86400 : self::SESSION_SECONDS;
+    }
+
     public static function create_session( $member_id ) {
         global $wpdb;
         $table   = $wpdb->prefix . self::TABLE_SESSIONS;
@@ -261,7 +267,7 @@ class EtelID_Auth {
          * conversation, contains several session rows that are still
          * valid for weeks. */
         $token_hash = hash( 'sha256', $token );
-        $expires = date( 'Y-m-d H:i:s', time() + self::SESSION_SECONDS );
+        $expires = date( 'Y-m-d H:i:s', time() + self::session_seconds() );
         $ip      = EtelID_Security::get_ip();
         $ua      = isset( $_SERVER['HTTP_USER_AGENT'] ) ? substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ), 0, 255 ) : '';
 
@@ -304,7 +310,7 @@ class EtelID_Auth {
                 self::SESSION_COOKIE,
                 $token,
                 array(
-                    'expires'  => time() + self::SESSION_SECONDS,
+                    'expires'  => time() + self::session_seconds(),
                     'path'     => COOKIEPATH,
                     'domain'   => COOKIE_DOMAIN,
                     'secure'   => $secure,
@@ -316,7 +322,7 @@ class EtelID_Auth {
             setcookie(
                 self::SESSION_COOKIE,
                 $token,
-                time() + self::SESSION_SECONDS,
+                time() + self::session_seconds(),
                 COOKIEPATH,
                 COOKIE_DOMAIN,
                 $secure,

@@ -29,7 +29,7 @@ var tt; function toast(msg, bad) { var t = $('ec-toast'); t.textContent = msg; t
 /* ---------- navigation ---------- */
 var TITLES = { overview: ['Dashboard', 'Your Etel-ID system at a glance'], members: ['Members', 'Search, review and manage every Etel-ID'], roles: ['Company roles', 'Who is admin or staff at each Etel company'], audit: ['Audit log', 'Every identity event, newest first'], tools: ['Other consoles', 'Jump to the rest of the Etel system'],
   issue: ['Issue new ID', 'Create a corporate Etel-ID card'], fayda: ['Fayda quick register', 'Register a person from their Fayda ID photos'], print: ['Print cards', 'Find a member and open the print-ready card'],
-  biometric: ['Biometric', 'Device biometrics, NFC cards and two-step sign-in'], checkin: ['Check-in log', 'Fingerprint, face, NFC and device scans'], password: ['Password reset', 'Set a new password for a member'],
+  biometric: ['Biometric', 'Device biometrics, NFC cards and two-step sign-in'], checkin: ['Check-in log', 'Fingerprint, face, NFC and device scans'], password: ['Password reset', 'Set a new password for a member'], signin: ['Sign-in & reset', 'How long a sign-in lasts, and how people get a reset code'],
   settings: ['Settings', 'Organisation, ID rules, messaging and app links'], updater: ['Updater', 'Deploy a plugin patch (.zip)'], qr: ['QR cache', 'Pre-generate QR images so cards load instantly'] };
 var VIEWS = {};
 function show(name) {
@@ -271,12 +271,21 @@ VIEWS.password = function () {
   picker('password');
   VIEW.insertAdjacentHTML('afterbegin', '<div class="ec-card"><h2>📞 Waiting for a code from the office</h2><div class="desc">Call the number shown here, check it is the person, then read them the code. Never give a code to another number.</div><div id="rq-code"></div><div id="rq-list"><div class="ec-loading">Loading…</div></div></div>');
   loadRequests();
-  if (C.super) loadWays();
+  if (C.super) VIEW.insertAdjacentHTML('afterbegin', '<p><a class="btn btn-outline btn-sm" data-view="signin">&#9881; Turn reset ways on or off</a></p>');
+};
+VIEWS.signin = function () {
+  VIEW.innerHTML = '<div class="ec-card"><h2>&#9201; Sign-in time</h2><div class="desc">A person stays signed in to Etel-ID for this many days, then signs in again (1 to 90). It counts from their next sign-in.</div><input class="ec-in" id="ss-days" type="number" min="1" max="90" inputmode="numeric"> <button class="btn btn-primary btn-sm" id="ss-save">Save</button><p class="desc">Delivery and Ride have their own time: <a href="' + esc((C.sites || '') + '/delivery/admin-shield.html') + '">Etel Shield &gt; Sign out when not used</a>.</p></div><div id="rw-box"></div>';
+  api('etelid_panel_session_get').then(function (r) { if (r.success && $('ss-days')) $('ss-days').value = r.data.days; else if (!r.success) toast(err(r), true); });
+  $('ss-save').addEventListener('click', function () {
+    api('etelid_panel_session_save', { days: $('ss-days').value }).then(function (x) { toast(x.success ? x.data.message : err(x), !x.success); });
+  });
+  loadWays();
 };
 function loadWays() {
   api('etelid_panel_reset_ways').then(function (r) {
-    if (!r.success || !$('rq-list')) return;
-    VIEW.insertAdjacentHTML('afterbegin', '<div class="ec-card" id="rw-card"><h2>&#9881; Ways to get a code</h2><div class="desc">Untick a way to switch it off on the reset page.</div>' +
+    var box = $('rw-box'); if (!box) return;
+    if (!r.success) { box.innerHTML = '<div class="ec-empty">' + esc(err(r)) + '</div>'; return; }
+    box.innerHTML = ('<div class="ec-card" id="rw-card"><h2>&#9881; Ways to get a code</h2><div class="desc">Untick a way to switch it off on the reset page.</div>' +
       r.data.ways.map(function (w) { return '<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-way="' + esc(w.key) + '"' + (w.on ? ' checked' : '') + '> ' + esc(w.label) + '</label>'; }).join('') +
       '<button class="btn btn-primary btn-sm" id="rw-save">Save</button></div>');
     $('rw-save').addEventListener('click', function () {
