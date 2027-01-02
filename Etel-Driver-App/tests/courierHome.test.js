@@ -108,6 +108,13 @@ test('Courier vehicle marker keeps tracking until its image is drawn', () => {
   assert.match(marker, /onLoad=\{\(\) => setTimeout\(\(\) => setVehicleDrawn\(true\), 500\)\}/);
 });
 
+test('Courier vehicle is drawn the same way as the Driver one: the picture itself, no white circle around it', () => {
+  const map = fs.readFileSync(require.resolve('../src/courier/CourierHomeMap.tsx'), 'utf8');
+  const marker = map.match(/<Marker coordinate=\{point\(current\)\}[\s\S]*?<\/Marker>/)?.[0] || '';
+  assert.doesNotMatch(marker, /<View/);
+  assert.match(marker, /style=\{styles\.car\}/);
+});
+
 test('native Courier polls register package support on both order reads', async () => {
   apiCalls.length = 0;
   await courierApi.getCourierJobs();
