@@ -50,6 +50,9 @@ if not ok:
     print("SKIP: no test database (%s)" % why)
     sys.exit(0)
 
+# Earlier smokes share the sign-up limit of this address: start from a clean count.
+etel_test_db.run_sql("DELETE FROM login_attempts WHERE identifier LIKE 'register:%'")
+
 shop = {"name": "Self Owner", "phone": "0993" + TAIL, "password": "ownerpass123", "business_name": "Self Cafe " + TAIL,
         "service_type": "cafe", "address": "Tabor Road, Hawassa", "lat": 7.0512, "lng": 38.485}
 for key, value, label in (("password", "short", "a short password"), ("phone", "123", "a bad phone"), ("service_type", "bank", "an unknown kind"),
@@ -72,7 +75,8 @@ check("the owner signs in with phone and password", res.get("success") is True a
 st, res = call("sg_self_register", dict(shop, business_name="Second " + TAIL))
 check("the same number twice is refused", res.get("success") is False, (st, res))
 cust_phone = "0992" + TAIL
-call("register", {"name": "Plain Cust", "phone": cust_phone, "password": "custpass123"})
+st, res = call("register", {"name": "Plain Cust", "phone": cust_phone, "password": "custpass123"})
+check("a plain customer signs up first", res.get("success") is True, (st, res))
 st, res = call("sg_self_register", dict(shop, phone=cust_phone, business_name="Taken " + TAIL))
 check("a customer's number is refused", res.get("success") is False, (st, res))
 _o, role, _e = etel_test_db.query_text("SELECT role FROM users WHERE name = 'Plain Cust' AND phone LIKE '%%%s'" % cust_phone[1:])
