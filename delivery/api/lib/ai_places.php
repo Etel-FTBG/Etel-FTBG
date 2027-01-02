@@ -1,6 +1,23 @@
 <?php
 // ETEL AI - place names to map points (moved from controllers/AgentController.php). ASCII only.
 
+// The road distance in km from Google, the same the Ride app's map uses. 0 = Google gave none.
+if (!function_exists('etel_ai_road_km')) {
+    function etel_ai_road_km($plat, $plng, $dlat, $dlng) {
+        $key = etel_env('GOOGLE_MAPS_API_KEY', 'CFG_MAPS_KEY', '');
+        if (!$key) return 0;
+        $url = 'https://maps.googleapis.com/maps/api/directions/json?' . http_build_query(array(
+            'origin' => $plat . ',' . $plng, 'destination' => $dlat . ',' . $dlng, 'mode' => 'driving', 'key' => $key));
+        $raw = @file_get_contents($url, false, stream_context_create(array('http' => array('timeout' => 6))));
+        $d = $raw ? json_decode($raw, true) : null;
+        if (!isset($d['routes'][0]['legs'][0]['distance']['value'])) {
+            error_log('[ETEL AI] no road distance from Google: ' . (isset($d['status']) ? $d['status'] : 'no answer'));
+            return 0;
+        }
+        return round($d['routes'][0]['legs'][0]['distance']['value'] / 1000, 2);
+    }
+}
+
 // Service area for a place name: a result outside this box is not used.
 define('AGENT_AREA_MIN_LAT', 6.85);
 define('AGENT_AREA_MAX_LAT', 7.35);

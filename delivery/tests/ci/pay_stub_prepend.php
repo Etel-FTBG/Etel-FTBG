@@ -12,6 +12,12 @@ if (!function_exists('ride_group_verify_payment')) {
         return false;
     }
 }
+// ETEL AI tests: the road distance Google would give (api/lib/ai_places.php). Here: 1.4 times the straight line.
+if (!function_exists('etel_ai_road_km')) {
+    function etel_ai_road_km($plat, $plng, $dlat, $dlng) {
+        return round(1.4 * rides_haversine_km($plat, $plng, $dlat, $dlng), 2);
+    }
+}
 // ETEL AI tests: who EtelID says a member is (api/lib/ai_member.php asks the live EtelID otherwise).
 if (!function_exists('etel_ai_resolve')) {
     function etel_ai_resolve($etelId) {

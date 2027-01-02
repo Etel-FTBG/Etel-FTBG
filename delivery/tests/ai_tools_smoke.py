@@ -166,6 +166,7 @@ def main():
     st2, v = post("ride_get_vehicle_types", {}, cust)
     check("the vehicles are the server's list", [o["vehicle_type"] for o in opts] == data(v).get("vehicle_types") and opts, (r, v))
     km = data(r).get("distance_km")
+    check("the price uses the road distance, like the app, not the straight line", km and km > 2.5, km)
     for o in opts:
         _, e = post("ride_estimate_fare", {"distance_km": km, "vehicle_type": o["vehicle_type"]}, cust)
         check("same price as the app: " + o["vehicle_type"], data(e).get("fare") == o["fare"], (o, e))

@@ -27,8 +27,11 @@ function etel_ai_trip($pdo, $a) {
         if (!$chk['ok']) fail($chk['message'], 409, array('reason' => $chk['reason']));
         $straight = rides_haversine_km($plat, $plng, $dlat, $dlng);
         if ($straight > 100) fail('That place is too far for a ride.');
-        // The same bounds book_ride uses for a road distance.
-        if (!($km >= round($straight, 2) - 0.01 && $km <= $straight * 3 + 5)) $km = $straight;
+        // A card already carries its distance; a new trip asks for the road distance.
+        // The same bounds book_ride uses, so the price shown is the price booked.
+        $fits = function ($v) use ($straight) { return $v >= round($straight, 2) - 0.01 && $v <= $straight * 3 + 5; };
+        if (!$fits($km)) $km = etel_ai_road_km($plat, $plng, $dlat, $dlng);
+        if (!$fits($km)) $km = $straight;
         $t['dropoff_lat'] = $dlat; $t['dropoff_lng'] = $dlng;
         $t['destination'] = $name !== '' ? mb_substr($name, 0, 200) : 'A place on the map';
     } else {
