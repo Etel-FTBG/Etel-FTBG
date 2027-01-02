@@ -18,12 +18,12 @@
     <link rel="stylesheet" href="../assets/css/madeya-liters.css">
     <link rel="stylesheet" href="../assets/css/madeya-alerts-r5.css">
     <link rel="stylesheet" href="../assets/css/madeya-base-r1.css?v=1">
+    <link rel="stylesheet" href="../assets/css/madeya-admin-r1.css?v=1">
     <script src="../assets/js/madeya-pro-r2.js?v=3"></script>
     <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
     <link rel="apple-touch-icon" href="../assets/images/madeya-apple-touch-icon.png?v=2">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
+<body class="mc-admin">
     <div id="app">
         <!-- Login Screen -->
         <div id="loginScreen" class="login-screen">
@@ -73,14 +73,14 @@
                 <div class="am-hdr-l">
                     <img src="../assets/img/etel-madeya-badge.webp" alt="Logo" class="am-hdr-logo">
                     <div>
-                        <div class="am-hdr-name">Etel Madeya</div>
-                        <div class="am-hdr-sub">Admin Panel</div>
+                        <div class="am-hdr-name">Etel-Madeya Admin</div>
+                        <div class="am-hdr-sub" id="adminName">Admin</div>
                     </div>
                 </div>
                 <div class="am-hdr-r">
-                    <span class="am-hdr-admin"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z"/></svg><span id="adminName">Admin</span></span>
-                    <div class="am-hdr-time"><span id="amHdrDate"></span><b id="amHdrTime"></b></div>
-                    <button onclick="handleLogout()" class="btn-logout"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Logout</button>
+                    <button type="button" id="amLang" class="am-round">አማ</button>
+                    <button type="button" class="mp-theme am-round" data-keep aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
+                    <button type="button" onclick="handleLogout()" class="btn-logout am-round" aria-label="Logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
                 </div>
             </header>
 
@@ -88,11 +88,11 @@
             <nav class="am-tab-nav">
                 <button class="am-tab active" data-tab="dashboard" onclick="showTab('dashboard')">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M12 20V4"/><path d="M20 20v-7"/><path d="M2 20h20"/></svg>
-                    <span>Dashboard</span>
+                    <span data-aw="overview">Overview</span>
                 </button>
                 <button class="am-tab" data-tab="controllers" onclick="showTab('controllers')">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 5 18.5V20"/><circle cx="9.5" cy="8" r="3.5"/><path d="M19 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15 4.6a3.5 3.5 0 0 1 0 6.8"/></svg>
-                    <span>Controllers</span>
+                    <span data-aw="stations">Stations</span>
                 </button>
                 <button class="am-tab" data-tab="vehicles" onclick="showTab('vehicles')">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="7" width="13" height="10" rx="1"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="6" cy="19" r="1.6"/><circle cx="17.5" cy="19" r="1.6"/></svg>
@@ -104,7 +104,7 @@
                 </button>
                 <button class="am-tab" data-tab="queue" onclick="showTab('queue')">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
-                    <span>Queue Monitor</span>
+                    <span data-aw="queue">Queue</span>
                 </button>
                 <button class="am-tab" data-tab="reports" onclick="showTab('reports')">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
@@ -114,73 +114,31 @@
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
                     <span>Settings</span>
                 </button>
+                <button type="button" class="am-more" id="amMore" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span data-aw="more">More</span></button>
             </nav>
 
             <!-- Main Content -->
             <main>
                 <!-- Dashboard Tab -->
                 <div id="dashboardTab" class="tab-content active">
-                    <div class="am-page-hdr">
-                        <h1>Dashboard</h1>
-                        <button onclick="loadDashboard()" class="am-btn ghost"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg> Refresh</button>
-                    </div>
-
-                    <div class="am-stats">
-                        <div class="am-sc blue"><b id="statControllers">0</b><span>Active Controllers</span></div>
-                        <div class="am-sc green"><b id="statQueued">0</b><span>Total Queued</span></div>
-                        <div class="am-sc orange"><b id="statServedToday">0</b><span>Served Today</span></div>
-                        <div class="am-sc purple"><b id="statVehicleTypes">0</b><span>Vehicle Types</span></div>
-                    </div>
-
-                    <div class="pnl" style="margin:16px 20px 0;">
-                        <div class="pnl-h"><h3>Fuel estimate today</h3><small class="lit-hint">vehicles served &times; the tank size set on each vehicle type</small></div>
-                        <div class="pnl-b">
+                    <div class="ov">
+                        <div id="ovAlerts"></div>
+                        <div class="ov-card ov-kpis" id="ovKpis"></div>
+                        <div class="ov-card">
+                            <div class="ov-row"><b class="ov-grow" data-aw="stations">Stations</b><button type="button" class="ov-link" onclick="showAddController()" data-aw="add">Add</button></div>
+                            <div id="ovStations"></div>
+                        </div>
+                        <div class="ov-card"><b data-aw="week">Cars served, last 7 days</b><div class="ov-week" id="ovWeek"></div></div>
+                        <details class="ov-card"><summary data-aw="fuel">Fuel estimate details</summary>
                             <div class="lit-stats">
                                 <div class="lit-sc"><b id="litToday">0</b><span>Est. liters served</span></div>
                                 <div class="lit-sc"><b id="litAvg">0</b><span>Avg liters / vehicle</span></div>
                                 <div class="lit-sc"><b id="litQueue">0</b><span>Liters the queue needs</span></div>
                             </div>
-                            <div class="lit-two">
-                                <div><h4 class="lit-h">By station</h4><div id="litStations"><p class="empty-state">Loading...</p></div></div>
-                                <div><h4 class="lit-h">By vehicle type</h4><div id="litTypes"><p class="empty-state">Loading...</p></div></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="am-grid-2">
-                        <div class="pnl">
-                            <div class="pnl-h"><h3>Vehicles Served -- Last 14 Days</h3></div>
-                            <div class="pnl-b">
-                                <div style="height:220px;"><canvas id="chartServedTrend"></canvas></div>
-                            </div>
-                        </div>
-                        <div class="pnl">
-                            <div class="pnl-h"><h3>Fuel Stock Snapshot</h3></div>
-                            <div class="pnl-b">
-                                <div id="fuelSnapshot" class="am-stats" style="grid-template-columns:1fr;padding:0;">
-                                    <p class="empty-state">Loading...</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="am-grid-2">
-                        <div class="pnl">
-                            <div class="pnl-h"><h3>Recent Activity</h3></div>
-                            <div class="pnl-b">
-                                <div id="recentActivity" class="activity-list">
-                                    <p class="empty-state">Loading...</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="pnl">
-                            <div class="pnl-h"><h3>Controller Status</h3></div>
-                            <div class="pnl-b">
-                                <div id="controllerStatus" class="controller-list">
-                                    <p class="empty-state">Loading...</p>
-                                </div>
-                            </div>
-                        </div>
+                            <h4 class="lit-h">By station</h4><div id="litStations" class="ov-scroll"></div>
+                            <h4 class="lit-h">By vehicle type</h4><div id="litTypes" class="ov-scroll"></div>
+                        </details>
+                        <details class="ov-card"><summary data-aw="activity">Recent activity</summary><div id="recentActivity"></div></details>
                     </div>
                 </div>
 
@@ -309,119 +267,7 @@
                     </div>
                 </div>
 
-                <!-- Settings Tab -->
-                <div id="settingsTab" class="tab-content">
-                    <div class="am-page-hdr">
-                        <h1>Settings</h1>
-                    </div>
-                    <div class="am-notice" id="settNotice"></div>
-                    <div class="settings-grid">
-                        <div class="settings-card">
-                            <h3>General Settings</h3>
-                            <form id="generalSettingsForm" onsubmit="saveSettings(event, 'general')">
-                                <div class="am-field">
-                                    <label for="settingStationName">Station Name</label>
-                                    <input type="text" id="settingStationName" required>
-                                </div>
-                                <div class="am-field">
-                                    <label for="settingStationNameAm">Station Name (Amharic)</label>
-                                    <input type="text" id="settingStationNameAm" required>
-                                </div>
-                                <div class="am-field">
-                                    <label for="settingPhone">Phone</label>
-                                    <input type="tel" id="settingPhone" required>
-                                </div>
-                                <div class="am-field">
-                                    <label for="settingEmail">Email</label>
-                                    <input type="email" id="settingEmail" required>
-                                </div>
-                                <button type="submit" class="am-btn">Save Changes</button>
-                            </form>
-                        </div>
-                        <div class="settings-card">
-                            <h3>Header &amp; Footer (public driver page)</h3>
-                            <form id="siteSettingsForm" onsubmit="saveSettings(event, 'site')">
-                                <p class="am-note">What drivers see at the top and bottom of the public page. Leave a field empty to use the default. For two languages write <b>English | አማርኛ</b>.</p>
-                                <div class="am-field"><label for="siteSetPhone">Phone</label><input type="text" id="siteSetPhone" placeholder="+251-467-34-64-41"></div>
-                                <div class="am-field"><label for="siteSetEmail">Email</label><input type="text" id="siteSetEmail" placeholder="ethelmarket@gmail.com"></div>
-                                <div class="am-field"><label for="siteSetAddress">Address</label><input type="text" id="siteSetAddress" placeholder="Addis Ababa, Ethiopia"></div>
-                                <div class="am-field"><label for="siteSetHours">Opening hours</label><input type="text" id="siteSetHours" placeholder="Mon-Sun: 24/7"></div>
-                                <div class="am-field"><label for="siteSetTagline">Footer tagline</label><input type="text" id="siteSetTagline" placeholder="Modern gas station queue management for Ethiopia. | ለኢትዮጵያ ዘመናዊ የነዳጅ ወረፋ አስተዳደር።"></div>
-                                <div class="am-field"><label for="siteSetLinks">Quick links (one per line: Label | link)</label><textarea id="siteSetLinks" rows="4" placeholder="Check Position | #check&#10;Live Stations | #stations&#10;About | #about&#10;Etel Group | https://ethelmarket.com"></textarea></div>
-                                <div class="am-field"><label for="siteSetInfo">Station info lines (one per line)</label><textarea id="siteSetInfo" rows="4" placeholder="Real-time queue updates | የቅጽበታዊ ወረፋ ዝመናዎች&#10;Fair queue management | ፍትሃዊ ወረፋ አስተዳደር"></textarea></div>
-                                <div class="am-field"><label for="siteSetCopy">Copyright text</label><input type="text" id="siteSetCopy" placeholder="Etel Madeya. All rights reserved."></div>
-                                <div class="am-field"><label for="siteSetPowered">Bottom line</label><input type="text" id="siteSetPowered" placeholder="Powered by ETEL | በኢትል የተጎለበተ"></div>
-                                <button type="submit" class="am-btn">Save Changes</button>
-                            </form>
-                        </div>
-                        <div class="settings-card">
-                            <h3>Driver access</h3>
-                            <form id="accessSettingsForm" onsubmit="saveSettings(event, 'access')">
-                                <p class="am-note">Now Check Position and Live Stations are open to everyone. When you turn this on, drivers must sign in once with their EtelID (button in the page header) before they can use them. Controllers and admins are never blocked.</p>
-                                <div class="am-field">
-                                    <label class="am-check-label" for="siteSetRequireLogin">
-                                        <input type="checkbox" id="siteSetRequireLogin">
-                                        Require EtelID login for drivers
-                                    </label>
-                                </div>
-                                <button type="submit" class="am-btn">Save Changes</button>
-                            </form>
-                        </div>
-                        <div class="settings-card">
-                            <h3>Plate registry</h3>
-                            <p class="am-note">A plate belongs to the vehicle type it was <b>first</b> registered under. If a controller picked the wrong type by mistake, find the plate here and correct it or release it.</p>
-                            <div class="am-field"><label for="prSearch">Search plate</label>
-                                <div style="display:flex;gap:8px"><input type="text" id="prSearch" placeholder="e.g. 06369 or 1-SD-06369" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPlateRegistry()}"><button type="button" class="am-btn" onclick="searchPlateRegistry()">Search</button></div>
-                            </div>
-                            <div class="pr-act pr-filters"><select id="prFCat" title="Category"></select><select id="prFReg" title="Region"></select><select id="prFType" title="Vehicle type"></select></div>
-                            <div id="prBulk" class="pr-bulk" style="display:none">
-                                <label class="am-check-label"><input type="checkbox" id="prAll" onchange="prToggleAll(this.checked)"> Select all <b id="prSelCount">0</b></label>
-                                <div class="pr-act"><select id="prBCat" title="New category"></select><select id="prBReg" title="New region"></select><select id="prBType" title="New vehicle type"></select></div>
-                                <button type="button" class="am-btn" onclick="bulkPlateRegistry()">Apply to selected plates</button>
-                            </div>
-                            <div id="prResults"></div>
-                            <details class="pr-log"><summary onclick="loadPlateLog()">Change log (who changed what)</summary>
-                                <div class="pr-act" style="margin-top:8px"><input type="text" id="prLogQ" placeholder="Filter by plate or admin" onkeydown="if(event.key==='Enter'){event.preventDefault();loadPlateLog(true)}" style="flex:1;min-height:40px;border-radius:10px"><button type="button" class="am-btn" onclick="loadPlateLog(true)">Filter</button></div>
-                                <div id="prLogList"></div>
-                            </details>
-                        </div>
-                        <div class="settings-card">
-                            <h3>Fuel shortage alerts (Telegram)</h3>
-                            <p class="am-note">When a station's waiting queue needs more fuel than is left (or the fuel is finished), a Telegram message goes to the chats below - once, then again every 3 hours while it lasts. Create a bot with @BotFather, paste its token, press Start on the bot from each phone (or add it to a group), then use "Find chats".</p>
-                            <label class="am-check-label"><input type="checkbox" id="faEnabled"> Send fuel alerts</label>
-                            <div class="am-field"><label for="faToken">Bot token <span id="faTokenState" style="opacity:.7"></span></label><input type="password" id="faToken" autocomplete="off" placeholder="Paste the token from @BotFather (leave empty to keep the saved one)"></div>
-                            <div class="am-field"><label for="faChats">Telegram chat IDs (comma separated)</label><input type="text" id="faChats" autocomplete="off" placeholder="e.g. 123456789, -1001234567890"></div>
-                            <div id="faFound"></div>
-                            <div class="pr-act"><button type="button" class="am-btn ghost" onclick="findTelegramChats()">Find chats</button><button type="button" class="am-btn" onclick="saveFuelAlert()">Save</button><button type="button" class="am-btn ghost" onclick="testFuelAlert()">Send test message</button></div>
-                        </div>
-                        <div class="settings-card">
-                            <h3>Queue Settings</h3>
-                            <form id="queueSettingsForm" onsubmit="saveSettings(event, 'queue')">
-                                <div class="am-field">
-                                    <label for="settingAlertThreshold">Alert Threshold (minutes)</label>
-                                    <input type="number" id="settingAlertThreshold" required>
-                                </div>
-                                <div class="am-field">
-                                    <label for="settingMaxQueueSize">Max Queue Size (vehicles)</label>
-                                    <input type="number" id="settingMaxQueueSize" required>
-                                </div>
-                                <div class="am-field">
-                                    <label class="am-check-label" for="settingEnableVip">
-                                        <input type="checkbox" id="settingEnableVip">
-                                        Enable VIP Queue
-                                    </label>
-                                </div>
-                                <div class="am-field">
-                                    <label class="am-check-label" for="settingEnableWaiting">
-                                        <input type="checkbox" id="settingEnableWaiting">
-                                        Enable Waiting Queue
-                                    </label>
-                                </div>
-                                <button type="submit" class="am-btn">Save Changes</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+                <?php include __DIR__ . '/../includes/admin_settings_tab.php'; ?>
             </main>
         </div>
 
@@ -440,9 +286,10 @@
     <script src="../assets/js/madeya-vehicles-r4.js"></script>
     <script src="../assets/js/madeya-plates-r2.js?v=3"></script>
     <script src="../assets/js/icons.js"></script>
-    <script src="../assets/js/admin-app-r14.js?v=2"></script>
+    <script src="../assets/js/admin-app-r14.js?v=3"></script>
+    <script src="../assets/js/admin-overview-r1.js?v=1"></script>
     <script src="../assets/js/admin-sso.js?v=2"></script>
-    <script src="../assets/js/admin-station-r2.js"></script>
+    <script src="../assets/js/admin-station-r2.js?v=2"></script>
 <script src="/delivery/js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </body>
 </html>

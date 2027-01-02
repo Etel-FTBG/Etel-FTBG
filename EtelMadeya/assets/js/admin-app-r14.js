@@ -3,7 +3,6 @@
 // ═══════════════════════════════════════════════════════════════════
 
 let refreshInterval = null;
-let clockInterval = null;
 let controllersCache = [];
 let vehicleTypesCache = [];
 
@@ -40,8 +39,7 @@ function showMainPanel() {
 
     document.getElementById('adminName').textContent = currentAdmin.full_name;
 
-    startClock();
-    loadDashboard();
+    loadDashboard();   // admin-overview-r1.js
 
     // Auto-refresh dashboard every 60 seconds
     refreshInterval = setInterval(() => {
@@ -49,20 +47,6 @@ function showMainPanel() {
             loadDashboard();
         }
     }, 60000);
-}
-
-function startClock() {
-    const dateEl = document.getElementById('amHdrDate');
-    const timeEl = document.getElementById('amHdrTime');
-    if (!dateEl || !timeEl) return;
-    const tick = () => {
-        const now = new Date();
-        dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        timeEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    };
-    tick();
-    if (clockInterval) clearInterval(clockInterval);
-    clockInterval = setInterval(tick, 1000);
 }
 
 async function handleEtelIDLogin(event) {
@@ -121,7 +105,6 @@ async function handleLogout() {
     try {
         await fetch(`${API}?action=logout`, { method: 'POST' });
         if (refreshInterval) clearInterval(refreshInterval);
-        if (clockInterval) clearInterval(clockInterval);
         location.reload();
     } catch (error) {
         location.reload();
@@ -165,57 +148,6 @@ function showTab(tabName) {
             loadSettings(); loadFuelAlertConfig();
             break;
     }
-}
-
-// ─── DASHBOARD ──────────────────────────────────────────────────────
-async function loadDashboard() {
-    try {
-        const response = await fetch(`${API}?action=get_dashboard_stats`);
-        const data = await response.json();
-
-        if (data.success) {
-            // Update stats (thousand separators - a queue can realistically
-            // hit 4+ digits and "5624" is harder to scan at a glance than "5,624")
-            document.getElementById('statControllers').textContent = Number(data.stats.controllers).toLocaleString();
-            document.getElementById('statQueued').textContent = Number(data.stats.total_queued).toLocaleString();
-            document.getElementById('statServedToday').textContent = Number(data.stats.served_today).toLocaleString();
-            document.getElementById('statVehicleTypes').textContent = Number(data.stats.vehicle_types).toLocaleString();
-
-            renderLiters(data);
-
-            // Display recent activity
-            const activityDiv = document.getElementById('recentActivity');
-            if (data.activity.length === 0) {
-                activityDiv.innerHTML = '<p class="empty-state">No recent activity</p>';
-            } else {
-                activityDiv.innerHTML = data.activity.map(a => `
-                    <div class="activity-item">
-                        <strong>${escHtml(a.full_name)}</strong> ${escHtml(a.action)}
-                        <br><small>${escHtml(new Date(a.created_at).toLocaleString())}</small>
-                    </div>
-                `).join('');
-            }
-
-            // Display controller status
-            const statusDiv = document.getElementById('controllerStatus');
-            if (data.controllers.length === 0) {
-                statusDiv.innerHTML = '<p class="empty-state">No controllers</p>';
-            } else {
-                statusDiv.innerHTML = data.controllers.map(c => `
-                    <div class="controller-item">
-                        <strong>${escHtml(c.station_name)}</strong>
-                        <br>${escHtml(c.full_name)}
-                        <br><small>Queued: ${Number(c.queued_count).toLocaleString()}</small>
-                    </div>
-                `).join('');
-            }
-        }
-    } catch (error) {
-        console.error('Error loading dashboard:', error);
-    }
-
-    loadServedTrend();
-    loadFuelSnapshot();
 }
 
 function prFillSelects() {
@@ -323,108 +255,6 @@ async function releasePlateRegistry(plate) {
     const d = await (await fetch(API, { method: 'POST', body: fd })).json();
     showNotification((d.success ? ICONS.success : ICONS.error) + ' ' + escHtml(d.message || ''), d.success ? 'success' : 'error');
     if (d.success) { searchPlateRegistry(); loadPlateLog(true); }
-}
-
-function fuelBadge(f) {
-    if (!f || !f.set) return '<span style="opacity:.5">not entered</span>';
-    const n = v => Number(v || 0).toLocaleString(undefined, { maximumFractionDigits: 1 });
-    const cls = { ok: 'fb-ok', low: 'fb-low', short: 'fb-bad', out: 'fb-bad' }[f.status] || 'fb-ok';
-    const txt = { ok: 'OK', low: 'Low', short: 'Short by ' + n(f.short_by) + ' L', out: 'EMPTY' }[f.status] || '';
-    return `<span class="fb ${cls}">${n(f.remaining)} L &middot; ${txt}</span>`;
-}
-function renderLiters(data) {
-    const L = (data.stats && data.stats.liters) || {};
-    const n = v => Number(v || 0).toLocaleString(undefined, { maximumFractionDigits: 1 });
-    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-    set('litToday', n(L.liters) + ' L'); set('litAvg', n(L.avg) + ' L'); set('litQueue', n(L.queue_liters) + ' L');
-    const st = document.getElementById('litStations');
-    if (st) st.innerHTML = (data.controllers || []).length ? '<table class="lit-tbl"><thead><tr><th>Station</th><th>Served</th><th>Est. liters</th><th>Avg / vehicle</th><th>Queue needs</th><th>Fuel left</th></tr></thead><tbody>' +
-        data.controllers.map(c => `<tr><td>${escHtml(c.station_name)}${c.region ? '<br><small style="opacity:.65">' + escHtml(c.region) + '</small>' : ''}</td><td>${n(c.served_today)}</td><td><b>${n(c.est_liters)} L</b></td><td>${n(c.avg_liters)} L</td><td>${n(c.queue_liters)} L</td><td>${fuelBadge(c.fuel)}</td></tr>`).join('') + '</tbody></table>'
-        : '<p class="empty-state">No stations</p>';
-    const ty = document.getElementById('litTypes');
-    if (ty) ty.innerHTML = (L.by_type || []).length ? '<table class="lit-tbl"><thead><tr><th>Vehicle type</th><th>Tank</th><th>Served</th><th>Est. liters</th></tr></thead><tbody>' +
-        L.by_type.map(t => `<tr><td>${escHtml(t.name)}</td><td>${t.tank_liters === null ? '<span style="opacity:.5">not set</span>' : n(t.tank_liters) + ' L'}</td><td>${n(t.served)}</td><td><b>${n(t.liters)} L</b></td></tr>`).join('') + '</tbody></table>'
-        + (L.unknown ? `<p class="lit-hint">${n(L.unknown)} served vehicle(s) have no tank size set and are not counted.</p>` : '')
-        : '<p class="empty-state">No vehicles served yet today</p>';
-}
-
-let servedTrendChart = null;
-async function loadServedTrend() {
-    const wrap = document.getElementById('chartServedTrend').parentElement;
-    try {
-        const response = await fetch(`${API}?action=get_served_trend`);
-        const data = await response.json();
-        if (!data.success || !data.trend || !data.trend.length) {
-            if (servedTrendChart) { servedTrendChart.destroy(); servedTrendChart = null; }
-            wrap.innerHTML = '<p class="empty-state">No served-vehicle data yet</p>';
-            return;
-        }
-        if (!document.getElementById('chartServedTrend')) {
-            wrap.innerHTML = '<canvas id="chartServedTrend"></canvas>';
-        }
-
-        const labels = data.trend.map(r => new Date(r.report_date).toLocaleDateString('en-US', {month:'short', day:'numeric'}));
-        const served = data.trend.map(r => Number(r.served));
-
-        const ctx = document.getElementById('chartServedTrend').getContext('2d');
-        if (servedTrendChart) servedTrendChart.destroy();
-        servedTrendChart = new Chart(ctx, {
-            type: 'line',
-            data: { labels, datasets: [{
-                label: 'Vehicles Served', data: served, fill: true,
-                borderColor: '#E67E22', backgroundColor: 'rgba(230,126,34,.12)',
-                tension: .4, pointRadius: 3, pointBackgroundColor: '#E67E22'
-            }]},
-            options: { responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { labels: { color: '#f5e6c0' } } },
-                scales: {
-                    x: { ticks: { color: '#c9a96e', maxTicksLimit: 8 }, grid: { color: 'rgba(180,130,30,.15)' } },
-                    y: { ticks: { color: '#c9a96e', precision: 0 }, grid: { color: 'rgba(180,130,30,.15)' } }
-                }
-            }
-        });
-    } catch (error) {
-        console.error('Error loading served trend:', error);
-    }
-}
-
-async function loadFuelSnapshot() {
-    try {
-        const response = await fetch(`${API}?action=get_fuel_snapshot`);
-        const data = await response.json();
-        const wrap = document.getElementById('fuelSnapshot');
-        if (!data.success) return;
-
-        if (data.fuel.length === 0) {
-            wrap.innerHTML = '<p class="empty-state">No fuel stock recorded</p>';
-            return;
-        }
-        wrap.innerHTML = data.fuel.map(f => {
-            const stock = Number(f.stock_liters), quota = Number(f.quota_liters);
-            if (quota <= 0) {
-                return `
-                    <div class="fuel-card">
-                        <div class="fuel-card-hdr">
-                            <b>${escHtml(f.fuel_type)}</b>
-                            <span>${stock.toLocaleString()} L -- no quota set</span>
-                        </div>
-                        <div class="fuel-bar"></div>
-                    </div>`;
-            }
-            const pct = Math.min(100, Math.round((stock / quota) * 100));
-            const low = pct < 20;
-            return `
-                <div class="fuel-card">
-                    <div class="fuel-card-hdr">
-                        <b>${escHtml(f.fuel_type)}</b>
-                        <span>${stock.toLocaleString()} / ${quota.toLocaleString()} L</span>
-                    </div>
-                    <div class="fuel-bar"><div class="fuel-bar-fill${low ? ' low' : ''}" style="width:${pct}%"></div></div>
-                </div>`;
-        }).join('');
-    } catch (error) {
-        console.error('Error loading fuel snapshot:', error);
-    }
 }
 
 // ─── CONTROLLERS ────────────────────────────────────────────────────
@@ -1289,6 +1119,15 @@ async function initLitersReport() {
         } catch (e) {}
     }
 }
+/* The fuel words of a station, used by the reports. */
+function fuelBadge(f) {
+    if (!f || !f.set) return '<span style="opacity:.5">not entered</span>';
+    const n = v => Number(v || 0).toLocaleString(undefined, { maximumFractionDigits: 1 });
+    const cls = { ok: 'fb-ok', low: 'fb-low', short: 'fb-bad', out: 'fb-bad' }[f.status] || 'fb-ok';
+    const txt = { ok: 'OK', low: 'Low', short: 'Short by ' + n(f.short_by) + ' L', out: 'EMPTY' }[f.status] || '';
+    return `<span class="fb ${cls}">${n(f.remaining)} L &middot; ${txt}</span>`;
+}
+
 async function loadLitersReport() {
     const box = document.getElementById('litReport');
     const from = document.getElementById('litFrom').value, to = document.getElementById('litTo').value, st = document.getElementById('litStation').value;
