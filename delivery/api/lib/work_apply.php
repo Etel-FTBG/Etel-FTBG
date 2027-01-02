@@ -4,6 +4,7 @@
 // app (its own form), and drivers who want deliveries use lib/driver_courier.php. ASCII only.
 if (!defined('APP_VER')) { http_response_code(403); exit; }
 require_once __DIR__ . '/desk_etelid.php';
+require_once __DIR__ . '/shop_owner.php';
 if (!function_exists('etel_courier_approval_ready')) require_once __DIR__ . '/courier_approval.php';
 if (!function_exists('etel_courier_details_ensure')) require_once __DIR__ . '/courier_details.php';
 if (!function_exists('etel_ensure_courier_vehicle_column')) require_once __DIR__ . '/courier_schema.php';
@@ -26,7 +27,8 @@ function etel_apply_state($pdo, $u) {
         $s = $q->fetchColumn();
         if ($s !== false) $state = $s ? (string) $s : 'approved';
     } catch (Exception $e) { /* no courier table: nothing applied */ }
-    return array('role' => $role, 'state' => $state);
+    $shop = etel_shop_has_job($role) ? etel_shop_status($pdo, $u['id']) : '';
+    return array('role' => $role, 'state' => $state, 'shop' => $shop === '' ? 'none' : ($shop === 'verified' ? 'approved' : $shop));
 }
 
 // $copyPhoto($dataUri, $uid) saves the Etel-ID photo and returns its address ('' when it could not).
@@ -80,8 +82,9 @@ function etel_apply_types() { return array('restaurant', 'cafe', 'fastfood', 'gr
 function etel_apply_business($pdo, $u, $in) {
     $no = function ($msg) { return array('ok' => false, 'message' => $msg); };
     $uid = intval($u['id']);
-    if ($u['role'] === 'service_giver') return $no('You already have a business account.');
-    if ($u['role'] !== 'customer') return $no('This account can not apply. Ask the ETEL office.');
+    $job = etel_shop_has_job($u['role']);   // a courier or driver keeps the job and adds a shop
+    if ($u['role'] === 'service_giver' || ($job && etel_shop_status($pdo, $uid) !== '')) return $no('You already have a business account.');
+    if ($u['role'] !== 'customer' && !$job) return $no('This account can not apply. Ask the ETEL office.');
     $q = $pdo->prepare('SELECT etel_id FROM users WHERE id = ?');
     $q->execute(array($uid));
     $etelId = (string) $q->fetchColumn();
@@ -94,11 +97,13 @@ function etel_apply_business($pdo, $u, $in) {
     etel_apply_business_schema($pdo);
     try {
         $pdo->beginTransaction();
-        $up = $pdo->prepare("UPDATE users SET role = 'service_giver' WHERE id = ? AND role = 'customer'");
-        $up->execute(array($uid));
-        if (!$up->rowCount()) throw new Exception('role changed meanwhile');
+        if (!$job) {
+            $up = $pdo->prepare("UPDATE users SET role = 'service_giver' WHERE id = ? AND role = 'customer'");
+            $up->execute(array($uid));
+            if (!$up->rowCount()) throw new Exception('role changed meanwhile');
+        }
         etel_apply_business_insert($pdo, $uid, $f);
-        etel_desk_mark($pdo, $uid, $etelId);
+        if (!$job) etel_desk_mark($pdo, $uid, $etelId);   // a courier's own desk mark is not given by a shop application
         $pdo->commit();
     } catch (Exception $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();

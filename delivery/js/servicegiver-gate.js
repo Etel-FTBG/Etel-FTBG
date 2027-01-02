@@ -19,7 +19,7 @@
          any page's own gate until now. */
       document.addEventListener('DOMContentLoaded', function () {
         if (typeof requireRole === 'undefined') return; // core.js failed to load - nothing to gate with
-        requireRole(['service_giver']);
+        requireRole(['service_giver', 'courier', 'driver']);   // a courier or driver may own a shop too (js/servicegiver.js checks that they do)
         // requireRole() above lets an admin session through (admin bypasses
         // every role gate by design), so an admin account CAN end up
         // browsing this app - but a real service_giver has no route back

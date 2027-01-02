@@ -1,5 +1,9 @@
         // Auth guard — redirect non-service-giver users
-        if (!requireRole(['service_giver'])) { throw new Error('Access denied'); }
+        if (!requireRole(['service_giver', 'courier', 'driver'])) { throw new Error('Access denied'); }
+        /* A courier or driver may own a shop too; without one they are sent to register it. */
+        if (['courier', 'driver'].indexOf(Auth.getUser().role) >= 0) {
+            api('work_apply_status', {}).then(function (r) { if (r && r.success && r.data.shop === 'none') location.href = 'apply.html?job=business'; });
+        }
 
         // Button/field actions without inline JavaScript (js/etel-actions.js; the allow-list is js/servicegiver-actions.js).
         function _ea(name, args, opts) { return EtelActions.attrs(name, args, opts); }

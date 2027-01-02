@@ -38,12 +38,16 @@ check('photo, Fayda and next of kin come from Etel-ID', $d['id_type'] === 'eteli
 check('it is not vouched: an admin has to approve', !etel_desk_courier_ok($pdo, $u(5), 'courier_accept_order'));
 check('but they can see they are waiting', etel_desk_courier_ok($pdo, $u(5), 'courier_get_profile'));
 check('applying twice is refused', !etel_apply_courier($pdo, $u(5), $ok, $copy)['ok']);
-check('the state says pending', etel_apply_state($pdo, $u(5)) === array('role' => 'courier', 'state' => 'pending'));
+check('the state says pending', etel_apply_state($pdo, $u(5)) === array('role' => 'courier', 'state' => 'pending', 'shop' => 'none'));
 /* ---- a business (service giver) applies ---- */
 $pdo->exec('CREATE TABLE service_givers (id INTEGER PRIMARY KEY, user_id INT, service_giver_code TEXT, business_name TEXT, service_type TEXT, vehicle_type TEXT, zone TEXT, address TEXT, identification_number TEXT, status TEXT, is_online INT, average_rating REAL, total_deliveries INT, completed_deliveries INT, failed_deliveries INT, total_earnings REAL, rating_count INT, created_at TEXT, lat REAL, lng REAL)');
 $pdo->exec("INSERT INTO users (id,name,phone,role,etel_id) VALUES (8,'S','0911000001','customer','ET-1')");
 $biz = array('business_name' => 'Abel Kitchen', 'service_type' => 'restaurant', 'zone' => 'Tabor', 'address' => 'near the lake', 'lat' => '7.05', 'lng' => '38.48');
-check('a courier account can not also be a business', !etel_apply_business($pdo, $u(5), $biz)['ok']);
+$r = etel_apply_business($pdo, $u(5), $biz);
+$sg = $pdo->query('SELECT status FROM service_givers WHERE user_id = 5')->fetchColumn();
+check('a courier can add a shop and stays a courier', $r['ok'] && $u(5)['role'] === 'courier' && $sg === 'pending');
+check('but only one shop', !etel_apply_business($pdo, $u(5), $biz)['ok']);
+check('the apply page sees the courier\'s shop', etel_apply_state($pdo, $u(5))['shop'] === 'pending');
 check('a business name is needed', !etel_apply_business($pdo, $u(8), array('business_name' => ' ') + $biz)['ok']);
 check('a type must be chosen', !etel_apply_business($pdo, $u(8), array('service_type' => 'casino') + $biz)['ok']);
 $f = etel_apply_business_fields(array('address' => '2FWR+W8J, Hawassa, Ethiopia') + $biz + array());

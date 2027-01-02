@@ -241,7 +241,8 @@ function apply(action, body, role, next, send, err) {
   api(action, body).then(function (r) {
     send.disabled = false;
     if (!r || !r.success) { err.textContent = (r && r.message) || T('Could not reach the server. Try again.'); return; }
-    try { var u = Auth.getUser(); u.role = role; localStorage.setItem('etel_user', JSON.stringify(u)); } catch (e) { }
+    /* a courier or driver keeps that role on this phone */
+    try { var u = Auth.getUser(); if (u.role === 'customer') { u.role = role; localStorage.setItem('etel_user', JSON.stringify(u)); } } catch (e) { }
     location.href = next;
   }, function () { send.disabled = false; err.textContent = T('Could not reach the server. Try again.'); });
 }
@@ -272,7 +273,11 @@ function start() {
   api('work_apply_status', {}).then(function (r) {
     if (!r || !r.success) { show(head('Work with ETEL', (r && r.message) || 'Could not reach the server. Try again.')); return; }
     var s = r.data;
-    if (shop && s.role !== 'customer' && s.role !== 'service_giver') otherAccount();
+    var job = s.role === 'courier' || s.role === 'driver';
+    /* a courier or driver can own a shop too */
+    if (shop && job && s.shop === 'none') businessForm();
+    else if (shop && job) done(s.shop === 'approved' ? 'You have a business' : 'Waiting for approval', s.shop === 'approved' ? '' : 'Meanwhile add your papers, menu and hours in the business app.', 'servicegiver.html', 'Open ETEL Business');
+    else if (shop && s.role !== 'customer' && s.role !== 'service_giver') otherAccount();
     else if (s.role === 'courier') done(s.state === 'pending' ? 'Waiting for approval' : 'You are a courier', s.state === 'pending' ? 'Add anything still missing in the Courier app.' : '', 'courier/', 'Open ETEL Courier');
     else if (s.role === 'driver') done('You are a driver', 'For deliveries, ask inside the Driver app.', 'driver/', 'Open ETEL Driver');
     else if (s.role === 'service_giver') done(s.state === 'approved' ? 'You have a business' : 'Waiting for approval', s.state === 'approved' ? '' : 'Meanwhile add your papers, menu and hours in the business app.', 'servicegiver.html', 'Open ETEL Business');
