@@ -1,7 +1,7 @@
 <?php
 /* Password reset through the ETEL office (includes/class-etelid-reset-office.php). Run: php EtelId/tests/reset_office_unit.php
  * Runs the real public reset actions and the admin actions against an in-memory SQLite copy of the password-reset table. */
-define('ABSPATH', '/');
+define('ABSPATH', '/'); define('DAY_IN_SECONDS', 86400);
 $bad = 0;
 function t($c, $m) { global $bad; echo ($c ? 'ok   ' : 'FAIL ') . $m . "\n"; if (!$c) $bad++; }
 $root = dirname(__FILE__) . '/..';
@@ -10,6 +10,8 @@ function wp_send_json_success($d = null) { throw new Sent(true, $d); }
 function wp_send_json_error($d = null) { throw new Sent(false, $d); }
 function add_action() {} function check_ajax_referer() { return true; } function wp_unslash($v) { return $v; }
 function sanitize_text_field($v) { return trim((string) $v); } function sanitize_key($v) { return preg_replace('/[^a-z0-9_]/', '', strtolower((string) $v)); }
+function get_option($k, $d = false) { return isset($GLOBALS['opt'][$k]) ? $GLOBALS['opt'][$k] : $d; } function update_option($k, $v) { $GLOBALS['opt'][$k] = $v; }
+function wp_rand($a, $b) { return random_int($a, $b); }
 function absint($v) { return abs((int) $v); } function get_transient() { return false; } function set_transient() {} function delete_transient() {}
 
 class FakeDb {
@@ -74,4 +76,16 @@ foreach (array(3 => 'staff', 9 => 'site admin') as $who => $label) {
     call('EtelID_Reset_Office', 'dismiss', array('id' => $w[0]['id']));
 }
 t(count(waiting()) === 0, 'Close removes a request');
+/* the owner's switches */
+$GLOBALS['opt'] = array(); $GLOBALS['sms'] = 0;
+t(!EtelID_Reset_Office::is_on('sms') && EtelID_Reset_Office::is_on('email') && EtelID_Reset_Office::is_on('office'), 'SMS starts off, the others on');
+call('EtelID_Reset_Office', 'ways_save', array('on' => 'telegram,office'));
+$before = EtelID_Mailer::$sent; $r = call('EtelID_Password_Reset', 'request_code', array('identifier' => '0911000002', 'channel' => 'email'));
+t(EtelID_Mailer::$sent === $before && strpos($r->data['message'], 'sent via') === false, 'a way that is off sends nothing and does not say it was sent');
+$u = call('EtelID_Password_Reset', 'request_code', array('identifier' => '0999999999', 'channel' => 'email'));
+t($u->data === $r->data, 'and the answer is the same as for an unknown number');
+t(!call('EtelID_Reset_Office', 'ways_save', array('on' => ''))->ok, 'at least one way stays on');
+call('EtelID_Reset_Office', 'ways_save', array('on' => 'email,telegram'));
+call('EtelID_Password_Reset', 'request_code', array('identifier' => '0911000002', 'channel' => 'office'));
+t(count(waiting()) === 0, 'office off: no request is made');
 exit($bad ? 1 : 0);

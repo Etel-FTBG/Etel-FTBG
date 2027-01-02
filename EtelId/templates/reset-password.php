@@ -14,7 +14,9 @@ $org_site = EtelID_Labels::site( get_option( 'etelid_org_website', 'etel.et' ) )
 $nonce    = wp_create_nonce( 'etelid_public' );
 $ajax     = admin_url( 'admin-ajax.php' );
 $login    = home_url( '/login/' );
-$rp_sms_on = class_exists( 'EtelID_Phone_Verify' ) && in_array( 'sms', EtelID_Phone_Verify::channels(), true );
+/* the ways the owner switched on (console > Password reset) */
+$rp_on = function ( $way ) { return ! class_exists( 'EtelID_Reset_Office' ) || EtelID_Reset_Office::is_on( $way ); };
+$rp_sms_on = $rp_on( 'sms' ) && class_exists( 'EtelID_Phone_Verify' ) && in_array( 'sms', EtelID_Phone_Verify::channels(), true );
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,7 +51,7 @@ $rp_sms_on = class_exists( 'EtelID_Phone_Verify' ) && in_array( 'sms', EtelID_Ph
 
     <section id="rp-step-1">
       <h2 class="eid-rp-h">Verify it is you</h2>
-      <p class="eid-rp-hint">We send a 6-digit code to your email or Telegram if you linked either. Otherwise we send it to your phone by SMS.</p>
+      <p class="eid-rp-hint">We send a 6-digit code to your email or Telegram if you linked either. <?php echo $rp_sms_on ? 'Otherwise we send it to your phone by SMS.' : 'If you linked neither, choose the ETEL office.'; ?></p>
       <div class="eid-af-field">
         <label class="eid-af-label" for="rp-identifier">Phone or Etel-ID <span class="req">*</span></label>
         <input type="text" class="eid-af-input no-icon" id="rp-identifier" placeholder="+251 9XX XXX XXX or EG-2026-00001" autocomplete="username">
@@ -57,12 +59,12 @@ $rp_sms_on = class_exists( 'EtelID_Phone_Verify' ) && in_array( 'sms', EtelID_Ph
       <fieldset class="eid-rp-channels" id="rp-channels">
         <legend class="eid-af-label">Send my code by</legend>
         <label class="eid-rp-ch on"><input type="radio" name="rp-channel" value="auto" checked><?php echo EtelID_UI::icon( 'check' ); ?><span>Any available</span></label>
-        <label class="eid-rp-ch"><input type="radio" name="rp-channel" value="email"><?php echo EtelID_UI::icon( 'mail' ); ?><span>Email</span></label>
-        <label class="eid-rp-ch"><input type="radio" name="rp-channel" value="telegram"><?php echo EtelID_UI::icon( 'message' ); ?><span>Telegram</span></label>
+        <label class="eid-rp-ch<?php echo $rp_on( 'email' ) ? '' : ' off'; ?>"><input type="radio" name="rp-channel" value="email"<?php echo $rp_on( 'email' ) ? '' : ' disabled'; ?>><?php echo EtelID_UI::icon( 'mail' ); ?><span>Email</span><?php echo $rp_on( 'email' ) ? '' : '<em>Off for now</em>'; ?></label>
+        <label class="eid-rp-ch<?php echo $rp_on( 'telegram' ) ? '' : ' off'; ?>"><input type="radio" name="rp-channel" value="telegram"<?php echo $rp_on( 'telegram' ) ? '' : ' disabled'; ?>><?php echo EtelID_UI::icon( 'message' ); ?><span>Telegram</span><?php echo $rp_on( 'telegram' ) ? '' : '<em>Off for now</em>'; ?></label>
         <label class="eid-rp-ch off"><input type="radio" name="rp-channel" value="whatsapp" disabled><?php echo EtelID_UI::icon( 'phone' ); ?><span>WhatsApp</span><em>Coming soon</em></label>
         <label class="eid-rp-ch wide<?php echo $rp_sms_on ? '' : ' off'; ?>"><input type="radio" name="rp-channel" value="sms"<?php echo $rp_sms_on ? '' : ' disabled'; ?>><?php echo EtelID_UI::icon( 'phone' ); ?><span>SMS to my phone</span><?php echo $rp_sms_on ? '' : '<em>Coming soon</em>'; ?></label>
-        <label class="eid-rp-ch wide"><input type="radio" name="rp-channel" value="office"><?php echo EtelID_UI::icon( 'phone' ); ?><span>ETEL office calls me with the code</span></label>
-        <p class="eid-af-help">"Any available" tries email first, then Telegram, then SMS to your phone. Pick one if you prefer it.</p>
+        <label class="eid-rp-ch wide<?php echo $rp_on( 'office' ) ? '' : ' off'; ?>"><input type="radio" name="rp-channel" value="office"<?php echo $rp_on( 'office' ) ? '' : ' disabled'; ?>><?php echo EtelID_UI::icon( 'phone' ); ?><span>ETEL office calls me with the code</span></label>
+        <p class="eid-af-help">"Any available" tries <?php echo $rp_sms_on ? 'email first, then Telegram, then SMS to your phone' : 'email first, then Telegram'; ?>. Pick one if you prefer it.</p>
       </fieldset>
       <button type="button" class="eid-auth-submit" id="rp-send-btn"><?php echo EtelID_UI::icon( 'right' ); ?><span id="rp-send-txt">Send reset code</span></button>
       <p class="eid-auth-switch"><button type="button" class="eid-rp-resend" id="rp-have-btn">I already have a code</button></p>
