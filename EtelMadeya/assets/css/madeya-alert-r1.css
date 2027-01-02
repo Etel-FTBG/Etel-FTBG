@@ -1,0 +1,8 @@
+/* Etel-Madeya driver page: the "3 cars left" card. */
+.al-card>b{display:block;margin-bottom:10px;font-size:16px}
+.al-card .m-btn{width:100%;margin:0 0 8px;min-height:48px}
+.al-card small{display:block;font-size:13px;color:var(--m-t2)}
+.al-on{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-weight:700;color:var(--m-ok)}
+.al-on button{min-width:64px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--m-s2);color:var(--m-t);font-family:var(--m-font);font-size:14px;font-weight:700;cursor:pointer}
+.al-msg{margin:8px 0 0;font-weight:700;font-size:14px;color:var(--m-gt)}
+#accInstall[hidden],#accInstallIos[hidden]{display:none!important}

@@ -290,6 +290,7 @@
     <script src="../assets/js/admin-overview-r1.js?v=1"></script>
     <script src="../assets/js/admin-sso.js?v=2"></script>
     <script src="../assets/js/admin-station-r2.js?v=2"></script>
+    <script src="../assets/js/admin-alerts-r1.js?v=1"></script>
 <script src="/delivery/js/etel-langs.js?v=13" data-walk-am="1" defer></script>
 </body>
 </html>

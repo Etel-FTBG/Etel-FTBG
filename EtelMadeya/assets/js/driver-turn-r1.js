@@ -118,6 +118,7 @@
       '<button type="button" class="m-card t-all" id="queueToggle" aria-expanded="' + queueOpen + '"><b>' + tr('all') + '</b>' + (v.queue_type === 'normal' ? '<span>' + tr('cars', v.queued) + '</span>' : '') + '</button>' +
       '<div id="activeQueueSection"></div>';
     wire();
+    if (window.madAlert) window.madAlert(v, box().querySelector('.vehicle-info'));
     document.getElementById('queueToggle').onclick = function () { queueOpen = !queueOpen; this.setAttribute('aria-expanded', queueOpen); if (queueOpen) loadList(); else { list = null; document.getElementById('activeQueueSection').innerHTML = ''; } };
     if (queueOpen && list) drawList();
   }
