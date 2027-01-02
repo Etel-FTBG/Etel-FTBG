@@ -271,7 +271,20 @@ VIEWS.password = function () {
   picker('password');
   VIEW.insertAdjacentHTML('afterbegin', '<div class="ec-card"><h2>📞 Waiting for a code from the office</h2><div class="desc">Call the number shown here, check it is the person, then read them the code. Never give a code to another number.</div><div id="rq-code"></div><div id="rq-list"><div class="ec-loading">Loading…</div></div></div>');
   loadRequests();
+  if (C.super) loadWays();
 };
+function loadWays() {
+  api('etelid_panel_reset_ways').then(function (r) {
+    if (!r.success || !$('rq-list')) return;
+    VIEW.insertAdjacentHTML('afterbegin', '<div class="ec-card" id="rw-card"><h2>&#9881; Ways to get a code</h2><div class="desc">Untick a way to switch it off on the reset page.</div>' +
+      r.data.ways.map(function (w) { return '<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-way="' + esc(w.key) + '"' + (w.on ? ' checked' : '') + '> ' + esc(w.label) + '</label>'; }).join('') +
+      '<button class="btn btn-primary btn-sm" id="rw-save">Save</button></div>');
+    $('rw-save').addEventListener('click', function () {
+      var on = Array.prototype.filter.call(document.querySelectorAll('[data-way]'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-way'); });
+      api('etelid_panel_reset_ways_save', { on: on.join(',') }).then(function (x) { toast(x.success ? x.data.message : err(x), !x.success); });
+    });
+  });
+}
 function resetCount(n) {
   var a = document.querySelector('#ec-nav a[data-view="password"]'); if (!a) return;
   var b = a.querySelector('.ec-count'); if (!b) { b = document.createElement('b'); b.className = 'ec-count'; a.appendChild(b); }

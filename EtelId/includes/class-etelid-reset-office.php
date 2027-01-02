@@ -17,10 +17,42 @@ class EtelID_Reset_Office {
     const CODE_MINUTES = 30;
 
     public static function init() {
-        foreach ( array( 'etelid_panel_reset_requests' => 'requests', 'etelid_panel_reset_code' => 'make_code', 'etelid_panel_reset_dismiss' => 'dismiss' ) as $action => $method ) {
+        foreach ( array( 'etelid_panel_reset_requests' => 'requests', 'etelid_panel_reset_code' => 'make_code', 'etelid_panel_reset_dismiss' => 'dismiss',
+                'etelid_panel_reset_ways' => 'ways', 'etelid_panel_reset_ways_save' => 'ways_save' ) as $action => $method ) {
             add_action( 'wp_ajax_' . $action, array( __CLASS__, $method ) );
             add_action( 'wp_ajax_nopriv_' . $action, array( __CLASS__, $method ) ); /* Etel-ID staff are not WordPress users; guard() is the gate */
         }
+    }
+
+    /* The ways to get a code that the owner can switch. SMS starts OFF until the provider is ready. */
+    public static function all_ways() {
+        return array( 'email' => 'Email', 'telegram' => 'Telegram', 'sms' => 'SMS to the phone', 'office' => 'ETEL office calls' );
+    }
+
+    public static function off_ways() {
+        $off = get_option( 'etelid_reset_ways_off', array( 'sms' ) );
+        return is_array( $off ) ? $off : array( 'sms' );
+    }
+
+    public static function is_on( $way ) {
+        return ! in_array( $way, self::off_ways(), true );
+    }
+
+    public static function ways() {
+        self::guard();
+        $out = array();
+        foreach ( self::all_ways() as $key => $label ) $out[] = array( 'key' => $key, 'label' => $label, 'on' => self::is_on( $key ) );
+        wp_send_json_success( array( 'ways' => $out ) );
+    }
+
+    public static function ways_save() {
+        $admin = self::guard();
+        $on = isset( $_POST['on'] ) ? array_map( 'sanitize_key', explode( ',', (string) wp_unslash( $_POST['on'] ) ) ) : array();
+        $off = array_values( array_diff( array_keys( self::all_ways() ), $on ) );
+        if ( count( $off ) === count( self::all_ways() ) ) wp_send_json_error( array( 'message' => 'Keep at least one way on, or nobody can reset a password.' ) );
+        update_option( 'etelid_reset_ways_off', $off );
+        EtelID_DB::log( $admin->id, $admin->etel_id, 'updated', 'Password reset ways switched off: ' . ( $off ? implode( ', ', $off ) : 'none' ) );
+        wp_send_json_success( array( 'message' => 'Saved.' ) );
     }
 
     /* The one answer of the public reset page, whether or not the account exists. */

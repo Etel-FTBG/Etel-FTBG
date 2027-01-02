@@ -80,8 +80,10 @@ class EtelID_Password_Reset {
             $channel_choice = 'auto';
         }
         $generic_ok = array(
-            'message' => 'If that account exists, a reset code has been sent to the email on file.',
+            'message' => 'If a code can be sent to this account, it is on its way. If nothing arrives in a few minutes, go back and choose the ETEL office.',
         );
+        /* A way the owner switched off is not used, whatever the page sent. */
+        if ( 'office' === $channel_choice && ! EtelID_Reset_Office::is_on( 'office' ) ) $channel_choice = 'auto';
         /* "ETEL office": one answer for everybody, so it says nothing about whether the account exists. */
         if ( 'office' === $channel_choice ) $generic_ok = array( 'message' => EtelID_Reset_Office::message() );
         if ( ! $identifier ) wp_send_json_success( $generic_ok );
@@ -148,10 +150,10 @@ class EtelID_Password_Reset {
          * cascade: try email, then Telegram, then WhatsApp, then SMS,
          * stopping at the first success - this is also what still runs
          * for any request that doesn't specify a channel at all. */
-        $try_email    = ( $channel_choice === 'auto' || $channel_choice === 'email' );
-        $try_telegram = ( $channel_choice === 'auto' || $channel_choice === 'telegram' );
+        $try_email    = ( $channel_choice === 'auto' || $channel_choice === 'email' ) && EtelID_Reset_Office::is_on( 'email' );
+        $try_telegram = ( $channel_choice === 'auto' || $channel_choice === 'telegram' ) && EtelID_Reset_Office::is_on( 'telegram' );
         $try_whatsapp = ( $channel_choice === 'auto' || $channel_choice === 'whatsapp' );
-        $try_sms      = ( $channel_choice === 'auto' || $channel_choice === 'sms' );
+        $try_sms      = ( $channel_choice === 'auto' || $channel_choice === 'sms' ) && EtelID_Reset_Office::is_on( 'sms' );
 
         if ( $try_email && ! empty( $member->email ) ) {
             $sent_email = (bool) EtelID_Mailer::send_reset_code( $member, $code );
@@ -172,11 +174,11 @@ class EtelID_Password_Reset {
         if ( ! empty( $member->phone ) ) {
             if ( $channel_choice === 'whatsapp' ) {
                 $sent_whatsapp = self::send_via_whatsapp( $member, $code );
-            } elseif ( $channel_choice === 'sms' ) {
+            } elseif ( $channel_choice === 'sms' && $try_sms ) {
                 $sent_sms = self::send_via_sms( $member, $code );
             } elseif ( $channel_choice === 'auto' && ! $sent_email && ! $sent_telegram ) {
                 $sent_whatsapp = self::send_via_whatsapp( $member, $code );
-                if ( ! $sent_whatsapp ) {
+                if ( ! $sent_whatsapp && $try_sms ) {
                     $sent_sms = self::send_via_sms( $member, $code );
                 }
             }
@@ -205,9 +207,11 @@ class EtelID_Password_Reset {
         // channel is configured for this member, they simply won't
         // receive anything, but we still don't reveal that here.
 
+        /* Nothing sent must not read as "sent": it gets the same words as an unknown account. */
+        if ( ! ( $sent_email || $sent_telegram || $sent_whatsapp || $sent_sms ) ) wp_send_json_success( $generic_ok );
         wp_send_json_success( array(
             'message'       => 'If that account exists, a reset code has been sent via '
-                . ( $sent_email ? 'email' : ( $sent_telegram ? 'Telegram' : ( $sent_whatsapp ? 'WhatsApp' : ( $sent_sms ? 'SMS' : 'email' ) ) ) ) . '.',
+                . ( $sent_email ? 'email' : ( $sent_telegram ? 'Telegram' : ( $sent_whatsapp ? 'WhatsApp' : 'SMS' ) ) ) . '.',
             'sent_telegram' => $sent_telegram,
             'sent_whatsapp' => $sent_whatsapp,
             'sent_sms'      => $sent_sms,
