@@ -1,6 +1,7 @@
 import React from 'react';
-import { Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +12,7 @@ import { SITE_ORIGIN } from '../hub/apps';
 import { Soon } from '../hub/soon';
 import { tap } from '../utils/haptics';
 import LightStatusIcons from './LightStatusIcons';
+import { Rise, Stars, SunAndLake, useBreath, useStill } from './SoonScene';
 
 // The app's Coming Soon screen, the same look and words as the website's (EtelGroup/js/etel-soon-ui.js). Shown to someone signed out
 // while the website's switch is ON. Members still sign in; anyone can get an Etel-ID; drivers, couriers and shops can register.
@@ -24,27 +26,42 @@ export default function ComingSoon({ soon, onSignIn, refreshing, onRefresh }: { 
   const { lang, toggle } = useLanguage();
   const open = (url: string, title: string) => navigation.navigate('WebApp', { appKey: 'id', url, title });
   const message = (lang === 'am' && soon.am) || soon.en;
+  const still = useStill();
+  const float = useBreath(5000, still);
+  const pulse = useBreath(2200, still, 1800);
 
   return (
     <View style={styles.root}>
+      <LinearGradient colors={['#050E27', '#0A1D4D', '#1B3F86', '#0D2355', '#040B1F']} locations={[0, 0.3, 0.52, 0.62, 1]} style={StyleSheet.absoluteFill} />
       <LightStatusIcons />
       <ScrollView
         contentContainerStyle={[styles.page, { paddingTop: Math.max(insets.top, 24) + 16, paddingBottom: insets.bottom + 24 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={GOLD} colors={[GOLD]} />}>
-        <Image source={require('../../assets/etel-master.png')} style={styles.coin} accessibilityLabel="ETEL" />
-        <Text style={styles.am}><Text style={styles.gold}>በቅርብ ቀን</Text> በሀዋሳ</Text>
-        <Text style={styles.en}><Text style={styles.gold}>Coming soon</Text> to Hawassa</Text>
-        {message ? <Text style={styles.message}>{message}</Text> : null}
+        <Stars still={still} />
+        <Rise delay={0} still={still}>
+          <Animated.View style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }}>
+            <Image source={require('../../assets/etel-master.png')} style={styles.coin} accessibilityLabel="ETEL" />
+          </Animated.View>
+        </Rise>
+        <Rise delay={350} still={still}>
+          <Text style={styles.am}><Text style={styles.gold}>በቅርብ ቀን</Text> በሀዋሳ</Text>
+        </Rise>
+        <Rise delay={600} still={still}>
+          <Text style={styles.en}><Text style={styles.gold}>Coming soon</Text> to Hawassa</Text>
+        </Rise>
+        <Rise delay={850} still={still}>
+          {message ? <Text style={styles.message}>{message}</Text> : null}
+        </Rise>
 
-        <View style={styles.horizon}>
-          <View style={styles.sun} />
-        </View>
-        <View style={styles.line} />
+        <SunAndLake still={still} />
 
+        <Rise delay={1200} still={still}>
         <Text style={styles.gifts}>Bigger things, gifts and benefits are coming.</Text>
-        <Pressable style={[styles.btn, styles.main]} accessibilityRole="button" onPress={() => open(JOIN_URL, 'Create an Etel-ID')}>
-          <Text style={styles.mainText}>Create an Etel-ID</Text>
-        </Pressable>
+        <Animated.View style={{ transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] }) }] }}>
+          <Pressable style={[styles.btn, styles.main]} accessibilityRole="button" onPress={() => open(JOIN_URL, 'Create an Etel-ID')}>
+            <Text style={styles.mainText}>Create an Etel-ID</Text>
+          </Pressable>
+        </Animated.View>
         <Pressable style={[styles.btn, styles.ghost]} accessibilityRole="button" onPress={() => open(SITE_ORIGIN + '/apply.html?source=app', 'Work with ETEL')}>
           <Text style={styles.ghostText}>Driver, Courier or Business: register</Text>
         </Pressable>
@@ -64,6 +81,7 @@ export default function ComingSoon({ soon, onSignIn, refreshing, onRefresh }: { 
             <Text style={styles.linkText}>EN / አማ</Text>
           </Pressable>
         </View>
+        </Rise>
       </ScrollView>
     </View>
   );
@@ -77,9 +95,6 @@ const styles = StyleSheet.create({
   en: { color: '#FFFFFF', fontSize: 26, lineHeight: 38, textAlign: 'center', fontFamily: font.bold },
   gold: { color: GOLD },
   message: { color: '#C9D3EC', fontSize: 15, lineHeight: 23, textAlign: 'center', marginTop: 6, fontFamily: font.regular },
-  horizon: { height: 66, overflow: 'hidden', alignItems: 'center', marginTop: 14 },
-  sun: { width: 132, height: 132, borderRadius: 66, backgroundColor: GOLD },
-  line: { height: 2, backgroundColor: 'rgba(246,194,43,0.55)', marginHorizontal: -20, marginBottom: 16 },
   gifts: { color: '#FFFFFF', fontSize: 17, lineHeight: 26, textAlign: 'center', marginBottom: 14, fontFamily: font.bold },
   btn: { minHeight: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, marginBottom: 10 },
   main: { backgroundColor: GOLD },

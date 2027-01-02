@@ -19,7 +19,7 @@ async function open(b, { url = '/delivery/customer.html', status, lang, noui, fo
   });
   await p.goto('http://soon.test' + url);
   await p.waitForTimeout(500);
-  const box = await p.evaluate(() => { const e = document.getElementById('etel-soon'); return e ? { text: e.innerText, sun: !!e.querySelector('.es-sun'), calls: [].map.call(e.querySelectorAll('a.es-call'), a => a.getAttribute('href')).join(' '), am: ((e.querySelector('h1 [lang=am]') || {}).textContent || ''), title: (e.querySelector('h1') || {}).textContent || '', img: !!e.querySelector('img'), join: [].map.call(e.querySelectorAll('a[href="/EtelId/apply/"], a[href="/delivery/apply.html"]'), a => a.getAttribute('href')).join(' '), link: (e.querySelector('a[href^="/EtelId/login"]') || { getAttribute: () => '' }).getAttribute('href'), cover: getComputedStyle(e).position } : null; });
+  const box = await p.evaluate(() => { const e = document.getElementById('etel-soon'); return e ? { text: e.innerText, sun: !!e.querySelector('.es-sun'), calls: [].map.call(e.querySelectorAll('a.es-call'), a => a.getAttribute('href')).join(' '), am: ((e.querySelector('h1 [lang=am]') || {}).textContent || ''), title: (e.querySelector('h1') || {}).textContent || '', img: !!e.querySelector('img'), apk: (e.querySelector('a.es-dl') || { getAttribute: () => '' }).getAttribute('href'), join: [].map.call(e.querySelectorAll('a[href="/EtelId/apply/"], a[href="/delivery/apply.html"]'), a => a.getAttribute('href')).join(' '), link: (e.querySelector('a[href^="/EtelId/login"]') || { getAttribute: () => '' }).getAttribute('href'), cover: getComputedStyle(e).position } : null; });
   await ctx.close();
   return { box, asked, errs };
 }
@@ -33,6 +33,7 @@ async function open(b, { url = '/delivery/customer.html', status, lang, noui, fo
   t('sunrise screen: title in English and Amharic, emblem and sun', r.box && /Coming soon to Hawassa/.test(r.box.title) && /\u1260\u1245\u122D\u1265 \u1240\u1295/.test(r.box.am) && r.box.img && r.box.sun, JSON.stringify(r.box));
   t('drivers and couriers can call both support phones', r.box && r.box.calls === 'tel:+251961159999 tel:+251989184444', r.box && r.box.calls);
   t('everyone can get an Etel-ID, workers can register, and the gifts message is there', r.box && r.box.join === '/EtelId/apply/ /delivery/apply.html' && /gifts and benefits are coming/.test(r.box.text), r.box && r.box.join);
+  t('a big "One app, all services" card downloads the ETEL app', r.box && /One app, all services/.test(r.box.text) && r.box.apk === '/delivery/apk/%E1%8A%A2E_Etel.apk', r.box && r.box.apk);
   t('the screen file is ASCII only', !/[^\x00-\x7F]/.test(UI));
   for (const [w, h] of [[360, 640], [390, 844], [844, 390], [1440, 900]]) {
     const pg = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
