@@ -144,10 +144,10 @@ export default function HubScreen({ navigation }: Props) {
     else navigation.navigate('WebApp', { appKey: a.key });
   }
 
-  // A "Become ..." card: the registration form, shown inside the app.
+  // A "Become ..." card: the registration form, shown inside the app. The person can move between jobs on that page, so the bar names the page.
   function openJoin(a: HubApp) {
     tap();
-    navigation.navigate('WebApp', { appKey: 'customer', url: a.url, title: a.title });
+    navigation.navigate('WebApp', { appKey: 'customer', url: a.url, title: 'Work with ETEL' });
   }
 
   const byKey = (key: string) => HUB_APPS.find((a) => a.key === key);
