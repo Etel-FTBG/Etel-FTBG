@@ -57,6 +57,7 @@ AM['I have an Etel-ID: sign in'] = 'Etel-ID አለኝ፦ ግባ';
 AM['Already registered? Sign in'] = 'ተመዝግበዋል? ይግቡ';
 AM['We got your registration. ETEL will check it. Meanwhile add your papers, menu and hours.'] = 'ምዝገባዎ ደርሶናል። ETEL ይመረምረዋል። እስከዚያ ሰነዶችዎን፣ ሜኑዎን እና ሰዓትዎን ያስገቡ።';
 AM['Registered. The owner signs in with this phone number and password.'] = 'ተመዝግቧል። ባለቤቱ በዚህ ስልክ ቁጥር እና የይለፍ ቃል ይገባል።';
+AM['Pin on the map'] = 'በካርታ ላይ ያለ ምልክት';
 AM['No pin yet.'] = 'ገና ምልክት አልተደረገም።';
 AM['Search or drop a pin on the map'] = 'በካርታው ላይ ይፈልጉ ወይም ምልክት ያድርጉ';
 AM['Change the pin'] = 'ምልክቱን ይቀይሩ';
@@ -130,6 +131,8 @@ function placeBox(onChange) {
   var pick = el('button', { type: 'button', 'class': 'pick', id: 'wa-map', text: '📍 ' + T('Search or drop a pin on the map') });
   var gps = el('button', { type: 'button', 'class': 'plain', id: 'wa-pin', text: '📡 ' + T('Use my location') });
   function set(p) {
+    /* Google's map code ("2FWR+W8J, Hawassa") means nothing to a courier or the admin: it is left out, the pin keeps the exact spot */
+    p.address = String(p.address || '').replace(/^[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3},?\s*/i, '') || T('Pin on the map');
     at = p; text.textContent = p.address; text.className = 'where ok'; pick.textContent = '📍 ' + T('Change the pin');
     loadMaps().then(function (ok) {
       if (!ok) return;
