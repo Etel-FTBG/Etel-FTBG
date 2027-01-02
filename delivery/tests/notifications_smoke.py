@@ -170,6 +170,19 @@ check("bad keys are ignored", st == 200 and r["data"]["marked"] == 0 and q("SELE
 st, r = call("admin_notifications_mark", {}, saf)
 check("a mark with nothing to mark is a 400", st == 400, (st, r))
 
+# ---- new requests (they ring on the Admin page) ----
+etel_test_db.run_sql("DELETE FROM orders WHERE order_code='SMKNEW1'; DELETE FROM rides WHERE pickup_address='smoke-notif from'; DELETE FROM fa_agents WHERE venue_name='smoke-notif venue'")
+etel_test_db.run_sql("INSERT INTO orders (order_code, customer_id, from_zone, to_zone, status, fare_total, placed_at) VALUES ('SMKNEW1', %s, 'a', 'b', 'pending', 240, NOW())" % uid)
+etel_test_db.run_sql("INSERT INTO rides (passenger_id, status, pickup_address, dropoff_address, created_at) VALUES (%s, 'searching', 'smoke-notif from', 'x', DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 HOUR))" % uid)
+etel_test_db.run_sql("INSERT INTO fa_agents (user_id, full_name, venue_name, status, created_at) VALUES (999901, 'Smoke Agent', 'smoke-notif venue', 'pending', NOW())")
+st, d8 = feed(boss)
+kinds = set(i["key"].split(":")[0] for i in d8["items"])
+check("a new order, ride request and agent application are listed", {"order", "ride", "agentapp"} <= kinds, sorted(kinds))
+st, d9 = feed(saf)
+k9 = set(i["key"].split(":")[0] for i in d9["items"])
+check("Safety role (rides, no orders): sees the ride request, not the order or the agent", "ride" in k9 and not (k9 & {"order", "agentapp"}), sorted(k9))
+etel_test_db.run_sql("DELETE FROM orders WHERE order_code='SMKNEW1'; DELETE FROM rides WHERE pickup_address='smoke-notif from'; DELETE FROM fa_agents WHERE venue_name='smoke-notif venue'")
+
 # ---- solved SOS leaves the list ----
 etel_test_db.run_sql("UPDATE sos_alerts SET status='resolved', resolved_at=NOW() WHERE message='smoke-notif sos'")
 st, d7 = feed(boss)
