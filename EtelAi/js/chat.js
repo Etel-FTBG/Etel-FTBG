@@ -66,7 +66,7 @@
     // A place is asked for when the words are about going or buying, or used if already allowed.
     var aboutTrip = RIDE.test(text);
     if (aboutTrip || (UI.session.signedIn && await allowedAlready())) await askPlace();
-    var body = { message: text, project: 'etel-ai', lang: window.isAm ? 'am' : 'en', cards: 1 };
+    var body = { message: text, project: window.ETEL_FROM || 'etel-ai', lang: window.isAm ? 'am' : 'en', cards: 1 };
     if (UI.session.signedIn) body.conversation_id = state.conv;
     else body.history = state.lines.slice(-10);
     if (state.place) { body.pickup_lat = state.place.lat; body.pickup_lng = state.place.lng; }

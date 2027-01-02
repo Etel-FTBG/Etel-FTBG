@@ -64,3 +64,7 @@ html body #etel-lang-btn.fl{display:none !important}
   .right h2{font-size:18px;margin-bottom:10px}
   .bar .logo,.bar .title b,#history{display:none}
 }
+/* inside another app: one column, and room for the close button */
+html.embed .bar .logo{display:none}
+html.embed .bar .title b{white-space:nowrap}
+html.embed .bar .title{min-width:0}html.embed .bar .title small{white-space:normal;overflow:visible;line-height:1.25}html.embed .bar{gap:6px}

@@ -44,3 +44,13 @@ Options -Indexes
 <Files "error_log">
     Require all denied
 </Files>
+
+# The small helper inside other Etel pages shows index.html in a frame on the same site.
+# Allow same-site framing for that one file even if the server sends a stricter header.
+<IfModule mod_headers.c>
+    <FilesMatch "^index\.html$">
+        Header always unset X-Frame-Options
+        Header always set X-Frame-Options "SAMEORIGIN"
+        Header always edit* Content-Security-Policy "frame-ancestors [^;]+" "frame-ancestors 'self'"
+    </FilesMatch>
+</IfModule>

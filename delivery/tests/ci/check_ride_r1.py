@@ -27,7 +27,7 @@ for n, t in (('ride-frame.css', css), ('ride-frame.js', js)):
 need(not re.search(r'gradient\(|glow|purple', css), 'ride-frame.css: no gradient, glow or purple')
 need(not re.search(r'#(F6C22B|D4AF37|E5C76B|B88A10)', css, re.I), 'ride-frame.css: no gold in the frame (gold is for the one main button and money)')
 need(not re.search(r'Sora|Syne|JetBrains|Cormorant', css), 'ride-frame.css: Outfit + Noto Sans Ethiopic only')
-for f, v in (('ride-frame.css', '?v=2'), ('ride-frame.js', '?v=1'), ('ride-r0.css', '?v=2')):
+for f, v in (('ride-frame.css', '?v=2'), ('ride-frame.js', '?v=1'), ('ride-r0.css', '?v=3')):
     need(f + v in idx, 'ride/index.html: %s must be %s' % (f, v))
 m = re.search(r"CACHE_NAME\s*=\s*'etel-v(\d+)'", sw)
 need(m and int(m.group(1)) >= 390, 'sw.js CACHE_NAME must be etel-v390 or newer')

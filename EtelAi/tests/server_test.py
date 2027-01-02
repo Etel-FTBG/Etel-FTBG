@@ -453,6 +453,17 @@ def t_new_pages(app, p):
     check('no outside fonts, libraries or AI companies in the pages', bad == [], bad)
     for f in ('index.html', 'admin.html', 'customer.html', 'login.html'):
         check('old address still there: ' + f, os.path.exists(os.path.join(AI, f)))
+    w = read('etel-ai-widget.js')
+    check('the helper is ASCII or Amharic only: no emoji', not re.search('[\U0001F000-\U0001FAFF\u2700-\u27BF]', w))
+    check('the helper holds no chat code and makes no call of its own', not re.search(r'fetch\(|XMLHttpRequest|chat\.php|auth\.php', w))
+    check('the helper stays Coming Soon', 'const COMING_SOON = true;' in w)
+    old = []
+    for f in ('EtelGebeya/_layout.php', 'EtelGebeya/app/Views/_layouts/public.php', 'EtelGebeya/app/Views/customer/_layout.php', 'delivery/index.html',
+              'EtelGroup/index.html', 'EtelId/includes/class-etelid-auto-inject.php', 'delivery/js/ride-r0.js', 'EtelMadeya/index.php'):
+        with open(os.path.join(os.path.dirname(AI), f), encoding='utf-8', errors='replace') as h:
+            if 'EtelAi/etel-ai-widget.js?v=3' not in h.read():
+                old.append(f)
+    check('every page that has the helper loads the new one', old == [], old)
 
 
 def cards():
