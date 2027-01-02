@@ -31,7 +31,7 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
     window.google = { maps: {
       Map: function (box) { const h = {}; box.style.background = '#dde6d5'; this.getCenter = () => ({ lat: () => 7.0512, lng: () => 38.485 }); this.addListener = (n, f) => { h[n] = f; }; this.setZoom = this.panTo = this.setCenter = this.setOptions = this.setMapTypeId = () => {}; },
       Marker: function () { this.setPosition = () => {}; }, ControlPosition: {},
-      Geocoder: function () { this.geocode = (q, cb) => cb([{ types: [], formatted_address: 'Tabor Road, Hawassa' }], 'OK'); } } };
+      Geocoder: function () { this.geocode = (q, cb) => cb([{ types: [], formatted_address: '2FWR+W8J, Tabor Road, Hawassa' }], 'OK'); } } };
     window.__waMaps();` }));
   const errors = []; pg.on('pageerror', (e) => errors.push(e.message));
   await pg.goto(base);
@@ -43,41 +43,38 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
   await pg.click('#lang');
   t((await pg.textContent('h1')) === 'Sell your food and goods on ETEL', 'English again');
   await pg.click('.hero >> text=Register your business');
-  await pg.waitForSelector('#wa-pw2');
-  t(await pg.isVisible('#wa-name') && await pg.isVisible('#wa-biz'), 'signed out: the self-register form opens');
-  await pg.click('#wa-send');
-  t((await pg.textContent('.err')) === 'Enter your name.', 'an empty form says what is missing');
-  await pg.fill('#wa-name', 'Abebe'); await pg.fill('#wa-phone', '0911000111'); await pg.fill('#wa-pw', 'longpassword'); await pg.fill('#wa-pw2', 'longpassword');
-  await pg.fill('#wa-biz', 'Abebe Cafe'); await pg.click('.types [data-type=cafe]');
-  await pg.click('#wa-send');
-  t((await pg.textContent('.err')) === 'Drop a pin on the map.', 'no pin: it asks for one');
-  t(await pg.locator('select').count() === 0, 'no area list');
-  t((await pg.textContent('#wa-count')) === '2 / 3', 'the progress shows two of three');
-  await pg.click('#wa-map');
-  await pg.waitForSelector('#epp-ok:not([disabled])');
-  await pg.click('#epp-ok');
-  t((await pg.textContent('#wa-where')) === 'Tabor Road, Hawassa' && (await pg.textContent('#wa-count')) === '3 / 3', 'the map pin fills the location');
+  await pg.waitForSelector('#wa-create');
+  t((await pg.getAttribute('#wa-create', 'href')) === '/EtelId/apply/' && await pg.isVisible('#wa-signin'), 'signed out: create an Etel-ID or sign in');
+  t(await pg.locator('#wa-biz, #wa-pw, #wa-send').count() === 0, 'no form before the Etel-ID');
   if (process.env.SHOT_FORM) await pg.screenshot({ path: process.env.SHOT_FORM, fullPage: true });
-  await pg.click('#wa-send');
-  await pg.waitForSelector('text=Waiting for approval');
-  t(await pg.evaluate(() => localStorage.getItem('etel_token') === 'new-token'), 'registered: signed in and waiting for approval');
-  /* an admin who is signed in can register a shop and stays signed in as admin */
+  /* an admin who is signed in is told to sign out */
   await pg.evaluate(() => { localStorage.setItem('etel_token', 'admin-token'); localStorage.setItem('etel_user', JSON.stringify({ id: 2, role: 'admin' })); });
   role = 'admin';
   await pg.goto(base + 'apply.html?job=business');
-  await pg.waitForSelector('#wa-pw2');
-  t(true, 'signed in as admin: the self-register form, not "can not apply"');
+  await pg.waitForSelector('#wa-out');
+  await pg.click('#wa-out');
+  await pg.waitForSelector('#wa-create');
+  t(true, 'signed in as admin: sign out, then the Etel-ID step');
   role = 'customer';
-  /* after the sign-in the customer page returns to apply.html WITHOUT ?job=business */
   /* a person with an Etel-ID: the form offers the sign-in, and brings them back to the shop form */
   await pg.evaluate(() => { localStorage.removeItem('etel_token'); localStorage.removeItem('etel_user'); });
   await pg.goto(base + 'apply.html?job=business');
-  await pg.click('#wa-etelid');
+  await pg.click('#wa-signin');
   await pg.waitForURL('**/login.html');
   await pg.evaluate(() => { localStorage.setItem('etel_token', 'x'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, role: 'customer' })); });
   await pg.goto(base + 'apply.html');
   await pg.waitForSelector('#wa-biz', { timeout: 5000 }).catch(() => {});
   t(await pg.isVisible('#wa-biz'), 'signed in: the business form opens');
+  await pg.click('#wa-send');
+  t((await pg.textContent('.err')) === 'Enter the business name.', 'an empty form says what is missing');
+  await pg.fill('#wa-biz', 'Abebe Cafe'); await pg.click('.types [data-type=cafe]');
+  await pg.click('#wa-send');
+  t((await pg.textContent('.err')) === 'Drop a pin on the map.', 'no pin: it asks for one');
+  t(await pg.locator('select').count() === 0 && await pg.locator('#wa-pw').count() === 0, 'no area list, no password');
+  await pg.click('#wa-map');
+  await pg.waitForSelector('#epp-ok:not([disabled])');
+  await pg.click('#epp-ok');
+  t((await pg.textContent('#wa-where')) === 'Tabor Road, Hawassa' && (await pg.textContent('#wa-count')) === '2 / 2', 'the map pin fills the location');
   await pg.goto(base + 'apply.html');
   await pg.waitForSelector('#wa-courier');
   t(!(await pg.isVisible('#wa-biz')), 'a later plain visit shows the choice again');

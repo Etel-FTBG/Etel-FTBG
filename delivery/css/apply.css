@@ -38,6 +38,8 @@ body.dark-theme .wa .brand b{color:var(--gold)}
 .wa .gold{display:block;width:100%;min-height:54px;padding:15px;border:0;border-radius:14px;background:var(--gold);color:var(--goldink);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
 .wa .gold:disabled{opacity:.6}
 .wa .back{display:inline-block;background:none;border:0;color:var(--blue);font:inherit;padding:6px 0;margin:0 0 10px;cursor:pointer;text-decoration:underline}
+.wa .how{margin:0 0 18px;padding-left:22px;color:var(--ink)}
+.wa .how li{margin:0 0 8px}
 .wa .links{display:flex;flex-direction:column;align-items:center;margin-top:8px}
 .wa .err{color:var(--red);min-height:22px;margin:10px 0 0;font-weight:600}
 .wa button:focus-visible,.wa a:focus-visible,.wa select:focus-visible,.wa input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
