@@ -31,7 +31,7 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
     window.google = { maps: {
       Map: function (box) { const h = {}; box.style.background = '#dde6d5'; this.getCenter = () => ({ lat: () => 7.0512, lng: () => 38.485 }); this.addListener = (n, f) => { h[n] = f; }; this.setZoom = this.panTo = this.setCenter = this.setOptions = this.setMapTypeId = () => {}; },
       Marker: function () { this.setPosition = () => {}; }, ControlPosition: {},
-      Geocoder: function () { this.geocode = (q, cb) => cb([{ types: [], formatted_address: 'Tabor Road, Hawassa' }], 'OK'); } } };
+      Geocoder: function () { this.geocode = (q, cb) => cb([{ types: [], formatted_address: '2FWR+W8J, Tabor Road, Hawassa' }], 'OK'); } } };
     window.__waMaps();` }));
   const errors = []; pg.on('pageerror', (e) => errors.push(e.message));
   await pg.goto(base);

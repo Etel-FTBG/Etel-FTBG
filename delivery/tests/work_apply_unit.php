@@ -46,6 +46,9 @@ $biz = array('business_name' => 'Abel Kitchen', 'service_type' => 'restaurant', 
 check('a courier account can not also be a business', !etel_apply_business($pdo, $u(5), $biz)['ok']);
 check('a business name is needed', !etel_apply_business($pdo, $u(8), array('business_name' => ' ') + $biz)['ok']);
 check('a type must be chosen', !etel_apply_business($pdo, $u(8), array('service_type' => 'casino') + $biz)['ok']);
+$f = etel_apply_business_fields(array('address' => '2FWR+W8J, Hawassa, Ethiopia') + $biz + array());
+$g = etel_apply_business_fields(array('zone' => '', 'address' => 'Near the bank, 2FWR+W8J, Hawassa') + $biz);
+check('the map code is left out of the address and the area', $f['address'] === 'Hawassa, Ethiopia' && $g['address'] === 'Near the bank, Hawassa' && $g['zone'] === 'Near the bank');
 check('a pin on the map is needed', !etel_apply_business($pdo, $u(8), array('lat' => '', 'lng' => '') + $biz)['ok']);
 $r = etel_apply_business($pdo, $u(8), $biz);
 $g = $pdo->query('SELECT * FROM service_givers WHERE user_id=8')->fetch(PDO::FETCH_ASSOC);

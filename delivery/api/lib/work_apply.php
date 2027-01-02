@@ -122,7 +122,8 @@ function etel_apply_business_fields($in) {
     $lat = isset($in['lat']) && is_numeric($in['lat']) ? floatval($in['lat']) : null;
     $lng = isset($in['lng']) && is_numeric($in['lng']) ? floatval($in['lng']) : null;
     if ($lat === null || $lng === null || abs($lat) > 90 || abs($lng) > 180) return $no('Drop a pin on the map.');
-    $address = $t('address', 200);
+    // Google's map code ("2FWR+W8J, Hawassa") is not an address or an area
+    $address = preg_replace('/(^|, )[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3},? ?/i', '$1', $t('address', 200));
     $parts = explode(',', $address);
     $first = trim($parts[0]);
     $zone = $t('zone', 60);   // an older page still sends it
