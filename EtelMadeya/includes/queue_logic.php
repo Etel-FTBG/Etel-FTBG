@@ -81,7 +81,7 @@ function madeyaServedTodayConflict($plate, $vehicleTypeId) {
  * what the original inline 'register' action used to send for each
  * case, so behavior for the manual endpoint is unchanged.
  */
-function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverName, $driverPhone, $confirmPlate = '', $staff = null) {
+function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverName, $driverPhone, $confirmPlate = '', $staff = null, $checkOnly = false) {
     if ($closed = madeyaDayClosed($controllerId)) return madeyaDayClosedResult($closed);
     $plate = madeyaPlateClean($plate);
     if ($plate === '' || !$vehicleTypeId) {
@@ -188,6 +188,11 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
             return madeyaNeedsConfirmResult([['plate' => $plate, 'others' => $others]]);
         }
 
+        if ($checkOnly) {   // "Add a car" asks first: every rule above was used, nothing is added
+            db()->commit();
+            return madeyaCanFuelResult($controllerId, $plate);
+        }
+
         $maxPos = db()->fetchOne(
             "SELECT COALESCE(MAX(position), 0) as max_pos FROM queue
              WHERE controller_id = ? AND vehicle_type_id = ? AND status = 'queued'",
@@ -242,6 +247,14 @@ function madeyaRegisterVehicle($controllerId, $vehicleTypeId, $plate, $driverNam
         db()->rollback();
         throw $e;
     }
+}
+
+/** The answer before saving: this car can be added. The place it would get, and the last day it got fuel. */
+function madeyaCanFuelResult($controllerId, $plate) {
+    $n = db()->fetchOne("SELECT COUNT(*) AS n FROM queue WHERE controller_id = ? AND status = 'queued' AND queue_type = 'normal'", [$controllerId]);
+    $forms = madeyaPlateForms($plate);
+    $last = db()->fetchOne("SELECT MAX(report_date) AS d FROM report WHERE plate_number IN (" . implode(',', array_fill(0, count($forms), '?')) . ")", $forms);
+    return ['success' => true, 'code' => 'CAN_FUEL', 'plate' => $plate, 'new_place' => (int)$n['n'] + 1, 'last_date' => $last ? $last['d'] : null, 'http_code' => 200];
 }
 
 /**

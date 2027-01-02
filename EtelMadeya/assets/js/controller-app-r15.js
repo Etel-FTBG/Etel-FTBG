@@ -154,114 +154,13 @@ async function loadVehicleTypes() {
 function initRegisterForm() {
     if (window._regInit) return;
     window._regInit = true;
-    plateCatButtons('regCats', 'mad_reg_cat', updateRegSummary);
-    plateRegButtons('regRegs', 'mad_reg_reg', updateRegSummary);
     plateCatButtons('vipCats', 'mad_vip_cat');
     plateRegButtons('vipRegs', 'mad_vip_reg');
     plateCatButtons('bulkCats', 'mad_bulk_cat');
     plateRegButtons('bulkRegs', 'mad_bulk_reg');
     plateCatButtons('impCats', 'mad_imp_cat');
     plateRegButtons('impRegs', 'mad_imp_reg');
-    plateNumeric(document.getElementById('regPlate'), function () { updateRegParityHint(); updateRegSummary(); });
     plateNumeric(document.getElementById('vipPlate'));
-}
-
-function renderVtypeGrid() {
-    initRegisterForm();
-    const grid = document.getElementById('vtypeGrid');
-    if (!grid) return;
-    if (!vehicleTypes.length) {
-        grid.innerHTML = '<div style="grid-column:1/-1;color:var(--mt);font-size:12px;">No vehicle types configured.</div>';
-        return;
-    }
-    // .allowed comes from get_vehicle_types when a controller is logged
-    // in (undefined = not restricted, treat as allowed) - types this
-    // station isn't assigned today are shown greyed-out rather than
-    // hidden, so the controller can see what's unavailable and why.
-    grid.innerHTML = vehicleTypes.map(t => {
-        const allowed = t.allowed !== false;
-        const cls = 'vt-btn' + (allowed ? '' : ' disabled-type');
-        const click = allowed ? `onclick="selectVehicleType(${t.id}, this)"` : '';
-        const title = allowed ? '' : 'title="Not served at this station today"';
-        return `
-        <button type="button" class="${cls}" data-id="${t.id}" data-name="${escHtml(t.name || '')}" ${click} ${title}>
-            <span class="vt-ic">${vehPic(t.icon, t.name, 64)}</span>
-            <span class="vt-name">${escHtml(t.name || '')}</span>
-            ${t.name_am ? `<span class="vt-am">${escHtml(t.name_am)}</span>` : ''}
-            <span class="vt-lim">${Number(t.cooldown_days) === 0 ? 'No day limit' : (Number(t.cooldown_days) > 1 ? 'Fuel every ' + Number(t.cooldown_days) + ' days' : 'Fuel once a day')}</span>
-            ${allowed ? '' : '<span class="vt-na">Not served today</span>'}
-        </button>
-    `;
-    }).join('');
-    const ruleEl = document.getElementById('regRule');
-    if (ruleEl) {
-        const r = (currentController && currentController.odd_even_rule) || 'all';
-        ruleEl.textContent = r === 'odd' ? 'Odd plates today' : (r === 'even' ? 'Even plates today' : 'All plates');
-    }
-    // Auto-select the first ALLOWED type so registration starts on a
-    // usable type rather than one that will just get rejected server-side.
-    if (!selectedVehicleTypeId) {
-        const firstAllowed = vehicleTypes.find(t => t.allowed !== false);
-        if (firstAllowed) {
-            selectVehicleType(firstAllowed.id, grid.querySelector(`.vt-btn[data-id="${firstAllowed.id}"]`));
-        }
-    }
-}
-
-function selectVehicleType(id, btn) {
-    selectedVehicleTypeId = id;
-    document.querySelectorAll('#vtypeGrid .vt-btn').forEach(b => b.classList.remove('sel'));
-    if (btn) btn.classList.add('sel');
-    updateRegSummary();
-}
-
-function updateRegSummary() {
-    const el = document.getElementById('regSummary');
-    if (!el) return;
-    const digits = plateDigits(document.getElementById('regPlate').value);
-    const cat = plateCatSelected('regCats');
-    const reg = plateRegSelected('regRegs');
-    const t = vehicleTypes.find(x => x.id == selectedVehicleTypeId);
-    if (!digits || !cat || !reg || !t) { el.innerHTML = '<span class="rg-sum-empty">Choose category and region, enter the plate number and pick a vehicle type</span>'; return; }
-    const par = platePartyFromString(digits);
-    el.innerHTML = '<span class="rg-sum-pic">' + vehPic(t.icon, t.name, 38) + '</span><span class="rg-sum-t"><b>' + plateHtml(plateBuild(cat, reg, digits)) +
-        '</b><small>' + escHtml(plateCatName(cat)) + ' &middot; ' + escHtml(t.name || '') + (par ? ' &middot; ' + (par === 'odd' ? 'Odd' : 'Even') + ' plate' : '') + '</small></span><span class="rg-sum-ok">Ready</span>';
-}
-
-function clearRegForm() {
-    ['regPlate', 'regDriverName', 'regDriverPhone'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
-    updateRegParityHint();
-    updateRegSummary();
-    const fb = document.getElementById('mcFb'); if (fb) fb.className = 'mc-fb';
-}
-
-// Client-side mirror of the server's isOddPlate() - last digit odd/even.
-// Purely a UX hint; the server re-checks this on submit regardless.
-function platePartyFromString(plate) {
-    const m = String(plate || '').match(/(\d)(?!.*\d)/);
-    if (!m) return null;
-    return (parseInt(m[1], 10) % 2 !== 0) ? 'odd' : 'even';
-}
-
-function updateRegParityHint() {
-    const hintEl = document.getElementById('regParHint');
-    if (!hintEl) return;
-
-    const rule = (currentController && currentController.odd_even_rule) || 'all';
-    const plate = document.getElementById('regPlate').value;
-    const parity = platePartyFromString(plate);
-
-    if (rule === 'all' || !plate || parity === null) {
-        hintEl.innerHTML = '&nbsp;';
-        return;
-    }
-    const needLabel = rule === 'odd' ? 'Odd' : 'Even';
-    const plateLabel = parity === 'odd' ? 'Odd' : 'Even';
-    if (parity === rule) {
-        hintEl.innerHTML = `<b style="color:var(--gn)">${plateLabel} plate</b> - accepted today (${needLabel} only)`;
-    } else {
-        hintEl.innerHTML = `<b style="color:var(--rd)">${plateLabel} plate</b> - this station only accepts ${needLabel} plates today`;
-    }
 }
 
 function populateVehicleTypeSelects() {

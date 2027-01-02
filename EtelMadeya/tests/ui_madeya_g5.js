@@ -91,9 +91,10 @@ const base = () => new Promise((ok, no) => { php.stdout.once('data', d => ok(Str
       await pg.click('.st-tabs [data-tab="now"]'); await idle();
       t(N + ': VIP cars are pointed out, the order stays', (await pg.locator('.st-link').count()) === 1 && (await next()).includes(p(3)));
       await pg.click('#addCarBtn'); await pg.waitForSelector('#vtypeGrid button', { state: 'visible' });
-      await pg.click('#regCats .pcat[data-c="2"]'); await pg.click('#regRegs .preg[data-c="SD"]'); await pg.fill('#regPlate', String(60000 + n));
+      await pg.click('#regCats .pcat[data-c="2"]'); await pg.click('#regRegs .preg[data-c="SD"]'); await pg.fill('#regPlate', String(60000 + n)); await pg.click('#vtypeGrid button[data-id="3"]');   // G6: the type is tapped, never guessed
       await pg.click('#mcRegBtn'); await pg.waitForFunction(() => /Registered/.test(document.getElementById('mcFbMsg').textContent));
       t(N + ': Add a car still works', (await where('2-SD-' + (60000 + n))) === 'normal'); await fit('add', false);
+      await pg.click('#tab-register .st-back button');   // G6: Add a car has its own bottom bar
       await pg.click('.st-tabs [data-tab="fuel"]'); await pg.waitForSelector('#fuelCard #fcStatus'); t(N + ': Fuel tab', await pg.isVisible('#dayCard')); await fit('fuel', false);
       await pg.click('.st-tabs [data-tab="report"]'); await pg.waitForFunction(x => document.getElementById('reportTableBody').textContent.includes(x), p(0).slice(-5)).catch(() => {}); t(N + ': Reports tab', (await txt('#reportTableBody')).includes(p(0).slice(-5))); t(N + ': the tab in use is marked', (await pg.locator('.st-tabs .mc-tab.active').count()) === 1 && (await pg.getAttribute('.st-tabs .mc-tab.active', 'data-tab')) === 'report'); await fit('report', false);
       await pg.click('.st-tabs [data-tab="now"]'); await idle();
