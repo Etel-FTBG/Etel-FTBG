@@ -36,8 +36,8 @@ t('battery still says what to choose', /Don't optimise/.test(short.battery || ''
 const card = rd('src/components/SignInCard.tsx'); const out = rd('src/components/SignedOutHome.tsx'); const join = rd('src/components/JoinCard.tsx');
 t('same call, code step included', /hubSignIn\(identifier\.trim\(\), password, needCode \? code\.trim\(\) : undefined\)/.test(card) && /authenticator\|2fa\|verification code/.test(card));
 t('same three boxes', /value=\{identifier\}/.test(card) && /value=\{password\}/.test(card) && /value=\{code\}/.test(card));
-t('forgot password and create still open inside the app', (card.match(/navigate\('WebApp', \{ appKey: 'id'/g) || []).length === 1 && /navigate\('WebApp', \{ appKey: 'id'/.test(join) && /<JoinCard \/>\s*<SignInCard \/>/.test(out));
-t('first screen: register for work goes to the website form, which asks for the Etel-ID first', /\/delivery\/apply\.html\?source=app/.test(join));
+t('forgot password and create still open inside the app', (card.match(/navigate\('WebApp', \{ appKey: 'id'/g) || []).length === 1 && /navigate\('WebApp', \{ appKey: 'id'/.test(join) && /<JoinCard \/>\}\s*<SignInCard \/>/.test(out));
+t('first screen: register for work goes to the website form, which asks for the Etel-ID first', /SITE_ORIGIN \+ '\/apply\.html\?source=app'/.test(join));
 for (const s of ['One account for every ETEL app', 'Sign in with Etel-ID', 'Phone, Etel Code, Etel-ID, FIN or card number', 'Password', 'Authenticator code', 'Forgot password?', 'Sign in', 'Create an Etel-ID', 'Secured by Etel-ID', 'Help', 'Enter your Etel-ID and password.', 'Sign in to write to ETEL support.']) {
   t('on screen: ' + s, (card + join + out + rd('src/screens/HelpScreen.tsx')).includes(s));
   t('Amharic: ' + s, am(s) !== s);

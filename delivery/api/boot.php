@@ -832,7 +832,7 @@ $ETEL_THROTTLED_ACTIONS = array(
     'order_chat_send' => array(60, 300), 'customer_reorder_items' => array(20, 600),
     'schedule_order' => array(20, 600), 'initiate_telebirr_payment' => array(15, 600),
     'etel_code_whois' => array(40, 600),
-    'confirm_bank_payment' => array(15, 600), 'rate_order' => array(30, 600),
+    'confirm_bank_payment' => array(15, 600), 'customer_receipt_check' => array(15, 600), 'rate_order' => array(30, 600),
     // Field Agents: brute-forcing referral codes and mass-applying are both capped per IP / per user.
     'fa_ref_lookup' => array(40, 600), 'fa_claim_ref' => array(20, 3600), 'fa_agent_apply' => array(6, 3600),
     'fa_agent_book_ride' => array(30, 3600), 'fa_agent_quote' => array(120, 3600), 'fa_partner_save' => array(200, 3600), 'vehicle_photos_save' => array(40, 3600), 'fa_partner_check' => array(600, 3600), 'fa_partner_submit' => array(30, 3600),
@@ -2101,7 +2101,10 @@ switch ($action) {
     case 'admin_drivers_page': case 'admin_driver_extra': case 'admin_driver_remind':
         require __DIR__ . '/controllers/AdminDriversPageController.php';
         break;
-    case 'admin_payments_page': case 'admin_payment_reject': case 'admin_payment_part_paid':
+    case 'customer_receipt_check':
+        require __DIR__ . '/controllers/CustomerReceiptController.php';
+        break;
+    case 'admin_payments_page': case 'admin_receipt_check': case 'admin_payment_reject': case 'admin_payment_part_paid':
         require __DIR__ . '/controllers/AdminPaymentsPageController.php';
         break;
     case 'admin_broadcast_preview': case 'admin_broadcast_send': case 'admin_broadcast_list':

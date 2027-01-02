@@ -25,7 +25,7 @@ OUT_BASE = os.path.join(root, 'EtelId', 'data', 'am-base.json')
 SHARED = os.path.join(root, 'tools', 'i18n', 'strings.tsv')
 EXTRA = os.path.join(root, 'tools', 'i18n', 'etelid_strings.tsv')
 
-SOON = "(function(){try{var s=document.createElement('script');s.src='/EtelGroup/js/etel-soon.js?v=3';document.head.appendChild(s)}catch(e){}})();\n"
+SOON = "(function(){try{var s=document.createElement('script');s.src='/EtelGroup/js/etel-soon.js?v=5';document.head.appendChild(s)}catch(e){}})();\n"
 DICT_OLD = "s.src = base + 'i18n/' + cur + '.js?v=13'; s.async = true;"
 DICT_NEW = ("s.src = base + 'i18n/' + cur + '.js' + ((/\\?[^#]*$/.exec(mySrc) || [''])[0]); s.async = true;   /* Etel-ID: the dictionary has the version of this script's own address */\n"
             "    /* Etel-ID: the admin's corrections (data-fix on this script tag) load AFTER the Amharic dictionary and the page waits for them, so the corrected word is the first one shown */\n"

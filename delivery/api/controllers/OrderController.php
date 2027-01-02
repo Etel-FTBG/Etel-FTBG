@@ -2050,6 +2050,9 @@ case 'admin_confirm_telebirr_payment': {
         if ($decision === 'confirm') {
             $mp_problem = etel_mp_problem(etel_mp_order($pdo, $row['order_id']), $row['amount']);
             if ($mp_problem !== '') fail($mp_problem . '. Reject this payment or ask the customer to pay the rest.', strpos($mp_problem, 'already') !== false ? 409 : 400);
+            require_once __DIR__ . '/../lib/receipt_check.php';
+            $rc_dup = etel_rc_used_before($pdo, 'telebirr', $payment_id);
+            if ($rc_dup) fail('This receipt was already used for order ' . $rc_dup['order_code'] . '. Reject this payment.', 409);
         }
 
         $pdo->beginTransaction();
@@ -2088,6 +2091,9 @@ case 'confirm_bank_payment': {
     $bank         = isset($body['bank']) ? trim($body['bank']) : '';
     $amount       = isset($body['amount']) ? floatval($body['amount']) : 0;
     $reference_no = isset($body['reference_no']) ? trim($body['reference_no']) : '';
+    // A customer may paste the whole SMS: keep only the receipt link in it.
+    if (preg_match('~https?://[^\s]+~i', $reference_no, $m)) $reference_no = rtrim($m[0], '.,;)');
+    if (strlen($reference_no) > 100) fail('That is too long. Paste only the receipt link or the reference number.', 400);
     if (!$order_id) fail('order_id is required', 400);
     if (!in_array($bank, array('abysinia','cbe'), true)) fail("bank must be 'abysinia' or 'cbe'", 400);
     if ($amount <= 0) fail('amount must be positive', 400);
@@ -2170,6 +2176,9 @@ case 'admin_confirm_bank_payment': {
         if ($decision === 'confirm') {
             $mp_problem = etel_mp_problem(etel_mp_order($pdo, $row['order_id']), $row['amount']);
             if ($mp_problem !== '') fail($mp_problem . '. Reject this payment or ask the customer to pay the rest.', strpos($mp_problem, 'already') !== false ? 409 : 400);
+            require_once __DIR__ . '/../lib/receipt_check.php';
+            $rc_dup = etel_rc_used_before($pdo, 'bank', $payment_id);
+            if ($rc_dup) fail('This receipt was already used for order ' . $rc_dup['order_code'] . '. Reject this payment.', 409);
             $mp_dup = etel_mp_ref_used($pdo, $row['reference_no'], $payment_id, array('verified'));
             if ($mp_dup) fail('This reference was already used for another payment (order ' . intval($mp_dup['order_id']) . '). Reject this payment.', 409);
         }
