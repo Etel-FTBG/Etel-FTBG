@@ -10,7 +10,7 @@ import { addEtelHost, hostOf, navDecision, onlyOnEtel, trustMessageFrom } from '
 addEtelHost(hostOf(SITE_ORIGIN + '/'));
 import { BRIDGE_JS, FIT_JS, pageScaleJs, prefsJs } from '../hub/webBridge';
 import { PAGE_SCALE, usePageSize } from '../hub/pageSize';
-import { getSession, sessionJs, subscribeSession } from '../hub/session';
+import { getSession, idViewSessionJs, sessionJs, subscribeSession } from '../hub/session';
 import { patchPage, primaryAppFor, registerHandle, resetHost, hostReload, hostRun, useWebHost, warmApp, knownApp } from '../hub/webHost';
 import BrandLoader from './BrandLoader';
 import { Alert, Text } from '../i18n';
@@ -124,7 +124,7 @@ function Page({ appKey, url, active, top, bottom, loading, failed }: { appKey: s
         source={signIn && source ? source : { uri: url || app.url }}
         style={[styles.web, { backgroundColor: p.bg }]}
         // The sign-in, settings and the message bridge are added only on ETEL's own site (onlyOnEtel checks inside the page).
-        injectedJavaScriptBeforeContentLoaded={pageScaleJs(PAGE_SCALE[pageSize]) + onlyOnEtel((app.syncPrefs ? sessionJs(getSession()) + (appKey === 'admin' ? seedJs(adminSeed()) : '') + prefsJs(lang, p.mode) : '') + (isLowData() ? 'window.ETEL_LOW_DATA=true;' : '') + (appKey === 'driver' && appGps.isOn() ? 'window.ETEL_APP_GPS=true;' : '') + BRIDGE_JS)}
+        injectedJavaScriptBeforeContentLoaded={pageScaleJs(PAGE_SCALE[pageSize]) + onlyOnEtel((app.syncPrefs ? sessionJs(getSession()) + (appKey === 'admin' ? seedJs(adminSeed()) : '') + prefsJs(lang, p.mode) : appKey === 'id' ? idViewSessionJs(getSession()) : '') + (isLowData() ? 'window.ETEL_LOW_DATA=true;' : '') + (appKey === 'driver' && appGps.isOn() ? 'window.ETEL_APP_GPS=true;' : '') + BRIDGE_JS)}
         injectedJavaScript={FIT_JS}
         onMessage={(e: WebViewMessageEvent) => onBridgeMessage(e, appKey)}
         onNavigationStateChange={(s: { canGoBack: boolean }) => patchPage(appKey, { canGoBack: s.canGoBack })}
