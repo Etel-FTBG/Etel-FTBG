@@ -107,9 +107,9 @@ export default function CourierHomeScreen({ navigation }: Props) {
   }, [session, navigation]);
 
   useEffect(() => {
-    if (data.profileFresh && data.activeChecked && data.hasActiveOrder) openWeb(true);
+    if (data.profileFresh && data.activeChecked && data.hasActiveOrder) navigation.replace('CourierDelivery');
     else if (data.profileFresh && data.profile && data.profile.approval_status !== 'approved') openWeb(true);
-  }, [data.profileFresh, data.activeChecked, data.hasActiveOrder, data.profile, openWeb]);
+  }, [data.profileFresh, data.activeChecked, data.hasActiveOrder, data.profile, openWeb, navigation]);
 
   const online = data.profile?.status === 'online' || data.profile?.status === 'busy';
   const jobs = useMemo(() => filterCourierJobs(data.jobs, filter), [data.jobs, filter]);
@@ -163,7 +163,7 @@ export default function CourierHomeScreen({ navigation }: Props) {
     try {
       await acceptCourierJobOnce(id);
       success();
-      openWeb(true);
+      navigation.replace('CourierDelivery');
     } catch (error) {
       setAcceptError(error instanceof Error ? error.message : t('Could not accept this job'));
     } finally {

@@ -40,12 +40,13 @@ function vehicleImage(type: string | null | undefined): ImageSourcePropType | nu
   return null;
 }
 
-export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, target }: {
+export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, target, pins }: {
   place: CourierPoint | null;
   vehicleType: string | null | undefined;
   hexes: Hex[];
   hexSize: number;
   target: { at: { lat: number; lng: number }; n: number } | null;
+  pins?: { key: string; at: { lat: number; lng: number }; title: string; color: string }[];
 }) {
   const { p, mode } = useTheme();
   const { t } = useLanguage();
@@ -130,6 +131,7 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
             const look = hexLook(h.heat);
             return <Polygon key={h.q + ':' + h.r} coordinates={hexCorners(h.q, h.r, hexSize)} fillColor={look.fill} strokeColor={look.line} strokeWidth={look.width} />;
           }) : null}
+          {ready ? pins?.map((pin) => <Marker key={pin.key} coordinate={point(pin.at)} title={pin.title} pinColor={pin.color} />) : null}
           {ready && current && vehicle ? (
             <Marker coordinate={point(current)} anchor={{ x: 0.5, y: 0.5 }} flat tracksViewChanges={!vehicleDrawn}>
               <View style={styles.vehicle}>

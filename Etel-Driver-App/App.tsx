@@ -30,6 +30,7 @@ import HubScreen from './src/screens/HubScreen';
 import WebAppScreen from './src/screens/WebAppScreen';
 import DriverHomeScreen from './src/screens/DriverHomeScreen';
 import CourierHomeScreen from './src/screens/CourierHomeScreen';
+import CourierDeliveryScreen from './src/screens/CourierDeliveryScreen';
 import PhoneReadyScreen from './src/screens/PhoneReadyScreen';
 import { navRef } from './src/navigation/navRef';
 import { listenForAlertTaps } from './src/notifications/alertTap';
@@ -95,6 +96,7 @@ function RootNavigator() {
           <>
             <Stack.Screen name="DriverHome" component={DriverHomeScreen} />
             <Stack.Screen name="CourierHome" component={CourierHomeScreen} />
+            <Stack.Screen name="CourierDelivery" component={CourierDeliveryScreen} />
             <Stack.Screen name="PhoneReady" component={PhoneReadyScreen} />
             <Stack.Screen name="Devices" component={DevicesScreen} />
             <Stack.Screen name="Support" component={SupportScreen} />

@@ -3,6 +3,7 @@ export type RootStackParamList = {
   WebApp: { appKey: string; url?: string; title?: string; skipSetup?: boolean; page?: string }; // url + title: one ETEL page (Forgot password, Privacy ...) instead of the app's first page
   DriverHome: { open?: 'trip' | 'ride'; ride?: number } | undefined; // the native Driver (src/driver); open = go on to the trip or the new ride (ride = its id)
   CourierHome: undefined;
+  CourierDelivery: undefined;
   PhoneReady: undefined;
   Login: undefined;
   MainTabs: undefined;
