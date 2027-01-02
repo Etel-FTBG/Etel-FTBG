@@ -249,7 +249,8 @@ $messages[] = array('role' => 'user', 'content' => etelai_scrub($message, $membe
 // ---- Ask ----
 $toolsForThisCall = null;
 $toolExtra = array();
-if ($member) {
+// Only the app can show cards. The small helper inside other pages gets no company tools yet.
+if ($member && !empty($body['cards'])) {
     $toolsForThisCall = etelai_agent_tools();
     $toolExtra = array(
         'pickup_lat' => isset($body['pickup_lat']) ? floatval($body['pickup_lat']) : null,
@@ -292,6 +293,7 @@ if ($member) {
 
 ok(array(
     'reply'           => $reply,
+    'cards'           => isset($GLOBALS['etelai_cards']) ? array_values($GLOBALS['etelai_cards']) : array(),
     'member_name'     => $member ? $member['full_name'] : null,
     'companies'       => $member ? $member['companies'] : array(),
     'provider'        => $activeProvider['name'],

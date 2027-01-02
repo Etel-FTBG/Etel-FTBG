@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ETEL AI server tests (A0a: safety and privacy). Run: python3 EtelAi/tests/server_test.py
 Needs php and a MariaDB or MySQL that MYSQL_ADMIN_ARGS can manage (default: -uroot)."""
-import hashlib, json, os, re, sys, time
+import hashlib, json, os, re, sys, threading, time
 from harness import (AI, App, Pretend, FAILS, check, sql, setup_db, drop_db, add_member,
                      default_providers,
                      identity, cookies)
@@ -114,17 +114,15 @@ def t_privacy(app, p):
     app.chat('remember my home address is Kebele 07 house 12', token=TOK1)
     app.chat('remember I like strong coffee', token=TOK1)
     check('memory commands do not call the AI', p.ai == [], p.ai)
-    p.script = [{'tool': 'get_ride_quote', 'args': {'distance_km': 2}}, 'About ETB 85.']
-    app.chat('how much to the lake? call me on 0922333444, mail other@example.test, id 4567 1111 2222 3333, key ' + RAW1, token=TOK1)
+    p.script = [{'tool': 'get_ride_prices', 'args': {'distance_km': 2}}, 'About ETB 85.']
+    app.chat(pickup_lat=7.06, pickup_lng=38.47, message='how much to the lake? call me on 0922333444, mail other@example.test, id 4567 1111 2222 3333, key ' + RAW1, token=TOK1)
     app.chat('and now?', token=TOK1, conversation_id=None)
     app.chat('again', token=TOK1)
     sent = '\n'.join(p.ai)
     check('something was sent', len(p.ai) >= 3, len(p.ai))
-    check('the tool ran', any(a == 'agent_ride_quote' for a, _ in p.delivery), p.delivery)
+    check('the tool ran', [c['tool'] for c in p.calls] == ['ride_options'], p.calls)
     check('no EtelID session key goes to Delivery', 'sso_token' not in json.dumps(p.delivery), p.delivery)
     offered = [t['function']['name'] for t in json.loads(p.ai[0]).get('tools', [])]
-    check('tools that need to know the person wait for step A2',
-          offered and 'get_ride_status' not in offered and 'get_order_status' not in offered, offered)
     for secret in PRIVATE:
         check('never sent: ' + ('session key' if secret == RAW1 else secret), secret not in sent)
     check('never sent: the ETEL AI cookie', TOK1['Cookie'].split('=')[1] not in sent)
@@ -165,23 +163,6 @@ def t_conversations(app, p):
     check('a chat number that is not theirs gives a new chat', r[0] == 200 and r[1]['data']['conversation_id'] != a, r[:2])
     h = app.call('chat.php?action=history&conversation_id=%d' % a, {}, TOK2)
     check('history is given only for your own chat', h[1]['data']['messages'] == [], h[1])
-
-
-def t_actions_off(app, p):
-    section('Booking, ordering and cancelling are off')
-    for tool, args in (('book_ride', {'vehicle_type': 'bajaj', 'distance_km': 3}),
-                       ('place_order', {'items': [{'item_id': 1, 'quantity': 1}]}),
-                       ('cancel_ride', {})):
-        reset(p)
-        p.script = [{'tool': 'get_ride_quote', 'args': {'vehicle_type': 'bajaj', 'distance_km': 3}}, 'ETB 85?']
-        app.chat('price for 3 km', token=TOK1)
-        p.delivery = []
-        p.script = [{'tool': tool, 'args': args}, 'Done.']
-        app.chat('yes', token=TOK1)
-        acts = [a for a, _ in p.delivery]
-        check(tool + ' never reaches Delivery', acts == [], acts)
-        offered = [t['function']['name'] for t in json.loads(p.ai[0]).get('tools', [])]
-        check(tool + ' is not offered to the AI', offered and tool not in offered, offered)
 
 
 def t_errors(app, p):
@@ -233,7 +214,7 @@ def t_gemini(app, p):
     sql("DELETE FROM Etelid_etelai_settings WHERE name='providers'")
     g = App(p, providers=default_providers(p, gemini=True))
     try:
-        p.script = [{'tool': 'get_ride_quote', 'args': {'distance_km': 2}}, 'About ETB 85.']
+        p.script = [{'tool': 'get_ride_prices', 'args': {'distance_km': 2}}, 'About ETB 85.']
         code = g.chat('price please', token=TOK1)[0]
         check('the main provider type uses the base address too', code == 200 and len(p.ai) == 2, (code, len(p.ai)))
         tok = sql("SELECT tokens FROM Etelid_etelai_quota WHERE who='total'")
@@ -474,6 +455,15 @@ def t_new_pages(app, p):
         check('old address still there: ' + f, os.path.exists(os.path.join(AI, f)))
 
 
+def cards():
+    """The A2 tests live in cards_tests.py and use this file's helpers."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cards_tests.py'), encoding='utf-8') as f:
+        exec(compile(f.read(), 'cards_tests.py', 'exec'), globals())
+
+
+cards()
+
+
 def main():
     p = Pretend()
     setup_db()
@@ -489,7 +479,7 @@ def main():
             got = app.sign_in(identity(mid))
             check('test member %d can sign in' % mid, got is not None)
             tok.update(got or {})
-        for t in (t_signin, t_sessions, t_admin, t_browser_rules, t_limits, t_caps, t_login, t_privacy, t_conversations, t_actions_off, t_old_chats, t_new_pages, t_errors, t_keys,
+        for t in (t_signin, t_sessions, t_admin, t_browser_rules, t_limits, t_caps, t_login, t_privacy, t_conversations, t_words_never_act, t_confirm, t_other_cards, t_helper, t_switches, t_old_chats, t_new_pages, t_errors, t_keys,
                   t_gemini, t_search_and_soon, t_files):
             try:
                 t(app, p)

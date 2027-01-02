@@ -16,7 +16,7 @@ for k in ("'qute' => 4", 'etel_vehicle_seats_map', 'etel_vehicle_seats_valid', '
 adm = rd('api/controllers/AdminPricingController.php')
 need('etel_vehicle_seats_attach' in adm and 'etel_vehicle_seats_valid' in adm and 'etel_vehicle_seats_save' in adm, 'AdminPricingController.php: the fare rules carry seats and a save accepts seats')
 need("Passenger seats must be a whole number" in adm, 'AdminPricingController.php: a bad seats number is refused with a clear message')
-need("'seats' => etel_vehicle_seats_map($pdo)" in rd('api/controllers/RideController.php'), 'ride_get_vehicle_types must return the seats of every vehicle type')
+need("'seats' => etel_vehicle_seats_map($pdo)" in rd('api/lib/ride_quote.php'), 'ride_get_vehicle_types must return the seats of every vehicle type')
 need('etel_vehicle_seats_of' in rd('api/lib/ride_group.php') and 'ride_group_admin_seat_cap' in rd('api/lib/ride_group.php'), 'ride_group_max_seats follows the vehicle seats and keeps the admin cap')
 v = rd('js/ride-vehicle-list.js')
 need('qute: 4' in v and 'qute: 3' not in v, 'ride-vehicle-list.js: the built-in Qute number is 4')

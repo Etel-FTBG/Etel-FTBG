@@ -339,6 +339,12 @@ function delivery_execute_order_creation($pdo, $auth_user, $body) {
             $fare_total = round($fare_total + $tip, 2);
         }
 
+        // A quote only (ETEL AI's card): everything above ran, nothing has been written.
+        if (!empty($body['_dry_run'])) {
+            return array('dry_run' => true, 'service_giver_id' => $service_giver_id, 'lines' => $item_details, 'subtotal' => $items_subtotal,
+                'delivery_fee' => $delivery_fee, 'service_charge' => $service_charge, 'total' => $fare_total);
+        }
+
         // Generate order code
         $order_code = 'ETD-' . strtoupper(bin2hex(random_bytes(3)));
 

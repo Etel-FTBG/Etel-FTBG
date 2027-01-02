@@ -18,11 +18,21 @@ module.exports = () => {
     const a = lum(rgb(s.color)), b = lum(bg(n)), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     if (ratio < 4.5) out.low.push(own + ' ' + ratio.toFixed(2));
   }
+  const seen = n => {
+    let r = n.getBoundingClientRect(), box = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    for (let p = n.parentElement; p; p = p.parentElement) {
+      const o = getComputedStyle(p);
+      if (o.overflow === 'visible' && o.overflowY === 'visible') continue;
+      const q = p.getBoundingClientRect();
+      box = { left: Math.max(box.left, q.left), right: Math.min(box.right, q.right), top: Math.max(box.top, q.top), bottom: Math.min(box.bottom, q.bottom) };
+    }
+    return box;
+  };
   // two controls must not lie on top of each other
   const ctl = [...scope.querySelectorAll('button, a.round, .cin textarea')].filter(n => n.getBoundingClientRect().width);
   for (let i = 0; i < ctl.length; i++) for (let j = i + 1; j < ctl.length; j++) {
     if (ctl[i].contains(ctl[j]) || ctl[j].contains(ctl[i])) continue;
-    const a = ctl[i].getBoundingClientRect(), b = ctl[j].getBoundingClientRect();
+    const a = seen(ctl[i]), b = seen(ctl[j]);   // only the part that is not scrolled out of sight
     if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.over.push((ctl[i].id || ctl[i].textContent.trim()) + ' / ' + (ctl[j].id || ctl[j].textContent.trim()));
   }
   const box = scope.querySelector('textarea');

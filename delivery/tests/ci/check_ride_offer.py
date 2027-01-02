@@ -6,7 +6,7 @@ root = __file__.rsplit('/tests/', 1)[0]
 read = lambda p: open(root + '/' + p, encoding='utf-8').read()
 bad = []
 
-ride = read('api/controllers/RideController.php')
+ride = read('api/controllers/RideController.php') + read('api/lib/ride_book.php')   # booking rules live in the shared file
 boot = read('api/boot.php')
 offer = read('api/lib/ride_offer.php')
 if 'rides_offer_filter(' not in ride.split("case 'driver_get_nearby_requests'", 1)[1].split("case 'driver_get_goal_tiers'", 1)[0]:

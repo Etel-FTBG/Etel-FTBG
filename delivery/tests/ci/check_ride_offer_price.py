@@ -19,7 +19,7 @@ boot = read('api/boot.php')
 for action in ('driver_counter_offer', 'ride_counter_list', 'ride_counter_accept', 'ride_counter_decline', 'ride_raise_offer', 'ride_offer_bounds'):
     if "case '" + action + "'" not in boot:
         bad.append('boot.php does not route ' + action)
-ctl = read('api/controllers/RideController.php')
+ctl = read('api/controllers/RideController.php') + read('api/lib/ride_book.php')   # booking rules live in the shared file
 for action in ('driver_counter_offer', 'ride_counter_list', 'ride_counter_accept', 'ride_counter_decline', 'ride_raise_offer', 'ride_offer_bounds'):
     if "case '" + action + "': {" not in ctl:
         bad.append('RideController.php is missing ' + action)

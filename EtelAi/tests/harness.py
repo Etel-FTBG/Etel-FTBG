@@ -1,6 +1,6 @@
 """Shared test setup for ETEL AI: a temporary database, a private copy of EtelAi,
 a PRETEND AI provider and a PRETEND Delivery server. Nothing real is called."""
-import http.client, json, os, shutil, socket, subprocess, tempfile, threading, time
+import base64, hashlib, hmac, http.client, json, os, shutil, socket, subprocess, tempfile, threading, time
 import urllib.parse, urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 AI = os.path.dirname(HERE)
 REPO = os.path.dirname(AI)
 DB = 'etelai_test_%d' % os.getpid()
+KEYS = {'ride': 'test_ride_pass_key_0123456789abcdefgh', 'delivery': 'test_delivery_pass_key_0123456789ab'}
 DB_USER = os.environ.get('ETELAI_TEST_DB_USER', 'etel')
 DB_PASS = os.environ.get('ETELAI_TEST_DB_PASS', 'etel_test_pw')
 DB_HOST = os.environ.get('ETELAI_TEST_DB_HOST', '127.0.0.1')
@@ -54,6 +55,9 @@ class Pretend:
         self.codes = {}      # one-time code -> (member answer, state)
         self.redeems = []
         self.id_down = False
+        self.company = {}    # tool -> answer (dict, or a list used one by one)
+        self.calls = []      # what reached Ride / Delivery: claims, args, whether the pass was good
+        self.slow = 0
         self.lock = threading.Lock()
         outer = self
 
@@ -68,6 +72,32 @@ class Pretend:
                 self.send_header('Content-Length', str(len(raw)))
                 self.end_headers()
                 self.wfile.write(raw)
+
+            def company(self, action, b):
+                part, mac = (b.get('pass', '.') + '.').split('.')[:2]
+                claims = json.loads(base64.urlsafe_b64decode(part + '=' * (-len(part) % 4)) or b'{}')
+                key = KEYS.get(b.get('company'), '')
+                good = bool(key) and hmac.compare_digest(mac, hmac.new(key.encode(), part.encode(), hashlib.sha256).hexdigest()) \
+                    and claims.get('h') == hashlib.sha256(b.get('args', '').encode()).hexdigest() \
+                    and claims.get('c') == b.get('company') and claims.get('t') == b.get('tool')
+                with outer.lock:
+                    outer.calls.append({'tool': b.get('tool'), 'company': b.get('company'), 'claims': claims,
+                                        'args': json.loads(b.get('args') or '{}'), 'good': good, 'raw': json.dumps(b)})
+                    want = outer.company.get(b.get('tool'))
+                    if isinstance(want, list):
+                        want = want.pop(0) if want else None
+                time.sleep(outer.slow)
+                if want == 'garbage':
+                    raw = b'<html>oops</html>'
+                    self.send_response(500)
+                    self.send_header('Content-Length', str(len(raw)))
+                    self.end_headers()
+                    return self.wfile.write(raw)
+                if isinstance(want, tuple):
+                    return self.send(want[0], {'success': False, 'message': want[1]})
+                if want is None:
+                    want = outer.default_answer(b.get('tool'))
+                return self.send(200, {'success': True, 'data': want})
 
             def etelid(self, b):
                 if outer.id_down:
@@ -93,8 +123,9 @@ class Pretend:
                     return self.etelid(json.loads(body or '{}'))
                 if self.path.startswith('/delivery'):
                     action = self.path.split('action=')[-1]
-                    outer.delivery.append((action, json.loads(body or '{}')))
-                    return self.send(200, outer.delivery_answer(action))
+                    b = json.loads(body or '{}')
+                    outer.delivery.append((action, b))
+                    return self.company(action, b)
                 with outer.lock:
                     outer.ai.append(body)
                     step = outer.script.pop(0) if outer.script else 'Pretend answer.'
@@ -119,13 +150,33 @@ class Pretend:
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.url = 'http://127.0.0.1:%d' % self.port
 
-    def delivery_answer(self, action):
-        if action == 'agent_ride_status':
-            return {'success': True, 'data': {
-                'status': 'accepted', 'fare': 85, 'driver_name': 'OtherPerson Kebede',
-                'driver_phone': '+251911222333', 'pickup_address': 'Secret Street 9',
-                'note': 'call 0911222333', 'driver': {'full_name': 'OtherPerson Kebede', 'rating': 4.8}}}
-        return {'success': True, 'data': {'fare': 85, 'items': [], 'to_zone': '', 'resolved': True}}
+    def default_answer(self, tool):
+        trip = {'pickup_lat': 7.06, 'pickup_lng': 38.47, 'dropoff_lat': 7.04, 'dropoff_lng': 38.49,
+                'destination': 'Sample Lake Hotel', 'distance_km': 3.2}
+        if tool == 'ride_options':
+            return dict(trip, options=[{'vehicle_type': 'bajaj', 'fare': 85, 'available': True, 'eta_min': 2, 'seats': 3},
+                                       {'vehicle_type': 'car', 'fare': 160, 'available': True, 'eta_min': 5, 'seats': 4}])
+        if tool == 'ride_price':
+            return dict(trip, vehicle_type='bajaj', fare=85, surge=False, quote_token='SECRET-QUOTE-TOKEN', hold_seconds=240, payment_method='cash')
+        if tool == 'ride_book':
+            return {'request_id': 41, 'fare': 85, 'distance_km': 3.2, 'surge': False}
+        if tool == 'ride_status':
+            return {'ride': {'id': 41, 'status': 'accepted', 'destination': 'Sample Lake Hotel', 'vehicle_type': 'bajaj', 'fare': 85, 'pin': '4821',
+                             'driver': {'name': 'OtherPerson Kebede', 'phone': '+251911222333', 'rating': 4.8, 'plate': '3-B 45218', 'color': 'Blue', 'make': ''}}}
+        if tool == 'ride_cancel':
+            return {'cancelled': True}
+        if tool == 'ride_share':
+            return {'path': '/delivery/ride/share.html?t=abc'}
+        if tool == 'find_items':
+            return {'items': [{'item_id': 7, 'quantity': 2, 'name': 'Shiro', 'price': 120, 'shop': 'Sample Kitchen'}], 'choose': []}
+        if tool == 'order_quote':
+            return {'shop': 'Sample Kitchen', 'items': [{'item_id': 7, 'name': 'Shiro', 'quantity': 2, 'total': 240}],
+                    'subtotal': 240, 'delivery_fee': 45, 'service_charge': 10, 'total': 295, 'payment_method': 'cash'}
+        if tool == 'order_place':
+            return {'order_id': 9, 'order_code': 'ETD-TEST01', 'total': 295}
+        if tool == 'order_status':
+            return {'order': {'code': 'ETD-TEST01', 'status': 'pending', 'total': 295, 'live': True}}
+        return {}
 
     def reset(self):
         self.ai = []
@@ -134,10 +185,13 @@ class Pretend:
         self.fail = False
         self.id_down = False
         self.redeems = []
+        self.company = {}
+        self.calls = []
+        self.slow = 0
 
 
 class App:
-    def __init__(self, pretend, soon=False, providers=None, bad_db=False):
+    def __init__(self, pretend, soon=False, providers=None, bad_db=False, env_extra=None):
         self.tmp = tempfile.mkdtemp(prefix='etelai_')
         self.root = os.path.join(self.tmp, 'www')
         shutil.copytree(AI, os.path.join(self.root, 'EtelAi'),
@@ -151,7 +205,7 @@ class App:
         shutil.copy(os.path.join(REPO, 'EtelGroup', 'php', 'coming_soon.php'), os.path.join(self.root, 'EtelGroup', 'php'))
         env = dict(os.environ, ETELAI_DB_HOST=DB_HOST, ETELAI_DB_NAME=DB, ETELAI_DB_USER=DB_USER,
                    ETELAI_DB_PASS='wrong' if bad_db else DB_PASS, ETELAI_DB_PREFIX='Etelid_',
-                   ETELAI_DELIVERY_API_BASE=pretend.url + '/delivery', ETELAI_DELIVERY_SERVICE_KEY='test-delivery-key',
+                   ETELAI_DELIVERY_API_BASE=pretend.url + '/delivery', ETELAI_PASS_KEY_RIDE=KEYS['ride'], ETELAI_PASS_KEY_DELIVERY=KEYS['delivery'],
                    ETELAI_ETELID_KEY='test-etelid-key', ETELAI_ETELID_API=pretend.url + '/etelid',
                    ETELAI_ETELID_SSO='https://id.example.test/sso/start')
         self.pretend = pretend
@@ -161,11 +215,12 @@ class App:
             with open(soon_file, 'w') as f:
                 f.write('<?php exit; ?>\n' + json.dumps({'on': True, 'secret': 'x' * 64, 'message_en': 'Soon'}))
             env['ETEL_TEST_SOON_FILE'] = soon_file
+        env.update(env_extra or {})
         self.port = free_port()
         self.log = open(os.path.join(self.tmp, 'php.log'), 'w')
         self.proc = subprocess.Popen(
             ['php', '-d', 'log_errors=1', '-d', 'display_errors=1', '-S', '127.0.0.1:%d' % self.port,
-             '-t', self.root, os.path.join(HERE, 'router.php')], env=env, stdout=self.log, stderr=self.log)
+             '-t', self.root, os.path.join(HERE, 'router.php')], env=dict(env, PHP_CLI_SERVER_WORKERS='4'), stdout=self.log, stderr=self.log)
         for _ in range(100):
             try:
                 socket.create_connection(('127.0.0.1', self.port), 0.2).close()
@@ -220,7 +275,7 @@ class App:
             return code, {}, text
 
     def chat(self, message, token=None, ip='41.0.0.1', **extra):
-        body = dict({'message': message, 'project': 'delivery'}, **extra)
+        body = dict({'message': message, 'project': 'delivery', 'cards': 1}, **extra)
         return self.call('chat.php', body, dict({'X-Test-Ip': ip}, **(token or {})))
 
     def close(self):

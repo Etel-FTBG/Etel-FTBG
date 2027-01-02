@@ -22,7 +22,7 @@ for needle in ('ride_get_vehicle_types', 'ride_estimate_fare', 'EtelUI.vehicleGl
         bad.append('ride-vehicle-list.js is missing ' + needle)
 
 ctl = read('api/controllers/RideController.php')
-types = ctl.split("case 'ride_get_vehicle_types'", 1)[1].split("case 'ride_estimate_fare'", 1)[0]
+types = read('api/lib/ride_quote.php').split('function rides_vehicle_list', 1)[1].split('function rides_quote(', 1)[0]
 if "'rates' => $rates" not in types or "'eta_min' => $eta" not in types:
     bad.append('ride_get_vehicle_types must return rates and eta_min')
 if 'rides_normalize_vehicle_type' not in read('api/lib/ride_fare.php'):

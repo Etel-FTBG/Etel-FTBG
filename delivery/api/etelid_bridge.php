@@ -435,54 +435,7 @@ function etelid_bridge_still_limited($pdo, $user) {
 // connector (EtelAI calling into Delivery on a user's behalf) identify
 // WHO is asking without ever touching a password. Returns null on any
 // invalid/expired/missing token, same fail-closed shape as authenticate().
-function etelid_bridge_member_from_sso_token($pdo, $token) {
-    $token = trim((string) $token);
-    if ($token === '') return null;
-    try {
-        // BUG FIX: this previously queried "Etelid_sessions"/"Etelid_members"
-        // (missing the plugin's own "etelid_" segment nested inside the
-        // WordPress table prefix) - the real tables are
-        // Etelid_etelid_sessions / Etelid_etelid_members, exactly as this
-        // same file's own $prefix . 'etelid_members' construction further
-        // up already does, and exactly as EtelAI's chat.php's tbl() helper
-        // resolves them. Because these wrong names never matched any real
-        // table, every single call here silently failed (caught exception
-        // -> null -> "session expired") regardless of whether the token
-        // was actually valid - this was the real cause of ride bookings
-        // failing right after a perfectly successful quote, every time.
-        // Confirmed via direct phpMyAdmin inspection: these tables are
-        // correctly named Etelid_etelid_sessions/Etelid_etelid_members,
-        // but they live in a SEPARATE database ("etelid") from
-        // Delivery's own - $pdo here is Delivery's own connection, so an
-        // unqualified table name would never resolve even though the
-        // table genuinely exists. Fully-qualifying with the database
-        // name is what was still missing.
-        $sql = 'SELECT m.id, m.etel_id, m.full_name, m.phone, m.pin_hash, m.status%s
-             FROM etelid.Etelid_etelid_sessions s
-             JOIN etelid.Etelid_etelid_members m ON m.id = s.member_id
-             WHERE s.token = ? AND s.expires_at > NOW() LIMIT 1';
-        try {
-            $stmt = $pdo->prepare(sprintf($sql, ', m.phone_verified_at'));
-            $stmt->execute(array($token));
-        } catch (Exception $noCol) {   // EtelID not updated yet: no phone_verified_at column
-            $stmt = $pdo->prepare(sprintf($sql, ''));
-            $stmt->execute(array($token));
-        }
-        $m = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$m || $m['status'] !== 'active') return null;
-        /* A member whose number nobody verified: ask EtelID whether verification is required (it owns that setting). */
-        if (array_key_exists('phone_verified_at', $m) && empty($m['phone_verified_at'])) {
-            $svc = etelid_bridge_service_call('resolve', array('identifier' => $m['etel_id']), 5);
-            if (is_array($svc) && !empty($svc['ok']) && !empty($svc['member']) && array_key_exists('phone_trusted', $svc['member'])) {
-                $m['phone_trusted'] = !empty($svc['member']['phone_trusted']);
-            }
-        }
-        return $m;
-    } catch (Exception $e) {
-        error_log('[ETEL] etelid_bridge_member_from_sso_token query failed: ' . $e->getMessage());
-        return null;
-    }
-}
+
 
 /* "Continue with EtelID": swap the one-time hand-off code (made by EtelID after the person signed in there) for the member.
    Same answer shape as etelid_bridge_authenticate: array('member'=>..., 'twofa_verified'=>true) or array('error'=>..., 'code'=>...). */
