@@ -2050,6 +2050,9 @@ case 'admin_confirm_telebirr_payment': {
         if ($decision === 'confirm') {
             $mp_problem = etel_mp_problem(etel_mp_order($pdo, $row['order_id']), $row['amount']);
             if ($mp_problem !== '') fail($mp_problem . '. Reject this payment or ask the customer to pay the rest.', strpos($mp_problem, 'already') !== false ? 409 : 400);
+            require_once __DIR__ . '/../lib/receipt_check.php';
+            $rc_dup = etel_rc_used_before($pdo, 'telebirr', $payment_id);
+            if ($rc_dup) fail('This receipt was already used for order ' . $rc_dup['order_code'] . '. Reject this payment.', 409);
         }
 
         $pdo->beginTransaction();
@@ -2170,6 +2173,9 @@ case 'admin_confirm_bank_payment': {
         if ($decision === 'confirm') {
             $mp_problem = etel_mp_problem(etel_mp_order($pdo, $row['order_id']), $row['amount']);
             if ($mp_problem !== '') fail($mp_problem . '. Reject this payment or ask the customer to pay the rest.', strpos($mp_problem, 'already') !== false ? 409 : 400);
+            require_once __DIR__ . '/../lib/receipt_check.php';
+            $rc_dup = etel_rc_used_before($pdo, 'bank', $payment_id);
+            if ($rc_dup) fail('This receipt was already used for order ' . $rc_dup['order_code'] . '. Reject this payment.', 409);
             $mp_dup = etel_mp_ref_used($pdo, $row['reference_no'], $payment_id, array('verified'));
             if ($mp_dup) fail('This reference was already used for another payment (order ' . intval($mp_dup['order_id']) . '). Reject this payment.', 409);
         }

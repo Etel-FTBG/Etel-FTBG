@@ -25,3 +25,10 @@ if (!function_exists('etel_ai_resolve')) {
         return (is_array($all) && isset($all[$etelId])) ? $all[$etelId] : null;
     }
 }
+// Receipt checks (api/lib/receipt_check.php): no test talks to a bank. The answers come from a file the test writes: { address: [status, body] }.
+if (!function_exists('etel_rc_http')) {
+    function etel_rc_http($url) {
+        $all = json_decode((string) @file_get_contents(sys_get_temp_dir() . '/etel_rc_test_bank.json'), true);
+        return (is_array($all) && isset($all[$url])) ? $all[$url] : array(0, '');
+    }
+}
