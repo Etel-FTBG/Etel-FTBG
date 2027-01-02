@@ -183,6 +183,40 @@ k9 = set(i["key"].split(":")[0] for i in d9["items"])
 check("Safety role (rides, no orders): sees the ride request, not the order or the agent", "ride" in k9 and not (k9 & {"order", "agentapp"}), sorted(k9))
 etel_test_db.run_sql("DELETE FROM orders WHERE order_code='SMKNEW1'; DELETE FROM rides WHERE pickup_address='smoke-notif from'; DELETE FROM fa_agents WHERE venue_name='smoke-notif venue'")
 
+# ---- phone alerts when Admin is closed ----
+import glob, tempfile
+def unthrottle():
+    for f in glob.glob(os.path.join(tempfile.gettempdir(), "etel_admin_push_*")):
+        os.remove(f)
+    call("get_vapid_public_key", {})   # any request may run the check; it runs after the answer is sent
+    import time
+    time.sleep(1.5)
+def sent(k):
+    return q("SELECT COUNT(*) FROM admin_push_sent WHERE item_key LIKE '%s'" % k)[0][0]
+etel_test_db.run_sql("DROP TABLE IF EXISTS admin_push_sent; DELETE FROM orders WHERE order_code IN ('SMKOLD1','SMKNEW2')")
+st, r = call("admin_push_alerts", {"on": 1}, cust)
+check("a customer cannot turn admin phone alerts on", st == 403, (st, r))
+etel_test_db.run_sql("INSERT INTO orders (order_code, customer_id, from_zone, to_zone, status, fare_total, placed_at) VALUES ('SMKOLD1', %s, 'a', 'b', 'pending', 10, NOW())" % uid)
+st, r = call("admin_push_alerts", {"on": 1}, boss)
+check("the admin turns phone alerts on", st == 200 and (r.get("data") or {}).get("on") == 1, (st, r))
+old = q("SELECT id FROM orders WHERE order_code='SMKOLD1'")[0][0]
+check("what already waits is not pushed again", sent("order:" + old) == "1", sent("order:%"))
+etel_test_db.run_sql("INSERT INTO orders (order_code, customer_id, from_zone, to_zone, status, fare_total, placed_at) VALUES ('SMKNEW2', %s, 'a', 'b', 'pending', 20, NOW())" % uid)
+new = q("SELECT id FROM orders WHERE order_code='SMKNEW2'")[0][0]
+check("not yet pushed", sent("order:" + new) == "0")
+unthrottle()
+check("a new order is picked up for the admin's phone", sent("order:" + new) == "1", q("SELECT * FROM admin_push_sent LIMIT 20"))
+unthrottle()
+check("... only once", sent("order:" + new) == "1")
+check("a staff member who did not turn it on gets nothing", q("SELECT COUNT(DISTINCT user_id) FROM admin_push_sent")[0][0] == "1")
+st, r = call("admin_push_alerts", {"on": 0}, boss)
+check("turning it off forgets the choice", st == 200 and (r.get("data") or {}).get("on") == 0 and sent("%") == "0", (st, r))
+r2 = subprocess.run(["php", "-r", 'require "api/webpush.php"; echo json_encode(etel_expo_messages("t", array("title"=>"a","body"=>"b","data"=>array("type"=>"admin_alert"))));'],
+                    capture_output=True, text=True, cwd=os.path.join(HERE, ".."), timeout=30)
+msg = json.loads(r2.stdout or "[]")
+check("the ETEL app gets it on the loud channel, as one message", len(msg) == 1 and msg[0].get("channelId") == "ride_requests" and msg[0].get("ttl") == 600, r2.stdout + r2.stderr)
+etel_test_db.run_sql("DELETE FROM orders WHERE order_code IN ('SMKOLD1','SMKNEW2')")
+
 # ---- solved SOS leaves the list ----
 etel_test_db.run_sql("UPDATE sos_alerts SET status='resolved', resolved_at=NOW() WHERE message='smoke-notif sos'")
 st, d7 = feed(boss)

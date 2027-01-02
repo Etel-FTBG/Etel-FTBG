@@ -218,6 +218,9 @@ $action = isset($body['action'])   ? trim($body['action'])
    Costs one tiny file write per request, no database. Never allowed to break a request. */
 try { require_once __DIR__ . '/lib/shield.php'; etel_shield_guard($action, $body, $raw); } catch (Exception $e) {} catch (Throwable $e) {}
 
+/* Admins who turned on phone alerts are told about new requests, after this answer is sent (lib/admin_push.php). Never allowed to break a request. */
+try { require_once __DIR__ . '/lib/admin_push.php'; etel_admin_push_after_request(); } catch (Exception $e) {} catch (Throwable $e) {}
+
 /* Coming Soon gate (EtelGroup/php/coming_soon.php, switched in Etel-ID > Settings): while it is ON, only the admin, chosen members, chosen IPs and chosen devices may use the API.
    Everyone else gets a 503 "coming_soon". Health checks and registration stay open. Fails OPEN on any problem. Emergency OFF: empty file EtelGroup/php/data/SOON_OFF. */
 try {
@@ -1943,7 +1946,7 @@ switch ($action) {
         // Gebeya Super Admin bell reads these counts server-to-server (service key). Counts only.
         require __DIR__ . '/controllers/ServiceAttentionController.php';
         break;
-    case 'admin_notifications': case 'admin_notifications_mark':
+    case 'admin_notifications': case 'admin_notifications_mark': case 'admin_push_alerts':
         require __DIR__ . '/controllers/NotificationController.php';
         break;
     case 'admin_global_search':
