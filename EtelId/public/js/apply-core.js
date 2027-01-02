@@ -11,6 +11,8 @@ var _ZONES_BY_REGION = JSON.parse(_apRoot.getAttribute('data-zones') || '{}');
    no new rewrite rule needed, and "Back" from either flow returns
    here instead of leaving the page. */
 function etelIDChooseMode(mode) {
+  /* registering for ETEL work: only the full form (a quick Etel-ID is limited to Ride), and "Back" leaves to where the person came from */
+  if (_apRoot.getAttribute('data-join') && mode !== 'full') { history.back(); return; }
   document.getElementById('af-mode-choice').style.display = (mode === null) ? 'block' : 'none';
   document.getElementById('af-mode-quick').style.display  = (mode === 'quick') ? 'block' : 'none';
   document.getElementById('af-mode-full').style.display   = (mode === 'full')  ? 'block' : 'none';
@@ -363,3 +365,5 @@ function apfEsc(s) {
   d.textContent = String(s == null ? '' : s);
   return d.innerHTML;
 }
+
+if (_apRoot.getAttribute('data-join')) etelIDChooseMode('full');

@@ -1,15 +1,15 @@
-/* "Work with ETEL" / "Register your business" (apply.html). Light by default; body.dark-theme is the moon button (js/core.js).
-   Flat: gold = the one main button and the step numbers, blue = links and the map, green = done. */
-body{--bg:#f4f6fb;--card:#fff;--ink:#0b1330;--mute:#5a6580;--line:#dfe4ef;--soft:#f8f9fd;--gold:#f4c430;--goldink:#161000;--blue:#1f5fd0;--green:#157a4c;--red:#a3121f;
-  margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Ethiopic",sans-serif}
-body.dark-theme{--bg:#0b1330;--card:#141e45;--ink:#f2f4fa;--mute:#b9c2da;--line:#2b376b;--soft:#101a3d;--blue:#8db4ff;--green:#3ad08a;--red:#ffb4b4}
+/* "Work with ETEL" / "Register your business" (apply.html). One look: the navy and gold of the Coming Soon screen.
+   Gold = the one main button and the step numbers, blue = links and the map, green = done. */
+body,body.dark-theme{--bg:#061230;--card:#0f1d47;--ink:#f4f6ff;--mute:#b9c4e4;--line:#27396f;--soft:#0a1739;--gold:#f6c22b;--goldink:#061230;--blue:#9dbcff;--green:#4ad896;--red:#ffb4b4;
+  margin:0;min-height:100vh;color-scheme:dark;background:radial-gradient(ellipse 120% 60% at 50% 0,#1b3f86 0,#0a1d4d 45%,#061230 100%) fixed #061230;color:var(--ink);font:15px/1.5 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Ethiopic",sans-serif}
+@font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(../fonts/outfit-400.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:700 800;font-display:swap;src:url(../fonts/outfit-700.woff2) format("woff2")}
 .wa{max-width:520px;margin:0 auto;padding:20px 16px 96px}
 .wa h1{font-size:26px;line-height:1.2;margin:0 0 6px}
 .wa p{color:var(--mute);margin:0 0 16px}
 .wa .brand{display:flex;align-items:center;gap:10px;font-weight:800;margin:0 0 16px}
 .wa .brand img{border-radius:50%}
-.wa .brand b{color:#9a7400}
-body.dark-theme .wa .brand b{color:var(--gold)}
+.wa .brand b{color:var(--gold)}
 .wa .prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin:0 0 14px}
 .wa .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .wa .bar i{display:block;height:100%;width:0;background:#1fa463;transition:width .25s}
@@ -58,3 +58,27 @@ body.dark-theme .wa .brand b{color:var(--gold)}
 .wa .chips u{width:18px;height:18px;border-radius:50%;border:1px solid rgba(128,128,128,.55);text-decoration:none}
 .wa .chips+input{margin:0 0 14px}
 .wa .shot{margin-bottom:8px}
+/* the first screen for someone new (js/apply-start.js): Etel-ID first */
+.wa .hero{text-align:center;margin:8px 0 18px}
+.wa .hero img{display:block;margin:0 auto 12px;width:104px;height:104px}
+.wa .hero h1{font-size:34px;color:var(--gold)}
+.wa .hero p{margin:0;color:var(--ink)}
+.wa .roles{display:flex;justify-content:center;gap:12px;margin:0 0 18px}
+.wa .roles figure{flex:1;max-width:120px;margin:0;padding:12px 6px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-align:center}
+.wa .roles img{border-radius:50%}
+.wa .roles figcaption{margin-top:6px;font-size:13px;font-weight:700}
+.wa .first{border:1px solid rgba(246,194,43,.55);border-radius:22px;padding:18px 18px 6px;margin:0 0 14px;background:var(--card);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.wa .first h2{margin:0 0 6px;font-size:21px;color:var(--gold)}
+.wa .path{list-style:none;margin:0;padding:0}
+.wa .path li{position:relative;display:flex;gap:12px;padding:0 0 14px}
+.wa .path li:not(:last-child)::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+.wa .path i{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;border:2px solid var(--gold);color:var(--gold)}
+.wa .path li:first-child i{background:var(--gold);color:var(--goldink)}
+.wa .path b{display:block;font-size:16px}
+.wa .path span{display:block;font-size:13px;color:var(--mute)}
+.wa .ready{font-size:13px;text-align:center}
+.wa .ghost{display:block;box-sizing:border-box;margin-top:12px;min-height:52px;padding:14px;border:1.5px solid rgba(246,194,43,.75);border-radius:14px;color:#ffe08a;text-align:center;text-decoration:none;font-weight:700}
+.wa .note{border:1px solid rgba(246,194,43,.75);border-radius:16px;padding:12px 16px 4px;margin:0 0 14px;background:rgba(246,194,43,.12)}
+.wa .note p{color:var(--ink);margin:0}
+.wa .job{display:flex;align-items:center;gap:14px;min-height:92px;border-color:rgba(246,194,43,.45)}
+.wa .job img{flex:none;border-radius:50%}
