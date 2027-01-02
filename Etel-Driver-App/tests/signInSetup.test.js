@@ -33,16 +33,17 @@ for (const s of ['Set up ETEL', 'Camera', 'Location', 'Location all the time', '
 t('battery still says what to choose', /Don't optimise/.test(short.battery || ''));
 
 // 3. Sign in: same fields and rules, new look, Etel-ID by name, help before signing in
-const card = rd('src/components/SignInCard.tsx'); const out = rd('src/components/SignedOutHome.tsx');
+const card = rd('src/components/SignInCard.tsx'); const out = rd('src/components/SignedOutHome.tsx'); const join = rd('src/components/JoinCard.tsx');
 t('same call, code step included', /hubSignIn\(identifier\.trim\(\), password, needCode \? code\.trim\(\) : undefined\)/.test(card) && /authenticator\|2fa\|verification code/.test(card));
 t('same three boxes', /value=\{identifier\}/.test(card) && /value=\{password\}/.test(card) && /value=\{code\}/.test(card));
-t('forgot password and create still open inside the app', (card.match(/navigate\('WebApp', \{ appKey: 'id'/g) || []).length === 2);
+t('forgot password and create still open inside the app', (card.match(/navigate\('WebApp', \{ appKey: 'id'/g) || []).length === 1 && /navigate\('WebApp', \{ appKey: 'id'/.test(join) && /<JoinCard \/>\s*<SignInCard \/>/.test(out));
+t('first screen: register for work goes to the website form, which asks for the Etel-ID first', /\/delivery\/apply\.html\?source=app/.test(join));
 for (const s of ['One account for every ETEL app', 'Sign in with Etel-ID', 'Phone, Etel Code, Etel-ID, FIN or card number', 'Password', 'Authenticator code', 'Forgot password?', 'Sign in', 'Create an Etel-ID', 'Secured by Etel-ID', 'Help', 'Enter your Etel-ID and password.', 'Sign in to write to ETEL support.']) {
-  t('on screen: ' + s, (card + out + rd('src/screens/HelpScreen.tsx')).includes(s));
+  t('on screen: ' + s, (card + join + out + rd('src/screens/HelpScreen.tsx')).includes(s));
   t('Amharic: ' + s, am(s) !== s);
 }
 t('no "EtelID" in the visible words', !/(>|')[^<'\n]*\bEtelID\b[^<'\n]*('|<\/Text>)/.test(card.replace(/\/\/.*$/gm, '').replace(/https:\S+/g, '')));
-for (const [n, s] of [['SignInCard', card], ['SignedOutHome', out], ['PermissionGate', gate]]) {
+for (const [n, s] of [['SignInCard', card], ['JoinCard', join], ['SignedOutHome', out], ['PermissionGate', gate]]) {
   t(n + ': no gradient, old colours or fontWeight', !!s && !/LinearGradient|theme\/colors|fontWeight/.test(s));
   t(n + ': Outfit', /font\.(bold|regular)/.test(s));
   t(n + ': no text under 13', !(s.match(/fontSize: (\d+)/g) || []).some((x) => Number(x.split(' ')[1]) < 13));

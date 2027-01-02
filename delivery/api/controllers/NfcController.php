@@ -339,6 +339,7 @@ case 'nfc_list_courier_orders': {
     // assigned to their own business, a customer only sees their own order.
     nfc_require_service_key();
     $pdo = db();
+    require_once __DIR__ . '/../lib/package_orders.php'; etel_package_ensure_schema($pdo);   // packages are not listed here: they need the PINs
 
     $stage = isset($body['stage']) ? trim($body['stage']) : '';
     if (!in_array($stage, array('pickup', 'delivery'), true)) fail('stage must be pickup or delivery', 400);
@@ -376,6 +377,7 @@ case 'nfc_list_courier_orders': {
              FROM orders o
              LEFT JOIN order_assignments oa ON oa.order_id = o.id
              WHERE o.courier_id = ? AND o.status = 'assigned'
+               AND (o.order_kind IS NULL OR o.order_kind <> 'package')
                AND (o.service_giver_id = ? OR oa.service_giver_id = ? OR (o.from_zone = ? AND ? != ''))
              GROUP BY o.id
              ORDER BY o.placed_at DESC LIMIT 20"
@@ -390,6 +392,7 @@ case 'nfc_list_courier_orders': {
             "SELECT id, order_code, from_zone, to_zone, package_type, status
              FROM orders
              WHERE courier_id = ? AND customer_id = ? AND status IN ('picked_up','in_transit')
+               AND (order_kind IS NULL OR order_kind <> 'package')
              ORDER BY placed_at DESC LIMIT 20"
         );
         $q->execute(array($courier['id'], $confirmer_user['id']));
@@ -418,6 +421,7 @@ case 'nfc_confirm_pickup': {
 
     $order_id = isset($body['order_id']) ? intval($body['order_id']) : 0;
     if (!$order_id) fail('order_id is required', 400);
+    require_once __DIR__ . '/../lib/package_guard.php'; etel_package_refuse_without_pin($pdo, $order_id, 'pickup');
 
     $courier_etel_id = isset($body['courier_etel_id']) ? trim($body['courier_etel_id']) : '';
     $courier_phone   = isset($body['courier_phone'])   ? trim($body['courier_phone'])   : '';
@@ -486,6 +490,7 @@ case 'nfc_confirm_delivery': {
 
     $order_id = isset($body['order_id']) ? intval($body['order_id']) : 0;
     if (!$order_id) fail('order_id is required', 400);
+    require_once __DIR__ . '/../lib/package_guard.php'; etel_package_refuse_without_pin($pdo, $order_id, 'delivery');
 
     $courier_etel_id = isset($body['courier_etel_id']) ? trim($body['courier_etel_id']) : '';
     $courier_phone   = isset($body['courier_phone'])   ? trim($body['courier_phone'])   : '';

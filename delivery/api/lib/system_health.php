@@ -217,9 +217,10 @@ function etel_system_health($pdo, $adminId = 0) {
 
     // Delivery dispatch: jobs nobody has taken, and whether job offers are switched on.
     try {
+        require_once __DIR__ . '/package_orders.php'; require_once __DIR__ . '/package_guard.php'; etel_package_ensure_schema($pdo);
         $open = intval($pdo->query("SELECT COUNT(*) FROM orders WHERE status='pending' AND courier_id IS NULL
             AND placed_at < DATE_SUB(NOW(), INTERVAL 10 MINUTE) AND placed_at > DATE_SUB(NOW(), INTERVAL 1 DAY)
-            AND NOT (payment_method='chapa' AND payment_status <> 'paid')")->fetchColumn());
+            " . etel_money_hold_sql('orders'))->fetchColumn());
         $online = intval($pdo->query("SELECT COUNT(*) FROM couriers WHERE status='online' AND active=1")->fetchColumn());
         if ($open > 0) {
             $checks[] = etel_health_item('Courier dispatch', $open >= 3 ? 'bad' : 'warn', $open . ' order(s) have waited over 10 minutes with no courier. ' . $online . ' courier(s) online. Call couriers or assign by hand in Admin > Orders.');

@@ -82,3 +82,4 @@ body,body.dark-theme{--bg:#061230;--card:#0f1d47;--ink:#f4f6ff;--mute:#b9c4e4;--
 .wa .note p{color:var(--ink);margin:0}
 .wa .job{display:flex;align-items:center;gap:14px;min-height:92px;border-color:rgba(246,194,43,.45)}
 .wa .job img{flex:none;border-radius:50%}
+.wa .hero p.gift{margin-top:6px;color:var(--gold);font-weight:700}

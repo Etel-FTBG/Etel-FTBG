@@ -12,7 +12,6 @@ import { success } from '../utils/haptics';
 import { RootStackParamList } from '../navigation/types';
 
 const RESET_PASSWORD_URL = 'https://ethelmarket.com/EtelId/reset-password/';
-const JOIN_URL = 'https://ethelmarket.com/EtelId/';
 // The one place to sign in. The same EtelID opens every ETEL app, each by the account's own role.
 // The first box takes a phone number, an Etel Code (E1616), an EtelID, a FIN or a card number: the server works out which.
 export default function SignInCard() {
@@ -131,12 +130,6 @@ export default function SignInCard() {
         {busy ? <ActivityIndicator color={p.onGold} /> : <Text style={[styles.btnText, { color: p.onGold }]}>Sign in</Text>}
       </Pressable>
 
-      <Pressable
-        style={[styles.btn, styles.line, { borderColor: p.border }]}
-        accessibilityRole="button"
-        onPress={() => navigation.navigate('WebApp', { appKey: 'id', url: JOIN_URL, title: 'Create an Etel-ID' })}>
-        <Text style={[styles.btnText, { color: p.text }]}>Create an Etel-ID</Text>
-      </Pressable>
     </View>
   );
 }
@@ -153,6 +146,5 @@ const styles = StyleSheet.create({
   forgot: { alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center' },
   forgotText: { fontSize: 14, lineHeight: 21, fontFamily: font.bold },
   btn: { minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  line: { borderWidth: 1.5, marginTop: 10 },
   btnText: { fontSize: 16, lineHeight: 24, fontFamily: font.bold },
 });
