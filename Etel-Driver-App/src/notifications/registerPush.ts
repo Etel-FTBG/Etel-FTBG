@@ -56,7 +56,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
       });
       // New rides have their own channel, so a driver can set its sound in the phone's settings without changing the other alerts.
       await Notifications.setNotificationChannelAsync(RIDE_CHANNEL, {
-        name: 'New rides',
+        name: 'New rides and shop orders',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 500, 250, 500, 250, 500],
         lightColor: '#D4AF37',
