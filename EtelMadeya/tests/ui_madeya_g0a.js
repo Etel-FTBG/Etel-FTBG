@@ -16,7 +16,7 @@ const base = () => new Promise((ok, no) => { php.stdout.once('data', d => ok(Str
     await ctx.route('**/*', r => r.request().url().indexOf(B) === 0 ? r.continue() : r.abort());
     const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
     await pg.goto(B + '/test_as.php?controller_id=1&controller_name=Test+Staff'); await pg.goto(B + '/controller.php', { waitUntil: 'load' });
-    await pg.waitForSelector('#vtypeGrid button');
+    await pg.waitForSelector('#vtypeGrid button', { state: 'attached' }); await pg.click('#addCarBtn');   // G5: Add a car opens from Now
     const wide = () => pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     const wide0 = await wide(); t(N + ': the page is not wider than the screen', wide0 <= 0, wide0);
     const fill = async (cat, digits) => {
@@ -51,7 +51,7 @@ const base = () => new Promise((ok, no) => { php.stdout.once('data', d => ok(Str
       t(N + ': the same plate still gets the red warning', await pg.waitForSelector('.wt-box', { timeout: 4000 }).then(() => true, () => false)); await pg.click('.wt-btn');
 
       // file import: one clean car, two to look at; tick only one of them
-      await pg.click('.mc-tab[data-tab=duplicates]'); const c = 20000 + n * 2;
+      await pg.click('#tab-register [data-tab=duplicates]'); const c = 20000 + n * 2;
       await pg.setInputFiles('#impFileInput', { name: 'cars.txt', mimeType: 'text/plain', buffer: Buffer.from(`3-SD-10002\n1-SD-${c}\n2-SD-10003\n1-SD-10001`) });
       await pg.waitForSelector('#impControls', { state: 'visible' });
       await pg.selectOption('#impVehicleType', { index: 3 }); await pg.click('.imp-check-btn'); await pg.waitForSelector('#impResults', { state: 'visible' });
@@ -66,7 +66,7 @@ const base = () => new Promise((ok, no) => { php.stdout.once('data', d => ok(Str
       // put the test back
       await pg.evaluate(async ps => { const q = (await (await fetch(API + '&action=get_queue&queue_type=all')).json()).queue; for (const x of q) if (ps.includes(x.plate_number)) { const f = new FormData(); f.append('action', 'remove_from_queue'); f.append('queue_id', x.id); await fetch(API, { method: 'POST', body: f }); } }, [mine, '3-SD-10002']);
       if (n === 0) {
-        await ctx.clearCookies(); await pg.click('.mc-tab[data-tab=register]'); await fill(1, '77777');
+        await pg.click('.st-tabs [data-tab=now]'); await pg.click('#addCarBtn'); await ctx.clearCookies(); await fill(1, '77777');
         await pg.waitForFunction(() => document.getElementById('mcFbMsg').textContent.includes('sign'), null, { timeout: 4000 }).catch(() => {});
         t('signed out: the page says so', /sign in again/.test(await pg.textContent('#mcFbMsg')), await pg.textContent('#mcFbMsg'));
       }

@@ -25,13 +25,14 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
     <link rel="stylesheet" href="assets/css/madeya-liters.css">
     <link rel="stylesheet" href="assets/css/madeya-alerts-r5.css">
     <link rel="stylesheet" href="assets/css/madeya-confirm-r1.css?v=2">
+    <link rel="stylesheet" href="assets/css/madeya-staff-r1.css?v=1">
     <link rel="stylesheet" href="assets/css/madeya-base-r1.css?v=1">
     <script src="assets/js/madeya-pro-r2.js?v=3"></script>
     <link rel="icon" type="image/png" href="/EtelGroup/icons/tab-icon-96.png?v=1">
     <link rel="apple-touch-icon" href="assets/images/madeya-apple-touch-icon.png?v=2">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
-<body class="<?= isset($_GET['embed']) ? 'mc-embed' : '' ?>">
+<body class="mc-app<?= isset($_GET['embed']) ? ' mc-embed' : '' ?>">
     <div id="app">
         <!-- Login Screen -->
         <div id="loginScreen" class="login-screen">
@@ -81,70 +82,35 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
                 <div class="mc-hdr-l">
                     <img src="assets/img/etel-madeya-badge.webp" alt="Logo" class="mc-hdr-logo">
                     <div>
-                        <div class="mc-hdr-name">Etel Madeya</div>
-                        <div class="mc-hdr-station" id="stationName">Gas Station</div>
+                        <div class="mc-hdr-name" id="stationName">Gas Station</div>
+                        <div class="mc-hdr-station" id="controllerName">Controller</div>
                     </div>
                 </div>
                 <div class="mc-hdr-r">
-                    <span class="mc-hdr-ctrl"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z"/></svg><span id="controllerName">Controller</span></span>
-                    <div class="mc-hdr-time"><span id="mcHdrDate"></span><b id="mcHdrTime"></b></div>
-                    <button onclick="handleLogout()" class="btn-logout">Logout</button>
+                    <span class="st-chip" id="stDay" hidden></span>
+                    <button type="button" id="stLang" class="st-round">አማ</button>
+                    <button type="button" class="mp-theme st-round" data-keep aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
+                    <button type="button" onclick="handleLogout()" class="btn-logout st-round" aria-label="Logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
                 </div>
             </header>
+            <p class="st-banner" id="stBanner" role="status" hidden></p>
 
-            <!-- Today's Rules config bar -->
-            <div class="mc-config-bar">
-                <span>Today's Rules:</span>
-                <span>Parity: <b id="cfgParityLbl">&mdash;</b></span>
-                <span>Vehicle Types: <b id="cfgTypesLbl">&mdash;</b></span>
+            <!-- Now: the next car -->
+            <div id="tab-now" class="mc-tab-panel active"></div>
+
+            <!-- Queue: normal, VIP and waiting lists -->
+            <div id="tab-queue" class="mc-tab-panel"></div>
+
+            <!-- Fuel and end of day -->
+            <div id="tab-fuel" class="mc-tab-panel">
+                <div class="lit-strip" id="litStrip" style="display:none"></div>
+                <div class="fuel-card2" id="fuelCard" style="display:none"></div>
+                <div class="fuel-card2 day-card" id="dayCard" style="display:none"></div>
             </div>
-
-            <!-- Stats Bar (5 columns) -->
-            <div class="mc-stats">
-                <div class="sc f"><b id="statQueued">0</b><span>In Queue</span></div>
-                <div class="sc g"><b id="statServed">0</b><span>Served Today</span></div>
-                <div class="sc b"><b id="statOddEven">&mdash;</b><span>Odd / Even</span></div>
-                <div class="sc r"><b id="statTotalToday">0</b><span>Total Today</span></div>
-                <div class="sc sc-fuel">
-                    <div class="sc-fuel-top">
-                        <span class="sc-fuel-lbl"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M4 22V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2v0a2 2 0 0 0 2-2V9l-3-3"/></svg>Fuel</span>
-                        <b id="statFuelRem" class="sc-fuel-val">&mdash;</b>
-                    </div>
-                    <div class="sc-fuel-track"><div id="statFuelBar" class="sc-fuel-bar"></div></div>
-                    <div class="sc-fuel-bottom"><span>Remaining</span><span id="statFuelPct">&mdash;%</span></div>
-                </div>
-            </div>
-
-            <div class="lit-strip" id="litStrip" style="display:none"></div>
-            <div class="fuel-card2" id="fuelCard" style="display:none"></div>
-            <div class="fuel-card2 day-card" id="dayCard" style="display:none"></div>
-
-            <!-- Tab Navigation -->
-            <nav class="mc-tab-nav">
-                <button class="mc-tab active" data-tab="register" onclick="mcSwitchTab('register', this)">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                    <span>Register</span>
-                </button>
-                <button class="mc-tab" data-tab="waiting" onclick="mcSwitchTab('waiting', this)">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                    <span>Waiting <span class="mc-tab-count" id="tabCountWaiting"></span></span>
-                </button>
-                <button class="mc-tab" data-tab="vip" onclick="mcSwitchTab('vip', this)">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z"/></svg>
-                    <span>VIP <span class="mc-tab-count" id="tabCountVip"></span></span>
-                </button>
-                <button class="mc-tab" data-tab="report" onclick="mcSwitchTab('report', this)">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
-                    <span>Report</span>
-                </button>
-                <button class="mc-tab" data-tab="duplicates" onclick="mcSwitchTab('duplicates', this)">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
-                    <span>Duplicates</span>
-                </button>
-            </nav>
 
             <!-- Tab: Register Vehicle + Active Queue -->
-            <div id="tab-register" class="mc-tab-panel active">
+            <div id="tab-register" class="mc-tab-panel">
+                <div class="st-back"><button type="button" class="st-round" onclick="mcSwitchTab('now')" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><b>Add a car</b></div>
                 <div class="mc-body">
                     <!-- Register panel -->
                     <div class="pnl">
@@ -185,82 +151,24 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
                             </div>
                             <div id="mcFb" class="mc-fb"><span></span><div><span id="mcFbMsg"></span><span class="fb-tk" id="mcFbTk"></span></div></div>
 
-                            <div class="mc-divider"></div>
-                            <div class="mc-subhead">Bulk Import Plates</div>
-                            <button type="button" class="clr-btn blue" style="width:100%" onclick="showBulkImport()">Open Bulk Import</button>
                         </div>
                     </div>
-
-                    <!-- Active Queue panel -->
-                    <div class="pnl">
-                        <div class="pnl-h">
-                            <h3>Active Queue</h3>
-                            <span class="pnl-h-count" id="queueCount"></span>
-                            <div class="pnl-h-r">
-                                <label for="vehicleTypeFilter" style="display:none">Vehicle Type</label>
-                                <select id="vehicleTypeFilter" onchange="loadQueue(true)">
-                                    <option value="0">All Types</option>
-                                </select>
-                                <label for="pageSizeSelect" style="display:none">Per Page</label>
-                                <select id="pageSizeSelect" onchange="changePageSize()">
-                                    <option value="25">25</option>
-                                    <option value="50" selected>50</option>
-                                    <option value="100">100</option>
-                                    <option value="200">200</option>
-                                    <option value="all">All</option>
-                                </select>
-                                <button type="button" class="clr-btn" onclick="loadQueue()">Refresh</button>
-                            </div>
-                        </div>
-                        <div class="mc-search-bar">
-                            <label for="queueSearchInput" style="display:none">Search plate number</label>
-                            <input type="text" id="queueSearchInput" placeholder="Search plate number..." oninput="searchQueueRealtime()">
-                            <button type="button" class="clr-btn" onclick="clearQueueSearch()">Clear</button>
-                        </div>
-                        <div class="mc-tbl-wrap">
-                            <table class="qtbl">
-                                <thead><tr><th>#</th><th>Plate</th><th>Type</th><th>Parity</th><th>Token</th><th>Registered</th><th>Action</th></tr></thead>
-                                <tbody id="queueTableBody">
-                                    <tr><td colspan="7" class="eq"><p>Loading queue…</p></td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div id="paginationBar" class="pagination-bar" style="display:none">
-                            <div class="pagination-info" id="paginationInfo"></div>
-                            <div class="pagination-controls" id="paginationControls"></div>
-                        </div>
+                    <div class="st-more">
+                        <button type="button" class="st-btn soft" onclick="mcSwitchTab('vip')">Add a VIP car</button>
+                        <button type="button" class="st-btn soft" data-tab="duplicates" onclick="mcSwitchTab('duplicates')">Check and import files</button>
+                        <button type="button" class="st-btn soft" onclick="showBulkImport()">Import a list</button>
                     </div>
                 </div>
             </div><!-- end tab-register -->
 
-            <!-- Tab: Waiting -->
-            <div id="tab-waiting" class="mc-tab-panel">
-                <div style="padding:16px 20px;">
-                    <div class="pnl">
-                        <div class="pnl-h wait-pnl-h">
-                            <h3 class="wait-title">Waiting Queue</h3>
-                            <span class="pnl-h-count" id="waitingCount"></span>
-                        </div>
-                        <div class="mc-tbl-wrap" style="max-height:calc(100vh - 300px);">
-                            <table class="qtbl">
-                                <thead><tr><th>#</th><th>Plate</th><th>Type</th><th>Parity</th><th>Token</th><th>Time</th><th>Action</th></tr></thead>
-                                <tbody id="waitingTableBody">
-                                    <tr><td colspan="7" class="eq"><p>Loading…</p></td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div><!-- end tab-waiting -->
-
             <!-- Tab: VIP -->
             <div id="tab-vip" class="mc-tab-panel">
-                <div style="padding:16px 20px;">
+                <div class="st-back"><button type="button" class="st-round" onclick="mcSwitchTab('queue')" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><b>Add a VIP car</b></div>
+                <div style="padding:0 12px 16px;">
                     <div class="pnl vip-pnl">
                         <div class="pnl-h vip-pnl-h">
                             <h3 class="vip-title">VIP Queue<span class="vip-badge">Paid Priority</span></h3>
-                            <span class="pnl-h-count" id="vipCount"></span>
-                        </div>
+                                                    </div>
                         <div class="vip-grid">
                             <div class="vip-grid-l">
                                 <div class="mc-subhead" style="color:#e74c3c;">Register VIP Vehicle</div>
@@ -272,14 +180,6 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
                                 </div>
                                 <button type="button" class="vip-reg-btn" id="vipRegBtn" onclick="handleVipRegister()">Add to VIP Queue</button>
                                 <div id="vipFb" class="vip-fb"><span id="vipFbMsg"></span></div>
-                            </div>
-                            <div class="mc-tbl-wrap" style="max-height:340px;">
-                                <table class="qtbl">
-                                    <thead><tr><th>#</th><th>Plate</th><th>Type</th><th>Parity</th><th>Token</th><th>Time</th><th>Action</th></tr></thead>
-                                    <tbody id="vipTableBody">
-                                        <tr><td colspan="7" class="eq"><p>Loading…</p></td></tr>
-                                    </tbody>
-                                </table>
                             </div>
                         </div>
                     </div>
@@ -438,34 +338,7 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
             </div>
         </div>
 
-        <!-- Serve Vehicle Modal -->
-        <div id="serveModal" class="modal" style="display:none">
-            <div class="modal-content mc-modal">
-                <div class="modal-header">
-                    <h2>Serve Vehicle</h2>
-                    <button onclick="closeModal()" class="close-btn">✕</button>
-                </div>
-                <form id="serveForm" onsubmit="handleServe(event)">
-                    <input type="hidden" id="serveQueueId">
-                    <div class="serve-info">
-                        <p><strong>Plate:</strong> <span id="servePlate"></span></p>
-                        <p><strong>Type:</strong> <span id="serveType"></span></p>
-                    </div>
-                    <div class="form-group">
-                        <label for="serveFuelGallons">Fuel Amount (Gallons)</label>
-                        <input type="number" id="serveFuelGallons" step="0.01" min="0" placeholder="0.00">
-                    </div>
-                    <div class="form-group">
-                        <label for="serveFuelLiters">Fuel Amount (Liters)</label>
-                        <input type="number" id="serveFuelLiters" step="0.01" min="0" placeholder="0.00">
-                    </div>
-                    <div class="modal-actions">
-                        <button type="button" onclick="closeModal()" class="btn-secondary">Cancel</button>
-                        <button type="submit" class="btn-success">Serve</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+        <nav class="st-tabs" id="stTabs" hidden><button type="button" class="mc-tab active" data-tab="now" onclick="mcSwitchTab('now')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span data-w="now">Now</span></button><button type="button" class="mc-tab" data-tab="queue" onclick="mcSwitchTab('queue')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-w="queue">Queue</span></button><button type="button" class="mc-tab" data-tab="fuel" onclick="mcSwitchTab('fuel')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M2 21h13M6 8h5M14 11h2a2 2 0 0 1 2 2v4a2 2 0 0 0 4 0V9l-4-4"/></svg><span data-w="fuel">Fuel</span></button><button type="button" class="mc-tab" data-tab="report" onclick="mcSwitchTab('report')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-w="report">Reports</span></button></nav>
 
         <!-- Notification -->
         <div id="notification" class="notification mc-toast" style="display:none"></div>
@@ -479,9 +352,10 @@ if ( isset( $_GET['embed'] ) && ! headers_sent() ) {
     <script src="assets/js/madeya-vehicles-r4.js"></script>
     <script src="assets/js/madeya-plates-r2.js?v=3"></script>
     <script src="assets/js/icons.js"></script>
-    <script src="assets/js/controller-app-r15.js?v=2"></script>
+    <script src="assets/js/controller-app-r15.js?v=3"></script>
+    <script src="assets/js/controller-now-r1.js?v=1"></script>
     <script src="assets/js/madeya-confirm-r1.js?v=1"></script>
-    <script src="assets/js/controller-register-r1.js?v=2"></script>
+    <script src="assets/js/controller-register-r1.js?v=3"></script>
     <script src="assets/js/controller-import-r1.js?v=1"></script>
 </body>
 </html>

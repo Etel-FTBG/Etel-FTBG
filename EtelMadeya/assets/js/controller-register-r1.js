@@ -43,15 +43,14 @@ async function handleVipRegister() {
             const data2 = await res2.json();
             if (!data2.success) {
                 showVipFb('Registered, but could not move to VIP: ' + (data2.message || ''), 'err');
-                loadStats(); loadQueue();
+                refreshActiveTabData();
                 return;
             }
         }
 
         showVipFb('Added to VIP queue — Token ' + (data.data ? data.data.token : ''), 'ok');
         plateInput.value = '';
-        loadStats();
-        loadVipQueue();
+        refreshActiveTabData();
     } catch (error) {
         showVipFb('Connection error', 'err');
     } finally {
@@ -103,8 +102,7 @@ async function handleRegisterVehicle() {
             document.getElementById('regDriverPhone').value = '';
             updateRegParityHint();
             updateRegSummary();
-            loadStats();
-            loadQueue();
+            refreshActiveTabData();
         } else {
             if (showBlockedPlate(data)) showMcFb('Plate not accepted - see the warning', 'err');
             else showMcFb(data.message || 'Failed to register vehicle', 'err');
