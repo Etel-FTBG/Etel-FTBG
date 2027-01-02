@@ -442,6 +442,8 @@ Same loop (one draft PR per change, `gh api ... -F draft=true`, subscribe with t
 ## 46. Cinematic Coming Soon screen (1 Dec 2026)
 - Dagi asked for a premium gold-and-blue 4K cinematic look. `EtelGroup/js/etel-soon-ui.js` (screen) + `etel-soon.js ?v=2` (decision, loads the screen on demand, plain fallback, `window.__ETEL_SOON_FORCE` for server pages: `etel_soon_guard_page()` in the engine now prints the force script). Keep the file ASCII (Amharic as \u escapes). etel-langs.js now ?v=13 on 52 pages. `delivery/tests/ui_coming_soon.js` has 16 cases (local, playwright). Provider A confirmed (Million, 1 Dec) id.etel.et has a valid Let's Encrypt cert until 28 Feb 2027; no AutoSSL ticket needed.
 
+- **Replaced 2 Jan 2027** by the sunrise screen (lake, Tabor hill, rising sun; same look as the launch-week poster and video) with call buttons for drivers and couriers, because the gate also closes their sign-up. `etel-soon-ui.js?v=2`. Details in `docs/COMING_SOON.md`.
+
 ## 47. etel.et phase 2, step 1 (1 Dec 2026)
 - etel.et is live as an alias on provider A (Dagi did the alias steps; etel.et/EtelId opens EtelId). Step 1 of phase 2: canonical / hreflang / og / JSON-LD urls, sitemap.xml and robots.txt name etel.et (sameAs keeps etel.et, id.etel.et and ethelmarket.com); visible brand text on the Group page says etel.et / id.etel.et; e-mail stays info@ethelmarket.com; legal body text unchanged. Plan and the optional page-only 301 snippet in `docs/ETET_PHASE2.md`. Check `delivery/tests/ci/check_etet_seo.py` (in ci.yml). Never 301 apps, NFC, QR, API or POST.
 
@@ -870,3 +872,5 @@ Marketing pictures and talk decks made from the approved app looks. All MERGED. 
 - **Amharic is a DRAFT** in all of it (new strings by Claude; investor strings from the existing deck) and needs a native reader.
 - **Waiting on Dagi:** a Lake Hawassa photo with a free or own licence (record it in `showcase/CREDITS.txt`), a sharp Bajaj photo (`delivery/agent/veh/bajaj.webp` is only 224 px wide, too soft for print), native Amharic review, a real scan and a printed A3 test, Dagi's own emergency contacts and refund rules for the staff deck. Food photos in the Delivery and Shop screens are Unsplash samples (see `docs/phase2-mockups/customer/p/CREDITS.txt`), the shop names are made up.
 - **After a merge:** render in a clean worktree of `origin/main` (`git worktree add --detach <dir> origin/main`), run `render.js`, `fix_pdf.py`, `check.js`, then zip by poster and size (`<poster>/<size>/file`) and send with SendUserFile (about 90 MB for the posters, 110 MB for the decks; send in two zips).
+
+- Coming Soon gate (2 Jan 2027, Dagi's ask): registration of Driver, Courier and Service Giver stays open while it is ON (web and ETEL app). The open actions are listed in `delivery/api/lib/soon_signup.php`; a new step in a sign-up form must be added there or it gets 503. Details: `docs/COMING_SOON.md`.

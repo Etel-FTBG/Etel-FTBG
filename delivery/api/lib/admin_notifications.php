@@ -73,7 +73,7 @@ function etel_notif_health($pdo) {
 }
 
 /* Every item this staff member may see, critical first and then newest first. Each item has 'read' 0/1 for THIS staff member. */
-function etel_notif_collect($pdo, $u) {
+function etel_notif_collect($pdo, $u, $quick = false) {
     etel_notif_tables($pdo);
     $items = array();
     $has = function ($cap) use ($pdo, $u) { return user_has_capability($pdo, $u, $cap); };
@@ -91,11 +91,11 @@ function etel_notif_collect($pdo, $u) {
             $items[] = etel_notif_item('rideissue:' . intval($r['id']), 'rides', 'warning', 'Ride issue: ' . etel_notif_cut($r['category'], 40),
                 ($r['ride_id'] ? 'Ride #' . intval($r['ride_id']) . '. ' : '') . etel_notif_cut($r['details'], 140), $r['created_at'], 'rides');
         }
-        foreach (etel_notif_rows($pdo, "SELECT id, app, kind, message, hits, last_seen FROM client_errors WHERE last_seen >= DATE_SUB(NOW(), INTERVAL 24 HOUR) ORDER BY last_seen DESC LIMIT 30") as $r) {
+        if (!$quick) foreach (etel_notif_rows($pdo, "SELECT id, app, kind, message, hits, last_seen FROM client_errors WHERE last_seen >= DATE_SUB(NOW(), INTERVAL 24 HOUR) ORDER BY last_seen DESC LIMIT 30") as $r) {
             $items[] = etel_notif_item('clienterr:' . $r['id'], 'system', intval($r['hits']) >= 20 ? 'warning' : 'info', 'App error (' . etel_notif_cut($r['app'], 20) . ')',
                 etel_notif_cut($r['message'], 140) . ' - seen ' . intval($r['hits']) . ' time(s)', $r['last_seen'], 'rides');
         }
-        foreach (etel_notif_health($pdo) as $h) {
+        foreach ($quick ? array() : etel_notif_health($pdo) as $h) {   // $quick = phone alerts: no app errors, no health checks
             $items[] = etel_notif_item('health:' . substr(md5($h['name']), 0, 12) . ':' . $h['status'], 'system', $h['status'] === 'bad' ? 'critical' : 'warning',
                 'System health: ' . $h['name'], $h['detail'], date('Y-m-d H:i:s'), 'rides');
         }
@@ -129,6 +129,33 @@ function etel_notif_collect($pdo, $u) {
         }
         foreach (etel_notif_rows($pdo, "SELECT id, driver_user_id, created_at FROM driver_vehicle_change_requests WHERE status = 'pending' ORDER BY created_at DESC LIMIT 30") as $r) {
             $items[] = etel_notif_item('vehicle:' . intval($r['id']), 'rides', 'info', 'Driver vehicle change waiting', 'Driver #' . intval($r['driver_user_id']), $r['created_at'], 'ridedrivers');
+        }
+    }
+
+    // New requests: each one also pops up and rings on the Admin page (js/admin-alerts.js).
+    if ($has('orders.view') && !$rideOnly) {
+        foreach (etel_notif_rows($pdo, "SELECT id, order_code, fare_total, placed_at FROM orders WHERE status = 'pending' AND placed_at >= DATE_SUB(NOW(), INTERVAL 1 DAY) ORDER BY id DESC LIMIT 30") as $r) {
+            $items[] = etel_notif_item('order:' . intval($r['id']), 'deliveries', 'info', 'New order', etel_notif_cut($r['order_code'], 30) . ' - ' . round(floatval($r['fare_total']), 2) . ' ETB', $r['placed_at'], 'orders');
+        }
+    }
+    if ($has('rides.view')) {
+        foreach (etel_notif_rows($pdo, "SELECT id, pickup_address, dropoff_address, created_at FROM rides WHERE status = 'searching' AND (expires_at IS NULL OR expires_at > NOW()) AND created_at >= DATE_SUB(NOW(), INTERVAL 2 HOUR) ORDER BY id DESC LIMIT 30") as $r) {
+            $items[] = etel_notif_item('ride:' . intval($r['id']), 'rides', 'info', 'New ride request', etel_notif_cut($r['pickup_address'], 60) . ' to ' . etel_notif_cut($r['dropoff_address'], 60), $r['created_at'], 'rides');
+        }
+    }
+    if ($has('users.manage')) {
+        foreach (etel_notif_rows($pdo, "SELECT u.id, u.name, rd.vehicle_type, u.created_at FROM ride_drivers rd JOIN users u ON u.id = rd.user_id WHERE rd.onboarded = 0 AND rd.license_photo_url <> '' ORDER BY u.id DESC LIMIT 30") as $r) {
+            $items[] = etel_notif_item('driverapp:' . intval($r['id']), 'rides', 'info', 'New driver request', etel_notif_cut($r['name'], 60) . ' - ' . etel_notif_cut($r['vehicle_type'], 20), $r['created_at'], 'ridedrivers');
+        }
+    }
+    if ($has('agents.view') && !$rideOnly) {
+        foreach (etel_notif_rows($pdo, "SELECT id, full_name, venue_name, created_at FROM fa_agents WHERE status = 'pending' ORDER BY id DESC LIMIT 30") as $r) {
+            $items[] = etel_notif_item('agentapp:' . intval($r['id']), 'system', 'info', 'New agent application', etel_notif_cut($r['full_name'], 60) . ($r['venue_name'] !== '' ? ' - ' . etel_notif_cut($r['venue_name'], 40) : ''), $r['created_at'], 'agents');
+        }
+    }
+    if ($has('finance.view')) {
+        foreach (etel_notif_rows($pdo, "SELECT p.id, p.amount, p.created_at, u.name FROM driver_payout_requests p LEFT JOIN users u ON u.id = p.user_id WHERE p.status = 'requested' ORDER BY p.id DESC LIMIT 30") as $r) {
+            $items[] = etel_notif_item('payout:' . intval($r['id']), 'rides', 'info', 'Driver cash-out request', etel_notif_cut($r['name'], 60) . ' - ' . round(floatval($r['amount']), 2) . ' ETB', $r['created_at'], 'ridedrivers');
         }
     }
 
