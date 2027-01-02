@@ -66,7 +66,7 @@ check('the actions are routed', strpos($src('api/boot.php'), "case 'work_apply_c
 $js = $src('js/apply.js');
 $signIn = substr($js, strpos($js, 'function signIn()'), strpos($js, 'function wantsShop()') - strpos($js, 'function signIn()'));
 check('signed out, the page says to sign in instead of jumping to the sign-in page by itself', strpos($signIn, 'location.') === false && strpos($signIn, "'Sign in first'") !== false);
-check('only a signed-in customer is sent on to the driver sign-up', substr_count($js, 'location.replace') === 1 && strpos($js, "job === 'driver') location.replace('driver/')") !== false && strpos($js, 'if (!Auth.isLoggedIn())') < strpos($js, "location.replace('driver/')"));
+check('only a signed-in customer gets the driver form, and the page never jumps away by itself', strpos($js, 'location.replace') === false && strpos($js, "job === 'driver') driverForm()") !== false);
 check('a hidden field on the apply page stays hidden', strpos($src('css/apply.css'), '.wa [hidden]{display:none}') !== false);
 echo $fails ? "$fails FAILED\n" : "ALL PASS\n";
 exit($fails ? 1 : 0);

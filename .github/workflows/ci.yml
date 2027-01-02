@@ -495,6 +495,7 @@ jobs:
           php delivery/tests/ride_quote_cap_setting_unit.php
           php delivery/tests/desk_etelid_unit.php
           php delivery/tests/work_apply_unit.php
+          php delivery/tests/work_apply_driver_unit.php
           node delivery/tests/admin_signout_unit.js
           php delivery/tests/app_admin_session_unit.php
           python3 delivery/tests/ci/check_sso_key_not_to_browsers.py

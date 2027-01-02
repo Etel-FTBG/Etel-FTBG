@@ -1,5 +1,5 @@
 /* "Work with ETEL" (apply.html). A signed-in person applies for courier work: they choose how they travel, the rest comes from their Etel-ID, and an
-   admin approves. Drivers fill the form in the Driver app (also approved by an admin). Data: work_apply_status, work_apply_courier. English / Amharic
+   admin approves. Drivers use js/apply-driver.js (also approved by an admin). Data: work_apply_status, work_apply_courier. English / Amharic
    (the Amharic is a draft until a native speaker checks it). */
 (function () {
 'use strict';
@@ -11,6 +11,7 @@ var AM = { 'Work with ETEL': 'ከETEL ጋር ይስሩ', 'Choose the work. An ET
   'Waiting for approval': 'ፈቃድ በመጠበቅ ላይ', 'Open ETEL Courier': 'ETEL Courier ክፈት', 'Open ETEL Driver': 'ETEL Driver ክፈት', 'You are a courier': 'እርስዎ ተላላኪ ነዎት',
   'Add anything still missing in the Courier app.': 'የጎደለውን በCourier መተግበሪያ ያስገቡ።', 'You are a driver': 'እርስዎ ሹፌር ነዎት', 'For deliveries, ask inside the Driver app.': 'ለማድረስ ስራ በDriver መተግበሪያ ውስጥ ይጠይቁ።',
   'This account can not apply. Ask the ETEL office.': 'በዚህ መለያ ማመልከት አይቻልም። የETEL ቢሮን ይጠይቁ።', 'Could not reach the server. Try again.': 'ሰርቨሩን ማግኘት አልተቻለም። እንደገና ይሞክሩ።', 'Choose how you travel.': 'በምን እንደሚጓዙ ይምረጡ።', 'Enter your plate number.': 'የታርጋ ቁጥርዎን ያስገቡ።' };
+AM['ETEL checks your details. You can go online when you are approved.'] = 'ETEL መረጃዎን ይመረምራል። ሲፈቀድልዎ መስመር ላይ መግባት ይችላሉ።';
 AM['Sign in first'] = 'መጀመሪያ ይግቡ';
 AM['To apply, sign in with your Etel-ID. We bring you back here.'] = 'ለማመልከት በEtel-IDዎ ይግቡ። ወደዚህ ገጽ እንመልስዎታለን።';
 AM['Sign in with Etel-ID'] = 'በEtel-ID ይግቡ';
@@ -250,9 +251,12 @@ function choose() {
   c.addEventListener('click', courierForm);
   var b = el('button', { type: 'button', 'class': 'card', id: 'wa-business' }, [el('b', { text: T('Business') }), el('span', { text: T('Sell food or goods from your shop.') })]);
   b.addEventListener('click', businessForm);
-  var d = el('a', { 'class': 'card', href: 'driver/' }, [el('b', { text: T('Driver') }), el('span', { text: T('Carry riders in your vehicle.') })]);
+  var d = el('button', { type: 'button', 'class': 'card', id: 'wa-driver' }, [el('b', { text: T('Driver') }), el('span', { text: T('Carry riders in your vehicle.') })]);
+  d.addEventListener('click', driverForm);
   show(head('Work with ETEL', 'Choose the work. An ETEL admin checks every application.').concat([c, d, b]));
 }
+/* The driver form lives in js/apply-driver.js. */
+function driverForm() { window.ETELApplyDriver({ T: T, el: el, show: show, head: head, section: section, choose: choose }); }
 /* Signed out: say so. After the sign-in, js/work-link.js on the customer page brings the person back here (same tab only). */
 function signIn() {
   var go = el('a', { 'class': 'gold', href: 'login.html', id: 'wa-signin', text: T('Sign in with Etel-ID') });
@@ -285,8 +289,9 @@ function start() {
     else if (s.role === 'service_giver') done(s.state === 'approved' ? 'You have a business' : 'Waiting for approval', s.state === 'approved' ? '' : 'Meanwhile add your papers, menu and hours in the business app.', 'servicegiver.html', 'Open ETEL Business');
     else if (s.role !== 'customer') show(head('Work with ETEL', 'This account can not apply. Ask the ETEL office.'));
     else if (shop) businessForm();
+    else if (s.driver && job !== 'courier') done('Waiting for approval', 'ETEL checks your details. You can go online when you are approved.', 'driver/', 'Open ETEL Driver');
     else if (job === 'courier') courierForm();
-    else if (job === 'driver') location.replace('driver/');   /* the Driver app opens its own sign-up form */
+    else if (job === 'driver') driverForm();
     else choose();
   }, function () { show(head('Work with ETEL', 'Could not reach the server. Try again.')); });
 }

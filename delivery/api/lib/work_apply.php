@@ -1,9 +1,10 @@
 <?php
 // "Work with ETEL": a signed-in customer applies for courier work by themselves. Their name, photo, Fayda and next of kin come from their
-// Etel-ID; they give only the job details; an admin approves in Admin > Couriers before they can take any job. A business applies the same way. Drivers apply in the Driver
-// app (its own form), and drivers who want deliveries use lib/driver_courier.php. ASCII only.
+// Etel-ID; they give only the job details; an admin approves in Admin > Couriers before they can take any job. A business applies the same way, and so does a driver
+// (lib/work_apply_driver.php); drivers who want deliveries use lib/driver_courier.php. ASCII only.
 if (!defined('APP_VER')) { http_response_code(403); exit; }
 require_once __DIR__ . '/desk_etelid.php';
+require_once __DIR__ . '/work_apply_driver.php';
 if (!function_exists('etel_courier_approval_ready')) require_once __DIR__ . '/courier_approval.php';
 if (!function_exists('etel_courier_details_ensure')) require_once __DIR__ . '/courier_details.php';
 if (!function_exists('etel_ensure_courier_vehicle_column')) require_once __DIR__ . '/courier_schema.php';
@@ -26,6 +27,7 @@ function etel_apply_state($pdo, $u) {
         $s = $q->fetchColumn();
         if ($s !== false) $state = $s ? (string) $s : 'approved';
     } catch (Exception $e) { /* no courier table: nothing applied */ }
+    if ($role === 'customer' && etel_apply_driver_waiting($pdo, $u['id'])) return array('role' => $role, 'state' => 'pending', 'driver' => true);
     return array('role' => $role, 'state' => $state);
 }
 
