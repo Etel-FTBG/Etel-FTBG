@@ -305,6 +305,7 @@ case 'courier_get_available_orders': {
     try { require_once __DIR__ . '/../lib/courier_offers.php'; etel_offers_sweep($pdo); } catch (Exception $swe) {} catch (Throwable $swe) {}
     try { require_once __DIR__ . '/../lib/order_dispatch.php'; etel_cancel_unpaid_chapa_orders($pdo); } catch (Exception $swe) {} catch (Throwable $swe) {}
 
+    require_once __DIR__ . '/../lib/package_guard.php';   // etel_money_hold_sql: unpaid online orders are not jobs yet
     require_once __DIR__ . '/../lib/courier_stale.php';
     $old_jobs = etel_job_age_filter($pdo);   // hides jobs nobody took for hours (see lib/courier_stale.php)
     // Package jobs show only to couriers whose vehicle is the one the customer chose (api/lib/package_orders.php).
@@ -348,7 +349,7 @@ case 'courier_get_available_orders': {
             WHERE (oa.status IN (" . etel_shop_first_statuses($pdo) . ") OR (oa.id IS NULL AND o.order_kind = 'package'))
               AND (o.courier_id IS NULL OR o.courier_id = 0)
               AND o.status NOT IN ('cancelled','delivered')
-              AND NOT (o.payment_method = 'chapa' AND o.payment_status <> 'paid')
+              " . etel_money_hold_sql('o') . "
               $old_jobs$pkg_filter
             ORDER BY o.placed_at ASC LIMIT 50
         ");
@@ -365,7 +366,7 @@ case 'courier_get_available_orders': {
                 FROM orders o
                 WHERE (o.courier_id IS NULL OR o.courier_id = 0)
                   AND o.status IN ('pending','assigned')
-                  AND NOT (o.payment_method = 'chapa' AND o.payment_status <> 'paid')
+                  " . etel_money_hold_sql('o') . "
                   $old_jobs$pkg_filter
                 ORDER BY o.placed_at ASC LIMIT 50
             ");
@@ -534,6 +535,10 @@ case 'courier_update_order_status': {
     if (isset($order['order_kind']) && $order['order_kind'] === 'package' && in_array($status, array('picked_up', 'delivered'), true)) {
         fail('Packages are picked up and delivered with the PIN. Use the package buttons in the app.', 400);
     }
+    // ... and "on the way" comes after the pickup PIN: without this an assigned package could jump to in_transit and never need it.
+    if (isset($order['order_kind']) && $order['order_kind'] === 'package' && $order['status'] !== 'picked_up') {
+        fail('Enter the sender\'s pickup PIN first.', 400);
+    }
     // Moving the order forward counts as accepting it (an expiring offer can no longer be taken back).
     try { require_once __DIR__ . '/../lib/courier_offers.php'; etel_offer_mark_accepted($pdo, $order_id); } catch (Exception $oe) {} catch (Throwable $oe) {}
     
@@ -604,7 +609,7 @@ case 'courier_get_demand': {
             if ($mr && $mr['last_lat'] !== null && (floatval($mr['last_lat']) || floatval($mr['last_lng']))) { $myLat = floatval($mr['last_lat']); $myLng = floatval($mr['last_lng']); }
         } catch (Exception $e) {}
     }
-    require_once __DIR__ . '/../lib/shop_first.php';
+    require_once __DIR__ . '/../lib/package_guard.php'; require_once __DIR__ . '/../lib/shop_first.php';
     require_once __DIR__ . '/../lib/zones.php';
     $cells = array();
     $idleCouriers = array();
@@ -617,7 +622,7 @@ case 'courier_get_demand': {
                           WHERE (o.courier_id IS NULL OR o.courier_id = 0)
                             AND o.status NOT IN ('cancelled','delivered')
                             AND o.placed_at > DATE_SUB(NOW(), INTERVAL 3 HOUR)
-                            AND NOT (o.payment_method = 'chapa' AND o.payment_status <> 'paid')
+                            " . etel_money_hold_sql('o') . "
                             AND (oa.status IN (" . etel_shop_first_statuses($pdo) . ") OR (oa.id IS NULL AND o.order_kind = 'package'))
                           LIMIT 2000");
         foreach ($q->fetchAll() as $r) {
@@ -1200,6 +1205,7 @@ case 'track_order': {
             } catch (Exception $tke) { $order['track_token'] = ''; }
         }
     } else { unset($order['track_token']); }
+    require_once __DIR__ . '/../lib/package_guard.php'; $order['awaiting_payment'] = ($order['status'] === 'pending' && $is_package && etel_order_must_wait_for_money($order));   // held until the money is confirmed
     unset($order['_cid']);   // internal: used above to decide can_cancel, not sent to the app
     ok(array('order' => $order, 'timeline' => $timeline));
     break;
@@ -1267,6 +1273,7 @@ case 'request_pickup_confirmation': {
     $s->execute(array($order_id, $courier['id']));
     $order = $s->fetch();
     if (!$order) fail('Order not found or not assigned to you', 403);
+    require_once __DIR__ . '/../lib/package_guard.php'; etel_package_refuse_without_pin($pdo, $order_id, 'pickup');
     if ($order['status'] !== 'assigned') fail('Order must be in "assigned" status', 400);
 
     // Invalidate any previous pending pickup request for this order
@@ -1390,6 +1397,7 @@ case 'sg_confirm_pickup': {
 
     $order_id = isset($body['order_id']) ? intval($body['order_id']) : 0;
     if (!$order_id) fail('order_id required', 400);
+    require_once __DIR__ . '/../lib/package_guard.php'; etel_package_refuse_without_pin($pdo, $order_id, 'pickup');   // the area match below would let any shop near the sender confirm a stranger's package
 
     $sgs = $pdo->prepare('SELECT id, zone FROM service_givers WHERE user_id=?');
     $sgs->execute(array($sg_user['id']));
@@ -1453,6 +1461,7 @@ case 'request_delivery_confirmation': {
     $s->execute(array($order_id, $courier['id']));
     $order = $s->fetch();
     if (!$order) fail('Order not found or not assigned to you', 403);
+    require_once __DIR__ . '/../lib/package_guard.php'; etel_package_refuse_without_pin($pdo, $order_id, 'delivery');
     if (!in_array($order['status'], array('picked_up', 'in_transit'))) fail('Order must be picked up first', 400);
 
     $pdo->prepare("UPDATE order_confirmations SET status='rejected' WHERE order_id=? AND type='delivery' AND status='pending'")
@@ -1548,6 +1557,7 @@ case 'customer_confirm_delivery': {
     $s->execute(array($order_id, $auth_user['id']));
     $order = $s->fetch();
     if (!$order) fail('Order not found', 403);
+    require_once __DIR__ . '/../lib/package_guard.php'; etel_package_refuse_without_pin($pdo, $order_id, 'delivery');   // the sender is not at the door: only the recipient's PIN proves the hand-over
     // A customer can only confirm a delivery the courier has asked them to confirm, for an order that is on its way.
     // Without this a customer could mark their own pending, cancelled or never-delivered order as delivered
     // (which pays the courier, unlocks the referral reward and counts as shop revenue).
@@ -2052,6 +2062,8 @@ case 'admin_confirm_telebirr_payment': {
                 ->execute(array($payment_id));
         }
         $pdo->commit();
+        // a package waits for this money before any courier is told (api/lib/package_guard.php)
+        if ($decision === 'confirm') { require_once __DIR__ . '/../lib/package_guard.php'; etel_package_release_paid($pdo, intval($row['order_id'])); }
         ok(array('message' => $decision === 'confirm' ? 'Payment confirmed' : 'Payment rejected',
                  'status' => $decision === 'confirm' ? 'completed' : 'failed'));
     } catch (Exception $e) {
@@ -2172,6 +2184,8 @@ case 'admin_confirm_bank_payment': {
                 ->execute(array($auth_user['id'], $payment_id));
         }
         $pdo->commit();
+        // a package waits for this money before any courier is told (api/lib/package_guard.php)
+        if ($decision === 'confirm') { require_once __DIR__ . '/../lib/package_guard.php'; etel_package_release_paid($pdo, intval($row['order_id'])); }
         ok(array('message' => $decision === 'confirm' ? 'Payment confirmed' : 'Payment rejected',
                  'status' => $decision === 'confirm' ? 'verified' : 'rejected'));
     } catch (Exception $e) {

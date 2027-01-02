@@ -330,7 +330,9 @@ function etel_package_create($pdo, $user, $in) {
         $notes = isset($in['notes']) ? substr(trim((string) $in['notes']), 0, 500) : '';
 
         $method = isset($in['payment_method']) ? trim((string) $in['payment_method']) : 'cash';
-        $allowed = array('cash', 'telebirr', 'abysinia', 'cbe', 'wallet');
+        // Etel Pay has no payment step for packages yet: taking it would book a package nobody can pay for.
+        if ($method === 'wallet') return array('ok' => false, 'message' => 'Etel Pay is not ready for packages yet. Please choose another way to pay.');
+        $allowed = array('cash', 'telebirr', 'abysinia', 'cbe');
         if (!empty($in['_allow_chapa'])) $allowed[] = 'chapa';
         if (!in_array($method, $allowed, true)) $method = 'cash';
         if ($method === 'chapa') {
@@ -381,12 +383,13 @@ function etel_package_create($pdo, $user, $in) {
             }
         } catch (Exception $e) { error_log('[ETEL] package courier share for order ' . $order_id . ': ' . $e->getMessage()); }
 
-        if ($method !== 'chapa') {   // Chapa packages wait for a verified payment, like shop orders (chapa_settle dispatches them)
-            require_once __DIR__ . '/order_dispatch.php';
-            etel_dispatch_order($pdo, $order_id);
-        }
+        // Only a cash package goes to couriers now. Chapa waits for its verified payment (chapa_settle dispatches it), Telebirr and bank wait until
+        // staff confirm the money (etel_package_release_paid in package_guard.php).
+        require_once __DIR__ . '/order_dispatch.php';
+        $held = etel_order_must_wait_for_money(array('order_kind' => 'package', 'payment_method' => $method, 'payment_status' => 'unpaid'));
+        if (!$held) etel_dispatch_order($pdo, $order_id);
         return array('ok' => true, 'order_id' => $order_id, 'order_code' => $code, 'status' => 'pending', 'total' => $price, 'delivery_fee' => $price,
-            'vehicle_class' => $class, 'distance_km' => $q['distance_km'], 'eta_min' => $q['eta_min'], 'speed' => $speed, 'track_token' => $token, 'payment_method' => $method, 'message' => 'Package booked.');
+            'vehicle_class' => $class, 'distance_km' => $q['distance_km'], 'eta_min' => $q['eta_min'], 'speed' => $speed, 'track_token' => $token, 'payment_method' => $method, 'awaiting_payment' => $held, 'message' => 'Package booked.');
     } catch (Exception $e) {
         error_log('[ETEL] package create: ' . $e->getMessage());
         return array('ok' => false, 'message' => 'Could not book the package. Please try again.');
@@ -648,7 +651,7 @@ function etel_package_courier_step($pdo, $courier_id, $order_id, $kind, $pin) {
     if (!in_array($kind, array('pickup', 'delivery'), true)) return array('ok' => false, 'message' => 'Unknown step.');
     try {
         etel_package_ensure_schema($pdo);
-        $q = $pdo->prepare("SELECT id, status, courier_id, order_kind, pickup_pin, delivery_pin, customer_id FROM orders WHERE id = ? LIMIT 1");
+        $q = $pdo->prepare("SELECT id, status, courier_id, order_kind, pickup_pin, delivery_pin, customer_id, payment_method, payment_status FROM orders WHERE id = ? LIMIT 1");
         $q->execute(array($order_id));
         $o = $q->fetch();
         if (!$o || $o['order_kind'] !== 'package' || intval($o['courier_id']) !== $courier_id) return array('ok' => false, 'message' => 'This package is not yours.');
@@ -656,6 +659,8 @@ function etel_package_courier_step($pdo, $courier_id, $order_id, $kind, $pin) {
         if (!in_array($o['status'], $from, true)) {
             return array('ok' => false, 'message' => $kind === 'pickup' ? 'This package is not waiting for pickup.' : 'Pick the package up first, then deliver it.');
         }
+        require_once __DIR__ . '/package_guard.php';
+        if ($kind === 'pickup' && etel_order_must_wait_for_money($o)) return array('ok' => false, 'message' => 'This package is not paid yet. Call support before you take it.');
         $t = $pdo->prepare('SELECT tries, locked_until, (locked_until IS NOT NULL AND locked_until > NOW()) AS locked FROM package_pin_tries WHERE order_id = ? AND kind = ?');
         $t->execute(array($order_id, $kind));
         $tr = $t->fetch();

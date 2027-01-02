@@ -119,8 +119,10 @@ if ($status === 'COMPLETED') {
         ->execute(array('completed', $telebirrTxId, $merchantTxId));
 
     if ($payment['order_id']) {
-        $pdo->prepare("UPDATE orders SET status='paid', payment_status='paid', payment_method='telebirr' WHERE id=?")
+        $pdo->prepare("UPDATE orders SET payment_status='paid', payment_method='telebirr' WHERE id=?")
             ->execute(array($payment['order_id']));
+        // a package was held until this payment (lib/package_guard.php)
+        try { require_once __DIR__ . '/lib/package_guard.php'; etel_package_release_paid($pdo, intval($payment['order_id'])); } catch (Exception $pe) {} catch (Throwable $pe) {}
     }
 
     http_response_code(200);
