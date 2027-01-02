@@ -2091,6 +2091,9 @@ case 'confirm_bank_payment': {
     $bank         = isset($body['bank']) ? trim($body['bank']) : '';
     $amount       = isset($body['amount']) ? floatval($body['amount']) : 0;
     $reference_no = isset($body['reference_no']) ? trim($body['reference_no']) : '';
+    // A customer may paste the whole SMS: keep only the receipt link in it.
+    if (preg_match('~https?://[^\s]+~i', $reference_no, $m)) $reference_no = rtrim($m[0], '.,;)');
+    if (strlen($reference_no) > 100) fail('That is too long. Paste only the receipt link or the reference number.', 400);
     if (!$order_id) fail('order_id is required', 400);
     if (!in_array($bank, array('abysinia','cbe'), true)) fail("bank must be 'abysinia' or 'cbe'", 400);
     if ($amount <= 0) fail('amount must be positive', 400);
