@@ -9,3 +9,4 @@ html body #view-book .loc-input,html body #view-book input,html body #view-book 
 .mp-row-icon.r0-ic{display:flex;align-items:center;justify-content:center}
 .mp-row-icon.r0-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html body .ride-header .ride-theme-btn,html body #ride-theme-btn{display:none !important}   /* the theme switch is a menu row now (R0); R1 builds the final header */
+.mp-row[hidden]{display:none!important}

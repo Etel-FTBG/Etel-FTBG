@@ -459,7 +459,7 @@ def t_new_pages(app, p):
     check('the helper stays Coming Soon', 'const COMING_SOON = true;' in w)
     old = []
     for f in ('EtelGebeya/_layout.php', 'EtelGebeya/app/Views/_layouts/public.php', 'EtelGebeya/app/Views/customer/_layout.php', 'delivery/index.html',
-              'EtelGroup/index.html', 'EtelId/includes/class-etelid-auto-inject.php', 'delivery/ride/index.html', 'EtelMadeya/index.php'):
+              'EtelGroup/index.html', 'EtelId/includes/class-etelid-auto-inject.php', 'delivery/js/ride-r0.js', 'EtelMadeya/index.php'):
         with open(os.path.join(os.path.dirname(AI), f), encoding='utf-8', errors='replace') as h:
             if 'EtelAi/etel-ai-widget.js?v=3' not in h.read():
                 old.append(f)

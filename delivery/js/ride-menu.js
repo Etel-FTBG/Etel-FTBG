@@ -61,6 +61,7 @@ function moreList() {
     if (used.indexOf(r) >= 0 || r.classList.contains('mp-row-soon') || r.getAttribute('aria-disabled') === 'true') return;
     if (r.style.display === 'none' && !r.hasAttribute('data-etel-apk')) return;
     if (r.hasAttribute('data-etel-apk') && r.style.display === 'none') return;
+    if (r.hidden) return;
     var l = txt(r.querySelector('.mp-row-label')); if (!l) return;
     r.setAttribute('data-r9-i', String(i)); out.push({ i: i, ic: iconFor(r), l: l, s: txt(r.querySelector('.mp-row-sub')) });
   });

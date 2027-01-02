@@ -17,8 +17,17 @@
     b.setAttribute('aria-label', MENU_LABEL[l]);
     b.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="../img/etel-icons.svg#i-menu"/></svg>');
   }
+  /* The ETEL AI row. The helper lives outside the Delivery folder; its row shows only once it has loaded. No floating button. */
+  function etelAi() {
+    var s = document.createElement('script');
+    s.src = '/EtelAi/etel-ai-widget.js?v=3';
+    s.setAttribute('data-project', 'ride');
+    s.setAttribute('data-fab', 'off');
+    document.body.appendChild(s);
+  }
   function init() {
     menuBtn();
+    etelAi();
     act('r0-refresh', function () { location.reload(); });
     act('r0-apps', function () { var b = document.getElementById('etel-apps-btn'); if (b) b.click(); });
     act('r0-theme', function () { var b = document.getElementById('ride-theme-btn'); if (b) b.click(); });
