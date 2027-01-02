@@ -44,7 +44,7 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
   t((await pg.textContent('h1')) === 'Sell your food and goods on ETEL', 'English again');
   await pg.click('.hero >> text=Register your business');
   await pg.waitForSelector('#wa-create');
-  t((await pg.getAttribute('#wa-create', 'href')) === '/EtelId/apply/' && await pg.isVisible('#wa-signin'), 'signed out: create an Etel-ID or sign in');
+  t((await pg.getAttribute('#wa-create', 'href')).indexOf('/EtelId/apply/?next=delivery&state=') === 0 && await pg.isVisible('#wa-signin'), 'signed out: create an Etel-ID or sign in');
   t(await pg.locator('#wa-biz, #wa-pw, #wa-send').count() === 0, 'no form before the Etel-ID');
   if (process.env.SHOT_FORM) await pg.screenshot({ path: process.env.SHOT_FORM, fullPage: true });
   /* an admin who is signed in is told to sign out */
@@ -60,7 +60,7 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
   await pg.evaluate(() => { localStorage.removeItem('etel_token'); localStorage.removeItem('etel_user'); });
   await pg.goto(base + 'apply.html?job=business');
   await pg.click('#wa-signin');
-  await pg.waitForURL('**/login.html?apply=1');   // ?apply=1 brings the person back to the form
+  await pg.waitForURL(/login\.html\?apply=1$/);   // ?apply=1 brings the person back to the form
   await pg.evaluate(() => { localStorage.setItem('etel_token', 'x'); localStorage.setItem('etel_user', JSON.stringify({ id: 1, role: 'customer' })); });
   await pg.goto(base + 'apply.html');
   await pg.waitForSelector('#wa-biz', { timeout: 5000 }).catch(() => {});

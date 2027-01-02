@@ -61,11 +61,22 @@ class EtelID_SSO {
                 'https://www.etel.et/EtelAi/login.html',
                 'https://www.etel.et/EtelAi/login',
             ) ),
+            /* a new driver, courier or shop: creates the Etel-ID, then goes back signed in to the ETEL registration page */
+            'delivery-join' => array( 'name' => 'ETEL registration', 'returns' => self::join_returns() ),
             'etelpay' => array( 'name' => 'Etel Pay', 'returns' => array(
                 'https://ethelmarket.com/Etel.Pay/wallet/login.html',
                 'https://pay.etel.et/wallet/login.html',
             ) ),
         );
+    }
+
+    private static function join_returns() {
+        $out = array( 'https://sell.etel.et/apply', 'https://sell.etel.et/apply.html' );   /* that name drops "/delivery" too */
+        foreach ( array( 'ethelmarket.com', 'www.ethelmarket.com', 'etel.et', 'www.etel.et', 'delivery.etel.et', 'ride.etel.et', 'sell.etel.et' ) as $host ) {
+            $out[] = 'https://' . $host . '/delivery/apply';
+            $out[] = 'https://' . $host . '/delivery/apply.html';
+        }
+        return $out;
     }
 
     private static function key( $code ) { return 'etelid_sso_' . hash( 'sha256', (string) $code ); }
@@ -124,6 +135,11 @@ class EtelID_SSO {
         if ( ! $m ) return home_url( '/login/' );
         $r = self::issue( $m, isset( $params['app'] ) ? $params['app'] : '', isset( $params['return'] ) ? $params['return'] : '',
             isset( $params['state'] ) ? $params['state'] : '' );
+        /* registration: a refusal goes back to the form, which says in plain words what is missing (only to a registered address) */
+        if ( is_wp_error( $r ) && isset( $params['app'], $params['return'], $params['state'] ) && 'delivery-join' === $params['app']
+            && in_array( (string) $params['return'], self::join_returns(), true ) && preg_match( '/^[A-Za-z0-9_-]{16,64}$/', (string) $params['state'] ) ) {
+            return $params['return'] . '#etelid_error=' . rawurlencode( $r->get_error_code() ) . '&etelid_state=' . rawurlencode( (string) $params['state'] );
+        }
         return $r;
     }
 

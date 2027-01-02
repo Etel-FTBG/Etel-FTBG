@@ -73,7 +73,7 @@ function etel_notif_health($pdo) {
 }
 
 /* Every item this staff member may see, critical first and then newest first. Each item has 'read' 0/1 for THIS staff member. */
-function etel_notif_collect($pdo, $u) {
+function etel_notif_collect($pdo, $u, $quick = false) {
     etel_notif_tables($pdo);
     $items = array();
     $has = function ($cap) use ($pdo, $u) { return user_has_capability($pdo, $u, $cap); };
@@ -91,11 +91,11 @@ function etel_notif_collect($pdo, $u) {
             $items[] = etel_notif_item('rideissue:' . intval($r['id']), 'rides', 'warning', 'Ride issue: ' . etel_notif_cut($r['category'], 40),
                 ($r['ride_id'] ? 'Ride #' . intval($r['ride_id']) . '. ' : '') . etel_notif_cut($r['details'], 140), $r['created_at'], 'rides');
         }
-        foreach (etel_notif_rows($pdo, "SELECT id, app, kind, message, hits, last_seen FROM client_errors WHERE last_seen >= DATE_SUB(NOW(), INTERVAL 24 HOUR) ORDER BY last_seen DESC LIMIT 30") as $r) {
+        if (!$quick) foreach (etel_notif_rows($pdo, "SELECT id, app, kind, message, hits, last_seen FROM client_errors WHERE last_seen >= DATE_SUB(NOW(), INTERVAL 24 HOUR) ORDER BY last_seen DESC LIMIT 30") as $r) {
             $items[] = etel_notif_item('clienterr:' . $r['id'], 'system', intval($r['hits']) >= 20 ? 'warning' : 'info', 'App error (' . etel_notif_cut($r['app'], 20) . ')',
                 etel_notif_cut($r['message'], 140) . ' - seen ' . intval($r['hits']) . ' time(s)', $r['last_seen'], 'rides');
         }
-        foreach (etel_notif_health($pdo) as $h) {
+        foreach ($quick ? array() : etel_notif_health($pdo) as $h) {   // $quick = phone alerts: no app errors, no health checks
             $items[] = etel_notif_item('health:' . substr(md5($h['name']), 0, 12) . ':' . $h['status'], 'system', $h['status'] === 'bad' ? 'critical' : 'warning',
                 'System health: ' . $h['name'], $h['detail'], date('Y-m-d H:i:s'), 'rides');
         }

@@ -227,15 +227,6 @@ function businessForm() {
   show([back, brand].concat(top, [prog], secs.map(function (x) { return x.node; }), [send, err]));
   progress();
 }
-/* sell.etel.et: every shop owner has an Etel-ID first. Signed out, this says how to get one and brings them back to the business form. */
-function needEtelId() {
-  var make = el('a', { 'class': 'gold', href: '/EtelId/apply/', target: '_blank', rel: 'noopener', id: 'wa-create', text: T('Create my Etel-ID') });
-  var go = el('a', { 'class': 'card', href: 'login.html?apply=1', id: 'wa-signin' }, [el('b', { text: T('I have an Etel-ID: sign in') }), el('span', { text: T('Then the business form opens.') })]);
-  go.addEventListener('click', function () { try { sessionStorage.setItem('etel_want_apply', '1'); } catch (e) { } });
-  var steps = el('ol', { 'class': 'how' }, [el('li', { text: T('Create your Etel-ID. Write down the temporary password it shows.') }), el('li', { text: T('Add your photo and your Fayda ID in your Etel-ID.') }), el('li', { text: T('Come back here, sign in and register your business.') })]);
-  show(head('Step 1: your Etel-ID', 'Every business owner needs an Etel-ID. It is one account for all ETEL apps.').concat([steps, make, el('p', {}, []), go,
-    el('a', { 'class': 'back', href: 'login.html?role=service_giver', text: T('Already registered? Sign in') })]));
-}
 /* Signed in with an account that can not own a shop (admin, driver, courier). */
 function otherAccount() {
   var out = el('button', { type: 'button', 'class': 'gold', id: 'wa-out', text: T('Sign out') });
@@ -254,22 +245,32 @@ function apply(action, body, role, next, send, err) {
   }, function () { send.disabled = false; err.textContent = T('Could not reach the server. Try again.'); });
 }
 function choose() {
-  var c = el('button', { type: 'button', 'class': 'card', id: 'wa-courier' }, [el('b', { text: T('Courier') }), el('span', { text: T('Carry food, shop orders and parcels.') })]);
-  c.addEventListener('click', courierForm);
-  var b = el('button', { type: 'button', 'class': 'card', id: 'wa-business' }, [el('b', { text: T('Business') }), el('span', { text: T('Sell food or goods from your shop.') })]);
-  b.addEventListener('click', businessForm);
-  var d = el('button', { type: 'button', 'class': 'card', id: 'wa-driver' }, [el('b', { text: T('Driver') }), el('span', { text: T('Carry riders in your vehicle.') })]);
-  d.addEventListener('click', driverForm);
-  show(head('Work with ETEL', 'Choose the work. An ETEL admin checks every application.').concat([c, d, b]));
+  function job(id, img, name, sub, open) {
+    var c = el('button', { type: 'button', 'class': 'card job', id: id }, [el('img', { src: 'assets/images/logo-' + img + '.webp', alt: '', width: '56', height: '56' }), el('div', {}, [el('b', { text: T(name) }), el('span', { text: T(sub) })])]);
+    c.addEventListener('click', open); return c;
+  }
+  show(head('Work with ETEL', 'Choose the work. An ETEL admin checks every application.').concat([
+    job('wa-driver', 'driver', 'Driver', 'Carry riders in your vehicle.', driverForm),
+    job('wa-courier', 'courier', 'Courier', 'Carry food, shop orders and parcels.', courierForm),
+    job('wa-business', 'service', 'Business', 'Sell food or goods from your shop.', businessForm)]));
 }
 /* The driver form lives in js/apply-driver.js. */
 function driverForm() { window.ETELApplyDriver({ T: T, el: el, show: show, head: head, section: section, choose: choose, closed: closed }); }
-/* Signed out: say so. After the sign-in, js/work-link.js on the customer page brings the person back here (same tab only). */
-function signIn() {
-  var go = el('a', { 'class': 'gold', href: 'login.html?apply=1', id: 'wa-signin', text: T('Sign in with Etel-ID') });
-  go.addEventListener('click', function () { try { sessionStorage.setItem('etel_want_apply', '1'); } catch (e) { } });
-  show(head('Sign in first', 'To apply, sign in with your Etel-ID. We bring you back here.')
-    .concat([go, el('p', {}, []), el('a', { 'class': 'back', href: '/EtelId/apply/', target: '_blank', rel: 'noopener', id: 'wa-create', text: T('I do not have an Etel-ID yet') })]));
+/* Signed out: Etel-ID first (js/apply-start.js). After the sign-in, js/work-link.js or ?apply=1 brings the person back here. */
+var problem = '';
+function signedOut() { window.ETELApplyStart({ el: el, show: show, problem: problem }); }
+/* Back from a new Etel-ID: EtelId puts a one-time code in the #fragment; our server swaps it for the sign-in. */
+function fromEtelId() {
+  var hash = location.hash || '';
+  if (hash.indexOf('etelid_') < 0) return Promise.resolve();
+  var p = new URLSearchParams(hash.slice(1)), want = '';
+  try { history.replaceState(null, '', location.pathname + location.search); want = sessionStorage.getItem('etel_join_state') || ''; sessionStorage.removeItem('etel_join_state'); } catch (e) { }
+  if (!want || p.get('etelid_state') !== want) { problem = 'state'; return Promise.resolve(); }
+  if (p.get('etelid_error')) { problem = p.get('etelid_error'); return Promise.resolve(); }
+  show(head('Work with ETEL', ''));
+  return api('work_apply_sso', { code: p.get('etelid_code') || '', state: want }).then(function (r) {
+    if (r && r.success) Auth.save(r.data); else problem = 'sso';
+  }, function () { problem = 'sso'; });
 }
 /* sell.etel.et sends apply.html?job=business. It is kept for this tab, so it survives the trip through the sign-in page. */
 function wantsShop() {
@@ -282,7 +283,7 @@ function wantsJob() {
   try { if (m) sessionStorage.setItem('etel_want_job', m[1]); return m ? m[1] : sessionStorage.getItem('etel_want_job') || ''; } catch (e) { return m ? m[1] : ''; }
 }
 function start() {
-    if (!Auth.isLoggedIn()) { if (wantsShop()) needEtelId(); else signIn(); return; }
+  if (!Auth.isLoggedIn()) { wantsShop(); wantsJob(); signedOut(); return; }
   var shop = wantsShop(), job = wantsJob();
   try { sessionStorage.removeItem('etel_want_apply'); sessionStorage.removeItem('etel_want_shop'); sessionStorage.removeItem('etel_want_job'); } catch (e) { }
   api('work_apply_status', {}).then(function (r) {
@@ -308,7 +309,7 @@ function start() {
 }
 /* Ask once whether the apps are closed for this visitor (any error: treat as open), then start. */
 var began = false;
-function begin(d) { if (began) return; began = true; closed = !!(d && d.on && d.allowed === false); start(); }
+function begin(d) { if (began) return; began = true; closed = !!(d && d.on && d.allowed === false); fromEtelId().then(start); }
 setTimeout(begin, 4000);
 fetch('/EtelGroup/api/soon_status.php', { credentials: 'same-origin', cache: 'no-store' })
   .then(function (r) { return r.ok ? r.json() : null; }).then(begin)['catch'](function () { begin(); });

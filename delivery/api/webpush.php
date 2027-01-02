@@ -298,8 +298,9 @@ function etel_expo_messages($token, $payload) {
     $data = isset($payload['data']) ? $payload['data'] : array();
     $type = isset($data['type']) ? $data['type'] : '';
     $shop = in_array($type, array('new_shop_order', 'shop_wait'), true);   // a shop order is still waiting 10 minutes later, a ride is not
-    $urgent = $shop || $type === 'new_ride_request';
-    $life = $shop ? 600 : 60;
+    $admin = $type === 'admin_alert';   // a new request for an admin: loud, no second message
+    $urgent = $admin || $shop || $type === 'new_ride_request';
+    $life = ($admin || $shop) ? 600 : 60;
     $visible = array(
         'to'        => $token,
         'title'     => isset($payload['title']) ? $payload['title'] : '',
@@ -312,7 +313,7 @@ function etel_expo_messages($token, $payload) {
     if ($urgent) { $visible['ttl'] = $life; }
     if ($type === 'new_ride_request') { $visible['categoryId'] = 'ride_request'; }   // the app adds a "See ride" button (alertRules.ts RIDE_CATEGORY); an older app shows none
     $out = array($visible);
-    if ($urgent) {
+    if ($urgent && !$admin) {
         $out[] = array('to' => $token, 'data' => array_merge($data, array('wake' => 1)), 'priority' => 'high', 'ttl' => $life, '_contentAvailable' => true);
     }
     return $out;
