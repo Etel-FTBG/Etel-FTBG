@@ -120,6 +120,7 @@ export default function HomeMap({ place, mayRead, hexes, size, top, bottom, targ
           style={StyleSheet.absoluteFill}
           initialRegion={region(place || HAWASSA, place ? 0.03 : 0.06)}
           onMapReady={() => { nativeDriver.mapIsFine(); setReady(true); }}
+          userInterfaceStyle="light" // the base map never follows the phone: our own switch picks the colours
           customMapStyle={p.mode === 'dark' ? DARK_MAP : LIGHT_MAP}
           mapPadding={ready ? { top, bottom, left: 0, right: 0 } : undefined} // before the map is ready this stops the app
           showsUserLocation={mayRead && !pic}
