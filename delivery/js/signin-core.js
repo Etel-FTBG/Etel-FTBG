@@ -386,6 +386,8 @@ async function doEtelIdLogin() {
         var landing = STAFF_LANDING_PREVIEW[effectiveStaffRole];
         if (landing) target += '?landing=' + encodeURIComponent(landing);
     }
+    // Came to register (apply.html sends ?apply=1): back to the form, whatever the account is.
+    if (new URLSearchParams(location.search).get('apply') === '1') { location.href = 'apply.html'; return; }
     // G4: an account with more than one app is asked once which to open (js/signin-apps.js). One app = no question.
     if (_autoRole && !safeRedirectTarget() && window.siAskApp && siAskApp(res.data, u)) return;
     showAlert('Welcome! Signing in via EtelID...', 'ok');

@@ -220,13 +220,15 @@ $GLOBALS['ETEL_SHOP_CONTEXT'] = (strpos($action, 'sg_') === 0 || $action === 'nf
 try { require_once __DIR__ . '/lib/shield.php'; etel_shield_guard($action, $body, $raw); } catch (Exception $e) {} catch (Throwable $e) {}
 
 /* Coming Soon gate (EtelGroup/php/coming_soon.php, switched in Etel-ID > Settings): while it is ON, only the admin, chosen members, chosen IPs and chosen devices may use the API.
-   Everyone else gets a 503 "coming_soon". Health checks stay open. Fails OPEN on any problem. Emergency OFF: empty file EtelGroup/php/data/SOON_OFF. */
+   Everyone else gets a 503 "coming_soon". Health checks and registration stay open. Fails OPEN on any problem. Emergency OFF: empty file EtelGroup/php/data/SOON_OFF. */
 try {
     $___soon = __DIR__ . '/../../EtelGroup/php/coming_soon.php';
     if (PHP_SAPI !== 'cli' && is_file($___soon) && !in_array($action, array('ping', 'db_ping', 'version_check', 'session_ping'), true)) {
         require_once $___soon;
         $___cfg = etel_soon_load();
-        if (etel_soon_active($___cfg) && !etel_soon_request_allowed()) {
+        $___signup = array();   // registration stays open for new drivers, couriers and service givers (lib/soon_signup.php)
+        if (is_file(__DIR__ . '/lib/soon_signup.php')) { require_once __DIR__ . '/lib/soon_signup.php'; $___signup = etel_soon_signup_actions(); }
+        if (etel_soon_active($___cfg) && !in_array($action, $___signup, true) && !etel_soon_request_allowed()) {
             http_response_code(503);
             header('Content-Type: application/json; charset=utf-8');
             header('Retry-After: 3600');

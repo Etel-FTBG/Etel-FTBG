@@ -38,10 +38,20 @@ EtelId itself is never closed: people must be able to sign in.
 - Internal calls keep working: a request with the `X-Etel-Service-Key` header, or from this same server / localhost, is let through (the target system still checks its own key). This also covers Etel AI calling the Delivery API.
 - Config files (`Etel.Pay/wallet/api/config.php`, `EtelTaxi/api/config.php`) are NOT touched: they hold the real secrets on the server.
 
-## The Coming Soon screen (cinematic, 1 Dec 2026)
-- `EtelGroup/js/etel-soon-ui.js` draws it: black letterbox curtain that opens, blue aurora light, rotating golden rays, gold dust, a slow gold floor grid, the Etel emblem with turning rings and orbiting beads, a metallic "COMING SOON" title that tracks in and shines, the Amharic line, the message from Settings, company chips, a gold "Member sign in" button, film grain and vignette. Mouse moves the layers a little. "Reduce motion" gives a still version.
-- `EtelGroup/js/etel-soon.js` (`?v=2`) decides and loads the screen only when needed; if the screen file cannot load, a plain gold-and-blue screen is shown. Server pages (Gebeya, Madeya) use the same screen through `window.__ETEL_SOON_FORCE`.
-- No external fonts or images except the emblem (`EtelGroup/icons/icon-512.png`), so it works under every page's CSP.
+## The Coming Soon screen (sunrise over the lake, 2 Jan 2027)
+- `EtelGroup/js/etel-soon-ui.js` draws the same look as the launch poster and video: night sky, the sun rising behind Tabor hill, light moving on the lake, the group emblem, "Coming soon to Hawassa" in Amharic and English, the message from Settings, two call buttons (0961 159 999, 0989 184 444) for drivers and couriers, and a "Member sign in" link. It replaces the gold-rays screen of 1 Dec 2026. "Reduce motion" shows the finished picture, still.
+- Register button and call buttons: registration stays open while the gate is ON (see below). The call buttons are for people who want help.
+- `EtelGroup/js/etel-soon.js` decides and loads the screen only when needed (`etel-soon-ui.js?v=3`); if the screen file cannot load, a plain gold-and-blue screen is shown. Server pages (Gebeya, Madeya) use the same screen through `window.__ETEL_SOON_FORCE`.
+- No video is downloaded: the picture is CSS and one small SVG. It uses the emblem `EtelGroup/icons/brand/etel-group-master.webp` (fallback `icon-512.png`) and the site's own fonts in `delivery/fonts/`, so it works under every page's CSP.
+- Test: `NODE_PATH=$(npm root -g) node delivery/tests/ui_coming_soon.js` (local, not in CI).
+
+## Registration stays open (2 Jan 2027)
+- A new Driver, Courier or Service Giver can register while the gate is ON, on the web (`apply.html`) and from the ETEL app's "Become ..." cards. No app update is needed.
+- The Delivery API lets only the actions in `delivery/api/lib/soon_signup.php` through for the public: Etel-ID sign-in, the `work_apply_*` forms, the map key, languages and the app's version check. Everything else stays closed.
+- The sign-in page is not covered when it is opened to register (`login.html?apply=1` or `?role=driver|courier|service_giver`).
+- After sending, the form says "Application sent" and shows no button into the closed apps. The office approves in Admin as usual.
+- NOT open while the gate is ON: the Courier, Driver and Business apps themselves, so a shop can not yet add papers or a menu. Agent sign-up is not open either.
+- Tests: `php delivery/tests/soon_signup_unit.php`, `node delivery/tests/ui_soon_signup.js` (local).
 
 ## Madeya: the live folder is `Etel-Madeya` (1 Dec 2026)
 The live Madeya is `public_html/Etel-Madeya/` (the repo folder is `EtelMadeya`; the server also has an older `EtelMadeya` copy). The Coming Soon gate lines are in `index.php` and `api/index.php`: upload them to `Etel-Madeya/` too (compare dates and sizes with the live files first, and back up). Then gas.etel.et and /Etel-Madeya/ are closed to strangers.
