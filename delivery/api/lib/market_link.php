@@ -153,6 +153,8 @@ function etel_market_link_create($pdo, $bridge_user, $job) {
     } catch (Exception $e) {
         error_log('[ETEL] market link tag: ' . $e->getMessage());   // a duplicate ref lost the race: the other job stands
     }
+    require_once __DIR__ . '/package_guard.php';
+    etel_package_release_paid($pdo, intval($r['order_id']));   // the buyer already paid the Market: now couriers may see it
     $pins = $pdo->prepare('SELECT pickup_pin, delivery_pin FROM orders WHERE id = ?');
     $pins->execute(array(intval($r['order_id'])));
     $pp = $pins->fetch();
