@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ETEL Ride and Delivery - Hawassa - English and Amharic (Amharic = DRAFT)</title>
+<style>
+@font-face{font-family:Outfit;font-weight:400;src:url(../../delivery/fonts/outfit-400.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:700;src:url(../../delivery/fonts/outfit-700.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:400;src:url(../../delivery/fonts/noto-sans-ethiopic-400.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans Ethiopic";font-weight:700;src:url(../../delivery/fonts/noto-sans-ethiopic-700.woff2) format("woff2")}
+@page{size:210mm 297mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#061230;--gold:#F6C22B;--dg:#B8860B;--green:#2E8B57;--tint:#F3F5FA;--ink2:#2c3858}
+body{font-family:Outfit,"Noto Sans Ethiopic",sans-serif;color:var(--navy);-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}
+.am{font-family:"Noto Sans Ethiopic",Outfit,sans-serif}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+.page:last-child{page-break-after:auto}
+.hd{height:22mm;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 14mm;border-bottom:1mm solid var(--dg);gap:5mm}
+.hd img{width:14mm;height:14mm}
+.hd .t{font-weight:700;font-size:5mm;letter-spacing:.2mm}
+.hd .t2{margin-left:auto;font-size:3.6mm;opacity:.9}
+.ft{position:absolute;left:0;right:0;bottom:0;height:12mm;border-top:.4mm solid var(--dg);padding:2.6mm 14mm;font-size:2.7mm;color:var(--ink2);display:flex;gap:4mm;align-items:center}
+.ft b{color:var(--navy)}
+.ft .pn{margin-left:auto;font-weight:700;color:var(--navy)}
+.in{padding:10mm 14mm 0}
+h1{font-size:11mm;line-height:1.05;font-weight:700}
+h1 .am,h2 .am{display:block;font-size:.62em;margin-top:1.6mm;font-weight:700}
+h2{font-size:8mm;font-weight:700;line-height:1.1}
+.rule{height:.8mm;width:26mm;background:var(--dg);margin:4mm 0 5mm}
+.lead{font-size:4.3mm;line-height:1.45;color:var(--ink2)}
+.lead .am{display:block;font-size:.93em;margin-top:2mm}
+.cols{display:flex;gap:5mm}
+.card{flex:1;background:var(--tint);border-radius:3mm;padding:5mm;border-top:1mm solid var(--dg)}
+.card h3{font-size:5mm;font-weight:700;margin:2.5mm 0 1mm}
+.card h3 .am{display:block;font-size:.82em;margin-top:.6mm}
+.card p{font-size:3.5mm;line-height:1.4;color:var(--ink2)}
+.card p .am{display:block;margin-top:1.2mm;font-size:.95em}
+.ico{width:12mm;height:12mm;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center}
+.ico svg{width:7mm;height:7mm;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.steps .s{display:flex;gap:4.5mm;padding:3.2mm 0;border-bottom:.3mm solid #dde1ec;align-items:flex-start}
+.steps .n{flex:0 0 9mm;height:9mm;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;text-align:center;line-height:9mm;font-size:4.6mm}
+.steps b{display:block;font-size:4.5mm;line-height:1.2}
+.steps .am{display:block;font-size:3.9mm;color:var(--ink2);margin-top:.8mm}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:3.4mm 6mm;margin-top:3mm}
+.f{display:flex;gap:3mm;align-items:flex-start}
+.ck{flex:0 0 5.4mm;height:5.4mm;border-radius:50%;background:var(--green);position:relative;margin-top:.6mm}
+.ck:after{content:"";position:absolute;left:1.9mm;top:1.1mm;width:1.3mm;height:2.5mm;border:solid #fff;border-width:0 .55mm .55mm 0;transform:rotate(45deg)}
+.f b{display:block;font-size:3.9mm;line-height:1.2}
+.f .am{display:block;font-size:3.4mm;color:var(--ink2);margin-top:.5mm}
+.tag{display:inline-block;border:.4mm solid var(--dg);color:var(--dg);font-size:3.2mm;font-weight:700;padding:.6mm 2.6mm;border-radius:5mm;margin-bottom:3mm;letter-spacing:.2mm}
+.blank{display:inline-block;min-width:34mm;border-bottom:.4mm solid var(--navy);height:4.5mm;vertical-align:bottom}
+.cta{background:var(--gold);color:var(--navy);border-radius:3mm;padding:5mm;text-align:center;margin-top:6mm}
+.cta b{font-size:7.5mm;display:block}
+.cta .am{font-size:5.4mm;font-weight:700}
+.cover{background:var(--navy);color:#fff}
+.cover .ring{position:absolute;border:.7mm solid var(--dg);border-radius:50%;opacity:.55}
+.cover .logo{position:absolute;left:50%;top:44mm;width:84mm;height:84mm;margin-left:-42mm}
+.cover .ttl{position:absolute;left:0;right:0;top:140mm;text-align:center;padding:0 16mm}
+.cover h1{font-size:13mm}
+.cover h1 .am{font-size:.55em}
+.cover .sub{font-size:5mm;margin-top:7mm;opacity:.95;line-height:1.4}
+.cover .sub .am{display:block;font-size:.95em;margin-top:1.5mm}
+.cover .bar{position:absolute;left:0;right:0;bottom:0;padding:6mm 14mm;border-top:1mm solid var(--dg);font-size:3.2mm;display:flex;gap:6mm;opacity:.95}
+.note{font-size:3mm;color:var(--ink2);margin-top:4mm}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M3 15v-3l2-5h14l2 5v3M3 15h18M3 15v3h3v-3M18 15v3h3v-3"/><circle cx="7.5" cy="15" r="0.4"/><circle cx="16.5" cy="15" r="0.4"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l9 4.5v9L12 21l-9-4.5v-9L12 3zM3 7.5l9 4.5 9-4.5M12 12v9"/></symbol>
+<symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 2-2.2 3-2.2s2.4.6 3 2.2M14.5 10h4M14.5 13h3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 1.7 1.3 3 3 3s3-1.300 3-3c0 1.700 1.300 3 3 3s3-1.300 3-3c0 1.700 1.300 3 3 3"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></symbol>
+</defs></svg>
+
+<!-- PAGE 1 COVER -->
+<section class="page cover">
+ <div class="ring" style="width:210mm;height:210mm;left:-60mm;top:-70mm"></div>
+ <div class="ring" style="width:150mm;height:150mm;right:-55mm;top:150mm"></div>
+ <img class="logo" src="../../delivery/assets/images/logo-ride.png" alt="ETEL">
+ <div class="ttl">
+  <h1>Rides and delivery,<br>made in Hawassa.<span class="am">በሃዋሳ የተሰራ ጉዞና ማድረስ።</span></h1>
+  <div class="sub">One app. One account. Two services.<span class="am">አንድ መተግበሪያ። አንድ አካውንት። ሁለት አገልግሎቶች።</span></div>
+ </div>
+ <div class="bar"><span><b>ETEL Group</b> &middot; Hawassa, Ethiopia</span><span class="am" style="margin-left:auto">Amharic text is a DRAFT / የአማርኛ ጽሑፍ ረቂቅ ነው</span></div>
+</section>
+
+<!-- PAGE 2 WHAT IS ETEL -->
+<section class="page">
+ <div class="hd"><img src="../../delivery/assets/images/logo-ride.png" alt=""><span class="t">ETEL</span><span class="t2 am">ኢትኤል &middot; Hawassa</span></div>
+ <div class="in">
+  <h1>What is ETEL?<span class="am">ኢትኤል ምንድን ነው?</span></h1><div class="rule"></div>
+  <p class="lead">ETEL is a Hawassa app for getting around and getting things delivered. Book a Bajaj. Order from shops near you. Everything in English and Amharic, on your phone.
+   <span class="am">ኢትኤል በሃዋሳ ለመንቀሳቀስና እቃ ለማስመጣት የሚያገለግል መተግበሪያ ነው። ባጃጅ ይጥሩ። በአቅራቢያዎ ካሉ ሱቆች ይዘዙ። ሁሉም በአማርኛና በእንግሊዝኛ፣ በስልክዎ።</span></p>
+  <div class="cols" style="margin-top:9mm">
+   <div class="card"><div class="ico"><svg><use href="#i-car"/></svg></div><h3>ETEL Ride<span class="am">ኢትኤል ራይድ</span></h3><p>Book a trip, see the estimated fare first, follow your driver on the map.<span class="am">ጉዞ ይጠይቁ፤ ግምታዊ ዋጋውን አስቀድመው ይመልከቱ፤ ሹፌርዎን በካርታ ይከታተሉ።</span></p></div>
+   <div class="card"><div class="ico"><svg><use href="#i-box"/></svg></div><h3>ETEL Delivery<span class="am">ኢትኤል ዴሊቨሪ</span></h3><p>Order from local shops and follow your order live until it arrives.<span class="am">ከአካባቢ ሱቆች ይዘዙ፤ እስኪደርስ ትዕዛዝዎን በቀጥታ ይከታተሉ።</span></p></div>
+   <div class="card"><div class="ico"><svg><use href="#i-id"/></svg></div><h3>One EtelID<span class="am">አንድ ኢተል አይዲ</span></h3><p>One account for every ETEL service. Sign in once, use them all.<span class="am">ለሁሉም የኢትኤል አገልግሎቶች አንድ አካውንት። አንዴ ይግቡ፤ ሁሉንም ይጠቀሙ።</span></p></div>
+  </div>
+  <h2 style="margin-top:12mm">Why people will like it<span class="am">ሰዎች ለምን ይወዱታል</span></h2><div class="rule"></div>
+  <div class="grid2" style="gap:5mm 8mm">
+   <div class="f"><span class="ck"></span><div><b>Know before you go</b><span class="am">ከመሄድዎ በፊት ይወቁ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Real drivers, approved by us</b><span class="am">በእኛ የተፈቀዱ እውነተኛ ሹፌሮች</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Live map and chat</b><span class="am">የቀጥታ ካርታና ውይይት</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Safety button in every trip</b><span class="am">በእያንዳንዱ ጉዞ የደህንነት ቁልፍ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>English and Amharic</b><span class="am">አማርኛና እንግሊዝኛ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Made here, for Hawassa</b><span class="am">እዚሁ ለሃዋሳ የተሰራ</span></div></div>
+  </div>
+ </div>
+ <div class="ft"><span><b>ETEL Group</b> &middot; Hawassa</span><span class="am">Amharic = DRAFT, native check needed / አማርኛ ረቂቅ ነው</span><span class="pn">2</span></div>
+</section>
+
+<!-- PAGE 3 RIDE -->
+<section class="page">
+ <div class="hd"><img src="../../delivery/assets/images/logo-ride.png" alt=""><span class="t">ETEL Ride</span><span class="t2 am">ኢትኤል ራይድ</span></div>
+ <div class="in">
+  <span class="tag">Starting with Bajaj in Hawassa &middot; በሃዋሳ በባጃጅ እንጀምራለን</span>
+  <h1>Your ride in 5 steps<span class="am">ጉዞዎ በ5 ደረጃዎች</span></h1><div class="rule"></div>
+  <div class="steps">
+   <div class="s"><div class="n">1</div><div><b>Choose where you want to go</b><span class="am">የት መሄድ እንደሚፈልጉ ይምረጡ</span></div></div>
+   <div class="s"><div class="n">2</div><div><b>See the estimated fare before you book</b><span class="am">ከመጠየቅዎ በፊት ግምታዊ ዋጋውን ይመልከቱ</span></div></div>
+   <div class="s"><div class="n">3</div><div><b>A driver near you accepts</b><span class="am">በአቅራቢያዎ ያለ ሹፌር ይቀበላል</span></div></div>
+   <div class="s"><div class="n">4</div><div><b>Follow your driver on the map and chat in the app</b><span class="am">ሹፌርዎን በካርታ ይከታተሉ፤ በመተግበሪያው ይወያዩ</span></div></div>
+   <div class="s"><div class="n">5</div><div><b>Confirm the trip and rate your driver</b><span class="am">ጉዞውን ያረጋግጡና ለሹፌሩ ደረጃ ይስጡ</span></div></div>
+  </div>
+  <h2 style="margin-top:9mm">Handy extras<span class="am">ጠቃሚ ተጨማሪዎች</span></h2><div class="rule"></div>
+  <div class="grid2">
+   <div class="f"><span class="ck"></span><div><b>Plan a ride ahead of time</b><span class="am">ጉዞዎን በቅድሚያ ያቅዱ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Share your live trip with family</b><span class="am">የቀጥታ ጉዞዎን ለቤተሰብ ያጋሩ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Save your favourite routes</b><span class="am">የሚወዷቸውን መንገዶች ያስቀምጡ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Trip history and ratings</b><span class="am">የጉዞ ታሪክና ደረጃዎች</span></div></div>
+  </div>
+  <h2 style="margin-top:9mm">For drivers<span class="am">ለሹፌሮች</span></h2><div class="rule"></div>
+  <div class="grid2">
+   <div class="f"><span class="ck"></span><div><b>Ride requests come to your phone</b><span class="am">የጉዞ ጥያቄዎች ወደ ስልክዎ ይመጣሉ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>See your earnings in the app</b><span class="am">ገቢዎን በመተግበሪያው ይመልከቱ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Simple sign-up, checked by our team</b><span class="am">ቀላል ምዝገባ፤ በቡድናችን የሚረጋገጥ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Join a savings group (Equb) in the app</b><span class="am">በመተግበሪያው እቁብ ይቀላቀሉ</span></div></div>
+  </div>
+ </div>
+ <div class="ft"><span><b>ETEL Group</b> &middot; Hawassa</span><span class="am">Amharic = DRAFT, native check needed / አማርኛ ረቂቅ ነው</span><span class="pn">3</span></div>
+</section>
+
+<!-- PAGE 4 DELIVERY -->
+<section class="page">
+ <div class="hd"><img src="../../delivery/assets/images/logo-ride.png" alt=""><span class="t">ETEL Delivery</span><span class="t2 am">ኢትኤል ዴሊቨሪ</span></div>
+ <div class="in">
+  <span class="tag">Coming next, after Ride &middot; ከራይድ በኋላ በቅርቡ</span>
+  <h1>Your order in 5 steps<span class="am">ትዕዛዝዎ በ5 ደረጃዎች</span></h1><div class="rule"></div>
+  <div class="steps">
+   <div class="s"><div class="n">1</div><div><b>Browse shops near you</b><span class="am">በአቅራቢያዎ ያሉ ሱቆችን ይመልከቱ</span></div></div>
+   <div class="s"><div class="n">2</div><div><b>Add what you want to your cart</b><span class="am">የሚፈልጉትን ወደ ጋሪዎ ያስገቡ</span></div></div>
+   <div class="s"><div class="n">3</div><div><b>Choose your area and place the order. You get an order code.</b><span class="am">አካባቢዎን ይምረጡና ያዝዙ። የትዕዛዝ ኮድ ያገኛሉ።</span></div></div>
+   <div class="s"><div class="n">4</div><div><b>Follow your order live. No login needed on the tracking page.</b><span class="am">ትዕዛዝዎን በቀጥታ ይከታተሉ። በመከታተያ ገጹ መግባት አያስፈልግም።</span></div></div>
+   <div class="s"><div class="n">5</div><div><b>Confirm it arrived and rate your order</b><span class="am">መድረሱን ያረጋግጡና ትዕዛዙን ደረጃ ይስጡ</span></div></div>
+  </div>
+  <h2 style="margin-top:9mm">Also in the app<span class="am">በመተግበሪያው ውስጥ ደግሞ</span></h2><div class="rule"></div>
+  <div class="grid2">
+   <div class="f"><span class="ck"></span><div><b>Send a package, with photo proof</b><span class="am">እሽግ ይላኩ፤ በፎቶ ማረጋገጫ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Save your favourite addresses</b><span class="am">የሚወዷቸውን አድራሻዎች ያስቀምጡ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Plan an order ahead of time</b><span class="am">ትዕዛዝን በቅድሚያ ያቅዱ</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>Report a problem in two taps</b><span class="am">ችግርን በቀላሉ ያሳውቁ</span></div></div>
+  </div>
+  <h2 style="margin-top:9mm">For shops<span class="am">ለሱቆች</span></h2><div class="rule"></div>
+  <div class="grid2">
+   <div class="f"><span class="ck"></span><div><b>New customers in Hawassa</b><span class="am">በሃዋሳ አዳዲስ ደንበኞች</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>ETEL delivers for you</b><span class="am">ኢትኤል ያደርስልዎታል</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>No cost to join</b><span class="am">ለመቀላቀል ምንም ክፍያ የለም</span></div></div>
+   <div class="f"><span class="ck"></span><div><b>We load your menu and photos</b><span class="am">ምናሌዎንና ፎቶዎችን እኛ እንጭናለን</span></div></div>
+  </div>
+ </div>
+ <div class="ft"><span><b>ETEL Group</b> &middot; Hawassa</span><span class="am">Amharic = DRAFT, native check needed / አማርኛ ረቂቅ ነው</span><span class="pn">4</span></div>
+</section>
+
+<!-- PAGE 5 TRUST -->
+<section class="page">
+ <div class="hd"><img src="../../delivery/assets/images/logo-ride.png" alt=""><span class="t">Trust and safety</span><span class="t2 am">እምነትና ደህንነት</span></div>
+ <div class="in">
+  <h1>Built to be trusted<span class="am">እምነት እንዲጣልበት ተደርጎ የተሰራ</span></h1><div class="rule"></div>
+  <p class="lead">Your safety and a fair trip come first.<span class="am">ደህንነትዎና ፍትሃዊ ጉዞ ከሁሉም በፊት ናቸው።</span></p>
+  <div class="cols" style="margin-top:7mm;flex-wrap:wrap">
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-shield"/></svg></div><h3>Approved drivers<span class="am">የተፈቀዱ ሹፌሮች</span></h3><p>Drivers send their details, selfie and licence photo. Our team checks them before they can take trips.<span class="am">ሹፌሮች መረጃቸውን፣ የራሳቸውን ፎቶና የመንጃ ፈቃድ ፎቶ ይልካሉ። ጉዞ ከመቀበላቸው በፊት ቡድናችን ያረጋግጣል።</span></p></div>
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-pin"/></svg></div><h3>Live map<span class="am">የቀጥታ ካርታ</span></h3><p>See your driver come to you. Share your trip with someone you trust.<span class="am">ሹፌርዎ ወደ እርስዎ ሲመጣ ይመልከቱ። ጉዞዎን ለሚተማመኑበት ሰው ያጋሩ።</span></p></div>
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-phone"/></svg></div><h3>Safety button<span class="am">የደህንነት ቁልፍ</span></h3><p>If you feel unsafe in a trip, one button alerts our support with your live location.<span class="am">በጉዞ ላይ ደህንነት ካልተሰማዎት፣ አንድ ቁልፍ ቦታዎን ለድጋፍ ቡድናችን ያሳውቃል።</span></p></div>
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-id"/></svg></div><h3>Trip PIN<span class="am">የጉዞ ፒን</span></h3><p>A private PIN helps make sure the right passenger starts the right trip.<span class="am">የግል ፒን ትክክለኛው ተሳፋሪ ትክክለኛውን ጉዞ እንዲጀምር ያግዛል።</span></p></div>
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-car"/></svg></div><h3>Fair and clear<span class="am">ፍትሃዊና ግልጽ</span></h3><p>See the estimated fare before you book. Confirm the trip at the end. Rate every ride.<span class="am">ከመጠየቅዎ በፊት ግምታዊ ዋጋውን ይመልከቱ። በመጨረሻ ጉዞውን ያረጋግጡ። እያንዳንዱን ጉዞ ደረጃ ይስጡ።</span></p></div>
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-store"/></svg></div><h3>We help when things go wrong<span class="am">ችግር ሲፈጠር እናግዛለን</span></h3><p>Report a problem in the app and our support team follows it up.<span class="am">ችግርን በመተግበሪያው ያሳውቁ፤ የድጋፍ ቡድናችን ይከታተለዋል።</span></p></div>
+  </div>
+ </div>
+ <div class="ft"><span><b>ETEL Group</b> &middot; Hawassa</span><span class="am">Amharic = DRAFT, native check needed / አማርኛ ረቂቅ ነው</span><span class="pn">5</span></div>
+</section>
+
+<!-- PAGE 6 JOIN -->
+<section class="page">
+ <div class="hd"><img src="../../delivery/assets/images/logo-ride.png" alt=""><span class="t">Join ETEL Hawassa</span><span class="t2 am">ኢትኤል ሃዋሳን ይቀላቀሉ</span></div>
+ <div class="in">
+  <h1>There is a place for you<span class="am">ለእርስዎ የሚሆን ቦታ አለ</span></h1><div class="rule"></div>
+  <div class="cols" style="flex-wrap:wrap">
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-phone"/></svg></div><h3>Passengers<span class="am">ተሳፋሪዎች</span></h3><p>Open the app and book your first ride.<span class="am">መተግበሪያውን ከፍተው የመጀመሪያ ጉዞዎን ይጠይቁ።</span></p></div>
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-car"/></svg></div><h3>Drivers<span class="am">ሹፌሮች</span></h3><p>Meet our team with your ID, licence and vehicle papers. We approve you and show you the app.<span class="am">መታወቂያ፣ መንጃ ፈቃድና የተሽከርካሪ ሰነድ ይዘው ቡድናችንን ይገናኙ። እናጸድቅዎታለን፤ መተግበሪያውን እናሳይዎታለን።</span></p></div>
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-store"/></svg></div><h3>Shops<span class="am">ሱቆች</span></h3><p>No cost to join. We load your menu and photos.<span class="am">ለመቀላቀል ምንም ክፍያ የለም። ምናሌዎንና ፎቶዎችን እኛ እንጭናለን።</span></p></div>
+   <div class="card" style="flex:1 1 45%"><div class="ico"><svg><use href="#i-id"/></svg></div><h3>Agents<span class="am">ወኪሎች</span></h3><p>Help people near you join and book rides. Ask our team how agents earn.<span class="am">በአቅራቢያዎ ያሉ ሰዎች እንዲቀላቀሉና ጉዞ እንዲጠይቁ ያግዙ። ወኪሎች እንዴት እንደሚያገኙ ቡድናችንን ይጠይቁ።</span></p></div>
+  </div>
+  <div class="cta"><b>Join ETEL Hawassa today</b><span class="am">ዛሬ ኢትኤል ሃዋሳን ይቀላቀሉ</span></div>
+  <div style="margin-top:9mm;font-size:4.4mm;line-height:2.3">
+   <div><b>Phone / ስልክ:</b> <span class="blank" style="min-width:70mm"></span></div>
+   <div><b>Telegram:</b> <span class="blank" style="min-width:70mm"></span></div>
+   <div><b>Office / ቢሮ:</b> <span class="blank" style="min-width:70mm"></span></div>
+  </div>
+ </div>
+ <div class="ft"><span><b>ETEL Group</b> &middot; Hawassa</span><span class="am">Amharic = DRAFT, native check needed / አማርኛ ረቂቅ ነው</span><span class="pn">6</span></div>
+</section>
+</body></html>
