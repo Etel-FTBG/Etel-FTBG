@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var u = Auth.getUser();
     var map={admin:'admin.html',service_giver:'servicegiver.html',courier:'courier/',driver:'driver/'};
     var jobPage = siJobPage(u, new URLSearchParams(location.search).get('role'));
+    if (new URLSearchParams(location.search).get('apply') === '1') { location.href = 'apply.html'; return; }
     location.href = (function(t){return window.etelRideHome?etelRideHome(t):t;})(jobPage || safeRedirectTarget() || map[u&&u.role] || 'customer.html');
     return;
   }

@@ -28,6 +28,7 @@ window.ETELApplyDriver = function (h) {
   function brand() { return el('div', { 'class': 'brand' }, [el('img', { src: 'assets/images/logo-driver.webp', alt: '', width: '44', height: '44' }), el('span', { text: 'ETEL ' }, [el('b', { text: 'Driver' })])]); }
   function say(text) { h.show([backButton(), brand(), el('p', { 'class': 'err', role: 'status', text: text })]); }
   function waiting() {
+    if (h.closed) { h.show([brand()].concat(h.head('Application sent', 'ETEL is not open yet. We will check your details and call you.'))); return; }
     h.show([brand()].concat(h.head('Waiting for approval', ''), [el('p', { text: T('ETEL checks your details. You can go online when you are approved.') }), el('a', { 'class': 'gold', href: 'driver/', text: T('Open ETEL Driver') })]));
   }
 

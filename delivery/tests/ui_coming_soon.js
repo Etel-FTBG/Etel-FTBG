@@ -19,7 +19,7 @@ async function open(b, { url = '/delivery/customer.html', status, lang, noui, fo
   });
   await p.goto('http://soon.test' + url);
   await p.waitForTimeout(500);
-  const box = await p.evaluate(() => { const e = document.getElementById('etel-soon'); return e ? { text: e.innerText, sun: !!e.querySelector('.es-sun'), calls: [].map.call(e.querySelectorAll('a.es-call'), a => a.getAttribute('href')).join(' '), am: ((e.querySelector('h1 [lang=am]') || {}).textContent || ''), title: (e.querySelector('h1') || {}).textContent || '', img: !!e.querySelector('img'), link: (e.querySelector('a[href^="/"]') || { getAttribute: () => '' }).getAttribute('href'), cover: getComputedStyle(e).position } : null; });
+  const box = await p.evaluate(() => { const e = document.getElementById('etel-soon'); return e ? { text: e.innerText, sun: !!e.querySelector('.es-sun'), calls: [].map.call(e.querySelectorAll('a.es-call'), a => a.getAttribute('href')).join(' '), am: ((e.querySelector('h1 [lang=am]') || {}).textContent || ''), title: (e.querySelector('h1') || {}).textContent || '', img: !!e.querySelector('img'), link: (e.querySelector('a[href^="/EtelId"]') || { getAttribute: () => '' }).getAttribute('href'), cover: getComputedStyle(e).position } : null; });
   await ctx.close();
   return { box, asked, errs };
 }

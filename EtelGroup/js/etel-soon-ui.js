@@ -1,6 +1,6 @@
 /* ETEL - the Coming Soon screen: sunrise over Lake Hawassa (same look as the launch poster and video). Loaded by etel-soon.js only when the public must see it.
  * window.EtelSoonUI.show({ message_en, message_am, lang }) builds one full-screen layer: night sky, the sun rising behind Tabor hill, light on the lake,
- * the emblem, the title in Amharic and English, the message from Settings, call buttons for drivers and couriers, and "Member sign in".
+ * the emblem, the title in Amharic and English, the message from Settings, a Register button (drivers, couriers, shops), call buttons, and "Member sign in".
  * All drawn with CSS and one small SVG: no video to download. Respects "reduce motion" (the finished picture, still).
  * Fonts come from /delivery/fonts (same site); if they cannot load, the phone's own fonts are used. ASCII only (Amharic as \u escapes). */
 (function () {
@@ -11,7 +11,8 @@
     soon: '\u1260\u1245\u122D\u1265 \u1240\u1295',                        /* coming soon */
     city: '\u1260\u1200\u12CB\u1233',                            /* in Hawassa */
     subAm: '\u1309\u12DE \u12A5\u1293 \u12F4\u120A\u1268\u122A',                    /* ride and delivery */
-    joinAm: '\u123E\u134C\u122E\u127D \u12A5\u1293 \u1270\u120B\u120B\u12AA\u12CE\u127D\u1363 \u1240\u12F5\u1218\u12CD \u12ED\u1218\u12DD\u1308\u1261', /* drivers and couriers, register first */
+    joinAm: '\u123E\u134C\u122E\u127D\u1363 \u1270\u120B\u120B\u12AA\u12CE\u127D\u1293 \u1231\u1246\u127D\u1363 \u12A0\u1201\u1291\u1291 \u12ED\u1218\u12DD\u1308\u1261', /* drivers, couriers and shops, register now */
+    regAm: '\u12A5\u12DA\u1205 \u12ED\u1218\u12DD\u1308\u1261',                          /* register here */
     signAm: '\u12E8\u12A0\u1263\u120B\u1275 \u1218\u130D\u1262\u12EB'                    /* member sign in */
   };
   var PHONES = [['0961 159 999', 'tel:+251961159999'], ['0989 184 444', 'tel:+251989184444']];
@@ -56,9 +57,11 @@
     '#etel-soon .es-join .e{color:#c9d3ec;font-weight:400;font-size:.88em}',
     '#etel-soon .es-calls{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin:14px 0 0}',
     '#etel-soon a{text-decoration:none;-webkit-tap-highlight-color:transparent}',
-    '#etel-soon a.es-call{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;background:var(--gold);color:#061230;-webkit-text-fill-color:#061230;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background-color .18s ease-out}',
+    '#etel-soon a.es-reg{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;padding:0 34px;border-radius:999px;background:var(--gold);color:#061230;-webkit-text-fill-color:#061230;font-weight:700;font-size:19px;transition:background-color .18s ease-out}',
+    '#etel-soon a.es-reg:hover{background:#ffd75e}',
+    '#etel-soon a.es-call{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;border:1px solid rgba(246,194,43,.75);color:#ffe08a;-webkit-text-fill-color:#ffe08a;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background-color .18s ease-out}',
     '#etel-soon a.es-call svg{width:19px;height:19px;flex:none}',
-    '#etel-soon a.es-call:hover{background:#ffd75e}',
+    '#etel-soon a.es-call:hover{background:rgba(246,194,43,.14)}',
     '#etel-soon a.es-sign{position:relative;display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 14px;color:#dfe7fb;-webkit-text-fill-color:#dfe7fb;font-size:16px;text-decoration:underline;text-decoration-color:rgba(246,194,43,.7);text-underline-offset:5px}',
     '#etel-soon a:focus-visible{outline:3px solid #fff;outline-offset:3px}',
     '@keyframes es-up{from{opacity:0;transform:translateY(16px)}}',
@@ -109,7 +112,8 @@
     var lake = el('div', 'es-lake'), path = el('div', 'es-path');
     [[150, .62], [112, .55], [164, .47], [88, .38], [124, .28]].forEach(function (w, i) { var r = el('i'); r.style.width = 'calc(var(--sun)*' + (w[0] / 150) + ')'; r.style.opacity = w[1]; r.style.animationDelay = (-i * 1.3) + 's'; path.appendChild(r); });
     lake.appendChild(path);
-    var join = el('p', 'es-join'), ja = el('span', '', T.joinAm); ja.lang = 'am'; join.appendChild(ja); join.appendChild(el('span', 'e', 'Drivers and couriers, join first. Call us.')); lake.appendChild(join);
+    var join = el('p', 'es-join'), ja = el('span', '', T.joinAm); ja.lang = 'am'; join.appendChild(ja); join.appendChild(el('span', 'e', 'Drivers, couriers and shops, register now.')); lake.appendChild(join);
+    var reg = el('a', 'es-reg', T.regAm + '  \u00B7  Register'); reg.href = '/delivery/apply.html'; lake.appendChild(reg);
     var calls = el('div', 'es-calls');
     PHONES.forEach(function (p) {
       var a = el('a', 'es-call'); a.href = p[1]; a.setAttribute('aria-label', 'Call ' + p[0]);
