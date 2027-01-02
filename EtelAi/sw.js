@@ -1,6 +1,6 @@
 // ETEL AI service worker. It keeps nothing: every page and answer comes from the server.
 // It only clears what the old app saved on this phone.
-const CACHE = 'etel-ai-v12';
+const CACHE = 'etel-ai-v13';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys()

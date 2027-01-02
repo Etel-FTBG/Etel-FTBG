@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var el = UI.el, icon = UI.icon;
-  var main, statusText, sideList;
+  var main, statusText, sideList, rightNow;
 
   var APPS = [
     ['ride', 'car', 'ETEL Ride', '/delivery/ride/'], ['delivery', 'package', 'ETEL Delivery', '/delivery/customer.html'],
@@ -25,6 +25,7 @@
     var name = UI.session.member ? UI.session.member.first_name : '';
     return el('div', { class: 'home' },
       el('div', { class: 'hero' }, el('h1', null, el('span', null, t('Selam') + (name ? ', ' + name : '') + '!'), el('em', null, t('What do you need?')))),
+      el('div', { class: 'nows' }),
       el('div', { class: 'tiles' },
         tile('ride', 'car', 'Book a ride', 'See the price first', function () { Chat.askPlace(); Chat.prefill(t('How much is a ride to ')); }, '/delivery/img/vehicles/bajaj.png'),
         tile('delivery', 'package', 'Order food', 'Shops near you', function () { Chat.prefill(t('Find food near me: ')); }),
@@ -63,6 +64,17 @@
     document.body.classList.add('first');
     document.body.classList.toggle('out', !UI.session.signedIn);
     drawSide();
+    drawNow();
+  }
+  /* What is happening now: on top of the home screen, and on the right side of a computer. */
+  function showCard(c) { start(); Cards.add(c); }
+  async function drawNow() {
+    var rows = await Cards.now(showCard);
+    [main.querySelector('.home .nows'), rightNow].forEach(function (box) {
+      if (!box) return;
+      box.textContent = '';
+      rows.forEach(function (row) { box.appendChild(row()); });
+    });
   }
   function openChat(id, messages) { closeSheet(); start(); Chat.show(id, messages); drawSide(); }
   function deleted(id) { if (Chat.current() === id) { Chat.clear(); newChat(); } else drawSide(); }
@@ -147,7 +159,9 @@
     main = el('main', null, Chat.thread());
     app.appendChild(side);
     app.appendChild(el('div', { class: 'middle' }, bar, main, Chat.composer()));
-    app.appendChild(el('aside', { class: 'right' }, el('h2', null, t('Open an app')), apps()));
+    rightNow = el('div', { class: 'nows' });
+    app.appendChild(el('aside', { class: 'right' }, rightNow, el('h2', null, t('Open an app')), apps()));
+    Cards.changed = drawNow;
     status();
     window.addEventListener('online', status);
     window.addEventListener('offline', status);

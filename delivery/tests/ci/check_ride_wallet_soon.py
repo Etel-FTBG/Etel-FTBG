@@ -22,7 +22,7 @@ if 'Coming soon' not in page.split('data-method="wallet"', 1)[1].split('</div>',
 if '.pay-opt.pay-soon' not in read('css/ride-gold.css'):
     bad.append('css/ride-gold.css must style .pay-opt.pay-soon')
 
-ctl = read('api/controllers/RideController.php')
+ctl = read('api/controllers/RideController.php') + read('api/lib/ride_book.php')   # book_ride's rules live in the shared file
 if ctl.count("$pm === 'wallet' && !rides_wallet_enabled($pdo, $u['id'])") < 3:
     bad.append('book_ride, schedule and customer_confirm_arrival must each refuse wallet while it is coming soon')
 fare = read('api/lib/ride_fare.php')

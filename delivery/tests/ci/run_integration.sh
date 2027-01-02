@@ -63,6 +63,7 @@ run python3 tests/track_stage_smoke.py
 run python3 tests/sg_order_view_smoke.py
 run python3 tests/delivery_fees_smoke.py
 run python3 tests/order_refusal_smoke.py
+run python3 tests/ai_tools_smoke.py
 run python3 tests/shield_smoke.py
 run python3 tests/shield_entry_smoke.py
 run python3 tests/idle_ride_smoke.py

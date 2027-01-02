@@ -44,7 +44,10 @@
       }, function () { state.placeDenied = true; done(null); }, { maximumAge: 120000, timeout: 8000 });
     });
   }
-  var RIDE = /\b(ride|bajaj|fare|taxi|trip|deliver|price)\b|ጉዞ|ባጃጅ|ታክሲ/i;
+  async function allowedAlready() {
+    try { return (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'; } catch (e) { return false; }
+  }
+  var RIDE = /\b(ride|bajaj|fare|taxi|trip|deliver|delivery|price|order|food|buy|bring)\b|ጉዞ|ባጃጅ|ታክሲ|ምግብ|እዘዝ|ግዛ|አምጣ/i;
 
   async function send(text) {
     text = String(text === undefined ? box.value : text).trim();
@@ -60,9 +63,10 @@
     thread.appendChild(wait);
     thread.scrollTop = thread.scrollHeight;
 
+    // A place is asked for when the words are about going or buying, or used if already allowed.
     var aboutTrip = RIDE.test(text);
-    if (aboutTrip) await askPlace();
-    var body = { message: text, project: 'etel-ai', lang: window.isAm ? 'am' : 'en' };
+    if (aboutTrip || (UI.session.signedIn && await allowedAlready())) await askPlace();
+    var body = { message: text, project: 'etel-ai', lang: window.isAm ? 'am' : 'en', cards: 1 };
     if (UI.session.signedIn) body.conversation_id = state.conv;
     else body.history = state.lines.slice(-10);
     if (state.place) { body.pickup_lat = state.place.lat; body.pickup_lng = state.place.lng; }
@@ -75,6 +79,7 @@
       state.conv = r.data.conversation_id || null;
       state.lines.push({ role: 'user', content: text }, { role: 'assistant', content: r.data.reply });
       add('assistant', r.data.reply);
+      (r.data.cards || []).forEach(function (c) { Cards.add(c); });
       if (aboutTrip && state.placeDenied) problem(t('Location is off. A ride price needs your location. Turn it on in your phone or browser settings.'));
       return;
     }
@@ -120,6 +125,7 @@
     onStarted: function (f) { onStarted = f; },
     prefill: function (text) { box.value = text; grow(); box.focus(); box.setSelectionRange(text.length, text.length); },
     askPlace: askPlace,
+    add: add,
     current: function () { return state.conv; },
     clear: function () { state.conv = null; state.lines = []; Chat.thread().textContent = ''; },
     show: function (conv, messages) {

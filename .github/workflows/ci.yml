@@ -791,6 +791,8 @@ jobs:
           APP_ENV=development
           CRON_DISPATCH_KEY=test_cron_key
           UPDATER_PASSWORD=ci_updater_pw
+          ETELAI_PASS_KEY_RIDE=ci_ride_pass_key_not_real_0123456789abcdef
+          ETELAI_PASS_KEY_DELIVERY=ci_delivery_pass_key_not_real_012345678
           ENV
       - name: Build DB from the repo and run every test
         working-directory: delivery

@@ -7,7 +7,7 @@ import sys
 root = os.path.abspath(os.path.join(__file__, '..', '..', '..', '..'))
 read = lambda p: open(os.path.join(root, p), encoding='utf-8', errors='replace').read()
 bad = []
-rc = read('delivery/api/controllers/RideController.php')
+rc = read('delivery/api/controllers/RideController.php') + read('delivery/api/lib/ride_book.php')   # book_ride's rules live in the shared file
 if 'rides_for_other_save($pdo, $new_ride_id, $body)' not in rc:
     bad.append('book_ride must call rides_for_other_save after the insert')
 if 'rides_for_other_apply($r, true)' not in rc:

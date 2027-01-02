@@ -94,6 +94,8 @@
         document.body.appendChild(overlay);
         document.getElementById("sos-cancel").onclick = closeModal;
         document.getElementById("sos-send").onclick = send;
+        /* ETEL AI's SOS button opens the trip with ?sos=1: show the same question as the button here. */
+        if (/[?&]sos=1(&|$)/.test(location.search)) openModal();
     }
 
     function openModal() {

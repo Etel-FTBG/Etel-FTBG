@@ -12,3 +12,10 @@ if (!function_exists('ride_group_verify_payment')) {
         return false;
     }
 }
+// ETEL AI tests: who EtelID says a member is (api/lib/ai_member.php asks the live EtelID otherwise).
+if (!function_exists('etel_ai_resolve')) {
+    function etel_ai_resolve($etelId) {
+        $all = json_decode((string) @file_get_contents(sys_get_temp_dir() . '/etel_ai_test_members.json'), true);
+        return (is_array($all) && isset($all[$etelId])) ? $all[$etelId] : null;
+    }
+}
