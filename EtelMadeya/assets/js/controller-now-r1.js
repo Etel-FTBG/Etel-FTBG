@@ -36,6 +36,9 @@
     return '<button type="button" class="st-btn ' + cls + (on ? ' armed' : '') + '" data-a="' + a + '" data-id="' + (+v.id) + '"' + off() + '>' + (on ? h('again') : label) + '</button>';
   }
 
+  /* Redraw only what changed: a button replaced under a finger loses the tap. */
+  function put(n, html) { if (n._html !== html) { n.innerHTML = html; n._html = html; } }
+
   function find(id) {
     var all = lists ? lists.normal.concat(lists.vip, lists.waiting) : [];
     return all.filter(function (v) { return +v.id === +id; })[0];
@@ -79,7 +82,7 @@
 
   function drawNow() {
     var box = el('tab-now'); if (!box) return;
-    if (!lists) { box.innerHTML = '<p class="st-note">' + h(offline ? 'noconn' : 'loading') + '</p>'; return; }
+    if (!lists) { put(box, '<p class="st-note">' + h(offline ? 'noconn' : 'loading') + '</p>'); return; }
     var q = lists.normal, v = q[0], s = stats || {}, shut = closed(), html = '';
     if (shut) html += '<div class="st-card"><b>' + h('closed') + '</b><p>' + h('closed2') + '</p></div>';
     else if (v) {
@@ -94,7 +97,7 @@
     if (q.length > 1) html += '<div class="st-card"><div class="st-row"><b class="st-grow">' + h('after') + '</b><button type="button" class="st-more-link" data-a="seg-normal">' + h('all') + '</button></div>' +
       q.slice(1, 4).map(function (x) { return '<div class="st-row st-line"><b class="st-n">' + (+x.display_position) + '</b>' + vehPic(x.icon, x.vehicle_type_name, 30) + '<div class="st-grow">' + plateHtml(x.plate_number) + '<small>' + escHtml(name(x)) + '</small></div></div>'; }).join('') + '</div>';
     if (!shut) html += '<button type="button" class="st-btn ' + (v ? 'navy' : 'gold big') + '" id="addCarBtn" data-a="add">' + svg(PLUS) + h('add') + '</button>';
-    box.innerHTML = html;
+    put(box, html);
   }
 
   function drawQueue() {
@@ -104,9 +107,9 @@
       el('stSearch').oninput = function () { query = this.value.replace(/[^0-9A-Za-z]/g, '').toUpperCase(); shown = PAGE; drawList(); };
       el('stType').onchange = function () { type = +this.value; shown = PAGE; drawList(); };
     }
-    el('stSeg').innerHTML = [['normal', 'normal'], ['vip', 'vip'], ['waiting', 'wlist']].map(function (s) {
+    put(el('stSeg'), [['normal', 'normal'], ['vip', 'vip'], ['waiting', 'wlist']].map(function (s) {
       return '<button type="button" data-a="seg-' + s[0] + '" aria-pressed="' + (seg === s[0]) + '">' + h(s[1]) + (lists ? ' <b>' + lists[s[0]].length + '</b>' : '') + '</button>';
-    }).join('');
+    }).join(''));
     el('stSearch').placeholder = t('search'); el('stSearch').setAttribute('aria-label', t('search'));
     var html = '<option value="0">' + h('types') + '</option>' + (window.vehicleTypes || vehicleTypes).map(function (x) { return '<option value="' + (+x.id) + '">' + escHtml(am() && x.name_am ? x.name_am : x.name) + '</option>'; }).join('');
     if (el('stType').getAttribute('data-sig') !== html) { el('stType').innerHTML = html; el('stType').setAttribute('data-sig', html); el('stType').value = String(type); }
@@ -115,19 +118,19 @@
 
   function drawList() {
     var box = el('stList'); if (!box) return;
-    if (!lists) { box.innerHTML = '<p class="st-note">' + h(offline ? 'noconn' : 'loading') + '</p>'; return; }
+    if (!lists) { put(box, '<p class="st-note">' + h(offline ? 'noconn' : 'loading') + '</p>'); return; }
     var rows = lists[seg].filter(function (v) {
       return (!type || +v.vehicle_type_id === type) && (!query || String(v.plate_number).replace(/[^0-9A-Za-z]/g, '').toUpperCase().indexOf(query) >= 0);
     });
     var shut = closed();
-    box.innerHTML = (rows.length ? '<div class="st-card st-rows">' + rows.slice(0, shown).map(function (v) {
+    put(box, (rows.length ? '<div class="st-card st-rows">' + rows.slice(0, shown).map(function (v) {
       var on = open === +v.id;
       return '<div class="st-item"><button type="button" class="st-row st-head" data-a="open" data-id="' + (+v.id) + '" aria-expanded="' + on + '"><b class="st-n">' + (+v.display_position) + '</b>' + vehPic(v.icon, v.vehicle_type_name, 30) +
         '<span class="st-grow">' + plateHtml(v.plate_number) + '<small>' + escHtml(name(v)) + ' · ' + h('waited', dur(v.waited_min)) + '</small></span>' + svg(on ? '<path d="m6 15 6-6 6 6"/>' : '<path d="m6 9 6 6 6-6"/>') + '</button>' +
         (on ? '<div class="st-acts">' + (shut ? '' : act('give', v, 'gold', h('give')) + act('other', v, 'soft', h('other'))) + (seg !== 'waiting' ? act('gone', v, 'soft', h('nothere')) : '') + (seg !== 'vip' ? act('vip', v, 'soft', h('tovip')) : '') + act('remove', v, 'red', h('remove')) + '</div>' : '') + '</div>';
     }).join('') + '</div>' : '<div class="st-card st-empty"><p>' + h(query || type ? 'nomatch' : 'none') + '</p></div>') +
       (rows.length > shown ? '<button type="button" class="st-btn soft" data-a="more">' + h('more') + '</button>' : '') +
-      (seg === 'vip' && !shut ? '<button type="button" class="st-btn navy" data-a="addvip">' + svg(PLUS) + h('addvip') + '</button>' : '');
+      (seg === 'vip' && !shut ? '<button type="button" class="st-btn navy" data-a="addvip">' + svg(PLUS) + h('addvip') + '</button>' : ''));
   }
 
   function post(action, fields) {

@@ -472,6 +472,9 @@ try {
                  ORDER BY r.served_at ASC",
                 [$controllerId, $date]
             );
+            // served_at is stamped by the database clock: show the station's own time
+            foreach ($rows as &$r) $r['served_time'] = $r['served_at'] ? date('H:i', strtotime($r['served_at']) - madeyaDbClockShift()) : null;
+            unset($r);
             jsonResponse(['success' => true, 'report' => $rows ?: [], 'total' => count($rows ?: []), 'liters' => madeyaLiterStats($controllerId, $date)]);
             break;
 

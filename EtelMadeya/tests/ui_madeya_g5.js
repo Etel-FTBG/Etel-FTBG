@@ -58,6 +58,10 @@ const base = () => new Promise((ok, no) => { php.stdout.once('data', d => ok(Str
       t(N + ': one tap only asks again', (await pg.locator('.st-next .armed').count()) === 1 && (await where(cars[0])) === 'normal');
       await pg.click('.st-next [data-a="give"]'); await pg.waitForFunction(x => document.querySelector('.st-next .plate').textContent.includes(x), p(1));
       t(N + ': the second tap gives the fuel', (await where(cars[0])) === 'gone');
+      await idle(); await pg.waitForSelector('#notification', { state: 'visible' });
+      const msg = await pg.evaluate(() => { const m = document.getElementById('notification').getBoundingClientRect(), b = document.querySelector('.st-next [data-a="give"]').getBoundingClientRect();
+        return { h: Math.round(m.height), free: !!document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2).closest('[data-a="give"]') }; });
+      t(N + ': the message is small and the buttons stay free', msg.h < 120 && msg.free, JSON.stringify(msg));
       await idle(); await pg.click('.st-next [data-a="other"]'); await pg.waitForSelector('#stLiters');
       t(N + ': the liters box starts empty', (await pg.inputValue('#stLiters')) === '');
       if (shots) await pg.screenshot({ path: path.join(shots, 'liters-' + file + '.png') });
