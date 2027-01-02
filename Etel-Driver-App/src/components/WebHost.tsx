@@ -20,7 +20,7 @@ import { useTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../i18n';
 import { setToken } from '../api/client';
 import { setOnlineState } from '../online/onlineState';
-import { markCompanyOnline } from '../hub/companies';
+import { followCompany, getCompanyState, markCompanyOnline } from '../hub/companies';
 import { appGps, ensureTracking, flushSavedPoints, runningTrip, setTripFromPage, startDriverLocationTracking, stopDriverLocationTracking } from '../location/backgroundLocationTask';
 import { nativeDriver } from '../driver/nativeDriver';
 import { registerForPushNotifications } from '../notifications/registerPush';
@@ -60,7 +60,7 @@ function onDriverMessage(msg: { type?: string; id?: number; ride_id?: number }):
 async function onBridgeMessage(e: WebViewMessageEvent, appKey: string) {
   // Only ETEL's own pages may give the app a sign-in or switch background location on.
   if (!trustMessageFrom(e.nativeEvent.url)) return;
-  let msg: { type?: string; token?: string; id?: number; ride_id?: number } = {};
+  let msg: { type?: string; token?: string; id?: number; ride_id?: number; on?: boolean } = {};
   try {
     msg = JSON.parse(e.nativeEvent.data);
   } catch {
@@ -72,6 +72,8 @@ async function onBridgeMessage(e: WebViewMessageEvent, appKey: string) {
       // Same login as the web app: lets the background location and push notifications run for this user.
       await setToken(msg.token);
       registerForPushNotifications().catch(() => {});
+    } else if (appKey === 'courier' && msg.type === 'courier') {
+      if (!!msg.on !== getCompanyState().online.delivery) await followCompany('delivery', !!msg.on);
     } else if (msg.type === 'online') {
       await startDriverLocationTracking(nativeDriver.isOn());
       markCompanyOnline('ride', true);
