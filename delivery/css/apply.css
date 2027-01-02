@@ -43,3 +43,12 @@ body.dark-theme .wa .brand b{color:var(--gold)}
 .wa .links{display:flex;flex-direction:column;align-items:center;margin-top:8px}
 .wa .err{color:var(--red);min-height:22px;margin:10px 0 0;font-weight:600}
 .wa button:focus-visible,.wa a:focus-visible,.wa select:focus-visible,.wa input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* the driver form (js/apply-driver.js) */
+.wa .from{background:var(--card);border:1px solid var(--line);border-left:4px solid #1fa463;border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.wa .from h2{font-size:13px;margin:0 0 8px;color:var(--green)}
+.wa .from div{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0;color:var(--mute)}
+.wa .from b{color:var(--ink);text-align:right}
+.wa .types.veh{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.wa .types img{width:68px;height:46px;object-fit:contain}
+.wa .shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:110px;margin:0 0 14px;padding:12px;border:1.5px dashed var(--line);border-radius:14px;background:var(--soft);color:var(--blue);font:inherit;font-weight:700;cursor:pointer}
+.wa .shot img{max-width:100%;max-height:150px;border-radius:10px}

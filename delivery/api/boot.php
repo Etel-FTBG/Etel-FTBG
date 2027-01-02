@@ -1962,7 +1962,7 @@ switch ($action) {
     case 'sg_self_register':
         require __DIR__ . '/controllers/SgSelfRegisterController.php';
         break;
-    case 'work_apply_status': case 'work_apply_courier': case 'work_apply_business':
+    case 'work_apply_status': case 'work_apply_courier': case 'work_apply_business': case 'work_apply_driver_info': case 'work_apply_driver':
         require __DIR__ . '/controllers/WorkApplyController.php';
         break;
     case 'admin_register_person': case 'admin_register_driver': case 'admin_register_courier': case 'admin_etelid_person':
