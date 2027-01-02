@@ -290,12 +290,16 @@ function etel_send_web_push($subscription, $payload) {
  * cleanup path below.
  */
 /* The Expo messages for one device. Pure (no network), so it can be tested.
-   A time-critical push (a new ride request) expires after 60 seconds (a request nobody answered is not worth waking a phone for later),
+   A new shop order (and its reminders) rings on the same loud channel and lives 10 minutes.
+   A new ride request expires after 60 seconds (a request nobody answered is not worth waking a phone for later),
    and is followed by a second, data-only message: a data-only message is the kind Android hands to the app even when the app is in the
    background, so the golden light can refresh and start ringing at once instead of waiting for its next check. */
 function etel_expo_messages($token, $payload) {
     $data = isset($payload['data']) ? $payload['data'] : array();
-    $urgent = isset($data['type']) && in_array($data['type'], array('new_ride_request'), true);
+    $type = isset($data['type']) ? $data['type'] : '';
+    $shop = in_array($type, array('new_shop_order', 'shop_wait'), true);   // a shop order is still waiting 10 minutes later, a ride is not
+    $urgent = $shop || $type === 'new_ride_request';
+    $life = $shop ? 600 : 60;
     $visible = array(
         'to'        => $token,
         'title'     => isset($payload['title']) ? $payload['title'] : '',
@@ -305,10 +309,11 @@ function etel_expo_messages($token, $payload) {
         'priority'  => 'high',
         'channelId' => $urgent ? 'ride_requests' : 'default',   // the phone app makes both channels (src/notifications/registerPush.ts)
     );
-    if ($urgent) { $visible['ttl'] = 60; $visible['categoryId'] = 'ride_request'; }   // the app adds a "See ride" button (alertRules.ts RIDE_CATEGORY); an older app shows none
+    if ($urgent) { $visible['ttl'] = $life; }
+    if ($type === 'new_ride_request') { $visible['categoryId'] = 'ride_request'; }   // the app adds a "See ride" button (alertRules.ts RIDE_CATEGORY); an older app shows none
     $out = array($visible);
     if ($urgent) {
-        $out[] = array('to' => $token, 'data' => array_merge($data, array('wake' => 1)), 'priority' => 'high', 'ttl' => 60, '_contentAvailable' => true);
+        $out[] = array('to' => $token, 'data' => array_merge($data, array('wake' => 1)), 'priority' => 'high', 'ttl' => $life, '_contentAvailable' => true);
     }
     return $out;
 }

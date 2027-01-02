@@ -30,6 +30,11 @@ check('the second carries wake=1 and the same ride', $m[1]['data']['wake'] === 1
 check('both go to the same device', $m[0]['to'] === $m[1]['to'] && $m[0]['to'] === 'ExponentPushToken[x]');
 check('the visible message does not carry the wake flag', !isset($m[0]['data']['wake']));
 
+foreach (array('new_shop_order', 'shop_wait') as $t) {
+    $m = etel_expo_messages('t', array('title' => 'New order!', 'body' => 'x', 'data' => array('type' => $t, 'order_id' => 3)));
+    check("$t rings the shop on the loud channel and wakes the app", count($m) === 2 && $m[0]['channelId'] === 'ride_requests' && $m[1]['data']['wake'] === 1);
+    check("$t lasts 10 minutes and has no \"See ride\" button", $m[0]['ttl'] === 600 && $m[1]['ttl'] === 600 && !isset($m[0]['categoryId']));
+}
 $m = etel_expo_messages('t', array('title' => 'x', 'body' => 'y'));
 check('a push with no data still works', count($m) === 1 && $m[0]['data'] === array());
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n"; exit($fails ? 1 : 0);

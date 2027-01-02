@@ -70,6 +70,8 @@ function etel_dispatch_order($pdo, $order_id, $exclude = array()) {
         return;
     }
     if (!$o || $o['status'] !== 'pending' || $o['courier_id']) return; // cancelled, or already dispatched
+    require_once __DIR__ . '/shop_alert.php';
+    etel_notify_shop_new_order($pdo, $order_id); // rings the shop once, whether or not a courier is told now
     // Shop first: no courier is told until the shop taps Start Preparing (api/lib/shop_first.php). The shop's tap calls this again.
     require_once __DIR__ . '/shop_first.php';
     if (etel_shop_first_on($pdo) && etel_shop_first_blocks($o['order_kind'], $o['service_giver_id'], $o['asg_status'])) return;

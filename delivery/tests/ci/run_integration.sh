@@ -190,6 +190,7 @@ run php tests/driver_route_test.php
 run php tests/health_backup_test.php
 run php tests/image_orient_test.php
 run php tests/expo_push_messages_test.php
+run php tests/shop_new_order_test.php
 run php tests/etelid_role_verdict_test.php
 run php tests/etelid_phone_trust_test.php
 run python3 tests/courier_pay_smoke.py
