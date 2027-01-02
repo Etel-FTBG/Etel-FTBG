@@ -15,6 +15,7 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
         const reg = (got + q.url).indexOf('sg_self_register') >= 0;
         if ((got + q.url).indexOf('etelid_login') >= 0) { s.statusCode = 401; return s.end(JSON.stringify({ success: false, message: 'Incorrect EtelID or password' })); }
         if ((got + q.url).indexOf('sg_login') >= 0) return s.end(JSON.stringify({ success: true, data: { token: 'shop-token', user: { id: 9, phone: '+251911000111', role: 'service_giver' } } }));
+        if ((got + q.url).indexOf('get_config') >= 0) return s.end(JSON.stringify({ success: true, data: { google_maps_api_key: 'test' } }));
         s.end(JSON.stringify({ success: true, data: reg ? { token: 'new-token', user: { id: 9, phone: '+251911000111', role: 'service_giver' } } : { role: role, state: 'none' } }));
       });
     }
@@ -26,6 +27,12 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const b = await chromium.launch();
   const pg = await b.newPage({ viewport: { width: 360, height: 760 }, serviceWorkers: 'block' });
+  await pg.route('https://maps.googleapis.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: `
+    window.google = { maps: {
+      Map: function (box) { const h = {}; box.style.background = '#dde6d5'; this.getCenter = () => ({ lat: () => 7.0512, lng: () => 38.485 }); this.addListener = (n, f) => { h[n] = f; }; this.setZoom = this.panTo = this.setCenter = this.setOptions = this.setMapTypeId = () => {}; },
+      Marker: function () { this.setPosition = () => {}; }, ControlPosition: {},
+      Geocoder: function () { this.geocode = (q, cb) => cb([{ types: [], formatted_address: 'Tabor Road, Hawassa' }], 'OK'); } } };
+    window.__waMaps();` }));
   const errors = []; pg.on('pageerror', (e) => errors.push(e.message));
   await pg.goto(base);
   t(await pg.isVisible('text=Sell your food and goods on ETEL'), 'the page shows');
@@ -41,7 +48,16 @@ const t = (ok, name) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok)
   await pg.click('#wa-send');
   t((await pg.textContent('.err')) === 'Enter your name.', 'an empty form says what is missing');
   await pg.fill('#wa-name', 'Abebe'); await pg.fill('#wa-phone', '0911000111'); await pg.fill('#wa-pw', 'longpassword'); await pg.fill('#wa-pw2', 'longpassword');
-  await pg.fill('#wa-biz', 'Abebe Cafe'); await pg.selectOption('#wa-type', 'cafe'); await pg.selectOption('#wa-area', { index: 1 });
+  await pg.fill('#wa-biz', 'Abebe Cafe'); await pg.click('.types [data-type=cafe]');
+  await pg.click('#wa-send');
+  t((await pg.textContent('.err')) === 'Drop a pin on the map.', 'no pin: it asks for one');
+  t(await pg.locator('select').count() === 0, 'no area list');
+  t((await pg.textContent('#wa-count')) === '2 / 3', 'the progress shows two of three');
+  await pg.click('#wa-map');
+  await pg.waitForSelector('#epp-ok:not([disabled])');
+  await pg.click('#epp-ok');
+  t((await pg.textContent('#wa-where')) === 'Tabor Road, Hawassa' && (await pg.textContent('#wa-count')) === '3 / 3', 'the map pin fills the location');
+  if (process.env.SHOT_FORM) await pg.screenshot({ path: process.env.SHOT_FORM, fullPage: true });
   await pg.click('#wa-send');
   await pg.waitForSelector('text=Waiting for approval');
   t(await pg.evaluate(() => localStorage.getItem('etel_token') === 'new-token'), 'registered: signed in and waiting for approval');

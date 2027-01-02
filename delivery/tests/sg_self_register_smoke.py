@@ -51,9 +51,9 @@ if not ok:
     sys.exit(0)
 
 shop = {"name": "Self Owner", "phone": "0993" + TAIL, "password": "ownerpass123", "business_name": "Self Cafe " + TAIL,
-        "service_type": "cafe", "zone": "Piazza"}
+        "service_type": "cafe", "address": "Tabor Road, Hawassa", "lat": 7.0512, "lng": 38.485}
 for key, value, label in (("password", "short", "a short password"), ("phone", "123", "a bad phone"), ("service_type", "bank", "an unknown kind"),
-                          ("business_name", "", "no business name"), ("name", "", "no owner name")):
+                          ("business_name", "", "no business name"), ("name", "", "no owner name"), ("lat", "", "no map pin")):
     st, res = call("sg_self_register", dict(shop, **{key: value}))
     check(label + " is refused", res.get("success") is False and st == 400, (st, res))
 
@@ -62,6 +62,8 @@ token = data(res).get("token")
 check("a new shop registers without an account", res.get("success") is True and token and data(res)["user"]["role"] == "service_giver", (st, res))
 _o, row, _e = etel_test_db.query_text("SELECT sg.status, u.role FROM service_givers sg JOIN users u ON u.id = sg.user_id WHERE sg.business_name = '%s'" % shop["business_name"])
 check("it waits for the admin", row.split() == ["pending", "service_giver"], (row, _e))
+_o, row, _e = etel_test_db.query_text("SELECT zone, ROUND(lat,4) FROM service_givers WHERE business_name = '%s'" % shop["business_name"])
+check("the area comes from the address and the pin is kept", row.strip().split("\t") == ["Tabor Road", "7.0512"], (row, _e))
 st, res = call("sg_golive", {}, token)
 check("the new token opens the business app", res.get("success") is True and data(res).get("status") == "pending", (st, res))
 st, res = call("sg_login", {"phone": shop["phone"], "password": shop["password"]})

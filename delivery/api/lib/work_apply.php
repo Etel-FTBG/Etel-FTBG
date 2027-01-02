@@ -119,12 +119,15 @@ function etel_apply_business_fields($in) {
     if (strlen($name) < 2) return $no('Enter the business name.');
     $type = $t('service_type', 30);
     if (!in_array($type, etel_apply_types(), true)) return $no('Choose the kind of business.');
-    $zone = $t('zone', 60);
-    if ($zone === '') return $no('Choose your area.');
     $lat = isset($in['lat']) && is_numeric($in['lat']) ? floatval($in['lat']) : null;
     $lng = isset($in['lng']) && is_numeric($in['lng']) ? floatval($in['lng']) : null;
-    if ($lat === null || $lng === null || abs($lat) > 90 || abs($lng) > 180) { $lat = null; $lng = null; }
-    return array('ok' => true, 'business_name' => $name, 'service_type' => $type, 'zone' => $zone, 'address' => $t('address', 200), 'lat' => $lat, 'lng' => $lng);
+    if ($lat === null || $lng === null || abs($lat) > 90 || abs($lng) > 180) return $no('Drop a pin on the map.');
+    $address = $t('address', 200);
+    $parts = explode(',', $address);
+    $first = trim($parts[0]);
+    $zone = $t('zone', 60);   // an older page still sends it
+    if ($zone === '') $zone = function_exists('mb_substr') ? mb_substr($first, 0, 60, 'UTF-8') : substr($first, 0, 60);
+    return array('ok' => true, 'business_name' => $name, 'service_type' => $type, 'zone' => $zone, 'address' => $address, 'lat' => $lat, 'lng' => $lng);
 }
 
 // Call before a transaction: adding a column ends one.
@@ -136,5 +139,5 @@ function etel_apply_business_schema($pdo) {
 function etel_apply_business_insert($pdo, $uid, $f) {
     $pdo->prepare("INSERT INTO service_givers (user_id,service_giver_code,business_name,service_type,vehicle_type,zone,address,identification_number,status,is_online,average_rating,total_deliveries,completed_deliveries,failed_deliveries,total_earnings,rating_count,created_at) VALUES (?,?,?,?,'on_foot',?,?,'','pending',0,0,0,0,0,0,0,?)")
         ->execute(array($uid, 'SG-' . str_pad($uid, 5, '0', STR_PAD_LEFT), $f['business_name'], $f['service_type'], $f['zone'], $f['address'], date('Y-m-d H:i:s')));
-    if ($f['lat'] !== null) $pdo->prepare('UPDATE service_givers SET lat = ?, lng = ? WHERE user_id = ?')->execute(array($f['lat'], $f['lng'], $uid));
+    $pdo->prepare('UPDATE service_givers SET lat = ?, lng = ? WHERE user_id = ?')->execute(array($f['lat'], $f['lng'], $uid));
 }
