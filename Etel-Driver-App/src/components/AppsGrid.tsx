@@ -7,13 +7,13 @@ import { HubApp } from '../hub/apps';
 import { appBadge, appSubtitle, appTitle } from '../hub/hubContent';
 import AppTileIcon from './AppTileIcon';
 
-export default function AppsGrid({ apps, onOpen }: { apps: HubApp[]; onOpen: (a: HubApp) => void }) {
+export default function AppsGrid({ apps, onOpen, title = 'Your apps' }: { apps: HubApp[]; onOpen: (a: HubApp) => void; title?: string }) {
   const { p } = useTheme();
   const { lang } = useLanguage();
   if (!apps.length) return null;
   return (
     <>
-      <Text style={[styles.head, { color: p.text }]}>Your apps</Text>
+      <Text style={[styles.head, { color: p.text }]}>{title}</Text>
       <View style={styles.grid}>
         {apps.map((a) => (
           <Pressable

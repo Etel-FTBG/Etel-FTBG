@@ -9,6 +9,7 @@ import { RootStackParamList } from '../navigation/types';
 import { HUB_APPS, HubApp, hubVisible } from '../hub/apps';
 import { useHubConfig } from '../hub/appConfig';
 import { homeApps, liveLines, showOnlineCard } from '../hub/home';
+import { joinCards } from '../hub/join';
 import { goOfflineEverywhere, goOnlineEverywhere, goOnlinePreview } from '../hub/masterOnline';
 import HubBanner from '../components/HubBanner';
 import WorkCard from '../components/WorkCard';
@@ -143,6 +144,12 @@ export default function HubScreen({ navigation }: Props) {
     else navigation.navigate('WebApp', { appKey: a.key });
   }
 
+  // A "Become ..." card: the registration form, shown inside the app.
+  function openJoin(a: HubApp) {
+    tap();
+    navigation.navigate('WebApp', { appKey: 'customer', url: a.url, title: a.title });
+  }
+
   const byKey = (key: string) => HUB_APPS.find((a) => a.key === key);
 
   if (!session) return <SignedOutHome refreshing={refreshing} onRefresh={refresh} />;
@@ -182,6 +189,7 @@ export default function HubScreen({ navigation }: Props) {
             )}
             <HubBanner onOpenApp={openApp} />
             <AppsGrid apps={homeApps(session.role, mem)} onOpen={open} />
+            <AppsGrid title="Work with ETEL" apps={joinCards(session.role, mem)} onOpen={openJoin} />
             {working ? null : onlineCard}
           </ScrollView>
         )}
