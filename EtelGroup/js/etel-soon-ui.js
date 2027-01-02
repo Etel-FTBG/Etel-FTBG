@@ -13,10 +13,14 @@
     subAm: '\u1309\u12DE \u12A5\u1293 \u12F4\u120A\u1268\u122A',                    /* ride and delivery */
     joinAm: '\u123E\u134C\u122E\u127D\u1363 \u1270\u120B\u120B\u12AA\u12CE\u127D\u1293 \u1231\u1246\u127D\u1363 \u12A0\u1201\u1291\u1291 \u12ED\u1218\u12DD\u1308\u1261', /* drivers, couriers and shops, register now */
     regAm: '\u12A5\u12DA\u1205 \u12ED\u1218\u12DD\u1308\u1261',                          /* register here */
+    giftAm: '\u1275\u120D\u120D\u1245 \u1290\u1308\u122E\u127D\u1363 \u1235\u1326\u1273\u12CE\u127D \u12A5\u1293 \u1325\u1245\u121B\u1325\u1245\u121E\u127D \u12A5\u12E8\u1218\u1321 \u1290\u12CD', /* bigger things, gifts and benefits are coming */
+    appAm: '\u12A0\u1295\u12F5 \u1218\u1270\u130D\u1260\u122A\u12EB\u1363 \u1201\u1209\u121D \u12A0\u1308\u120D\u130D\u120E\u1275', /* one app, all services */
+    idAm: 'Etel-ID \u12EB\u12CD\u1321',                                      /* get your Etel-ID */
     signAm: '\u12E8\u12A0\u1263\u120B\u1275 \u1218\u130D\u1262\u12EB'                    /* member sign in */
   };
   var PHONES = [['0961 159 999', 'tel:+251961159999'], ['0989 184 444', 'tel:+251989184444']];
 
+  var APK = '/delivery/apk/%E1%8A%A2E_Etel.apk';
   var F = '/delivery/fonts/';
   function face(name, w, file) { return '@font-face{font-family:"' + name + '";font-weight:' + w + ';font-display:swap;src:url(' + F + file + ') format("woff2")}'; }
 
@@ -55,10 +59,20 @@
     '#etel-soon .es-join{position:relative;margin:0;padding:0;color:#fff;font-weight:700;font-size:clamp(17px,2.5vmin,24px);line-height:1.35}',
     '#etel-soon .es-join span{display:block}',
     '#etel-soon .es-join .e{color:#c9d3ec;font-weight:400;font-size:.88em}',
+    '#etel-soon .es-app{position:relative;width:100%;max-width:440px;margin:18px auto 0;padding:22px 18px 18px;border-radius:26px;border:1.5px solid rgba(246,194,43,.8);background:linear-gradient(155deg,#1b3f86,#0a1d4d 55%,#081538);box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 40px rgba(246,194,43,.16)}',
+    '#etel-soon .es-app img{display:block;width:96px;height:96px;margin:0 auto 10px;border:0;border-radius:0;box-shadow:none;background:none}',
+    '#etel-soon .es-app h2{margin:0;padding:0;color:var(--gold);font-family:inherit;font-size:clamp(26px,7.4vw,34px);font-weight:700;line-height:1.15;letter-spacing:0;text-transform:none;background:none;text-shadow:none}',
+    '#etel-soon .es-app p{margin:6px 0 0;padding:0;color:#e1e8fb;font-size:16px}',
+    '#etel-soon .es-app ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 0;padding:0;list-style:none}',
+    '#etel-soon .es-app li{margin:0;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:14px}',
+    '#etel-soon a.es-dl{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;margin-top:16px;border-radius:16px;background:var(--gold);color:#061230;-webkit-text-fill-color:#061230;font-weight:700;font-size:19px}',
+    '#etel-soon a.es-dl svg{width:22px;height:22px;flex:none}',
+    '#etel-soon .es-app small{display:block;margin-top:8px;color:#b9c6ea;font-size:13px}',
     '#etel-soon .es-calls{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin:14px 0 0}',
     '#etel-soon a{text-decoration:none;-webkit-tap-highlight-color:transparent}',
     '#etel-soon a.es-reg{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;padding:0 34px;border-radius:999px;background:var(--gold);color:#061230;-webkit-text-fill-color:#061230;font-weight:700;font-size:19px;transition:background-color .18s ease-out}',
     '#etel-soon a.es-reg:hover{background:#ffd75e}',
+    '#etel-soon a.es-work{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:10px;padding:0 22px;border-radius:999px;border:1px solid rgba(246,194,43,.75);color:#ffe08a;-webkit-text-fill-color:#ffe08a;font-weight:700;font-size:16px}',
     '#etel-soon a.es-call{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;border:1px solid rgba(246,194,43,.75);color:#ffe08a;-webkit-text-fill-color:#ffe08a;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background-color .18s ease-out}',
     '#etel-soon a.es-call svg{width:19px;height:19px;flex:none}',
     '#etel-soon a.es-call:hover{background:rgba(246,194,43,.14)}',
@@ -80,6 +94,19 @@
   }
   /* gold word + white word */
   function line(cls, lang, gold, rest) { var s = el('span', cls); s.lang = lang; s.appendChild(el('b', '', gold)); s.appendChild(document.createTextNode(' ' + rest)); return s; }
+
+  /* "One app, all services": the big card that downloads the ETEL app (the same file as the ETEL Group page). */
+  function appCard() {
+    var c = el('section', 'es-app'), img = el('img'); img.src = '/EtelGroup/icons/brand/etel-group-master.webp'; img.alt = ''; img.width = 96; img.height = 96;
+    c.appendChild(img); c.appendChild(el('h2', '', 'One app, all services'));
+    var am = el('p', '', T.appAm); am.lang = 'am'; c.appendChild(am);
+    var ul = el('ul'); ['Ride', 'Delivery', 'Courier', 'Shops'].forEach(function (n) { ul.appendChild(el('li', '', n)); }); c.appendChild(ul);
+    var a = el('a', 'es-dl'); a.href = APK; a.setAttribute('download', '');
+    a.appendChild(svg('0 0 24 24', 'M11 3h2v10.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6zM5 19h14v2H5z', { fill: 'currentColor' }));
+    a.appendChild(document.createTextNode('Download the ETEL app')); c.appendChild(a);
+    c.appendChild(el('small', '', 'For Android phones'));
+    return c;
+  }
 
   function show(d) {
     d = d || {};
@@ -112,8 +139,10 @@
     var lake = el('div', 'es-lake'), path = el('div', 'es-path');
     [[150, .62], [112, .55], [164, .47], [88, .38], [124, .28]].forEach(function (w, i) { var r = el('i'); r.style.width = 'calc(var(--sun)*' + (w[0] / 150) + ')'; r.style.opacity = w[1]; r.style.animationDelay = (-i * 1.3) + 's'; path.appendChild(r); });
     lake.appendChild(path);
-    var join = el('p', 'es-join'), ja = el('span', '', T.joinAm); ja.lang = 'am'; join.appendChild(ja); join.appendChild(el('span', 'e', 'Drivers, couriers and shops, register now.')); lake.appendChild(join);
-    var reg = el('a', 'es-reg', T.regAm + '  \u00B7  Register'); reg.href = '/delivery/apply.html'; lake.appendChild(reg);
+    var join = el('p', 'es-join'), ja = el('span', '', T.giftAm); ja.lang = 'am'; join.appendChild(ja); join.appendChild(el('span', 'e', 'Bigger things, gifts and benefits are coming. Register now.')); lake.appendChild(join);
+    var reg = el('a', 'es-reg es-id', T.idAm + '  \u00B7  Get my Etel-ID'); reg.href = '/EtelId/apply/'; lake.appendChild(reg);
+    var work = el('a', 'es-work', 'Driver, courier or shop: register'); work.href = '/delivery/apply.html'; lake.appendChild(work);
+    if (!window.ReactNativeWebView) lake.appendChild(appCard());   /* the ETEL app itself does not offer its own download */
     var calls = el('div', 'es-calls');
     PHONES.forEach(function (p) {
       var a = el('a', 'es-call'); a.href = p[1]; a.setAttribute('aria-label', 'Call ' + p[0]);

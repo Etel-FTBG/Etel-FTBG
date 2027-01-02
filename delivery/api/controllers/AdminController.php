@@ -483,6 +483,7 @@ case 'admin_update_order': {
         // the courier's open "please confirm" requests follow the new status, so the customer is not left on an old "pay now" card
         try { require_once __DIR__ . '/../lib/order_confirmations.php'; $au2 = require_admin($pdo, 'orders.manage'); etel_confirmations_settle_for_status($pdo, $order_id, $status, $au2['id']); } catch (Exception $ce) { error_log('[ETEL] settle confirmations: ' . $ce->getMessage()); }
         if (function_exists('etel_notify_order_status')) etel_notify_order_status($pdo, $order_id);
+        require_once __DIR__ . '/../lib/package_guard.php'; $au3 = require_admin($pdo, 'orders.manage'); etel_package_log_staff_move($pdo, $order_id, $au3['id'], $status);
         ok(array('message' => 'Order updated', 'order_id' => $order_id, 'status' => $status));
     } catch (Exception $e) { fail_ex($e, 'Update failed', 500); }
     break;
@@ -688,6 +689,7 @@ case 'admin_force_confirm': {
         }
         $pdo->commit();
         if ($conf['type'] === 'pickup') { require_once __DIR__ . '/../lib/order_stamps.php'; etel_order_stamp_pickup($pdo, $conf['order_id']); }
+        require_once __DIR__ . '/../lib/package_guard.php'; etel_package_log_staff_move($pdo, $conf['order_id'], $admin['id'], $conf['type'] === 'pickup' ? 'picked_up' : 'delivered');
         ok(array('message' => 'Confirmation forced by admin'));
     } catch (Exception $e) {
         $pdo->rollBack();

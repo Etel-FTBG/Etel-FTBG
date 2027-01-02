@@ -78,3 +78,4 @@
   .eid-apply .af-picks{grid-template-columns:1fr 1fr}
   .eid-apply .af-review-grid{grid-template-columns:1fr 1fr}
 }
+.eid-apply .eid-ap-gift{display:block;margin-top:8px;color:var(--t)}

@@ -142,7 +142,9 @@ function etel_job_age_save($pdo, $minutes) {
 function etel_job_age_filter($pdo) {
     $m = etel_job_age_minutes($pdo);
     if ($m <= 0) return '';
-    return ' AND o.placed_at >= DATE_SUB(NOW(), INTERVAL ' . (int) $m . ' MINUTE) ';
+    require_once __DIR__ . '/package_guard.php';   // a package held for its payment starts its age when the money was confirmed
+    $from = etel_package_release_col($pdo) ? 'COALESCE(o.pay_released_at, o.placed_at)' : 'o.placed_at';
+    return ' AND ' . $from . ' >= DATE_SUB(NOW(), INTERVAL ' . (int) $m . ' MINUTE) ';
 }
 
 // ---------------------------------------------------------------------------------------------------------------

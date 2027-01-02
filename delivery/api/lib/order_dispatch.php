@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/courier_approval.php';
+require_once __DIR__ . '/package_guard.php';
 /**
  * Courier auto-dispatch and unpaid-Chapa-order cleanup for delivery orders.
  *
@@ -10,12 +11,13 @@ require_once __DIR__ . '/courier_approval.php';
  */
 if (!defined('ETEL_CHAPA_UNPAID_MINUTES')) define('ETEL_CHAPA_UNPAID_MINUTES', 30);
 
-/** True when the order is a Chapa order that has not been paid yet. */
+/** True when the order must not go to a courier yet: an unpaid Chapa order, or an unpaid Telebirr / bank PACKAGE (the rule is in package_guard.php). */
 function etel_order_awaiting_chapa($pdo, $order_id) {
-    $s = $pdo->prepare("SELECT payment_method, payment_status FROM orders WHERE id = ?");
+    require_once __DIR__ . '/package_orders.php';
+    etel_package_ensure_schema($pdo);
+    $s = $pdo->prepare("SELECT order_kind, payment_method, payment_status FROM orders WHERE id = ?");
     $s->execute(array((int)$order_id));
-    $o = $s->fetch(PDO::FETCH_ASSOC);
-    return $o && $o['payment_method'] === 'chapa' && $o['payment_status'] !== 'paid';
+    return etel_order_must_wait_for_money($s->fetch(PDO::FETCH_ASSOC));
 }
 
 /**
@@ -61,7 +63,7 @@ function etel_dispatch_order($pdo, $order_id, $exclude = array()) {
         require_once __DIR__ . '/package_orders.php';
         etel_package_ensure_schema($pdo);   // makes sure the package columns exist before they are read below
         $q = $pdo->prepare("SELECT o.order_code, o.from_zone, o.to_zone, o.fare_total, o.status, o.courier_id, oa.service_giver_id, oa.status AS asg_status,
-                                   o.order_kind, o.vehicle_class, o.pickup_lat, o.pickup_lng, o.customer_id
+                                   o.order_kind, o.vehicle_class, o.pickup_lat, o.pickup_lng, o.customer_id, o.payment_method, o.payment_status
                             FROM orders o LEFT JOIN order_assignments oa ON oa.order_id = o.id WHERE o.id = ? LIMIT 1");
         $q->execute(array($order_id));
         $o = $q->fetch(PDO::FETCH_ASSOC);
@@ -70,6 +72,7 @@ function etel_dispatch_order($pdo, $order_id, $exclude = array()) {
         return;
     }
     if (!$o || $o['status'] !== 'pending' || $o['courier_id']) return; // cancelled, or already dispatched
+    if ($o['order_kind'] === 'package' && etel_order_must_wait_for_money($o)) return; // the money is not confirmed: etel_package_release_paid calls this again
     require_once __DIR__ . '/shop_alert.php';
     etel_notify_shop_new_order($pdo, $order_id); // rings the shop once, whether or not a courier is told now
     // Shop first: no courier is told until the shop taps Start Preparing (api/lib/shop_first.php). The shop's tap calls this again.

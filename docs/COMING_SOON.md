@@ -55,3 +55,15 @@ EtelId itself is never closed: people must be able to sign in.
 
 ## Madeya: the live folder is `Etel-Madeya` (1 Dec 2026)
 The live Madeya is `public_html/Etel-Madeya/` (the repo folder is `EtelMadeya`; the server also has an older `EtelMadeya` copy). The Coming Soon gate lines are in `index.php` and `api/index.php`: upload them to `Etel-Madeya/` too (compare dates and sizes with the live files first, and back up). Then gas.etel.et and /Etel-Madeya/ are closed to strangers.
+
+## Registration: Etel-ID first
+
+`delivery/apply.html` for a signed-out person shows "First: your Etel-ID" (`delivery/js/apply-start.js`).
+"Create my Etel-ID" opens `/EtelId/apply/?next=delivery&state=..&return=..`: only the Full Registration (a quick Etel-ID is
+limited to Ride). The success screen has "Continue: choose your work", which goes through the EtelID hand-off
+(`EtelID_SSO`, app `delivery-join`) back to the apply page; `work_apply_sso` swaps the one-time code for a Delivery
+sign-in (same checks as `etelid_login`). The action is in `lib/soon_signup.php`, so it works while Coming Soon is on.
+If Etel-ID requires a verified phone and SMS does not work, the page says so: verify it by hand in the console (Members).
+
+The Coming Soon screen also asks everyone to get an Etel-ID ("Bigger things, gifts and benefits are coming"). The ETEL app shows
+the same above its sign-in card (`Etel-Driver-App/src/components/JoinCard.tsx`).

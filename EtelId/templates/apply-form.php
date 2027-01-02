@@ -6,8 +6,19 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+/* Came to register for ETEL work (apply.html, ?next=delivery): after the Etel-ID, straight back there signed in (EtelID_SSO "delivery-join"). */
+$join = '';
+if ( isset( $_GET['next'], $_GET['state'], $_GET['return'] ) && 'delivery' === $_GET['next'] && class_exists( 'EtelID_SSO' ) ) {
+    $j_state  = (string) wp_unslash( $_GET['state'] );
+    $j_return = (string) wp_unslash( $_GET['return'] );
+    $j_apps   = EtelID_SSO::apps();
+    if ( preg_match( '/^[A-Za-z0-9_-]{16,64}$/', $j_state ) && in_array( $j_return, $j_apps['delivery-join']['returns'], true ) ) {
+        $j_start = rest_url( 'etelid/v1/sso/start' );
+        $join    = $j_start . ( strpos( $j_start, '?' ) === false ? '?' : '&' ) . 'app=delivery-join&state=' . $j_state . '&return=' . rawurlencode( $j_return );
+    }
+}
 if ( class_exists( 'EtelID_Auth' ) && EtelID_Auth::is_logged_in() ) {
-    wp_redirect( home_url( '/portal/' ) ); exit;
+    wp_redirect( $join !== '' ? $join : home_url( '/portal/' ) ); exit;
 }
 
 $regions         = EtelID_Generator::regions();
@@ -37,12 +48,12 @@ $css = function ( $f ) { return esc_url( ETELID_URL . 'public/css/' . $f . '.css
 <script src="<?php echo $js( 'etelid-theme' ); ?>" data-default="light"></script>
 </head>
 <body>
-<div class="eid-auth-page eid-apply" id="eid-apply" data-ajax="<?php echo esc_url( $ajax ); ?>" data-nonce="<?php echo esc_attr( $nonce ); ?>" data-nonce-auth="<?php echo esc_attr( $nonce_auth ); ?>" data-portal="<?php echo esc_url( home_url( '/portal/' ) ); ?>" data-faceapi="<?php echo esc_url( ETELID_URL . 'public/vendor/face-api.min.js' ); ?>" data-facemodels="<?php echo esc_url( ETELID_URL . 'public/vendor/face-models' ); ?>" data-zones="<?php echo esc_attr( wp_json_encode( $zones_by_region ) ); ?>">
+<div class="eid-auth-page eid-apply" id="eid-apply" data-ajax="<?php echo esc_url( $ajax ); ?>" data-nonce="<?php echo esc_attr( $nonce ); ?>" data-nonce-auth="<?php echo esc_attr( $nonce_auth ); ?>" data-portal="<?php echo esc_url( home_url( '/portal/' ) ); ?>" data-faceapi="<?php echo esc_url( ETELID_URL . 'public/vendor/face-api.min.js' ); ?>" data-facemodels="<?php echo esc_url( ETELID_URL . 'public/vendor/face-models' ); ?>" data-zones="<?php echo esc_attr( wp_json_encode( $zones_by_region ) ); ?>"<?php if ( $join !== '' ) : ?> data-join="1"<?php endif; ?>>
 
   <header class="eid-auth-hero eid-ap-hero">
     <img src="<?php echo esc_attr( ETELID_URL . 'public/images/etel-master-coin-512.webp' ); ?>" alt="" class="eid-ap-coin" width="88" height="88">
-    <h1 class="eid-auth-title">Apply for your Etel-ID</h1>
-    <p class="eid-auth-subtitle">One account for every ETEL service</p>
+    <h1 class="eid-auth-title"><?php echo $join !== '' ? 'Step 1: your Etel-ID' : 'Apply for your Etel-ID'; ?></h1>
+    <p class="eid-auth-subtitle"><?php echo $join !== '' ? 'Then you choose Driver, Courier or Business' : 'One account for every ETEL service'; ?></p>
   </header>
 
   <main class="eid-auth-card">
@@ -107,6 +118,7 @@ $css = function ( $f ) { return esc_url( ETELID_URL . 'public/css/' . $f . '.css
         <span class="eid-ap-done-ic"><?php echo EtelID_UI::icon( 'check' ); ?></span>
         <b>Your Etel-ID Has Been Issued!</b>
         <span>Save your temporary password below - you'll need it to sign in and set a real one.</span>
+        <span class="eid-ap-gift"><strong>Keep your Etel-ID.</strong> Bigger things, gifts and benefits are coming.</span>
       </div>
       <div class="af-id-card"><span class="af-id-lbl">Etel-ID</span><span class="af-id-val" id="qr-res-etel-id">-</span></div>
       <div class="af-id-card"><span class="af-id-lbl">Temporary Password</span>
@@ -226,14 +238,19 @@ $css = function ( $f ) { return esc_url( ETELID_URL . 'public/css/' . $f . '.css
           <span class="eid-ap-done-ic"><?php echo EtelID_UI::icon( 'check' ); ?></span>
           <b>Your Etel-ID Has Been Issued!</b>
           <span>Save your temporary password below - you'll need it to sign in and set a real one.</span>
+        <span class="eid-ap-gift"><strong>Keep your Etel-ID.</strong> Bigger things, gifts and benefits are coming.</span>
         </div>
         <div class="af-id-card"><span class="af-id-lbl">Etel-ID</span><span class="af-id-val" id="res-etel-id">-</span></div>
         <div class="af-id-card"><span class="af-id-lbl">FIN Number</span><span class="af-id-val" id="res-fin">-</span></div>
         <div class="af-id-card"><span class="af-id-lbl">Temporary Password</span>
           <div class="af-pw-box"><input type="text" class="eid-af-input no-icon af-pw-input" id="res-temp-password" value="-" readonly><button type="button" class="af-pw-copy" onclick="apfCopyPassword('res-temp-password', this)">Copy</button></div>
         </div>
-        <a id="res-verify-link" href="#" class="eid-step-next af-linkbtn"><?php echo EtelID_UI::icon( 'idcard' ); ?> View My Card</a>
-        <a href="<?php echo esc_url( home_url( '/login/' ) ); ?>" class="eid-step-back af-linkbtn"><?php echo EtelID_UI::icon( 'lock' ); ?> Sign In to Portal</a>
+        <?php if ( $join !== '' ) : ?>
+        <p class="eid-ap-terms"><strong>Save that password first.</strong> You need it to sign in later.</p>
+        <a id="eid-join-next" href="<?php echo esc_url( $join ); ?>" class="eid-step-next af-linkbtn"><?php echo EtelID_UI::icon( 'right' ); ?> Continue: choose your work</a>
+        <?php endif; ?>
+        <a id="res-verify-link" href="#" class="eid-step-next af-linkbtn<?php if ( $join !== '' ) echo ' af-off'; ?>"><?php echo EtelID_UI::icon( 'idcard' ); ?> View My Card</a>
+        <a href="<?php echo esc_url( home_url( '/login/' ) ); ?>" class="eid-step-back af-linkbtn<?php if ( $join !== '' ) echo ' af-off'; ?>"><?php echo EtelID_UI::icon( 'lock' ); ?> Sign In to Portal</a>
       </div>
     </div>
   </main>

@@ -40,8 +40,11 @@
     var t = document.createElement('h1'); t.textContent = 'ETEL';
     var m = document.createElement('p'); m.textContent = msg;
     var r = document.createElement('a'); r.href = '/delivery/apply.html'; r.textContent = 'Register: driver, courier or shop';
+    var g = document.createElement('p'); g.textContent = 'Bigger things, gifts and benefits are coming. Register now.';
+    var i = document.createElement('a'); i.href = '/EtelId/apply/'; i.textContent = 'Get my Etel-ID';
     var a = document.createElement('a'); a.href = '/EtelId/login/'; a.textContent = 'Member sign in';
-    box.appendChild(img); box.appendChild(t); box.appendChild(m); box.appendChild(r); box.appendChild(a);
+    box.appendChild(img); box.appendChild(t); box.appendChild(m); box.appendChild(g); box.appendChild(i); box.appendChild(r); box.appendChild(a);
+    if (!window.ReactNativeWebView) { var k = document.createElement('a'); k.href = '/delivery/apk/%E1%8A%A2E_Etel.apk'; k.textContent = 'Download the ETEL app'; box.appendChild(k); }
     document.documentElement.classList.add('etel-soon-on');
     (document.body || document.documentElement).appendChild(box);
   }
@@ -51,7 +54,7 @@
     d.lang = lang();
     if (window.EtelSoonUI) { window.EtelSoonUI.show(d); return; }
     var u = document.createElement('script');
-    u.src = '/EtelGroup/js/etel-soon-ui.js?v=3'; u.async = true;
+    u.src = '/EtelGroup/js/etel-soon-ui.js?v=5'; u.async = true;
     u.onload = function () { if (window.EtelSoonUI) window.EtelSoonUI.show(d); else simple(d); };
     u.onerror = function () { simple(d); };
     (document.head || document.documentElement).appendChild(u);

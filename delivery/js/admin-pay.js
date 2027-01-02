@@ -79,8 +79,8 @@ function note() {
   return '<div class="payp-note" role="note">' + ic('shield') + '<div><b>Check your bank or Telebirr SMS before you confirm.</b><span>A payment can be confirmed only when the amount matches the order total and the reference was never used before.</span></div></div>';
 }
 function checkCell(r) {
-  if (r.ok) return pill('Matches', 'ok');
-  var h = '';
+  var h = window.AdminPayRc ? window.AdminPayRc.pill(r) : '';
+  if (r.ok) return '<div class="payp-chk">' + pill('Matches', 'ok') + ' ' + h + '</div>';
   if (r.checks.indexOf('amount_low') >= 0) h += pill('Amount low', 'bad') + ' ';
   if (r.checks.indexOf('ref_used') >= 0) h += pill('Ref. used before', 'bad') + ' ';
   if (r.checks.indexOf('order_paid') >= 0) h += pill('Order already paid', 'bad');
@@ -161,6 +161,7 @@ function paintDlg(r) {
   }
   if (r.checks.indexOf('order_paid') >= 0) h += '<div class="payp-alert" role="alert">' + ic('alert') + '<div><b>This order is already paid</b><span>Another payment was already taken for it.</span></div></div>';
   if (r.checks.indexOf('amount_low') >= 0 && r.checks.length === 1) h += '<div class="payp-alert" role="alert">' + ic('alert') + '<div><b>The amount is below what is due</b><span>' + (r.can_part ? 'Mark it as part paid (the order stays unpaid and the customer pays the rest), or reject it.' : 'Reject it, or ask the customer to pay the rest.') + '</span></div></div>';
+  if (window.AdminPayRc) h += window.AdminPayRc.html(r);   // js/admin-pay-receipt.js: ask the bank about the receipt
   if (bad) h += '<div class="po-f"><label for="payp-why">Why are you deciding this? (saved in the history)</label><textarea id="payp-why" class="po-in payp-why" rows="3" maxlength="200" placeholder="Called the customer: they sent only 10 ETB by mistake.">' + esc(why) + '</textarea></div>';
   else h += '<p class="po-note info">' + ic('shield') + '<span>Confirming marks the order as paid. Check the SMS first.</span></p>';
   h += '<p id="payp-err" class="po-note bad" role="alert"' + (S.derr ? '' : ' hidden') + '>' + (S.derr ? ic('alert') + '<span>' + esc(S.derr) + '</span>' : '') + '</p></div></div>' +
@@ -173,6 +174,7 @@ function onDlg(e) {
   var t = e.target.closest ? e.target : null; if (!t || !S.dlg) return;
   if (t === dlgRoot() || t.closest('[data-pay-close]')) { closeDlg(); return; }
   var r = find(S.dlg.key); if (!r || S.working) return;
+  if (window.AdminPayRc && window.AdminPayRc.click(t, r)) return;
   if (t.closest('[data-pay-go]')) { decide(r, 'confirm'); return; }
   if (t.closest('[data-pay-part]')) {
     var w2 = dlgRoot().querySelector('#payp-why'), why2 = w2 ? w2.value.trim() : '';
@@ -216,5 +218,6 @@ function install() {
   if (visible()) load(true); else paint();
 }
 P.load = load; P.paint = paint;
+P.repaint = function (key) { var r = S.dlg && S.dlg.key === key ? find(key) : null; if (r) paintDlg(r); };   // after a receipt check
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
 })();

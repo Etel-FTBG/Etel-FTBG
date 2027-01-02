@@ -94,6 +94,10 @@ function etel_po_create($pdo, $admin, $in) {
         }
         return $r;
     }
+    require_once __DIR__ . '/package_guard.php';
+    if (!etel_package_phone_payment($pdo, $u['id'], $u['phone'], $r['order_id'], $r['order_code'], $r['payment_method'], $r['total'])) {
+        $r['message'] = 'Package booked, but its payment could not be listed in Payments. Cancel it and book it again as cash.';
+    }
     $r['customer_id'] = intval($u['id']);
     $r['customer_created'] = $created;
     $r['customer_name'] = (string) $u['name'];

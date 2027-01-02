@@ -8,6 +8,7 @@
 // (lib/manual_pay_guard.php), and a rejection with a reason goes through admin_payment_reject. ASCII only.
 // ============================================================
 require_once dirname(__FILE__) . '/manual_pay_guard.php';
+require_once dirname(__FILE__) . '/receipt_check.php';
 
 function etel_pp_rows($pdo, $sql) {
     try {
@@ -26,6 +27,8 @@ function etel_pp_bank_name($b) {
 /* A reference used before: another verified bank payment, or another completed Telebirr payment, with the same reference.
    Returns array(order_code, when, who) or false. */
 function etel_pp_ref_before($pdo, $type, $id, $ref) {
+    $seen = etel_rc_used_before($pdo, $type, $id);   // the bank's own number, when a receipt check found it
+    if ($seen) return $seen;
     $norm = etel_mp_norm_ref($ref);
     if ($norm === '') return false;
     try {
@@ -86,6 +89,7 @@ function etel_pp_shape($pdo, $type, $r) {
         'waiting_min' => max(0, intval($r['waited'])),   // counted by the database clock, so a server time zone difference cannot skew it
         'checks' => $checks,
         'ref_before' => $before ? $before : null,
+        'receipt' => etel_rc_saved($pdo, $type, $r['id']),   // last receipt check, or null
         'ok' => count($checks) === 0 ? 1 : 0
     );
 }

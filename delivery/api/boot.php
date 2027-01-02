@@ -1058,7 +1058,7 @@ switch ($action) {
         ok(array('accounts' => $accounts));
         break;
     }
-    case 'register': case 'login': case 'sg_login': case 'etelid_login': case 'admin_etelid_login': case 'admin_etelid_sso': case 'change_password': case 'admin_reset_user_2fa': case 'user_2fa_status': case 'user_2fa_begin': case 'user_2fa_enable': case 'user_2fa_disable': case 'my_devices': case 'device_sign_out': case 'devices_sign_out_others': case 'user_2fa_backup_codes': case 'admin_2fa_status': case 'admin_2fa_begin': case 'admin_2fa_enable': case 'admin_2fa_disable': case 'admin_2fa_backup_codes':
+    case 'register': case 'login': case 'sg_login': case 'etelid_login': case 'work_apply_sso': case 'admin_etelid_login': case 'admin_etelid_sso': case 'change_password': case 'admin_reset_user_2fa': case 'user_2fa_status': case 'user_2fa_begin': case 'user_2fa_enable': case 'user_2fa_disable': case 'my_devices': case 'device_sign_out': case 'devices_sign_out_others': case 'user_2fa_backup_codes': case 'admin_2fa_status': case 'admin_2fa_begin': case 'admin_2fa_enable': case 'admin_2fa_disable': case 'admin_2fa_backup_codes':
         require __DIR__ . '/controllers/AuthController.php';
         break;
     case 'set_user_language': {
@@ -2098,7 +2098,7 @@ switch ($action) {
     case 'admin_drivers_page': case 'admin_driver_extra': case 'admin_driver_remind':
         require __DIR__ . '/controllers/AdminDriversPageController.php';
         break;
-    case 'admin_payments_page': case 'admin_payment_reject': case 'admin_payment_part_paid':
+    case 'admin_payments_page': case 'admin_receipt_check': case 'admin_payment_reject': case 'admin_payment_part_paid':
         require __DIR__ . '/controllers/AdminPaymentsPageController.php';
         break;
     case 'admin_broadcast_preview': case 'admin_broadcast_send': case 'admin_broadcast_list':
