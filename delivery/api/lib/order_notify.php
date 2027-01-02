@@ -63,7 +63,7 @@ function etel_notify_order_status($pdo, $order_id, $event = null) {
         try {
             require_once __DIR__ . '/order_sms.php';
             etel_order_sms_for_order($pdo, $order_id, intval($o['customer_id']), $o['order_code'], $event, $settings);
-        } catch (Exception $e) { error_log('[ETEL] order sms hook failed (non-fatal): ' . $e->getMessage()); }
+        } catch (Throwable $e) { error_log('[ETEL] order sms hook failed (non-fatal): ' . $e->getMessage()); }
 
         $pdo->exec("CREATE TABLE IF NOT EXISTS order_push_log (
             order_id INT NOT NULL,

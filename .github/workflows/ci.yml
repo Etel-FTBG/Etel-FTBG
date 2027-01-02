@@ -467,6 +467,10 @@ jobs:
         run: php delivery/tests/order_sms_test.php
       - name: Ride messages by SMS test
         run: php delivery/tests/ride_sms_test.php
+      - name: A missing text-message helper never breaks a ride
+        run: php delivery/tests/sms_missing_helper_test.php
+      - name: The web Driver's live update sends how the trip is paid
+        run: php delivery/tests/driver_stream_ride_test.php
       - name: Driving licence is the 4th driver document (pure checks)
         run: php delivery/tests/driver_licence_doc_test.php
       - name: Demo accounts see masked phones and no document pictures
