@@ -1,0 +1,36 @@
+/* Etel-Madeya "My cars" (picture M5) */
+.m-app.m-mine .m-top{display:none}
+.mine-top{display:flex;align-items:center;gap:10px;padding:12px 0}
+.mine-top img{width:42px;height:42px}
+.m-app .mine-top h1{flex:1;margin:0;font-size:20px;color:var(--m-t)}
+.m-app .mine-plus{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--m-s);color:var(--m-t);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(6,18,48,.14);cursor:pointer}
+.mine-name{display:block;margin-bottom:5px;font-size:16px;overflow-wrap:anywhere}
+.mine-card .t-row{flex-wrap:wrap}
+.chip.go{background:var(--m-tint);color:var(--m-gt)}
+.chip.bl{background:rgba(30,79,168,.12);color:var(--m-blue)}
+.mine-body{margin-top:12px;padding-top:12px;border-top:1px solid var(--m-b)}
+.mine-place{font-size:20px;color:var(--m-gt)}
+.mine-line{font-size:15px;color:var(--m-t2)}
+.mine-bar{display:block;height:10px;margin-top:10px;border-radius:5px;background:var(--m-s2);overflow:hidden}
+.mine-bar i{display:block;height:100%;border-radius:5px;background:#3E74D8}
+.mine-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 14px;margin-top:8px}
+.m-app .mine-actions .btn-primary{margin-right:auto;min-height:44px;padding:0 20px;border:0;cursor:pointer}
+.m-app .mine-link{min-height:44px;min-width:44px;padding:0 4px;border:0;background:none;color:var(--m-gt);font-size:15px;font-weight:700;cursor:pointer}
+.m-app .mine-del{color:var(--m-bad);font-weight:400}
+.m-app .mine-add{padding:16px}
+.mine-add label{display:block;margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--m-t2)}
+.mine-add input,.mine-add select{width:100%;min-height:48px;box-sizing:border-box}
+.m-app .mine-add .btn-primary{width:100%;border:0;cursor:pointer}
+.m-app .mine-add .m-btn.soft{margin-top:10px}
+.mine-draw{min-height:48px;display:flex;align-items:center;justify-content:center}
+.m-app .mine-draw .plate{transform:scale(1.4)}
+.mine-err{min-height:20px;margin:8px 0;color:var(--m-bad);font-weight:700}
+.m-app .mine-h2{margin:18px 4px 8px;font-size:18px}
+.mine-one{margin:0 4px 8px;color:var(--m-t2)}
+.mine-rows{padding:4px 16px}
+.mine-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid var(--m-b)}
+.mine-row:first-child{border-top:0}
+.mine-row small{display:block;font-size:13px;color:var(--m-t2)}
+.mine-l{min-width:52px;text-align:right}
+#mineMonth .o-kpis{margin-top:12px}
+[data-mp-theme=dark] .mine-add .pcat:not(.sel){border-color:#6B7591}

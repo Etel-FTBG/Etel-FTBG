@@ -62,7 +62,7 @@ const base = () => new Promise((ok, no) => { php.stdout.once('data', d => ok(Str
       await pg.click('#mineCats .pcat[data-c="1"]'); await pg.click('#mineRegs .preg[data-c="AA"]'); await pg.fill('#minePlate', '10001');
       await pg.waitForSelector('#mineType option[value="3"]', { state: 'attached' }); await pg.selectOption('#mineType', '3'); await pg.click('.mine-add .btn-primary');
       await pg.waitForSelector('.mine-card', { timeout: 4000 }).catch(() => {});
-      t(N + ': the car is saved with its place', /position #\d/.test(await pg.textContent('.mine-card')), await pg.textContent('#mainContent'));
+      t(N + ': the car is saved with its place', /^\d+(st|nd|rd|th|ኛ)$/.test((await pg.textContent('.mine-card .mine-place')).trim()), await pg.textContent('#mainContent'));
       if (shots) { await pg.locator('.mine-card').scrollIntoViewIfNeeded(); await pg.screenshot({ path: path.join(shots, 'mine-' + file + '.png') }); }
       await pg.click('.mine-card .mine-actions .btn-primary'); await pg.waitForSelector('.position-number', { timeout: 4000 }).catch(() => {});
       t(N + ': "Check position" goes to this car at once', (await pg.locator('.which-btn').count()) === 0 && (await pg.textContent('#positionResult')).includes('AA'));
