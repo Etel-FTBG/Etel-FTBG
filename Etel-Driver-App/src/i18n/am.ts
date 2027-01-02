@@ -30,6 +30,7 @@ export const AM: Record<string, string> = {
   'Where are you going?': 'ወዴት ይሄዳሉ?',
   'Ride, food and more in Hawassa': 'ጉዞ፣ ምግብ እና ሌሎችም በሀዋሳ',
   'Your apps': 'የእርስዎ መተግበሪያዎች',
+  'Work with ETEL': 'ከETEL ጋር ይስሩ', 'Become a Driver': 'ሾፌር ይሁኑ', 'Become a Courier': 'መልእክተኛ ይሁኑ', 'Become a Service giver': 'አገልግሎት ሰጪ ይሁኑ', 'Become an Agent': 'ወኪል ይሁኑ', 'Register your shop': 'ሱቅዎን ያስመዝግቡ',
   'Etel-ID linked': 'Etel-ID ተገናኝቷል',
   'Dark mode': 'ጨለማ ገጽታ',
   'Tap to follow it live': 'በቀጥታ ለመከታተል ይንኩ',
