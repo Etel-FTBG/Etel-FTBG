@@ -43,7 +43,7 @@ class EtelID_DB {
 }
 class EtelID_Security { static function get_ip() { return '1.1.1.1'; } static function rate_limit() { return true; } }
 class EtelID_Auth { static function get_current_member() { return $GLOBALS['me'] ? $GLOBALS['members'][$GLOBALS['me']] : null; } static function is_site_admin($m) { return $m->id === 9; }
-    static function hash_password($p) { return 'H:' . $p; } static function revoke_all_sessions() {} }
+    static function hash_password($p) { return 'H:' . $p; } static function session_seconds() { $d = (int) get_option('etelid_session_days', 30); return $d * 86400; } static function revoke_all_sessions() {} }
 class EtelID_Staff { static function can($m, $a) { return $GLOBALS['allowed']; } static function staff_row($id) { return $id === 3 ? (object) array('staff_role' => 'x') : null; } }
 class EtelID_Mailer { static $sent = 0; static function send_reset_code() { self::$sent++; return true; } }
 require $root . '/includes/class-etelid-password-reset.php';
@@ -88,4 +88,11 @@ t(!call('EtelID_Reset_Office', 'ways_save', array('on' => ''))->ok, 'at least on
 call('EtelID_Reset_Office', 'ways_save', array('on' => 'email,telegram'));
 call('EtelID_Password_Reset', 'request_code', array('identifier' => '0911000002', 'channel' => 'office'));
 t(count(waiting()) === 0, 'office off: no request is made');
+/* sign-in time */
+$GLOBALS['allowed'] = true;
+t(call('EtelID_Reset_Office', 'session_get', array())->data['days'] === 30, 'a sign-in lasts 30 days unless changed');
+foreach (array('0', '91', '-3', 'abc', '') as $v) t(!call('EtelID_Reset_Office', 'session_save', array('days' => $v))->ok, "sign-in time '$v' is refused");
+t(call('EtelID_Reset_Office', 'session_save', array('days' => '7'))->ok && call('EtelID_Reset_Office', 'session_get', array())->data['days'] === 7, 'the owner sets 7 days');
+$src = file_get_contents($root . '/includes/class-etelid-auth.php');
+t(substr_count($src, 'time() + self::session_seconds()') === 3 && strpos($src, "get_option( 'etelid_session_days'") !== false, 'the sign-in record and cookie use the setting');
 exit($bad ? 1 : 0);
