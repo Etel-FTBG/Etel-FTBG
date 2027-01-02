@@ -12,5 +12,9 @@ if (getenv('MADEYA_STATIONS')) {   // for the stations test: places on the map, 
     $pdo->exec("INSERT INTO controllers (id, username, password, full_name, station_name, station_address, latitude, longitude, is_open) VALUES
         (2,'two','x','Second','Lake Station','Lake road',7.0505,38.4700,1), (3,'three','x','Third','Shut Station','Old town',7.0700,38.4900,0)");
 }
+if (getenv('MADEYA_TANK')) {   // for the staff test: private cars have a tank size, the other types do not
+    $pdo->exec("ALTER TABLE vehicle_types ADD COLUMN tank_liters DECIMAL(7,1) NULL DEFAULT NULL");
+    $pdo->exec("UPDATE vehicle_types SET tank_liters = 40 WHERE id = 3");
+}
 echo $base, "\n";
 while (!feof(STDIN)) fgets(STDIN);

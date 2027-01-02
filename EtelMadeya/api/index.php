@@ -293,71 +293,11 @@ try {
             
         case 'serve_vehicle':
             requireControllerAuth();
-
-            $queueId = (int)($_POST['queue_id'] ?? 0);
-            $fuelGallons = (float)($_POST['fuel_gallons'] ?? 0);
-            $fuelLiters = (float)($_POST['fuel_liters'] ?? 0);
-
-            if (!$queueId) {
-                jsonResponse(['success' => false, 'message' => 'Queue ID required'], 400);
-            }
-            if ($dc = madeyaDayClosed($_SESSION['controller_id'])) { $r = madeyaDayClosedResult($dc); $hc = $r['http_code']; unset($r['http_code']); jsonResponse($r, $hc); }
-
-            // Get vehicle from queue - scoped to this controller's own
-            // station so one controller can't serve (and thereby delete
-            // from the queue, and credit fuel-used stats to their own
-            // station) a vehicle that belongs to a different station.
-            $vehicle = db()->fetchOne(
-                "SELECT * FROM queue WHERE id = ? AND controller_id = ?",
-                [$queueId, $_SESSION['controller_id']]
-            );
-
-            if (!$vehicle) {
-                jsonResponse(['success' => false, 'message' => 'Vehicle not found']);
-            }
-            
-            db()->beginTransaction();
-            
-            try {
-                // Move to report
-                db()->insert('report', [
-                    'controller_id' => $vehicle['controller_id'],
-                    'vehicle_type_id' => $vehicle['vehicle_type_id'],
-                    'plate_number' => $vehicle['plate_number'],
-                    'plate_parity' => $vehicle['plate_parity'],
-                    'driver_name' => $vehicle['driver_name'],
-                    'driver_phone' => $vehicle['driver_phone'],
-                    'token' => $vehicle['token'],
-                    'queue_type' => $vehicle['queue_type'],
-                    'position' => $vehicle['position'],
-                    'priority_tier' => $vehicle['priority_tier'],
-                    'fuel_amount_gallons' => $fuelGallons,
-                    'fuel_amount_liters' => $fuelLiters,
-                    'registered_at' => $vehicle['registered_at'],
-                    'report_date' => date('Y-m-d')
-                ]);
-                
-                // Delete from queue
-                db()->delete('queue', 'id = ?', [$queueId]);
-                
-                // Update fuel usage
-                if ($fuelGallons > 0 || $fuelLiters > 0) {
-                    db()->query(
-                        "UPDATE controllers SET fuel_used = fuel_used + ?, liters_used = liters_used + ? WHERE id = ?",
-                        [$fuelGallons, $fuelLiters, $vehicle['controller_id']]
-                    );
-                }
-                
-                db()->commit();
-                madeyaFuelAlertCheck((int)$vehicle['controller_id']);
-                
-                jsonResponse(['success' => true, 'message' => 'Vehicle served successfully']);
-                
-            } catch (Exception $e) {
-                db()->rollback();
-                error_log("serve_vehicle failed: " . $e->getMessage());
-                jsonResponse(['success' => false, 'message' => 'Failed to serve vehicle. Please try again.'], 500);
-            }
+            require_once __DIR__ . '/../includes/serve_logic.php';
+            $result = madeyaServeVehicle((int)$_SESSION['controller_id'], (int)($_POST['queue_id'] ?? 0), (float)($_POST['fuel_gallons'] ?? 0), (float)($_POST['fuel_liters'] ?? 0));
+            $httpCode = $result['http_code'] ?? 200;
+            unset($result['http_code']);
+            jsonResponse($result, $httpCode);
             break;
             
         case 'remove_from_queue':

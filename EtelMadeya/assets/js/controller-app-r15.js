@@ -3,17 +3,8 @@
 // ═══════════════════════════════════════════════════════════════════
 
 let refreshInterval = null;
-let clockInterval = null;
-let activeTab = 'register';
+let activeTab = 'now';
 let selectedVehicleTypeId = null;
-
-// ─── PAGINATION STATE (Active Queue, Register tab) ─────────────────
-let currentQueue = [];      // Full "normal" queue from server
-let displayedQueue = [];    // currentQueue after the search filter
-let queueSearchTerm = '';
-let currentPage = 1;        // Active page
-let pageSize = 50;          // Rows per page (50 / 100 / 200 / 'all')
-let batchPages = [];        // Array of arrays — each sub-array is one import batch
 
 // ─── INITIALIZATION ─────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -38,6 +29,7 @@ async function checkSession() {
 }
 
 function showLoginScreen() {
+    const tabs = document.getElementById('stTabs'); if (tabs) tabs.hidden = true;
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('mainPanel').style.display = 'none';
 }
@@ -50,30 +42,14 @@ function showMainPanel() {
     document.getElementById('stationName').textContent = currentController.station_name;
 
     loadVehicleTypes();
-    loadStats();
-    loadQueue();
     initReport();
-    startClock();
+    MadStaff.start();   // Now and Queue (controller-now-r1.js)
 
-    // Auto-refresh every 30 seconds — refresh stats plus whatever tab is active
+    // Auto-refresh every 20 seconds
     if (refreshInterval) clearInterval(refreshInterval);
     refreshInterval = setInterval(() => {
-        refreshActiveTabData();
-    }, 30000);
-}
-
-function startClock() {
-    const dateEl = document.getElementById('mcHdrDate');
-    const timeEl = document.getElementById('mcHdrTime');
-    if (!dateEl || !timeEl) return;
-    const tick = () => {
-        const now = new Date();
-        dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        timeEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    };
-    tick();
-    if (clockInterval) clearInterval(clockInterval);
-    clockInterval = setInterval(tick, 1000);
+        if (!document.hidden) refreshActiveTabData();
+    }, 20000);
 }
 
 async function handleEtelIDLogin(event) {
@@ -132,7 +108,6 @@ async function handleLogout() {
     try {
         await fetch(`${API}&action=controller_logout`, { method: 'POST' });
         if (refreshInterval) clearInterval(refreshInterval);
-        if (clockInterval) clearInterval(clockInterval);
         location.reload();
     } catch (error) {
         location.reload();
@@ -142,25 +117,20 @@ async function handleLogout() {
 // ─── REFRESH HELPER ─────────────────────────────────────────────────
 function refreshActiveTabData() {
     loadStats();
-    if (activeTab === 'register') loadQueue();
-    else if (activeTab === 'waiting') loadWaitingQueue();
-    else if (activeTab === 'vip') loadVipQueue();
+    MadStaff.load();
 }
 
 // ─── TAB SWITCHING ──────────────────────────────────────────────────
-function mcSwitchTab(tab, btn) {
-    document.querySelectorAll('#mainPanel .mc-tab-panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('#mainPanel .mc-tab').forEach(b => b.classList.remove('active'));
-    const panel = document.getElementById('tab-' + tab);
-    if (panel) panel.classList.add('active');
-    if (btn) btn.classList.add('active');
+function mcSwitchTab(tab) {
+    document.querySelectorAll('#mainPanel .mc-tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+    // Add a car, VIP and file import belong to Now and Queue; the bottom tab stays on where they came from.
+    const own = { register: 'now', duplicates: 'now', vip: 'queue' }[tab] || tab;
+    document.querySelectorAll('#stTabs .mc-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === own));
     activeTab = tab;
-
-    if (tab === 'register') loadQueue();
-    else if (tab === 'waiting') loadWaitingQueue();
-    else if (tab === 'vip') loadVipQueue();
-    else if (tab === 'report') loadReport();
+    window.scrollTo(0, 0);
+    if (tab === 'report') loadReport();
     else if (tab === 'duplicates') initImportVehicleTypes();
+    else refreshActiveTabData();
 }
 
 // ─── DATA LOADING ───────────────────────────────────────────────────
@@ -405,357 +375,15 @@ async function closeTheDay() {
 
 async function loadStats() {
     try {
-        const response = await fetch(`${API}&action=get_stats`);
-        const data = await response.json();
-
+        const data = await (await fetch(`${API}&action=get_stats`)).json();
         if (!data.success) return;
         const s = data.stats || {};
-
-        document.getElementById('statQueued').textContent = s.total_queued || 0;
-        document.getElementById('statServed').textContent = s.total_served_today || 0;
-        document.getElementById('statTotalToday').textContent = (parseInt(s.total_queued || 0, 10) + parseInt(s.total_served_today || 0, 10));
-
-        const oddEvenEl = document.getElementById('statOddEven');
-        const cfgParityEl = document.getElementById('cfgParityLbl');
-        const rule = s.odd_even_rule || '';
-        let parityLabel = '—', parityClass = 'both';
-        if (rule === 'even') { parityLabel = 'Even Only'; parityClass = 'even'; }
-        else if (rule === 'odd') { parityLabel = 'Odd Only'; parityClass = 'odd'; }
-        else if (rule === 'both' || rule === 'all' || rule === '') { parityLabel = 'Both'; parityClass = 'both'; }
-        if (oddEvenEl) oddEvenEl.textContent = parityClass === 'even' ? 'EVEN' : (parityClass === 'odd' ? 'ODD' : 'BOTH');
-        if (cfgParityEl) {
-            cfgParityEl.innerHTML = `<span class="cfg-par-badge ${parityClass}">${escHtml(parityLabel)}</span>`;
-        }
-
-        const tabWaiting = document.getElementById('tabCountWaiting');
-        const tabVip = document.getElementById('tabCountVip');
-        if (tabWaiting) tabWaiting.textContent = s.waiting_count ? `(${s.waiting_count})` : '';
-        if (tabVip) tabVip.textContent = s.vip_count ? `(${s.vip_count})` : '';
-
-        renderFuelGauge(s);
         renderLitersStrip(s.liters);
         renderFuelCard(s.fuel);
         renderDayCard(s.day, s.liters);
+        MadStaff.stats(s);
     } catch (error) {
         console.error('Error loading stats:', error);
-    }
-}
-
-function renderFuelGauge(s) {
-    const remEl = document.getElementById('statFuelRem');
-    const barEl = document.getElementById('statFuelBar');
-    const pctEl = document.getElementById('statFuelPct');
-    if (!remEl || !barEl || !pctEl) return;
-
-    const allocL = parseFloat(s.liters_allocated || 0);
-    const usedL = parseFloat(s.liters_used || 0);
-    const allocG = parseFloat(s.fuel_allocated || 0);
-    const usedG = parseFloat(s.fuel_used || 0);
-
-    let remainLabel = '—', pct = 0, pctLabel = '—%';
-
-    if (allocL > 0) {
-        const remain = Math.max(0, allocL - usedL);
-        pct = Math.min(100, (usedL / allocL) * 100);
-        remainLabel = remain.toFixed(0) + ' L';
-        pctLabel = Math.round(pct) + '%';
-    } else if (allocG > 0) {
-        const remain = Math.max(0, allocG - usedG);
-        pct = Math.min(100, (usedG / allocG) * 100);
-        remainLabel = remain.toFixed(1) + ' gal';
-        pctLabel = Math.round(pct) + '%';
-    }
-
-    remEl.textContent = remainLabel;
-    barEl.style.width = pct + '%';
-    pctEl.textContent = pctLabel;
-}
-
-// ─── ACTIVE QUEUE (Register tab, normal queue_type) ─────────────────
-async function loadQueue(resetPage) {
-    const vehicleTypeId = document.getElementById('vehicleTypeFilter').value;
-
-    if (resetPage === true) {
-        currentPage = 1;
-    }
-
-    try {
-        const response = await fetch(`${API}&action=get_queue&vehicle_type_id=${vehicleTypeId}&queue_type=normal`);
-        const data = await response.json();
-
-        if (data.success) {
-            currentQueue = data.queue || [];
-            const countEl = document.getElementById('queueCount');
-            if (countEl) countEl.textContent = currentQueue.length + ' vehicles';
-            applyQueueSearch();
-            renderCurrentPage();
-        }
-    } catch (error) {
-        console.error('Error loading queue:', error);
-    }
-}
-
-function applyQueueSearch() {
-    const q = queueSearchTerm.trim().toUpperCase();
-    displayedQueue = q ? currentQueue.filter(v => (v.plate_number || '').toUpperCase().includes(q)) : currentQueue;
-}
-
-function searchQueueRealtime() {
-    queueSearchTerm = document.getElementById('queueSearchInput').value || '';
-    currentPage = 1;
-    applyQueueSearch();
-    renderCurrentPage();
-}
-
-function clearQueueSearch() {
-    document.getElementById('queueSearchInput').value = '';
-    queueSearchTerm = '';
-    currentPage = 1;
-    applyQueueSearch();
-    renderCurrentPage();
-}
-
-// ─── PAGINATION ─────────────────────────────────────────────────────
-
-// Build batch pages: group queue items by batch_id, each batch = one page
-function buildBatchPages() {
-    batchPages = [];
-    if (displayedQueue.length === 0) return;
-
-    let currentBatch = displayedQueue[0].batch_id;
-    let page = [];
-    for (const item of displayedQueue) {
-        if (item.batch_id !== currentBatch) {
-            batchPages.push(page);
-            page = [];
-            currentBatch = item.batch_id;
-        }
-        page.push(item);
-    }
-    if (page.length > 0) batchPages.push(page);
-}
-
-function getTotalPages() {
-    if (pageSize === 'all') return 1;
-    if (batchPages.length > 0) return batchPages.length;
-    return Math.max(1, Math.ceil(displayedQueue.length / pageSize));
-}
-
-function getPageSlice() {
-    if (pageSize === 'all') return displayedQueue;
-    if (batchPages.length > 0) {
-        const idx = Math.max(0, currentPage - 1);
-        return batchPages[idx] || [];
-    }
-    const start = (currentPage - 1) * pageSize;
-    return displayedQueue.slice(start, start + pageSize);
-}
-
-function renderCurrentPage() {
-    buildBatchPages();
-
-    const totalPages = getTotalPages();
-    if (currentPage > totalPages) currentPage = totalPages;
-    if (currentPage < 1) currentPage = 1;
-
-    displayQueue(getPageSlice());
-    renderPaginationBar();
-}
-
-function changePageSize() {
-    const val = document.getElementById('pageSizeSelect').value;
-    pageSize = (val === 'all') ? 'all' : parseInt(val, 10);
-    currentPage = 1;
-    renderCurrentPage();
-}
-
-function goToPage(page) {
-    const totalPages = getTotalPages();
-    if (page < 1 || page > totalPages) return;
-    currentPage = page;
-    renderCurrentPage();
-    const wrap = document.querySelector('#tab-register .mc-tbl-wrap');
-    if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function renderPaginationBar() {
-    const bar = document.getElementById('paginationBar');
-    const info = document.getElementById('paginationInfo');
-    const controls = document.getElementById('paginationControls');
-    const total = displayedQueue.length;
-
-    if (total === 0) {
-        bar.style.display = 'none';
-        return;
-    }
-
-    bar.style.display = 'flex';
-
-    if (pageSize === 'all') {
-        info.textContent = `Showing all ${total} vehicle${total === 1 ? '' : 's'}`;
-    } else if (batchPages.length > 0) {
-        const pageItems = batchPages[currentPage - 1] || [];
-        const batchCount = pageItems.length;
-        info.textContent = `Import ${currentPage} of ${batchPages.length} — ${batchCount} vehicle${batchCount === 1 ? '' : 's'} (${total} total)`;
-    } else {
-        const start = (currentPage - 1) * pageSize + 1;
-        const end = Math.min(currentPage * pageSize, total);
-        info.textContent = `Showing ${start}–${end} of ${total} vehicles`;
-    }
-
-    const totalPages = getTotalPages();
-    if (totalPages <= 1) {
-        controls.innerHTML = '';
-        return;
-    }
-
-    controls.innerHTML = buildPageButtons(currentPage, totalPages);
-}
-
-function buildPageButtons(current, total) {
-    const parts = [];
-
-    parts.push(pageBtn('«', 1, current === 1, 'First page'));
-    parts.push(pageBtn('‹', current - 1, current === 1, 'Previous page'));
-
-    const windowSize = 2;
-    const pages = new Set([1, total, current]);
-    for (let i = 1; i <= windowSize; i++) {
-        if (current - i >= 1) pages.add(current - i);
-        if (current + i <= total) pages.add(current + i);
-    }
-    const sorted = Array.from(pages).sort((a, b) => a - b);
-
-    let prev = 0;
-    sorted.forEach(p => {
-        if (p - prev > 1) {
-            parts.push('<span class="page-ellipsis">…</span>');
-        }
-        parts.push(numberBtn(p, p === current));
-        prev = p;
-    });
-
-    parts.push(pageBtn('›', current + 1, current === total, 'Next page'));
-    parts.push(pageBtn('»', total, current === total, 'Last page'));
-
-    return parts.join('');
-}
-
-function pageBtn(label, page, disabled, title) {
-    const cls = 'page-btn page-nav' + (disabled ? ' disabled' : '');
-    const onclick = disabled ? '' : `onclick="goToPage(${page})"`;
-    return `<button class="${cls}" ${onclick} title="${title}" ${disabled ? 'disabled' : ''}>${label}</button>`;
-}
-
-function numberBtn(page, active) {
-    const cls = 'page-btn page-number' + (active ? ' active' : '');
-    return `<button class="${cls}" onclick="goToPage(${page})">${page}</button>`;
-}
-
-function parityBadge(parity) {
-    if (parity === 'even') return '<span class="par-badge even">Even</span>';
-    if (parity === 'odd') return '<span class="par-badge odd">Odd</span>';
-    return '<span style="color:var(--mt)">—</span>';
-}
-
-function displayQueue(queue) {
-    const tbody = document.getElementById('queueTableBody');
-
-    if (!queue || queue.length === 0) {
-        const msg = displayedQueue.length === 0
-            ? (currentQueue.length === 0 ? 'No vehicles in queue' : 'No vehicles match your search')
-            : 'No vehicles on this page';
-        tbody.innerHTML = `<tr><td colspan="7" class="eq"><p>${escHtml(msg)}</p></td></tr>`;
-        return;
-    }
-
-    tbody.innerHTML = queue.map(v => `
-        <tr class="qr">
-            <td class="q-pos">#${escHtml(v.display_position || v.position)}</td>
-            <td class="q-pl">${plateHtml(v.plate_number)}</td>
-            <td class="q-tp">${vehPic(v.icon, v.vehicle_type_name, 26)} ${escHtml(v.vehicle_type_name)}</td>
-            <td>${parityBadge(v.plate_parity)}</td>
-            <td class="q-tk">${escHtml(v.token)}</td>
-            <td class="q-tm">${new Date(v.registered_at).toLocaleTimeString()}</td>
-            <td>
-                <button type="button" onclick="showServeModal(${v.id}, ${jsStr(v.plate_number)}, ${jsStr(v.vehicle_type_name)})" class="srv-btn">${ICONS.serve} Serve</button>
-                <button type="button" onclick="moveToVip(${v.id}, this)" class="action-btn action-btn-vip">${ICONS.vip} VIP</button>
-                <button type="button" onclick="moveToWaiting(${v.id}, this)" class="action-btn action-btn-wait">${ICONS.wait} Wait</button>
-                <button type="button" onclick="removeFromQueue(${v.id}, ${jsStr(v.plate_number)}, this)" class="action-btn action-btn-del"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg> Remove</button>
-            </td>
-        </tr>
-    `).join('');
-}
-
-// Safely embed a server string as a single-quoted JS string literal inside
-// an inline onclick="" attribute (attribute value is itself HTML-escaped).
-function jsStr(s) {
-    return "'" + String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-}
-
-// ─── WAITING QUEUE TAB ───────────────────────────────────────────────
-async function loadWaitingQueue() {
-    const tbody = document.getElementById('waitingTableBody');
-    try {
-        const response = await fetch(`${API}&action=get_queue&vehicle_type_id=0&queue_type=waiting`);
-        const data = await response.json();
-        if (!data.success) { tbody.innerHTML = '<tr><td colspan="7" class="eq"><p>Failed to load waiting queue</p></td></tr>'; return; }
-
-        const list = data.queue || [];
-        const countEl = document.getElementById('waitingCount');
-        if (countEl) countEl.textContent = list.length + ' waiting';
-
-        if (!list.length) {
-            tbody.innerHTML = '<tr><td colspan="7" class="eq"><p>No vehicles waiting</p></td></tr>';
-            return;
-        }
-
-        tbody.innerHTML = list.map((v, i) => `
-            <tr class="qr waiting-row">
-                <td class="q-pos">#${i + 1}</td>
-                <td class="q-pl">${plateHtml(v.plate_number)}</td>
-                <td class="q-tp">${vehPic(v.icon, v.vehicle_type_name, 26)} ${escHtml(v.vehicle_type_name)}</td>
-                <td>${parityBadge(v.plate_parity)}</td>
-                <td class="q-tk">${escHtml(v.token)}</td>
-                <td class="q-tm">${new Date(v.registered_at).toLocaleTimeString()}</td>
-                <td><button type="button" onclick="showServeModal(${v.id}, ${jsStr(v.plate_number)}, ${jsStr(v.vehicle_type_name)})" class="srv-btn">${ICONS.serve} Serve</button> <button type="button" onclick="removeFromQueue(${v.id}, ${jsStr(v.plate_number)}, this)" class="action-btn action-btn-del"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg> Remove</button></td>
-            </tr>
-        `).join('');
-    } catch (error) {
-        tbody.innerHTML = '<tr><td colspan="7" class="eq"><p>Error loading waiting queue</p></td></tr>';
-    }
-}
-
-// ─── VIP QUEUE TAB ───────────────────────────────────────────────────
-async function loadVipQueue() {
-    const tbody = document.getElementById('vipTableBody');
-    try {
-        const response = await fetch(`${API}&action=get_queue&vehicle_type_id=0&queue_type=vip`);
-        const data = await response.json();
-        if (!data.success) { tbody.innerHTML = '<tr><td colspan="7" class="eq"><p>Failed to load VIP queue</p></td></tr>'; return; }
-
-        const list = data.queue || [];
-        const countEl = document.getElementById('vipCount');
-        if (countEl) countEl.textContent = list.length + ' VIP';
-
-        if (!list.length) {
-            tbody.innerHTML = '<tr><td colspan="7" class="eq"><p>No VIP vehicles</p></td></tr>';
-            return;
-        }
-
-        tbody.innerHTML = list.map((v, i) => `
-            <tr class="qr vip-row">
-                <td class="q-pos">#${i + 1}</td>
-                <td class="q-pl">${plateHtml(v.plate_number)}</td>
-                <td class="q-tp">${vehPic(v.icon, v.vehicle_type_name, 26)} ${escHtml(v.vehicle_type_name)}</td>
-                <td>${parityBadge(v.plate_parity)}</td>
-                <td class="q-tk">${escHtml(v.token)}</td>
-                <td class="q-tm">${new Date(v.registered_at).toLocaleTimeString()}</td>
-                <td><button type="button" onclick="showServeModal(${v.id}, ${jsStr(v.plate_number)}, ${jsStr(v.vehicle_type_name)})" class="srv-btn">${ICONS.serve} Serve</button> <button type="button" onclick="removeFromQueue(${v.id}, ${jsStr(v.plate_number)}, this)" class="action-btn action-btn-del"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg> Remove</button></td>
-            </tr>
-        `).join('');
-    } catch (error) {
-        tbody.innerHTML = '<tr><td colspan="7" class="eq"><p>Error loading VIP queue</p></td></tr>';
     }
 }
 
@@ -765,14 +393,6 @@ function showBulkImport() {
     document.getElementById('bulkImportModal').style.display = 'block';
 }
 
-function showServeModal(queueId, plate, type) {
-    document.getElementById('serveQueueId').value = queueId;
-    document.getElementById('servePlate').textContent = plate;
-    document.getElementById('serveType').textContent = type;
-    document.getElementById('modalOverlay').style.display = 'block';
-    document.getElementById('serveModal').style.display = 'block';
-}
-
 function closeModal() {
     document.getElementById('modalOverlay').style.display = 'none';
     document.querySelectorAll('.modal').forEach(modal => {
@@ -780,134 +400,10 @@ function closeModal() {
     });
 }
 
-async function handleServe(event) {
-    event.preventDefault();
-
-    const submitBtn = event.target.querySelector('button[type="submit"]');
-    const originalLabel = submitBtn.textContent;
-    const gallons = parseFloat(document.getElementById('serveFuelGallons').value) || 0;
-    const liters = parseFloat(document.getElementById('serveFuelLiters').value) || 0;
-
-    if (gallons <= 0 && liters <= 0) {
-        showNotification(ICONS.error + ' Enter the fuel amount served (gallons or liters)', 'error');
-        return;
-    }
-
-    const formData = new FormData();
-    formData.append('action', 'serve_vehicle');
-    formData.append('queue_id', document.getElementById('serveQueueId').value);
-    formData.append('fuel_gallons', gallons);
-    formData.append('fuel_liters', liters);
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Serving…';
-
-    try {
-        const response = await fetch(API, {
-            method: 'POST',
-            body: formData
-        });
-        const data = await response.json();
-
-        if (data.success) {
-            showNotification(ICONS.success + ' Vehicle served successfully', 'success');
-            closeModal();
-            document.getElementById('serveForm').reset();
-            refreshActiveTabData();
-        } else {
-            showNotification(ICONS.error + ' ' + escHtml(data.message || 'Failed to serve vehicle'), 'error');
-        }
-    } catch (error) {
-        showNotification(ICONS.error + ' Error serving vehicle', 'error');
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalLabel;
-    }
-}
-
-async function removeFromQueue(queueId, plate, btn) {
-    const shown = String(plate || '').replace(/^[1-5]-/, '');
-    if (!confirm('Remove plate ' + shown + ' from the queue?\n\nThe vehicle loses its place and must be registered again.')) return;
-    const original = btn ? btn.innerHTML : null;
-    if (btn) { btn.disabled = true; btn.innerHTML = 'Removing…'; }
-    const fd = new FormData();
-    fd.append('action', 'remove_from_queue');
-    fd.append('queue_id', queueId);
-    try {
-        const res = await fetch(API, { method: 'POST', body: fd });
-        const data = await res.json();
-        if (data.success) {
-            showNotification(ICONS.success + ' Plate removed from the queue', 'success');
-            refreshActiveTabData();
-            if (typeof loadStats === 'function') loadStats();
-        } else {
-            showNotification(ICONS.error + ' ' + escHtml(data.message || 'Failed to remove plate'), 'error');
-        }
-    } catch (e) {
-        showNotification(ICONS.error + ' Error removing plate', 'error');
-    } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = original; }
-    }
-}
-
-async function moveToVip(queueId, btn) {
-    if (!confirm('Move this vehicle to VIP queue?')) return;
-
-    const originalLabel = btn ? btn.innerHTML : null;
-    if (btn) { btn.disabled = true; btn.innerHTML = ICONS.wait + ' Moving…'; }
-
-    const formData = new FormData();
-    formData.append('action', 'move_to_vip');
-    formData.append('queue_id', queueId);
-
-    try {
-        const response = await fetch(API, {
-            method: 'POST',
-            body: formData
-        });
-        const data = await response.json();
-
-        if (data.success) {
-            showNotification(ICONS.success + ' Moved to VIP queue', 'success');
-            refreshActiveTabData();
-        } else {
-            showNotification(ICONS.error + ' ' + escHtml(data.message || 'Failed to move vehicle'), 'error');
-        }
-    } catch (error) {
-        showNotification(ICONS.error + ' Error moving vehicle', 'error');
-    } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = originalLabel; }
-    }
-}
-
-async function moveToWaiting(queueId, btn) {
-    if (!confirm('Move this vehicle to waiting queue?')) return;
-
-    const originalLabel = btn ? btn.innerHTML : null;
-    if (btn) { btn.disabled = true; btn.innerHTML = ICONS.wait + ' Moving…'; }
-
-    const formData = new FormData();
-    formData.append('action', 'move_to_waiting');
-    formData.append('queue_id', queueId);
-
-    try {
-        const response = await fetch(API, {
-            method: 'POST',
-            body: formData
-        });
-        const data = await response.json();
-
-        if (data.success) {
-            showNotification(ICONS.success + ' Moved to waiting queue', 'success');
-            refreshActiveTabData();
-        } else {
-            showNotification(ICONS.error + ' ' + escHtml(data.message || 'Failed to move vehicle'), 'error');
-        }
-    } catch (error) {
-        showNotification(ICONS.error + ' Error moving vehicle', 'error');
-    } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = originalLabel; }
-    }
+function parityBadge(parity) {
+    if (parity === 'even') return '<span class="par-badge even">Even</span>';
+    if (parity === 'odd') return '<span class="par-badge odd">Odd</span>';
+    return '<span style="color:var(--mt)">—</span>';
 }
 
 // ─── QUEUE REPORT (served vehicles) ──────────────────────────────────

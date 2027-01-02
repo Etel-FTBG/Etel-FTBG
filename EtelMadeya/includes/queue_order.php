@@ -19,7 +19,9 @@ function madeyaQueuePlace($row) {
 
 /** The staff list. display_position is the real place in that list, also when one vehicle type is shown. */
 function madeyaStaffQueue($controllerId, $vehicleTypeId, $queueType) {
-    $rows = db()->fetchAll("SELECT q.*, vt.name AS vehicle_type_name, vt.name_am AS vehicle_type_name_am, vt.icon
+    ensureTankColumn();
+    $rows = db()->fetchAll("SELECT q.*, vt.name AS vehicle_type_name, vt.name_am AS vehicle_type_name_am, vt.icon, vt.tank_liters,
+                                   GREATEST(0, TIMESTAMPDIFF(MINUTE, q.registered_at, NOW())) AS waited_min
                             FROM queue q JOIN vehicle_types vt ON q.vehicle_type_id = vt.id
                             WHERE q.controller_id = ? AND q.status = 'queued' ORDER BY " . madeyaQueueOrderSql('q'), [$controllerId]);
     $seq = []; $out = [];
