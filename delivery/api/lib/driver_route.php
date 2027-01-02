@@ -17,6 +17,7 @@ define('ETEL_ROUTE_MONTH_MAX', 9500);
 
 function etel_route_ensure_schema($pdo) {
     $pdo->exec("CREATE TABLE IF NOT EXISTS ride_route_asks (ride_id INT UNSIGNED NOT NULL, leg VARCHAR(8) NOT NULL DEFAULT '', n INT UNSIGNED NOT NULL DEFAULT 0, asked_at INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (ride_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS order_route_asks (order_id INT UNSIGNED NOT NULL, leg VARCHAR(8) NOT NULL DEFAULT '', n INT UNSIGNED NOT NULL DEFAULT 0, asked_at INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (order_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $pdo->exec("CREATE TABLE IF NOT EXISTS ride_route_months (month CHAR(7) NOT NULL, n INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (month)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
@@ -57,7 +58,6 @@ function etel_route_read($raw) {
 /* array('route' => null | array(leg, line, km, min, steps), 'reason' => '' | no_trip | group | no_place | no_position | off | wait | limit | failed) */
 function etel_driver_route($pdo, $driverId, $body, $key, $fetch = null, $now = null) {
     $none = function ($why) { return array('route' => null, 'reason' => $why); };
-    $now = $now === null ? time() : intval($now);
     $s = $pdo->prepare("SELECT id, status, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng FROM rides WHERE driver_id=? AND status IN ('accepted','in_progress','arrived') ORDER BY id DESC LIMIT 1");
     $s->execute(array(intval($driverId)));
     $ride = $s->fetch(PDO::FETCH_ASSOC);
@@ -68,13 +68,20 @@ function etel_driver_route($pdo, $driverId, $body, $key, $fetch = null, $now = n
         if (ride_group_is_group_ride($pdo, $ride['id'])) return $none('group'); // several stops: the group page leads
     }
     $to = etel_route_point($ride[$leg . '_lat'], $ride[$leg . '_lng']);
+    return etel_route_ask($pdo, 'ride_route_asks', 'ride_id', $ride['id'], $leg, $to, $body, $key, $fetch, $now);
+}
+
+/* The part the driver and the courier share: the checks, the limits and the ask. $table and $col are fixed words from this code. */
+function etel_route_ask($pdo, $table, $col, $id, $leg, $to, $body, $key, $fetch = null, $now = null) {
+    $none = function ($why) { return array('route' => null, 'reason' => $why); };
+    $now = $now === null ? time() : intval($now);
     if (!$to) return $none('no_place');
     $from = etel_route_point(isset($body['lat']) ? $body['lat'] : null, isset($body['lng']) ? $body['lng'] : null);
     if (!$from) return $none('no_position');
     if (trim((string) $key) === '') return $none('off');
     etel_route_ensure_schema($pdo);
-    $q = $pdo->prepare('SELECT leg, n, asked_at FROM ride_route_asks WHERE ride_id=?');
-    $q->execute(array($ride['id']));
+    $q = $pdo->prepare("SELECT leg, n, asked_at FROM $table WHERE $col=?");
+    $q->execute(array($id));
     $was = $q->fetch(PDO::FETCH_ASSOC);
     if ($was && $was['leg'] === $leg && $now - intval($was['asked_at']) < ETEL_ROUTE_GAP_S) return $none('wait');
     if ($was && intval($was['n']) >= ETEL_ROUTE_TRIP_MAX) return $none('limit');
@@ -82,7 +89,7 @@ function etel_driver_route($pdo, $driverId, $body, $key, $fetch = null, $now = n
     $m = $pdo->prepare('SELECT n FROM ride_route_months WHERE month=?');
     $m->execute(array($month));
     if (intval($m->fetchColumn()) >= ETEL_ROUTE_MONTH_MAX) return $none('limit');
-    $pdo->prepare('INSERT INTO ride_route_asks (ride_id, leg, n, asked_at) VALUES (?,?,1,?) ON DUPLICATE KEY UPDATE leg=VALUES(leg), n=n+1, asked_at=VALUES(asked_at)')->execute(array($ride['id'], $leg, $now));
+    $pdo->prepare("INSERT INTO $table ($col, leg, n, asked_at) VALUES (?,?,1,?) ON DUPLICATE KEY UPDATE leg=VALUES(leg), n=n+1, asked_at=VALUES(asked_at)")->execute(array($id, $leg, $now));
     $pdo->prepare('INSERT INTO ride_route_months (month, n) VALUES (?,1) ON DUPLICATE KEY UPDATE n=n+1')->execute(array($month));
     $fetch = $fetch ? $fetch : 'etel_route_google';
     list($code, $raw) = call_user_func($fetch, array('origin' => $from, 'destination' => $to, 'travelMode' => 'DRIVE'), trim($key));

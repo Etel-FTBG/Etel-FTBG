@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Image, ImageSourcePropType, StyleSheet, View } from 'react-native';
-import MapView, { Marker, Polygon, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView, { Marker, Polygon, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import { Text, useLanguage } from '../i18n';
 import { useTheme } from '../theme/ThemeContext';
 import { Hex, hexCorners, hexLook } from '../driver/homeLogic';
@@ -40,13 +40,18 @@ function vehicleImage(type: string | null | undefined): ImageSourcePropType | nu
   return null;
 }
 
-export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, target, pins }: {
+export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, target, pins, road, follow, bearing, onDrag, cover }: {
   place: CourierPoint | null;
   vehicleType: string | null | undefined;
   hexes: Hex[];
   hexSize: number;
   target: { at: { lat: number; lng: number }; n: number } | null;
   pins?: { key: string; at: { lat: number; lng: number }; title: string; color: string }[];
+  road?: { lat: number; lng: number }[] | null;
+  follow?: boolean;   // the camera stays on the courier (full screen)
+  bearing?: number;   // which way the road goes where the courier is
+  onDrag?: () => void;
+  cover?: number;     // how much of the bottom a sheet covers, so the whole road is seen above it
 }) {
   const { p, mode } = useTheme();
   const { t } = useLanguage();
@@ -97,7 +102,7 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
   }, [reduceMotion]);
 
   useEffect(() => {
-    if (!ready || !place || centered.current) return;
+    if (!ready || !place || centered.current || follow) return;
     centered.current = true;
     moveTo(place, 0.03);
   }, [ready, place, moveTo]);
@@ -105,6 +110,26 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
   useEffect(() => {
     if (ready && target) moveTo(target.at, 0.02);
   }, [ready, target, moveTo]);
+
+  // A new road is shown whole once; while following, the camera stays on the courier and turns with the road.
+  const fitted = useRef('');
+  const roadKey = road && road.length > 1 ? road.length + ':' + road[road.length - 1].lat + ',' + road[road.length - 1].lng : '';
+  useEffect(() => {
+    if (!ready || follow || !road || !roadKey || fitted.current === roadKey) return;
+    fitted.current = roadKey;
+    map.current?.fitToCoordinates(road.map(point), { edgePadding: { top: 170, right: 60, bottom: (cover || 0) + 30, left: 60 }, animated: !reduceMotion });
+  }, [ready, follow, roadKey]);
+  const turned = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    if (follow && place) {
+      turned.current = true;
+      map.current?.animateCamera({ center: point(place), heading: bearing || 0, zoom: 17 }, { duration: reduceMotion ? 0 : 400 });
+    } else if (!follow && turned.current) {
+      turned.current = false;
+      map.current?.animateCamera({ heading: 0 }, { duration: 0 });
+    }
+  }, [ready, follow, place?.lat, place?.lng, bearing]);
 
   const current = place && Date.now() - place.at < 5 * 60 * 1000 ? place : null;
   return (
@@ -126,11 +151,13 @@ export default function CourierHomeMap({ place, vehicleType, hexes, hexSize, tar
           showsCompass={false}
           toolbarEnabled={false}
           rotateEnabled={false}
-          pitchEnabled={false}>
+          pitchEnabled={false}
+          onPanDrag={onDrag}>
           {ready ? hexes.filter((h) => typeof h.q === 'number' && typeof h.r === 'number').map((h) => {
             const look = hexLook(h.heat);
             return <Polygon key={h.q + ':' + h.r} coordinates={hexCorners(h.q, h.r, hexSize)} fillColor={look.fill} strokeColor={look.line} strokeWidth={look.width} />;
           }) : null}
+          {ready && road && road.length > 1 ? <Polyline key="road" coordinates={road.map(point)} strokeColor={p.blue} strokeWidth={7} /> : null}
           {ready ? pins?.map((pin) => <Marker key={pin.key} coordinate={point(pin.at)} title={pin.title} pinColor={pin.color} />) : null}
           {ready && current && vehicle ? (
             <Marker coordinate={point(current)} anchor={{ x: 0.5, y: 0.5 }} flat tracksViewChanges={!vehicleDrawn}>

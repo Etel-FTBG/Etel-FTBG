@@ -5,9 +5,9 @@ import { askAgain, decode, Guide, guide, OFF_M, Point, prepare, retryIn, Step, W
 
 interface Answer { route: { leg: string; line: string; min: number; steps: Step[] } | null; reason: string }
 
-// The road of the running trip. key = trip + leg + destination ('' = no trip to guide). The position is only watched for the screen here;
+// The road of the running trip (orderId: a courier's delivery instead of the driver's ride). key = trip + leg + destination ('' = no trip to guide). The position is only watched for the screen here;
 // the kilometres of the trip come from the app's GPS task, as before.
-export function useRoute(key: string, leg: 'pickup' | 'dropoff', mayRead: boolean): { pos: Point | null; way: Way | null; guide: Guide | null } {
+export function useRoute(key: string, leg: 'pickup' | 'dropoff', mayRead: boolean, orderId = 0): { pos: Point | null; way: Way | null; guide: Guide | null } {
   const [pos, setPos] = useState<Point | null>(null);
   const [got, setGot] = useState<{ key: string; way: Way } | null>(null);
   const ask = useRef({ key: '', busy: false, at: 0, wait: 0, off: 0 });
@@ -37,7 +37,9 @@ export function useRoute(key: string, leg: 'pickup' | 'dropoff', mayRead: boolea
     a.busy = true;
     a.at = Date.now();
     a.off = 0;
-    boot<Answer>('driver_get_route', { lat: pos.lat, lng: pos.lng })
+    (orderId
+      ? boot<Answer>('courier_get_route', { order_id: orderId, lat: pos.lat, lng: pos.lng })
+      : boot<Answer>('driver_get_route', { lat: pos.lat, lng: pos.lng }))
       .then((r) => {
         if (ask.current.key !== key) return;
         const road = r?.route && r.route.leg === leg ? prepare(decode(r.route.line), r.route.steps, r.route.min) : null;
