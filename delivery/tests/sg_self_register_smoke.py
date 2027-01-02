@@ -1,6 +1,5 @@
 """
-A shop registers itself (sell.etel.et): name, phone, password and business. It is "pending" until an admin verifies it; the owner can sign in
-with phone and password; a phone that already has an account is refused and that account is not changed.
+A shop can not register without an Etel-ID: sg_self_register is closed and makes nothing.
 
 Needs the running API (php -S ... -t .) and a throwaway test database. Skips cleanly without a database.
 """
@@ -58,39 +57,12 @@ if not ok:
     print("SKIP: no test database (%s)" % why)
     sys.exit(0)
 
-# Earlier smokes share the sign-up limit of this address: start from a clean count.
-etel_test_db.run_sql("DELETE FROM login_attempts WHERE identifier LIKE 'register:%'")
-
 shop = {"name": "Self Owner", "phone": new_phone(), "password": "ownerpass123", "business_name": "Self Cafe " + TAIL,
         "service_type": "cafe", "address": "Tabor Road, Hawassa", "lat": 7.0512, "lng": 38.485}
-for key, value, label in (("password", "short", "a short password"), ("phone", "123", "a bad phone"), ("service_type", "bank", "an unknown kind"),
-                          ("business_name", "", "no business name"), ("name", "", "no owner name"), ("lat", "", "no map pin")):
-    st, res = call("sg_self_register", dict(shop, **{key: value}))
-    check(label + " is refused", res.get("success") is False and st == 400, (st, res))
-
 st, res = call("sg_self_register", shop)
-token = data(res).get("token")
-check("a new shop registers without an account", res.get("success") is True and token and data(res)["user"]["role"] == "service_giver", (st, res))
-_o, row, _e = etel_test_db.query_text("SELECT sg.status, u.role FROM service_givers sg JOIN users u ON u.id = sg.user_id WHERE sg.business_name = '%s'" % shop["business_name"])
-check("it waits for the admin", row.split() == ["pending", "service_giver"], (row, _e))
-_o, row, _e = etel_test_db.query_text("SELECT zone, ROUND(lat,4) FROM service_givers WHERE business_name = '%s'" % shop["business_name"])
-check("the area comes from the address and the pin is kept", row.strip().split("\t") == ["Tabor Road", "7.0512"], (row, _e))
-st, res = call("sg_golive", {}, token)
-check("the new token opens the business app", res.get("success") is True and data(res).get("status") == "pending", (st, res))
-st, res = call("sg_login", {"phone": shop["phone"], "password": shop["password"]})
-check("the owner signs in with phone and password", res.get("success") is True and data(res)["user"]["role"] == "service_giver", (st, res))
-
-st, res = call("sg_self_register", dict(shop, business_name="Second " + TAIL))
-check("the same number twice is refused", res.get("success") is False, (st, res))
-cust_phone = new_phone()
-st, res = call("register", {"name": "Plain Cust", "phone": cust_phone, "password": "custpass123"})
-check("a plain customer signs up first", res.get("success") is True, (st, res))
-st, res = call("sg_self_register", dict(shop, phone=cust_phone, business_name="Taken " + TAIL))
-check("a customer's number is refused", res.get("success") is False, (st, res))
-_o, role, _e = etel_test_db.query_text("SELECT role FROM users WHERE name = 'Plain Cust' AND phone LIKE '%%%s'" % cust_phone[1:])
-check("and that customer is not changed", role.strip() == "customer", (role, _e))
-
-etel_test_db.run_sql("DELETE FROM login_attempts WHERE identifier LIKE 'register:%'")
+check("registering without an Etel-ID is refused", res.get("success") is False and st == 403 and "Etel-ID" in res.get("message", ""), (st, res))
+_o, row, _e = etel_test_db.query_text("SELECT COUNT(*) FROM service_givers WHERE business_name = '%s'" % shop["business_name"])
+check("and no shop is made", row.strip() == "0", (row, _e))
 if fails:
     print("FAILED: " + ", ".join(fails))
     sys.exit(1)
